@@ -1,0 +1,577 @@
+{
+  "baseline": "c3e9eef8cfdaf9fbb2aa8644ccd1de98d776c56f",
+  "heldSuccessor": "6db27e720d0c2788774cc37d2f85d14244e61b95",
+  "combinedRunner": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+  "prs": [
+    {
+      "pr": 350,
+      "base": "4f5f8ff7587aff1a68f21581ad68a4752789f54a",
+      "head": "503e95a1cc1ee7151b5f16f8de60a45645bb818c",
+      "historicalRun": 42740782047,
+      "historicalJob": 129580999844,
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1b-forge-story-nonce-local-auth.yml",
+          "originalBlob": "0a22318ce681e96c4835986b14eb3ba8082907ca",
+          "survivingPath": "docs/research/forge-tranche2-workflows/validate-i1b-forge-story-nonce-local-auth.yml",
+          "survivingBlob": "0a22318ce681e96c4835986b14eb3ba8082907ca",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "docs/I1_B_FORGE_STORY_NONCE_JOINT_NEGATIVE_2026-11-09.md",
+          "originalBlob": "8edda44cd2ee5a2a0b017080e46641b8d14ebe37",
+          "survivingPath": "docs/I1_B_FORGE_STORY_NONCE_JOINT_NEGATIVE_2026-11-09.md",
+          "survivingBlob": "8edda44cd2ee5a2a0b017080e46641b8d14ebe37",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/test_i1b_forge_private_story_nonce_local_auth.mjs",
+          "originalBlob": "08f44d19f132a92659de01e9c62a0d141bb93349",
+          "survivingPath": "scripts/test_i1b_forge_private_story_nonce_local_auth.mjs",
+          "survivingBlob": "08f44d19f132a92659de01e9c62a0d141bb93349",
+          "disposition": "exact_copy"
+        }
+      ],
+      "assertionRegions": []
+    },
+    {
+      "pr": 351,
+      "base": "503e95a1cc1ee7151b5f16f8de60a45645bb818c",
+      "head": "5561d0e5e941f44d6a2f2e4fea99166ba92fdcc7",
+      "historicalRun": 42754079207,
+      "historicalJob": 129624259496,
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1c-forge-story-nonce-local-auth.yml",
+          "originalBlob": "d2287a9bc689018bb54c1f484b65d68b1ebbbe6e",
+          "survivingPath": "docs/research/forge-tranche2-workflows/validate-i1c-forge-story-nonce-local-auth.yml",
+          "survivingBlob": "d2287a9bc689018bb54c1f484b65d68b1ebbbe6e",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "docs/I1_C_FORGE_STORY_COMPLETE_INTENT_RESEARCH_2026-11-09.md",
+          "originalBlob": "627ef4000ef4c339d46df2a80f237e017bdc6ed4",
+          "survivingPath": "docs/I1_C_FORGE_STORY_COMPLETE_INTENT_RESEARCH_2026-11-09.md",
+          "survivingBlob": "627ef4000ef4c339d46df2a80f237e017bdc6ed4",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/test_i1c_forge_private_story_nonce_local_auth.mjs",
+          "originalBlob": "90fb3058bc1c93ef72a331bad0747920c3c1202e",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+          "disposition": "behavioral_successor_verified"
+        },
+        {
+          "originalPath": "sql/candidates/20261109_player_story_complete_intent_i1c_research.sql",
+          "originalBlob": "91f5fb918bf205f2d4462e2ff0089f656601328e",
+          "survivingPath": "sql/candidates/20261109_player_story_complete_intent_i1c_research.sql",
+          "survivingBlob": "91f5fb918bf205f2d4462e2ff0089f656601328e",
+          "disposition": "exact_copy"
+        }
+      ],
+      "assertionRegions": [
+        {
+          "originalLines": [
+            27,
+            92
+          ],
+          "anchor": [
+            "return r.stdout.trim();",
+            "};",
+            "const sql=(q)=>psql([\"-qAt\",\"-c\",q]);"
+          ],
+          "lineCount": 66,
+          "sha256": "e4ba9e49e4e519fb46788880db23c654291df520538cee14d96c2a1377f3b95e"
+        },
+        {
+          "originalLines": [
+            94,
+            242
+          ],
+          "anchor": [
+            "}",
+            "const creator=await signedActor(),outsider=await signedActor();",
+            "const requestId=randomUUID();"
+          ],
+          "lineCount": 149,
+          "sha256": "c30e624a123b9d2807d070f1e2f68a6a4fc81cd9ebd75a88520e396b0af119ff"
+        },
+        {
+          "originalLines": [
+            243,
+            250
+          ],
+          "anchor": [
+            "// A previous editor must NOT continue replaying after loss of current rights.",
+            "sql(\"UPDATE public.character_permissions SET can_edit=false WHERE \"+whereId+",
+            "\" AND user_id='\"+creator.id+\"'\");"
+          ],
+          "lineCount": 8,
+          "sha256": "b0bcfcc41b0e46842b8161f140582da3d9cb2c05b548f9553b5d3090f26fe873"
+        }
+      ]
+    },
+    {
+      "pr": 352,
+      "base": "5561d0e5e941f44d6a2f2e4fea99166ba92fdcc7",
+      "head": "79c9607d12c6bc186f8208d9a3e715242060d806",
+      "historicalRun": 42756702918,
+      "historicalJob": 129632636942,
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1d-forge-trigger-inventory-local-auth.yml",
+          "originalBlob": "e10b1d1cb36fe0ead005e762d045a483fc36ad1b",
+          "survivingPath": "docs/research/forge-tranche2-workflows/validate-i1d-forge-trigger-inventory-local-auth.yml",
+          "survivingBlob": "e10b1d1cb36fe0ead005e762d045a483fc36ad1b",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "docs/Forge_Original_Creation_Trigger_Coverage_2026-11-05.md",
+          "originalBlob": "5d3a32c5b6661e47b36794bfe7723296c4b0631b",
+          "survivingPath": "docs/Forge_Original_Creation_Trigger_Coverage_2026-11-05.md",
+          "survivingBlob": "5d3a32c5b6661e47b36794bfe7723296c4b0631b",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "docs/I1_D_FORGE_TRIGGER_INVENTORY_JOINT_2026-11-09.md",
+          "originalBlob": "31c453c18a6f188ab6994239305780ff8f949b76",
+          "survivingPath": "docs/I1_D_FORGE_TRIGGER_INVENTORY_JOINT_2026-11-09.md",
+          "survivingBlob": "31c453c18a6f188ab6994239305780ff8f949b76",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1d_forge_story_inventory_setup_pg17.sql",
+          "originalBlob": "fff1f4e507ec7446ff760d3cde3eba80eace0153",
+          "survivingPath": "scripts/fixtures/i1d_forge_story_inventory_setup_pg17.sql",
+          "survivingBlob": "fff1f4e507ec7446ff760d3cde3eba80eace0153",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/test_i1d_forge_story_inventory_joint_local_auth.mjs",
+          "originalBlob": "8532550f995515743aa66315d750a4c7002d4dd7",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+          "disposition": "behavioral_successor_verified"
+        },
+        {
+          "originalPath": "scripts/validate_i1d_trigger_gap_manifest.mjs",
+          "originalBlob": "05ec44bb34f8729f5df41f623e00f26cdc9160fc",
+          "survivingPath": "scripts/validate_i1d_trigger_gap_manifest.mjs",
+          "survivingBlob": "05ec44bb34f8729f5df41f623e00f26cdc9160fc",
+          "disposition": "exact_copy"
+        }
+      ],
+      "assertionRegions": [
+        {
+          "originalLines": [
+            28,
+            93
+          ],
+          "anchor": [
+            "return r.stdout.trim();",
+            "};",
+            "const sql=(q)=>psql([\"-qAt\",\"-c\",q]);"
+          ],
+          "lineCount": 66,
+          "sha256": "e4ba9e49e4e519fb46788880db23c654291df520538cee14d96c2a1377f3b95e"
+        },
+        {
+          "originalLines": [
+            95,
+            422
+          ],
+          "anchor": [
+            "}",
+            "const creator=await signedActor(),outsider=await signedActor();",
+            "const requestId=randomUUID();"
+          ],
+          "lineCount": 328,
+          "sha256": "f3f9be534b6e27e12904f8e2fad509cedf66220ae7f07d34f4bfe8adce4d2a2d"
+        },
+        {
+          "originalLines": [
+            423,
+            431
+          ],
+          "anchor": [
+            "// A previous editor must NOT continue replaying after loss of current rights.",
+            "sql(\"UPDATE public.character_permissions SET can_edit=false WHERE \"+whereId+",
+            "\" AND user_id='\"+creator.id+\"'\");"
+          ],
+          "lineCount": 9,
+          "sha256": "56e7df962d69dccdca53d6ce4bb97eba19b94fcf86fdbdee6ccefc0795050b5f"
+        }
+      ]
+    },
+    {
+      "pr": 353,
+      "base": "79c9607d12c6bc186f8208d9a3e715242060d806",
+      "head": "2b10b86f1237de484974d686acbd16d47c29a1d6",
+      "historicalRun": 42759971826,
+      "historicalJob": 129643101363,
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1e-wizard-original-finalizer-local-auth.yml",
+          "originalBlob": "aa4e7baf89283c0e2544ff41d26d4cdeeb8a2ef6",
+          "survivingPath": "docs/research/forge-tranche2-workflows/validate-i1e-wizard-original-finalizer-local-auth.yml",
+          "survivingBlob": "aa4e7baf89283c0e2544ff41d26d4cdeeb8a2ef6",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "docs/I1_E_WIZARD_ORIGINAL_FINALIZER_SIGNED_RESEARCH_2026-11-09.md",
+          "originalBlob": "200138540bdf6856b22fa076844f2c16752c4191",
+          "survivingPath": "docs/I1_E_WIZARD_ORIGINAL_FINALIZER_SIGNED_RESEARCH_2026-11-09.md",
+          "survivingBlob": "200138540bdf6856b22fa076844f2c16752c4191",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1e_wizard_joint_setup_pg17.sql",
+          "originalBlob": "0b833150367ce01297acf82d750de3f01be66044",
+          "survivingPath": "scripts/fixtures/i1e_wizard_joint_setup_pg17.sql",
+          "survivingBlob": "0b833150367ce01297acf82d750de3f01be66044",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1e_wizard_original_functions_pg17.sql",
+          "originalBlob": "c0322578db9e848b20a476b32681c07e316f0870",
+          "survivingPath": "scripts/fixtures/i1e_wizard_original_functions_pg17.sql",
+          "survivingBlob": "c0322578db9e848b20a476b32681c07e316f0870",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/test_i1e_wizard_original_finalizer_joint_local_auth.mjs",
+          "originalBlob": "c0c29c7511fd7bc8a9fc090069817dfa0d1f4b85",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+          "disposition": "behavioral_successor_verified"
+        }
+      ],
+      "assertionRegions": [
+        {
+          "originalLines": [
+            28,
+            93
+          ],
+          "anchor": [
+            "return r.stdout.trim();",
+            "};",
+            "const sql=(q)=>psql([\"-qAt\",\"-c\",q]);"
+          ],
+          "lineCount": 66,
+          "sha256": "e4ba9e49e4e519fb46788880db23c654291df520538cee14d96c2a1377f3b95e"
+        },
+        {
+          "originalLines": [
+            95,
+            556
+          ],
+          "anchor": [
+            "}",
+            "const creator=await signedActor(),outsider=await signedActor();",
+            "const requestId=randomUUID();"
+          ],
+          "lineCount": 462,
+          "sha256": "7a8aede84cf77b9142addac6a7d32c28103f35f1e6c34be15e5d8d0daf288f80"
+        },
+        {
+          "originalLines": [
+            557,
+            565
+          ],
+          "anchor": [
+            "// A previous editor must NOT continue replaying after loss of current rights.",
+            "sql(\"UPDATE public.character_permissions SET can_edit=false WHERE \"+whereId+",
+            "\" AND user_id='\"+creator.id+\"'\");"
+          ],
+          "lineCount": 9,
+          "sha256": "56e7df962d69dccdca53d6ce4bb97eba19b94fcf86fdbdee6ccefc0795050b5f"
+        }
+      ]
+    },
+    {
+      "pr": 354,
+      "base": "2b10b86f1237de484974d686acbd16d47c29a1d6",
+      "head": "83aa403c725b3a05e6f32b1623801b8ffccf64b8",
+      "historicalRun": 42763237930,
+      "historicalJob": 129653616140,
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1f-battle-master-original-local-auth.yml",
+          "originalBlob": "79862cd9567f03be0026712604d620fd30a92730",
+          "survivingPath": "docs/research/forge-tranche2-workflows/validate-i1f-battle-master-original-local-auth.yml",
+          "survivingBlob": "79862cd9567f03be0026712604d620fd30a92730",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "docs/I1_F_BATTLE_MASTER_ORIGINAL_GRANTS_SIGNED_RESEARCH_2026-11-09.md",
+          "originalBlob": "cd932cdb969dc045980180ebf5377e5e328c2660",
+          "survivingPath": "docs/I1_F_BATTLE_MASTER_ORIGINAL_GRANTS_SIGNED_RESEARCH_2026-11-09.md",
+          "survivingBlob": "cd932cdb969dc045980180ebf5377e5e328c2660",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1f_battle_master_joint_setup_pg17.sql",
+          "originalBlob": "c5ae0b31605d9374b295eee01eefdda0718afb80",
+          "survivingPath": "scripts/fixtures/i1f_battle_master_joint_setup_pg17.sql",
+          "survivingBlob": "c5ae0b31605d9374b295eee01eefdda0718afb80",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1f_battle_master_original_functions_pg17.sql",
+          "originalBlob": "fbda236e3c1b96ef9a93c44f0a2f99a6cd77adf9",
+          "survivingPath": "scripts/fixtures/i1f_battle_master_original_functions_pg17.sql",
+          "survivingBlob": "fbda236e3c1b96ef9a93c44f0a2f99a6cd77adf9",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/test_i1f_battle_master_original_joint_local_auth.mjs",
+          "originalBlob": "85ad0863723994c2efcd2f4bc316a8e97b2e85fa",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+          "disposition": "behavioral_successor_verified"
+        }
+      ],
+      "assertionRegions": [
+        {
+          "originalLines": [
+            23,
+            93
+          ],
+          "anchor": [
+            "{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});",
+            "const psql=(args)=>{",
+            "const r=spawnSync(\"psql\",[\"-X\",\"-v\",\"ON_ERROR_STOP=1\",...args],"
+          ],
+          "lineCount": 71,
+          "sha256": "13691c9dd03059cb7e79e48cb2bbc09c7e82226af6e1dbbe7909ed0ad9bbb2da"
+        },
+        {
+          "originalLines": [
+            95,
+            687
+          ],
+          "anchor": [
+            "}",
+            "const creator=await signedActor(),outsider=await signedActor();",
+            "const requestId=randomUUID();"
+          ],
+          "lineCount": 593,
+          "sha256": "a23261f4c314daefe7ab6dbfdc3225b2240554de50c50dd474bc9495fe6c1501"
+        },
+        {
+          "originalLines": [
+            688,
+            696
+          ],
+          "anchor": [
+            "// A previous editor must NOT continue replaying after loss of current rights.",
+            "sql(\"UPDATE public.character_permissions SET can_edit=false WHERE \"+whereId+",
+            "\" AND user_id='\"+creator.id+\"'\");"
+          ],
+          "lineCount": 9,
+          "sha256": "56e7df962d69dccdca53d6ce4bb97eba19b94fcf86fdbdee6ccefc0795050b5f"
+        }
+      ]
+    },
+    {
+      "pr": 355,
+      "base": "83aa403c725b3a05e6f32b1623801b8ffccf64b8",
+      "head": "71840f27c68f5e34937b91f95ed88d3859ba06c4",
+      "historicalRun": 42767468308,
+      "historicalJob": 129667218897,
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1g-warlock-original-local-auth.yml",
+          "originalBlob": "4790ed14c9e6e61d0fceef726057423548bca4f1",
+          "survivingPath": "docs/research/forge-tranche2-workflows/validate-i1g-warlock-original-local-auth.yml",
+          "survivingBlob": "4790ed14c9e6e61d0fceef726057423548bca4f1",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "docs/I1_G_WARLOCK_ORIGINAL_INVOCATION_GUARDS_SIGNED_RESEARCH_2026-11-09.md",
+          "originalBlob": "7c9424b01e7582222ab60f561e9fd903a6d96b16",
+          "survivingPath": "docs/I1_G_WARLOCK_ORIGINAL_INVOCATION_GUARDS_SIGNED_RESEARCH_2026-11-09.md",
+          "survivingBlob": "7c9424b01e7582222ab60f561e9fd903a6d96b16",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1g_warlock_invocation_joint_setup_pg17.sql",
+          "originalBlob": "fe3a95f0562ddf804b10ef1938af383d09e74ea1",
+          "survivingPath": "scripts/fixtures/i1g_warlock_invocation_joint_setup_pg17.sql",
+          "survivingBlob": "fe3a95f0562ddf804b10ef1938af383d09e74ea1",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1g_warlock_original_acquisition_pg17.sql",
+          "originalBlob": "7ec34da724bb22ed5d299ff27a5e07e0f0373180",
+          "survivingPath": "scripts/fixtures/i1g_warlock_original_acquisition_pg17.sql",
+          "survivingBlob": "7ec34da724bb22ed5d299ff27a5e07e0f0373180",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1g_warlock_original_functions_pg17.sql",
+          "originalBlob": "7a1cb66a17552b11e52c391563d0cf5aba52829a",
+          "survivingPath": "scripts/fixtures/i1g_warlock_original_functions_pg17.sql",
+          "survivingBlob": "7a1cb66a17552b11e52c391563d0cf5aba52829a",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1g_warlock_original_trigger_install_pg17.sql",
+          "originalBlob": "90fd7a3f7dc81fd146605de131747755312b4aa9",
+          "survivingPath": "scripts/fixtures/i1g_warlock_original_trigger_install_pg17.sql",
+          "survivingBlob": "90fd7a3f7dc81fd146605de131747755312b4aa9",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "originalBlob": "64c71ac1736eee2907ecefd593961dac491ff933",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+          "disposition": "behavioral_successor_verified"
+        }
+      ],
+      "assertionRegions": [
+        {
+          "originalLines": [
+            1,
+            93
+          ],
+          "anchor": [
+            "#!/usr/bin/env node",
+            "// I1-B: REAL disposable GoTrue/PostgREST/PG17 combined original Forge + Story.",
+            "// Source inputs: #324 immutable intent candidate and #345 privacy Stage 1-3."
+          ],
+          "lineCount": 93,
+          "sha256": "f47e9a175de29ceb78ce878183feced37d8858f11958865e743692fea8b5c9d5"
+        },
+        {
+          "originalLines": [
+            95,
+            856
+          ],
+          "anchor": [
+            "}",
+            "const creator=await signedActor(),outsider=await signedActor();",
+            "const requestId=randomUUID();"
+          ],
+          "lineCount": 762,
+          "sha256": "d96d4fea0d13a814a91d8c1a3f2258be773563dcffba69101f6920f3d342f43a"
+        },
+        {
+          "originalLines": [
+            857,
+            865
+          ],
+          "anchor": [
+            "// A previous editor must NOT continue replaying after loss of current rights.",
+            "sql(\"UPDATE public.character_permissions SET can_edit=false WHERE \"+whereId+",
+            "\" AND user_id='\"+creator.id+\"'\");"
+          ],
+          "lineCount": 9,
+          "sha256": "56e7df962d69dccdca53d6ce4bb97eba19b94fcf86fdbdee6ccefc0795050b5f"
+        }
+      ]
+    },
+    {
+      "pr": 356,
+      "base": "71840f27c68f5e34937b91f95ed88d3859ba06c4",
+      "head": "f6fe276a305e292ed343b1bae122924983fedc2d",
+      "historicalRun": 42863361394,
+      "historicalJob": 129995084717,
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1h-warlock-original-local-auth.yml",
+          "originalBlob": "8cd980a453df61573f6a5c9faee3b364c28c223c",
+          "survivingPath": "docs/research/forge-tranche2-workflows/validate-i1h-warlock-original-local-auth.yml",
+          "survivingBlob": "8cd980a453df61573f6a5c9faee3b364c28c223c",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "37ed9abdaa51f7000325eadeec644d3a2c670e74",
+          "survivingRef": "f6fe276a305e292ed343b1bae122924983fedc2d",
+          "disposition": "deferred_preserved"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "51d52351a92991736bedf23d4897e2921db33fbf",
+          "survivingRef": "f6fe276a305e292ed343b1bae122924983fedc2d",
+          "disposition": "deferred_preserved"
+        },
+        {
+          "originalPath": "docs/I1_H_WARLOCK_ORIGINAL_ACQUISITION_SIGNED_RESEARCH_2026-11-10.md",
+          "originalBlob": "7e61ee7449a496b78a307c7006a2737eb545d455",
+          "survivingPath": "docs/I1_H_WARLOCK_ORIGINAL_ACQUISITION_SIGNED_RESEARCH_2026-11-10.md",
+          "survivingBlob": "7e61ee7449a496b78a307c7006a2737eb545d455",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1h_warlock_acquisition_with_guards_pg17.sql",
+          "originalBlob": "c8c22cafa567f986d8049060d02e687fd040601e",
+          "survivingPath": "scripts/fixtures/i1h_warlock_acquisition_with_guards_pg17.sql",
+          "survivingBlob": "c8c22cafa567f986d8049060d02e687fd040601e",
+          "disposition": "exact_copy"
+        },
+        {
+          "originalPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "originalBlob": "046b1bcdc96425d434c9ccc89b41a2794bd6c819",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+          "disposition": "behavioral_successor_verified"
+        }
+      ],
+      "assertionRegions": [
+        {
+          "originalLines": [
+            1,
+            93
+          ],
+          "anchor": [
+            "#!/usr/bin/env node",
+            "// I1-B: REAL disposable GoTrue/PostgREST/PG17 combined original Forge + Story.",
+            "// Source inputs: #324 immutable intent candidate and #345 privacy Stage 1-3."
+          ],
+          "lineCount": 93,
+          "sha256": "f47e9a175de29ceb78ce878183feced37d8858f11958865e743692fea8b5c9d5"
+        },
+        {
+          "originalLines": [
+            95,
+            976
+          ],
+          "anchor": [
+            "}",
+            "const creator=await signedActor(),outsider=await signedActor();",
+            "const requestId=randomUUID();"
+          ],
+          "lineCount": 882,
+          "sha256": "34f0f01d8e42859dea97164be05a14a8f6b89276093cac70ad7a42a4c96312ac"
+        },
+        {
+          "originalLines": [
+            977,
+            988
+          ],
+          "anchor": [
+            "}",
+            "",
+            ""
+          ],
+          "lineCount": 12,
+          "sha256": "aac013a31c788c095098dcecbaa8a06eeee5fb22c3f62b3757d131a6098b4c1f"
+        }
+      ]
+    }
+  ],
+  "i1bDependencies": {
+    "scripts/fixtures/forge_creation_replay_local_auth_pg17.sql": "aa701c679712475cd4f04d4e0a01fedc4616bafa",
+    "scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql": "12612c4acbe861817037e1ab5a79ddb7c40a55e9",
+    "scripts/fixtures/forge_creation_original_functions_pg17.sql": "6c64683e14ee148daf5c874a7e6e3c7ff606138c",
+    "scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql": "9c479d3f044268f73da3a5515d229096ce03f94a",
+    "sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql": "9dfe44eee49df6ead8c8ccfc7a0454a996b8bee3",
+    "sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql": "afdd2849c3ae2be5929fd8c11c9b4e19f4f6a7ac",
+    "sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql": "01e48823ac3a46aa5880e98200e97c2595501ce7",
+    "sql/candidates/20261105_player_creation_immutable_intent_v1.sql": "99bceee24c1718570237e70a65fe3172f4c9fbc9"
+  }
+}
