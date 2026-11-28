@@ -1,0 +1,192 @@
+{
+  "base": "d45bcf704cd092183cdc538afb224fb5e040136d",
+  "runner": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+  "runnerBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+  "prs": [
+    {
+      "pr": 362,
+      "base": "99f8000994fd9194ebe21ab0801636ad24ad6760",
+      "head": "61f7e8f109f5327049cd1dc7f62322f13e891a2b",
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1n-legacy-sheet-census.yml",
+          "originalBlob": "8609ca1fb610d8b8b6818c69a704292a517cc24e",
+          "disposition": "exact copy",
+          "survivingPath": "docs/research/forge-tranche4-workflows/validate-i1n-legacy-sheet-census.yml",
+          "survivingBlob": "8609ca1fb610d8b8b6818c69a704292a517cc24e"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "af974605a008c52c2c409270632376e141ee5b61",
+          "disposition": "historical handoff",
+          "survivingRef": "61f7e8f109f5327049cd1dc7f62322f13e891a2b"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "ba09fe7d393cf8d5e10d05afc2c9fa00673b28b1",
+          "disposition": "historical handoff",
+          "survivingRef": "61f7e8f109f5327049cd1dc7f62322f13e891a2b"
+        },
+        {
+          "originalPath": "docs/I1_N_LEGACY_PLAYER_SHEET_AUTHORITY_REVIEW_2026-11-11.md",
+          "originalBlob": "2b4381055ba8db1cafd5f8c65bd4d25c4803bcc5",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_N_LEGACY_PLAYER_SHEET_AUTHORITY_REVIEW_2026-11-11.md",
+          "survivingBlob": "2b4381055ba8db1cafd5f8c65bd4d25c4803bcc5"
+        },
+        {
+          "originalPath": "docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json",
+          "originalBlob": "f8d1d42b2e8f651027f27d416df6419b7b40f2c5",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json",
+          "survivingBlob": "f8d1d42b2e8f651027f27d416df6419b7b40f2c5"
+        },
+        {
+          "originalPath": "scripts/research/i1n_legacy_player_sheet_live_readonly_census.sql",
+          "originalBlob": "49575c8c1ebaa9ea387773036ca9263da48848f8",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/research/i1n_legacy_player_sheet_live_readonly_census.sql",
+          "survivingBlob": "49575c8c1ebaa9ea387773036ca9263da48848f8"
+        },
+        {
+          "originalPath": "scripts/validate_i1n_legacy_sheet_census.mjs",
+          "originalBlob": "d91b7894c2b57d3a2666b07835e9c53b4e6ad47c",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/validate_i1n_legacy_sheet_census.mjs",
+          "survivingBlob": "d91b7894c2b57d3a2666b07835e9c53b4e6ad47c"
+        }
+      ]
+    },
+    {
+      "pr": 363,
+      "base": "61f7e8f109f5327049cd1dc7f62322f13e891a2b",
+      "head": "0c413bc5b0d1378a55891f070f76e74394bd0044",
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1o-cross-family-legacy-local-auth.yml",
+          "originalBlob": "ac02f800f8e14c3f5cdbe96261a6316dd8d2eccc",
+          "disposition": "exact copy",
+          "survivingPath": "docs/research/forge-tranche4-workflows/validate-i1o-cross-family-legacy-local-auth.yml",
+          "survivingBlob": "ac02f800f8e14c3f5cdbe96261a6316dd8d2eccc"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "8dfdf005c49feb9a89f9cae042ee50f00149ac0f",
+          "disposition": "historical handoff",
+          "survivingRef": "0c413bc5b0d1378a55891f070f76e74394bd0044"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "9998baaef3462b1b2b115291294423f16572a8bd",
+          "disposition": "historical handoff",
+          "survivingRef": "0c413bc5b0d1378a55891f070f76e74394bd0044"
+        },
+        {
+          "originalPath": "docs/I1_O_CROSS_FAMILY_SIGNED_LEGACY_SHEET_RESEARCH_2026-11-11.md",
+          "originalBlob": "2b37fe455a169e90e725253d3d10f49bdbd817bb",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_O_CROSS_FAMILY_SIGNED_LEGACY_SHEET_RESEARCH_2026-11-11.md",
+          "survivingBlob": "2b37fe455a169e90e725253d3d10f49bdbd817bb"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1o_original_progression_hp_shared_forge_pg17.sql",
+          "originalBlob": "3c34a06abd94d0044ecba9c77056bb5128ebf884",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1o_original_progression_hp_shared_forge_pg17.sql",
+          "survivingBlob": "3c34a06abd94d0044ecba9c77056bb5128ebf884"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1o_progression_hp_legacy_mirror_candidate_pg17.sql",
+          "originalBlob": "f604bbed76e48baa47be6bb31ecce03905a76708",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1o_progression_hp_legacy_mirror_candidate_pg17.sql",
+          "survivingBlob": "f604bbed76e48baa47be6bb31ecce03905a76708"
+        },
+        {
+          "originalPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "originalBlob": "0bb0217682299fea8225b6480ef794eefbc61508",
+          "disposition": "combined assertion region",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c"
+        }
+      ]
+    },
+    {
+      "pr": 364,
+      "base": "0c413bc5b0d1378a55891f070f76e74394bd0044",
+      "head": "f969af0a15cc8a7e517808cb2eeeefea3119f6fd",
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1p-earned-v5-rest-legacy-local-auth.yml",
+          "originalBlob": "fd4b9b2228fdddbbc4e196e7b97c9f9d9027e3b0",
+          "disposition": "exact copy",
+          "survivingPath": "docs/research/forge-tranche4-workflows/validate-i1p-earned-v5-rest-legacy-local-auth.yml",
+          "survivingBlob": "fd4b9b2228fdddbbc4e196e7b97c9f9d9027e3b0"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "4b182335e1179229b9c6935923efa80e0569f2e1",
+          "disposition": "historical handoff",
+          "survivingRef": "f969af0a15cc8a7e517808cb2eeeefea3119f6fd"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "bf93a7753cc8518d1b4a2ed9d345a73463274b98",
+          "disposition": "historical handoff",
+          "survivingRef": "f969af0a15cc8a7e517808cb2eeeefea3119f6fd"
+        },
+        {
+          "originalPath": "docs/I1_P_EARNED_V5_REST_LEGACY_SHEET_RESEARCH_2026-11-11.md",
+          "originalBlob": "44f2e8590e0d7399dcf2d63c061c364f89e7ce96",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_P_EARNED_V5_REST_LEGACY_SHEET_RESEARCH_2026-11-11.md",
+          "survivingBlob": "44f2e8590e0d7399dcf2d63c061c364f89e7ce96"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1p_earned_levelup_rest_mirror_candidate_pg17.sql",
+          "originalBlob": "9e064ac60d1601411e566e9bdcee96f1e583f1ba",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1p_earned_levelup_rest_mirror_candidate_pg17.sql",
+          "survivingBlob": "9e064ac60d1601411e566e9bdcee96f1e583f1ba"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1p_original_rest_shared_p13_pg17.sql",
+          "originalBlob": "039868c4ac5cdd62e0efc1e46f584df2bdc34a9c",
+          "disposition": "existing exact copy",
+          "survivingPath": "scripts/fixtures/i1p_original_rest_shared_p13_pg17.sql",
+          "survivingBlob": "039868c4ac5cdd62e0efc1e46f584df2bdc34a9c"
+        },
+        {
+          "originalPath": "scripts/test_i1p_earned_rest_local_auth.mjs",
+          "originalBlob": "4c9a0935cbfe7c979ff38eadd401d54a1213efb9",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/test_i1p_earned_rest_local_auth.mjs",
+          "survivingBlob": "4c9a0935cbfe7c979ff38eadd401d54a1213efb9"
+        }
+      ]
+    }
+  ],
+  "i1pDependencies": {
+    "scripts/fixtures/i1p_earned_levelup_rest_mirror_candidate_pg17.sql": "9e064ac60d1601411e566e9bdcee96f1e583f1ba",
+    "scripts/fixtures/i1p_original_rest_shared_p13_pg17.sql": "039868c4ac5cdd62e0efc1e46f584df2bdc34a9c",
+    "scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql": "d83cbc89d3b8c3a084f590a1876c2a5dff8ec99d",
+    "scripts/fixtures/p1_3_admin_grant_original_source_pg17.sql": "8269b57301a92751937c0a6a0c9529e8e7eb6848",
+    "scripts/fixtures/p1_3_level4_advancement_extension_pg17.sql": "a1d11bfabb3a4816bb2829b76a893d2bc466ab74",
+    "scripts/fixtures/p1_3_level4_advancement_original_pg17.sql": "4aa6961ea1521a0fa9901c6207ffeb9c1b44fd81",
+    "scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql": "6619cc35a9e927696868bf13d3c8942116c9c8c3",
+    "scripts/fixtures/p1_3_levelup_v5_original_source_pg17.sql": "b3168d0c9ec92ae1c0c389ccf55655209f2841f8",
+    "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql": "cd2db6a6197fa706c14c42c20ea523daadfb0e73",
+    "scripts/fixtures/p1_3_original_merchant_inventory_source_pg17.sql": "422119d45b34457a0be697c5cef9b58dc9b80068",
+    "scripts/test_i1p_earned_rest_local_auth.mjs": "4c9a0935cbfe7c979ff38eadd401d54a1213efb9",
+    "scripts/test_p1_3_levelup_v5_real_jwt_local.mjs": "e0eeb12ac6a7282f3cb5684645725340dd426f91",
+    "scripts/validate_p1_3_levelup_v5_source.mjs": "e6fd9c8ffe44b9a862f36c5d9a9e88ff2ca1e6b5"
+  },
+  "i1oRegion": {
+    "lines": [
+      1693,
+      1815
+    ],
+    "addedLines": 126,
+    "sha256": "ef7e41a81f7fede6d9a298366b35bd6071ddbebe22696bd80246e851fdd4c5a0"
+  }
+}

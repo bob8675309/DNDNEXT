@@ -131,6 +131,8 @@ jobs:
             project: i1h-warlock-original-acquisition-local-only
           - profile: original-i1i-i1m
             project: i1im-original-forge-local-only
+          - profile: original-i1i-i1o
+            project: i1io-original-forge-local-only
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -230,12 +232,15 @@ jobs:
               export DNDNEXT_I2J_MOUNTED_LIFECYCLE=DISPOSABLE_I1H_BROWSER_ONLY
               export DNDNEXT_MOUNTED_J168_RECEIPT="$RUNNER_TEMP/i2j-mounted-j168-equivalence.json"
               ;;
-            original-i1i-i1m)
+            original-i1i-i1m|original-i1i-i1o)
               export DNDNEXT_I1I_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
               export DNDNEXT_I1J_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
               export DNDNEXT_I1K_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
               export DNDNEXT_I1L_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
               export DNDNEXT_I1M_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+              if [[ "$FORGE_FIXTURE_PROFILE" == original-i1i-i1o ]]; then
+                export DNDNEXT_I1O_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+              fi
               ;;
             *) exit 1 ;;
           esac
@@ -243,6 +248,10 @@ jobs:
           node scripts/audits/verify_forge_tranche2.mjs combined "$RUNNER_TEMP/forge-tranche2-combined.log"
           if [[ "$FORGE_FIXTURE_PROFILE" == original-i1i-i1m ]]; then
             node scripts/audits/verify_forge_tranche3.mjs "$RUNNER_TEMP/forge-tranche2-combined.log"
+          elif [[ "$FORGE_FIXTURE_PROFILE" == original-i1i-i1o ]]; then
+            sed '/^PASS I1O-01:/,$d' "$RUNNER_TEMP/forge-tranche2-combined.log" > "$RUNNER_TEMP/forge-tranche3-prefix.log"
+            node scripts/audits/verify_forge_tranche3.mjs "$RUNNER_TEMP/forge-tranche3-prefix.log"
+            node scripts/audits/verify_forge_tranche4.mjs i1o "$RUNNER_TEMP/forge-tranche2-combined.log"
           fi
       - name: Upload signed mounted J168 receipt
         if: matrix.profile == 'mounted'
@@ -340,3 +349,94 @@ jobs:
           containers=$(docker ps -a --filter name=i1b-forge-story-nonce-local-only --format '{{.Names}}')
           test -z "$containers"
           echo '::notice title=Historical I1B teardown::No I1B project containers remain.'
+  offline-i1n-census:
+    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate historical census and current source offline
+        run: |
+          set -euo pipefail
+          node scripts/audits/verify_forge_tranche4.mjs
+          node scripts/validate_i1n_legacy_sheet_census.mjs
+          echo '::notice title=I1N offline census::34 writers, 3 insert sources, 6 database identity lookups and 7 named app consumers verified. Historical census SQL was never executed.'
+  signed-i1p-earned-v5-rest:
+    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_P13_LEVELUP_LOCAL_CONFIRM: P13_SOURCE_V5_LOCAL_AUTH_ONLY
+      DNDNEXT_I1P_LOCAL_CONFIRM: DISPOSABLE_P13_SOURCE_V5_REST_PG17_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Static original-source fingerprints, fixture safety and syntax
+        run: |
+          node --check scripts/test_p1_3_levelup_v5_real_jwt_local.mjs
+          node --check scripts/test_i1p_earned_rest_local_auth.mjs
+          node --check scripts/validate_p1_3_levelup_v5_source.mjs
+          node scripts/validate_p1_3_levelup_v5_source.mjs
+          node scripts/audits/verify_forge_tranche4.mjs
+      - name: Install existing pinned project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure isolated local Auth
+        run: |
+          mkdir -p "$RUNNER_TEMP/i1p-levelup-rest-auth/supabase"
+          cat > "$RUNNER_TEMP/i1p-levelup-rest-auth/supabase/config.toml" <<'TOML'
+          project_id = "i1p-earned-v5-rest-source-ci"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable Supabase PostgreSQL 17 and real GoTrue/PostgREST
+        run: |
+          cd "$RUNNER_TEMP/i1p-levelup-rest-auth"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original-source Fighter level-up v5 and signed-in coeditor 40P01 race
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = "127.0.0.1"
+          test "$PGPORT" = "54322"
+          test "$PGDATABASE" = postgres
+          (cd "$RUNNER_TEMP/i1p-levelup-rest-auth" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/p13-levelup-env"
+          set -a
+          source "$RUNNER_TEMP/p13-levelup-env"
+          set +a
+          export DNDNEXT_P13_LEVELUP_URL="http://127.0.0.1:54321"
+          export DNDNEXT_P13_LEVELUP_ANON_KEY="$ANON_KEY"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql | tee "$RUNNER_TEMP/p13.log"
+          node scripts/test_p1_3_levelup_v5_real_jwt_local.mjs | tee -a "$RUNNER_TEMP/p13.log"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/i1p_original_rest_shared_p13_pg17.sql
+          node scripts/test_i1p_earned_rest_local_auth.mjs | tee "$RUNNER_TEMP/i1p.log"
+          node scripts/audits/verify_forge_tranche4.mjs i1p "$RUNNER_TEMP/p13.log" "$RUNNER_TEMP/i1p.log"
+      - name: Destroy all scratch services and users
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/i1p-levelup-rest-auth/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/i1p-levelup-rest-auth"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify I1P fixture containers were removed
+        if: always()
+        run: |
+          containers=$(docker ps -a --filter name=i1p-earned-v5-rest-source-ci --format '{{.Names}}')
+          test -z "$containers"
+          echo '::notice title=I1P teardown::No I1P project containers remain.'
