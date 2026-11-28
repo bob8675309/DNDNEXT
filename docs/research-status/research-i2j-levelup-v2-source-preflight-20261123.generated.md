@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/i2j-levelup-v2-source-preflight-20261123` |
-| Exact source commit represented by this archive snapshot | `d72decdc6d175bc1d506057b4d6b30570b7866fc` |
+| Exact source commit represented by this archive snapshot | `7d84aaeb9f31e7655b2a1ce0b8f0fcf876d72d84` |
 | Compared with | `9437b9d0a2bedc3ba78110c612543f6033674a72` (main comparison base) |
-| Last source commit title | docs(i2j): independently verify clean-main Forge candidate and next retirement gate |
-| Files changed relative to main | 329 (227 non-docs; 102 docs) |
+| Last source commit title | docs(i2j): verify starting Warlock parity and first retirement recommendation |
+| Files changed relative to main | 330 (227 non-docs; 103 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_CLEAN_MAIN_FORGE_INDEPENDENT_REVIEW_2026-11-28.md`
+- `docs/research/I2J_FORGE_FIRST_TRANCHE_INDEPENDENT_DECISION_2026-11-28.md`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/MapPageClient.js`
 - `components/NewNpcModalV3.js`
 - `components/NewNpcModalV3Refined.js`
-- … 279 more
+- … 280 more
 
 ## Trust and update procedure
 
