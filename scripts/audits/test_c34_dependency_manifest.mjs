@@ -1022,3 +1022,54 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
     console.log('Native synthetic diff: modified-path parsing and fail-closed ambiguity checks; no bypass authority');
   } finally {rmSync(dir,{recursive:true,force:true});}
 }
+
+
+// Raw tree-diff evidence: ordinary non-executable blobs only; no bypass authority.
+{
+  const {execFileSync}=await import('node:child_process');
+  const {mkdtempSync,rmSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const {join}=await import('node:path');
+  function parseRawBlobChanges(bytes) {
+    if (!Buffer.isBuffer(bytes)||!bytes.length||bytes.length>65536||bytes.at(-1)!==0) return null;
+    let s;
+    try {s=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes);} catch{return null;}
+    const fields=s.slice(0,-1).split('\0');
+    if(fields.length%2||fields.length/2>=300)return null;
+    const rows=[],seen=new Set();
+    for(let i=0;i<fields.length;i+=2){
+      const m=/^:100644 100644 ([0-9a-f]{40}) ([0-9a-f]{40}) M$/.exec(fields[i]);
+      const path=fields[i+1];
+      if(!m||m[1]===m[2]||[m[1],m[2]].some(x=>/^0+$/.test(x))||
+        /[\x00-\x1f\x7f\\]/.test(path)||path.split('/').some(x=>!x||x==='.'||x==='..')||seen.has(path))return null;
+      seen.add(path);rows.push({path,oldBlob:m[1],newBlob:m[2]});
+    }
+    return rows;
+  }
+  const dir=mkdtempSync(join(tmpdir(),'c34-raw-'));
+  const env={PATH:process.env.PATH,HOME:dir,GIT_CONFIG_NOSYSTEM:'1',
+    GIT_CONFIG_GLOBAL:join(dir,'empty-config'),GIT_NO_REPLACE_OBJECTS:'1',
+    GIT_AUTHOR_NAME:'Synthetic',GIT_AUTHOR_EMAIL:'synthetic@example.invalid',
+    GIT_COMMITTER_NAME:'Synthetic',GIT_COMMITTER_EMAIL:'synthetic@example.invalid'};
+  const git=(args,input)=>execFileSync('git',args,{cwd:dir,env,input,timeout:10000,maxBuffer:65536,stdio:['pipe','pipe','pipe']});
+  const str=(args,input)=>git(args,input).toString().trim();
+  try{
+    git(['init','--quiet','--object-format=sha1']);
+    const a=str(['hash-object','-w','--stdin'],'before'),b=str(['hash-object','-w','--stdin'],'after');
+    const tree=(mode,type,id)=>str(['mktree'],mode+' '+type+' '+id+'\tcandidate.md\n');
+    const commit=t=>str(['commit-tree',t,'-m','synthetic']);
+    const base=commit(tree('100644','blob',a));
+    const diff=(x,y)=>git(['diff','--raw','-z','--no-abbrev','--no-renames','--no-ext-diff','--no-textconv','--ignore-submodules=none',x,y,'--']);
+    assert.deepEqual(parseRawBlobChanges(diff(base,commit(tree('100644','blob',b)))),[{path:'candidate.md',oldBlob:a,newBlob:b}]);
+    assert.equal(parseRawBlobChanges(diff(base,commit(tree('100755','blob',a)))),null);
+    assert.equal(parseRawBlobChanges(diff(base,commit(tree('120000','blob',b)))),null);
+    assert.equal(parseRawBlobChanges(diff(base,commit(tree('160000','commit',base)))),null);
+    assert.equal(parseRawBlobChanges(diff(commit(tree('100755','blob',a)),commit(tree('100755','blob',b)))),null);
+    const row=':100644 100644 '+a+' '+b+' M\0candidate.md\0';
+    assert.equal(parseRawBlobChanges(Buffer.from(row.slice(0,-1))),null);
+    assert.equal(parseRawBlobChanges(Buffer.from(row+row)),null);
+    assert.equal(parseRawBlobChanges(Buffer.from(row.replace(a,'0'.repeat(40)))),null);
+    assert.equal(parseRawBlobChanges(Buffer.from(row.replace(b,a))),null);
+    console.log('Native raw Git evidence: 9 assertions; regular blob identity only, closure unresolved');
+  }finally{rmSync(dir,{recursive:true,force:true});}
+}
