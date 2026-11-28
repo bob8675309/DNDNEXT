@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `13f8bb307b149bbe6298d4bc87c58c1840bcc222` |
+| Exact source commit represented by this archive snapshot | `d45bcf704cd092183cdc538afb224fb5e040136d` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Consolidate original Forge I1B–I1H evidence and execute historical RED |
-| Files changed relative to main | 73 (50 non-docs; 23 docs) |
-| Last source commit | 21 files (3 non-docs; 18 authored docs) |
+| Last source commit title | Consolidate original I1I–I1M Forge cases in disposable CI |
+| Files changed relative to main | 93 (58 non-docs; 35 docs) |
+| Last source commit | 23 files (9 non-docs; 14 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,24 +20,26 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/I1_B_FORGE_STORY_NONCE_JOINT_NEGATIVE_2026-11-09.md`
-- `docs/I1_C_FORGE_STORY_COMPLETE_INTENT_RESEARCH_2026-11-09.md`
-- `docs/I1_D_FORGE_TRIGGER_INVENTORY_JOINT_2026-11-09.md`
-- `docs/I1_E_WIZARD_ORIGINAL_FINALIZER_SIGNED_RESEARCH_2026-11-09.md`
-- `docs/I1_F_BATTLE_MASTER_ORIGINAL_GRANTS_SIGNED_RESEARCH_2026-11-09.md`
-- `docs/I1_G_WARLOCK_ORIGINAL_INVOCATION_GUARDS_SIGNED_RESEARCH_2026-11-09.md`
-- `docs/I1_H_WARLOCK_ORIGINAL_ACQUISITION_SIGNED_RESEARCH_2026-11-10.md`
-- `docs/research/I2J_FORGE_TRANCHE2_RETIREMENT_2026-11-28.md`
-- `docs/research/I2J_FORGE_TRANCHE2_SOURCE_2026-11-28.json`
-- `docs/research/forge-tranche2-workflows/validate-i1b-forge-story-nonce-local-auth.yml`
-- `docs/research/forge-tranche2-workflows/validate-i1c-forge-story-nonce-local-auth.yml`
-- `docs/research/forge-tranche2-workflows/validate-i1d-forge-trigger-inventory-local-auth.yml`
-- `docs/research/forge-tranche2-workflows/validate-i1e-wizard-original-finalizer-local-auth.yml`
-- `docs/research/forge-tranche2-workflows/validate-i1f-battle-master-original-local-auth.yml`
-- `docs/research/forge-tranche2-workflows/validate-i1g-warlock-original-local-auth.yml`
-- `docs/research/forge-tranche2-workflows/validate-i1h-warlock-original-local-auth.yml`
-- `scripts/audits/verify_forge_tranche2.mjs`
-- `scripts/test_i1b_forge_private_story_nonce_local_auth.mjs`
+- `docs/I1_I_ELADRIN_ORIGINAL_SEASON_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_J_KHORAVAR_ORIGINAL_SKILL_VERSATILITY_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md`
+- `docs/research/I2J_FORGE_TRANCHE3_EXECUTION_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE3_SOURCE_2026-11-28.json`
+- `docs/research/forge-tranche3-workflows/validate-i1i-eladrin-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1j-khoravar-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1k-species-cantrip-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1l-artificer-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1m-artificer-legacy-local-auth.yml`
+- `scripts/audits/verify_forge_tranche3.mjs`
+- `scripts/fixtures/i1i_eladrin_original_materializer_pg17.sql`
+- `scripts/fixtures/i1j_khoravar_original_skill_versatility_pg17.sql`
+- `scripts/fixtures/i1k_species_cantrip_original_materializer_pg17.sql`
+- `scripts/fixtures/i1l_artificer_original_plan_materializer_pg17.sql`
+- `scripts/fixtures/i1l_artificer_projection_null_parent_candidate_pg17.sql`
+- `scripts/fixtures/i1m_artificer_legacy_projection_candidate_pg17.sql`
+- `scripts/fixtures/i1m_legacy_v2_source_guard_local_pg17.sql`
 
 ## Research-branch change inventory versus main
 
@@ -53,12 +55,19 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I1_F_BATTLE_MASTER_ORIGINAL_GRANTS_SIGNED_RESEARCH_2026-11-09.md`
 - `docs/I1_G_WARLOCK_ORIGINAL_INVOCATION_GUARDS_SIGNED_RESEARCH_2026-11-09.md`
 - `docs/I1_H_WARLOCK_ORIGINAL_ACQUISITION_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_I_ELADRIN_ORIGINAL_SEASON_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_J_KHORAVAR_ORIGINAL_SKILL_VERSATILITY_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_EXECUTABLE_2026-11-27.tsv`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_PROGRESSION_2026-11-27.md`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_PR_SOURCE_2026-11-27.tsv`
 - `docs/research/I2J_FORGE_SOURCE_RETIREMENT_2026-11-28.md`
 - `docs/research/I2J_FORGE_TRANCHE2_RETIREMENT_2026-11-28.md`
 - `docs/research/I2J_FORGE_TRANCHE2_SOURCE_2026-11-28.json`
+- `docs/research/I2J_FORGE_TRANCHE3_EXECUTION_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE3_SOURCE_2026-11-28.json`
 - `docs/research/forge-tranche2-workflows/validate-i1b-forge-story-nonce-local-auth.yml`
 - `docs/research/forge-tranche2-workflows/validate-i1c-forge-story-nonce-local-auth.yml`
 - `docs/research/forge-tranche2-workflows/validate-i1d-forge-trigger-inventory-local-auth.yml`
@@ -66,8 +75,14 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/forge-tranche2-workflows/validate-i1f-battle-master-original-local-auth.yml`
 - `docs/research/forge-tranche2-workflows/validate-i1g-warlock-original-local-auth.yml`
 - `docs/research/forge-tranche2-workflows/validate-i1h-warlock-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1i-eladrin-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1j-khoravar-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1k-species-cantrip-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1l-artificer-original-local-auth.yml`
+- `docs/research/forge-tranche3-workflows/validate-i1m-artificer-legacy-local-auth.yml`
 - `scripts/audits/i2j_origin_feat_p13_bridge_source.mjs`
 - `scripts/audits/verify_forge_tranche2.mjs`
+- `scripts/audits/verify_forge_tranche3.mjs`
 - `scripts/browser/i2j_mounted_lifecycle_dom.jsx`
 - `scripts/browser/i2j_mounted_lifecycle_reads.mjs`
 - `scripts/browser/verify_i2j_mounted_lifecycle.mjs`
@@ -78,20 +93,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql`
 - `scripts/fixtures/forge_creation_replay_local_auth_pg17.sql`
 - `scripts/fixtures/i1d_forge_story_inventory_setup_pg17.sql`
-- `scripts/fixtures/i1e_wizard_joint_setup_pg17.sql`
-- `scripts/fixtures/i1e_wizard_original_functions_pg17.sql`
-- `scripts/fixtures/i1f_battle_master_joint_setup_pg17.sql`
-- `scripts/fixtures/i1f_battle_master_original_functions_pg17.sql`
-- `scripts/fixtures/i1g_warlock_invocation_joint_setup_pg17.sql`
-- `scripts/fixtures/i1g_warlock_original_acquisition_pg17.sql`
-- `scripts/fixtures/i1g_warlock_original_functions_pg17.sql`
-- `scripts/fixtures/i1g_warlock_original_trigger_install_pg17.sql`
-- `scripts/fixtures/i1h_warlock_acquisition_with_guards_pg17.sql`
-- `scripts/fixtures/i1p_original_rest_shared_p13_pg17.sql`
-- `scripts/fixtures/i2j_proficiency_provenance_scratch_pg17.sql`
-- `scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql`
-- `scripts/integration/i2j/clean-main/forge-story-components.patch`
-- … 23 more
+- … 43 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
