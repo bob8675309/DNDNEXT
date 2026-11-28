@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `c3e9eef8cfdaf9fbb2aa8644ccd1de98d776c56f` |
+| Exact source commit represented by this archive snapshot | `13f8bb307b149bbe6298d4bc87c58c1840bcc222` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Record the Forge source-retirement decision and pinned inventory |
-| Files changed relative to main | 55 (48 non-docs; 7 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit title | Consolidate original Forge I1B–I1H evidence and execute historical RED |
+| Files changed relative to main | 73 (50 non-docs; 23 docs) |
+| Last source commit | 21 files (3 non-docs; 18 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,9 +17,27 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_SOURCE_RETIREMENT_2026-11-28.md`
+- `docs/I1_B_FORGE_STORY_NONCE_JOINT_NEGATIVE_2026-11-09.md`
+- `docs/I1_C_FORGE_STORY_COMPLETE_INTENT_RESEARCH_2026-11-09.md`
+- `docs/I1_D_FORGE_TRIGGER_INVENTORY_JOINT_2026-11-09.md`
+- `docs/I1_E_WIZARD_ORIGINAL_FINALIZER_SIGNED_RESEARCH_2026-11-09.md`
+- `docs/I1_F_BATTLE_MASTER_ORIGINAL_GRANTS_SIGNED_RESEARCH_2026-11-09.md`
+- `docs/I1_G_WARLOCK_ORIGINAL_INVOCATION_GUARDS_SIGNED_RESEARCH_2026-11-09.md`
+- `docs/I1_H_WARLOCK_ORIGINAL_ACQUISITION_SIGNED_RESEARCH_2026-11-10.md`
+- `docs/research/I2J_FORGE_TRANCHE2_RETIREMENT_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE2_SOURCE_2026-11-28.json`
+- `docs/research/forge-tranche2-workflows/validate-i1b-forge-story-nonce-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1c-forge-story-nonce-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1d-forge-trigger-inventory-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1e-wizard-original-finalizer-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1f-battle-master-original-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1g-warlock-original-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1h-warlock-original-local-auth.yml`
+- `scripts/audits/verify_forge_tranche2.mjs`
+- `scripts/test_i1b_forge_private_story_nonce_local_auth.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -28,11 +46,28 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/Forge_Warlock_Child_Completion_2026-11-06.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/I1_B_FORGE_STORY_NONCE_JOINT_NEGATIVE_2026-11-09.md`
+- `docs/I1_C_FORGE_STORY_COMPLETE_INTENT_RESEARCH_2026-11-09.md`
+- `docs/I1_D_FORGE_TRIGGER_INVENTORY_JOINT_2026-11-09.md`
+- `docs/I1_E_WIZARD_ORIGINAL_FINALIZER_SIGNED_RESEARCH_2026-11-09.md`
+- `docs/I1_F_BATTLE_MASTER_ORIGINAL_GRANTS_SIGNED_RESEARCH_2026-11-09.md`
+- `docs/I1_G_WARLOCK_ORIGINAL_INVOCATION_GUARDS_SIGNED_RESEARCH_2026-11-09.md`
+- `docs/I1_H_WARLOCK_ORIGINAL_ACQUISITION_SIGNED_RESEARCH_2026-11-10.md`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_EXECUTABLE_2026-11-27.tsv`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_PROGRESSION_2026-11-27.md`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_PR_SOURCE_2026-11-27.tsv`
 - `docs/research/I2J_FORGE_SOURCE_RETIREMENT_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE2_RETIREMENT_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE2_SOURCE_2026-11-28.json`
+- `docs/research/forge-tranche2-workflows/validate-i1b-forge-story-nonce-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1c-forge-story-nonce-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1d-forge-trigger-inventory-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1e-wizard-original-finalizer-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1f-battle-master-original-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1g-warlock-original-local-auth.yml`
+- `docs/research/forge-tranche2-workflows/validate-i1h-warlock-original-local-auth.yml`
 - `scripts/audits/i2j_origin_feat_p13_bridge_source.mjs`
+- `scripts/audits/verify_forge_tranche2.mjs`
 - `scripts/browser/i2j_mounted_lifecycle_dom.jsx`
 - `scripts/browser/i2j_mounted_lifecycle_reads.mjs`
 - `scripts/browser/verify_i2j_mounted_lifecycle.mjs`
@@ -56,24 +91,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/fixtures/i2j_proficiency_provenance_scratch_pg17.sql`
 - `scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql`
 - `scripts/integration/i2j/clean-main/forge-story-components.patch`
-- `scripts/integration/i2j/clean-main/prepare-mounted-forge.sh`
-- `scripts/integration/i2j/forge_advancement_equivalence.mjs`
-- `scripts/integration/i2j/forge_advancement_equivalence_stage.mjs`
-- `scripts/integration/i2j/mounted_starting_warlock.mjs`
-- `scripts/integration/i2j/origin_feat_repeatability_candidate_stage.mjs`
-- `scripts/integration/i2j/proficiency_provenance_candidate_stage.mjs`
-- `scripts/integration/i2j/shared_spell_resource_consumer_stage.mjs`
-- `scripts/integration/i2j/shared_spell_rest_recharge_stage.mjs`
-- `scripts/integration/i2j/signed_invocation_replacement_stage.mjs`
-- `scripts/integration/i2j/source_owned_effect_reversal_stage.mjs`
-- `scripts/integration/i2j/story_forge_lifecycle.mjs`
-- `scripts/integration/i2j/story_forge_lifecycle_sources.mjs`
-- `scripts/integration/i2j/test_origin_feat_alert_historical_signed.mjs`
-- `scripts/integration/i2j/test_origin_feat_pair_historical_signed.mjs`
-- `scripts/integration/i2j/test_warlock_earned_v5_signed.mjs`
-- `scripts/test_forge_immutable_creation_replay_local_auth.mjs`
-- `scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs`
-- … 5 more
+- … 23 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
