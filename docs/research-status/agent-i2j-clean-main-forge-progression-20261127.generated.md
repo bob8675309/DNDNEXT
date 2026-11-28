@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `d45bcf704cd092183cdc538afb224fb5e040136d` |
+| Exact source commit represented by this archive snapshot | `c64a5f13944a5ce3c59216686faf7beadca09150` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Consolidate original I1I–I1M Forge cases in disposable CI |
-| Files changed relative to main | 93 (58 non-docs; 35 docs) |
-| Last source commit | 23 files (9 non-docs; 14 authored docs) |
+| Last source commit title | Preserve Forge tranche four source and signed regressions |
+| Files changed relative to main | 109 (65 non-docs; 44 docs) |
+| Last source commit | 19 files (8 non-docs; 11 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,26 +20,22 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/I1_I_ELADRIN_ORIGINAL_SEASON_SIGNED_RESEARCH_2026-11-10.md`
-- `docs/I1_J_KHORAVAR_ORIGINAL_SKILL_VERSATILITY_SIGNED_RESEARCH_2026-11-10.md`
-- `docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md`
-- `docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md`
-- `docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md`
-- `docs/research/I2J_FORGE_TRANCHE3_EXECUTION_2026-11-28.md`
-- `docs/research/I2J_FORGE_TRANCHE3_SOURCE_2026-11-28.json`
-- `docs/research/forge-tranche3-workflows/validate-i1i-eladrin-original-local-auth.yml`
-- `docs/research/forge-tranche3-workflows/validate-i1j-khoravar-original-local-auth.yml`
-- `docs/research/forge-tranche3-workflows/validate-i1k-species-cantrip-original-local-auth.yml`
-- `docs/research/forge-tranche3-workflows/validate-i1l-artificer-original-local-auth.yml`
-- `docs/research/forge-tranche3-workflows/validate-i1m-artificer-legacy-local-auth.yml`
-- `scripts/audits/verify_forge_tranche3.mjs`
-- `scripts/fixtures/i1i_eladrin_original_materializer_pg17.sql`
-- `scripts/fixtures/i1j_khoravar_original_skill_versatility_pg17.sql`
-- `scripts/fixtures/i1k_species_cantrip_original_materializer_pg17.sql`
-- `scripts/fixtures/i1l_artificer_original_plan_materializer_pg17.sql`
-- `scripts/fixtures/i1l_artificer_projection_null_parent_candidate_pg17.sql`
-- `scripts/fixtures/i1m_artificer_legacy_projection_candidate_pg17.sql`
-- `scripts/fixtures/i1m_legacy_v2_source_guard_local_pg17.sql`
+- `docs/I1_N_LEGACY_PLAYER_SHEET_AUTHORITY_REVIEW_2026-11-11.md`
+- `docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json`
+- `docs/I1_O_CROSS_FAMILY_SIGNED_LEGACY_SHEET_RESEARCH_2026-11-11.md`
+- `docs/I1_P_EARNED_V5_REST_LEGACY_SHEET_RESEARCH_2026-11-11.md`
+- `docs/research/I2J_FORGE_TRANCHE4_EXECUTION_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE4_SOURCE_2026-11-28.json`
+- `docs/research/forge-tranche4-workflows/validate-i1n-legacy-sheet-census.yml`
+- `docs/research/forge-tranche4-workflows/validate-i1o-cross-family-legacy-local-auth.yml`
+- `docs/research/forge-tranche4-workflows/validate-i1p-earned-v5-rest-legacy-local-auth.yml`
+- `scripts/audits/verify_forge_tranche4.mjs`
+- `scripts/fixtures/i1o_original_progression_hp_shared_forge_pg17.sql`
+- `scripts/fixtures/i1o_progression_hp_legacy_mirror_candidate_pg17.sql`
+- `scripts/fixtures/i1p_earned_levelup_rest_mirror_candidate_pg17.sql`
+- `scripts/research/i1n_legacy_player_sheet_live_readonly_census.sql`
+- `scripts/test_i1p_earned_rest_local_auth.mjs`
+- `scripts/validate_i1n_legacy_sheet_census.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -60,6 +56,10 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md`
 - `docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md`
 - `docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md`
+- `docs/I1_N_LEGACY_PLAYER_SHEET_AUTHORITY_REVIEW_2026-11-11.md`
+- `docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json`
+- `docs/I1_O_CROSS_FAMILY_SIGNED_LEGACY_SHEET_RESEARCH_2026-11-11.md`
+- `docs/I1_P_EARNED_V5_REST_LEGACY_SHEET_RESEARCH_2026-11-11.md`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_EXECUTABLE_2026-11-27.tsv`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_PROGRESSION_2026-11-27.md`
 - `docs/research/I2J_CLEAN_MAIN_FORGE_PR_SOURCE_2026-11-27.tsv`
@@ -68,6 +68,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/I2J_FORGE_TRANCHE2_SOURCE_2026-11-28.json`
 - `docs/research/I2J_FORGE_TRANCHE3_EXECUTION_2026-11-28.md`
 - `docs/research/I2J_FORGE_TRANCHE3_SOURCE_2026-11-28.json`
+- `docs/research/I2J_FORGE_TRANCHE4_EXECUTION_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE4_SOURCE_2026-11-28.json`
 - `docs/research/forge-tranche2-workflows/validate-i1b-forge-story-nonce-local-auth.yml`
 - `docs/research/forge-tranche2-workflows/validate-i1c-forge-story-nonce-local-auth.yml`
 - `docs/research/forge-tranche2-workflows/validate-i1d-forge-trigger-inventory-local-auth.yml`
@@ -80,20 +82,14 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/forge-tranche3-workflows/validate-i1k-species-cantrip-original-local-auth.yml`
 - `docs/research/forge-tranche3-workflows/validate-i1l-artificer-original-local-auth.yml`
 - `docs/research/forge-tranche3-workflows/validate-i1m-artificer-legacy-local-auth.yml`
+- `docs/research/forge-tranche4-workflows/validate-i1n-legacy-sheet-census.yml`
+- `docs/research/forge-tranche4-workflows/validate-i1o-cross-family-legacy-local-auth.yml`
+- `docs/research/forge-tranche4-workflows/validate-i1p-earned-v5-rest-legacy-local-auth.yml`
 - `scripts/audits/i2j_origin_feat_p13_bridge_source.mjs`
 - `scripts/audits/verify_forge_tranche2.mjs`
 - `scripts/audits/verify_forge_tranche3.mjs`
-- `scripts/browser/i2j_mounted_lifecycle_dom.jsx`
-- `scripts/browser/i2j_mounted_lifecycle_reads.mjs`
-- `scripts/browser/verify_i2j_mounted_lifecycle.mjs`
-- `scripts/fixtures/c33_forge_full_component_browser_catalog_pg17.sql`
-- `scripts/fixtures/c33_forge_original_levelup_cancel_local_pg17.sql`
-- `scripts/fixtures/c33_forge_original_mog_guard_local_pg17.sql`
-- `scripts/fixtures/c33_forge_original_sprite_guard_local_pg17.sql`
-- `scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql`
-- `scripts/fixtures/forge_creation_replay_local_auth_pg17.sql`
-- `scripts/fixtures/i1d_forge_story_inventory_setup_pg17.sql`
-- … 43 more
+- `scripts/audits/verify_forge_tranche4.mjs`
+- … 59 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
