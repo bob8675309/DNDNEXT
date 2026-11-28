@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `2aec785c7bacbdebafec9c5fa8f6b7b87a5f30dd` |
+| Exact source commit represented by this archive snapshot | `37ef918cd220b0489f12b4ae8d2a7c3719b4fb88` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): exercise native multi-path receipt completeness |
+| Last source commit title | test(ci): detect correlated omissions with recursive tree enumeration |
 | Files changed relative to main | 341 (265 non-docs; 76 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
