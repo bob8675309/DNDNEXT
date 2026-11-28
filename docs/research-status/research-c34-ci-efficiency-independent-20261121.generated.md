@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `aefd944da8fe89f340936f557b0ad83ab6cc9236` |
+| Exact source commit represented by this archive snapshot | `992df7db73d8099c67d79df2d870c930eb532055` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject disagreement across synthetic Git evidence receipts |
+| Last source commit title | test(ci): connect native Git receipts to synthetic agreement validator |
 | Files changed relative to main | 341 (265 non-docs; 76 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
