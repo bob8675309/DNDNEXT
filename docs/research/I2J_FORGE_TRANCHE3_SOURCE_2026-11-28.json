@@ -1,0 +1,350 @@
+{
+  "base": "13f8bb307b149bbe6298d4bc87c58c1840bcc222",
+  "runner": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+  "runnerBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+  "prs": [
+    {
+      "pr": 357,
+      "base": "f6fe276a305e292ed343b1bae122924983fedc2d",
+      "head": "57730a4ae1e8a577ff88f2ab0f108188fa170bed",
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1i-eladrin-original-local-auth.yml",
+          "originalBlob": "ab02b5bbd468f1a517bef989e9fa7be349441fee",
+          "disposition": "exact copy",
+          "survivingPath": "docs/research/forge-tranche3-workflows/validate-i1i-eladrin-original-local-auth.yml",
+          "survivingBlob": "ab02b5bbd468f1a517bef989e9fa7be349441fee"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "9b72bc0b3a030e28b47f0b7205135c8d8b4c4d4b",
+          "disposition": "historical handoff",
+          "survivingRef": "57730a4ae1e8a577ff88f2ab0f108188fa170bed"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "bd7a29b99b498fc2d4c4a14f7f98904e044acb06",
+          "disposition": "historical handoff",
+          "survivingRef": "57730a4ae1e8a577ff88f2ab0f108188fa170bed"
+        },
+        {
+          "originalPath": "docs/I1_I_ELADRIN_ORIGINAL_SEASON_SIGNED_RESEARCH_2026-11-10.md",
+          "originalBlob": "102c981eb39abb3f4d3aee69a4f41b1aa215ca5e",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_I_ELADRIN_ORIGINAL_SEASON_SIGNED_RESEARCH_2026-11-10.md",
+          "survivingBlob": "102c981eb39abb3f4d3aee69a4f41b1aa215ca5e"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1i_eladrin_original_materializer_pg17.sql",
+          "originalBlob": "323ef20258d8b3a7c7bc96e0b1d279ba755fcce5",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1i_eladrin_original_materializer_pg17.sql",
+          "survivingBlob": "323ef20258d8b3a7c7bc96e0b1d279ba755fcce5"
+        },
+        {
+          "originalPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "originalBlob": "f92e1f790c1fb4494f2a98b54f99e1370a2cc43d",
+          "disposition": "combined assertion region",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c"
+        }
+      ],
+      "region": {
+        "lines": [
+          1000,
+          1118
+        ],
+        "addedLines": 122,
+        "sha256": "6b2e283eb690f73761241caa17c415ade2c54b3cdefc12d6449e448634011197"
+      },
+      "markers": [
+        "I1I-01",
+        "I1I-02",
+        "I1I-03",
+        "I1I-04",
+        "I1I-05",
+        "I1I-06",
+        "I1I-07",
+        "I1I-08"
+      ]
+    },
+    {
+      "pr": 358,
+      "base": "57730a4ae1e8a577ff88f2ab0f108188fa170bed",
+      "head": "969dd5b00ed4b8dc4491fed412e37288e4d5fdbf",
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1j-khoravar-original-local-auth.yml",
+          "originalBlob": "13f8cd737e4a581bb4d17ce1d57d8887909fe860",
+          "disposition": "exact copy",
+          "survivingPath": "docs/research/forge-tranche3-workflows/validate-i1j-khoravar-original-local-auth.yml",
+          "survivingBlob": "13f8cd737e4a581bb4d17ce1d57d8887909fe860"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "702605d66a962355a83fafce5bd4bf09959cd7a2",
+          "disposition": "historical handoff",
+          "survivingRef": "969dd5b00ed4b8dc4491fed412e37288e4d5fdbf"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "b3486065abcb7fb9cb736c45cda78beb878fb6ea",
+          "disposition": "historical handoff",
+          "survivingRef": "969dd5b00ed4b8dc4491fed412e37288e4d5fdbf"
+        },
+        {
+          "originalPath": "docs/I1_J_KHORAVAR_ORIGINAL_SKILL_VERSATILITY_SIGNED_RESEARCH_2026-11-10.md",
+          "originalBlob": "a7298e5fa6483d7cfc52557230530fca71d8fc3d",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_J_KHORAVAR_ORIGINAL_SKILL_VERSATILITY_SIGNED_RESEARCH_2026-11-10.md",
+          "survivingBlob": "a7298e5fa6483d7cfc52557230530fca71d8fc3d"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1j_khoravar_original_skill_versatility_pg17.sql",
+          "originalBlob": "d84d149b5bc4ef0e62f69a048ab77620f472a94a",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1j_khoravar_original_skill_versatility_pg17.sql",
+          "survivingBlob": "d84d149b5bc4ef0e62f69a048ab77620f472a94a"
+        },
+        {
+          "originalPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "originalBlob": "ca1b91abd58faa77ee521225507a3da2bacff8ea",
+          "disposition": "combined assertion region",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c"
+        }
+      ],
+      "region": {
+        "lines": [
+          1120,
+          1259
+        ],
+        "addedLines": 142,
+        "sha256": "33581598f89781bd467a980e1a9dfc52ff3887b04f7ee4c4363343cd7313e473"
+      },
+      "markers": [
+        "I1J-01",
+        "I1J-02",
+        "I1J-03",
+        "I1J-04",
+        "I1J-05",
+        "I1J-06",
+        "I1J-07",
+        "I1J-08",
+        "I1J-09"
+      ]
+    },
+    {
+      "pr": 359,
+      "base": "969dd5b00ed4b8dc4491fed412e37288e4d5fdbf",
+      "head": "d0f6aad93772cbadee5c5547b37cbaf18de3ddd2",
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1k-species-cantrip-original-local-auth.yml",
+          "originalBlob": "df4b0e39459fe8d371230c77a5b6131d5a29a637",
+          "disposition": "exact copy",
+          "survivingPath": "docs/research/forge-tranche3-workflows/validate-i1k-species-cantrip-original-local-auth.yml",
+          "survivingBlob": "df4b0e39459fe8d371230c77a5b6131d5a29a637"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "4d243e69556b9b1f3c79206f79faed6fb7900595",
+          "disposition": "historical handoff",
+          "survivingRef": "d0f6aad93772cbadee5c5547b37cbaf18de3ddd2"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "fd1d75e61086370590e559b73819981a1b645aad",
+          "disposition": "historical handoff",
+          "survivingRef": "d0f6aad93772cbadee5c5547b37cbaf18de3ddd2"
+        },
+        {
+          "originalPath": "docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md",
+          "originalBlob": "1ff7ffcba43d95e850fbb34adb3f2e826b5e52c1",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md",
+          "survivingBlob": "1ff7ffcba43d95e850fbb34adb3f2e826b5e52c1"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1k_species_cantrip_original_materializer_pg17.sql",
+          "originalBlob": "5af193bb5f3de0cb84a1ba83b081b9d76a471a6a",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1k_species_cantrip_original_materializer_pg17.sql",
+          "survivingBlob": "5af193bb5f3de0cb84a1ba83b081b9d76a471a6a"
+        },
+        {
+          "originalPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "originalBlob": "723cb3c220aea09a59a79000dc202b2507300fc1",
+          "disposition": "combined assertion region",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c"
+        }
+      ],
+      "region": {
+        "lines": [
+          1261,
+          1415
+        ],
+        "addedLines": 157,
+        "sha256": "f8ff53206f9456850b5abcf5dc8dbc26ae4644614d15f865a76f229f84a3af4b"
+      },
+      "markers": [
+        "I1K-01",
+        "I1K-02",
+        "I1K-03",
+        "I1K-04",
+        "I1K-05",
+        "I1K-06",
+        "I1K-07",
+        "I1K-08",
+        "I1K-09"
+      ]
+    },
+    {
+      "pr": 360,
+      "base": "d0f6aad93772cbadee5c5547b37cbaf18de3ddd2",
+      "head": "4763a00a6a9afc387090b2853754dd22a7544b80",
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1l-artificer-original-local-auth.yml",
+          "originalBlob": "c2c141977da54917e9c0a2469040eea7bc8c76be",
+          "disposition": "exact copy",
+          "survivingPath": "docs/research/forge-tranche3-workflows/validate-i1l-artificer-original-local-auth.yml",
+          "survivingBlob": "c2c141977da54917e9c0a2469040eea7bc8c76be"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "6dfa41238dd86342f24eb3496b6900946270986f",
+          "disposition": "historical handoff",
+          "survivingRef": "4763a00a6a9afc387090b2853754dd22a7544b80"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "31557264bb477e6a1775e87a89f7235fabac919c",
+          "disposition": "historical handoff",
+          "survivingRef": "4763a00a6a9afc387090b2853754dd22a7544b80"
+        },
+        {
+          "originalPath": "docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md",
+          "originalBlob": "7fc6c5d8bf1134ce5b1202e51b1b438f58636183",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md",
+          "survivingBlob": "7fc6c5d8bf1134ce5b1202e51b1b438f58636183"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1l_artificer_original_plan_materializer_pg17.sql",
+          "originalBlob": "975d92fa5fef8f77e4fb690921ebba84113dfa41",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1l_artificer_original_plan_materializer_pg17.sql",
+          "survivingBlob": "975d92fa5fef8f77e4fb690921ebba84113dfa41"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1l_artificer_projection_null_parent_candidate_pg17.sql",
+          "originalBlob": "f8e01104bf8d6cccf144808235dcacb372d843ff",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1l_artificer_projection_null_parent_candidate_pg17.sql",
+          "survivingBlob": "f8e01104bf8d6cccf144808235dcacb372d843ff"
+        },
+        {
+          "originalPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "originalBlob": "dd61d4fd760d9971f14ea7f08f17f59265d172b9",
+          "disposition": "combined assertion region",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c"
+        }
+      ],
+      "region": {
+        "lines": [
+          1417,
+          1597
+        ],
+        "addedLines": 183,
+        "sha256": "3d318c54ebeade2f2e126ad9d6813ed82eb14fe7ffe989e39cf1ca48ce6c6161"
+      },
+      "markers": [
+        "I1L-01",
+        "I1L-02",
+        "I1L-03",
+        "I1L-04",
+        "I1L-05",
+        "I1L-06",
+        "I1L-07",
+        "I1L-08",
+        "I1L-09",
+        "I1L-10",
+        "I1L-11",
+        "I1L-12"
+      ]
+    },
+    {
+      "pr": 361,
+      "base": "4763a00a6a9afc387090b2853754dd22a7544b80",
+      "head": "99f8000994fd9194ebe21ab0801636ad24ad6760",
+      "files": [
+        {
+          "originalPath": ".github/workflows/validate-i1m-artificer-legacy-local-auth.yml",
+          "originalBlob": "07b5c25d2e60e1bef1fdefdfdcd53a142a240d30",
+          "disposition": "exact copy",
+          "survivingPath": "docs/research/forge-tranche3-workflows/validate-i1m-artificer-legacy-local-auth.yml",
+          "survivingBlob": "07b5c25d2e60e1bef1fdefdfdcd53a142a240d30"
+        },
+        {
+          "originalPath": "docs/ACTIVE_WORK.md",
+          "originalBlob": "7c07b44ad53b369bc2fba149fcb9541b85624c56",
+          "disposition": "historical handoff",
+          "survivingRef": "99f8000994fd9194ebe21ab0801636ad24ad6760"
+        },
+        {
+          "originalPath": "docs/HANDOFF_LOG.md",
+          "originalBlob": "36e464dd8cfc13f48905cc702a3236814f4defe4",
+          "disposition": "historical handoff",
+          "survivingRef": "99f8000994fd9194ebe21ab0801636ad24ad6760"
+        },
+        {
+          "originalPath": "docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md",
+          "originalBlob": "4a0e1b08e21fe0679c25a821896565c4de86c1f7",
+          "disposition": "exact copy",
+          "survivingPath": "docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md",
+          "survivingBlob": "4a0e1b08e21fe0679c25a821896565c4de86c1f7"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1m_artificer_legacy_projection_candidate_pg17.sql",
+          "originalBlob": "0d439a30e35d8504b5bd24a51a71746dfd38dcba",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1m_artificer_legacy_projection_candidate_pg17.sql",
+          "survivingBlob": "0d439a30e35d8504b5bd24a51a71746dfd38dcba"
+        },
+        {
+          "originalPath": "scripts/fixtures/i1m_legacy_v2_source_guard_local_pg17.sql",
+          "originalBlob": "0d4ad2ab541ea4904ed5981954daa325757f028f",
+          "disposition": "exact copy",
+          "survivingPath": "scripts/fixtures/i1m_legacy_v2_source_guard_local_pg17.sql",
+          "survivingBlob": "0d4ad2ab541ea4904ed5981954daa325757f028f"
+        },
+        {
+          "originalPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "originalBlob": "51b67dbc475be4b6d95f10283bb12e0b2b4f1caf",
+          "disposition": "combined assertion region",
+          "survivingPath": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+          "survivingBlob": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c"
+        }
+      ],
+      "region": {
+        "lines": [
+          1599,
+          1691
+        ],
+        "addedLines": 96,
+        "sha256": "7625111e9df7a7c8e81ad7e84ca2f772f7cf0d7c41487b8cdfc58b2624cc8958"
+      },
+      "markers": [
+        "I1M-01",
+        "I1M-02",
+        "I1M-03",
+        "I1M-04",
+        "I1M-05",
+        "I1M-06"
+      ]
+    }
+  ]
+}

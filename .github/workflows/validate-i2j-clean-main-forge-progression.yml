@@ -123,10 +123,20 @@ jobs:
             "$RUNNER_TEMP/i2j-equivalence/i2j-mounted-j168-equivalence.json"
   warlock-original-guards-joint-signed:
     if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: mounted
+            project: i1h-warlock-original-acquisition-local-only
+          - profile: original-i1i-i1m
+            project: i1im-original-forge-local-only
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
       CI: 'true'
+      FORGE_FIXTURE_PROFILE: ${{ matrix.profile }}
+      FORGE_FIXTURE_PROJECT: ${{ matrix.project }}
       PGHOST: '127.0.0.1'
       PGPORT: '55622'
       PGUSER: postgres
@@ -148,16 +158,18 @@ jobs:
           node scripts/validate_i1d_trigger_gap_manifest.mjs
           node --check scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs
           node scripts/validate_forge_immutable_creation_replay.mjs
+          node scripts/audits/verify_forge_tranche3.mjs
       - name: Install existing pinned application dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install isolated mounted browser tools
-        if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+        if: matrix.profile == 'mounted'
         run: |
           npm install --prefix "$RUNNER_TEMP/i2j-mounted-tools" --no-audit --no-fund --no-progress esbuild@0.25.12 playwright-core@1.56.1
           CHROME="$(command -v google-chrome || command -v chromium)"
           test -x "$CHROME"
           printf 'C33_BROWSER_TOOL_ROOT=%s\nC33_BROWSER_CHROME=%s\n' "$RUNNER_TEMP/i2j-mounted-tools" "$CHROME" >> "$GITHUB_ENV"
       - name: Run the original J169 Chromium successor on current-main components
+        if: matrix.profile == 'mounted'
         run: |
           CI=true DNDNEXT_FORGE_BROWSER_FIXTURE_ONLY=1 \
             FORGE_BROWSER_TOOL_ROOT="$C33_BROWSER_TOOL_ROOT" \
@@ -165,6 +177,7 @@ jobs:
             node scripts/browser/verify_forge_warlock_choice_dom.mjs
           echo '::notice title=Original browser successor::J169 passed on current-main components.'
       - name: Compose exact Story Forge components in a disposable checkout
+        if: matrix.profile == 'mounted'
         run: |
           mounted=$(mktemp -d "$RUNNER_TEMP/i2j-mounted-source.XXXXXX")
           bash scripts/integration/i2j/clean-main/prepare-mounted-forge.sh "$mounted"
@@ -173,8 +186,8 @@ jobs:
       - name: Configure isolated PostgreSQL 17 + GoTrue
         run: |
           mkdir -p "$RUNNER_TEMP/i1h-local/supabase"
-          cat > "$RUNNER_TEMP/i1h-local/supabase/config.toml" <<'TOML'
-          project_id = "i1h-warlock-original-acquisition-local-only"
+          cat > "$RUNNER_TEMP/i1h-local/supabase/config.toml" <<TOML
+          project_id = "$FORGE_FIXTURE_PROJECT"
           [api]
           port = 55621
           [db]
@@ -203,19 +216,36 @@ jobs:
           set +a
           export DNDNEXT_I1G_LOCAL_URL='http://127.0.0.1:55621'
           export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
-          cd "$I2J_MOUNTED_SOURCE"
+          if [[ "$FORGE_FIXTURE_PROFILE" == mounted ]]; then
+            cd "$I2J_MOUNTED_SOURCE"
+          fi
           psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 \
             -f scripts/fixtures/forge_creation_replay_local_auth_pg17.sql
           psql -X -v ON_ERROR_STOP=1 \
             -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
-          if [[ "$GITHUB_REF" == refs/heads/agent/i2j-clean-main-forge-progression-20261127 ]]; then
-            export DNDNEXT_I2J_STORY_LIFECYCLE=DISPOSABLE_I1H_ONLY
-            export DNDNEXT_I2J_MOUNTED_LIFECYCLE=DISPOSABLE_I1H_BROWSER_ONLY
-          fi
-          export DNDNEXT_MOUNTED_J168_RECEIPT="$RUNNER_TEMP/i2j-mounted-j168-equivalence.json"
+          test -z "${DNDNEXT_I1O_LOCAL_CONFIRM:-}"
+          case "$FORGE_FIXTURE_PROFILE" in
+            mounted)
+              export DNDNEXT_I2J_STORY_LIFECYCLE=DISPOSABLE_I1H_ONLY
+              export DNDNEXT_I2J_MOUNTED_LIFECYCLE=DISPOSABLE_I1H_BROWSER_ONLY
+              export DNDNEXT_MOUNTED_J168_RECEIPT="$RUNNER_TEMP/i2j-mounted-j168-equivalence.json"
+              ;;
+            original-i1i-i1m)
+              export DNDNEXT_I1I_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+              export DNDNEXT_I1J_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+              export DNDNEXT_I1K_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+              export DNDNEXT_I1L_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+              export DNDNEXT_I1M_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+              ;;
+            *) exit 1 ;;
+          esac
           node scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs | tee "$RUNNER_TEMP/forge-tranche2-combined.log"
           node scripts/audits/verify_forge_tranche2.mjs combined "$RUNNER_TEMP/forge-tranche2-combined.log"
+          if [[ "$FORGE_FIXTURE_PROFILE" == original-i1i-i1m ]]; then
+            node scripts/audits/verify_forge_tranche3.mjs "$RUNNER_TEMP/forge-tranche2-combined.log"
+          fi
       - name: Upload signed mounted J168 receipt
+        if: matrix.profile == 'mounted'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: i2j-mounted-j168-equivalence
@@ -232,9 +262,9 @@ jobs:
       - name: Verify joined fixture containers were removed
         if: always() && github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
         run: |
-          containers=$(docker ps -a --filter name=i1h-warlock-original-acquisition-local-only --format '{{.Names}}')
+          containers=$(docker ps -a --filter "name=$FORGE_FIXTURE_PROJECT" --format '{{.Names}}')
           test -z "$containers"
-          echo '::notice title=Disposable database teardown::No joined I1-H project containers remain.'
+          echo "::notice title=Disposable database teardown::No joined project containers remain for $FORGE_FIXTURE_PROJECT."
   historical-i1b-story-nonce:
     if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
     runs-on: ubuntu-latest
