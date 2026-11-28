@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/i2j-levelup-v2-source-preflight-20261123` |
-| Exact source commit represented by this archive snapshot | `a657d9b0beffd2ccddecebfc5a47e55bbdcbf0e8` |
+| Exact source commit represented by this archive snapshot | `26a743fec13cd5d885dd55a2a8b740cd2f1ec861` |
 | Compared with | `9437b9d0a2bedc3ba78110c612543f6033674a72` (main comparison base) |
-| Last source commit title | docs(i2j): record owner-approved ten PR retirements and durable successor custody |
-| Files changed relative to main | 331 (227 non-docs; 104 docs) |
+| Last source commit title | docs: verify Forge tranche 3 source preflight and execution gap |
+| Files changed relative to main | 332 (227 non-docs; 105 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_TRANCHE1_2_OWNER_RETIREMENT_RECEIPT_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE3_SOURCE_PREFLIGHT_2026-11-28.md`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/MapPageClient.js`
 - `components/NewNpcModalV3.js`
 - `components/NewNpcModalV3Refined.js`
-- … 281 more
+- … 282 more
 
 ## Trust and update procedure
 
