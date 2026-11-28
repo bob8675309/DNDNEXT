@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/i2j-levelup-v2-source-preflight-20261123` |
-| Exact source commit represented by this archive snapshot | `26a743fec13cd5d885dd55a2a8b740cd2f1ec861` |
+| Exact source commit represented by this archive snapshot | `f071c4ff1cf68d1918ade8eead8e1afd0ec13d21` |
 | Compared with | `9437b9d0a2bedc3ba78110c612543f6033674a72` (main comparison base) |
-| Last source commit title | docs: verify Forge tranche 3 source preflight and execution gap |
-| Files changed relative to main | 332 (227 non-docs; 105 docs) |
+| Last source commit title | docs: verify tranche 3 original test bodies and prepare Codex consolidation |
+| Files changed relative to main | 333 (227 non-docs; 106 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_TRANCHE3_SOURCE_PREFLIGHT_2026-11-28.md`
+- `docs/research/I2J_FORGE_TRANCHE3_CODEX_HANDOFF_2026-11-28.md`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/MapPageClient.js`
 - `components/NewNpcModalV3.js`
 - `components/NewNpcModalV3Refined.js`
-- … 282 more
+- … 283 more
 
 ## Trust and update procedure
 
