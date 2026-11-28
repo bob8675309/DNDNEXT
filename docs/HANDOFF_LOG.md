@@ -1546,3 +1546,7 @@ Codex exact executable `fa9f39f1e24ea66609ad4628f5e42fe2dd9dce81`, [signed job 1
 
 > **2026-11-28 UTC — Clean-main Forge candidate independently verified (research only).** [Review](research/I2J_CLEAN_MAIN_FORGE_INDEPENDENT_REVIEW_2026-11-28.md): owner f8eaa898 exact 3/3 CI green; candidate ea07f2ac 3/3 workflows, four signed/browser/comparator jobs passed, one pre-existing replay guard skipped. Complete trees preserve main runtime and all 47 candidate executable paths match inventory; 930 original matrix rows verified, two evolving doc fingerprints stale. **ONE NEXT:** exact J168/J169 starting-level-two specimen through mounted Story wrapper on candidate and per-PR retirement disposition for #332–334, retain #345 release HOLD. No merge, closure, hosted SQL, map, runtime or deployment.
 
+
+
+> **2026-11-28 — First Forge source-retirement tranche recommendation (owner decision pending).** [Independent review](research/I2J_FORGE_FIRST_TRANCHE_INDEPENDENT_DECISION_2026-11-28.md): clean-main c3e9eef8 exact 3/3 workflows, STORY-J168-01–04 all verified in actual job logs; original J164–169/LIFE/MOUNT/REPLACE and teardown retained. No runtime changes. #332–334 recommended close unmerged only after owner confirms durable candidate custody and final pre-closure check. #345 release held. **ONE NEXT:** Codex consolidate #350–356 I1B–H original runner/workflow/dossier custody and case parity, reuse existing executable chain. No merge/closure/production change.
+
