@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-11-28T12:21:57Z | research/c34-ci-efficiency-independent-20261121 (8bd561118b14fc762fe8b0d06dbd94bf927fb2f2) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-11-28T14:30:09Z | research/c34-ci-efficiency-independent-20261121 (f10ebbd9dc0e09398e2fba3af22a7bcc69393260) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
