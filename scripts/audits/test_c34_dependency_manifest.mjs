@@ -1073,3 +1073,56 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
     console.log('Native raw Git evidence: 9 assertions; regular blob identity only, closure unresolved');
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
+
+
+// Consolidated synthetic receipt agreement. Not an event authentication or release gate.
+{
+  function agree(expected, ancestry, names, raw, treePins) {
+    const sha=x=>typeof x==='string'&&/^[0-9a-f]{40}$/.test(x)&&!/^0+$/.test(x);
+    if (!expected || !ancestry || !names || !raw || !treePins ||
+        ![expected.base,expected.head,ancestry.mergeBase].every(sha) ||
+        expected.base===expected.head || ancestry.base!==expected.base ||
+        ancestry.head!==expected.head || ancestry.unique!==true) return false;
+    for(const receipt of [names,raw,treePins])
+      if(receipt.from!==ancestry.mergeBase || receipt.to!==expected.head ||
+         receipt.complete!==true || !Array.isArray(receipt.rows) ||
+         !receipt.rows.length || receipt.rows.length>=300) return false;
+    const paths=new Set(names.rows);
+    if(paths.size!==names.rows.length || raw.rows.length!==paths.size ||
+       treePins.rows.length!==paths.size) return false;
+    const pins=new Map();
+    for(const row of treePins.rows){
+      if(!row || pins.has(row.path) || !paths.has(row.path)) return false;
+      pins.set(row.path,row);
+    }
+    for(const row of raw.rows){
+      if(!row || !paths.delete(row.path) || typeof row.path!=='string' ||
+         /[\x00-\x1f\x7f\\]/.test(row.path) ||
+         row.path.split('/').some(p=>!p||p==='.'||p==='..') ||
+         !sha(row.oldBlob)||!sha(row.newBlob)||row.oldBlob===row.newBlob) return false;
+      const pin=pins.get(row.path);
+      if(!pin || pin.oldMode!=='100644'||pin.newMode!=='100644'||
+         pin.oldBlob!==row.oldBlob||pin.newBlob!==row.newBlob) return false;
+    }
+    return paths.size===0;
+  }
+  const id=n=>String(n).repeat(40);
+  const expected={base:id(1),head:id(2)};
+  const ancestry={...expected,mergeBase:id(3),unique:true};
+  const envelope={from:id(3),to:id(2),complete:true};
+  const row={path:'docs/synthetic.md',oldBlob:id(4),newBlob:id(5)};
+  const names={...envelope,rows:[row.path]};
+  const raw={...envelope,rows:[row]};
+  const treePins={...envelope,rows:[{...row,oldMode:'100644',newMode:'100644'}]};
+  assert.equal(agree(expected,ancestry,names,raw,treePins),true);
+  assert.equal(agree(expected,{...ancestry,unique:false},names,raw,treePins),false);
+  assert.equal(agree(expected,{...ancestry,head:id(6)},names,raw,treePins),false);
+  assert.equal(agree(expected,ancestry,{...names,from:id(1)},raw,treePins),false);
+  assert.equal(agree(expected,ancestry,names,{...raw,to:id(6)},treePins),false);
+  assert.equal(agree(expected,ancestry,names,{...raw,complete:false},treePins),false);
+  assert.equal(agree(expected,ancestry,{...names,rows:['docs/other.md']},raw,treePins),false);
+  assert.equal(agree(expected,ancestry,names,{...raw,rows:[{...row,newBlob:id(6)}]},treePins),false);
+  assert.equal(agree(expected,ancestry,names,raw,{...treePins,rows:[{...treePins.rows[0],newMode:'100755'}]}),false);
+  assert.equal(agree(expected,ancestry,{...names,rows:[row.path,row.path]},raw,treePins),false);
+  console.log('Synthetic receipt agreement: endpoint, path and tree-pin consistency; native integration and closure unresolved');
+}
