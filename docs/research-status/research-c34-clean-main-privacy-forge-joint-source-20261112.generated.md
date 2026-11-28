@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `b4f1f38f9e32177a095e374b2888dff339978c90` |
+| Exact source commit represented by this archive snapshot | `cf08099cf38ea75b13700bc7f52d5eb2ddfa87b4` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): corroborate original J164-J166 job receipts |
+| Last source commit title | docs(c34): reconcile J166 historical artifact availability |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
