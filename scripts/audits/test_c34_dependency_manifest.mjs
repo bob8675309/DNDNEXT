@@ -1124,5 +1124,78 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
   assert.equal(agree(expected,ancestry,names,{...raw,rows:[{...row,newBlob:id(6)}]},treePins),false);
   assert.equal(agree(expected,ancestry,names,raw,{...treePins,rows:[{...treePins.rows[0],newMode:'100755'}]}),false);
   assert.equal(agree(expected,ancestry,{...names,rows:[row.path,row.path]},raw,treePins),false);
+
+  // Native consolidated receipt fixture: independent tree lookups, not copied raw pins.
+  {
+    const {execFileSync}=await import('node:child_process');
+    const {mkdtempSync,rmSync}=await import('node:fs');
+    const {tmpdir}=await import('node:os');
+    const {join}=await import('node:path');
+    const dir=mkdtempSync(join(tmpdir(),'c34-agreement-'));
+    const env={PATH:process.env.PATH,HOME:dir,GIT_CONFIG_NOSYSTEM:'1',
+      GIT_CONFIG_GLOBAL:join(dir,'empty-config'),GIT_NO_REPLACE_OBJECTS:'1',
+      GIT_AUTHOR_NAME:'Synthetic',GIT_AUTHOR_EMAIL:'synthetic@example.invalid',
+      GIT_COMMITTER_NAME:'Synthetic',GIT_COMMITTER_EMAIL:'synthetic@example.invalid'};
+    const git=(args,input)=>execFileSync('git',args,{cwd:dir,env,input,timeout:10000,maxBuffer:65536,stdio:['pipe','pipe','pipe']});
+    const str=(args,input)=>git(args,input).toString().trim();
+    const fields=bytes=>{
+      assert.ok(bytes.length && bytes.at(-1)===0);
+      return new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(bytes).slice(0,-1).split('\0');
+    };
+    try {
+      git(['init','--quiet','--object-format=sha1']);
+      const file='candidate space.md';
+      const blob=s=>str(['hash-object','-w','--stdin'],s);
+      const tree=(id,mode='100644')=>str(['mktree'],mode+' blob '+id+'\t'+file+'\n');
+      const commit=(t,parent,msg)=>str(['commit-tree',t,...(parent?['-p',parent]:[]),'-m',msg]);
+      const original=tree(blob('before')), modified=tree(blob('after'));
+      const root=commit(original,null,'root');
+      const base=commit(original,root,'base');
+      const head=commit(modified,root,'head');
+      function collect(base,head){
+        const bases=str(['merge-base','--all',base,head]).split('\n');
+        assert.equal(bases.length,1);
+        const from=bases[0],to=head;
+        const args=['-z','--no-renames','--no-ext-diff','--no-textconv','--ignore-submodules=none',from,to,'--'];
+        const names=fields(git(['diff','--name-status',...args]));
+        const raw=fields(git(['diff','--raw','--no-abbrev',...args]));
+        assert.equal(names.length%2,0);assert.equal(raw.length%2,0);
+        const nameRows=[],rawRows=[],pins=[];
+        for(let i=0;i<names.length;i+=2){
+          assert.equal(names[i],'M');nameRows.push(names[i+1]);
+        }
+        for(let i=0;i<raw.length;i+=2){
+          const m=/^:100644 100644 ([0-9a-f]{40}) ([0-9a-f]{40}) M$/.exec(raw[i]);
+          assert.ok(m);rawRows.push({path:raw[i+1],oldBlob:m[1],newBlob:m[2]});
+        }
+        const entry=(commit,path)=>{
+          const rows=fields(git(['--literal-pathspecs','ls-tree','-z',commit,'--',path]));
+          assert.equal(rows.length,1);
+          const m=/^([0-7]{6}) blob ([0-9a-f]{40})\t(.*)$/.exec(rows[0]);
+          assert.ok(m);assert.equal(m[3],path);
+          assert.equal(str(['cat-file','-t',m[2]]),'blob');
+          return {mode:m[1],blob:m[2]};
+        };
+        for(const path of nameRows){
+          const a=entry(from,path),b=entry(to,path);
+          pins.push({path,oldMode:a.mode,newMode:b.mode,oldBlob:a.blob,newBlob:b.blob});
+        }
+        const receipt=rows=>({from,to,complete:true,rows});
+        return [{base,head},{base,head,mergeBase:from,unique:true},receipt(nameRows),receipt(rawRows),receipt(pins)];
+      }
+      const receipts=collect(base,head);
+      assert.equal(receipts[1].mergeBase,root);
+      assert.equal(agree(...receipts),true);
+      const wrong=structuredClone(receipts);
+      wrong[4].rows[0].newBlob=wrong[4].rows[0].oldBlob;
+      assert.equal(agree(...wrong),false);
+      const wrongBase=structuredClone(receipts);wrongBase[2].from=base;
+      assert.equal(agree(...wrongBase),false);
+      const executable=commit(tree(blob('after'),'100755'),root,'executable');
+      assert.throws(()=>collect(base,executable));
+      console.log('Native consolidated receipt fixture: ancestry, name/raw diff and independent tree lookup agree; no release authority');
+    }finally{rmSync(dir,{recursive:true,force:true});}
+  }
+
   console.log('Synthetic receipt agreement: endpoint, path and tree-pin consistency; native integration and closure unresolved');
 }
