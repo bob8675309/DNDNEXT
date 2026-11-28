@@ -1212,6 +1212,45 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       const reordered=structuredClone(multi);
       reordered[3].rows.reverse();reordered[4].rows.reverse();
       assert.equal(agree(...reordered),true);
+      // Independent full recursive tree enumeration detects correlated omissions.
+      function completeTree(commitId) {
+        const bytes=git(['ls-tree','-r','-z','--full-tree',commitId]);
+        const rows=new Map();
+        for(const field of bytes.length?fields(bytes):[]){
+          const m=/^([0-7]{6}) (blob|commit) ([0-9a-f]{40})\t(.+)$/.exec(field);
+          assert.ok(m);
+          assert.ok(!rows.has(m[4]));
+          rows.set(m[4],{mode:m[1],type:m[2],blob:m[3]});
+        }
+        return rows;
+      }
+      function completeAgreement(receipts) {
+        try {
+          if(!agree(...receipts)) return false;
+          const {mergeBase}=receipts[1],{head}=receipts[0];
+          const before=completeTree(mergeBase),after=completeTree(head);
+          const changed=new Map();
+          for(const path of new Set([...before.keys(),...after.keys()])){
+            const a=before.get(path),b=after.get(path);
+            if(!a||!b) return false;
+            if(a.mode===b.mode&&a.type===b.type&&a.blob===b.blob) continue;
+            if(a.mode!=='100644'||b.mode!=='100644'||a.type!=='blob'||b.type!=='blob') return false;
+            changed.set(path,{oldBlob:a.blob,newBlob:b.blob});
+          }
+          return changed.size===receipts[3].rows.length &&
+            receipts[3].rows.every(row=>{
+              const pin=changed.get(row.path);
+              return pin && pin.oldBlob===row.oldBlob && pin.newBlob===row.newBlob;
+            });
+        } catch {return false;}
+      }
+      assert.equal(completeAgreement(multi),true);
+      assert.equal(completeAgreement(reordered),true);
+      const correlated=structuredClone(multi);
+      for(const i of [2,3,4]) correlated[i].rows=correlated[i].rows.filter(row=>(typeof row==='string'?row:row.path)!==second);
+      assert.equal(agree(...correlated),true);
+      assert.equal(completeAgreement(correlated),false);
+      console.log('Recursive tree enumeration detects correlated omission; synthetic evidence only');
       const deleted=commit(tree(blob('three')),multiRoot,'multi deletion');
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
