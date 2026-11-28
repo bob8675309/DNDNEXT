@@ -1191,6 +1191,30 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(agree(...wrong),false);
       const wrongBase=structuredClone(receipts);wrongBase[2].from=base;
       assert.equal(agree(...wrongBase),false);
+      const second='candidate [2].md';
+      const multiTree=(a,b)=>str(['mktree'],
+        '100644 blob '+a+'\t'+file+'\n100644 blob '+b+'\t'+second+'\n');
+      const multiRoot=commit(multiTree(blob('one'),blob('two')),null,'multi root');
+      const multiBase=commit(multiTree(blob('one'),blob('two')),multiRoot,'multi base');
+      const multiHead=commit(multiTree(blob('three'),blob('four')),multiRoot,'multi head');
+      const multi=collect(multiBase,multiHead);
+      assert.equal(multi[1].mergeBase,multiRoot);
+      assert.deepEqual(new Set(multi[2].rows),new Set([file,second]));
+      assert.equal(agree(...multi),true);
+      for(const index of [2,3,4]){
+        const partial=structuredClone(multi);
+        partial[index].rows.pop();
+        assert.equal(agree(...partial),false);
+        const incomplete=structuredClone(multi);
+        incomplete[index].complete=false;
+        assert.equal(agree(...incomplete),false);
+      }
+      const reordered=structuredClone(multi);
+      reordered[3].rows.reverse();reordered[4].rows.reverse();
+      assert.equal(agree(...reordered),true);
+      const deleted=commit(tree(blob('three')),multiRoot,'multi deletion');
+      assert.throws(()=>collect(multiBase,deleted));
+      console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
       assert.throws(()=>collect(base,executable));
       console.log('Native consolidated receipt fixture: ancestry, name/raw diff and independent tree lookup agree; no release authority');
