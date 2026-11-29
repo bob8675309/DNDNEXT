@@ -1360,9 +1360,11 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
 
       // A correlated forged merge-base receipt must not establish native closure.
       const forgedBase=structuredClone(graphReceipts);
-      forgedBase[0].base=graphHead;
-      forgedBase[1].base=graphHead;
-      // The true merge base of head with itself is head, not graphBase.
+      // Distinct endpoints are required by the receipt agreement model.
+      const descendant=commit(graphDir(graphEntries('new')),graphHead,'descendant');
+      forgedBase[0].base=descendant;
+      forgedBase[1].base=descendant;
+      assert.equal(str(['merge-base','--all',descendant,graphHead]),graphHead);
       assert.equal(agree(...forgedBase),true);
       assert.equal(completeAgreement(forgedBase),false);
       assert.equal(classifyNative(forgedBase,graphManifest).candidate,false);
