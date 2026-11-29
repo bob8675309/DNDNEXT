@@ -1310,12 +1310,17 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       for(const n of graphManifest.nodes) n.blob=graphManifest.tree.find(t=>t.path===n.path).blob;
       function classifyNative(receipts,m){
         const fail={candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'};
-        if(!completeAgreement(receipts)||m.checkout!==receipts[0].head) return fail;
-        const tree=[...completeTree(receipts[0].head)].map(([path,e])=>({path,mode:e.mode,blob:e.blob}));
-        const diff=receipts[3].rows.map(r=>({path:r.path,status:'modified'}));
-        if(inventoryDigest(tree)!==inventoryDigest(m.tree)||
-          JSON.stringify(diff)!==JSON.stringify(m.diff)) return fail;
-        return verifyManifest({...m,tree,diff});
+        try {
+          if(!m || !completeAgreement(receipts)||m.checkout!==receipts[0].head) return fail;
+          // Validate supplied rows before digesting or replacing them with native evidence.
+          if(!verifyManifest(m).candidate) return fail;
+          const tree=[...completeTree(receipts[0].head)].map(([path,e])=>({path,mode:e.mode,blob:e.blob}));
+          const diff=receipts[3].rows.map(r=>({path:r.path,status:'modified'}));
+          const canonical=rows=>JSON.stringify(rows.map(r=>[r.path,r.status]).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0));
+          if(inventoryDigest(tree)!==inventoryDigest(m.tree)||
+            canonical(diff)!==canonical(m.diff)) return fail;
+          return verifyManifest({...m,tree,diff});
+        } catch {return fail;}
       }
       assert.equal(classifyNative(graphReceipts,graphManifest).candidate,true);
       const unresolved=structuredClone(graphManifest);
@@ -1332,6 +1337,24 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
         assert.equal(result.recommendation,'full');
       }
       console.log('Native receipt to manifest binding: synthetic candidate and unresolved dependency rejection');
+
+      // Malformed manifest inputs must return conservative results, never throw.
+      const malformed=[null,{},...[
+        m=>m.tree=null,m=>m.tree[0]=null,m=>m.diff=null,
+        m=>m.diff.push(m.diff[0]),m=>m.nodes=null,m=>m.roots=null
+      ].map(mutate=>{const m=structuredClone(graphManifest);mutate(m);return m;})];
+      for(const m of malformed){
+        const result=classifyNative(graphReceipts,m);
+        assert.equal(result.candidate,false);
+        assert.equal(result.bypassAuthorized,false);
+        assert.equal(result.closureProven,false);
+        assert.equal(result.recommendation,'full');
+      }
+      const reorderedManifest=structuredClone(graphManifest);
+      reorderedManifest.tree.reverse();
+      reorderedManifest.nodes.reverse();
+      assert.equal(classifyNative(graphReceipts,reorderedManifest).candidate,true);
+      console.log('Native manifest binding: malformed inputs fail closed; inventory ordering immaterial');
 
       const deleted=commit(tree(blob('three')),multiRoot,'multi deletion');
       assert.throws(()=>collect(multiBase,deleted));
