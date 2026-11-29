@@ -129,7 +129,8 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   await signed("gm"); await select(character); await openPanel();
   const grantSelect=editorPanel.getByLabel("Grant permissions to account");
   const accountLabel="Account "+users.target.id.slice(0,8);
-  const grantRow=()=>editorPanel.getByRole("row").filter({hasText:accountLabel});
+  const targetExistingFlag=page.getByRole("checkbox",{name:new RegExp("^Edit sheet for "+accountLabel)});
+  const grantRow=()=>editorPanel.getByRole("row").filter({has:targetExistingFlag});
   await grantSelect.selectOption(users.target.id);
   await editorPanel.getByRole("checkbox",{name:"Grant Manage inventory",exact:true}).check();
   await editorPanel.getByRole("button",{name:"Add",exact:true}).click();
