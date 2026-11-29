@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `4d9b00c665c02127d1d746d8a93b0cabb51a44ad` |
+| Exact source commit represented by this archive snapshot | `1fe45c9894c72c96861f9ba8aeca3020dd1d58d2` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): verify replay SQL include custody |
+| Last source commit title | docs(c34): preserve Node replay SQL loading order |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
