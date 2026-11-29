@@ -26,7 +26,12 @@ for (const row of rows) {
   const successor = manifest.candidateSuccessors?.[row.candidatePath];
   if (successor) {
     assertBlob(successor.priorCandidatePath, row.candidateBlob);
-    assertBlob(row.candidatePath, successor.candidateBlob);
+    if (successor.next) {
+      assertBlob(successor.next.priorCandidatePath, successor.candidateBlob);
+      assertBlob(row.candidatePath, successor.next.candidateBlob);
+    } else {
+      assertBlob(row.candidatePath, successor.candidateBlob);
+    }
   } else {
     assertBlob(row.candidatePath, row.candidateBlob);
   }

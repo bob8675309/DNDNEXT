@@ -1,0 +1,264 @@
+{
+  "pr": 318,
+  "base": "51c351a142d03378dff8e47e05182afe21a15622",
+  "head": "ec741eca901aef062f3d472b33c5a8b451cec299",
+  "candidateBase": "b78c25876de7a05304536e05edf74022004e8790",
+  "dossier": {
+    "path": "docs/pr-integration/PR-318.md",
+    "blob": "b9e00ecf330f344defd601bcfba0eaeaa9ef3a2d"
+  },
+  "historical": {
+    "run": 41931586012,
+    "simulatedJob": 126929542566,
+    "signedJob": 126929543173,
+    "markers": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "N06",
+      "N07"
+    ]
+  },
+  "contributions": [
+    {
+      "path": ".github/workflows/validate-admin-character-creation-notices.yml",
+      "originalBlob": "f13629bf8c5ed65f5868d98a4c3e55e78833295a",
+      "startingBlob": null,
+      "archiveOrCandidate": "docs/research/pr318-original/validate-admin-character-creation-notices.yml",
+      "preservedBlob": "f13629bf8c5ed65f5868d98a4c3e55e78833295a",
+      "disposition": "inert workflow archive",
+      "behavior": "original simulated PG17/build and signed jobs preserved; candidate uses existing branch-only research workflow",
+      "dependencies": [
+        "components/character/AdminCharacterPermissionsPanel.js",
+        "pages/admin/activity.js",
+        "pages/npcs.js",
+        "scripts/fixtures/admin_character_creation_notice_candidate_pg17.sql",
+        "scripts/fixtures/admin_character_creation_notice_local_auth_pg17.sql",
+        "scripts/test_admin_character_creation_notice_local_auth.mjs",
+        "scripts/validate_admin_character_creation_notices_candidate.mjs",
+        "scripts/validate_npc_character_permission_editor.mjs",
+        "sql/candidates/20261104_admin_character_creation_notices_v1.sql"
+      ]
+    },
+    {
+      "path": "components/character/AdminCharacterPermissionsPanel.js",
+      "originalBlob": "c49bea9def0bd8c62ebdc1afaeccb582dcdd111a",
+      "startingBlob": null,
+      "archiveOrCandidate": "docs/research/pr318-original/components/character/AdminCharacterPermissionsPanel.js.txt",
+      "preservedBlob": "c49bea9def0bd8c62ebdc1afaeccb582dcdd111a",
+      "disposition": "inert UI archive",
+      "behavior": "original editor byte-preserved and statically validated; original signed N05\u2013N07 exercise scoped writes",
+      "dependencies": []
+    },
+    {
+      "path": "docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md",
+      "originalBlob": "2764e397319ae0c44b3af3645b458ccc4aef13c2",
+      "startingBlob": null,
+      "archiveOrCandidate": "docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md",
+      "preservedBlob": "2764e397319ae0c44b3af3645b458ccc4aef13c2",
+      "disposition": "exact restoration",
+      "behavior": "original N01\u2013N07 and validators retained; original simulated fixture evidence preserved",
+      "dependencies": [
+        ".github/workflows/validate-admin-character-creation-notices.yml",
+        "pages/admin/activity.js",
+        "scripts/fixtures/admin_character_creation_notice_candidate_pg17.sql",
+        "scripts/fixtures/admin_character_creation_notice_local_auth_pg17.sql",
+        "scripts/test_admin_character_creation_notice_local_auth.mjs",
+        "scripts/validate_admin_character_creation_notices_candidate.mjs",
+        "scripts/validate_npc_character_permission_editor.mjs",
+        "sql/candidates/20261104_admin_character_creation_notices_v1.sql"
+      ]
+    },
+    {
+      "path": "pages/admin/activity.js",
+      "originalBlob": "ef4381a4fe00d8f8c66abd461b2ae1e9d68d6477",
+      "startingBlob": "47fe5943e6e0f7f0759016125c6100f671a0c732",
+      "archiveOrCandidate": "docs/research/pr318-original/pages/admin/activity.js.txt",
+      "preservedBlob": "ef4381a4fe00d8f8c66abd461b2ae1e9d68d6477",
+      "disposition": "inert UI archive",
+      "behavior": "isolated paired route derives full JSX; active app stays original site-only",
+      "dependencies": []
+    },
+    {
+      "path": "pages/npcs.js",
+      "originalBlob": "b3febb8b0619980fa7875808115d2b30c8720d3e",
+      "startingBlob": "7fc00b9b3ace6233d1648a3d017f8a05e072d722",
+      "archiveOrCandidate": "docs/research/pr318-original/pages/npcs.js.txt",
+      "preservedBlob": "b3febb8b0619980fa7875808115d2b30c8720d3e",
+      "disposition": "inert UI archive",
+      "behavior": "hidden-character route and scoped editor insertion archived; mounted navigation and editing held",
+      "dependencies": []
+    },
+    {
+      "path": "scripts/fixtures/admin_character_creation_notice_candidate_pg17.sql",
+      "originalBlob": "12a343b3bec7e39593a34c222573a48f5e0dff7d",
+      "startingBlob": null,
+      "archiveOrCandidate": "scripts/fixtures/admin_character_creation_notice_candidate_pg17.sql",
+      "preservedBlob": "12a343b3bec7e39593a34c222573a48f5e0dff7d",
+      "disposition": "exact restoration",
+      "behavior": "original N01\u2013N07 and validators retained; original simulated fixture evidence preserved",
+      "dependencies": [
+        "sql/candidates/20261104_admin_character_creation_notices_v1.sql"
+      ]
+    },
+    {
+      "path": "scripts/fixtures/admin_character_creation_notice_local_auth_pg17.sql",
+      "originalBlob": "a3fc58ab5839960ae916259e80077aa08237dca0",
+      "startingBlob": null,
+      "archiveOrCandidate": "scripts/fixtures/admin_character_creation_notice_local_auth_pg17.sql",
+      "preservedBlob": "a3fc58ab5839960ae916259e80077aa08237dca0",
+      "disposition": "exact restoration",
+      "behavior": "original N01\u2013N07 and validators retained; original simulated fixture evidence preserved",
+      "dependencies": [
+        "sql/candidates/20261104_admin_character_creation_notices_v1.sql"
+      ]
+    },
+    {
+      "path": "scripts/test_admin_character_creation_notice_local_auth.mjs",
+      "originalBlob": "3f5919732b13ca78c6139998cf2961547fd50ec9",
+      "startingBlob": null,
+      "archiveOrCandidate": "scripts/test_admin_character_creation_notice_local_auth.mjs",
+      "preservedBlob": "3f5919732b13ca78c6139998cf2961547fd50ec9",
+      "disposition": "exact restoration",
+      "behavior": "original N01\u2013N07 and validators retained; original simulated fixture evidence preserved",
+      "dependencies": []
+    },
+    {
+      "path": "scripts/validate_admin_character_creation_notices_candidate.mjs",
+      "originalBlob": "a4d4f45fe6883dca9e14c4b37b94ce6c1b1bf0c1",
+      "startingBlob": null,
+      "archiveOrCandidate": "scripts/validate_admin_character_creation_notices_candidate.mjs",
+      "preservedBlob": "a4d4f45fe6883dca9e14c4b37b94ce6c1b1bf0c1",
+      "disposition": "exact restoration",
+      "behavior": "original N01\u2013N07 and validators retained; original simulated fixture evidence preserved",
+      "dependencies": [
+        "pages/admin/activity.js",
+        "scripts/fixtures/admin_character_creation_notice_candidate_pg17.sql",
+        "scripts/fixtures/admin_character_creation_notice_local_auth_pg17.sql",
+        "scripts/test_admin_character_creation_notice_local_auth.mjs",
+        "sql/candidates/20261104_admin_character_creation_notices_v1.sql"
+      ]
+    },
+    {
+      "path": "scripts/validate_npc_character_permission_editor.mjs",
+      "originalBlob": "4bb933f325d340964f61a6a6f738bc0bb18be0a5",
+      "startingBlob": null,
+      "archiveOrCandidate": "scripts/validate_npc_character_permission_editor.mjs",
+      "preservedBlob": "4bb933f325d340964f61a6a6f738bc0bb18be0a5",
+      "disposition": "exact restoration",
+      "behavior": "original N01\u2013N07 and validators retained; original simulated fixture evidence preserved",
+      "dependencies": [
+        "components/character/AdminCharacterPermissionsPanel.js",
+        "pages/npcs.js",
+        "scripts/fixtures/admin_character_creation_notice_local_auth_pg17.sql",
+        "scripts/test_admin_character_creation_notice_local_auth.mjs"
+      ]
+    },
+    {
+      "path": "sql/candidates/20261104_admin_character_creation_notices_v1.sql",
+      "originalBlob": "2818018280617335047e6a8fb7f09f87f49949ec",
+      "startingBlob": null,
+      "archiveOrCandidate": "sql/candidates/20261104_admin_character_creation_notices_v1.sql",
+      "preservedBlob": "2818018280617335047e6a8fb7f09f87f49949ec",
+      "disposition": "exact restoration",
+      "behavior": "original N01\u2013N07 and validators retained; original simulated fixture evidence preserved",
+      "dependencies": []
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "pages/admin/activity.js",
+      "blob": "47fe5943e6e0f7f0759016125c6100f671a0c732"
+    },
+    {
+      "path": "pages/npcs.js",
+      "blob": "7fc00b9b3ace6233d1648a3d017f8a05e072d722"
+    },
+    {
+      "path": "pages/_app.js",
+      "blob": "e5f68c0abb293089d6ad09d4e3e4035612eac598"
+    },
+    {
+      "path": "utils/supabaseClient.js",
+      "blob": "13b3339c4c99702bc667f1a1bc9b2ea36a70b18b"
+    },
+    {
+      "path": "components/SiteVisitTracker.js",
+      "blob": "b9a7c1df4dd9cc4b2ec5a2987778356d3b47246e"
+    },
+    {
+      "path": "components/PlayerAccountPanel.js",
+      "blob": "ef40e5223a281fa540d9e894522cbb3e9ea9fa42"
+    },
+    {
+      "path": "components/AppNavbar.js",
+      "blob": "a7b758215a28671e03443e046172d457abb98d19"
+    },
+    {
+      "path": "pages/login.js",
+      "blob": "c9a15c08ded3c3d6db96fa415a08f0b4bc058747"
+    },
+    {
+      "path": "sql/20260921_01_admin_site_activity_v1.sql",
+      "blob": "e3a5c7ae7c712a8657e151cf9ccf60ffaccf465a"
+    },
+    {
+      "path": "sql/20260921_02_admin_site_activity_acl_fix.sql",
+      "blob": "382f78f51b9f8cb3e39d64eb5105204130b55282"
+    },
+    {
+      "path": "sql/20260921_03_admin_site_activity_retention_v1.sql",
+      "blob": "d0f92000f20bdf09bd2900d0b32dc490c71ef33f"
+    },
+    {
+      "path": "sql/20260921_04_admin_site_activity_hardening_v1.sql",
+      "blob": "75eeb3bb0dbf2eb16a844867d387b7b02f94bc71"
+    },
+    {
+      "path": "scripts/validate_auth_nav_admin_activity.mjs",
+      "blob": "c41d418aab715b1ece339279a123acec5457a215"
+    },
+    {
+      "path": "package.json",
+      "blob": "36ece2419cb3647051b9e3fe24ce60e51f0b10c0"
+    },
+    {
+      "path": "package-lock.json",
+      "blob": "5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a"
+    }
+  ],
+  "independentEvidence": [
+    {
+      "path": "docs/research/PR334_SITE_ACTIVITY_PR318_PAIRED_INTEGRATION_BLUEPRINT_2026-11-24.md",
+      "ref": "760256d9823e468b0a870606efb5519140102aeb",
+      "blob": "313962e05056a2553fec947b34a651ee2469bab7"
+    },
+    {
+      "path": "scripts/integration/pr334_derive_site_activity_probe.mjs",
+      "ref": "760256d9823e468b0a870606efb5519140102aeb",
+      "blob": "bc7fdc7b5b498ae6a2453ae9de3b234eaa2f6b9a"
+    },
+    {
+      "path": "scripts/integration/pr334_signed_site_activity_browser.mjs",
+      "ref": "760256d9823e468b0a870606efb5519140102aeb",
+      "blob": "14c7b5dcc44df394ca669cce499ab67e4bd88f2e"
+    },
+    {
+      "path": "scripts/fixtures/pr334_role_current_policy_candidate_pg17.sql",
+      "ref": "760256d9823e468b0a870606efb5519140102aeb",
+      "blob": "6e30a02249124c29f72cc5f44b5bf83cb7427483"
+    },
+    {
+      "path": "scripts/integration/test_pr334_role_equivalence_signed_local_auth.mjs",
+      "ref": "760256d9823e468b0a870606efb5519140102aeb",
+      "blob": "171d711825aa277d823f1d8c34b75525fa657449"
+    },
+    {
+      "path": "docs/research/C34_OWNER_ROLE_UNIFICATION_ALL_APP_PERMISSIONS_2026-11-16.md",
+      "ref": "d3fb55c6644c033191646b87599015b5f4d273de",
+      "blob": "4e878bae5b0e81b89a858e9681a16dd76725a3ea"
+    }
+  ]
+}

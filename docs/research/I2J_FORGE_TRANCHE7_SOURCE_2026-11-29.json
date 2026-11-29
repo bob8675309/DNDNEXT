@@ -2081,11 +2081,19 @@
   "candidateSuccessors": {
     "docs/ACTIVE_WORK.md": {
       "priorCandidatePath": "docs/research/p1-3-tranche8-history/tranche7-ACTIVE_WORK.md",
-      "candidateBlob": "adb27a8cadc0ed758e562972f6acaaa8c5e98379"
+      "candidateBlob": "adb27a8cadc0ed758e562972f6acaaa8c5e98379",
+      "next": {
+        "priorCandidatePath": "docs/research/pr318-original/prior-handoffs/tranche8-ACTIVE_WORK.md",
+        "candidateBlob": "94b32b8d5bbfac680587c15c2bc9210d195567cf"
+      }
     },
     "docs/HANDOFF_LOG.md": {
       "priorCandidatePath": "docs/research/p1-3-tranche8-history/tranche7-HANDOFF_LOG.md",
-      "candidateBlob": "cd9dc13776a28b017de3cfcb0ddce48b29f2dd40"
+      "candidateBlob": "cd9dc13776a28b017de3cfcb0ddce48b29f2dd40",
+      "next": {
+        "priorCandidatePath": "docs/research/pr318-original/prior-handoffs/tranche8-HANDOFF_LOG.md",
+        "candidateBlob": "fec7d6a596892df28740b55e285c84672cd839ed"
+      }
     }
   }
 }

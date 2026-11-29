@@ -1992,5 +1992,15 @@
       "path": "scripts/fixtures/p1_2_request_contract_matrix.json",
       "blob": "6633677b6cb9316f1a44b8dcd3eecf93aecace4f"
     }
-  ]
+  ],
+  "candidateSuccessors": {
+    "docs/ACTIVE_WORK.md": {
+      "priorCandidatePath": "docs/research/pr318-original/prior-handoffs/tranche8-ACTIVE_WORK.md",
+      "candidateBlob": "94b32b8d5bbfac680587c15c2bc9210d195567cf"
+    },
+    "docs/HANDOFF_LOG.md": {
+      "priorCandidatePath": "docs/research/pr318-original/prior-handoffs/tranche8-HANDOFF_LOG.md",
+      "candidateBlob": "fec7d6a596892df28740b55e285c84672cd839ed"
+    }
+  }
 }

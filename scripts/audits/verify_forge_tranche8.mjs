@@ -91,7 +91,13 @@ export function verifyCustody(manifest, read = readFileSync) {
       assert.equal(row.originalArchive, historyDir + "pr-317-" + path.split("/").at(-1));
       assertBlob(read, row.originalArchive, originalBlob);
     }
-    assertBlob(read, row.candidatePath, row.candidateBlob);
+    const successor = manifest.candidateSuccessors?.[row.candidatePath];
+    if (successor) {
+      assertBlob(read, successor.priorCandidatePath, row.candidateBlob);
+      assertBlob(read, row.candidatePath, successor.candidateBlob);
+    } else {
+      assertBlob(read, row.candidatePath, row.candidateBlob);
+    }
   }
   assert.deepEqual(counts, { exact: 98, restored: 29, "existing-archive": 2, variant: 9 });
 

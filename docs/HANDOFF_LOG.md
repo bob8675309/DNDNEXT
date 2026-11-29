@@ -591,3 +591,9 @@ On clean-main base `4af7887d277920d164927214af06e03529071e59`, verified 115 orig
 On clean-main base `53d1f0f0b7a8510cae00307905af41600fed1163`, retained 98 exact contributions, restored 29 public research dossiers, verified two existing exact archives and reconciled nine historical variants from `69e741d7c7d8874c22467e2d30791e30c009ff6e`. The existing offline candidate job checks custody, the original and current replay and graph validators, and negative controls. The signed workflows retain their own scope and reuse existing fixtures. [Source, owner policy and acceptance matrix](research/I2J_FORGE_TRANCHE8_EXECUTION_2026-11-29.md).
 
 **One next action.** Independently review exact-head source and CI evidence for #317. TC1, R1/R2 and Unknown Events remain binding. Service-principal policy, presentation details and every production release and recovery gate remain open.
+
+### 2026-11-29 Central · Forge tranche nine · PR #318
+
+On clean-main base `b78c25876de7a05304536e05edf74022004e8790`, accounted for all 11 original changes. Archived the three original UI files and workflow, restored exact research assets, and pinned the active pages. The offline gate and six tests passed locally. The existing branch workflow gates original N01–N07 before the separate paired SQL/Chromium phase on one disposable database. [Original custody, current roles and acceptance limits](research/I2J_FORGE_TRANCHE9_EXECUTION_2026-11-29.md).
+
+**One next action.** Independently review the paired result and scope a coordinated hidden-character NPC destination and permission-editor browser check with the held Profile consumers before any #318 retirement decision. Production and recovery gates remain open.

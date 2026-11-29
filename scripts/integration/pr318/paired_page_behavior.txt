@@ -1,0 +1,102 @@
+  // PR334 actor-epoch pattern, applied to both source-derived panels and review.
+  const epoch = useRef(0);
+  const actor = useRef(null);
+  const clear = useCallback((denied) => {
+    epoch.current++;
+    actor.current = null;
+    setRows([]); setCreationNotices([]); setReviewingNoticeId(null);
+    setError(""); setNoticesError("");
+    setAuthorized(denied ? false : null);
+    setLoading(!denied); setNoticesLoading(!denied);
+  }, []);
+
+  const checked = useCallback(async (rpc, args, apply) => {
+    const ticket = epoch.current;
+    const userId = actor.current;
+    if (!userId) return;
+    const result = await supabase.rpc(rpc, args);
+    if (ticket !== epoch.current) return;
+    const { data: identity, error: identityError } = await supabase.auth.getUser();
+    if (ticket !== epoch.current) return;
+    if (identityError || identity?.user?.id !== userId || result.error?.code === "42501") {
+      clear(true);
+      return;
+    }
+    // A role change can occur while a previously successful response is in flight.
+    const role = await supabase.rpc("p13_research_current_actor_is_manager_v1");
+    if (ticket !== epoch.current) return;
+    if (role.error || role.data !== true) { clear(true); return; }
+    await apply(result);
+  }, [clear]);
+
+  const loadActivity = useCallback(() => {
+    setLoading(true); setError("");
+    return checked("p13_research_get_recent_site_activity_v1", undefined, ({data, error}) => {
+      setRows(error ? [] : data ?? []);
+      setError(error ? "Could not load recent activity." : "");
+      setLoading(false);
+    });
+  }, [checked]);
+
+  const loadCreationNotices = useCallback(() => {
+    setNoticesLoading(true); setNoticesError("");
+    return checked("pr318_research_get_creation_notices_v1", {p_limit: 80}, ({data, error}) => {
+      setCreationNotices(error ? [] : data ?? []);
+      setNoticesError(error?.code === "PGRST202"
+        ? "Character creation notices require the matching database migration."
+        : error ? "Could not load character creation notices." : "");
+      setNoticesLoading(false);
+    });
+  }, [checked]);
+
+  const refreshAll = useCallback(() =>
+    Promise.all([loadActivity(), loadCreationNotices()]), [loadActivity, loadCreationNotices]);
+
+  const markCreationNoticeReviewed = useCallback(async (eventId) => {
+    if (!eventId || reviewingNoticeId || !actor.current) return;
+    setReviewingNoticeId(eventId); setNoticesError("");
+    await checked("pr318_research_review_creation_notice_v1", {p_event_id: eventId}, async ({error}) => {
+      setReviewingNoticeId(null);
+      if (error) setNoticesError("Could not mark notice reviewed.");
+      else await loadCreationNotices();
+    });
+  }, [checked, loadCreationNotices, reviewingNoticeId]);
+
+  useEffect(() => {
+    let active = true;
+    async function authorize() {
+      if (!active) return;
+      clear(false);
+      const ticket = epoch.current;
+      const {data, error} = await supabase.auth.getUser();
+      if (!active || ticket !== epoch.current) return;
+      if (error || !data?.user?.id) { clear(true); return; }
+      const role = await supabase.rpc("p13_research_current_actor_is_manager_v1");
+      if (!active || ticket !== epoch.current) return;
+      if (role.error || role.data !== true) { clear(true); return; }
+      actor.current = data.user.id;
+      setAuthorized(true);
+      await refreshAll();
+    }
+    const {data: {subscription}} = supabase.auth.onAuthStateChange(() => {
+      clear(false);
+      setTimeout(() => void authorize(), 0);
+    });
+    void authorize();
+    return () => { active = false; epoch.current++; actor.current = null; subscription.unsubscribe(); };
+  }, [clear, refreshAll]);
+
+  useEffect(() => {
+    window.__PR318_TEST__ = {
+      login: async (email, password) => {
+        const result = await supabase.auth.signInWithPassword({email, password});
+        if (result.error) throw new Error("Synthetic sign-in failed");
+        return result.data.user.id;
+      },
+      logout: async () => {
+        const result = await supabase.auth.signOut();
+        if (result.error) throw new Error("Synthetic sign-out failed");
+      },
+    };
+    return () => { delete window.__PR318_TEST__; };
+  }, []);
