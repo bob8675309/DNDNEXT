@@ -375,6 +375,10 @@ jobs:
         run: |
           node scripts/audits/verify_forge_tranche9.mjs
           node --test scripts/audits/test_forge_tranche9.mjs
+      - name: Verify tranche 10A preliminary #345 source custody
+        run: |
+          node scripts/audits/verify_forge_tranche10a.mjs
+          node --test scripts/audits/test_forge_tranche10a.mjs
   signed-i1p-earned-v5-rest:
     if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
     runs-on: ubuntu-latest
@@ -527,3 +531,89 @@ jobs:
           test ! -e pages/admin/__pr318_paired_research.jsx
           git diff --exit-code -- pages/admin/activity.js pages/npcs.js
           echo '::notice title=PR318 paired teardown::No PR318 project containers remain. Temporary Next tree absent and active pages unchanged.'
+  tranche10a-npc-editor:
+    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_ADMIN_NOTICE_LOCAL_CONFIRM: EPHEMERAL_LOCAL_GOTRUE_ONLY
+      DNDNEXT_TRANCHE10A_CONFIRM: DISPOSABLE_10A_PG17_ONLY
+      DNDNEXT_TRANCHE10A_ROUTE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Read only pinned C34 source checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          path: tr10-c34-input
+          persist-credentials: false
+      - name: Validate pinned dependencies and exact source crosswalk
+        run: node scripts/audits/verify_forge_tranche10a.mjs held tr10-c34-input
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install the established isolated Chromium controller
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pr318-browser-tools" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
+          chrome="$(command -v google-chrome || command -v chromium)"
+          test -x "$chrome"
+          printf 'PR318_BROWSER_CHROME=%s\nPR318_BROWSER_TOOL_ROOT=%s\n' "$chrome" "$RUNNER_TEMP/pr318-browser-tools" >> "$GITHUB_ENV"
+      - name: Configure isolated Next tree and PostgreSQL 17
+        run: |
+          scratch=$(mktemp -d "$RUNNER_TEMP/tranche10a-XXXXXX")
+          git -C tr10-c34-input archive HEAD | tar -x -C "$scratch"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$scratch/node_modules"
+          printf 'TR10_NEXT_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/tr10-stack/supabase"
+          cat > "$RUNNER_TEMP/tr10-stack/supabase/config.toml" <<'TOML'
+          project_id = "tranche10a-npc-editor-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable Auth, PostgREST and PostgreSQL 17
+        run: |
+          cd "$RUNNER_TEMP/tr10-stack"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Signed Forge event and actual notice-to-NPC navigation and editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10-env"
+          source "$RUNNER_TEMP/tr10-env"
+          export DNDNEXT_ADMIN_NOTICE_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_ADMIN_NOTICE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/tranche10a/signed.mjs 2>&1 | tee "$RUNNER_TEMP/tr10.log"
+          node scripts/audits/verify_forge_tranche10a.mjs markers "$RUNNER_TEMP/tr10.log"
+      - name: Remove temporary tree and stop isolated services
+        if: always()
+        run: |
+          if [[ "${TR10_NEXT_ROOT:-}" == "$RUNNER_TEMP"/tranche10a-* ]]; then
+            rm -rf -- "$TR10_NEXT_ROOT"
+          fi
+          if [[ -f "$RUNNER_TEMP/tr10-stack/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/tr10-stack"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify tranche 10A teardown and active page preservation
+        if: always()
+        run: |
+          containers=$(docker ps -a --filter name=tranche10a-npc-editor-local --format '{{.Names}}')
+          test -z "$containers"
+          if compgen -G "$RUNNER_TEMP/tranche10a-*" > /dev/null; then exit 1; fi
+          test ! -e pages/__tranche10a_npcs.jsx
+          test ! -e pages/admin/__tranche10a_activity.jsx
+          git diff --exit-code -- pages components utils styles package.json package-lock.json
+          echo '::notice title=Tranche 10A teardown::No tranche 10A project containers remain. Temporary source tree absent and active application files unchanged.'

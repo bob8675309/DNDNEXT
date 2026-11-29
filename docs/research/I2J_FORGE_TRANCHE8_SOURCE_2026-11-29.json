@@ -1996,11 +1996,19 @@
   "candidateSuccessors": {
     "docs/ACTIVE_WORK.md": {
       "priorCandidatePath": "docs/research/pr318-original/prior-handoffs/tranche8-ACTIVE_WORK.md",
-      "candidateBlob": "94b32b8d5bbfac680587c15c2bc9210d195567cf"
+      "candidateBlob": "94b32b8d5bbfac680587c15c2bc9210d195567cf",
+      "next": {
+        "priorCandidatePath": "docs/research/tranche10a-prior-handoffs/tranche9-ACTIVE_WORK.md",
+        "candidateBlob": "6f23cc95a415b6588d71816462040aec3d26111d"
+      }
     },
     "docs/HANDOFF_LOG.md": {
       "priorCandidatePath": "docs/research/pr318-original/prior-handoffs/tranche8-HANDOFF_LOG.md",
-      "candidateBlob": "fec7d6a596892df28740b55e285c84672cd839ed"
+      "candidateBlob": "fec7d6a596892df28740b55e285c84672cd839ed",
+      "next": {
+        "priorCandidatePath": "docs/research/tranche10a-prior-handoffs/tranche9-HANDOFF_LOG.md",
+        "candidateBlob": "412c7568c6e476315855f75496855ed0b7267e07"
+      }
     }
   }
 }

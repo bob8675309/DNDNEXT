@@ -23,18 +23,14 @@ for (const row of rows) {
   assert.match(row.originalHead, sha);
   assert.match(row.immediateBase, sha);
   assert.match(row.originalBlob, sha);
-  const successor = manifest.candidateSuccessors?.[row.candidatePath];
-  if (successor) {
-    assertBlob(successor.priorCandidatePath, row.candidateBlob);
-    if (successor.next) {
-      assertBlob(successor.next.priorCandidatePath, successor.candidateBlob);
-      assertBlob(row.candidatePath, successor.next.candidateBlob);
-    } else {
-      assertBlob(row.candidatePath, successor.candidateBlob);
-    }
-  } else {
-    assertBlob(row.candidatePath, row.candidateBlob);
+  let successor = manifest.candidateSuccessors?.[row.candidatePath];
+  let candidateBlob = row.candidateBlob;
+  while (successor) {
+    assertBlob(successor.priorCandidatePath, candidateBlob);
+    candidateBlob = successor.candidateBlob;
+    successor = successor.next;
   }
+  assertBlob(row.candidatePath, candidateBlob);
   if (row.startingDisposition === "Variant") {
     assert.equal(row.historicalRef, row.originalHead);
     assert.match(row.startingCandidateBlob, sha);

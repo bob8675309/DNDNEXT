@@ -597,3 +597,9 @@ On clean-main base `53d1f0f0b7a8510cae00307905af41600fed1163`, retained 98 exact
 On clean-main base `b78c25876de7a05304536e05edf74022004e8790`, accounted for all 11 original changes. Archived the three original UI files and workflow, restored exact research assets, and pinned the active pages. The offline gate and six tests passed locally. The existing branch workflow gates original N01–N07 before the separate paired SQL/Chromium phase on one disposable database. [Original custody, current roles and acceptance limits](research/I2J_FORGE_TRANCHE9_EXECUTION_2026-11-29.md).
 
 **One next action.** Independently review the paired result and scope a coordinated hidden-character NPC destination and permission-editor browser check with the held Profile consumers before any #318 retirement decision. Production and recovery gates remain open.
+
+### 2026-11-29 Central · tranche 10A · notice destination and permission editor
+
+On `129f63787915c06d4d4bb35508a6f4dd1c22bc38`, verified the 94 original #345 dispositions and pinned the read-only C34 checkpoint. The full T25/T35/T36/T38 derivation receives the exact #318 editor at the original mount point in a disposable Next tree. The gated signed job runs original Forge event/replay, actual notice navigation, scoped editor writes and delayed response/actor checks. [Custody, fixture scope and held gates](research/I2J_FORGE_TRANCHE10A_EXECUTION_2026-11-29.md).
+
+**One next action.** Independently inspect exact-head acceptance and scope the coordinated Profile/Sheet/creator Story release-parity slice. Option A remains 12/34. Production and recovery gates remain open.
