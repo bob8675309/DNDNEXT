@@ -1429,6 +1429,29 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyForEvent(event,graphReceipts,graphManifest).bypassAuthorized,false);
       console.log('Synthetic event endpoint binding: independent expected identities required; no event authentication');
 
+      // Push comparisons use the before commit; PR comparisons use a unique
+      // merge base. This synthetic adapter does not authenticate event payloads.
+      function classifyComparison(expected, receipts, manifest) {
+        const fail={candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'};
+        if (!expected || !['push','pull_request'].includes(expected.kind)) return fail;
+        if (expected.kind==='push' &&
+            (expected.forced!==false || receipts?.[1]?.mergeBase!==expected.base)) return fail;
+        return classifyForEvent(expected,receipts,manifest);
+      }
+      const pushEvent={...event,kind:'push',forced:false};
+      assert.equal(classifyComparison(pushEvent,graphReceipts,graphManifest).candidate,true);
+      assert.equal(classifyComparison({...pushEvent,forced:true},graphReceipts,graphManifest).candidate,false);
+      assert.equal(classifyComparison({...pushEvent,forced:undefined},graphReceipts,graphManifest).candidate,false);
+      assert.equal(classifyComparison({...pushEvent,kind:'workflow_dispatch'},graphReceipts,graphManifest).candidate,false);
+      const divergentBase=commit(graphDir(graphEntries('old')),graphBase,'divergent event base');
+      const divergentReceipts=collect(divergentBase,graphHead);
+      const prEvent={base:divergentBase,head:graphHead,kind:'pull_request'};
+      assert.equal(classifyComparison(prEvent,divergentReceipts,graphManifest).candidate,true);
+      assert.equal(classifyComparison({...prEvent,kind:'push',forced:false},divergentReceipts,graphManifest).candidate,false);
+      assert.equal(classifyComparison({...prEvent,base:graphBase},divergentReceipts,graphManifest).candidate,false);
+      assert.equal(classifyComparison(prEvent,divergentReceipts,graphManifest).bypassAuthorized,false);
+      console.log('Synthetic comparison semantics: push before versus PR merge base; no release authority');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
