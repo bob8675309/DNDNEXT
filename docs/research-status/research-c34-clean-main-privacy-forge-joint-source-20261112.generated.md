@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `ce2e0cee3b33fa2c665db96b24189debe0d1947b` |
+| Exact source commit represented by this archive snapshot | `9a6c7e7e28a193dd55d30da806dbd0a58070ec20` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): verify equipment validator replay dependency custody |
+| Last source commit title | docs(c34): preserve sheet authority fixture custody |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
