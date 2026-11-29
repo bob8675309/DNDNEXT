@@ -567,3 +567,9 @@ Owner wants substantial use of included capacity without waste, showed 99% five-
 Clean-main candidate based on `d45bcf704cd092183cdc538afb224fb5e040136d`. Restored 13 exact original files, retained one existing exact rest fixture and pinned six original handoffs and the unchanged I1O runner region. The original offline I1N validator passed against the candidate's source. The historical census SQL was never run. Separate disposable CI jobs gate original I1O and original P1.3/I1P RED and GREEN outcomes, with explicit project teardown checks. [Source custody and assertion crosswalk](research/I2J_FORGE_TRANCHE4_EXECUTION_2026-11-28.md).
 
 **One next action.** Independently inspect the candidate's exact-head signed results and source receipts before an owner source-retirement decision. Option A remains canonical. Production RLS, restoration, co-residency, spell rest and release UI gates remain open.
+
+### 2026-11-28 Central · Forge tranche five · I2B–I2F
+
+On clean-main base `c64a5f13944a5ce3c59216686faf7beadca09150`, restored 35 exact prerequisite files from `ea43938da626292cb7b3f8f8459955b426874f9d`. The branch-only jobs gate original F06–F28 and I1P before I2B, and the unchanged 111 original Forge cases before I2C–I2F. All five original scope validators passed locally. NPC Profile stays held. Its exact original guard and the historical immutable-intent validator passed in a separate pinned source tree. [Fingerprint and assertion crosswalk](research/I2J_FORGE_TRANCHE5_EXECUTION_2026-11-28.md).
+
+**One next action.** Independently inspect exact-head signed outcomes and teardown before starting I2G–I2I. Option A coverage remains bounded to 9 of 34 original UPDATE writers, with the private copied v2 UPSERT separately accounted for. No production or release acceptance.

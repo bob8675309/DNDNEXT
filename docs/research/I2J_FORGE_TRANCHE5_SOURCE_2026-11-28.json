@@ -1,0 +1,831 @@
+{
+  "source": "ea43938da626292cb7b3f8f8459955b426874f9d",
+  "base": "c64a5f13944a5ce3c59216686faf7beadca09150",
+  "files": [
+    {
+      "path": ".github/workflows/validate-i2b-option-a-first-signed-slice.yml",
+      "blob": "9198cce0aa3968834bac84d54084d2e318d0c243",
+      "candidatePath": "docs/research/forge-tranche5-workflows/validate-i2b-option-a-first-signed-slice.yml"
+    },
+    {
+      "path": ".github/workflows/validate-i2c-creation-signup-option-a-local-auth.yml",
+      "blob": "9098cb7f5d93c1264dc79977375ea31adcb2c35c",
+      "candidatePath": "docs/research/forge-tranche5-workflows/validate-i2c-creation-signup-option-a-local-auth.yml"
+    },
+    {
+      "path": ".github/workflows/validate-i2d-private-v3-story-option-a-local-auth.yml",
+      "blob": "d9dfb8ef4f343a4fc18dfed548a165462b70ce6e",
+      "candidatePath": "docs/research/forge-tranche5-workflows/validate-i2d-private-v3-story-option-a-local-auth.yml"
+    },
+    {
+      "path": ".github/workflows/validate-i2e-hp-admin-rage-option-a-local-auth.yml",
+      "blob": "2b983deb3903909255abf0c9d0c5ecca51c0eb8d",
+      "candidatePath": "docs/research/forge-tranche5-workflows/validate-i2e-hp-admin-rage-option-a-local-auth.yml"
+    },
+    {
+      "path": ".github/workflows/validate-i2f-source-species-option-a-local-auth.yml",
+      "blob": "19a8ea0d6432a7a13fbfc0838dcf87906874886d",
+      "candidatePath": "docs/research/forge-tranche5-workflows/validate-i2f-source-species-option-a-local-auth.yml"
+    },
+    {
+      "path": "docs/I2_B_OPTION_A_FIRST_SIGNED_FREEZE_SLICE_2026-11-11.md",
+      "blob": "8fe402a742745cf9ca6db4daa2e6292ccd62c98b",
+      "candidatePath": "docs/I2_B_OPTION_A_FIRST_SIGNED_FREEZE_SLICE_2026-11-11.md"
+    },
+    {
+      "path": "docs/I2_B_OPTION_A_SOURCE_WRITER_COVERAGE_2026-11-11.json",
+      "blob": "dee333f58f01df1ea08da01e7e6e8b3ded009617",
+      "candidatePath": "docs/I2_B_OPTION_A_SOURCE_WRITER_COVERAGE_2026-11-11.json"
+    },
+    {
+      "path": "docs/I2_C_OPTION_A_CREATION_SOURCE_WRITER_COVERAGE_2026-11-11.json",
+      "blob": "7b5867aba9cb6daf0f4f6ac0eee64735b99bb2c7",
+      "candidatePath": "docs/I2_C_OPTION_A_CREATION_SOURCE_WRITER_COVERAGE_2026-11-11.json"
+    },
+    {
+      "path": "docs/I2_C_OPTION_A_CREATOR_SIGNUP_SIGNED_RESEARCH_2026-11-11.md",
+      "blob": "4287196fbcbc6241d9bded2d02c35e84db0acd9b",
+      "candidatePath": "docs/I2_C_OPTION_A_CREATOR_SIGNUP_SIGNED_RESEARCH_2026-11-11.md"
+    },
+    {
+      "path": "docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json",
+      "blob": "5848fd601f932da387f2fe119f1eaf3f988e44eb",
+      "candidatePath": "docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json"
+    },
+    {
+      "path": "docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md",
+      "blob": "ac31f15b826459ba3cab2c3ba0a8388b816967ef",
+      "candidatePath": "docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md"
+    },
+    {
+      "path": "docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md",
+      "blob": "356101659b7c2a069c1f97ae2042f5db27e8b952",
+      "candidatePath": "docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md"
+    },
+    {
+      "path": "docs/I2_E_OPTION_A_ACCOUNT_WRITER_COVERAGE_2026-11-11.json",
+      "blob": "fc78cb2883056da07d3f5399eca269e27aedaf4b",
+      "candidatePath": "docs/I2_E_OPTION_A_ACCOUNT_WRITER_COVERAGE_2026-11-11.json"
+    },
+    {
+      "path": "docs/I2_F_ACCOUNT_WRITER_COVERAGE_2026-11-11.json",
+      "blob": "5914cb954904e11f3b127cca5b20c422f1197dbc",
+      "candidatePath": "docs/I2_F_ACCOUNT_WRITER_COVERAGE_2026-11-11.json"
+    },
+    {
+      "path": "docs/I2_F_SOURCE_SPECIES_PROJECTION_OPTION_A_SIGNED_RESEARCH_2026-11-11.md",
+      "blob": "fe089ca30cb74b231cbaaa291502a6d79ff3cd4d",
+      "candidatePath": "docs/I2_F_SOURCE_SPECIES_PROJECTION_OPTION_A_SIGNED_RESEARCH_2026-11-11.md"
+    },
+    {
+      "path": "scripts/fixtures/i2b_option_a_first_three_writers_scratch_pg17.sql",
+      "blob": "7d2ddf2c4bee60ba63f6b5eb3e00d97b4a79e623",
+      "candidatePath": "scripts/fixtures/i2b_option_a_first_three_writers_scratch_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2b_option_a_scratch_player_profile_acl_pg17.sql",
+      "blob": "d8f5cd251e4cd312815ab1e3864fefd8b62dff23",
+      "candidatePath": "scripts/fixtures/i2b_option_a_scratch_player_profile_acl_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2c_option_a_creator_identity_only_scratch_pg17.sql",
+      "blob": "c9957a542055ba5aea6e28402c8bc8b6469dcfa7",
+      "candidatePath": "scripts/fixtures/i2c_option_a_creator_identity_only_scratch_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2c_option_a_signup_profile_acl_scratch_pg17.sql",
+      "blob": "4a3b270b1f303698737d5bf2b321eb063a93c481",
+      "candidatePath": "scripts/fixtures/i2c_option_a_signup_profile_acl_scratch_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2c_original_creation_signup_shared_forge_pg17.sql",
+      "blob": "1717bbac40bb4f53c87857675bf70c7181982c34",
+      "candidatePath": "scripts/fixtures/i2c_original_creation_signup_shared_forge_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2d_option_a_private_forge_source_scratch_pg17.sql",
+      "blob": "889b661aef1317ca91a44eeac2d2ef7238d8cad6",
+      "candidatePath": "scripts/fixtures/i2d_option_a_private_forge_source_scratch_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2e_option_a_hp_admin_rage_scratch_pg17.sql",
+      "blob": "e2fe6a15007b8db786c0f3dc04389630b5de04df",
+      "candidatePath": "scripts/fixtures/i2e_option_a_hp_admin_rage_scratch_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2e_original_hp_admin_rage_shared_forge_pg17.sql",
+      "blob": "1fc10f9ef53bf219ed42a2f8ec6d57de7c4899ea",
+      "candidatePath": "scripts/fixtures/i2e_original_hp_admin_rage_shared_forge_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2f_option_a_source_species_projection_scratch_pg17.sql",
+      "blob": "1719715b85f0c1f3f7fc8a99860e22cdda188ad7",
+      "candidatePath": "scripts/fixtures/i2f_option_a_source_species_projection_scratch_pg17.sql"
+    },
+    {
+      "path": "scripts/fixtures/i2f_original_source_species_projection_shared_forge_pg17.sql",
+      "blob": "4662370011a7084a888a861f98f42daca7c689d0",
+      "candidatePath": "scripts/fixtures/i2f_original_source_species_projection_shared_forge_pg17.sql"
+    },
+    {
+      "path": "scripts/test_i2b_option_a_first_slice_local_auth.mjs",
+      "blob": "dc9867cdce8df83678f7e9cb2ad982f486e01fc7",
+      "candidatePath": "scripts/test_i2b_option_a_first_slice_local_auth.mjs"
+    },
+    {
+      "path": "scripts/test_i2c_option_a_signed_creation_profile.mjs",
+      "blob": "4992c7b6d91b3f4682d31c61ad88071136dad298",
+      "candidatePath": "scripts/test_i2c_option_a_signed_creation_profile.mjs"
+    },
+    {
+      "path": "scripts/test_i2d_private_v3_story_option_a_local_auth.mjs",
+      "blob": "ff6530fe32d6e64418e60e69b910a5ca7da4a3f4",
+      "candidatePath": "scripts/test_i2d_private_v3_story_option_a_local_auth.mjs"
+    },
+    {
+      "path": "scripts/test_i2e_signed_hp_admin_rage_option_a_local_auth.mjs",
+      "blob": "43e87b4de5ed368fd18a583f22187c23100cce52",
+      "candidatePath": "scripts/test_i2e_signed_hp_admin_rage_option_a_local_auth.mjs"
+    },
+    {
+      "path": "scripts/test_i2f_source_species_projection_option_a_local_auth.mjs",
+      "blob": "e4ef3f7a0987ece78fe525740dc63ed961eff20d",
+      "candidatePath": "scripts/test_i2f_source_species_projection_option_a_local_auth.mjs"
+    },
+    {
+      "path": "scripts/validate_i2b_first_slice_scope.mjs",
+      "blob": "e31af69ed02596e7814cfbafca4f3cae7dfb503d",
+      "candidatePath": "scripts/validate_i2b_first_slice_scope.mjs"
+    },
+    {
+      "path": "scripts/validate_i2c_creator_source_coverage.mjs",
+      "blob": "7e22c35f3b8d188c68327304ef037aff7555171d",
+      "candidatePath": "scripts/validate_i2c_creator_source_coverage.mjs"
+    },
+    {
+      "path": "scripts/validate_i2d_source_coverage.mjs",
+      "blob": "da3ab2fff3ee9e4a311e5ccce157e68a30c3c88b",
+      "candidatePath": "scripts/validate_i2d_source_coverage.mjs"
+    },
+    {
+      "path": "scripts/validate_i2e_hp_admin_rage_scope.mjs",
+      "blob": "611edac587f4a9fcd390cd2ddef08c1abf0b4399",
+      "candidatePath": "scripts/validate_i2e_hp_admin_rage_scope.mjs"
+    },
+    {
+      "path": "scripts/validate_i2f_private_projection_coverage.mjs",
+      "blob": "4cb9c3720797e1307353c3bda15c750a53c089cc",
+      "candidatePath": "scripts/validate_i2f_private_projection_coverage.mjs"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "components/CreatorBackstoryPanel.js",
+      "original": "23b0e86aab7a80b7243365ba107c1d37a5ec5812",
+      "candidate": null,
+      "use": "held historical Profile"
+    },
+    {
+      "path": "components/NewNpcModalV3.js",
+      "original": "27c8aa95bf95c88adeb80274e7139dbe17270098",
+      "candidate": "5b4f3cc4e56a0055b57d7ae792ed77c7d3fdcead",
+      "use": "candidate and historical immutable intent"
+    },
+    {
+      "path": "components/NpcForgeClassChoiceContext.js",
+      "original": "8fc895b94da3b1dfcb7719712c1a698ca2e41fcc",
+      "candidate": "8fc895b94da3b1dfcb7719712c1a698ca2e41fcc",
+      "use": "exact inherited"
+    },
+    {
+      "path": "components/NpcPanel.js",
+      "original": "606db96649dcdf6646afbd4d24f67a6fc54426eb",
+      "candidate": "e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db",
+      "use": "held historical Profile"
+    },
+    {
+      "path": "docs/Forge_Original_Creation_Trigger_Coverage_2026-11-05.md",
+      "original": "5d3a32c5b6661e47b36794bfe7723296c4b0631b",
+      "candidate": "5d3a32c5b6661e47b36794bfe7723296c4b0631b",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_H_WARLOCK_ORIGINAL_ACQUISITION_SIGNED_RESEARCH_2026-11-10.md",
+      "original": "7e61ee7449a496b78a307c7006a2737eb545d455",
+      "candidate": "7e61ee7449a496b78a307c7006a2737eb545d455",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_I_ELADRIN_ORIGINAL_SEASON_SIGNED_RESEARCH_2026-11-10.md",
+      "original": "102c981eb39abb3f4d3aee69a4f41b1aa215ca5e",
+      "candidate": "102c981eb39abb3f4d3aee69a4f41b1aa215ca5e",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_J_KHORAVAR_ORIGINAL_SKILL_VERSATILITY_SIGNED_RESEARCH_2026-11-10.md",
+      "original": "a7298e5fa6483d7cfc52557230530fca71d8fc3d",
+      "candidate": "a7298e5fa6483d7cfc52557230530fca71d8fc3d",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md",
+      "original": "1ff7ffcba43d95e850fbb34adb3f2e826b5e52c1",
+      "candidate": "1ff7ffcba43d95e850fbb34adb3f2e826b5e52c1",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md",
+      "original": "7fc6c5d8bf1134ce5b1202e51b1b438f58636183",
+      "candidate": "7fc6c5d8bf1134ce5b1202e51b1b438f58636183",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md",
+      "original": "4a0e1b08e21fe0679c25a821896565c4de86c1f7",
+      "candidate": "4a0e1b08e21fe0679c25a821896565c4de86c1f7",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json",
+      "original": "f8d1d42b2e8f651027f27d416df6419b7b40f2c5",
+      "candidate": "f8d1d42b2e8f651027f27d416df6419b7b40f2c5",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_O_CROSS_FAMILY_SIGNED_LEGACY_SHEET_RESEARCH_2026-11-11.md",
+      "original": "2b37fe455a169e90e725253d3d10f49bdbd817bb",
+      "candidate": "2b37fe455a169e90e725253d3d10f49bdbd817bb",
+      "use": "exact inherited"
+    },
+    {
+      "path": "docs/I1_P_EARNED_V5_REST_LEGACY_SHEET_RESEARCH_2026-11-11.md",
+      "original": "44f2e8590e0d7399dcf2d63c061c364f89e7ce96",
+      "candidate": "44f2e8590e0d7399dcf2d63c061c364f89e7ce96",
+      "use": "exact inherited"
+    },
+    {
+      "path": "pages/npcs.js",
+      "original": "2e08fa07384958478f323516c4e1b342228bd436",
+      "candidate": "7fc00b9b3ace6233d1648a3d017f8a05e072d722",
+      "use": "held historical Profile"
+    },
+    {
+      "path": "scripts/fixtures/c33_forge_original_levelup_cancel_local_pg17.sql",
+      "original": "354ad33e1d86881244c48d090317e1906e3ed671",
+      "candidate": "354ad33e1d86881244c48d090317e1906e3ed671",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/c33_forge_original_mog_guard_local_pg17.sql",
+      "original": "53bd80d36e94d3ac0f97d02d16a85881bdcf6b15",
+      "candidate": "53bd80d36e94d3ac0f97d02d16a85881bdcf6b15",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/c33_forge_original_sprite_guard_local_pg17.sql",
+      "original": "d2f925129d198a443f1cea29d73ea56bff8b7a76",
+      "candidate": "d2f925129d198a443f1cea29d73ea56bff8b7a76",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql",
+      "original": "12612c4acbe861817037e1ab5a79ddb7c40a55e9",
+      "candidate": "12612c4acbe861817037e1ab5a79ddb7c40a55e9",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_characters_portrait_sync_local_auth_pg17.sql",
+      "original": "2517db705bdc1a19f59747c4d976cb437d9428c9",
+      "candidate": "2517db705bdc1a19f59747c4d976cb437d9428c9",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_characters_portrait_sync_original_pg17.sql",
+      "original": "849ba03462e28c5d05b6bffd24a3384654af0393",
+      "candidate": "849ba03462e28c5d05b6bffd24a3384654af0393",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_characters_tag_guard_local_auth_pg17.sql",
+      "original": "3886459350b2fadc515d27c4801d0c7ae273ee22",
+      "candidate": "3886459350b2fadc515d27c4801d0c7ae273ee22",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_characters_tag_guard_original_pg17.sql",
+      "original": "de29cc239ccaaf46241aa78d52e52a53e75f7637",
+      "candidate": "de29cc239ccaaf46241aa78d52e52a53e75f7637",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_creation_original_functions_pg17.sql",
+      "original": "6c64683e14ee148daf5c874a7e6e3c7ff606138c",
+      "candidate": "6c64683e14ee148daf5c874a7e6e3c7ff606138c",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_creation_replay_candidate_pg17.sql",
+      "original": "590329eb87f5f86990829eb1b0ed496d0cbf9623",
+      "candidate": "590329eb87f5f86990829eb1b0ed496d0cbf9623",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_creation_replay_local_auth_pg17.sql",
+      "original": "aa701c679712475cd4f04d4e0a01fedc4616bafa",
+      "candidate": "aa701c679712475cd4f04d4e0a01fedc4616bafa",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_creator_trigger_original_stage3_pg17.sql",
+      "original": "e31fff4ee3641cbf5388950d486ca5bf50bd2c96",
+      "candidate": "e31fff4ee3641cbf5388950d486ca5bf50bd2c96",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_equipment_validator_local_auth_extension_pg17.sql",
+      "original": "ef7c25d2bb3c83708e80eed0b244ded500f78772",
+      "candidate": "ef7c25d2bb3c83708e80eed0b244ded500f78772",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_equipment_validator_original_pg17.sql",
+      "original": "01c0a4e5f7ff48266e3e41c3a500de4592d122fe",
+      "candidate": "01c0a4e5f7ff48266e3e41c3a500de4592d122fe",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_feat_materializer_discriminators_original_pg17.sql",
+      "original": "b73e418b1f3b7fdbab528a9d52efe375af72e1e8",
+      "candidate": "b73e418b1f3b7fdbab528a9d52efe375af72e1e8",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_feat_materializer_local_auth_extension_pg17.sql",
+      "original": "e6d574baa68dea6ad93f997941b3f062a234ff98",
+      "candidate": "e6d574baa68dea6ad93f997941b3f062a234ff98",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_feat_materializer_original_pg17.sql",
+      "original": "aa60a2699796fea20213dca55c5191e2beaa24ac",
+      "candidate": "aa60a2699796fea20213dca55c5191e2beaa24ac",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_gi_cp_cs_local_jwt_race_pg17.sql",
+      "original": "203acdb3b8fa6362d2a7e666e1059d1af0a5dc0b",
+      "candidate": "203acdb3b8fa6362d2a7e666e1059d1af0a5dc0b",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_high_risk_original_progression_triggers_pg17.sql",
+      "original": "9da41b637b077ce5ab3f80e6308e0ca9b91fd002",
+      "candidate": "9da41b637b077ce5ab3f80e6308e0ca9b91fd002",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_high_risk_progression_local_auth_pg17.sql",
+      "original": "27345348ff4587e7dbd8b26f4e3e7c6f3cc8f8bb",
+      "candidate": "27345348ff4587e7dbd8b26f4e3e7c6f3cc8f8bb",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_inventory_access_original_pg17.sql",
+      "original": "930036668d4e889b85f1c5ad0abeed79793a5c09",
+      "candidate": "930036668d4e889b85f1c5ad0abeed79793a5c09",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_inventory_policy_source_local_auth_pg17.sql",
+      "original": "e077a2b103fbbf1c1e5b5e437c8e877e6f619990",
+      "candidate": "e077a2b103fbbf1c1e5b5e437c8e877e6f619990",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_market_cash_original_functions_pg17.sql",
+      "original": "6cf2e51820166bc88bb24ee544a8bb1403a6ea41",
+      "candidate": "6cf2e51820166bc88bb24ee544a8bb1403a6ea41",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_materializer_local_auth_extension_pg17.sql",
+      "original": "dad4f97a1a9ba8a2ed99b8ba8b6ac6cdd534103e",
+      "candidate": "dad4f97a1a9ba8a2ed99b8ba8b6ac6cdd534103e",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_materializer_original_functions_pg17.sql",
+      "original": "d6f5ac4f0cfd571edaa926b4168847eb85e18640",
+      "candidate": "d6f5ac4f0cfd571edaa926b4168847eb85e18640",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_merchant_inventory_live_writer_local_auth_pg17.sql",
+      "original": "ca43da924a30deb9ca51e9606b237fe5ebfe80bd",
+      "candidate": "ca43da924a30deb9ca51e9606b237fe5ebfe80bd",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_nested_choices_local_auth_pg17.sql",
+      "original": "44e0fdf6257c5a3a982540fece96296af0046f9a",
+      "candidate": "44e0fdf6257c5a3a982540fece96296af0046f9a",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_nested_choices_original_pg17.sql",
+      "original": "6eb50c0d0bd63da6ffd5d20c0e2fa09b8dcbf17a",
+      "candidate": "6eb50c0d0bd63da6ffd5d20c0e2fa09b8dcbf17a",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_original_merchant_buy_source_pg17.sql",
+      "original": "72fd9f0f80a83adaec67caf80a762e238f1dcd8c",
+      "candidate": "72fd9f0f80a83adaec67caf80a762e238f1dcd8c",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_owner_constraint_deferred_creation_local_auth_pg17.sql",
+      "original": "faa20bc3052b4529c00eb81deb2b7ef3d0f5d128",
+      "candidate": "faa20bc3052b4529c00eb81deb2b7ef3d0f5d128",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_owner_constraint_original_inventory_handlers_pg17.sql",
+      "original": "aafbfea03d565dfaa1599875ab49c3c485611c51",
+      "candidate": "aafbfea03d565dfaa1599875ab49c3c485611c51",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_progression_authority_local_auth_extension_pg17.sql",
+      "original": "413a82dc3c1913cb5f71c28531d31e19da89e02d",
+      "candidate": "413a82dc3c1913cb5f71c28531d31e19da89e02d",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_progression_authority_original_pg17.sql",
+      "original": "3a0b6caeb6712f67af7895433df15f1439b19581",
+      "candidate": "3a0b6caeb6712f67af7895433df15f1439b19581",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_sheet_authority_tags_local_auth_extension_pg17.sql",
+      "original": "f3bf99af569a45ea496e48d06db954d8ea1309fb",
+      "candidate": "f3bf99af569a45ea496e48d06db954d8ea1309fb",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_sheet_authority_tags_original_pg17.sql",
+      "original": "b02285f75d446f5874341cf3bc694ac256e1f732",
+      "candidate": "b02285f75d446f5874341cf3bc694ac256e1f732",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_species_light_original_helpers_pg17.sql",
+      "original": "860ea07abb4729c297ea2aaa391dabd4bd2b1b07",
+      "candidate": "860ea07abb4729c297ea2aaa391dabd4bd2b1b07",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_species_light_positive_local_auth_pg17.sql",
+      "original": "5ed4919ab84cad0a4b38bd7d1260ec6a75c8d225",
+      "candidate": "5ed4919ab84cad0a4b38bd7d1260ec6a75c8d225",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_starting_spells_local_auth_pg17.sql",
+      "original": "4b6eeecdbfba49cca5a74c26e2f88b6d83123897",
+      "candidate": "4b6eeecdbfba49cca5a74c26e2f88b6d83123897",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_starting_spells_original_pg17.sql",
+      "original": "d56ed5ea44289bbb20720c1323f9b22f362b31c5",
+      "candidate": "d56ed5ea44289bbb20720c1323f9b22f362b31c5",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_subclass_choice_local_auth_pg17.sql",
+      "original": "6b34510b16b86aa4e06c40946732a83679cbea1c",
+      "candidate": "6b34510b16b86aa4e06c40946732a83679cbea1c",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_subclass_choice_original_pg17.sql",
+      "original": "2b7da3a5e4f7c926c09312efb98f61a1244b0bc6",
+      "candidate": "2b7da3a5e4f7c926c09312efb98f61a1244b0bc6",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_v3_market_source_local_auth_extension_pg17.sql",
+      "original": "7b592be1c2f177c15051e9c2156c865ddb20902d",
+      "candidate": "7b592be1c2f177c15051e9c2156c865ddb20902d",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_warlock_child_completion_local_auth_pg17.sql",
+      "original": "94fa076d8e3e075aab551a5610bcff79393f3460",
+      "candidate": "94fa076d8e3e075aab551a5610bcff79393f3460",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_warlock_invocation_original_slot_helpers_pg17.sql",
+      "original": "4ee8fe49717f812f58140307b83d9f43d5c5a25e",
+      "candidate": "4ee8fe49717f812f58140307b83d9f43d5c5a25e",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_warlock_invocation_positive_local_auth_pg17.sql",
+      "original": "cf6cfc99cfe6bb7498c81cda614ecc01dcd991ec",
+      "candidate": "cf6cfc99cfe6bb7498c81cda614ecc01dcd991ec",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_warlock_preferred_spell_original_pg17.sql",
+      "original": "f9bf748582986a452110f9b5c326cead61e76374",
+      "candidate": "f9bf748582986a452110f9b5c326cead61e76374",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/forge_wizard_starting_spells_local_auth_pg17.sql",
+      "original": "bbf8cece98f46b1008d8e2ff79650647f89a5e20",
+      "candidate": "bbf8cece98f46b1008d8e2ff79650647f89a5e20",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1d_forge_story_inventory_setup_pg17.sql",
+      "original": "fff1f4e507ec7446ff760d3cde3eba80eace0153",
+      "candidate": "fff1f4e507ec7446ff760d3cde3eba80eace0153",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1e_wizard_joint_setup_pg17.sql",
+      "original": "0b833150367ce01297acf82d750de3f01be66044",
+      "candidate": "0b833150367ce01297acf82d750de3f01be66044",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1e_wizard_original_functions_pg17.sql",
+      "original": "c0322578db9e848b20a476b32681c07e316f0870",
+      "candidate": "c0322578db9e848b20a476b32681c07e316f0870",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1f_battle_master_joint_setup_pg17.sql",
+      "original": "c5ae0b31605d9374b295eee01eefdda0718afb80",
+      "candidate": "c5ae0b31605d9374b295eee01eefdda0718afb80",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1f_battle_master_original_functions_pg17.sql",
+      "original": "fbda236e3c1b96ef9a93c44f0a2f99a6cd77adf9",
+      "candidate": "fbda236e3c1b96ef9a93c44f0a2f99a6cd77adf9",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1g_warlock_invocation_joint_setup_pg17.sql",
+      "original": "fe3a95f0562ddf804b10ef1938af383d09e74ea1",
+      "candidate": "fe3a95f0562ddf804b10ef1938af383d09e74ea1",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1g_warlock_original_acquisition_pg17.sql",
+      "original": "7ec34da724bb22ed5d299ff27a5e07e0f0373180",
+      "candidate": "7ec34da724bb22ed5d299ff27a5e07e0f0373180",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1g_warlock_original_functions_pg17.sql",
+      "original": "7a1cb66a17552b11e52c391563d0cf5aba52829a",
+      "candidate": "7a1cb66a17552b11e52c391563d0cf5aba52829a",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1g_warlock_original_trigger_install_pg17.sql",
+      "original": "90fd7a3f7dc81fd146605de131747755312b4aa9",
+      "candidate": "90fd7a3f7dc81fd146605de131747755312b4aa9",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1h_warlock_acquisition_with_guards_pg17.sql",
+      "original": "c8c22cafa567f986d8049060d02e687fd040601e",
+      "candidate": "c8c22cafa567f986d8049060d02e687fd040601e",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1i_eladrin_original_materializer_pg17.sql",
+      "original": "323ef20258d8b3a7c7bc96e0b1d279ba755fcce5",
+      "candidate": "323ef20258d8b3a7c7bc96e0b1d279ba755fcce5",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1j_khoravar_original_skill_versatility_pg17.sql",
+      "original": "d84d149b5bc4ef0e62f69a048ab77620f472a94a",
+      "candidate": "d84d149b5bc4ef0e62f69a048ab77620f472a94a",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1k_species_cantrip_original_materializer_pg17.sql",
+      "original": "5af193bb5f3de0cb84a1ba83b081b9d76a471a6a",
+      "candidate": "5af193bb5f3de0cb84a1ba83b081b9d76a471a6a",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1l_artificer_original_plan_materializer_pg17.sql",
+      "original": "975d92fa5fef8f77e4fb690921ebba84113dfa41",
+      "candidate": "975d92fa5fef8f77e4fb690921ebba84113dfa41",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1l_artificer_projection_null_parent_candidate_pg17.sql",
+      "original": "f8e01104bf8d6cccf144808235dcacb372d843ff",
+      "candidate": "f8e01104bf8d6cccf144808235dcacb372d843ff",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1m_artificer_legacy_projection_candidate_pg17.sql",
+      "original": "0d439a30e35d8504b5bd24a51a71746dfd38dcba",
+      "candidate": "0d439a30e35d8504b5bd24a51a71746dfd38dcba",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1m_legacy_v2_source_guard_local_pg17.sql",
+      "original": "0d4ad2ab541ea4904ed5981954daa325757f028f",
+      "candidate": "0d4ad2ab541ea4904ed5981954daa325757f028f",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1o_original_progression_hp_shared_forge_pg17.sql",
+      "original": "3c34a06abd94d0044ecba9c77056bb5128ebf884",
+      "candidate": "3c34a06abd94d0044ecba9c77056bb5128ebf884",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1o_progression_hp_legacy_mirror_candidate_pg17.sql",
+      "original": "f604bbed76e48baa47be6bb31ecce03905a76708",
+      "candidate": "f604bbed76e48baa47be6bb31ecce03905a76708",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1p_earned_levelup_rest_mirror_candidate_pg17.sql",
+      "original": "9e064ac60d1601411e566e9bdcee96f1e583f1ba",
+      "candidate": "9e064ac60d1601411e566e9bdcee96f1e583f1ba",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/i1p_original_rest_shared_p13_pg17.sql",
+      "original": "039868c4ac5cdd62e0efc1e46f584df2bdc34a9c",
+      "candidate": "039868c4ac5cdd62e0efc1e46f584df2bdc34a9c",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql",
+      "original": "d83cbc89d3b8c3a084f590a1876c2a5dff8ec99d",
+      "candidate": "d83cbc89d3b8c3a084f590a1876c2a5dff8ec99d",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_admin_grant_original_source_pg17.sql",
+      "original": "8269b57301a92751937c0a6a0c9529e8e7eb6848",
+      "candidate": "8269b57301a92751937c0a6a0c9529e8e7eb6848",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_level4_advancement_extension_pg17.sql",
+      "original": "a1d11bfabb3a4816bb2829b76a893d2bc466ab74",
+      "candidate": "a1d11bfabb3a4816bb2829b76a893d2bc466ab74",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_level4_advancement_original_pg17.sql",
+      "original": "4aa6961ea1521a0fa9901c6207ffeb9c1b44fd81",
+      "candidate": "4aa6961ea1521a0fa9901c6207ffeb9c1b44fd81",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql",
+      "original": "6619cc35a9e927696868bf13d3c8942116c9c8c3",
+      "candidate": "6619cc35a9e927696868bf13d3c8942116c9c8c3",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_levelup_v5_original_source_pg17.sql",
+      "original": "b3168d0c9ec92ae1c0c389ccf55655209f2841f8",
+      "candidate": "b3168d0c9ec92ae1c0c389ccf55655209f2841f8",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql",
+      "original": "9c479d3f044268f73da3a5515d229096ce03f94a",
+      "candidate": "9c479d3f044268f73da3a5515d229096ce03f94a",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql",
+      "original": "cd2db6a6197fa706c14c42c20ea523daadfb0e73",
+      "candidate": "cd2db6a6197fa706c14c42c20ea523daadfb0e73",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_merchant_inventory_source_pg17.sql",
+      "original": "422119d45b34457a0be697c5cef9b58dc9b80068",
+      "candidate": "422119d45b34457a0be697c5cef9b58dc9b80068",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/test_forge_immutable_creation_replay_local_auth.mjs",
+      "original": "0535c5d1d5a60ca5b027b3cd3b7e36f19b7e51bf",
+      "candidate": "1e5c90165d17bd6ece1719d246c3aa5083c8362d",
+      "use": "existing candidate successor"
+    },
+    {
+      "path": "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs",
+      "original": "0bb0217682299fea8225b6480ef794eefbc61508",
+      "candidate": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c",
+      "use": "existing candidate successor"
+    },
+    {
+      "path": "scripts/test_i1p_earned_rest_local_auth.mjs",
+      "original": "4c9a0935cbfe7c979ff38eadd401d54a1213efb9",
+      "candidate": "4c9a0935cbfe7c979ff38eadd401d54a1213efb9",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/test_p1_3_levelup_v5_real_jwt_local.mjs",
+      "original": "e0eeb12ac6a7282f3cb5684645725340dd426f91",
+      "candidate": "e0eeb12ac6a7282f3cb5684645725340dd426f91",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/validate_forge_immutable_creation_replay.mjs",
+      "original": "f206e6250aef3075049ea619e117ad38709d7f34",
+      "candidate": "00d85baf34bac0813036724dfe57d29c32b712ad",
+      "use": "candidate and historical immutable intent"
+    },
+    {
+      "path": "scripts/validate_i1d_trigger_gap_manifest.mjs",
+      "original": "05ec44bb34f8729f5df41f623e00f26cdc9160fc",
+      "candidate": "05ec44bb34f8729f5df41f623e00f26cdc9160fc",
+      "use": "exact inherited"
+    },
+    {
+      "path": "scripts/validate_npc_private_profile_cutover.mjs",
+      "original": "ee6915116ea49597449de4652b5f50f10450c90d",
+      "candidate": null,
+      "use": "held historical Profile"
+    },
+    {
+      "path": "scripts/validate_p1_3_levelup_v5_source.mjs",
+      "original": "e6fd9c8ffe44b9a862f36c5d9a9e88ff2ca1e6b5",
+      "candidate": "e6fd9c8ffe44b9a862f36c5d9a9e88ff2ca1e6b5",
+      "use": "exact inherited"
+    },
+    {
+      "path": "sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql",
+      "original": "01e48823ac3a46aa5880e98200e97c2595501ce7",
+      "candidate": "01e48823ac3a46aa5880e98200e97c2595501ce7",
+      "use": "exact inherited"
+    },
+    {
+      "path": "sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql",
+      "original": "afdd2849c3ae2be5929fd8c11c9b4e19f4f6a7ac",
+      "candidate": "afdd2849c3ae2be5929fd8c11c9b4e19f4f6a7ac",
+      "use": "exact inherited"
+    },
+    {
+      "path": "sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql",
+      "original": "9dfe44eee49df6ead8c8ccfc7a0454a996b8bee3",
+      "candidate": "9dfe44eee49df6ead8c8ccfc7a0454a996b8bee3",
+      "use": "exact inherited"
+    },
+    {
+      "path": "sql/candidates/20261105_forge_progression_verified_creator_seed_v1.sql",
+      "original": "ecddcd514917a4d379d14b02477dfb41dbf44f29",
+      "candidate": "ecddcd514917a4d379d14b02477dfb41dbf44f29",
+      "use": "exact inherited"
+    },
+    {
+      "path": "sql/candidates/20261105_inventory_character_owner_constraint_and_dml_review_v1.sql",
+      "original": "4532ddb8db642d0d0ab14646a3e87c034d4134c6",
+      "candidate": "4532ddb8db642d0d0ab14646a3e87c034d4134c6",
+      "use": "exact inherited"
+    },
+    {
+      "path": "sql/candidates/20261105_player_creation_immutable_intent_v1.sql",
+      "original": "99bceee24c1718570237e70a65fe3172f4c9fbc9",
+      "candidate": "99bceee24c1718570237e70a65fe3172f4c9fbc9",
+      "use": "exact inherited"
+    },
+    {
+      "path": "sql/candidates/20261109_player_story_complete_intent_i1c_research.sql",
+      "original": "91f5fb918bf205f2d4462e2ff0089f656601328e",
+      "candidate": "91f5fb918bf205f2d4462e2ff0089f656601328e",
+      "use": "exact inherited"
+    },
+    {
+      "path": "utils/classes/subclassCompatibility.js",
+      "original": "ae66c842edcabaceedb27a42b2b38fc96817c5dc",
+      "candidate": "ae66c842edcabaceedb27a42b2b38fc96817c5dc",
+      "use": "exact inherited"
+    }
+  ]
+}
