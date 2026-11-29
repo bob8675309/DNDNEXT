@@ -50,8 +50,11 @@ if (mode === undefined) {
     if (file.candidatePath) assertBlob(file.candidatePath, file.blob);
     else assert.equal(file.historicalRef, manifest.source);
   }
-  for (const { path, candidate } of manifest.dependencies) {
-    if (candidate) assertBlob(path, candidate);
+  for (const { path, candidate, priorCandidatePath, candidateSuccessor } of manifest.dependencies) {
+    if (priorCandidatePath) {
+      assertBlob(priorCandidatePath, candidate);
+      assertBlob(path, candidateSuccessor);
+    } else if (candidate) assertBlob(path, candidate);
     else assert.throws(() => readFileSync(path), { code: "ENOENT" });
   }
   console.log("PASS FORGE-TRANCHE6-SOURCE: 22 restored exact blobs, two pinned historical handoffs, three inert archives and 173 inherited references.");

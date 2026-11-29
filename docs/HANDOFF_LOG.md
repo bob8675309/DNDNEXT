@@ -579,3 +579,9 @@ On clean-main base `c64a5f13944a5ce3c59216686faf7beadca09150`, restored 35 exact
 On clean-main base `606b89ad97d67eea2d4a5fc2094e9c2e2888872f`, restored 22 exact I2G–I2I contributions from `6db27e720d0c2788774cc37d2f85d14244e61b95` and pinned both original handoffs. All three original scope validators passed against an isolated source path layout. The same-head I2C–I2F job is the predecessor to three fresh P1.3 job environments. Ordered marker gates preserve original RED, separate scratch GREEN, and the original rolled-back local I2I role observation. [Source custody and assertion crosswalk](research/I2J_FORGE_TRANCHE6_EXECUTION_2026-11-28.md).
 
 **One next action.** Independently inspect exact-head signed outcomes and teardown for the owner’s #371 source-retirement review. Canonical Option A authority and the historical Profile boundary remain in place. Production, restoration and UI acceptance stay held.
+
+### 2026-11-29 Central · Forge tranche seven · #324 and #328–331
+
+On clean-main base `4af7887d277920d164927214af06e03529071e59`, verified 115 original contribution revisions, retained 61 exact entries, restored 20 public dossiers and recorded 34 historical variants. The separate candidate gate checks J00–J168, supplemental J79B, the grouped S001–S003 marker and the three structured outcomes against the existing signed run. Offline positive and negative tests passed. The fixture, signed runner and existing diagnostic remain intact. Historical PG17 FCR evidence retains its original scope. [Crosswalk, dependency boundaries and gate](research/I2J_FORGE_TRANCHE7_EXECUTION_2026-11-29.md).
+
+**One next action.** Independently review the exact-head observed results and source custody for owner-approved retirement review. Option A coverage stays at 12/34. Production and release gates remain open.

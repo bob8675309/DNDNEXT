@@ -181,6 +181,11 @@ jobs:
           node scripts/validate_forge_seeded_warlock_child_completion.mjs
           node --check scripts/agents/forge_warlock_client_wire.mjs
           node scripts/agents/forge_warlock_client_wire.mjs --selftest
+      - name: Verify tranche-seven source custody and offline acceptance controls
+        if: inputs.i2j_equivalence && github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+        run: |
+          node scripts/audits/verify_forge_tranche7_source.mjs
+          node --test scripts/audits/test_forge_signed_acceptance.mjs
       - name: Configure ephemeral local Supabase PostgreSQL17 and GoTrue
         run: |
           mkdir -p "$RUNNER_TEMP/forge-replay-local/supabase"
@@ -218,6 +223,11 @@ jobs:
             grep -F 'PASS J164-J168' "$RUNNER_TEMP/forge-jwt-output.log"
             echo '::notice title=Forge original signed cases::J164–J168 passed with the original dependent-child denial and signed nonce replay.'
           fi
+      - name: Require exact signed Forge and seeded scenario acceptance
+        if: inputs.i2j_equivalence && github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+        run: |
+          node scripts/audits/verify_forge_signed_acceptance.mjs \
+            "$RUNNER_TEMP/forge-jwt-output.log" research-agent-artifact/FORGE_SEEDED_SCENARIOS.json
       - name: Summarize authenticated fixture output without exposing raw logs
         if: always()
         shell: bash
