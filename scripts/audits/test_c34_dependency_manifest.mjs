@@ -1452,6 +1452,34 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyComparison(prEvent,divergentReceipts,graphManifest).bypassAuthorized,false);
       console.log('Synthetic comparison semantics: push before versus PR merge base; no release authority');
 
+      // Synthetic event eligibility is separate from comparison correctness.
+      function classifyEligibleComparison(expected, receipts, manifest) {
+        const fail={candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'};
+        if (!expected || expected.repository !== 'bob8675309/DNDNEXT' ||
+            expected.attempt !== 1 || expected.cancelled !== false) return fail;
+        if (expected.kind === 'pull_request' &&
+            (expected.headRepository !== expected.repository ||
+             expected.baseRepository !== expected.repository)) return fail;
+        return classifyComparison(expected,receipts,manifest);
+      }
+      const eligible={...prEvent,repository:'bob8675309/DNDNEXT',
+        headRepository:'bob8675309/DNDNEXT',baseRepository:'bob8675309/DNDNEXT',
+        attempt:1,cancelled:false};
+      const eligiblePush={...pushEvent,repository:eligible.repository,attempt:1,cancelled:false};
+      assert.equal(classifyEligibleComparison(eligible,divergentReceipts,graphManifest).candidate,true);
+      assert.equal(classifyEligibleComparison(eligiblePush,graphReceipts,graphManifest).candidate,true);
+      for (const patch of [
+        {headRepository:'fork/DNDNEXT'}, {headRepository:undefined},
+        {baseRepository:undefined}, {repository:undefined},
+        {attempt:2}, {attempt:undefined}, {attempt:'1'},
+        {cancelled:true}, {cancelled:undefined}
+      ]) {
+        assert.deepEqual(classifyEligibleComparison({...eligible,...patch},divergentReceipts,graphManifest),
+          {candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'});
+      }
+      assert.equal(classifyEligibleComparison(eligible,divergentReceipts,graphManifest).bypassAuthorized,false);
+      console.log('Synthetic event eligibility: fork, rerun and cancellation rejected; no authenticated event proof');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
