@@ -1284,6 +1284,55 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(completeAgreement(huge),false);
       console.log('Recursive tree regression: nested paths, membership changes and bounded output');
 
+      // Native receipt to manifest binding: derive candidate inputs from the same
+      // synthetic Git objects, not independently asserted diff or inventory flags.
+      const graphDir=entries=>{
+        const groups=new Map(), rows=[];
+        for(const [path,id] of entries){
+          const slash=path.indexOf('/');
+          if(slash<0) rows.push('100644 blob '+id+'\t'+path+'\n');
+          else {
+            const name=path.slice(0,slash);
+            if(!groups.has(name)) groups.set(name,[]);
+            groups.get(name).push([path.slice(slash+1),id]);
+          }
+        }
+        for(const [name,children] of groups)
+          rows.push('040000 tree '+graphDir(children)+'\t'+name+'\n');
+        return str(['mktree'],rows.join(''));
+      };
+      const graphEntries=value=>[['scripts/signed.mjs',blob('signed source')],[dep,blob('generated input')],[census,blob(value)]];
+      const graphBase=commit(graphDir(graphEntries('old')),null,'graph base');
+      const graphHead=commit(graphDir(graphEntries('new')),graphBase,'graph head');
+      const graphReceipts=collect(graphBase,graphHead);
+      const graphManifest={...structuredClone(fixture),checkout:graphHead,diffCheckout:graphHead,
+        tree:[...completeTree(graphHead)].map(([path,e])=>({path,mode:e.mode,blob:e.blob}))};
+      for(const n of graphManifest.nodes) n.blob=graphManifest.tree.find(t=>t.path===n.path).blob;
+      function classifyNative(receipts,m){
+        const fail={candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'};
+        if(!completeAgreement(receipts)||m.checkout!==receipts[0].head) return fail;
+        const tree=[...completeTree(receipts[0].head)].map(([path,e])=>({path,mode:e.mode,blob:e.blob}));
+        const diff=receipts[3].rows.map(r=>({path:r.path,status:'modified'}));
+        if(inventoryDigest(tree)!==inventoryDigest(m.tree)||
+          JSON.stringify(diff)!==JSON.stringify(m.diff)) return fail;
+        return verifyManifest({...m,tree,diff});
+      }
+      assert.equal(classifyNative(graphReceipts,graphManifest).candidate,true);
+      const unresolved=structuredClone(graphManifest);
+      unresolved.nodes[0].unresolved.push('runtime input');
+      assert.equal(classifyNative(graphReceipts,unresolved).candidate,false);
+      const stale=structuredClone(graphManifest);stale.checkout=graphBase;
+      assert.equal(classifyNative(graphReceipts,stale).candidate,false);
+      const wrongInventory=structuredClone(graphManifest);wrongInventory.tree[0].blob=sha('wrong');
+      assert.equal(classifyNative(graphReceipts,wrongInventory).candidate,false);
+      for(const m of [graphManifest,unresolved,stale,wrongInventory]){
+        const result=classifyNative(graphReceipts,m);
+        assert.equal(result.bypassAuthorized,false);
+        assert.equal(result.closureProven,false);
+        assert.equal(result.recommendation,'full');
+      }
+      console.log('Native receipt to manifest binding: synthetic candidate and unresolved dependency rejection');
+
       const deleted=commit(tree(blob('three')),multiRoot,'multi deletion');
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
