@@ -2322,3 +2322,8 @@ J168 #334 row 3/8: client wire executor blob `a90013d3dbb590af4dfae76e87863453da
 - Independently read back ACTIVE_WORK at `d90536ed62dcc0a5536c63af97103e0a5f862492`, blob `6931349167c2ce76477edcddbebf350db010804e`, and custody ledger blob `f9f16ac5218d674c02886d13b1f5a5d28cdd762d` (ledger commit `4a82b1edbfb43760e16ff832be80a9f8724d53f2`). #333 six of six paths compared: three exact archival copies and three modified-source comparisons; final historical HANDOFF_LOG archive blob `422c53b99cfe530894815bbeb0be182b0dd2e9bf`. #334 eight of eight paths compared, seven exact copies.
 - Next: inherited #332 contribution crosswalk and original signed artifact/dependency reconciliation. No semantic or runtime acceptance inferred; no new runtime tests. Crafting source available per owner metadata; verification/price/restore, release and retirement HOLD. All safety gates remain.
 - Owner directive 2026-11-27: shared Codex cap six assignments per Central date, one active, D coordination; unknown usage or active status blocks dispatch. Connector-posted review pilot remains unverified. No dispatch or review requested.
+
+
+## 2026-11-28 — Agent A inherited custody handoff synchronization
+
+Ledger baseline `915cec7586ae95a3a268bffb83f210b95132d2a5`: all 24 original changed-path occurrences compared; direct replay, client-wire and validator static-input receipts recorded. ACTIVE_WORK synchronized at `ba14ecc7d07c8b1e4abeea22303e4c1d38513057`. Historical job metadata is not raw signed acceptance; no runtime tests executed here. Next bounded task: map workflow SQL fixture ordering and signed receipt gaps. Release, price, restoration and retirement HOLD; all safety gates unchanged.
