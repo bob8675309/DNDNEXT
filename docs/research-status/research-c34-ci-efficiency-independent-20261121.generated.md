@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `ad102fd1be3a4e04fdf160fdc71bbfb2143945ff` |
+| Exact source commit represented by this archive snapshot | `3691d95cca41a907fea16c021fca7d80792d4b30` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): distinguish synthetic push and PR comparison endpoints |
+| Last source commit title | test(ci): bind synthetic comparison to event eligibility |
 | Files changed relative to main | 341 (265 non-docs; 76 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
