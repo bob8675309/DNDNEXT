@@ -1402,6 +1402,33 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyNative(twinReceipts,rebound).bypassAuthorized,false);
       console.log('Native receipt identity: identical tree at distinct commit requires explicit checkout binding');
 
+      // Independently supplied synthetic event endpoints must bind the receipt.
+      // This is not authentication of a real GitHub event.
+      function classifyForEvent(expected, receipts, manifest) {
+        const fail={candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'};
+        const valid=x=>typeof x==='string'&&/^[0-9a-f]{40}$/.test(x)&&!/^0+$/.test(x);
+        if(!expected || !valid(expected.base) || !valid(expected.head) ||
+           expected.base===expected.head || !Array.isArray(receipts) ||
+           receipts[0]?.base!==expected.base || receipts[0]?.head!==expected.head) return fail;
+        return classifyNative(receipts,manifest);
+      }
+      const event={base:graphBase,head:graphHead};
+      assert.equal(classifyForEvent(event,graphReceipts,graphManifest).candidate,true);
+      for(const [expected,receipts,manifest] of [
+        [null,graphReceipts,graphManifest],
+        [{head:graphHead},graphReceipts,graphManifest],
+        [{...event,base:graphHead},graphReceipts,graphManifest],
+        [{...event,base:'0'.repeat(40)},graphReceipts,graphManifest],
+        [event,twinReceipts,rebound],
+        [event,null,graphManifest],
+        [{...event,base:root},graphReceipts,graphManifest]
+      ]){
+        assert.deepEqual(classifyForEvent(expected,receipts,manifest),
+          {candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'});
+      }
+      assert.equal(classifyForEvent(event,graphReceipts,graphManifest).bypassAuthorized,false);
+      console.log('Synthetic event endpoint binding: independent expected identities required; no event authentication');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
