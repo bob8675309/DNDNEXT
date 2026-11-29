@@ -1251,6 +1251,39 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(agree(...correlated),true);
       assert.equal(completeAgreement(correlated),false);
       console.log('Recursive tree enumeration detects correlated omission; synthetic evidence only');
+      // Nested tree and bounded-output regressions (synthetic Git objects only).
+      const nestedTree=(value, extra=false)=> {
+        const child=str(['mktree'],'100644 blob '+blob(value)+'\tleaf.md\n');
+        return str(['mktree'],'040000 tree '+child+'\tdocs\n'+
+          '100644 blob '+blob(value)+'\t'+file+'\n'+
+          (extra?'100644 blob '+blob('extra')+'\textra.md\n':''));
+      };
+      const nestedRoot=commit(nestedTree('old'),null,'nested root');
+      const nestedHead=commit(nestedTree('new'),nestedRoot,'nested head');
+      const nested=collect(nestedRoot,nestedHead);
+      assert.deepEqual(new Set(nested[2].rows),new Set([file,'docs/leaf.md']));
+      assert.equal(completeAgreement(nested),true);
+      for(const extra of [true,false]){
+        const from=extra?nestedRoot:commit(nestedTree('old',true),null,'extra root');
+        const to=commit(nestedTree('new',extra),from,'changed membership');
+        const subset=structuredClone(nested);
+        subset[0]={base:from,head:to};
+        subset[1]={base:from,head:to,mergeBase:from,unique:true};
+        for(const i of [2,3,4]) Object.assign(subset[i],{from,to});
+        assert.equal(agree(...subset),true);
+        assert.equal(completeAgreement(subset),false);
+      }
+      const unchangedBlob=blob('unchanged');
+      const hugeEntries=Array.from({length:1100},(_,i)=>
+        '100644 blob '+unchangedBlob+'\tlong-file-'+String(i).padStart(5,'0')+'.md\n').join('');
+      const hugeTree=value=>str(['mktree'],hugeEntries+'100644 blob '+blob(value)+'\t'+file+'\n');
+      const hugeBase=commit(hugeTree('old'),null,'large root');
+      const hugeHead=commit(hugeTree('new'),hugeBase,'large head');
+      const huge=collect(hugeBase,hugeHead);
+      assert.equal(agree(...huge),true);
+      assert.equal(completeAgreement(huge),false);
+      console.log('Recursive tree regression: nested paths, membership changes and bounded output');
+
       const deleted=commit(tree(blob('three')),multiRoot,'multi deletion');
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
