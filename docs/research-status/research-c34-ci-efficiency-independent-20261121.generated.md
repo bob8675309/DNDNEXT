@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `145c16ba60c9ac824e3604e3ab44da8cf0329e1e` |
+| Exact source commit represented by this archive snapshot | `c6849c61932dbed34b285d9a20237f9633f3c2e2` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | fix(ci): use distinct endpoints in false merge-base regression |
+| Last source commit title | test(ci): reject ambiguous native merge-base receipts |
 | Files changed relative to main | 341 (265 non-docs; 76 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
