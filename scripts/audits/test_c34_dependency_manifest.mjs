@@ -1389,6 +1389,19 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
 
 
 
+      // A valid receipt for another commit with identical tree bytes is not
+      // interchangeable with the manifest's pinned checkout.
+      const twinHead=commit(graphDir(graphEntries('new')),graphBase,'distinct identical tree head');
+      assert.notEqual(twinHead,graphHead);
+      assert.equal(str(['rev-parse',twinHead+'^{tree}']),str(['rev-parse',graphHead+'^{tree}']));
+      const twinReceipts=collect(graphBase,twinHead);
+      assert.equal(completeAgreement(twinReceipts),true);
+      assert.equal(classifyNative(twinReceipts,graphManifest).candidate,false);
+      const rebound={...structuredClone(graphManifest),checkout:twinHead,diffCheckout:twinHead};
+      assert.equal(classifyNative(twinReceipts,rebound).candidate,true);
+      assert.equal(classifyNative(twinReceipts,rebound).bypassAuthorized,false);
+      console.log('Native receipt identity: identical tree at distinct commit requires explicit checkout binding');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
