@@ -157,14 +157,15 @@ export async function runBrowser({root,users,password,character,name,other,getFl
 
   async function hold(method, action, during) {
    const captured=Promise.withResolvers(), delivered=Promise.withResolvers(), release=Promise.withResolvers();
-   const pattern="**/rest/v1/character_permissions?**";
+   const matches=url=>{
+    if(url.origin!==localUrl || url.pathname!=="/rest/v1/character_permissions" ||
+       url.searchParams.get("character_id")!=="eq."+character) return false;
+    return method==="GET" ? url.searchParams.get("order")?.startsWith("created_at")===true :
+     ["can_edit","can_inventory","can_convert"].every(flag=>url.searchParams.has(flag));
+   };
    const handler=async route=>{
-    const req=route.request();
-    const query=new URL(req.url()).searchParams;
-    if(req.method()!==method || query.get("character_id")!=="eq."+character ||
-       (method==="GET" && !query.get("order")?.startsWith("created_at"))) return route.fallback();
-    await page.unroute(pattern,handler);
     try{
+     assert.equal(route.request().method(),method);
      const response=await route.fetch();
      assert.ok(response.ok(),"Delayed response must come from signed PostgREST");
      captured.resolve();
@@ -173,7 +174,7 @@ export async function runBrowser({root,users,password,character,name,other,getFl
      delivered.resolve();
     }catch(err){captured.reject(err);delivered.reject(err);}
    };
-   await page.route(pattern,handler);
+   await page.route(matches,handler,{times:1});
    try {
     await action();
     await Promise.race([captured.promise,sleep(15000).then(()=>assert.fail("Timed out holding "+method))]);

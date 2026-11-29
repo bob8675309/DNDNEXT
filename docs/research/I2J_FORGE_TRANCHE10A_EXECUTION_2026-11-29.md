@@ -19,3 +19,7 @@ The scratch fixture installs original Forge/privacy/nonce source and the establi
 The coordinated browser covers targeted manager behavior. Full Profile/Sheet/Story mutation, visualization, merchant/stock paths, hosted role and schema parity, protected maps, release rehearsal and independent database plus Storage recovery retain separate gates. Option A stays 12/34. Source-retirement review must preserve #318 evidence and the remaining coordinated release dependencies.
 
 **One next action.** Review exact-head 10A source and signed receipts, then exercise coordinated Profile/Sheet/creator Story read and edit parity with held #345 source.
+
+### First-run evidence
+
+The initial [signed run](https://github.com/bob8675309/DNDNEXT/actions/runs/46301364194/job/141466793100) reached the mounted editor and stopped because the account-dropdown text matched a row before the persisted grant was available. The second [signed run](https://github.com/bob8675309/DNDNEXT/actions/runs/46301691099/job/141467806123) advanced through the original editor assertions and stopped at the delayed response harness. Playwright reported `Route is already handled` during delivery after the test manually removed the handler. Both runs verified teardown. The test now keys on the persisted row and uses a URL-scoped one-shot route that stays attached through fulfillment. The original UI and database assertions remain intact. The second run also reported an inherited I1P signed-step failure with successful teardown. Its job page did not expose the specific assertion.
