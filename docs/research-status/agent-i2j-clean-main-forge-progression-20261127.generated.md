@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `129f63787915c06d4d4bb35508a6f4dd1c22bc38` |
+| Exact source commit represented by this archive snapshot | `2d1756599a62941431211d271c43db7d5d4fa266` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Preserve PR 318 and test paired notices and activity |
-| Files changed relative to main | 267 (118 non-docs; 149 docs) |
-| Last source commit | 29 files (15 non-docs; 14 authored docs) |
+| Last source commit title | Derive isolated NPC notice destination and original grant editor |
+| Files changed relative to main | 277 (124 non-docs; 153 docs) |
+| Last source commit | 17 files (9 non-docs; 8 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,33 +19,21 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `docs/ACTIVE_WORK.md`
-- `docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/I2J_FORGE_TRANCHE10A_EXECUTION_2026-11-29.md`
+- `docs/research/I2J_FORGE_TRANCHE10A_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE9_EXECUTION_2026-11-29.md`
-- `docs/research/I2J_FORGE_TRANCHE9_SOURCE_2026-11-29.json`
-- `docs/research/pr318-original/components/character/AdminCharacterPermissionsPanel.js.txt`
-- `docs/research/pr318-original/pages/admin/activity.js.txt`
-- `docs/research/pr318-original/pages/npcs.js.txt`
-- `docs/research/pr318-original/pr334-role-current-policy.sql`
-- `docs/research/pr318-original/prior-handoffs/tranche8-ACTIVE_WORK.md`
-- `docs/research/pr318-original/prior-handoffs/tranche8-HANDOFF_LOG.md`
-- `docs/research/pr318-original/validate-admin-character-creation-notices.yml`
-- `scripts/audits/test_forge_tranche9.mjs`
+- `docs/research/tranche10a-prior-handoffs/tranche9-ACTIVE_WORK.md`
+- `docs/research/tranche10a-prior-handoffs/tranche9-HANDOFF_LOG.md`
+- `scripts/audits/test_forge_tranche10a.mjs`
+- `scripts/audits/verify_forge_tranche10a.mjs`
 - `scripts/audits/verify_forge_tranche7_source.mjs`
 - `scripts/audits/verify_forge_tranche8.mjs`
-- `scripts/audits/verify_forge_tranche9.mjs`
-- `scripts/fixtures/admin_character_creation_notice_candidate_pg17.sql`
-- `scripts/fixtures/admin_character_creation_notice_local_auth_pg17.sql`
-- `scripts/integration/pr318/paired_browser.mjs`
-- `scripts/integration/pr318/paired_page_behavior.txt`
-- `scripts/integration/pr318/paired_signed.mjs`
-- `scripts/integration/pr318/paired_sources.mjs`
-- `scripts/test_admin_character_creation_notice_local_auth.mjs`
-- `scripts/validate_admin_character_creation_notices_candidate.mjs`
-- `scripts/validate_npc_character_permission_editor.mjs`
-- `sql/candidates/20261104_admin_character_creation_notices_v1.sql`
+- `scripts/integration/tranche10a/browser.mjs`
+- `scripts/integration/tranche10a/fixture_setup.mjs`
+- `scripts/integration/tranche10a/signed.mjs`
+- `scripts/integration/tranche10a/sources.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -99,7 +87,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_OPTION_A_ACCOUNT_WRITER_COVERAGE_2026-11-11.json`
-- … 217 more
+- … 227 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
