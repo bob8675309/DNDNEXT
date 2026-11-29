@@ -1228,6 +1228,8 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
         try {
           if(!agree(...receipts)) return false;
           const {mergeBase}=receipts[1],{head}=receipts[0];
+          const actualBases=str(['merge-base','--all',receipts[0].base,head]).trim().split(/\s+/);
+          if(actualBases.length!==1||actualBases[0]!==mergeBase) return false;
           const before=completeTree(mergeBase),after=completeTree(head);
           const changed=new Map();
           for(const path of new Set([...before.keys(),...after.keys()])){
@@ -1356,7 +1358,17 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyNative(graphReceipts,reorderedManifest).candidate,true);
       console.log('Native manifest binding: malformed inputs fail closed; inventory ordering immaterial');
 
-      const deleted=commit(tree(blob('three')),multiRoot,'multi deletion');
+      // A correlated forged merge-base receipt must not establish native closure.
+      const forgedBase=structuredClone(graphReceipts);
+      forgedBase[0].base=graphHead;
+      forgedBase[1].base=graphHead;
+      // The true merge base of head with itself is head, not graphBase.
+      assert.equal(agree(...forgedBase),true);
+      assert.equal(completeAgreement(forgedBase),false);
+      assert.equal(classifyNative(forgedBase,graphManifest).candidate,false);
+      console.log('Native receipt ancestry: correlated false merge base rejected');
+
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
