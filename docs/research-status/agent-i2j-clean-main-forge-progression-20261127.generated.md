@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `53d1f0f0b7a8510cae00307905af41600fed1163` |
+| Exact source commit represented by this archive snapshot | `b78c25876de7a05304536e05edf74022004e8790` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Preserve original Forge stack and gate signed acceptance |
-| Files changed relative to main | 205 (104 non-docs; 101 docs) |
-| Last source commit | 37 files (5 non-docs; 32 authored docs) |
+| Last source commit title | Consolidate PR 317 research and gate exact source custody |
+| Files changed relative to main | 245 (106 non-docs; 139 docs) |
+| Last source commit | 45 files (4 non-docs; 41 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,43 +17,47 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-forge-immutable-creation-replay.yml`
+- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `docs/ACTIVE_WORK.md`
-- `docs/Forge_Aasimar_Light_Bearer_Positive_Source_2026-11-05.md`
-- `docs/Forge_Character_Inventory_Owner_Check_RLS_Release_Review_2026-11-05.md`
-- `docs/Forge_Characters_Portrait_Source_Acceptance_2026-11-05.md`
-- `docs/Forge_Characters_Tag_Guard_Original_Acceptance_2026-11-05.md`
-- `docs/Forge_Feat_Grant_Provenance_Gap_2026-11-05.md`
-- `docs/Forge_GI_JWT_Source_Concurrency_2026-11-05.md`
-- `docs/Forge_High_Risk_Progression_Trigger_Parity_2026-11-05.md`
-- `docs/Forge_Nested_Choice_Dependencies_2026-11-06.md`
-- `docs/Forge_Original_Deferred_Creation_Owner_Check_2026-11-05.md`
-- `docs/Forge_Original_Merchant_Inventory_Concurrent_Writes_2026-11-05.md`
-- `docs/Forge_Seeded_Scenario_Runner_2026-11-06.md`
-- `docs/Forge_Seeded_Starting_Spells_2026-11-06.md`
-- `docs/Forge_Subclass_Original_Acceptance_2026-11-06.md`
-- `docs/Forge_V3_Source_Market_Inventory_RLS_Research_2026-11-05.md`
-- `docs/Forge_Verified_Progression_Creator_Candidate_2026-11-05.md`
-- `docs/Forge_Warlock_Invocation_Positive_Source_2026-11-05.md`
-- `docs/Forge_Wizard_Starting_Spell_Counts_2026-11-06.md`
-- `docs/Forge_Zero_Cost_Acceptance_Automation_2026-11-06.md`
+- `docs/CHARACTER_CREATION_ADMIN_NOTICE_AND_DELEGATED_RIGHTS_2026-11-04.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/Legacy_PHB_Optional_Content_Design_2026-11-06.md`
-- `docs/Player_Forge_Immutable_Creation_Intent_Candidate_2026-11-05.md`
-- `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
-- `docs/research/I2J_FORGE_TRANCHE7_EXECUTION_2026-11-29.md`
+- `docs/P1_2_Command_Replay_Contract_2026-11-01.md`
+- `docs/P1_3_Admin_Progression_Sheet_CP_CS_Race_2026-11-05.md`
+- `docs/P1_3_EndTurn_Move_Reaction_Guarded_2026-11-03.md`
+- `docs/P1_3_Forge_Deferred_Progression_Sheet_Locks_2026-11-04.md`
+- `docs/P1_3_Grant_Revoke_Controller_and_RLS_2026-11-03.md`
+- `docs/P1_3_Guarded_Replay_Two_Family_Candidate_2026-11-03.md`
+- `docs/P1_3_Hidden_Result_Privacy_and_Unarmed_Opportunity_2026-11-03.md`
+- `docs/P1_3_Historical_Recovery_Inventory_Grant_Delegation_2026-11-04.md`
+- `docs/P1_3_Inventory_Race_and_Combat_Only_Equipment_2026-11-03.md`
+- `docs/P1_3_Legacy_v11_Guiding_Bolt_v10_Mind_Sliver_2026-11-02.md`
+- `docs/P1_3_Legacy_v9_to_v1_Real_JWT_2026-11-03.md`
+- `docs/P1_3_Legacy_v9_to_v1_Replay_2026-11-02.md`
+- `docs/P1_3_Opportunity_Attack_Delegated_Spell_Replay_2026-11-02.md`
+- `docs/P1_3_Option_A_Concurrency_Model_2026-11-01.md`
+- `docs/P1_3_Original_Admin_Grant_G_vs_Levelup_CP_CS_Research_2026-11-05.md`
+- `docs/P1_3_Original_Attack_Roll_and_Weapon_Authority_2026-11-03.md`
+- `docs/P1_3_Original_Equipment_Grant_Revocation_2026-11-04.md`
+- `docs/P1_3_Original_Forge_Creation_Replay_Source_Audit_2026-11-04.md`
+- `docs/P1_3_Original_Merchant_I_vs_Earned_G_and_Owner_Constraint_2026-11-05.md`
+- `docs/P1_3_Player_Levelup_V5_Signed_Editor_CP_CS_Race_2026-11-05.md`
+- `docs/P1_3_Public_Activation_Cast_Reachability_2026-11-02.md`
+- `docs/P1_3_Public_Turnflow_Weapon_Replay_PG16_2026-11-02.md`
+- `docs/P1_3_Public_v9_v8_Routing_2026-11-02.md`
+- `docs/P1_3_Real_Admin_Activation_Resume_Test_2026-11-01.md`
+- `docs/P1_3_Refresh_vs_Spend_Source_Lock_2026-11-02.md`
+- `docs/P1_3_Source_Original_Player_Level4_Grant_vs_Admin_G_2026-11-05.md`
+- `docs/P1_3_Spell_Slot_and_Revocation_PG16_2026-11-01.md`
+- `docs/P1_3_Staging_Start_Lock_Race_2026-11-01.md`
+- `docs/P1_3_Turn_Start_Expiry_Lock_Race_2026-11-01.md`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/forge-tranche7-workflows/candidate-tranche6-validate-forge-immutable-creation-replay.yml`
-- `docs/research/forge-tranche7-workflows/pr-324-research-docs-maintenance.yml`
-- `docs/research/forge-tranche7-workflows/pr-324-validate-forge-immutable-creation-replay.yml`
-- `docs/research/forge-tranche7-workflows/pr-328-validate-forge-immutable-creation-replay.yml`
-- `docs/research/forge-tranche7-workflows/pr-329-validate-forge-immutable-creation-replay.yml`
-- `docs/research/forge-tranche7-workflows/pr-330-validate-forge-immutable-creation-replay.yml`
-- `docs/research/forge-tranche7-workflows/pr-331-validate-forge-immutable-creation-replay.yml`
-- `scripts/audits/test_forge_signed_acceptance.mjs`
-- `scripts/audits/verify_forge_signed_acceptance.mjs`
-- `scripts/audits/verify_forge_tranche6.mjs`
-- `scripts/audits/verify_forge_tranche7_source.mjs`
+- `docs/research/I2J_FORGE_TRANCHE8_EXECUTION_2026-11-29.md`
+- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
+- `docs/research/p1-3-tranche8-history/pr-317-P1_2_Command_Replay_Contract_2026-11-01.md`
+- `docs/research/p1-3-tranche8-history/pr-317-validate-p1-3-lock-graph.yml`
+- `docs/research/p1-3-tranche8-history/pr-317-validate_p1_2_request_contract.mjs`
+- `docs/research/p1-3-tranche8-history/pr-317-validate_p1_3_lock_graph.mjs`
+- … 5 more
 
 ## Research-branch change inventory versus main
 
@@ -61,6 +65,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `.github/workflows/validate-i2j-clean-main-option-a.yml`
 - `docs/ACTIVE_WORK.md`
+- `docs/CHARACTER_CREATION_ADMIN_NOTICE_AND_DELEGATED_RIGHTS_2026-11-04.md`
 - `docs/Forge_Aasimar_Light_Bearer_Positive_Source_2026-11-05.md`
 - `docs/Forge_Character_Inventory_Owner_Check_RLS_Release_Review_2026-11-05.md`
 - `docs/Forge_Characters_Portrait_Source_Acceptance_2026-11-05.md`
@@ -106,8 +111,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_OPTION_A_ACCOUNT_WRITER_COVERAGE_2026-11-11.json`
 - `docs/I2_F_ACCOUNT_WRITER_COVERAGE_2026-11-11.json`
-- `docs/I2_F_SOURCE_SPECIES_PROJECTION_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
-- … 155 more
+- … 195 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
