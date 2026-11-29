@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `b78c25876de7a05304536e05edf74022004e8790` |
+| Exact source commit represented by this archive snapshot | `129f63787915c06d4d4bb35508a6f4dd1c22bc38` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Consolidate PR 317 research and gate exact source custody |
-| Files changed relative to main | 245 (106 non-docs; 139 docs) |
-| Last source commit | 45 files (4 non-docs; 41 authored docs) |
+| Last source commit title | Preserve PR 318 and test paired notices and activity |
+| Files changed relative to main | 267 (118 non-docs; 149 docs) |
+| Last source commit | 29 files (15 non-docs; 14 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,45 +19,33 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `docs/ACTIVE_WORK.md`
-- `docs/CHARACTER_CREATION_ADMIN_NOTICE_AND_DELEGATED_RIGHTS_2026-11-04.md`
+- `docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/P1_2_Command_Replay_Contract_2026-11-01.md`
-- `docs/P1_3_Admin_Progression_Sheet_CP_CS_Race_2026-11-05.md`
-- `docs/P1_3_EndTurn_Move_Reaction_Guarded_2026-11-03.md`
-- `docs/P1_3_Forge_Deferred_Progression_Sheet_Locks_2026-11-04.md`
-- `docs/P1_3_Grant_Revoke_Controller_and_RLS_2026-11-03.md`
-- `docs/P1_3_Guarded_Replay_Two_Family_Candidate_2026-11-03.md`
-- `docs/P1_3_Hidden_Result_Privacy_and_Unarmed_Opportunity_2026-11-03.md`
-- `docs/P1_3_Historical_Recovery_Inventory_Grant_Delegation_2026-11-04.md`
-- `docs/P1_3_Inventory_Race_and_Combat_Only_Equipment_2026-11-03.md`
-- `docs/P1_3_Legacy_v11_Guiding_Bolt_v10_Mind_Sliver_2026-11-02.md`
-- `docs/P1_3_Legacy_v9_to_v1_Real_JWT_2026-11-03.md`
-- `docs/P1_3_Legacy_v9_to_v1_Replay_2026-11-02.md`
-- `docs/P1_3_Opportunity_Attack_Delegated_Spell_Replay_2026-11-02.md`
-- `docs/P1_3_Option_A_Concurrency_Model_2026-11-01.md`
-- `docs/P1_3_Original_Admin_Grant_G_vs_Levelup_CP_CS_Research_2026-11-05.md`
-- `docs/P1_3_Original_Attack_Roll_and_Weapon_Authority_2026-11-03.md`
-- `docs/P1_3_Original_Equipment_Grant_Revocation_2026-11-04.md`
-- `docs/P1_3_Original_Forge_Creation_Replay_Source_Audit_2026-11-04.md`
-- `docs/P1_3_Original_Merchant_I_vs_Earned_G_and_Owner_Constraint_2026-11-05.md`
-- `docs/P1_3_Player_Levelup_V5_Signed_Editor_CP_CS_Race_2026-11-05.md`
-- `docs/P1_3_Public_Activation_Cast_Reachability_2026-11-02.md`
-- `docs/P1_3_Public_Turnflow_Weapon_Replay_PG16_2026-11-02.md`
-- `docs/P1_3_Public_v9_v8_Routing_2026-11-02.md`
-- `docs/P1_3_Real_Admin_Activation_Resume_Test_2026-11-01.md`
-- `docs/P1_3_Refresh_vs_Spend_Source_Lock_2026-11-02.md`
-- `docs/P1_3_Source_Original_Player_Level4_Grant_vs_Admin_G_2026-11-05.md`
-- `docs/P1_3_Spell_Slot_and_Revocation_PG16_2026-11-01.md`
-- `docs/P1_3_Staging_Start_Lock_Race_2026-11-01.md`
-- `docs/P1_3_Turn_Start_Expiry_Lock_Race_2026-11-01.md`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE8_EXECUTION_2026-11-29.md`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/p1-3-tranche8-history/pr-317-P1_2_Command_Replay_Contract_2026-11-01.md`
-- `docs/research/p1-3-tranche8-history/pr-317-validate-p1-3-lock-graph.yml`
-- `docs/research/p1-3-tranche8-history/pr-317-validate_p1_2_request_contract.mjs`
-- `docs/research/p1-3-tranche8-history/pr-317-validate_p1_3_lock_graph.mjs`
-- … 5 more
+- `docs/research/I2J_FORGE_TRANCHE9_EXECUTION_2026-11-29.md`
+- `docs/research/I2J_FORGE_TRANCHE9_SOURCE_2026-11-29.json`
+- `docs/research/pr318-original/components/character/AdminCharacterPermissionsPanel.js.txt`
+- `docs/research/pr318-original/pages/admin/activity.js.txt`
+- `docs/research/pr318-original/pages/npcs.js.txt`
+- `docs/research/pr318-original/pr334-role-current-policy.sql`
+- `docs/research/pr318-original/prior-handoffs/tranche8-ACTIVE_WORK.md`
+- `docs/research/pr318-original/prior-handoffs/tranche8-HANDOFF_LOG.md`
+- `docs/research/pr318-original/validate-admin-character-creation-notices.yml`
+- `scripts/audits/test_forge_tranche9.mjs`
+- `scripts/audits/verify_forge_tranche7_source.mjs`
+- `scripts/audits/verify_forge_tranche8.mjs`
+- `scripts/audits/verify_forge_tranche9.mjs`
+- `scripts/fixtures/admin_character_creation_notice_candidate_pg17.sql`
+- `scripts/fixtures/admin_character_creation_notice_local_auth_pg17.sql`
+- `scripts/integration/pr318/paired_browser.mjs`
+- `scripts/integration/pr318/paired_page_behavior.txt`
+- `scripts/integration/pr318/paired_signed.mjs`
+- `scripts/integration/pr318/paired_sources.mjs`
+- `scripts/test_admin_character_creation_notice_local_auth.mjs`
+- `scripts/validate_admin_character_creation_notices_candidate.mjs`
+- `scripts/validate_npc_character_permission_editor.mjs`
+- `sql/candidates/20261104_admin_character_creation_notices_v1.sql`
 
 ## Research-branch change inventory versus main
 
@@ -65,6 +53,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `.github/workflows/validate-i2j-clean-main-option-a.yml`
 - `docs/ACTIVE_WORK.md`
+- `docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md`
 - `docs/CHARACTER_CREATION_ADMIN_NOTICE_AND_DELEGATED_RIGHTS_2026-11-04.md`
 - `docs/Forge_Aasimar_Light_Bearer_Positive_Source_2026-11-05.md`
 - `docs/Forge_Character_Inventory_Owner_Check_RLS_Release_Review_2026-11-05.md`
@@ -110,8 +99,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_OPTION_A_ACCOUNT_WRITER_COVERAGE_2026-11-11.json`
-- `docs/I2_F_ACCOUNT_WRITER_COVERAGE_2026-11-11.json`
-- … 195 more
+- … 217 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
