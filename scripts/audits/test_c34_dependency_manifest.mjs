@@ -1370,6 +1370,24 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyNative(forgedBase,graphManifest).candidate,false);
       console.log('Native receipt ancestry: correlated false merge base rejected');
 
+      // Criss-cross history has two equally valid merge bases. A receipt
+      // selecting just one must not be treated as a unique ancestry proof.
+      const left=commit(graphDir(graphEntries('old')),graphBase,'left');
+      const right=commit(graphDir(graphEntries('old')),graphBase,'right');
+      const merge=(parents,value,msg)=>str(['commit-tree',graphDir(graphEntries(value)),...parents.flatMap(p=>['-p',p]),'-m',msg]);
+      const crossBase=merge([left,right],'old','cross base');
+      const crossHead=merge([right,left],'new','cross head');
+      assert.deepEqual(new Set(str(['merge-base','--all',crossBase,crossHead]).split('\n')),new Set([left,right]));
+      const ambiguous=collect(left,crossHead);
+      ambiguous[0].base=crossBase;
+      ambiguous[1].base=crossBase;
+      const crossManifest={...structuredClone(graphManifest),checkout:crossHead,diffCheckout:crossHead};
+      assert.equal(agree(...ambiguous),true);
+      assert.equal(completeAgreement(ambiguous),false);
+      assert.equal(classifyNative(ambiguous,crossManifest).candidate,false);
+      console.log('Native receipt ancestry: ambiguous merge bases rejected');
+
+
 
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
