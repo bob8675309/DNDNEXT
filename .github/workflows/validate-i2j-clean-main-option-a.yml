@@ -221,3 +221,237 @@ jobs:
           containers=$(docker ps -a --filter name=i2f-source-species-option-a-local-only --format '{{.Names}}')
           test -z "$containers"
           echo '::notice title=I2C–I2F teardown::No I2C–I2F project containers remain.'
+  original-levelup-v1-signed-auth:
+    name: Signed original v1 Fighter level-up source RED and scratch GREEN
+    needs: source-species-option-a-joint-auth
+    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_I2G_LOCAL_CONFIRM: I2G_SIGNED_LEVELUP_V1_DISPOSABLE_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Static source fingerprints and test syntax
+        run: |
+          node scripts/audits/verify_forge_tranche6.mjs
+          node --check scripts/test_i2g_signed_levelup_v1_option_a_local_auth.mjs
+          node --check scripts/validate_i2g_levelup_v1_scope.mjs
+          node scripts/audits/verify_forge_tranche6.mjs scope i2g
+          node scripts/validate_p1_3_levelup_v5_source.mjs
+      - name: Install existing pinned project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure isolated PostgreSQL 17 and GoTrue
+        run: |
+          mkdir -p "$RUNNER_TEMP/i2g-local/supabase"
+          cat > "$RUNNER_TEMP/i2g-local/supabase/config.toml" <<'TOML'
+          project_id = "i2g-signed-original-v1-levelup-only"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable local Supabase
+        run: |
+          cd "$RUNNER_TEMP/i2g-local"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original-source RED followed by exact reversible Option A GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = "127.0.0.1"
+          test "$PGPORT" = "54322"
+          test "$PGDATABASE" = postgres
+          test "$DNDNEXT_I2G_LOCAL_CONFIRM" = I2G_SIGNED_LEVELUP_V1_DISPOSABLE_ONLY
+          (cd "$RUNNER_TEMP/i2g-local" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/i2g-local-env"
+          set -a
+          source "$RUNNER_TEMP/i2g-local-env"
+          set +a
+          export DNDNEXT_I2G_LOCAL_URL="http://127.0.0.1:54321"
+          export DNDNEXT_I2G_LOCAL_ANON_KEY="$ANON_KEY"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/i2g_original_levelup_v1_shared_forge_pg17.sql
+          node scripts/test_i2g_signed_levelup_v1_option_a_local_auth.mjs | tee "$RUNNER_TEMP/i2g.log"
+          node scripts/audits/verify_forge_tranche6.mjs i2g "$RUNNER_TEMP/i2g.log"
+      - name: Destroy all disposable users and databases
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/i2g-local/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/i2g-local"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify I2G fixture containers were removed
+        if: always()
+        run: |
+          containers=$(docker ps -a --filter name=i2g-signed-original-v1-levelup-only --format '{{.Names}}')
+          test -z "$containers"
+          echo '::notice title=I2G teardown::No I2G project containers remain.'
+  original-tough-v5-signed-auth:
+    name: Original Tough through signed v5, original RED and scratch GREEN
+    needs: original-levelup-v1-signed-auth
+    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_I2H_LOCAL_CONFIRM: I2H_TOUGH_V5_SIGNED_DISPOSABLE_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Static source-ledger scope and test code
+        run: |
+          node scripts/audits/verify_forge_tranche6.mjs
+          node --check scripts/test_i2h_tough_option_a_signed_v5_local_auth.mjs
+          node --check scripts/validate_i2h_tough_option_a_scope.mjs
+          node scripts/audits/verify_forge_tranche6.mjs scope i2h
+          node scripts/validate_p1_3_levelup_v5_source.mjs
+          node scripts/audits/verify_forge_tranche6.mjs scope i2g
+      - name: Install pinned existing dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Prepare isolated PG17 and GoTrue
+        run: |
+          mkdir -p "$RUNNER_TEMP/i2h-local/supabase"
+          cat > "$RUNNER_TEMP/i2h-local/supabase/config.toml" <<'TOML'
+          project_id = "i2h-tough-original-v5-signed-only"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable Supabase services
+        run: |
+          cd "$RUNNER_TEMP/i2h-local"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original Tough source and prior two-writer isolated no-mirror RED then GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = 127.0.0.1
+          test "$PGPORT" = 54322
+          test "$PGDATABASE" = postgres
+          test "$DNDNEXT_I2H_LOCAL_CONFIRM" = I2H_TOUGH_V5_SIGNED_DISPOSABLE_ONLY
+          (cd "$RUNNER_TEMP/i2h-local" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/i2h-env"
+          set -a
+          source "$RUNNER_TEMP/i2h-env"
+          set +a
+          export DNDNEXT_I2H_LOCAL_URL='http://127.0.0.1:54321'
+          export DNDNEXT_I2H_LOCAL_ANON_KEY="$ANON_KEY"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/i2h_original_tough_shared_p13_pg17.sql
+          node scripts/test_i2h_tough_option_a_signed_v5_local_auth.mjs | tee "$RUNNER_TEMP/i2h.log"
+          node scripts/audits/verify_forge_tranche6.mjs i2h "$RUNNER_TEMP/i2h.log"
+      - name: Stop and discard all local test state
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/i2h-local/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/i2h-local"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify I2H fixture containers were removed
+        if: always()
+        run: |
+          containers=$(docker ps -a --filter name=i2h-tough-original-v5-signed-only --format '{{.Names}}')
+          test -z "$containers"
+          echo '::notice title=I2H teardown::No I2H project containers remain.'
+  original-admin-feature-signed-auth:
+    name: Original signed Admin grants RED to guarded no-mirror GREEN and role ACL probe
+    needs: original-tough-v5-signed-auth
+    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 17
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_I2I_LOCAL_CONFIRM: I2I_ORIGINAL_SIGNED_ADMIN_DISPOSABLE_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Original hash and writer-ledger scope validation
+        run: |
+          node scripts/audits/verify_forge_tranche6.mjs
+          node --check scripts/test_i2i_signed_admin_feature_option_a_local_auth.mjs
+          node --check scripts/validate_i2i_admin_feature_scope.mjs
+          node scripts/audits/verify_forge_tranche6.mjs scope i2i
+          node scripts/audits/verify_forge_tranche6.mjs scope i2h
+          node scripts/audits/verify_forge_tranche6.mjs scope i2g
+      - name: Install pinned original project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure isolated signed GoTrue/PostgreSQL17
+        run: |
+          mkdir -p "$RUNNER_TEMP/i2i-local/supabase"
+          cat > "$RUNNER_TEMP/i2i-local/supabase/config.toml" <<'TOML'
+          project_id = "i2i-signed-original-admin-feature"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable local Auth and PostgreSQL17 services
+        run: |
+          cd "$RUNNER_TEMP/i2i-local"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original signed Admin RED then one-helper source reversible GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = "127.0.0.1"
+          test "$PGPORT" = "54322"
+          test "$PGDATABASE" = postgres
+          test "$DNDNEXT_I2I_LOCAL_CONFIRM" = I2I_ORIGINAL_SIGNED_ADMIN_DISPOSABLE_ONLY
+          (cd "$RUNNER_TEMP/i2i-local" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/i2i-env"
+          set -a
+          source "$RUNNER_TEMP/i2i-env"
+          set +a
+          export DNDNEXT_I2I_LOCAL_URL="http://127.0.0.1:54321"
+          export DNDNEXT_I2I_LOCAL_ANON_KEY="$ANON_KEY"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/i2i_original_admin_feature_source_gate_pg17.sql
+          node scripts/test_i2i_signed_admin_feature_option_a_local_auth.mjs | tee "$RUNNER_TEMP/i2i.log"
+          node scripts/audits/verify_forge_tranche6.mjs i2i "$RUNNER_TEMP/i2i.log"
+      - name: Destroy disposable database/Auth and test users
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/i2i-local/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/i2i-local"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify I2I fixture containers were removed
+        if: always()
+        run: |
+          containers=$(docker ps -a --filter name=i2i-signed-original-admin-feature --format '{{.Names}}')
+          test -z "$containers"
+          echo '::notice title=I2I teardown::No I2I project containers remain.'

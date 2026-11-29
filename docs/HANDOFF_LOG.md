@@ -573,3 +573,9 @@ Clean-main candidate based on `d45bcf704cd092183cdc538afb224fb5e040136d`. Restor
 On clean-main base `c64a5f13944a5ce3c59216686faf7beadca09150`, restored 35 exact prerequisite files from `ea43938da626292cb7b3f8f8459955b426874f9d`. The branch-only jobs gate original F06–F28 and I1P before I2B, and the unchanged 111 original Forge cases before I2C–I2F. All five original scope validators passed locally. NPC Profile stays held. Its exact original guard and the historical immutable-intent validator passed in a separate pinned source tree. [Fingerprint and assertion crosswalk](research/I2J_FORGE_TRANCHE5_EXECUTION_2026-11-28.md).
 
 **One next action.** Independently inspect exact-head signed outcomes and teardown before starting I2G–I2I. Option A coverage remains bounded to 9 of 34 original UPDATE writers, with the private copied v2 UPSERT separately accounted for. No production or release acceptance.
+
+### 2026-11-28 Central · Forge tranche six · PR #371
+
+On clean-main base `606b89ad97d67eea2d4a5fc2094e9c2e2888872f`, restored 22 exact I2G–I2I contributions from `6db27e720d0c2788774cc37d2f85d14244e61b95` and pinned both original handoffs. All three original scope validators passed against an isolated source path layout. The same-head I2C–I2F job is the predecessor to three fresh P1.3 job environments. Ordered marker gates preserve original RED, separate scratch GREEN, and the original rolled-back local I2I role observation. [Source custody and assertion crosswalk](research/I2J_FORGE_TRANCHE6_EXECUTION_2026-11-28.md).
+
+**One next action.** Independently inspect exact-head signed outcomes and teardown for the owner’s #371 source-retirement review. Canonical Option A authority and the historical Profile boundary remain in place. Production, restoration and UI acceptance stay held.
