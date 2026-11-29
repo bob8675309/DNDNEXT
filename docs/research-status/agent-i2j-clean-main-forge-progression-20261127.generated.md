@@ -5,18 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `38c0880a08b7a4a71a3610f24ea4cb6b57a533a9` |
+| Exact source commit represented by this archive snapshot | `4f9c014f47d96b16076335a52d28741c8fb937c4` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Wait for the persisted permission row in the 10A browser |
+| Last source commit title | Keep delayed PostgREST response attached until fulfillment |
 | Files changed relative to main | 277 (124 non-docs; 153 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit | 2 files (1 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
+- `docs/research/I2J_FORGE_TRANCHE10A_EXECUTION_2026-11-29.md`
 - `scripts/integration/tranche10a/browser.mjs`
 
 ## Research-branch change inventory versus main
