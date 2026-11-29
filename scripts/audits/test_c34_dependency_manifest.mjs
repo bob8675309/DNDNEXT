@@ -1480,6 +1480,37 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyEligibleComparison(eligible,divergentReceipts,graphManifest).bypassAuthorized,false);
       console.log('Synthetic event eligibility: fork, rerun and cancellation rejected; no authenticated event proof');
 
+      // Bind synthetic PR checkout identity to the actual merge parents.
+      // A PR merge checkout is not interchangeable with the source head.
+      function classifyMergeCheckout(expected, receipts, manifest, checkout) {
+        const fail={candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'};
+        try {
+          if (!expected || expected.kind!=='pull_request' ||
+              typeof checkout!=='string' || !/^[0-9a-f]{40}$/.test(checkout)) return fail;
+          const parents=str(['show','-s','--format=%P',checkout]).split(' ');
+          if (parents.length!==2 || parents[0]!==expected.base ||
+              parents[1]!==expected.head) return fail;
+          // A merge tree different from the reviewed source tree introduces
+          // additional inputs that this source-only manifest does not cover.
+          if (str(['rev-parse',checkout+'^{tree}'])!==
+              str(['rev-parse',expected.head+'^{tree}'])) return fail;
+          return classifyEligibleComparison(expected,receipts,manifest);
+        } catch {return fail;}
+      }
+      const syntheticMerge=merge([divergentBase,graphHead],'new','synthetic PR checkout');
+      assert.equal(classifyMergeCheckout(eligible,divergentReceipts,graphManifest,syntheticMerge).candidate,true);
+      for(const checkout of [
+        graphHead, null, '0'.repeat(40),
+        merge([graphHead,divergentBase],'new','reversed parents'),
+        merge([graphBase,graphHead],'new','stale base'),
+        merge([divergentBase,graphHead],'different','different merge tree')
+      ]) {
+        assert.deepEqual(classifyMergeCheckout(eligible,divergentReceipts,graphManifest,checkout),
+          {candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'});
+      }
+      assert.equal(classifyMergeCheckout(eligible,divergentReceipts,graphManifest,syntheticMerge).bypassAuthorized,false);
+      console.log('Synthetic PR checkout: ordered merge parents and tree identity required; no authenticated event proof');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
