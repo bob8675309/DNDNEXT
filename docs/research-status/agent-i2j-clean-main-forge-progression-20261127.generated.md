@@ -5,35 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `2d1756599a62941431211d271c43db7d5d4fa266` |
+| Exact source commit represented by this archive snapshot | `38c0880a08b7a4a71a3610f24ea4cb6b57a533a9` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Derive isolated NPC notice destination and original grant editor |
+| Last source commit title | Wait for the persisted permission row in the 10A browser |
 | Files changed relative to main | 277 (124 non-docs; 153 docs) |
-| Last source commit | 17 files (9 non-docs; 8 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_TRANCHE10A_EXECUTION_2026-11-29.md`
-- `docs/research/I2J_FORGE_TRANCHE10A_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/tranche10a-prior-handoffs/tranche9-ACTIVE_WORK.md`
-- `docs/research/tranche10a-prior-handoffs/tranche9-HANDOFF_LOG.md`
-- `scripts/audits/test_forge_tranche10a.mjs`
-- `scripts/audits/verify_forge_tranche10a.mjs`
-- `scripts/audits/verify_forge_tranche7_source.mjs`
-- `scripts/audits/verify_forge_tranche8.mjs`
 - `scripts/integration/tranche10a/browser.mjs`
-- `scripts/integration/tranche10a/fixture_setup.mjs`
-- `scripts/integration/tranche10a/signed.mjs`
-- `scripts/integration/tranche10a/sources.mjs`
 
 ## Research-branch change inventory versus main
 
