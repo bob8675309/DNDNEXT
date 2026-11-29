@@ -2,6 +2,8 @@
 
 > **PROPOSED; OWNER REVIEW REQUIRED.** Prepared 2026-11-01 from `main` `7727d75a92abb5904fdb7fd4e109accfe8e4603f` and live **SELECT-only** DnDWeb metadata. This document does **not** describe an installed fix, passing signed-in behavior, or permission to change production SQL. Read the [P1.1 live census](P1_1_Tactical_Command_Authority_Live_Audit_2026-11-01.md) and [owner spell-engine decisions](SPELL_ENGINE_DECISIONS.md) first. Held [PR #312](https://github.com/bob8675309/DNDNEXT/pull/312) remains research-only.
 
+**Decision status.** The proposal wording below is the dated November 1 snapshot. The owner subsequently approved R1 and R2 on November 3 and TC1 on November 1. The approved design requires failing closed on unverifiable historical intent, rechecking current authorization before returning cached results, and allowing at most one active encounter per canonical character. Service-principal policy remains open. [Permanent owner decisions](archive/p1_3_source_evidence_2026-11-07/TACTICAL_ENCOUNTER_OWNER_DECISIONS.md)
+
 ## A. Non-negotiable rules and current evidence
 
 **Existing owner requirements:** 2024 XPHB-first source-qualified spell identity; server-owned targeting, rolls, HP, action/bonus/reaction economy, conditions, resource authority; GM-assisted unsupported mechanics. A GM can grant multiple players combat control of the *same NPC*, separately per player/NPC; combat control **does not confer editing, inventory, secret knowledge or Admin**, and must not create additional actions. World/town maps are separate and out of scope. Optional AI remains off.

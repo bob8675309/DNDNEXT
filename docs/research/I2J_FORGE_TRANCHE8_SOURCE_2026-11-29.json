@@ -1,0 +1,1996 @@
+{
+  "pr": 317,
+  "originalHead": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+  "originalBase": "51c351a142d03378dff8e47e05182afe21a15622",
+  "candidateBase": "53d1f0f0b7a8510cae00307905af41600fed1163",
+  "main": "be1b20d9cab2ce45205a4cbe8d25ac540fceebf0",
+  "sourceDossier": {
+    "path": "docs/pr-integration/PR-317.md",
+    "blob": "491f7940781f473c133c676064295cfc771b8237"
+  },
+  "contributions": [
+    {
+      "path": ".github/workflows/validate-p1-3-forge-materializer-locks.yml",
+      "originalBlob": "8f1ff34e6ce7c12c4ec0f1a7f6421abf02b9ebd9",
+      "startingCandidateBlob": "8f1ff34e6ce7c12c4ec0f1a7f6421abf02b9ebd9",
+      "candidatePath": ".github/workflows/validate-p1-3-forge-materializer-locks.yml",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_progression_original_pg17.sql",
+        "scripts/fixtures/p1_3_admin_progression_race_extension_pg17.sql",
+        "scripts/fixtures/p1_3_forge_materializer_lock_setup_pg17.sql",
+        "scripts/fixtures/p1_3_forge_materializer_original_functions_pg17.sql",
+        "scripts/test_p1_3_forge_materializer_lock_pg17.mjs",
+        "scripts/validate_p1_3_forge_materializer_source.mjs"
+      ],
+      "historicalRuns": [
+        42095751238
+      ],
+      "disposition": "exact",
+      "candidateBlob": "8f1ff34e6ce7c12c4ec0f1a7f6421abf02b9ebd9"
+    },
+    {
+      "path": ".github/workflows/validate-p1-3-legacy-real-auth.yml",
+      "originalBlob": "ccecd4cc41aca9675f5cc98130a1f6181c5cdfd2",
+      "startingCandidateBlob": "ccecd4cc41aca9675f5cc98130a1f6181c5cdfd2",
+      "candidatePath": ".github/workflows/validate-p1-3-legacy-real-auth.yml",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_staging_source_pg17.sql",
+        "scripts/fixtures/p1_3_equipment_mutation_live_pg17.sql",
+        "scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql",
+        "scripts/fixtures/p1_3_hidden_activity_projection_pg17.sql",
+        "scripts/fixtures/p1_3_hidden_activity_setup_pg17.sql",
+        "scripts/fixtures/p1_3_inventory_race_combat_only_pg17.sql",
+        "scripts/fixtures/p1_3_legacy_core_action_live_pg17.sql",
+        "scripts/fixtures/p1_3_legacy_real_jwt_local_pg17.sql",
+        "scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql",
+        "scripts/fixtures/p1_3_original_equipped_weapon_research_pg17.sql",
+        "scripts/fixtures/p1_3_original_roll_timed_effect_pg17.sql",
+        "scripts/fixtures/p1_3_original_weapon_profile_live_pg17.sql",
+        "scripts/fixtures/p1_3_permission_controller_rls_parity_pg17.sql",
+        "scripts/fixtures/p1_3_permission_row_lock_candidate_pg17.sql",
+        "scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql",
+        "scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql",
+        "scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql",
+        "scripts/fixtures/p1_3_unarmed_reaction_attack_research_pg17.sql",
+        "scripts/test_p1_3_guarded_candidate_local_jwt.mjs",
+        "scripts/test_p1_3_hidden_activity_local_jwt.mjs",
+        "scripts/test_p1_3_inventory_race_combat_only_local_jwt.mjs",
+        "scripts/test_p1_3_legacy_real_jwt_local.mjs",
+        "scripts/test_p1_3_original_equipped_weapon_local_jwt.mjs",
+        "scripts/test_p1_3_original_roll_timed_effect_local_jwt.mjs",
+        "scripts/test_p1_3_permission_controller_rls_local_jwt.mjs",
+        "scripts/test_p1_3_turn_move_reaction_local_jwt.mjs",
+        "scripts/test_p1_3_unarmed_reaction_attack_local_jwt.mjs"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "ccecd4cc41aca9675f5cc98130a1f6181c5cdfd2"
+    },
+    {
+      "path": ".github/workflows/validate-p1-3-legacy-v9-v8.yml",
+      "originalBlob": "95d10f833ece4dded56d0272a5c5ed29f8d2dab3",
+      "startingCandidateBlob": "95d10f833ece4dded56d0272a5c5ed29f8d2dab3",
+      "candidatePath": ".github/workflows/validate-p1-3-legacy-v9-v8.yml",
+      "dependencies": [
+        "scripts/fixtures/p1_3_legacy_v9_v8_routing_pg16.sql"
+      ],
+      "historicalRuns": [
+        42095751217
+      ],
+      "disposition": "exact",
+      "candidateBlob": "95d10f833ece4dded56d0272a5c5ed29f8d2dab3"
+    },
+    {
+      "path": ".github/workflows/validate-p1-3-levelup-v5-auth-locks.yml",
+      "originalBlob": "6cd229b90ec07f050a9b0e68550d7af01bbfa72b",
+      "startingCandidateBlob": "6cd229b90ec07f050a9b0e68550d7af01bbfa72b",
+      "candidatePath": ".github/workflows/validate-p1-3-levelup-v5-auth-locks.yml",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql",
+        "scripts/fixtures/p1_3_admin_grant_original_source_pg17.sql",
+        "scripts/fixtures/p1_3_level4_advancement_extension_pg17.sql",
+        "scripts/fixtures/p1_3_level4_advancement_original_pg17.sql",
+        "scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql",
+        "scripts/fixtures/p1_3_levelup_v5_original_source_pg17.sql",
+        "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql",
+        "scripts/fixtures/p1_3_original_merchant_inventory_source_pg17.sql",
+        "scripts/test_p1_3_levelup_v5_real_jwt_local.mjs",
+        "scripts/validate_p1_3_levelup_v5_source.mjs"
+      ],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "6cd229b90ec07f050a9b0e68550d7af01bbfa72b"
+    },
+    {
+      "path": ".github/workflows/validate-p1-3-lock-graph.yml",
+      "originalBlob": "e439eaa1a07289b874e73ba73ae02a3b1087d96f",
+      "startingCandidateBlob": "a2bcb80bd24860db8e7bd515987522100baaebeb",
+      "candidatePath": ".github/workflows/validate-p1-3-lock-graph.yml",
+      "dependencies": [
+        "docs/P1_3_Global_Lock_Order_Research_2026-11-01.md",
+        "scripts/fixtures/p1_3_lock_order_graph.json",
+        "scripts/validate_p1_3_lock_graph.mjs"
+      ],
+      "historicalRuns": [
+        42095751104
+      ],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Current trigger filters target the relocated exact graph dossier. Event guards and graph command stay unchanged.",
+      "originalArchive": "docs/research/p1-3-tranche8-history/pr-317-validate-p1-3-lock-graph.yml",
+      "candidateBlob": "a2bcb80bd24860db8e7bd515987522100baaebeb"
+    },
+    {
+      "path": ".github/workflows/validate-p1-3-pg16.yml",
+      "originalBlob": "9bbeb447f4f6cdffa0c3bffc9cc58ca4edfc84e3",
+      "startingCandidateBlob": "9bbeb447f4f6cdffa0c3bffc9cc58ca4edfc84e3",
+      "candidatePath": ".github/workflows/validate-p1-3-pg16.yml",
+      "dependencies": [
+        "docs/P1_3_Option_A_Concurrency_Model_2026-11-01.md",
+        "scripts/fixtures/p1_3_option_a_pg16.sh",
+        "scripts/fixtures/p1_3_option_a_pg16.sql"
+      ],
+      "historicalRuns": [
+        42095751215
+      ],
+      "disposition": "exact",
+      "candidateBlob": "9bbeb447f4f6cdffa0c3bffc9cc58ca4edfc84e3"
+    },
+    {
+      "path": ".github/workflows/validate-p1-3-real-admin-paths.yml",
+      "originalBlob": "a25777b647cc09e6ae6380189681e56e7041d6bf",
+      "startingCandidateBlob": "a25777b647cc09e6ae6380189681e56e7041d6bf",
+      "candidatePath": ".github/workflows/validate-p1-3-real-admin-paths.yml",
+      "dependencies": [
+        "docs/P1_3_Real_Admin_Activation_Resume_Test_2026-11-01.md",
+        "scripts/fixtures/p1_3_legacy_v9_to_v1_cases_pg16.sql",
+        "scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_live_admin_source_pg16.sh",
+        "scripts/fixtures/p1_3_live_admin_source_pg16.sql",
+        "scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql",
+        "scripts/fixtures/p1_3_opportunity_attack_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_opportunity_attack_race_pg16.sh",
+        "scripts/fixtures/p1_3_opportunity_attack_setup_pg16.sql",
+        "scripts/fixtures/p1_3_permission_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_permission_race_pg16.sh",
+        "scripts/fixtures/p1_3_permission_setup_pg16.sql",
+        "scripts/fixtures/p1_3_public_cast_start_race_pg16.sh",
+        "scripts/fixtures/p1_3_public_cast_start_setup_pg16.sql",
+        "scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql",
+        "scripts/fixtures/p1_3_real_refresh_race_pg16.sh",
+        "scripts/fixtures/p1_3_real_refresh_setup_pg16.sql",
+        "scripts/fixtures/p1_3_real_refresh_source_pg16.sql",
+        "scripts/fixtures/p1_3_slot_bridge_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_slot_bridge_race_pg16.sh",
+        "scripts/fixtures/p1_3_slot_bridge_setup_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v10_mind_sliver_race_pg16.sh",
+        "scripts/fixtures/p1_3_spell_v10_mind_sliver_setup_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v10_mind_sliver_source_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v11_guiding_bolt_race_pg16.sh",
+        "scripts/fixtures/p1_3_spell_v11_guiding_bolt_setup_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v13_to_v12_race_pg16.sh",
+        "scripts/fixtures/p1_3_spell_v13_to_v12_setup_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v13_to_v12_source_pg16.sql",
+        "scripts/fixtures/p1_3_staging_lock_race_pg16.sh",
+        "scripts/fixtures/p1_3_staging_lock_race_pg16_live_source.sql",
+        "scripts/fixtures/p1_3_staging_lock_race_pg16_setup.sql",
+        "scripts/fixtures/p1_3_tc1_test_trigger_only.sql",
+        "scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_turn_expiry_race_pg16.sh",
+        "scripts/fixtures/p1_3_turn_expiry_setup_pg16.sql",
+        "scripts/fixtures/p1_3_turnflow_public_source_pg16.sql",
+        "scripts/fixtures/p1_3_turnflow_race_pg16.sh",
+        "scripts/fixtures/p1_3_turnflow_setup_pg16.sql",
+        "scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_weapon_attack_race_pg16.sh",
+        "scripts/fixtures/p1_3_weapon_attack_setup_pg16.sql"
+      ],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "a25777b647cc09e6ae6380189681e56e7041d6bf"
+    },
+    {
+      "path": "docs/ACTIVE_WORK.md",
+      "originalBlob": "75d85916bc61a26a936110182600c566e4f8abb0",
+      "startingCandidateBlob": "602cc4f2bf61a51c2bd426176337d4b2dbe7f027",
+      "candidatePath": "docs/ACTIVE_WORK.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Current branch task and owner routing supersede the historical P1.3 task instructions.",
+      "candidateBlob": "adb27a8cadc0ed758e562972f6acaaa8c5e98379"
+    },
+    {
+      "path": "docs/CHARACTER_CREATION_ADMIN_NOTICE_AND_DELEGATED_RIGHTS_2026-11-04.md",
+      "originalBlob": "f7db575987a6afe36511950ea92c9562c1d0f66f",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/CHARACTER_CREATION_ADMIN_NOTICE_AND_DELEGATED_RIGHTS_2026-11-04.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "f7db575987a6afe36511950ea92c9562c1d0f66f"
+    },
+    {
+      "path": "docs/HANDOFF_LOG.md",
+      "originalBlob": "fe608c02b900aab846b2417b87e26f031b037adc",
+      "startingCandidateBlob": "fbcfe2a2a1a50841720c77e0f0c3a49f2ae0edea",
+      "candidatePath": "docs/HANDOFF_LOG.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Current append-only handoff retains its own lineage. Original scope and prior tranche-seven version are pinned independently.",
+      "candidateBlob": "cd9dc13776a28b017de3cfcb0ddce48b29f2dd40"
+    },
+    {
+      "path": "docs/P1_2_Command_Replay_Contract_2026-11-01.md",
+      "originalBlob": "eebaf455fe63bc973af171cdda770069ff176576",
+      "startingCandidateBlob": "5690b451ded7984a673c22e98bfdd494771c2d51",
+      "candidatePath": "docs/P1_2_Command_Replay_Contract_2026-11-01.md",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751295
+      ],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Dated pre-approval language remains visible. A current notice links the permanent owner ledger for TC1 and R1/R2; R3 stays open. The exact approved original is archived.",
+      "originalArchive": "docs/research/p1-3-tranche8-history/pr-317-P1_2_Command_Replay_Contract_2026-11-01.md",
+      "candidateBlob": "cc29ce674331cd994b5e4a4cb1645cf76c835067"
+    },
+    {
+      "path": "docs/P1_3_Admin_Progression_Sheet_CP_CS_Race_2026-11-05.md",
+      "originalBlob": "c8aeae24c2d8ee9ea2bb5c17c8cf397e90296164",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Admin_Progression_Sheet_CP_CS_Race_2026-11-05.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "c8aeae24c2d8ee9ea2bb5c17c8cf397e90296164"
+    },
+    {
+      "path": "docs/P1_3_EndTurn_Move_Reaction_Guarded_2026-11-03.md",
+      "originalBlob": "91462936b1d0ab206ddce40b9a5677404af7a0af",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_EndTurn_Move_Reaction_Guarded_2026-11-03.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "91462936b1d0ab206ddce40b9a5677404af7a0af"
+    },
+    {
+      "path": "docs/P1_3_Forge_Deferred_Progression_Sheet_Locks_2026-11-04.md",
+      "originalBlob": "3e3260ef2fd97347d61e3a2c25913e24bf425d58",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Forge_Deferred_Progression_Sheet_Locks_2026-11-04.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "3e3260ef2fd97347d61e3a2c25913e24bf425d58"
+    },
+    {
+      "path": "docs/P1_3_Global_Lock_Order_Research_2026-11-01.md",
+      "originalBlob": "e9cce8ecac056f3e10326c56cb7a4da419bf565c",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/archive/p1_3_source_evidence_2026-11-07/P1_3_Global_Lock_Order_Research_2026-11-01.md",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751104
+      ],
+      "disposition": "existing-archive",
+      "archiveCheckpoint": "53d1f0f0b7a8510cae00307905af41600fed1163",
+      "candidateBlob": "e9cce8ecac056f3e10326c56cb7a4da419bf565c"
+    },
+    {
+      "path": "docs/P1_3_Grant_Revoke_Controller_and_RLS_2026-11-03.md",
+      "originalBlob": "442e5ab0e7df8ad2f61633953ad4d47adff06270",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Grant_Revoke_Controller_and_RLS_2026-11-03.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "442e5ab0e7df8ad2f61633953ad4d47adff06270"
+    },
+    {
+      "path": "docs/P1_3_Guarded_Replay_Two_Family_Candidate_2026-11-03.md",
+      "originalBlob": "4957cc38ceda9b7ed946747d2d54ab7246a5945b",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Guarded_Replay_Two_Family_Candidate_2026-11-03.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "4957cc38ceda9b7ed946747d2d54ab7246a5945b"
+    },
+    {
+      "path": "docs/P1_3_Hidden_Result_Privacy_and_Unarmed_Opportunity_2026-11-03.md",
+      "originalBlob": "e9cd1ca3f5f592a78c59e98f41257c12dbf5375d",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Hidden_Result_Privacy_and_Unarmed_Opportunity_2026-11-03.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "e9cd1ca3f5f592a78c59e98f41257c12dbf5375d"
+    },
+    {
+      "path": "docs/P1_3_Historical_Recovery_Inventory_Grant_Delegation_2026-11-04.md",
+      "originalBlob": "34e89767102413a88553d25e629482fb8bd8654a",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Historical_Recovery_Inventory_Grant_Delegation_2026-11-04.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "34e89767102413a88553d25e629482fb8bd8654a"
+    },
+    {
+      "path": "docs/P1_3_Inventory_Race_and_Combat_Only_Equipment_2026-11-03.md",
+      "originalBlob": "3c4d805f4195e47ab498b226b73a760108cf3106",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Inventory_Race_and_Combat_Only_Equipment_2026-11-03.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "3c4d805f4195e47ab498b226b73a760108cf3106"
+    },
+    {
+      "path": "docs/P1_3_Legacy_v11_Guiding_Bolt_v10_Mind_Sliver_2026-11-02.md",
+      "originalBlob": "91ee5fcb8bdfa985bb6f57362ae8060fe3fdd551",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Legacy_v11_Guiding_Bolt_v10_Mind_Sliver_2026-11-02.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "91ee5fcb8bdfa985bb6f57362ae8060fe3fdd551"
+    },
+    {
+      "path": "docs/P1_3_Legacy_v9_to_v1_Real_JWT_2026-11-03.md",
+      "originalBlob": "928763ee0969080e250478f93cce46328c127147",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Legacy_v9_to_v1_Real_JWT_2026-11-03.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "928763ee0969080e250478f93cce46328c127147"
+    },
+    {
+      "path": "docs/P1_3_Legacy_v9_to_v1_Replay_2026-11-02.md",
+      "originalBlob": "688fa3c6b5bab5d51534ca98242e6a7e2b17854c",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Legacy_v9_to_v1_Replay_2026-11-02.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "688fa3c6b5bab5d51534ca98242e6a7e2b17854c"
+    },
+    {
+      "path": "docs/P1_3_Opportunity_Attack_Delegated_Spell_Replay_2026-11-02.md",
+      "originalBlob": "3c50c6c8ba9e2b007b61ca48fe662d426093c65a",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Opportunity_Attack_Delegated_Spell_Replay_2026-11-02.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "3c50c6c8ba9e2b007b61ca48fe662d426093c65a"
+    },
+    {
+      "path": "docs/P1_3_Option_A_Concurrency_Model_2026-11-01.md",
+      "originalBlob": "49f8e58747d179828b896a64f5f8d531a255cf43",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Option_A_Concurrency_Model_2026-11-01.md",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751215
+      ],
+      "disposition": "restored",
+      "candidateBlob": "49f8e58747d179828b896a64f5f8d531a255cf43"
+    },
+    {
+      "path": "docs/P1_3_Original_Admin_Grant_G_vs_Levelup_CP_CS_Research_2026-11-05.md",
+      "originalBlob": "fe569bb73bdfc275566eba38ba62304f15efb3db",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Original_Admin_Grant_G_vs_Levelup_CP_CS_Research_2026-11-05.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "fe569bb73bdfc275566eba38ba62304f15efb3db"
+    },
+    {
+      "path": "docs/P1_3_Original_Attack_Roll_and_Weapon_Authority_2026-11-03.md",
+      "originalBlob": "b9b1ba8914a4571cb5e82d2c13f522058b33e86d",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Original_Attack_Roll_and_Weapon_Authority_2026-11-03.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "b9b1ba8914a4571cb5e82d2c13f522058b33e86d"
+    },
+    {
+      "path": "docs/P1_3_Original_Equipment_Grant_Revocation_2026-11-04.md",
+      "originalBlob": "633e1750bf09c35c6a90387c9170d2195030b509",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Original_Equipment_Grant_Revocation_2026-11-04.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "633e1750bf09c35c6a90387c9170d2195030b509"
+    },
+    {
+      "path": "docs/P1_3_Original_Forge_Creation_Replay_Source_Audit_2026-11-04.md",
+      "originalBlob": "6d65d166c7bf94929383a7a5cd19095fefc40d83",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Original_Forge_Creation_Replay_Source_Audit_2026-11-04.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "6d65d166c7bf94929383a7a5cd19095fefc40d83"
+    },
+    {
+      "path": "docs/P1_3_Original_Merchant_I_vs_Earned_G_and_Owner_Constraint_2026-11-05.md",
+      "originalBlob": "d2415be271189dc58c891f1db4f37fe00de32e84",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Original_Merchant_I_vs_Earned_G_and_Owner_Constraint_2026-11-05.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "d2415be271189dc58c891f1db4f37fe00de32e84"
+    },
+    {
+      "path": "docs/P1_3_Player_Levelup_V5_Signed_Editor_CP_CS_Race_2026-11-05.md",
+      "originalBlob": "4e7ce3c5ccb02478f59f0875063c4aee69192c56",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Player_Levelup_V5_Signed_Editor_CP_CS_Race_2026-11-05.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "4e7ce3c5ccb02478f59f0875063c4aee69192c56"
+    },
+    {
+      "path": "docs/P1_3_Public_Activation_Cast_Reachability_2026-11-02.md",
+      "originalBlob": "59c37bb640ea24989b057758212c8cda462399d3",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Public_Activation_Cast_Reachability_2026-11-02.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "59c37bb640ea24989b057758212c8cda462399d3"
+    },
+    {
+      "path": "docs/P1_3_Public_Turnflow_Weapon_Replay_PG16_2026-11-02.md",
+      "originalBlob": "c03158f1e0d839158fe64026d1b8caa97c9222ff",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Public_Turnflow_Weapon_Replay_PG16_2026-11-02.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "c03158f1e0d839158fe64026d1b8caa97c9222ff"
+    },
+    {
+      "path": "docs/P1_3_Public_v9_v8_Routing_2026-11-02.md",
+      "originalBlob": "842eafa8ee0007410126094d80823cefe0a7a739",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Public_v9_v8_Routing_2026-11-02.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "842eafa8ee0007410126094d80823cefe0a7a739"
+    },
+    {
+      "path": "docs/P1_3_Real_Admin_Activation_Resume_Test_2026-11-01.md",
+      "originalBlob": "82999ae038e00914b13ab0ead3f27df0bedf8d29",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Real_Admin_Activation_Resume_Test_2026-11-01.md",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "restored",
+      "candidateBlob": "82999ae038e00914b13ab0ead3f27df0bedf8d29"
+    },
+    {
+      "path": "docs/P1_3_Refresh_vs_Spend_Source_Lock_2026-11-02.md",
+      "originalBlob": "6f877746a4f47f98212b51039d2b32de640ed111",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Refresh_vs_Spend_Source_Lock_2026-11-02.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "6f877746a4f47f98212b51039d2b32de640ed111"
+    },
+    {
+      "path": "docs/P1_3_Source_Original_Player_Level4_Grant_vs_Admin_G_2026-11-05.md",
+      "originalBlob": "e3982d6aed2933e6f2806a4b8f78f262528867b2",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Source_Original_Player_Level4_Grant_vs_Admin_G_2026-11-05.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "e3982d6aed2933e6f2806a4b8f78f262528867b2"
+    },
+    {
+      "path": "docs/P1_3_Spell_Slot_and_Revocation_PG16_2026-11-01.md",
+      "originalBlob": "6e413ecee8bfde73f89f9adc6df582d611bb4f96",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Spell_Slot_and_Revocation_PG16_2026-11-01.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "6e413ecee8bfde73f89f9adc6df582d611bb4f96"
+    },
+    {
+      "path": "docs/P1_3_Staging_Start_Lock_Race_2026-11-01.md",
+      "originalBlob": "8f9405b7ac4a737735fcef9fb5793d5c8652e1cd",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Staging_Start_Lock_Race_2026-11-01.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "8f9405b7ac4a737735fcef9fb5793d5c8652e1cd"
+    },
+    {
+      "path": "docs/P1_3_Turn_Start_Expiry_Lock_Race_2026-11-01.md",
+      "originalBlob": "4db41f89f2668b4b1e6f3a1742748fbfdb39e39a",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/P1_3_Turn_Start_Expiry_Lock_Race_2026-11-01.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "restored",
+      "candidateBlob": "4db41f89f2668b4b1e6f3a1742748fbfdb39e39a"
+    },
+    {
+      "path": "docs/PHASED_DEVELOPMENT_CHECKLIST.md",
+      "originalBlob": "adc6cb428e289212ddc05b1df25e098e0a52efd2",
+      "startingCandidateBlob": "660eb66e5360eab38478355b77f74cfcd4689544",
+      "candidatePath": "docs/PHASED_DEVELOPMENT_CHECKLIST.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Later phased planning and owner overrides replace original next-step statuses. Original hold status is preserved by its exact ref.",
+      "candidateBlob": "660eb66e5360eab38478355b77f74cfcd4689544"
+    },
+    {
+      "path": "docs/START_HERE_ACTIVE_HANDOFF.md",
+      "originalBlob": "5f649a1cd48dc6fb9ea26bf1a048080890b26fa4",
+      "startingCandidateBlob": "cfd1e97b21720d10ea785ff255e7df67aecaef15",
+      "candidatePath": "docs/START_HERE_ACTIVE_HANDOFF.md",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Current route is retired in favor of NEXT_CHAT_START_HERE. The earlier research navigation remains historical.",
+      "candidateBlob": "cfd1e97b21720d10ea785ff255e7df67aecaef15"
+    },
+    {
+      "path": "docs/SYSTEM_REGISTRY.json",
+      "originalBlob": "838077e6653dbaa1808a36704dd522b4977eca82",
+      "startingCandidateBlob": "811e89ca3f37eb93f2dfb8c9af52473fc0dc6e19",
+      "candidatePath": "docs/SYSTEM_REGISTRY.json",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Later source and release notes supersede the historical registry snapshot. Neither registry proves production transaction parity.",
+      "candidateBlob": "811e89ca3f37eb93f2dfb8c9af52473fc0dc6e19"
+    },
+    {
+      "path": "docs/TACTICAL_ENCOUNTER_OWNER_DECISIONS.md",
+      "originalBlob": "da37c61cd641b46ecbf5630586deebcc94f0adef",
+      "startingCandidateBlob": null,
+      "candidatePath": "docs/archive/p1_3_source_evidence_2026-11-07/TACTICAL_ENCOUNTER_OWNER_DECISIONS.md",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751295,
+        42095751104
+      ],
+      "disposition": "existing-archive",
+      "archiveCheckpoint": "53d1f0f0b7a8510cae00307905af41600fed1163",
+      "candidateBlob": "da37c61cd641b46ecbf5630586deebcc94f0adef"
+    },
+    {
+      "path": "scripts/audits/p1_3_inventory_grant_visibility_readonly.sql",
+      "originalBlob": "5496671cbf610546891367ba28d53616f90bbb0a",
+      "startingCandidateBlob": "5496671cbf610546891367ba28d53616f90bbb0a",
+      "candidatePath": "scripts/audits/p1_3_inventory_grant_visibility_readonly.sql",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "exact",
+      "candidateBlob": "5496671cbf610546891367ba28d53616f90bbb0a"
+    },
+    {
+      "path": "scripts/audits/p1_3_live_lock_order_readonly.sql",
+      "originalBlob": "7f78709150e1c86726720fafd8efc993a44245c7",
+      "startingCandidateBlob": "7f78709150e1c86726720fafd8efc993a44245c7",
+      "candidatePath": "scripts/audits/p1_3_live_lock_order_readonly.sql",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "exact",
+      "candidateBlob": "7f78709150e1c86726720fafd8efc993a44245c7"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql",
+      "originalBlob": "d83cbc89d3b8c3a084f590a1876c2a5dff8ec99d",
+      "startingCandidateBlob": "d83cbc89d3b8c3a084f590a1876c2a5dff8ec99d",
+      "candidatePath": "scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_grant_original_source_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "d83cbc89d3b8c3a084f590a1876c2a5dff8ec99d"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_admin_grant_original_source_pg17.sql",
+      "originalBlob": "8269b57301a92751937c0a6a0c9529e8e7eb6848",
+      "startingCandidateBlob": "8269b57301a92751937c0a6a0c9529e8e7eb6848",
+      "candidatePath": "scripts/fixtures/p1_3_admin_grant_original_source_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "8269b57301a92751937c0a6a0c9529e8e7eb6848"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_admin_progression_original_pg17.sql",
+      "originalBlob": "160c9844c4aa661b41f3fc353ad3652318f33c27",
+      "startingCandidateBlob": "160c9844c4aa661b41f3fc353ad3652318f33c27",
+      "candidatePath": "scripts/fixtures/p1_3_admin_progression_original_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751238
+      ],
+      "disposition": "exact",
+      "candidateBlob": "160c9844c4aa661b41f3fc353ad3652318f33c27"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_admin_progression_race_extension_pg17.sql",
+      "originalBlob": "f570bba18c4bad268478aa10ef673dbc58c33936",
+      "startingCandidateBlob": "f570bba18c4bad268478aa10ef673dbc58c33936",
+      "candidatePath": "scripts/fixtures/p1_3_admin_progression_race_extension_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_progression_original_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751238
+      ],
+      "disposition": "exact",
+      "candidateBlob": "f570bba18c4bad268478aa10ef673dbc58c33936"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_admin_staging_source_pg17.sql",
+      "originalBlob": "079a91dc88291779f717ed11640d93992a10855e",
+      "startingCandidateBlob": "079a91dc88291779f717ed11640d93992a10855e",
+      "candidatePath": "scripts/fixtures/p1_3_admin_staging_source_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "079a91dc88291779f717ed11640d93992a10855e"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_delegation_acceptance_matrix.json",
+      "originalBlob": "f51ea3525a3ed1e2d35c869bf5ab7be7e71193cd",
+      "startingCandidateBlob": "f51ea3525a3ed1e2d35c869bf5ab7be7e71193cd",
+      "candidatePath": "scripts/fixtures/p1_3_delegation_acceptance_matrix.json",
+      "dependencies": [],
+      "historicalRuns": [],
+      "disposition": "exact",
+      "candidateBlob": "f51ea3525a3ed1e2d35c869bf5ab7be7e71193cd"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_equipment_mutation_live_pg17.sql",
+      "originalBlob": "e1c0838d5d062d72b49f869e84a31d8735bd17c0",
+      "startingCandidateBlob": "e1c0838d5d062d72b49f869e84a31d8735bd17c0",
+      "candidatePath": "scripts/fixtures/p1_3_equipment_mutation_live_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "e1c0838d5d062d72b49f869e84a31d8735bd17c0"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_forge_materializer_lock_setup_pg17.sql",
+      "originalBlob": "7f7a30d23e456924bcf8d34917abbc885c2938ff",
+      "startingCandidateBlob": "7f7a30d23e456924bcf8d34917abbc885c2938ff",
+      "candidatePath": "scripts/fixtures/p1_3_forge_materializer_lock_setup_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_forge_materializer_original_functions_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751238
+      ],
+      "disposition": "exact",
+      "candidateBlob": "7f7a30d23e456924bcf8d34917abbc885c2938ff"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_forge_materializer_original_functions_pg17.sql",
+      "originalBlob": "d6f5ac4f0cfd571edaa926b4168847eb85e18640",
+      "startingCandidateBlob": "d6f5ac4f0cfd571edaa926b4168847eb85e18640",
+      "candidatePath": "scripts/fixtures/p1_3_forge_materializer_original_functions_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751238
+      ],
+      "disposition": "exact",
+      "candidateBlob": "d6f5ac4f0cfd571edaa926b4168847eb85e18640"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql",
+      "originalBlob": "8c4fc561b79910de0c9335e9f09bda999a7fee3c",
+      "startingCandidateBlob": "8c4fc561b79910de0c9335e9f09bda999a7fee3c",
+      "candidatePath": "scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_legacy_core_action_live_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "8c4fc561b79910de0c9335e9f09bda999a7fee3c"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_hidden_activity_projection_pg17.sql",
+      "originalBlob": "bb82d5b785482d56585af46a3f6e8325db7ee389",
+      "startingCandidateBlob": "bb82d5b785482d56585af46a3f6e8325db7ee389",
+      "candidatePath": "scripts/fixtures/p1_3_hidden_activity_projection_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "bb82d5b785482d56585af46a3f6e8325db7ee389"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_hidden_activity_setup_pg17.sql",
+      "originalBlob": "1d47c3e57506e0c1a548cd310ecc74b0e5c827db",
+      "startingCandidateBlob": "1d47c3e57506e0c1a548cd310ecc74b0e5c827db",
+      "candidatePath": "scripts/fixtures/p1_3_hidden_activity_setup_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "1d47c3e57506e0c1a548cd310ecc74b0e5c827db"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_inventory_race_combat_only_pg17.sql",
+      "originalBlob": "6a5a840a7231b55c2ba6b1b23dda779c70c5842c",
+      "startingCandidateBlob": "6a5a840a7231b55c2ba6b1b23dda779c70c5842c",
+      "candidatePath": "scripts/fixtures/p1_3_inventory_race_combat_only_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_equipment_mutation_live_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "6a5a840a7231b55c2ba6b1b23dda779c70c5842c"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_legacy_core_action_live_pg17.sql",
+      "originalBlob": "8e0a4f602d683cd899aa802e9b0545529f160605",
+      "startingCandidateBlob": "8e0a4f602d683cd899aa802e9b0545529f160605",
+      "candidatePath": "scripts/fixtures/p1_3_legacy_core_action_live_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "8e0a4f602d683cd899aa802e9b0545529f160605"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_legacy_real_jwt_local_pg17.sql",
+      "originalBlob": "a67f3c44c757dde5b18222bdb2d2087172634b05",
+      "startingCandidateBlob": "a67f3c44c757dde5b18222bdb2d2087172634b05",
+      "candidatePath": "scripts/fixtures/p1_3_legacy_real_jwt_local_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "a67f3c44c757dde5b18222bdb2d2087172634b05"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_legacy_v9_to_v1_cases_pg16.sql",
+      "originalBlob": "bf9204aefbfe9b501b40cf713e9744a0b585382c",
+      "startingCandidateBlob": "bf9204aefbfe9b501b40cf713e9744a0b585382c",
+      "candidatePath": "scripts/fixtures/p1_3_legacy_v9_to_v1_cases_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "bf9204aefbfe9b501b40cf713e9744a0b585382c"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql",
+      "originalBlob": "47f7053a16a756d054feb6772027e311963001ff",
+      "startingCandidateBlob": "47f7053a16a756d054feb6772027e311963001ff",
+      "candidatePath": "scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085,
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "47f7053a16a756d054feb6772027e311963001ff"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_legacy_v9_v8_routing_pg16.sql",
+      "originalBlob": "c41820a3bc334d0460813fc6922fb21317a4b8d5",
+      "startingCandidateBlob": "c41820a3bc334d0460813fc6922fb21317a4b8d5",
+      "candidatePath": "scripts/fixtures/p1_3_legacy_v9_v8_routing_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751217
+      ],
+      "disposition": "exact",
+      "candidateBlob": "c41820a3bc334d0460813fc6922fb21317a4b8d5"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_level4_advancement_extension_pg17.sql",
+      "originalBlob": "a1d11bfabb3a4816bb2829b76a893d2bc466ab74",
+      "startingCandidateBlob": "a1d11bfabb3a4816bb2829b76a893d2bc466ab74",
+      "candidatePath": "scripts/fixtures/p1_3_level4_advancement_extension_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_level4_advancement_original_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "a1d11bfabb3a4816bb2829b76a893d2bc466ab74"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_level4_advancement_original_pg17.sql",
+      "originalBlob": "4aa6961ea1521a0fa9901c6207ffeb9c1b44fd81",
+      "startingCandidateBlob": "4aa6961ea1521a0fa9901c6207ffeb9c1b44fd81",
+      "candidatePath": "scripts/fixtures/p1_3_level4_advancement_original_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "4aa6961ea1521a0fa9901c6207ffeb9c1b44fd81"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql",
+      "originalBlob": "6619cc35a9e927696868bf13d3c8942116c9c8c3",
+      "startingCandidateBlob": "6619cc35a9e927696868bf13d3c8942116c9c8c3",
+      "candidatePath": "scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_levelup_v5_original_source_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "6619cc35a9e927696868bf13d3c8942116c9c8c3"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_levelup_v5_original_source_pg17.sql",
+      "originalBlob": "b3168d0c9ec92ae1c0c389ccf55655209f2841f8",
+      "startingCandidateBlob": "b3168d0c9ec92ae1c0c389ccf55655209f2841f8",
+      "candidatePath": "scripts/fixtures/p1_3_levelup_v5_original_source_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "b3168d0c9ec92ae1c0c389ccf55655209f2841f8"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_live_admin_source_pg16.sh",
+      "originalBlob": "3cab71fc6aec1db7c70bc9db0f02eabceccc9d6c",
+      "startingCandidateBlob": "3cab71fc6aec1db7c70bc9db0f02eabceccc9d6c",
+      "candidatePath": "scripts/fixtures/p1_3_live_admin_source_pg16.sh",
+      "dependencies": [
+        "scripts/fixtures/p1_3_tc1_test_trigger_only.sql"
+      ],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "3cab71fc6aec1db7c70bc9db0f02eabceccc9d6c"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_live_admin_source_pg16.sql",
+      "originalBlob": "ba91eae0467cea47b7bbcb221f0691d386ba5c6d",
+      "startingCandidateBlob": "ba91eae0467cea47b7bbcb221f0691d386ba5c6d",
+      "candidatePath": "scripts/fixtures/p1_3_live_admin_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "ba91eae0467cea47b7bbcb221f0691d386ba5c6d"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql",
+      "originalBlob": "0f1107dd8dfe5eb68353a0c87b2ae57af73728ee",
+      "startingCandidateBlob": "0f1107dd8dfe5eb68353a0c87b2ae57af73728ee",
+      "candidatePath": "scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "0f1107dd8dfe5eb68353a0c87b2ae57af73728ee"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_lock_order_graph.json",
+      "originalBlob": "f48bf48cef94c845cc8be5497f0ad9364926c829",
+      "startingCandidateBlob": "f48bf48cef94c845cc8be5497f0ad9364926c829",
+      "candidatePath": "scripts/fixtures/p1_3_lock_order_graph.json",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751104
+      ],
+      "disposition": "exact",
+      "candidateBlob": "f48bf48cef94c845cc8be5497f0ad9364926c829"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_opportunity_attack_live_source_pg16.sql",
+      "originalBlob": "62c76b301aa8cffa0a01dff71124f24fc78cea72",
+      "startingCandidateBlob": "62c76b301aa8cffa0a01dff71124f24fc78cea72",
+      "candidatePath": "scripts/fixtures/p1_3_opportunity_attack_live_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "62c76b301aa8cffa0a01dff71124f24fc78cea72"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_opportunity_attack_race_pg16.sh",
+      "originalBlob": "437553317cfcb4e7a2d3476c0bbcab90359b1557",
+      "startingCandidateBlob": "437553317cfcb4e7a2d3476c0bbcab90359b1557",
+      "candidatePath": "scripts/fixtures/p1_3_opportunity_attack_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "437553317cfcb4e7a2d3476c0bbcab90359b1557"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_opportunity_attack_setup_pg16.sql",
+      "originalBlob": "8c6a15a769782ba5e9ba57d5221c64e60bc14551",
+      "startingCandidateBlob": "8c6a15a769782ba5e9ba57d5221c64e60bc14551",
+      "candidatePath": "scripts/fixtures/p1_3_opportunity_attack_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "8c6a15a769782ba5e9ba57d5221c64e60bc14551"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_option_a_pg16.sh",
+      "originalBlob": "1d50ceff048086c84730f60e1b4a15157050e418",
+      "startingCandidateBlob": "1d50ceff048086c84730f60e1b4a15157050e418",
+      "candidatePath": "scripts/fixtures/p1_3_option_a_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751215
+      ],
+      "disposition": "exact",
+      "candidateBlob": "1d50ceff048086c84730f60e1b4a15157050e418"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_option_a_pg16.sql",
+      "originalBlob": "0a9380e94891590a7543d5185b185aedb3a247e4",
+      "startingCandidateBlob": "0a9380e94891590a7543d5185b185aedb3a247e4",
+      "candidatePath": "scripts/fixtures/p1_3_option_a_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751215
+      ],
+      "disposition": "exact",
+      "candidateBlob": "0a9380e94891590a7543d5185b185aedb3a247e4"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql",
+      "originalBlob": "b2c5a074068257bcc879c9156aa199d81a97c593",
+      "startingCandidateBlob": "b2c5a074068257bcc879c9156aa199d81a97c593",
+      "candidatePath": "scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "b2c5a074068257bcc879c9156aa199d81a97c593"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_equipped_weapon_research_pg17.sql",
+      "originalBlob": "75e502f09a3e955bbdd93fa0aeaf0b3e27243e77",
+      "startingCandidateBlob": "75e502f09a3e955bbdd93fa0aeaf0b3e27243e77",
+      "candidatePath": "scripts/fixtures/p1_3_original_equipped_weapon_research_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_original_weapon_profile_live_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "75e502f09a3e955bbdd93fa0aeaf0b3e27243e77"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql",
+      "originalBlob": "cd2db6a6197fa706c14c42c20ea523daadfb0e73",
+      "startingCandidateBlob": "cd2db6a6197fa706c14c42c20ea523daadfb0e73",
+      "candidatePath": "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_original_merchant_inventory_source_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "cd2db6a6197fa706c14c42c20ea523daadfb0e73"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_merchant_inventory_source_pg17.sql",
+      "originalBlob": "422119d45b34457a0be697c5cef9b58dc9b80068",
+      "startingCandidateBlob": "422119d45b34457a0be697c5cef9b58dc9b80068",
+      "candidatePath": "scripts/fixtures/p1_3_original_merchant_inventory_source_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "422119d45b34457a0be697c5cef9b58dc9b80068"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_roll_timed_effect_pg17.sql",
+      "originalBlob": "756c7802f5aad73372fee29ed985cb2b5d1ab52f",
+      "startingCandidateBlob": "756c7802f5aad73372fee29ed985cb2b5d1ab52f",
+      "candidatePath": "scripts/fixtures/p1_3_original_roll_timed_effect_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "756c7802f5aad73372fee29ed985cb2b5d1ab52f"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_weapon_profile_live_pg17.sql",
+      "originalBlob": "3ecea17f0ed8cad43554a1c416f2adb48a048888",
+      "startingCandidateBlob": "3ecea17f0ed8cad43554a1c416f2adb48a048888",
+      "candidatePath": "scripts/fixtures/p1_3_original_weapon_profile_live_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "3ecea17f0ed8cad43554a1c416f2adb48a048888"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_permission_controller_rls_parity_pg17.sql",
+      "originalBlob": "7b896bc81e7764e80489d96032dca387970aea26",
+      "startingCandidateBlob": "7b896bc81e7764e80489d96032dca387970aea26",
+      "candidatePath": "scripts/fixtures/p1_3_permission_controller_rls_parity_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_staging_source_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "7b896bc81e7764e80489d96032dca387970aea26"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_permission_live_source_pg16.sql",
+      "originalBlob": "425f987ef80b9ce7fdda2936369465272bda1db1",
+      "startingCandidateBlob": "425f987ef80b9ce7fdda2936369465272bda1db1",
+      "candidatePath": "scripts/fixtures/p1_3_permission_live_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "425f987ef80b9ce7fdda2936369465272bda1db1"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_permission_race_pg16.sh",
+      "originalBlob": "7408b092c10b00a911a88e5b8d8d9fcee260a016",
+      "startingCandidateBlob": "7408b092c10b00a911a88e5b8d8d9fcee260a016",
+      "candidatePath": "scripts/fixtures/p1_3_permission_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "7408b092c10b00a911a88e5b8d8d9fcee260a016"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_permission_row_lock_candidate_pg17.sql",
+      "originalBlob": "89b755ef7acf5e293590a1d94bebe4d735b6adc1",
+      "startingCandidateBlob": "89b755ef7acf5e293590a1d94bebe4d735b6adc1",
+      "candidatePath": "scripts/fixtures/p1_3_permission_row_lock_candidate_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "89b755ef7acf5e293590a1d94bebe4d735b6adc1"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_permission_setup_pg16.sql",
+      "originalBlob": "f32977bbd84bde0be59d84de633e89ce909c740c",
+      "startingCandidateBlob": "f32977bbd84bde0be59d84de633e89ce909c740c",
+      "candidatePath": "scripts/fixtures/p1_3_permission_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "f32977bbd84bde0be59d84de633e89ce909c740c"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_public_cast_start_race_pg16.sh",
+      "originalBlob": "714a8cb0bd1fe806016cfcfb6e175869bb45c92c",
+      "startingCandidateBlob": "714a8cb0bd1fe806016cfcfb6e175869bb45c92c",
+      "candidatePath": "scripts/fixtures/p1_3_public_cast_start_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "714a8cb0bd1fe806016cfcfb6e175869bb45c92c"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_public_cast_start_setup_pg16.sql",
+      "originalBlob": "67d006fe18b3675e587500378956663c02f36f52",
+      "startingCandidateBlob": "67d006fe18b3675e587500378956663c02f36f52",
+      "candidatePath": "scripts/fixtures/p1_3_public_cast_start_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "67d006fe18b3675e587500378956663c02f36f52"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql",
+      "originalBlob": "81fe579c2053725cc6526538a7c46d81c2c98a7f",
+      "startingCandidateBlob": "81fe579c2053725cc6526538a7c46d81c2c98a7f",
+      "candidatePath": "scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "81fe579c2053725cc6526538a7c46d81c2c98a7f"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql",
+      "originalBlob": "f70585c121d55211945e42034d60d623f610a699",
+      "startingCandidateBlob": "f70585c121d55211945e42034d60d623f610a699",
+      "candidatePath": "scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "f70585c121d55211945e42034d60d623f610a699"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_real_refresh_race_pg16.sh",
+      "originalBlob": "5e616943dc34ff17e16ca79ad9c156c24af67627",
+      "startingCandidateBlob": "5e616943dc34ff17e16ca79ad9c156c24af67627",
+      "candidatePath": "scripts/fixtures/p1_3_real_refresh_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "5e616943dc34ff17e16ca79ad9c156c24af67627"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_real_refresh_setup_pg16.sql",
+      "originalBlob": "7dfaebafc95fe3db965dd438c7441dd9378a7a78",
+      "startingCandidateBlob": "7dfaebafc95fe3db965dd438c7441dd9378a7a78",
+      "candidatePath": "scripts/fixtures/p1_3_real_refresh_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "7dfaebafc95fe3db965dd438c7441dd9378a7a78"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_real_refresh_source_pg16.sql",
+      "originalBlob": "15e8a25bb029545052d236bb37f6c7585ecfbbbf",
+      "startingCandidateBlob": "15e8a25bb029545052d236bb37f6c7585ecfbbbf",
+      "candidatePath": "scripts/fixtures/p1_3_real_refresh_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "15e8a25bb029545052d236bb37f6c7585ecfbbbf"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_slot_bridge_live_source_pg16.sql",
+      "originalBlob": "b22a8ee32c81f9c0b16c8d478f538ab744a93079",
+      "startingCandidateBlob": "b22a8ee32c81f9c0b16c8d478f538ab744a93079",
+      "candidatePath": "scripts/fixtures/p1_3_slot_bridge_live_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "b22a8ee32c81f9c0b16c8d478f538ab744a93079"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_slot_bridge_race_pg16.sh",
+      "originalBlob": "d02f23d372e9312823b92e9bff9180975964e774",
+      "startingCandidateBlob": "d02f23d372e9312823b92e9bff9180975964e774",
+      "candidatePath": "scripts/fixtures/p1_3_slot_bridge_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "d02f23d372e9312823b92e9bff9180975964e774"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_slot_bridge_setup_pg16.sql",
+      "originalBlob": "fb907f9295ec6529548889dda59326809b884f60",
+      "startingCandidateBlob": "fb907f9295ec6529548889dda59326809b884f60",
+      "candidatePath": "scripts/fixtures/p1_3_slot_bridge_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "fb907f9295ec6529548889dda59326809b884f60"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v10_mind_sliver_race_pg16.sh",
+      "originalBlob": "ea2f5becc2803157e0bc4dc9924f7eeddd49241e",
+      "startingCandidateBlob": "ea2f5becc2803157e0bc4dc9924f7eeddd49241e",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v10_mind_sliver_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "ea2f5becc2803157e0bc4dc9924f7eeddd49241e"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v10_mind_sliver_setup_pg16.sql",
+      "originalBlob": "1aab9d223c0da74e521c60f4cb3ef5554c57f979",
+      "startingCandidateBlob": "1aab9d223c0da74e521c60f4cb3ef5554c57f979",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v10_mind_sliver_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "1aab9d223c0da74e521c60f4cb3ef5554c57f979"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v10_mind_sliver_source_pg16.sql",
+      "originalBlob": "5e1e08251f4605c79e115824214bcf3e50d31b08",
+      "startingCandidateBlob": "5e1e08251f4605c79e115824214bcf3e50d31b08",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v10_mind_sliver_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "5e1e08251f4605c79e115824214bcf3e50d31b08"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v11_guiding_bolt_race_pg16.sh",
+      "originalBlob": "40211cd3b13295f04689bbc44097b26463775461",
+      "startingCandidateBlob": "40211cd3b13295f04689bbc44097b26463775461",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v11_guiding_bolt_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "40211cd3b13295f04689bbc44097b26463775461"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v11_guiding_bolt_setup_pg16.sql",
+      "originalBlob": "3471dd1f465e53a1594ab54f9cc9a48f0d58be19",
+      "startingCandidateBlob": "3471dd1f465e53a1594ab54f9cc9a48f0d58be19",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v11_guiding_bolt_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "3471dd1f465e53a1594ab54f9cc9a48f0d58be19"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql",
+      "originalBlob": "987671230ed760eeb01a336c4499eb237fb41006",
+      "startingCandidateBlob": "987671230ed760eeb01a336c4499eb237fb41006",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "987671230ed760eeb01a336c4499eb237fb41006"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v13_to_v12_race_pg16.sh",
+      "originalBlob": "0a42b8e8ca49b14298912cdc6435dfaad016c21f",
+      "startingCandidateBlob": "0a42b8e8ca49b14298912cdc6435dfaad016c21f",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v13_to_v12_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "0a42b8e8ca49b14298912cdc6435dfaad016c21f"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v13_to_v12_setup_pg16.sql",
+      "originalBlob": "ad095619c5e0c64b61f39ee5637c40260b57a5ec",
+      "startingCandidateBlob": "ad095619c5e0c64b61f39ee5637c40260b57a5ec",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v13_to_v12_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "ad095619c5e0c64b61f39ee5637c40260b57a5ec"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_spell_v13_to_v12_source_pg16.sql",
+      "originalBlob": "9483b304ac81d60c97ef193c34b5ffbfd4c173dc",
+      "startingCandidateBlob": "9483b304ac81d60c97ef193c34b5ffbfd4c173dc",
+      "candidatePath": "scripts/fixtures/p1_3_spell_v13_to_v12_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "9483b304ac81d60c97ef193c34b5ffbfd4c173dc"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_staging_lock_race_pg16.sh",
+      "originalBlob": "33fe16a74ee33c55ffe482714ef4501227edb2bd",
+      "startingCandidateBlob": "33fe16a74ee33c55ffe482714ef4501227edb2bd",
+      "candidatePath": "scripts/fixtures/p1_3_staging_lock_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "33fe16a74ee33c55ffe482714ef4501227edb2bd"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_staging_lock_race_pg16_live_source.sql",
+      "originalBlob": "72cefd5bd4193968e6af7e30a07ce7eadffb8bf8",
+      "startingCandidateBlob": "72cefd5bd4193968e6af7e30a07ce7eadffb8bf8",
+      "candidatePath": "scripts/fixtures/p1_3_staging_lock_race_pg16_live_source.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "72cefd5bd4193968e6af7e30a07ce7eadffb8bf8"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_staging_lock_race_pg16_setup.sql",
+      "originalBlob": "d76401dddb736beb62546ab6a236cc15529cb1b4",
+      "startingCandidateBlob": "d76401dddb736beb62546ab6a236cc15529cb1b4",
+      "candidatePath": "scripts/fixtures/p1_3_staging_lock_race_pg16_setup.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "d76401dddb736beb62546ab6a236cc15529cb1b4"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_tc1_test_trigger_only.sql",
+      "originalBlob": "97ace83e47d8ffedc68a6ca8906431a31b1cc0b5",
+      "startingCandidateBlob": "97ace83e47d8ffedc68a6ca8906431a31b1cc0b5",
+      "candidatePath": "scripts/fixtures/p1_3_tc1_test_trigger_only.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "97ace83e47d8ffedc68a6ca8906431a31b1cc0b5"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql",
+      "originalBlob": "0ba767d67b2ff08e1e0046cdd7b803471ba2a419",
+      "startingCandidateBlob": "0ba767d67b2ff08e1e0046cdd7b803471ba2a419",
+      "candidatePath": "scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "0ba767d67b2ff08e1e0046cdd7b803471ba2a419"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_turn_expiry_race_pg16.sh",
+      "originalBlob": "374f59ebcdb186aa1bb2b6591557013a62127c69",
+      "startingCandidateBlob": "374f59ebcdb186aa1bb2b6591557013a62127c69",
+      "candidatePath": "scripts/fixtures/p1_3_turn_expiry_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "374f59ebcdb186aa1bb2b6591557013a62127c69"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_turn_expiry_setup_pg16.sql",
+      "originalBlob": "35dc4f75954974d8536f26a50285f93fe050c2b8",
+      "startingCandidateBlob": "35dc4f75954974d8536f26a50285f93fe050c2b8",
+      "candidatePath": "scripts/fixtures/p1_3_turn_expiry_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "35dc4f75954974d8536f26a50285f93fe050c2b8"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql",
+      "originalBlob": "cf7914e95a1b9b36243689426c86cfb4fc12e7bd",
+      "startingCandidateBlob": "cf7914e95a1b9b36243689426c86cfb4fc12e7bd",
+      "candidatePath": "scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "cf7914e95a1b9b36243689426c86cfb4fc12e7bd"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql",
+      "originalBlob": "a68db51080e97da134b1985fb2a14b03323ad94d",
+      "startingCandidateBlob": "a68db51080e97da134b1985fb2a14b03323ad94d",
+      "candidatePath": "scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "a68db51080e97da134b1985fb2a14b03323ad94d"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_turnflow_public_source_pg16.sql",
+      "originalBlob": "766d44881adf217add542c6429c2ea728c8a7d3d",
+      "startingCandidateBlob": "766d44881adf217add542c6429c2ea728c8a7d3d",
+      "candidatePath": "scripts/fixtures/p1_3_turnflow_public_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "766d44881adf217add542c6429c2ea728c8a7d3d"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_turnflow_race_pg16.sh",
+      "originalBlob": "e0b9887e0de31b6d3d89545741b2efbf21196cb1",
+      "startingCandidateBlob": "e0b9887e0de31b6d3d89545741b2efbf21196cb1",
+      "candidatePath": "scripts/fixtures/p1_3_turnflow_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "e0b9887e0de31b6d3d89545741b2efbf21196cb1"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_turnflow_setup_pg16.sql",
+      "originalBlob": "6b8087ca3f10c1f18e0a498bf91acfaa60e9d8b5",
+      "startingCandidateBlob": "6b8087ca3f10c1f18e0a498bf91acfaa60e9d8b5",
+      "candidatePath": "scripts/fixtures/p1_3_turnflow_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "6b8087ca3f10c1f18e0a498bf91acfaa60e9d8b5"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_unarmed_reaction_attack_research_pg17.sql",
+      "originalBlob": "bef16ebbf3328119280573b42deecc5f86fa3415",
+      "startingCandidateBlob": "bef16ebbf3328119280573b42deecc5f86fa3415",
+      "candidatePath": "scripts/fixtures/p1_3_unarmed_reaction_attack_research_pg17.sql",
+      "dependencies": [
+        "scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "bef16ebbf3328119280573b42deecc5f86fa3415"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql",
+      "originalBlob": "184387647eb2cd0391fac90afe1d119b946aa25c",
+      "startingCandidateBlob": "184387647eb2cd0391fac90afe1d119b946aa25c",
+      "candidatePath": "scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "184387647eb2cd0391fac90afe1d119b946aa25c"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_weapon_attack_race_pg16.sh",
+      "originalBlob": "6bd0755b7a4de8460488a9d2acdb1f04ac723c7a",
+      "startingCandidateBlob": "6bd0755b7a4de8460488a9d2acdb1f04ac723c7a",
+      "candidatePath": "scripts/fixtures/p1_3_weapon_attack_race_pg16.sh",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "6bd0755b7a4de8460488a9d2acdb1f04ac723c7a"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_weapon_attack_setup_pg16.sql",
+      "originalBlob": "fddf3b362b9c2c62228f0cd9a10acad29c2b1cf6",
+      "startingCandidateBlob": "fddf3b362b9c2c62228f0cd9a10acad29c2b1cf6",
+      "candidatePath": "scripts/fixtures/p1_3_weapon_attack_setup_pg16.sql",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751085
+      ],
+      "disposition": "exact",
+      "candidateBlob": "fddf3b362b9c2c62228f0cd9a10acad29c2b1cf6"
+    },
+    {
+      "path": "scripts/test_p1_3_forge_materializer_lock_pg17.mjs",
+      "originalBlob": "eaaf6631df6e85c838d01a056e5fe11ba5135d0a",
+      "startingCandidateBlob": "eaaf6631df6e85c838d01a056e5fe11ba5135d0a",
+      "candidatePath": "scripts/test_p1_3_forge_materializer_lock_pg17.mjs",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751238
+      ],
+      "disposition": "exact",
+      "candidateBlob": "eaaf6631df6e85c838d01a056e5fe11ba5135d0a"
+    },
+    {
+      "path": "scripts/test_p1_3_guarded_candidate_local_jwt.mjs",
+      "originalBlob": "71219baf286a9fd12cb403dcb93d76defae55432",
+      "startingCandidateBlob": "71219baf286a9fd12cb403dcb93d76defae55432",
+      "candidatePath": "scripts/test_p1_3_guarded_candidate_local_jwt.mjs",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "71219baf286a9fd12cb403dcb93d76defae55432"
+    },
+    {
+      "path": "scripts/test_p1_3_hidden_activity_local_jwt.mjs",
+      "originalBlob": "66c70a62e6173aa1d2bb48165c0ab48b8d36eb4e",
+      "startingCandidateBlob": "66c70a62e6173aa1d2bb48165c0ab48b8d36eb4e",
+      "candidatePath": "scripts/test_p1_3_hidden_activity_local_jwt.mjs",
+      "dependencies": [
+        "scripts/fixtures/p1_3_hidden_activity_projection_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "66c70a62e6173aa1d2bb48165c0ab48b8d36eb4e"
+    },
+    {
+      "path": "scripts/test_p1_3_inventory_race_combat_only_local_jwt.mjs",
+      "originalBlob": "2804a4df89386539b67030ed7299b3a624c77f48",
+      "startingCandidateBlob": "2804a4df89386539b67030ed7299b3a624c77f48",
+      "candidatePath": "scripts/test_p1_3_inventory_race_combat_only_local_jwt.mjs",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "2804a4df89386539b67030ed7299b3a624c77f48"
+    },
+    {
+      "path": "scripts/test_p1_3_legacy_real_jwt_local.mjs",
+      "originalBlob": "70c42b593ff0d248be2debbeec149a11c27ba5a3",
+      "startingCandidateBlob": "70c42b593ff0d248be2debbeec149a11c27ba5a3",
+      "candidatePath": "scripts/test_p1_3_legacy_real_jwt_local.mjs",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "70c42b593ff0d248be2debbeec149a11c27ba5a3"
+    },
+    {
+      "path": "scripts/test_p1_3_levelup_v5_real_jwt_local.mjs",
+      "originalBlob": "e0eeb12ac6a7282f3cb5684645725340dd426f91",
+      "startingCandidateBlob": "e0eeb12ac6a7282f3cb5684645725340dd426f91",
+      "candidatePath": "scripts/test_p1_3_levelup_v5_real_jwt_local.mjs",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql",
+        "scripts/fixtures/p1_3_level4_advancement_extension_pg17.sql",
+        "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "e0eeb12ac6a7282f3cb5684645725340dd426f91"
+    },
+    {
+      "path": "scripts/test_p1_3_original_equipped_weapon_local_jwt.mjs",
+      "originalBlob": "847317348d26baecb9c615c4bcd2367781b63f0c",
+      "startingCandidateBlob": "847317348d26baecb9c615c4bcd2367781b63f0c",
+      "candidatePath": "scripts/test_p1_3_original_equipped_weapon_local_jwt.mjs",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "847317348d26baecb9c615c4bcd2367781b63f0c"
+    },
+    {
+      "path": "scripts/test_p1_3_original_roll_timed_effect_local_jwt.mjs",
+      "originalBlob": "ae9551a67adc98004cfee594ffe0d86e28202651",
+      "startingCandidateBlob": "ae9551a67adc98004cfee594ffe0d86e28202651",
+      "candidatePath": "scripts/test_p1_3_original_roll_timed_effect_local_jwt.mjs",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "ae9551a67adc98004cfee594ffe0d86e28202651"
+    },
+    {
+      "path": "scripts/test_p1_3_permission_controller_rls_local_jwt.mjs",
+      "originalBlob": "cbf75063127dc4578a7172c8b10cc7d546bc29ab",
+      "startingCandidateBlob": "cbf75063127dc4578a7172c8b10cc7d546bc29ab",
+      "candidatePath": "scripts/test_p1_3_permission_controller_rls_local_jwt.mjs",
+      "dependencies": [
+        "scripts/fixtures/p1_3_permission_row_lock_candidate_pg17.sql"
+      ],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "cbf75063127dc4578a7172c8b10cc7d546bc29ab"
+    },
+    {
+      "path": "scripts/test_p1_3_turn_move_reaction_local_jwt.mjs",
+      "originalBlob": "a3cef4efadf826c765c8032497e7953e50dfebe5",
+      "startingCandidateBlob": "a3cef4efadf826c765c8032497e7953e50dfebe5",
+      "candidatePath": "scripts/test_p1_3_turn_move_reaction_local_jwt.mjs",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "a3cef4efadf826c765c8032497e7953e50dfebe5"
+    },
+    {
+      "path": "scripts/test_p1_3_unarmed_reaction_attack_local_jwt.mjs",
+      "originalBlob": "563ab0bf9dc9bd82e3ceed316b2544035326ebcc",
+      "startingCandidateBlob": "563ab0bf9dc9bd82e3ceed316b2544035326ebcc",
+      "candidatePath": "scripts/test_p1_3_unarmed_reaction_attack_local_jwt.mjs",
+      "dependencies": [],
+      "historicalRuns": [
+        42095751316
+      ],
+      "disposition": "exact",
+      "candidateBlob": "563ab0bf9dc9bd82e3ceed316b2544035326ebcc"
+    },
+    {
+      "path": "scripts/validate_p1_2_request_contract.mjs",
+      "originalBlob": "0a39457803876032894e94dff0f03b32d77afadf",
+      "startingCandidateBlob": "7043d13fc3e423c7c0bae4ab42e9f06af5aa0020",
+      "candidatePath": "scripts/validate_p1_2_request_contract.mjs",
+      "dependencies": [
+        "docs/P1_2_Command_Replay_Contract_2026-11-01.md",
+        "docs/TACTICAL_ENCOUNTER_OWNER_DECISIONS.md",
+        "scripts/fixtures/p1_2_request_contract_matrix.json"
+      ],
+      "historicalRuns": [
+        42095751295
+      ],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Current validator tests declarative shape and proposed wording. Original additionally enforces owner approvals and rejection of outdated status; it runs unchanged against exact archived inputs.",
+      "originalArchive": "docs/research/p1-3-tranche8-history/pr-317-validate_p1_2_request_contract.mjs",
+      "candidateBlob": "7043d13fc3e423c7c0bae4ab42e9f06af5aa0020"
+    },
+    {
+      "path": "scripts/validate_p1_3_forge_materializer_source.mjs",
+      "originalBlob": "bb83037c80960f18fecc02028a26d6bb67c103e1",
+      "startingCandidateBlob": "bb83037c80960f18fecc02028a26d6bb67c103e1",
+      "candidatePath": "scripts/validate_p1_3_forge_materializer_source.mjs",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_progression_original_pg17.sql",
+        "scripts/fixtures/p1_3_admin_progression_race_extension_pg17.sql",
+        "scripts/fixtures/p1_3_forge_materializer_lock_setup_pg17.sql",
+        "scripts/fixtures/p1_3_forge_materializer_original_functions_pg17.sql",
+        "scripts/test_p1_3_forge_materializer_lock_pg17.mjs"
+      ],
+      "historicalRuns": [
+        42095751238
+      ],
+      "disposition": "exact",
+      "candidateBlob": "bb83037c80960f18fecc02028a26d6bb67c103e1"
+    },
+    {
+      "path": "scripts/validate_p1_3_levelup_v5_source.mjs",
+      "originalBlob": "e6fd9c8ffe44b9a862f36c5d9a9e88ff2ca1e6b5",
+      "startingCandidateBlob": "e6fd9c8ffe44b9a862f36c5d9a9e88ff2ca1e6b5",
+      "candidatePath": "scripts/validate_p1_3_levelup_v5_source.mjs",
+      "dependencies": [
+        ".github/workflows/validate-p1-3-levelup-v5-auth-locks.yml",
+        "scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql",
+        "scripts/fixtures/p1_3_admin_grant_original_source_pg17.sql",
+        "scripts/fixtures/p1_3_level4_advancement_extension_pg17.sql",
+        "scripts/fixtures/p1_3_level4_advancement_original_pg17.sql",
+        "scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql",
+        "scripts/fixtures/p1_3_levelup_v5_original_source_pg17.sql",
+        "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql",
+        "scripts/fixtures/p1_3_original_merchant_inventory_source_pg17.sql",
+        "scripts/test_p1_3_levelup_v5_real_jwt_local.mjs"
+      ],
+      "historicalRuns": [
+        42095751266
+      ],
+      "disposition": "exact",
+      "candidateBlob": "e6fd9c8ffe44b9a862f36c5d9a9e88ff2ca1e6b5"
+    },
+    {
+      "path": "scripts/validate_p1_3_lock_graph.mjs",
+      "originalBlob": "3475a503fded31979c450b0be7ba8a65271231b3",
+      "startingCandidateBlob": "5ed0f3209bb7767747909d4a42906bf17901f1f6",
+      "candidatePath": "scripts/validate_p1_3_lock_graph.mjs",
+      "dependencies": [
+        "docs/P1_3_Global_Lock_Order_Research_2026-11-01.md",
+        "docs/TACTICAL_ENCOUNTER_OWNER_DECISIONS.md",
+        "scripts/fixtures/p1_3_lock_order_graph.json"
+      ],
+      "historicalRuns": [
+        42095751104
+      ],
+      "disposition": "variant",
+      "historicalRef": "69e741d7c7d8874c22467e2d30791e30c009ff6e",
+      "reconciliation": "Current validator reads the two exact relocated archive inputs with the original assertions unchanged. The original validator also runs offline against its original paths in scratch.",
+      "originalArchive": "docs/research/p1-3-tranche8-history/pr-317-validate_p1_3_lock_graph.mjs",
+      "candidateBlob": "5ed0f3209bb7767747909d4a42906bf17901f1f6"
+    }
+  ],
+  "historicalWorkflows": [
+    {
+      "workflow": ".github/workflows/validate-p1-2-request-contract.yml",
+      "originalBlob": "69986b37f1d56584ba47ec390fa0e8e3a7e222de",
+      "candidateBlob": "69986b37f1d56584ba47ec390fa0e8e3a7e222de",
+      "historicalRun": 42095751295,
+      "historicalJob": 127485205276,
+      "scope": "static matrix and owner approval",
+      "candidateEvidence": "current and original static checks",
+      "dependencies": [
+        "docs/P1_2_Command_Replay_Contract_2026-11-01.md",
+        "docs/TACTICAL_ENCOUNTER_OWNER_DECISIONS.md",
+        "scripts/fixtures/p1_2_request_contract_matrix.json",
+        "scripts/validate_p1_2_request_contract.mjs"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/validate-p1-3-lock-graph.yml",
+      "originalBlob": "e439eaa1a07289b874e73ba73ae02a3b1087d96f",
+      "candidateBlob": "a2bcb80bd24860db8e7bd515987522100baaebeb",
+      "historicalRun": 42095751104,
+      "historicalJob": 127485205672,
+      "scope": "static lock graph and TC1",
+      "candidateEvidence": "current and original static checks",
+      "dependencies": [
+        "docs/P1_3_Global_Lock_Order_Research_2026-11-01.md",
+        "docs/TACTICAL_ENCOUNTER_OWNER_DECISIONS.md",
+        "scripts/fixtures/p1_3_lock_order_graph.json",
+        "scripts/validate_p1_3_lock_graph.mjs"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/validate-p1-3-pg16.yml",
+      "originalBlob": "9bbeb447f4f6cdffa0c3bffc9cc58ca4edfc84e3",
+      "candidateBlob": "9bbeb447f4f6cdffa0c3bffc9cc58ca4edfc84e3",
+      "historicalRun": 42095751215,
+      "historicalJob": 127485205448,
+      "scope": "synthetic two-session PG16 TC1 and shared budget",
+      "candidateEvidence": "historical-only",
+      "dependencies": [
+        "docs/P1_3_Option_A_Concurrency_Model_2026-11-01.md",
+        "scripts/fixtures/p1_3_option_a_pg16.sh",
+        "scripts/fixtures/p1_3_option_a_pg16.sql"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/validate-p1-3-real-admin-paths.yml",
+      "originalBlob": "a25777b647cc09e6ae6380189681e56e7041d6bf",
+      "candidateBlob": "a25777b647cc09e6ae6380189681e56e7041d6bf",
+      "historicalRun": 42095751085,
+      "historicalJob": 127485205426,
+      "scope": "source bodies with reduced PG16 dependencies",
+      "candidateEvidence": "historical-only",
+      "dependencies": [
+        "docs/P1_3_Real_Admin_Activation_Resume_Test_2026-11-01.md",
+        "scripts/fixtures/p1_3_legacy_v9_to_v1_cases_pg16.sql",
+        "scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_live_admin_source_pg16.sh",
+        "scripts/fixtures/p1_3_live_admin_source_pg16.sql",
+        "scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql",
+        "scripts/fixtures/p1_3_opportunity_attack_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_opportunity_attack_race_pg16.sh",
+        "scripts/fixtures/p1_3_opportunity_attack_setup_pg16.sql",
+        "scripts/fixtures/p1_3_permission_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_permission_race_pg16.sh",
+        "scripts/fixtures/p1_3_permission_setup_pg16.sql",
+        "scripts/fixtures/p1_3_public_cast_start_race_pg16.sh",
+        "scripts/fixtures/p1_3_public_cast_start_setup_pg16.sql",
+        "scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql",
+        "scripts/fixtures/p1_3_real_refresh_race_pg16.sh",
+        "scripts/fixtures/p1_3_real_refresh_setup_pg16.sql",
+        "scripts/fixtures/p1_3_real_refresh_source_pg16.sql",
+        "scripts/fixtures/p1_3_slot_bridge_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_slot_bridge_race_pg16.sh",
+        "scripts/fixtures/p1_3_slot_bridge_setup_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v10_mind_sliver_race_pg16.sh",
+        "scripts/fixtures/p1_3_spell_v10_mind_sliver_setup_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v10_mind_sliver_source_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v11_guiding_bolt_race_pg16.sh",
+        "scripts/fixtures/p1_3_spell_v11_guiding_bolt_setup_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v13_to_v12_race_pg16.sh",
+        "scripts/fixtures/p1_3_spell_v13_to_v12_setup_pg16.sql",
+        "scripts/fixtures/p1_3_spell_v13_to_v12_source_pg16.sql",
+        "scripts/fixtures/p1_3_staging_lock_race_pg16.sh",
+        "scripts/fixtures/p1_3_staging_lock_race_pg16_live_source.sql",
+        "scripts/fixtures/p1_3_staging_lock_race_pg16_setup.sql",
+        "scripts/fixtures/p1_3_tc1_test_trigger_only.sql",
+        "scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_turn_expiry_race_pg16.sh",
+        "scripts/fixtures/p1_3_turn_expiry_setup_pg16.sql",
+        "scripts/fixtures/p1_3_turnflow_public_source_pg16.sql",
+        "scripts/fixtures/p1_3_turnflow_race_pg16.sh",
+        "scripts/fixtures/p1_3_turnflow_setup_pg16.sql",
+        "scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_weapon_attack_race_pg16.sh",
+        "scripts/fixtures/p1_3_weapon_attack_setup_pg16.sql"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/validate-p1-3-forge-materializer-locks.yml",
+      "originalBlob": "8f1ff34e6ce7c12c4ec0f1a7f6421abf02b9ebd9",
+      "candidateBlob": "8f1ff34e6ce7c12c4ec0f1a7f6421abf02b9ebd9",
+      "historicalRun": 42095751238,
+      "historicalJob": 127485205476,
+      "scope": "PG17 source materializer and controlled Admin progression/sheet race",
+      "candidateEvidence": "historical-only for original #317 runner; successor Forge has separate signed creation/materializer assertions",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_progression_original_pg17.sql",
+        "scripts/fixtures/p1_3_admin_progression_race_extension_pg17.sql",
+        "scripts/fixtures/p1_3_forge_materializer_lock_setup_pg17.sql",
+        "scripts/fixtures/p1_3_forge_materializer_original_functions_pg17.sql",
+        "scripts/test_p1_3_forge_materializer_lock_pg17.mjs",
+        "scripts/validate_p1_3_forge_materializer_source.mjs"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/validate-p1-3-legacy-v9-v8.yml",
+      "originalBlob": "95d10f833ece4dded56d0272a5c5ed29f8d2dab3",
+      "candidateBlob": "95d10f833ece4dded56d0272a5c5ed29f8d2dab3",
+      "historicalRun": 42095751217,
+      "historicalJob": 127485205691,
+      "scope": "PG16 original routers with isolated delegates",
+      "candidateEvidence": "historical-only",
+      "dependencies": [
+        "scripts/fixtures/p1_3_legacy_v9_v8_routing_pg16.sql"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/validate-p1-3-levelup-v5-auth-locks.yml",
+      "originalBlob": "6cd229b90ec07f050a9b0e68550d7af01bbfa72b",
+      "candidateBlob": "6cd229b90ec07f050a9b0e68550d7af01bbfa72b",
+      "historicalRun": 42095751266,
+      "historicalJob": 127485211869,
+      "scope": "signed PG17 F06–F28: progression, grants and inventory",
+      "candidateEvidence": "F06–F28 in existing I1P and I2B jobs",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_grant_levelup_extension_pg17.sql",
+        "scripts/fixtures/p1_3_admin_grant_original_source_pg17.sql",
+        "scripts/fixtures/p1_3_level4_advancement_extension_pg17.sql",
+        "scripts/fixtures/p1_3_level4_advancement_original_pg17.sql",
+        "scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql",
+        "scripts/fixtures/p1_3_levelup_v5_original_source_pg17.sql",
+        "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql",
+        "scripts/fixtures/p1_3_original_merchant_inventory_source_pg17.sql",
+        "scripts/test_p1_3_levelup_v5_real_jwt_local.mjs",
+        "scripts/validate_p1_3_levelup_v5_source.mjs"
+      ]
+    },
+    {
+      "workflow": ".github/workflows/validate-p1-3-legacy-real-auth.yml",
+      "originalBlob": "ccecd4cc41aca9675f5cc98130a1f6181c5cdfd2",
+      "candidateBlob": "ccecd4cc41aca9675f5cc98130a1f6181c5cdfd2",
+      "historicalRun": 42095751316,
+      "historicalJob": 127485206279,
+      "scope": "signed PG17 tactical and guarded scratch samples",
+      "candidateEvidence": "historical-only; the current 19-adapter preservation check has different scope",
+      "dependencies": [
+        "scripts/fixtures/p1_3_admin_staging_source_pg17.sql",
+        "scripts/fixtures/p1_3_equipment_mutation_live_pg17.sql",
+        "scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql",
+        "scripts/fixtures/p1_3_hidden_activity_projection_pg17.sql",
+        "scripts/fixtures/p1_3_hidden_activity_setup_pg17.sql",
+        "scripts/fixtures/p1_3_inventory_race_combat_only_pg17.sql",
+        "scripts/fixtures/p1_3_legacy_core_action_live_pg17.sql",
+        "scripts/fixtures/p1_3_legacy_real_jwt_local_pg17.sql",
+        "scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql",
+        "scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql",
+        "scripts/fixtures/p1_3_original_equipped_weapon_research_pg17.sql",
+        "scripts/fixtures/p1_3_original_roll_timed_effect_pg17.sql",
+        "scripts/fixtures/p1_3_original_weapon_profile_live_pg17.sql",
+        "scripts/fixtures/p1_3_permission_controller_rls_parity_pg17.sql",
+        "scripts/fixtures/p1_3_permission_row_lock_candidate_pg17.sql",
+        "scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql",
+        "scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql",
+        "scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql",
+        "scripts/fixtures/p1_3_unarmed_reaction_attack_research_pg17.sql",
+        "scripts/test_p1_3_guarded_candidate_local_jwt.mjs",
+        "scripts/test_p1_3_hidden_activity_local_jwt.mjs",
+        "scripts/test_p1_3_inventory_race_combat_only_local_jwt.mjs",
+        "scripts/test_p1_3_legacy_real_jwt_local.mjs",
+        "scripts/test_p1_3_original_equipped_weapon_local_jwt.mjs",
+        "scripts/test_p1_3_original_roll_timed_effect_local_jwt.mjs",
+        "scripts/test_p1_3_permission_controller_rls_local_jwt.mjs",
+        "scripts/test_p1_3_turn_move_reaction_local_jwt.mjs",
+        "scripts/test_p1_3_unarmed_reaction_attack_local_jwt.mjs"
+      ]
+    }
+  ],
+  "additionalDependencies": [
+    {
+      "path": ".github/workflows/validate-p1-2-request-contract.yml",
+      "blob": "69986b37f1d56584ba47ec390fa0e8e3a7e222de"
+    },
+    {
+      "path": "package-lock.json",
+      "blob": "5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a"
+    },
+    {
+      "path": "package.json",
+      "blob": "36ece2419cb3647051b9e3fe24ce60e51f0b10c0"
+    },
+    {
+      "path": "scripts/fixtures/p1_2_request_contract_matrix.json",
+      "blob": "6633677b6cb9316f1a44b8dcd3eecf93aecace4f"
+    }
+  ]
+}

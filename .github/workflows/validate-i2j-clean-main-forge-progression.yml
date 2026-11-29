@@ -365,6 +365,12 @@ jobs:
           node scripts/audits/verify_forge_tranche4.mjs
           node scripts/validate_i1n_legacy_sheet_census.mjs
           echo '::notice title=I1N offline census::34 writers, 3 insert sources, 6 database identity lookups and 7 named app consumers verified. Historical census SQL was never executed.'
+      - name: Verify #317 custody and original offline policy checks
+        run: |
+          node scripts/audits/verify_forge_tranche8.mjs
+          node --test scripts/audits/test_forge_tranche8_custody.mjs
+          node scripts/validate_p1_2_request_contract.mjs
+          node scripts/validate_p1_3_lock_graph.mjs
   signed-i1p-earned-v5-rest:
     if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
     runs-on: ubuntu-latest

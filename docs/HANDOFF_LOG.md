@@ -585,3 +585,9 @@ On clean-main base `606b89ad97d67eea2d4a5fc2094e9c2e2888872f`, restored 22 exact
 On clean-main base `4af7887d277920d164927214af06e03529071e59`, verified 115 original contribution revisions, retained 61 exact entries, restored 20 public dossiers and recorded 34 historical variants. The separate candidate gate checks J00–J168, supplemental J79B, the grouped S001–S003 marker and the three structured outcomes against the existing signed run. Offline positive and negative tests passed. The fixture, signed runner and existing diagnostic remain intact. Historical PG17 FCR evidence retains its original scope. [Crosswalk, dependency boundaries and gate](research/I2J_FORGE_TRANCHE7_EXECUTION_2026-11-29.md).
 
 **One next action.** Independently review the exact-head observed results and source custody for owner-approved retirement review. Option A coverage stays at 12/34. Production and release gates remain open.
+
+### 2026-11-29 Central · Forge tranche eight · PR #317
+
+On clean-main base `53d1f0f0b7a8510cae00307905af41600fed1163`, retained 98 exact contributions, restored 29 public research dossiers, verified two existing exact archives and reconciled nine historical variants from `69e741d7c7d8874c22467e2d30791e30c009ff6e`. The existing offline candidate job checks custody, the original and current replay and graph validators, and negative controls. The signed workflows retain their own scope and reuse existing fixtures. [Source, owner policy and acceptance matrix](research/I2J_FORGE_TRANCHE8_EXECUTION_2026-11-29.md).
+
+**One next action.** Independently review exact-head source and CI evidence for #317. TC1, R1/R2 and Unknown Events remain binding. Service-principal policy, presentation details and every production release and recovery gate remain open.
