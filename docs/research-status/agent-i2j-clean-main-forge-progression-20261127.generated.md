@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `cc68b9a57b4e31b81769a6f5e3e3550c73f34b18` |
+| Exact source commit represented by this archive snapshot | `c8b0c7a3b7dc3cc09146a2c8f56c7e2ec0002392` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Exercise original NPC navigation with accessible keyboard activation |
+| Last source commit title | Verify overlay cleanup through the original inventory manager destination |
 | Files changed relative to main | 374 (133 non-docs; 241 docs) |
-| Last source commit | 3 files (2 non-docs; 1 authored docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,8 +18,9 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `docs/research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md`
+- `docs/research/I2J_FORGE_TRANCHE10C_SOURCE_2026-11-29.json`
+- `scripts/audits/verify_forge_tranche10c.mjs`
 - `scripts/integration/tranche10c/signed.mjs`
-- `scripts/integration/tranche10c/sources.mjs`
 
 ## Research-branch change inventory versus main
 
