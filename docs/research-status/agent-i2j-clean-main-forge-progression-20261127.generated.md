@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `8a3037fec7e0fa8833d60e7e1f501ab092f76e5d` |
+| Exact source commit represented by this archive snapshot | `ff23c29dc50342695b6f9ac389f93beeb5aa0324` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Consolidate original C3.3 NPC profile source and signed lifecycle |
+| Last source commit title | Keep original Profile import distinct in full NPC manager |
 | Files changed relative to main | 365 (128 non-docs; 237 docs) |
-| Last source commit | 95 files (7 non-docs; 88 authored docs) |
+| Last source commit | 3 files (2 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,47 +17,9 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_TRANCHE10B_EXECUTION_2026-11-29.md`
-- `docs/research/I2J_FORGE_TRANCHE10B_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/pr345-original/.github/workflows/validate-c3-3-atomic-disposable.yml.txt`
-- `docs/research/pr345-original/.github/workflows/validate-c3-3-forge-privacy-original.yml.txt`
-- `docs/research/pr345-original/.github/workflows/validate-c3-3-npc-pdf-visual.yml.txt`
-- `docs/research/pr345-original/.github/workflows/validate-centered-npc-profile.yml.txt`
-- `docs/research/pr345-original/.github/workflows/validate-npc-private-profile-cutover.yml.txt`
-- `docs/research/pr345-original/.github/workflows/validate-p1-3-npc-profile-rls.yml.txt`
-- `docs/research/pr345-original/components/CreatorBackstoryPanel.js.txt`
-- `docs/research/pr345-original/components/GlobalNpcProfileOverlay.js.txt`
-- `docs/research/pr345-original/components/NewNpcModalV3.js.txt`
-- `docs/research/pr345-original/components/NewNpcModalV3Refined.js.txt`
-- `docs/research/pr345-original/components/NpcForgeStepContent.js.txt`
-- `docs/research/pr345-original/components/NpcPanel.js.txt`
-- `docs/research/pr345-original/components/PlayerCharacterProfilePanelUnified.js.txt`
-- `docs/research/pr345-original/docs/ACTIVE_WORK.md.txt`
-- `docs/research/pr345-original/docs/BACKUP_RECOVERY_CHECKPOINT_2026-11-09.md.txt`
-- `docs/research/pr345-original/docs/C3_3_ATOMIC_DISPOSABLE_COMMIT_2026-11-08.md.txt`
-- `docs/research/pr345-original/docs/C3_3_FREE_PLAN_MANUAL_BACKUP_2026-11-08.md.txt`
-- `docs/research/pr345-original/docs/C3_3_MIGRATION_HISTORY_RECONCILIATION_2026-11-08.md.txt`
-- `docs/research/pr345-original/docs/C3_3_NPC_PRINT_VISUAL_QA_2026-11-08.md.txt`
-- `docs/research/pr345-original/docs/C3_3_NPC_PRIVACY_INVENTORY_RELEASE_PREFLIGHT_2026-11-08.md.txt`
-- `docs/research/pr345-original/docs/C3_3_NPC_PRIVACY_RELEASE_GATES_2026-11-07.md.txt`
-- `docs/research/pr345-original/docs/C3_3_NPC_PROFILE_INTEGRATION_REVIEW_2026-11-07.md.txt`
-- `docs/research/pr345-original/docs/C3_3_NPC_PROFILE_SOURCE_PROVENANCE_2026-11-07.json.txt`
-- `docs/research/pr345-original/docs/C3_3_NPC_READER_COMPATIBILITY_MATRIX_2026-11-07.md.txt`
-- `docs/research/pr345-original/docs/C3_3_OWNER_RELEASE_DECISION_PACKET_2026-11-08.md.txt`
-- `docs/research/pr345-original/docs/C3_3_PROTOTYPE_SPELL_ITEM_PRESERVATION_2026-11-08.md.txt`
-- `docs/research/pr345-original/docs/HANDOFF_LOG.md.txt`
-- `docs/research/pr345-original/docs/NEXT_CHAT_START_HERE.md.txt`
-- `docs/research/pr345-original/docs/README.md.txt`
-- `docs/research/pr345-original/docs/SYSTEM_REGISTRY.json.txt`
-- `docs/research/pr345-original/docs/archive/npc_secure_profile_2026-11-04/Centered_Secure_NPC_Profile_Integration_2026-11-04.md.txt`
-- `docs/research/pr345-original/docs/archive/npc_secure_profile_2026-11-04/NPC_Private_Reader_Client_Cutover_2026-11-04.md.txt`
-- `docs/research/pr345-original/docs/archive/npc_secure_profile_2026-11-04/NPC_Profile_First_Centered_Overlay_2026-11-04.md.txt`
-- … 55 more
+- `scripts/integration/tranche10b/signed.mjs`
+- `scripts/integration/tranche10b/sources.mjs`
 
 ## Research-branch change inventory versus main
 
