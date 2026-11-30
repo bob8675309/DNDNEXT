@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `3bc0012f58cdad08459ebd3409a6c8b9f762dbb4` |
+| Exact source commit represented by this archive snapshot | `cc68b9a57b4e31b81769a6f5e3e3550c73f34b18` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Scope global Profile activation to inventory and preserve Stage 3 metadata access |
+| Last source commit title | Exercise original NPC navigation with accessible keyboard activation |
 | Files changed relative to main | 374 (133 non-docs; 241 docs) |
-| Last source commit | 5 files (4 non-docs; 1 authored docs) |
+| Last source commit | 3 files (2 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,8 +18,6 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `docs/research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md`
-- `scripts/audits/test_forge_tranche10c.mjs`
-- `scripts/integration/tranche10a/browser.mjs`
 - `scripts/integration/tranche10c/signed.mjs`
 - `scripts/integration/tranche10c/sources.mjs`
 

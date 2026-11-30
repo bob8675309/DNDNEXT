@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-11-30T05:06:20Z | agent/i2j-clean-main-forge-progression-20261127 (3bc0012f58cdad08459ebd3409a6c8b9f762dbb4) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-11-30T05:12:35Z | agent/i2j-clean-main-forge-progression-20261127 (cc68b9a57b4e31b81769a6f5e3e3550c73f34b18) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
