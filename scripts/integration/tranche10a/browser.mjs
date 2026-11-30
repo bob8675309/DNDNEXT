@@ -80,12 +80,23 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   const ctx=await browser.newContext({viewport:{width:1440,height:960}});
   const errors=[];
   const offsite=[];
+  let profileAcceptance = false;
+  const nativePdfResources = new Set();
   await ctx.route("**/*", route=>{
    const requestUrl=new URL(route.request().url());
    if([origin,localUrl].includes(requestUrl.origin)) return route.continue();
+   // Chromium's own PDF preview loads bundled CSS and scripts. Continue
+   // blocking these as before, separately from actual outbound requests.
+   const browserHost = requestUrl.protocol + "//" + requestUrl.host;
+   if (profileAcceptance && ["chrome://resources", "chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai"].includes(browserHost)) {
+    nativePdfResources.add(browserHost);
+    return route.abort();
+   }
    // The pinned original _app links Bootstrap CDN assets. Deny these
    // nonessential resources as well as any unexpected remote requests.
-   if(requestUrl.origin!=="https://cdn.jsdelivr.net" || !requestUrl.pathname.startsWith("/npm/bootstrap@")) offsite.push(requestUrl.origin);
+   if(requestUrl.origin!=="https://cdn.jsdelivr.net" || !requestUrl.pathname.startsWith("/npm/bootstrap@")) {
+    offsite.push(requestUrl.origin === "null" ? browserHost : requestUrl.origin);
+   }
    return route.abort();
   });
   const page=await ctx.newPage();
@@ -244,9 +255,11 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   assert.deepEqual(errors,[]);
   console.log("PASS TR10-DENIAL: scoped edit and inventory are independent, exact role negatives and same-JWT demotion fail closed, missing focus never selects another NPC.");
   if(afterAcceptance) {
+   profileAcceptance = true;
    await afterAcceptance({page,origin,signed,select,rosterOther,rosterTarget});
-   assert.deepEqual(offsite,[]);
+   assert.equal(offsite.length, 0, "Unexpected browser origin: " + [...new Set(offsite)].join(", "));
    assert.deepEqual(errors,[]);
+   console.log("::notice title=Tranche 10B browser isolation::No unexpected browser origins or uncaught errors. Blocked native PDF viewer hosts: " + ([...nativePdfResources].join(", ") || "none observed"));
   }
  }finally{
   try{if(browser) await browser.close();}
