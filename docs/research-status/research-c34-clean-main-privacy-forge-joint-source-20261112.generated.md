@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `ac234d7fbdfc36572c9f721cabc1fdc7ac824b23` |
+| Exact source commit represented by this archive snapshot | `13329155b3e2662ca84d1d71650bbbcf4c1bc3c4` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): preserve progression authority fixture custody |
+| Last source commit title | docs(c34): verify feat materializer replay dependency custody |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
