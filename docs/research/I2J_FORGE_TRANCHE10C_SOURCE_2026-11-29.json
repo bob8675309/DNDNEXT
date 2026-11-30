@@ -168,6 +168,11 @@
       "path": "docs/research/C34_OWNER_ROLE_UNIFICATION_ALL_APP_PERMISSIONS_2026-11-16.md",
       "blob": "4e878bae5b0e81b89a858e9681a16dd76725a3ea",
       "scope": "historical/reference-only"
+    },
+    {
+      "path": "styles/town-profile-sidepanel-polish.css",
+      "blob": "7315e681b45d609bd6294744acca970af1eb217b",
+      "scope": "Exact inherited stylesheet intentionally hiding duplicate Profile-header management navigation"
     }
   ],
   "historical": {

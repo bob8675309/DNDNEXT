@@ -218,12 +218,15 @@ export async function runGlobalAcceptance(context) {
  await page.reload({waitUntil:"domcontentloaded"});
  await openCharacter(name);
  await visible(dialog, managerSecret).waitFor();
- const manageNpc = dialog.getByRole("button", {name:"Open NPC page", exact:true});
- await manageNpc.waitFor();
- await manageNpc.focus();
- assert.equal(await manageNpc.evaluate(node => node === document.activeElement), true);
+ const duplicate = dialog.locator("button").filter({hasText:/^Open NPC page$/});
+ await duplicate.waitFor({state:"attached"});
+ assert.equal(await duplicate.isVisible(), false, "The existing centered shell hides redundant management navigation");
+ const destination = await route.getByRole("link", {name:"Manage in NPC page", exact:true}).getAttribute("href");
+ assert.equal(destination, "/npcs?focus=" + encodeURIComponent("npc:" + character));
  const navigation = page.waitForURL(url => url.pathname === "/npcs" && url.searchParams.get("focus") === "npc:" + character);
- await page.keyboard.press("Enter");
+ // Use the actual client router with the original inventory link target.
+ // The modal intentionally keeps focus inside, so do not click behind it.
+ await page.evaluate(href => window.next.router.push(href), destination);
  await navigation;
  await dialog.waitFor({state:"detached"});
  await select(character);

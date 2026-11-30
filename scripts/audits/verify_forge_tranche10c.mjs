@@ -31,9 +31,9 @@ export function verifySource(m, heldRoot, read = readFileSync) {
   assert.equal(gitBlob(read(row.archive)), row.blob, "Original archive drift: " + row.path);
   assert.ok(row.scope.trim());
  }
- assert.equal(m.dependencies.length, 21, "Held dependency inventory incomplete");
- assert.equal(new Set(m.dependencies.map(dep => dep.path)).size, 21, "Held dependency duplicate");
- const pinDigest = "7f820cf49ce89edc1ba50c9b2715604ff3d8e4f6";
+ assert.equal(m.dependencies.length, 22, "Held dependency inventory incomplete");
+ assert.equal(new Set(m.dependencies.map(dep => dep.path)).size, 22, "Held dependency duplicate");
+ const pinDigest = "f6caf747e4241c70ab3bd61d92592756cc543f6c";
  assert.equal(gitBlob(Buffer.from(JSON.stringify(m.dependencies.map(({path, blob}) => [path, blob])))), pinDigest, "Held dependency pin drift");
  if (heldRoot) for (const dep of m.dependencies) {
   assert.equal(gitBlob(read(join(heldRoot, dep.path))), dep.blob, "Held dependency bytes: " + dep.path);
@@ -56,6 +56,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const m = loadSource();
   verifySource(m, mode === "held" ? arg : undefined);
   if (mode === "held") assert.equal(execFileSync("git", ["-C", arg, "rev-parse", "HEAD"], {encoding:"utf8"}).trim(), m.held);
-  console.log("::notice title=Tranche 10C source custody::9 exact original references and 21 pinned C34 sources; the 94-row #345 custody manifest and archives remain intact.");
+  console.log("::notice title=Tranche 10C source custody::9 exact original references and 22 pinned C34 sources; the 94-row #345 custody manifest and archives remain intact.");
  }
 }
