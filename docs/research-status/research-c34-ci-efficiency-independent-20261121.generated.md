@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `d971795694a78cafd8af89b5c37453bc5264abf4` |
+| Exact source commit represented by this archive snapshot | `e34db3d7e5c1674d8651800682d13bffe00a0a0d` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject stale check receipts after rollback |
+| Last source commit title | test(ci): bind synthetic check configuration to workflow bytes and base |
 | Files changed relative to main | 341 (265 non-docs; 76 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
