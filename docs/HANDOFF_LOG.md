@@ -603,3 +603,10 @@ On clean-main base `b78c25876de7a05304536e05edf74022004e8790`, accounted for all
 On `129f63787915c06d4d4bb35508a6f4dd1c22bc38`, verified the 94 original #345 dispositions and pinned the read-only C34 checkpoint. The full T25/T35/T36/T38 derivation receives the exact #318 editor at the original mount point in a disposable Next tree. The gated signed job runs original Forge event/replay, actual notice navigation, scoped editor writes and delayed response/actor checks. [Custody, fixture scope and held gates](research/I2J_FORGE_TRANCHE10A_EXECUTION_2026-11-29.md).
 
 **One next action.** Independently inspect exact-head acceptance and scope the coordinated Profile/Sheet/creator Story release-parity slice. Option A remains 12/34. Production and recovery gates remain open.
+
+
+### 2026-11-29 Central · tranche 10B · original #345 Profile, Sheet and creator Story
+
+On `4f9c014f47d96b16076335a52d28741c8fb937c4`, accounted for all 94 original contributions, archived 80 exact original revisions, and kept 32 C34 pins at their existing checkpoint. The same disposable Forge/manager process now exercises the exact original Profile, Story and PDF generator after the six 10A cases. The bounded fixture uses synthetic data, scoped roles, and verified existing Stage 1–3 authority. Exact-head signed results are pending this initial commit. Option A remains 12/34. Production SQL, deployments, merges and paid services were unused. [Scope, historical evidence and open gates](research/I2J_FORGE_TRANCHE10B_EXECUTION_2026-11-29.md).
+
+**One next action.** Add signed non-map global overlay and inventory Profile-to-Sheet/Shop acceptance while retaining the original role and selection boundaries and privacy boundaries.

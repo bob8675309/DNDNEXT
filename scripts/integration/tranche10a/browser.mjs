@@ -17,7 +17,7 @@ async function port() {
  return result;
 }
 
-export async function runBrowser({root,users,password,character,name,other,getFlags,changeFlags,demote}){
+export async function runBrowser({root,users,password,character,name,other,getFlags,changeFlags,demote,preparePages,afterAcceptance}){
  const env=process.env;
  const {chromium}=createRequire(join(env.PR318_BROWSER_TOOL_ROOT,"browser.cjs"))("playwright-core");
  const localUrl=env.DNDNEXT_ADMIN_NOTICE_LOCAL_URL;
@@ -56,7 +56,8 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   await ready(off+"/npcs",'npcs-page-root');
   assert.equal((await fetch(off+"/__tranche10a_npcs")).status,404);
   await stop();
-  const pages=await derivePages(root);
+  let pages=await derivePages(root);
+  if(preparePages) pages=preparePages(root,pages);
   writeFileSync(join(root,"components/character/AdminCharacterPermissionsPanel.js"),pages.editor,{flag:"wx"});
   writeFileSync(join(root,managerPage),pages.manager,{flag:"wx"});
   writeFileSync(join(root,noticePage),pages.notices,{flag:"wx"});
@@ -242,6 +243,11 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   assert.deepEqual(offsite,[]);
   assert.deepEqual(errors,[]);
   console.log("PASS TR10-DENIAL: scoped edit and inventory are independent, exact role negatives and same-JWT demotion fail closed, missing focus never selects another NPC.");
+  if(afterAcceptance) {
+   await afterAcceptance({page,origin,signed,select,rosterOther,rosterTarget});
+   assert.deepEqual(offsite,[]);
+   assert.deepEqual(errors,[]);
+  }
  }finally{
   try{if(browser) await browser.close();}
   finally{await stop();}

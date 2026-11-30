@@ -379,6 +379,10 @@ jobs:
         run: |
           node scripts/audits/verify_forge_tranche10a.mjs
           node --test scripts/audits/test_forge_tranche10a.mjs
+      - name: Verify durable #345 custody and negative controls offline
+        run: |
+          node scripts/audits/verify_forge_tranche10b.mjs
+          node --test scripts/audits/test_forge_tranche10b.mjs
   signed-i1p-earned-v5-rest:
     if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
     runs-on: ubuntu-latest
@@ -558,8 +562,16 @@ jobs:
           ref: ce2e0cee3b33fa2c665db96b24189debe0d1947b
           path: tr10-c34-input
           persist-credentials: false
+      - name: Read only exact original #345 source
+        uses: actions/checkout@v4
+        with:
+          ref: 4f5f8ff7587aff1a68f21581ad68a4752789f54a
+          path: tr10-original-input
+          persist-credentials: false
       - name: Validate pinned dependencies and exact source crosswalk
-        run: node scripts/audits/verify_forge_tranche10a.mjs held tr10-c34-input
+        run: |
+          node scripts/audits/verify_forge_tranche10a.mjs held tr10-c34-input
+          node scripts/audits/verify_forge_tranche10b.mjs sources tr10-original-input tr10-c34-input
       - name: Install pinned dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install the established isolated Chromium controller
@@ -567,6 +579,10 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/pr318-browser-tools" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
           chrome="$(command -v google-chrome || command -v chromium)"
           test -x "$chrome"
+          if ! command -v pdftotext; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
           printf 'PR318_BROWSER_CHROME=%s\nPR318_BROWSER_TOOL_ROOT=%s\n' "$chrome" "$RUNNER_TEMP/pr318-browser-tools" >> "$GITHUB_ENV"
       - name: Configure isolated Next tree and PostgreSQL 17
         run: |
@@ -587,16 +603,22 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/tr10-stack"
           npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
-      - name: Signed Forge event and actual notice-to-NPC navigation and editor
+      - name: Original Forge and notice/editor followed by signed Profile, Sheet and Story
         shell: bash
+        env:
+          DNDNEXT_TRANCHE10B_CONFIRM: DISPOSABLE_10B_PROFILE_ONLY
         run: |
           set -euo pipefail
           (cd "$RUNNER_TEMP/tr10-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10-env"
           source "$RUNNER_TEMP/tr10-env"
           export DNDNEXT_ADMIN_NOTICE_LOCAL_URL=http://127.0.0.1:54321
           export DNDNEXT_ADMIN_NOTICE_LOCAL_ANON_KEY="$ANON_KEY"
+          command -v pdftotext
           node scripts/integration/tranche10a/signed.mjs 2>&1 | tee "$RUNNER_TEMP/tr10.log"
-          node scripts/audits/verify_forge_tranche10a.mjs markers "$RUNNER_TEMP/tr10.log"
+          status=0
+          node scripts/audits/verify_forge_tranche10a.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          node scripts/audits/verify_forge_tranche10b.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          exit "$status"
       - name: Remove temporary tree and stop isolated services
         if: always()
         run: |

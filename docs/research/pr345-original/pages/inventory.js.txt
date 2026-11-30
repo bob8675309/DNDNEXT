@@ -1,0 +1,1051 @@
+// Unified inventory page supporting inventories for players, NPCs and merchants.
+// The inventory owner is specified via query parameters `ownerType` and `ownerId`.
+// Owner types: 'player' (default), 'npc', 'merchant'.  w  
+//   
+// Access control:
+// - players can view/manage their own inventory
+// - admins can view/manage any
+// - players with entries in `npc_permissions` may view/manage NPC inventories (inventory permissions)
+// - merchants are admin-only unless you extend permissions.
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/router";
+import { supabase } from "@/utils/supabaseClient";
+import { openNpcProfile } from "@/utils/npcProfileOverlay";
+import ItemCard from "@/components/ItemCard";
+import EquipmentDiagram, { EQUIPMENT_SLOTS, inferEquipmentSlot } from "@/components/EquipmentDiagram";
+import OfferTradeButton from "@/components/OfferTradeButton";
+import TradeRequestsPanel from "@/components/TradeRequestsPanel";
+import useWallet from "@/utils/useWallet";
+
+
+const OWNER_TYPES = ["player", "npc", "merchant"];
+
+export default function InventoryPage() {
+  const router = useRouter();
+  const { isReady, query } = router;
+
+  const [session, setSession] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const isUuid = (s) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(s || ""));
+  // Legacy ID mapping removed: ownerId for NPCs/Merchants is characters.id going forward.
+  const resolveCharacterId = useCallback(async (_type, id) => {
+    if (!id) return null;
+    return String(id);
+  }, []);
+
+
+  const [ownerType, setOwnerType] = useState("player");
+  const [ownerId, setOwnerId] = useState(null);
+  const [focusId, setFocusId] = useState(null);
+
+  const [ownerMeta, setOwnerMeta] = useState(null);
+
+  const [canView, setCanView] = useState(false);
+  const [canManage, setCanManage] = useState(false);
+
+  const [rows, setRows] = useState([]);
+  const [loadingInv, setLoadingInv] = useState(true);
+
+  // Lists used for admin browser + transfer targets
+  const [players, setPlayers] = useState([]);
+  const [npcs, setNpcs] = useState([]);
+  const [merchants, setMerchants] = useState([]);
+
+  const [errorMsg, setErrorMsg] = useState("");
+
+  // Bulk selection / move (admin OR npc-managers, for non-player inventories)
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkTargetKey, setBulkTargetKey] = useState("");
+  const [bulkBusy, setBulkBusy] = useState(false);
+
+  const walletUserId = ownerType === "player" ? ownerId : null;
+  const {
+    label: walletLabel,
+    gp: walletGp,
+    loading: walletLoading,
+    err: walletErr,
+    set: walletSet,
+    refresh: walletRefresh,
+  } = useWallet(walletUserId);
+
+  // Admin-only wallet editing controls (for Player inventories)
+  const [walletEdit, setWalletEdit] = useState("");
+  const [walletBusy, setWalletBusy] = useState(false);
+
+  const isOwnInventory = useMemo(() => {
+    return ownerType === "player" && session && ownerId === session.user.id;
+  }, [ownerType, ownerId, session]);
+
+  const showTradePanel = isOwnInventory;
+
+  const canTransferOut = useMemo(() => {
+    // Admin can transfer from any non-player inventory.
+    // Players with NPC inventory permissions can transfer from NPC inventories.
+    return (isAdmin || (ownerType === "npc" && canManage)) && ownerType !== "player";
+  }, [isAdmin, ownerType, canManage]);
+
+  const canBulkMove = useMemo(() => {
+    return canTransferOut;
+  }, [canTransferOut]);
+
+  const allRowIds = useMemo(() => rows.map((r) => r.id), [rows]);
+
+  function toggleSelected(id) {
+    setSelectedIds((prev) => {
+      const s = new Set(prev);
+      if (s.has(id)) s.delete(id);
+      else s.add(id);
+      return Array.from(s);
+    });
+  }
+
+  function selectAll() {
+    setSelectedIds(allRowIds);
+  }
+
+  function clearSelection() {
+    setSelectedIds([]);
+    setBulkTargetKey("");
+  }
+
+  function pushOwner(nextType, nextId) {
+    if (!OWNER_TYPES.includes(nextType)) return;
+    if (!nextId) return;
+
+    router.push(
+      {
+        pathname: "/inventory",
+        query: { ownerType: nextType, ownerId: nextId },
+      },
+      undefined,
+      { shallow: true }
+    );
+  }
+
+  // Load session + admin flag + lists
+  useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      const { data } = await supabase.auth.getSession();
+      const sess = data?.session;
+
+      if (!sess) {
+        router.replace("/login");
+        return;
+      }
+      if (!mounted) return;
+
+      setSession(sess);
+
+      // Prefer SECURITY DEFINER RPC (works even if user_profiles is RLS-restricted).
+      let admin = false;
+      try {
+        const { data: isAdmin, error: isAdminErr } = await supabase.rpc("is_admin", { uid: sess.user.id });
+        if (isAdminErr) throw isAdminErr;
+        admin = !!isAdmin;
+      } catch (e) {
+        const { data: prof, error: profErr } = await supabase
+          .from("user_profiles")
+          .select("role")
+          .eq("id", sess.user.id)
+          .maybeSingle();
+        if (profErr) {
+          console.warn("Failed to resolve admin role; defaulting to non-admin", profErr);
+        }
+        admin = (prof?.role || "player") !== "player";
+      }
+      setIsAdmin(admin);
+
+      // Players/NPCs/Merchants lists are needed for transfer targets.
+      // Note: Some deployments keep these tables behind RLS; in that case we fall back to an optional
+      // SECURITY DEFINER RPC (list_transfer_targets) if you have it installed.
+      let pRows = [];
+      let cRows = [];
+      let pErr = null;
+      let cErr = null;
+
+      try {
+        const { data, error } = await supabase.from("players").select("user_id,name").order("name");
+        if (error) throw error;
+        pRows = data || [];
+      } catch (e) {
+        pErr = e;
+        pRows = [];
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("characters")
+          .select("id,name,kind,storefront_enabled")
+          .in("kind", ["npc", "merchant"])
+          .order("name");
+        if (error) throw error;
+        cRows = data || [];
+      } catch (e) {
+        cErr = e;
+        cRows = [];
+      }
+
+      // Apply what we have from direct SELECTs. Admins keep the full browser lists.
+      setPlayers(pRows);
+      setNpcs(cRows.filter((r) => r.kind === "npc"));
+      setMerchants(cRows.filter((r) => r.kind === "merchant"));
+
+      // Normal players can only SELECT their own players row through RLS, so use a
+      // SECURITY DEFINER target-list RPC for item sending. This keeps the admin
+      // inventory browser unchanged while giving players legal send targets.
+      if (!admin) {
+        try {
+          const { data: sendRows, error: sendErr } = await supabase.rpc("list_item_send_targets_v1");
+          if (sendErr) throw sendErr;
+          const all = sendRows || [];
+          setPlayers(all.filter((r) => r.kind === "player").map((r) => ({ user_id: r.id, name: r.name })));
+          setNpcs(all.filter((r) => r.kind === "npc").map((r) => ({ id: r.id, name: r.name, kind: "npc" })));
+          setMerchants([]);
+        } catch (e) {
+          console.warn("RPC list_item_send_targets_v1 unavailable; using direct target lists.", e);
+        }
+      }
+
+      // If the dropdowns end up empty because of RLS, try an optional RPC fallback.
+      if ((pErr || cErr) && (pRows.length === 0 || cRows.length === 0)) {
+        console.warn("Inventory target list query failed; attempting RPC fallback.", { pErr, cErr });
+        try {
+          const { data: rows, error: rpcErr } = await supabase.rpc("list_transfer_targets");
+          if (rpcErr) throw rpcErr;
+          const all = rows || [];
+          setPlayers(all.filter((r) => r.kind === "player").map((r) => ({ user_id: r.id, name: r.name })));
+          setNpcs(all.filter((r) => r.kind === "npc").map((r) => ({ id: r.id, name: r.name, kind: "npc" })));
+          setMerchants(all.filter((r) => r.kind === "merchant").map((r) => ({ id: r.id, name: r.name, kind: "merchant" })));
+        } catch (e) {
+          // If the RPC doesn't exist, keep the empty lists and surface the error in the console.
+          console.warn("RPC fallback list_transfer_targets unavailable.", e);
+        }
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // This page stays mounted if Auth signs out elsewhere (e.g. navbar).
+  // Clear ALL privileged inventory/Admin views synchronously; PostgREST RLS
+  // cannot erase already-rendered client data. Do not await an auth call here.
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_OUT") return;
+      setSession(null);
+      setIsAdmin(false);
+      setOwnerMeta(null);
+      setCanView(false);
+      setCanManage(false);
+      setRows([]);
+      setPlayers([]);
+      setNpcs([]);
+      setMerchants([]);
+      setSelectedIds([]);
+      setBulkTargetKey("");
+      setErrorMsg("");
+      setLoadingInv(false);
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Parse query params
+  useEffect(() => {
+    if (!isReady) return;
+
+    const { ownerType: oType, ownerId: oId, focus } = query;
+
+    const typeRaw = typeof oType === "string" ? oType : "player";
+    const type = OWNER_TYPES.includes(typeRaw) ? typeRaw : "player";
+    setOwnerType(type);
+
+    const id = typeof oId === "string" ? oId : null;
+    setOwnerId(id);
+
+    setFocusId(typeof focus === "string" ? focus : null);
+  }, [isReady, query]);
+
+  // Default to own inventory if /inventory has no params
+  useEffect(() => {
+    if (!session) return;
+    if (!isReady) return;
+
+    if ((ownerType === "player" || !ownerType) && !ownerId) {
+      setOwnerType("player");
+      setOwnerId(session.user.id);
+    }
+  }, [session, isReady, ownerType, ownerId]);
+
+  // Reset selection when inventory owner changes
+  useEffect(() => {
+    clearSelection();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerType, ownerId]);
+
+  // Admin-only: seed wallet edit field when viewing a Player inventory
+  useEffect(() => {
+    if (ownerType !== "player") return;
+    setWalletEdit("");
+  }, [ownerType, ownerId]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    if (ownerType !== "player") return;
+    if (walletEdit !== "") return;
+    if (walletGp == null) return;
+    setWalletEdit(String(walletGp));
+  }, [isAdmin, ownerType, walletGp, walletEdit]);
+
+  // Load owner meta + permissions
+  useEffect(() => {
+    if (!session || !ownerType || ownerId == null) return;
+
+    let cancelled = false;
+
+    async function loadOwnerAndPermissions() {
+      setOwnerMeta(null);
+      setCanView(false);
+      setCanManage(false);
+      setErrorMsg("");
+
+      let view = false;
+      let manage = false;
+      let meta = { name: "", subtitle: "", imageUrl: "", backHref: null, profileCharacterId: null };
+
+      try {
+        if (ownerType === "player") {
+          if (ownerId === session.user.id) {
+            view = true;
+            manage = true;
+            meta.name = session.user.user_metadata?.character_name || "Character";
+            meta.subtitle = session.user.email || "";
+            meta.imageUrl = session.user.user_metadata?.character_image_url || "/placeholder.png";
+          } else if (isAdmin) {
+            view = true;
+            manage = true;
+            const { data: player } = await supabase.from("players").select("name").eq("user_id", ownerId).maybeSingle();
+            meta.name = player?.name || ownerId;
+            meta.subtitle = "Player";
+            meta.imageUrl = "/placeholder.png";
+          }
+        } else if (ownerType === "npc") {
+          const charId = await resolveCharacterId("npc", ownerId);
+
+          const { data: npc } = await supabase
+            .from("characters")
+            .select("id,name,kind,race,role,affiliation,location_id")
+            .eq("id", charId)
+            .maybeSingle();
+
+          if (npc && String(npc.kind || "") === "npc") {
+            meta.name = npc.name || String(charId);
+            const extras = [];
+            if (npc.race) extras.push(npc.race);
+            if (npc.role) extras.push(npc.role);
+            if (npc.affiliation) extras.push(npc.affiliation);
+
+            if (npc.location_id) {
+              const { data: loc } = await supabase.from("locations").select("name").eq("id", npc.location_id).maybeSingle();
+              if (loc?.name) extras.push(loc.name);
+            }
+
+            meta.subtitle = extras.join(" • ");
+            meta.imageUrl = "/placeholder.png";
+            meta.backHref = `/npcs?focus=${encodeURIComponent(`npc:${charId}`)}`;
+            meta.profileCharacterId = charId;
+          }
+
+          if (isAdmin) {
+            view = true;
+            manage = true;
+          } else {
+            const { data: perm } = await supabase
+              .from("character_permissions")
+              .select("can_inventory,can_edit")
+              .eq("character_id", charId)
+              .eq("user_id", session.user.id)
+              .maybeSingle();
+
+            const canInv = perm?.can_inventory || false;
+            const canEdit = perm?.can_edit || false;
+
+            view = canInv || canEdit;
+            manage = canInv || canEdit;
+          }
+        } else if (ownerType === "merchant") {
+          const charId = await resolveCharacterId("merchant", ownerId);
+
+          const { data: mer } = await supabase
+            .from("characters")
+            .select("id,name,kind,location_id,state")
+            .eq("id", charId)
+            .maybeSingle();
+
+          if (mer && String(mer.kind || "") === "merchant") {
+            meta.name = mer.name || String(charId);
+            const extras = [];
+            if (mer.state) extras.push(mer.state);
+
+            if (mer.location_id) {
+              const { data: loc } = await supabase.from("locations").select("name").eq("id", mer.location_id).maybeSingle();
+              if (loc?.name) extras.push(loc.name);
+            }
+
+            meta.subtitle = extras.join(" • ");
+            meta.imageUrl = "/placeholder.png";
+            meta.backHref = `/npcs?focus=${encodeURIComponent(`merchant:${charId}`)}`;
+            meta.profileCharacterId = charId;
+          }
+
+          if (isAdmin) {
+            view = true;
+            manage = true;
+          } else {
+            view = false;
+            manage = false;
+          }
+        }
+      } catch (err) {
+        setErrorMsg(err?.message || "Error loading inventory");
+      }
+
+      if (!cancelled) {
+        setOwnerMeta(meta);
+        setCanView(view);
+        setCanManage(manage);
+      }
+    }
+
+    loadOwnerAndPermissions();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [session, ownerType, ownerId, isAdmin]);
+
+  const fetchInventory = useCallback(async () => {
+    if (!canView || !ownerType || ownerId == null) {
+      setRows([]);
+      setLoadingInv(false);
+      return;
+    }
+
+    setLoadingInv(true);
+
+    let q = supabase.from("inventory_items").select("*").order("created_at", { ascending: false });
+
+    // Player inventory ownership is keyed by the authenticated user UUID.
+    // NPC and merchant inventories remain keyed by characters.id.
+    if (ownerType === "player") {
+      q = q.eq("user_id", ownerId).or("owner_type.is.null,owner_type.eq.player");
+    } else {
+      q = q.eq("owner_type", ownerType).eq("owner_id", ownerId);
+    }
+
+    const { data, error } = await q;
+
+    if (error) {
+      setErrorMsg(error.message || "Error loading inventory");
+      setRows([]);
+    } else {
+      setErrorMsg("");
+      setRows(data || []);
+    }
+
+    setLoadingInv(false);
+  }, [canView, ownerType, ownerId]);
+
+  // Load inventory and keep it synchronized with the ownership column used
+  // by that owner type. Realtime supports one server-side filter reliably.
+  useEffect(() => {
+    if (!canView || !ownerType || ownerId == null) {
+      setRows([]);
+      setLoadingInv(false);
+      return;
+    }
+
+    fetchInventory();
+
+    const ownerColumn = ownerType === "player" ? "user_id" : "owner_id";
+    const channel = supabase
+      .channel(`inventory-changes-${ownerType}-${ownerId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "inventory_items", filter: `${ownerColumn}=eq.${ownerId}` },
+        (payload) => {
+          if (ownerType === "player") {
+            fetchInventory();
+            return;
+          }
+
+          const tNew = payload?.new?.owner_type;
+          const tOld = payload?.old?.owner_type;
+          if (tNew === ownerType || tOld === ownerType) fetchInventory();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [canView, ownerType, ownerId, fetchInventory]);
+
+  async function toggleEquipped(rowId, nextVal) {
+    if (!canManage && !(isOwnInventory && ownerType === "player")) return;
+
+    const row = rows.find((r) => r.id === rowId);
+    const patch = {
+      is_equipped: nextVal,
+      equip_slot: nextVal ? (row?.equip_slot || inferEquipmentSlot(row, new Set(rows.filter((r) => r.is_equipped && r.id !== rowId).map((r) => r.equip_slot).filter(Boolean)))) : null,
+      updated_at: new Date().toISOString(),
+    };
+
+    const { error } = await supabase.from("inventory_items").update(patch).eq("id", rowId);
+    if (error) console.error("toggleEquipped", error);
+    else await fetchInventory();
+  }
+
+  async function assignEquipSlot(rowId, nextSlot) {
+    if (!canManage && !(isOwnInventory && ownerType === "player")) return;
+    if (!EQUIPMENT_SLOTS.some((slot) => slot.key === nextSlot)) return;
+
+    const { error } = await supabase
+      .from("inventory_items")
+      .update({ is_equipped: true, equip_slot: nextSlot, updated_at: new Date().toISOString() })
+      .eq("id", rowId);
+
+    if (error) console.error("assignEquipSlot", error);
+    else await fetchInventory();
+  }
+  function parseTargetKey(key) {
+    const s = String(key || "");
+    const idx = s.indexOf(":");
+    if (idx <= 0) return null;
+    const type = s.slice(0, idx);
+    const id = s.slice(idx + 1);
+    if (!id) return null;
+    return { type, id };
+  }
+
+  async function transferToTarget(rowId, targetKey, options = {}) {
+    const target = parseTargetKey(targetKey);
+    if (!target) return;
+
+    setErrorMsg(null);
+
+    try {
+      const { error } = await supabase.rpc("transfer_inventory_item_v1", {
+        p_item_id: rowId,
+        p_target_type: target.type,
+        p_target_id: target.id,
+      });
+
+      if (error) {
+        // Backward-compatible fallback for admin/non-player moves if the RPC has
+        // not been installed in a local/dev database yet.
+        if (!canTransferOut) throw error;
+        const patch = {
+          owner_type: target.type,
+          owner_id: target.id,
+          updated_at: new Date().toISOString(),
+          user_id: target.type === "player" ? target.id : null,
+          is_equipped: false,
+          equip_slot: null,
+        };
+        const fallback = await supabase.from("inventory_items").update(patch).eq("id", rowId);
+        if (fallback.error) throw fallback.error;
+      }
+
+      await fetchInventory();
+    } catch (e) {
+      console.error(e);
+      setErrorMsg(e.message || "Move failed");
+      if (options.rethrow) throw e;
+    }
+  }
+
+  async function transferSelectedToTarget() {
+    const target = parseTargetKey(bulkTargetKey);
+    if (!target) return;
+    if (selectedIds.length === 0) return;
+
+    setBulkBusy(true);
+    setErrorMsg(null);
+
+    try {
+      const patch = {
+        owner_type: target.type,
+        owner_id: target.id,
+        updated_at: new Date().toISOString(),
+        user_id: target.type === "player" ? target.id : null,
+      };
+
+      const { error } = await supabase.from("inventory_items").update(patch).in("id", selectedIds);
+
+      if (error) throw error;
+
+      clearSelection();
+      await fetchInventory();
+    } catch (e) {
+      console.error(e);
+      setErrorMsg(e.message || "Bulk move failed");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  async function deleteItem(rowId) {
+    if (!canManage && !(isOwnInventory && ownerType === "player")) return;
+    if (!confirm("Delete this item?")) return;
+
+    const { error } = await supabase.from("inventory_items").delete().eq("id", rowId);
+    if (error) console.error("deleteItem", error);
+  }
+
+  return (
+    <div className="container my-4">
+      {/* Admin inventory browser */}
+      {isAdmin ? (
+        <div className="card mb-4">
+          <div className="card-body">
+            <div className="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div>
+                <div className="fw-semibold">Inventory Browser</div>
+                <div className="text-muted small">Jump to any Player, NPC, or Merchant inventory.</div>
+              </div>
+            </div>
+
+            <div className="row g-2 mt-2">
+              <div className="col-12 col-md-4">
+                <select
+                  className="form-select form-select-sm"
+                  value={ownerType === "player" ? ownerId || "" : ""}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    if (id) pushOwner("player", id);
+                  }}
+                >
+                  <option value="">Players…</option>
+                  {players.map((p) => (
+                    <option key={p.user_id} value={p.user_id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-12 col-md-4">
+                <select
+                  className="form-select form-select-sm"
+                  value={ownerType === "npc" ? ownerId || "" : ""}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    if (id) pushOwner("npc", id);
+                  }}
+                >
+                  <option value="">NPCs…</option>
+                  {npcs.map((n) => (
+                    <option key={n.id} value={n.id}>
+                      {n.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="col-12 col-md-4">
+                <select
+                  className="form-select form-select-sm"
+                  value={ownerType === "merchant" ? ownerId || "" : ""}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    if (id) pushOwner("merchant", id);
+                  }}
+                >
+                  <option value="">Merchants…</option>
+                  {merchants.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {ownerMeta && (
+        <div className="card mb-4">
+          <div className="card-body d-flex align-items-center gap-3 flex-wrap">
+            <div className="rounded-circle overflow-hidden" style={{ width: 64, height: 64 }}>
+              <img src={ownerMeta.imageUrl || "/placeholder.png"} alt="Avatar" className="img-fluid object-fit-cover" />
+            </div>
+
+            <div className="flex-grow-1">
+              <div className="d-flex align-items-center gap-2">
+                {ownerMeta.profileCharacterId ? (
+                  <h1 className="h5 m-0">
+                    <button type="button" className="btn btn-link p-0 text-decoration-none text-light fw-semibold"
+                      onClick={() => openNpcProfile(ownerMeta.profileCharacterId)}
+                      title="Open this character's Profile">
+                      {ownerMeta.name || "Character"}
+                    </button>
+                  </h1>
+                ) : <h1 className="h5 m-0">{ownerMeta.name || "Inventory"}</h1>}
+                {ownerType === "player" && (isOwnInventory || isAdmin) ? (
+                  <span className="badge bg-secondary">{walletLabel}</span>
+                ) : null}
+              </div>
+              {ownerMeta.subtitle && <div className="text-muted small">{ownerMeta.subtitle}</div>}
+
+              {isAdmin && ownerType === "player" && ownerId ? (
+                <div className="mt-2 d-flex align-items-center flex-wrap gap-2">
+                  <span className="small text-muted">Wallet GP</span>
+
+                  <input
+                    className="form-control form-control-sm"
+                    style={{ width: 140 }}
+                    value={walletEdit}
+                    onChange={(e) => setWalletEdit(e.target.value)}
+                    placeholder={walletLoading ? "Loading…" : "0"}
+                    inputMode="decimal"
+                    disabled={walletBusy || walletLoading}
+                    title="Set to -1 for infinite"
+                  />
+
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    disabled={walletBusy || walletLoading}
+                    onClick={async () => {
+                      const n = Number(walletEdit);
+                      if (!Number.isFinite(n)) {
+                        setErrorMsg("Wallet value must be a number (use -1 for infinite).");
+                        return;
+                      }
+                      if (n < 0 && n !== -1) {
+                        setErrorMsg("Wallet cannot be negative (except -1 for infinite).");
+                        return;
+                      }
+
+                      setWalletBusy(true);
+                      setErrorMsg("");
+                      try {
+                        const res = await walletSet(n);
+                        if (res?.error) throw res.error;
+                        await walletRefresh();
+                      } catch (e) {
+                        console.error(e);
+                        setErrorMsg(String(e?.message || e || "Failed to set wallet."));
+                      } finally {
+                        setWalletBusy(false);
+                      }
+                    }}
+                    title="Set the player's GP balance"
+                  >
+                    Set
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-light"
+                    disabled={walletBusy || walletLoading}
+                    onClick={async () => {
+                      setWalletBusy(true);
+                      setErrorMsg("");
+                      try {
+                        setWalletEdit("-1");
+                        const res = await walletSet(-1);
+                        if (res?.error) throw res.error;
+                        await walletRefresh();
+                      } catch (e) {
+                        console.error(e);
+                        setErrorMsg(String(e?.message || e || "Failed to set wallet."));
+                      } finally {
+                        setWalletBusy(false);
+                      }
+                    }}
+                    title="Set to infinite (-1)"
+                  >
+                    ∞
+                  </button>
+
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-light"
+                    disabled={walletBusy || walletLoading}
+                    onClick={async () => {
+                      setWalletBusy(true);
+                      setErrorMsg("");
+                      try {
+                        await walletRefresh();
+                        setWalletEdit(String(walletGp ?? ""));
+                      } catch (e) {
+                        console.error(e);
+                        setErrorMsg(String(e?.message || e || "Failed to refresh wallet."));
+                      } finally {
+                        setWalletBusy(false);
+                      }
+                    }}
+                    title="Reload wallet balance"
+                  >
+                    Refresh
+                  </button>
+
+                  {walletErr ? <span className="small text-danger">{walletErr}</span> : null}
+                </div>
+              ) : null}
+            </div>
+
+            {ownerMeta.profileCharacterId ? (
+              <button type="button" className="btn btn-sm btn-primary ms-auto"
+                onClick={() => openNpcProfile(ownerMeta.profileCharacterId)}>
+                Open Profile
+              </button>
+            ) : null}
+            {isAdmin && ownerMeta.backHref ? (
+              <a className="btn btn-sm btn-outline-light" href={ownerMeta.backHref}>
+                Manage in NPC page
+              </a>
+            ) : null}
+          </div>
+        </div>
+      )}
+
+      {!canView && <div className="alert alert-warning">You do not have permission to view this inventory.</div>}
+
+      {showTradePanel && (
+        <>
+          <h2 className="h6 mb-3">Trade Requests</h2>
+          <div className="mb-4">
+            <TradeRequestsPanel />
+          </div>
+        </>
+      )}
+
+      {canView && (
+        <>
+          <EquipmentDiagram
+            rows={rows}
+            ownerName={ownerMeta?.name || "Character"}
+            canManage={isOwnInventory || canManage}
+            canTransfer={isOwnInventory || canManage || canTransferOut}
+            transferTargets={[
+              ...players
+                .filter((p) => p.user_id && !(ownerType === "player" && p.user_id === ownerId))
+                .map((p) => ({ key: `player:${p.user_id}`, label: p.name || "Player", group: "Players" })),
+              ...npcs
+                .filter((n) => n.id && !(ownerType === "npc" && String(n.id) === String(ownerId)))
+                .map((n) => ({ key: `npc:${n.id}`, label: n.name || "NPC", group: "NPCs" })),
+              ...(isAdmin
+                ? merchants
+                    .filter((m) => m.id && !(ownerType === "merchant" && String(m.id) === String(ownerId)))
+                    .map((m) => ({ key: `merchant:${m.id}`, label: m.name || "Merchant", group: "Merchants" }))
+                : []),
+            ]}
+            onTransferItem={(rowId, targetKey) => transferToTarget(rowId, targetKey, { rethrow: true })}
+            onUnequip={(rowId) => toggleEquipped(rowId, false)}
+            onToggleEquip={toggleEquipped}
+            onAssignEquipSlot={assignEquipSlot}
+          />
+
+          <h2 className="h6 mb-3">Inventory List</h2>
+
+          {canBulkMove && rows.length > 0 && (
+            <div className="card mb-3">
+              <div className="card-body d-flex align-items-center gap-2 flex-wrap">
+                <div className="small text-muted">Selected: {selectedIds.length}</div>
+
+                <button type="button" className="btn btn-sm btn-outline-light" onClick={selectAll}>
+                  Select all
+                </button>
+                <button type="button" className="btn btn-sm btn-outline-light" onClick={clearSelection}>
+                  Clear
+                </button>
+
+                <div className="ms-auto d-flex align-items-center gap-2 flex-wrap">
+                  <select
+                    className="form-select form-select-sm"
+                    style={{ minWidth: 220 }}
+                    value={bulkTargetKey}
+                    onChange={(e) => setBulkTargetKey(e.target.value)}
+                  >
+                    <option value="">Move selected to…</option>
+
+                    <optgroup label="Players">
+                      {players.map((p) => (
+                        <option key={p.user_id} value={`player:${p.user_id}`}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </optgroup>
+
+                    <optgroup label="NPCs">
+                      {npcs.map((n) => (
+                        <option key={n.id} value={`npc:${n.id}`}>
+                          {n.name}
+                        </option>
+                      ))}
+                    </optgroup>
+
+                    <optgroup label="Merchants">
+                      {merchants.map((m) => (
+                        <option key={m.id} value={`merchant:${m.id}`}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-primary"
+                    disabled={bulkBusy || !bulkTargetKey || selectedIds.length === 0}
+                    onClick={transferSelectedToTarget}
+                    title="Moves selected gear items to the chosen target (removes from this inventory)"
+                  >
+                    {bulkBusy ? "Moving…" : "Move"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {loadingInv ? (
+            <div className="text-muted">Loading…</div>
+          ) : rows.length === 0 ? (
+            <div className="text-muted fst-italic">No items yet.</div>
+          ) : (
+            <div className="row g-3">
+              {rows.map((row) => {
+                const isFocus = focusId && row.id === focusId;
+                const payload = row.card_payload || {};
+                const isSelected = selectedIds.includes(row.id);
+
+                return (
+                  <div
+                    key={row.id}
+                    className="col-6 col-md-4 col-lg-3 d-flex"
+                    style={
+                      isFocus
+                        ? {
+                            outline: "2px solid rgba(255,255,255,0.65)",
+                            boxShadow: "0 0 0 3px rgba(120,70,200,0.35)",
+                            borderRadius: "12px",
+                          }
+                        : {}
+                    }
+                  >
+                    <div className="w-100 d-flex flex-column">
+                      <div className="d-flex align-items-center justify-content-between mb-1">
+                        {canBulkMove ? (
+                          <label className="small text-muted d-flex align-items-center gap-2" style={{ cursor: "pointer" }}>
+                            <input
+                              type="checkbox"
+                              className="form-check-input m-0"
+                              checked={isSelected}
+                              onChange={() => toggleSelected(row.id)}
+                            />
+                            Select
+                          </label>
+                        ) : (
+                          <span />
+                        )}
+
+                        {row.is_equipped ? <span className="badge bg-success">Equipped</span> : null}
+                      </div>
+
+                      <div className="card-compact">
+                        <ItemCard item={{ ...payload, card_payload: payload, _invRow: row }} />
+                      </div>
+
+                      <div className="mt-2 d-flex flex-wrap gap-1">
+                        {(isOwnInventory || canManage) && (
+                          <>
+                            <button
+                              className={`btn btn-sm ${row.is_equipped ? "btn-success" : "btn-outline-light"}`}
+                              onClick={() => toggleEquipped(row.id, !row.is_equipped)}
+                            >
+                              {row.is_equipped ? "Equipped" : "Equip"}
+                            </button>
+
+                            {row.is_equipped ? (
+                              <select
+                                className="form-select form-select-sm equipment-slot-picker"
+                                value={row.equip_slot || inferEquipmentSlot(row)}
+                                onChange={(e) => assignEquipSlot(row.id, e.target.value)}
+                                title="Choose where this item is equipped on the diagram"
+                              >
+                                {EQUIPMENT_SLOTS.map((slot) => (
+                                  <option key={slot.key} value={slot.key}>
+                                    {slot.label}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : null}
+                          </>
+                        )}
+
+                        {isOwnInventory && <OfferTradeButton row={row} />}
+
+                        {(isOwnInventory || canManage) && (
+                          <button className="btn btn-sm btn-outline-danger" onClick={() => deleteItem(row.id)}>
+                            Delete
+                          </button>
+                        )}
+
+                        {canTransferOut ? (
+                          <select
+                            className="form-select form-select-sm"
+                            style={{ minWidth: 170 }}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val) transferToTarget(row.id, val);
+                            }}
+                            defaultValue=""
+                          >
+                            <option value="">Move…</option>
+                            <optgroup label="Players">
+                              {players.map((p) => (
+                                <option key={p.user_id} value={`player:${p.user_id}`}>
+                                  {p.name}
+                                </option>
+                              ))}
+                            </optgroup>
+                            <optgroup label="NPCs">
+                              {npcs.map((c) => (
+                                <option key={c.id} value={`npc:${c.id}`}>
+                                  {c.name}
+                                </option>
+                              ))}
+                            </optgroup>
+                            <optgroup label="Merchants">
+                              {merchants.map((c) => (
+                                <option key={c.id} value={`merchant:${c.id}`}>
+                                  {c.name}
+                                </option>
+                              ))}
+                            </optgroup>
+                          </select>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {errorMsg && <div className="alert alert-danger mt-3">{errorMsg}</div>}
+    </div>
+  );
+}

@@ -1,0 +1,626 @@
+{
+  "schema_version": 2,
+  "evidence_levels": [
+    "source-inspected",
+    "live-db-read",
+    "production-deployment-sha",
+    "static-validator-file-exists",
+    "executable-assertions-inspected",
+    "isolated-jwt-test-reported",
+    "owner-browser-accepted",
+    "research-pr-only",
+    "not-yet-verified"
+  ],
+  "disclaimer": "Evidence is per-surface. A source file or production SHA does not imply browser acceptance or complete mechanical behavior; tests require exact run SHA and result to claim passing.",
+  "systems": [
+    {
+      "id": "alchemy-v10",
+      "status": "source-db-deployed",
+      "code_paths": [
+        "public/items/alchemy-catalog.json",
+        "sql/20260612_20_alchemy_v10_recipes.sql",
+        "sql/20260612_30_alchemy_v10_catalog.sql"
+      ],
+      "tests": [],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Old seed script header says v8 despite reading v10 source; sample does not prove universal catalog parity."
+      ],
+      "label": "Alchemy v10 catalogue and potions",
+      "scope_note": "v10 master catalogue, v10 SQL recipes and sampled live v10 potions / 3d6 breath rules.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "sampled-read-only",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "no-current-test-run-claimed",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval"
+      ]
+    },
+    {
+      "id": "character-forge",
+      "status": "source-deployed",
+      "code_paths": [
+        "components/NewNpcModalV3.js",
+        "components/CreatorBackstoryPanel.js",
+        "components/NewNpcModalV3Refined.js",
+        "components/NpcForgeTrainingStepPlayerTabbed.js",
+        "components/PlayerCharacterForgeView.js"
+      ],
+      "tests": [
+        "scripts/validate_unified_character_forge.mjs",
+        "scripts/test_c33_forge_privacy_original_local_auth.mjs",
+        "scripts/browser/verify_c33_creator_backstory_dom.mjs"
+      ],
+      "last_checked": "2026-11-07",
+      "open_gaps": [
+        "CURRENT C3.3 2026-11-07: draft #345 source head 12a6891175f21df50ddeffb33799567c6d7d15fb passes 19/19 exact-head CI; original v3 + private Story atomic wrapper signed PG17 C3S01–02 and actual authenticated CreatorBackstoryPanel Chromium C3B00–07 verified. THIS IS ONLY a component browser acceptance, not complete 10-step NewNpcModalV3/browser/Profile/print/merchant acceptance; server client staged jointly but NOT merged or installed. C3/C3.3 is separate from tactical P1/P1.3. Full form/catalogs, security migration/rollback and owner approval remain open.",
+        "C3.1 original Forge PG17/JWT/isolated Chromium research #341 MERGED main 70b96cfb; 20261105 combined owner-CHECK+RLS candidate remains UNAPPLIED, 14 original trigger DDL omitted, and full NewNpcModalV3 signed browser-to-RPC unaccepted. Independent #319 legacy-sheet single-clause SQL candidate MERGED as test only, not installed.",
+        "C3.1 isolated source research extraction exact CI SUCCESS on held draft #341 3a1536754359af0bdab23c0764f49e85ea7d0d2d: 66 byte-identical Forge original fixtures/tests/workflows transferred to independent current-main branch without old #321 NPC secrets/handoffs. Requires separate owner merge approval before main; production inventory RLS+CHECK still unapproved, 14/31 original triggers absent and full Auth/browser not accepted.",
+        "C3.0: all nine stacked Forge PR change-lists/ancestry catalogued in docs/evidence/C3_FORGE_STACK_CHANGED_FILES_2026-11-07.json; #335 tip retains older #321 NPC secret SQL/validator, not revised #322; cannot bulk-merge. Next C3.1 independent Forge original PG17/GoTrue/isolated browser source-test extraction, 17/31 original creation trigger DDL staged and other 14 remain unaccepted. No SQL/RLS installed.",
+        "C2 2026-11-07: genuine local signed original PostgreSQL17 J79 v2 deferred COMMIT fails 23514 under old NOT VALID CHECK; scratch-only removal permits source Forge gear/currency; J86–J87 proves old direct inventory RLS would allow unrelated character item mint/update if constraint dropped alone. J88–J93 combined four-policy RLS/CHECK candidate is test-only; original v3 source market J95 passes after candidate; J79B direct v3 negative PASSED exact-head real JWT/PG17 CI 42396598675; full production release still unapproved. Release not approved: full 31 triggers, original role/browsers, all inventory consumers, lock/rollback.",
+        "2026-11-07 live SELECT-only confirmed conflicting inventory_items.owner_type CHECKs: validated owner_type_check permits 'character', older NOT VALID owner_type_chk excludes it; original private.materialize_player_forge_starting_equipment_v1 writes owner_type 'character'. Full original source-authenticated creation failure not yet reproduced; next after #337 review is disposable PG17 repro, scoped migration/rollback review.",
+        "Browser acceptance must be tied to specific scoped flows; not blanket proof of all source traits."
+      ],
+      "label": "Player/NPC character Forge",
+      "scope_note": "Large source-aware Forge, progression and choice-routing implementation on main.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "not-specific-to-surface",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "C3B00-07 signed original creator-private React panel accepted in isolated Chromium; full NewNpcModalV3 and integrated browser unverified",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval"
+      ]
+    },
+    {
+      "id": "composable-spell-recipes",
+      "status": "research-only",
+      "code_paths": [
+        "docs/SPELL_ENGINE_DECISIONS.md",
+        "docs/Spell_Recipe_P1_Schema_2026-10-31.md"
+      ],
+      "tests": [],
+      "last_checked": "2026-11-07",
+      "open_gaps": [
+        "C1 2026-11-07: source-only 19-spell baseline checker #337 MERGED into main dbc7006919f35c8f7b12921bf468c4f949ca77ad; 48 baseline validators pinned. This does not deploy P1/P2 recipe compiler or resolve source-rule gaps.",
+        "Owner-approved C0–C5 closeout plan: source-only 19-spell preservation checker exists on held #337 at e10fed9 (3 exact-head Actions green); owner review/merge remains C1. Future P1 pure non-executing extraction is later, not permission to merge held #309/#312 or add individual-per-spell RPCs.",
+        "New spell recipe compiler is a SEPARATE unmerged research layer: already-deployed Phase 1G–1Z per-spell tactical effects, 19 class XPHB adapters and 48 validators exist on main; no sequenced spell_effects import does not mean no functional effects.",
+        "No executable recipe interpreter, registry or tested research candidate functions installed in production; 1037 spell_effects rows are descriptive, not sequenced.",
+        "Held #309/#312 have archive-diverged ancestry, mixed non-executing P1, P2 and ungranted Eldritch Blast / NPC delegation / private core-action changes; isolate pure source utilities instead of bulk merging.",
+        "Live command ledger has no request_intent column, character_permissions has no can_control, original known-unsafe replay baseline fingerprint unchanged; cross-command #317 lock, NPC v1/v2 visibility and owner policy remain release gates.",
+        "Exact-head green isolated research CI and J169 Forge choice-component browser acceptance are NOT Spell Engine full production auth/browser acceptance; explicit approval still required."
+      ],
+      "label": "Composable tactical spell recipe research",
+      "scope_note": "2026-11-07 live-read audit: P1 pure schema/preflight and ungranted Eldritch Blast on held #309; P2 shadow parity plus delegated NPC/private encounter candidate on stacked held #312. Both are diverged from main, exact-head research CI green, and are NOT bulk-merge/production ready. See docs/Legacy_PR_Spell_Engine_Merge_Readiness_2026-11-07.md. Deployed combat and archived arithmetic recovery: docs/Deployed_Tactical_Spell_Effects_Smoke_Recovery_2026-11-07.md.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "read-only-2026-11-07-pg17.4-1037-descriptive-effects-no-recipe-or-delegation-schema",
+        "deployed_sha": "not-deployed-research-or-future",
+        "test_status": "held-309-6-of-6-and-held-312-5-of-5-exact-head-research-CI-success-only",
+        "browser_acceptance": "full-spell-engine-browser-acceptance-not-verified",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval",
+        "Server-authoritative actions/resources/damage/targeting; source-qualified mechanics"
+      ]
+    },
+    {
+      "id": "core-action-replay-hardening",
+      "status": "research-only",
+      "code_paths": [
+        "pages/encounters/combat.js",
+        "sql/20260727_06_core_combat_actions.sql"
+      ],
+      "tests": [],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "C3.2 P1.3 original PG16/17/real local GoTrue/JWT lock/replay test research #343 MERGED 4adfb895 with all nine exact-head workflows green; actual production global lock discipline, immutable original intent/revocation and 2-active-encounter R4 remain unimplemented/unreleased.",
+        "2026-11-01 proposed P1.2 immutable requester/actor/intent/replay and fresh authorization contract (docs/P1_2_Command_Replay_Contract_2026-11-01.md); owner signoff R1–R4 pending.",
+        "Live command ledger aggregate: 78 rows and 20 null requested_by, no null results at checkpoint; historical typed original intent absent; fail-closed policy is proposed, not implemented.",
+        "P1.3 global mixed-version lock ordering, P1.5 same-character multiple-active-encounters, NPC delegated visibility, isolated genuine JWT races, and production rollout all unresolved."
+      ],
+      "label": "Combat replay authorization",
+      "scope_note": "Private candidate executor tested on held PR #312; public legacy RPC still has early replay shortcut.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "read-only-function-grant-rls-trigger-constraint-inventory-2026-11-01",
+        "deployed_sha": "not-deployed-research-or-future",
+        "test_status": "P1.2-declarative-case-checker-not-runtime-test",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval",
+        "Server-authoritative actions/resources/damage/targeting; source-qualified mechanics"
+      ]
+    },
+    {
+      "id": "craft-merchant-stock",
+      "label": "Crafting and merchant economy",
+      "status": "source-db-deployed",
+      "scope_note": "Shared crafting workspaces, merchant-stock pricing and finalized v10 alchemy presentation have active source+database authorities.",
+      "code_paths": [
+        "components/CraftingWorkspace.js",
+        "components/MerchantPanel.js",
+        "sql/20261016_04_merchant_alchemy_final_stats_pricing.sql"
+      ],
+      "tests": [
+        "scripts/validate_merchant_crafted_pricing.mjs"
+      ],
+      "last_checked": "2026-11-01",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "market stock and alchemy catalog sampled",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "open_gaps": [
+        "Avoid changes to craft price formulas while refactoring combat or item-effect resolution."
+      ],
+      "protected_boundaries": [
+        "Server transactional commerce/inventory, no client-side source of truth"
+      ]
+    },
+    {
+      "id": "encounter-workspace",
+      "status": "source-deployed",
+      "code_paths": [
+        "pages/encounters/live.js",
+        "pages/encounters/play.js",
+        "pages/encounters/workspace.js"
+      ],
+      "tests": [
+        "scripts/validate_unified_encounter_workspace.mjs"
+      ],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Full signed-in multi-user browser acceptance not re-established in this audit."
+      ],
+      "label": "Unified encounter workspace",
+      "scope_note": "Merged PR #301 interactive routing across staging, movement, combat and tactical map workshop.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "not-specific-to-surface",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval"
+      ]
+    },
+    {
+      "id": "forge-cube-dice",
+      "status": "source-deployed",
+      "code_paths": [
+        "components/dice/RealisticDiceTray.js",
+        "components/dice/adapters/ForgeAbilityDiceTray.js",
+        "utils/dice/physics/dicePhysicsEngine.js"
+      ],
+      "tests": [
+        "scripts/validate_realistic_dice_physics.mjs"
+      ],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Not the full physical polyhedral set and not sitewide dice adapters."
+      ],
+      "label": "Forge cube dice",
+      "scope_note": "Seeded 2.5D cube-only physics tray with manual repositioning and Forge result adapter.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "not-specific-to-surface",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval",
+        "Do not change world-map travel/camping/weather or mix world/town and tactical maps"
+      ]
+    },
+    {
+      "id": "full-polyhedral-dice",
+      "status": "planned",
+      "code_paths": [
+        "docs/Realistic_Dice_Roller_Architecture_Roadmap.md",
+        "utils/dice/diceTypes.js"
+      ],
+      "tests": [],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "2.5D cube renderer must not be mistaken for the polyhedral completion milestone."
+      ],
+      "label": "Full realistic polyhedral dice",
+      "scope_note": "Roadmap targets real d4/d6/d8/d10/d12/d20 rigid bodies.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "not-specific-to-surface",
+        "deployed_sha": "not-deployed-research-or-future",
+        "test_status": "no-current-test-run-claimed",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval"
+      ]
+    },
+    {
+      "id": "handoff-free-agent",
+      "status": "source-deployed",
+      "code_paths": [
+        "AGENTS.md",
+        "docs/NEXT_CHAT_START_HERE.md",
+        "docs/WORKSTREAMS_AND_PR_DEPENDENCIES.md",
+        "scripts/agents/project_health.mjs",
+        "scripts/agents/research_docs_maintainer.mjs",
+        ".github/workflows/research-docs-maintenance.yml"
+      ],
+      "tests": [
+        "scripts/validate_handoff_registry.mjs",
+        "scripts/agents/validate_project_health.mjs",
+        "scripts/agents/validate_research_docs_maintainer.mjs"
+      ],
+      "last_checked": "2026-11-07",
+      "label": "Single-entry owner handoff and free GitHub research status publisher",
+      "scope_note": "One human-authored latest-task/PR dependency entry; free push-triggered source snapshot to docs/agent-status, four anchor PRs only; #325 paid supervised agent held and inactive. Older handoff docs preserved as dated milestones.",
+      "open_gaps": [
+        "Free publisher is event-triggered, not real-time or proactive; only four fixed anchor PRs are queried.",
+        "Source/PR/CI/production states can change after documentation merge; new chat must confirm exact heads.",
+        "No end-to-end automatic content reconciliation of all historical Docs; only canonical navigation and offline guards are maintained."
+      ],
+      "verification": {
+        "source": "merged-327-source-and-owner-directed-navigation-inspected-2026-11-07",
+        "live_database": "not-a-database-authority-no-live-sql-by-publisher",
+        "deployed_sha": "free-status-publisher-merged-main-79a6340c-pre-doc-merge",
+        "test_status": "offline-source-ci-validation-triggered-on-docs-and-source-changes-final-head-pending",
+        "browser_acceptance": "not-applicable-navigation-static-validation-only",
+        "owner_approval": "2026-11-07-safe-doc-push-and-merge-approved;no-paid-AI-or-gameplay-merge-inference"
+      },
+      "protected_boundaries": [
+        "Free publisher writes to separate docs/agent-status branch only; cannot alter research PRs/main SQL or gameplay.",
+        "Human-authored ACTIVE_WORK/HANDOFF_LOG control owner task, exact-head CI must be checked.",
+        "Do not activate paid #325 agent or create an unapproved scheduled monitor."
+      ]
+    },
+    {
+      "id": "npc-portrait-library",
+      "status": "source-db-deployed",
+      "code_paths": [
+        "components/NpcForgePortraitPickerModal.js",
+        "components/PortraitLibraryFilterPanel.js",
+        "components/PortraitPickerModal.js"
+      ],
+      "tests": [
+        "scripts/validate_portrait_library_browser.mjs"
+      ],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Verify role-specific portrait selection and assignment in browser when changing it."
+      ],
+      "label": "NPC portrait library",
+      "scope_note": "Shared source picker and live library (241 rows observed).",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "sampled-read-only",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval"
+      ]
+    },
+    {
+      "id": "printable-sheets",
+      "status": "source-deployed",
+      "code_paths": [
+        "components/CharacterSheetPanel.js",
+        "utils/officialCharacterSheetPdf.js",
+        "utils/printableCharacterSheet.js"
+      ],
+      "tests": [
+        "scripts/validate_printable_character_sheet.mjs"
+      ],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Printer may display maximum spell slots rather than the persisted remaining resource ledger; verify separate fidelity requirement."
+      ],
+      "label": "NPC character sheets",
+      "scope_note": "CharacterSheetPanel generates the official three-page PDF using already authorized NPC data; no independent DB reads.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "not-specific-to-surface",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval"
+      ]
+    },
+    {
+      "id": "rest-dialog",
+      "status": "partial-feature-deployed",
+      "code_paths": [
+        "components/CharacterRestActivityDialog.js",
+        "components/CharacterSheetResourceTracker.js",
+        "sql/20260810_90_rest_class_feature_restoration.sql"
+      ],
+      "tests": [
+        "scripts/validate_player_rest_buttons.mjs"
+      ],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Crafting and Attunement rest activities remain disabled pending separate approved contracts."
+      ],
+      "label": "Rest and downtime dialog",
+      "scope_note": "Rest & Recover is wired to existing rest authority.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "not-specific-to-surface",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval"
+      ]
+    },
+    {
+      "id": "runtime-feature-tactical-parity",
+      "status": "downstream-gap",
+      "code_paths": [
+        "components/CharacterDreadAllegiancePanel.js",
+        "components/CharacterFiendishResiliencePanel.js",
+        "docs/Character_Effects_Cross_Conversation_Requirements_Audit_2026-10-24.md"
+      ],
+      "tests": [],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Trace actual damage consumers, expiry and source correctness before changing tactical behavior."
+      ],
+      "label": "Runtime class feature effects",
+      "scope_note": "Live runtime selection helpers and UI exist; shared damage function does not consume runtime resistance helper.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "sampled-read-only",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "no-current-test-run-claimed",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval",
+        "Server-authoritative actions/resources/damage/targeting; source-qualified mechanics"
+      ]
+    },
+    {
+      "id": "sprite-production-art",
+      "status": "visual-acceptance-pending",
+      "code_paths": [
+        "docs/Sprite_Production_Work_Map.md",
+        "tools/blender/dndnext_sprite_export_runner.py"
+      ],
+      "tests": [],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Dawn quality-source South-facing prototype not approved; avoid producing full atlas prematurely."
+      ],
+      "label": "Tactical sprite production",
+      "scope_note": "Blender isolated render/export and automated QA have been proven.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "not-specific-to-surface",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "no-current-test-run-claimed",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval",
+        "Do not change world-map travel/camping/weather or mix world/town and tactical maps"
+      ]
+    },
+    {
+      "id": "standalone-sheet-resources",
+      "label": "Standalone resources and rests",
+      "status": "source-db-deployed",
+      "scope_note": "Persistent per-character spell slot/uses ledger, resource UI and rest guard exist; encounter snapshots remain separate.",
+      "code_paths": [
+        "components/CharacterSheetResourceTracker.js",
+        "components/CharacterSheetRestSyncBridge.js",
+        "hooks/useNpcSheetActionData.js"
+      ],
+      "tests": [
+        "scripts/validate_player_rest_buttons.mjs"
+      ],
+      "last_checked": "2026-11-01",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "public.character_spell_slots and character_rest_log tables inspected",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "open_gaps": [
+        "Explicit shared-character-in-two-active-encounters resource policy unresolved."
+      ],
+      "protected_boundaries": [
+        "Do not mix live ledger with encounter spell-slot snapshot without reviewed transactional contract"
+      ]
+    },
+    {
+      "id": "supabase-security",
+      "label": "Supabase authorization and RLS",
+      "status": "security-review-needed",
+      "scope_note": "Most public tables have RLS; advisor flagged 12 anonymous SECURITY DEFINER EXECUTE privileges and mutable search_path on private normalization helper.",
+      "code_paths": [
+        "utils/supabaseClient.js",
+        "docs/Security_Hardening_Roadmap_Status.md"
+      ],
+      "tests": [
+        "scripts/validate_security_hardening_roadmap.mjs"
+      ],
+      "last_checked": "2026-11-01",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "read-only security advisor and function definition",
+        "deployed_sha": "not-applicable-to-future-security-research",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "open_gaps": [
+        "Authorize or revoke each function only after caller, RLS, and intended access review."
+      ],
+      "protected_boundaries": [
+        "Never blanket-revoke grants or assume private table RLS warning is externally exposed without verification"
+      ]
+    },
+    {
+      "id": "tactical-equipped-mitigation",
+      "status": "source-db-deployed",
+      "code_paths": [
+        "sql/20261016_07_equipped_item_damage_mitigation.sql",
+        "sql/20261016_08_resistance_before_flat_reduction.sql",
+        "utils/authoritativeEquipmentEffects.js"
+      ],
+      "tests": [
+        "scripts/validate_tactical_equipped_damage_mitigation.mjs"
+      ],
+      "last_checked": "2026-11-07",
+      "open_gaps": [
+        "Preserve server ordering; do not duplicate or bypass during effects work."
+      ],
+      "label": "Equipped-item tactical mitigation",
+      "scope_note": "Live shared damage RPC invokes equipped-item mitigation helper. On 2026-11-07 live-read pg_proc confirms both public encounter_apply_damage_internal_v1 and private encounter_equipped_damage_mitigation_v1 still installed; earlier Oct 16 real structured Resistance-before-flat-DR ring test is historical, not rerun.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "read-only-2026-11-07-original-functions-present-no-new-damage-call",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "test-source-inspected-not-reexecuted",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval"
+      ]
+    },
+    {
+      "id": "tactical-spells-19",
+      "status": "source-deployed",
+      "code_paths": [
+        "pages/encounters/combat.js",
+        "scripts/validate_tactical_spell_suite.mjs"
+      ],
+      "tests": [
+        "scripts/validate_tactical_spell_suite.mjs",
+        "scripts/validate_tactical_smoke_setup.mjs",
+        "scripts/validate_encounter_navigation_multiplayer_smoke.mjs"
+      ],
+      "last_checked": "2026-11-07",
+      "open_gaps": [
+        "Original Phase 1I–1Z implementation milestone is historically deployed/complete. P1.3 authorization and P2 recipe generalization remain distinct unresolved release objectives; do not reopen the original adapter rollout.",
+        "48 present source validators do not alone prove 19 current signed-in browser spell casts or complete 2024 source parity.",
+        "Historical smoke Round 6/Version 63 owner acceptance; 2026-11-07 live read-only current row is resolved Round 6/Version 64 with 8 spell-cast log events, not all 19.",
+        "Full three-user multiplayer smoke playthrough not observed by matching current encounter name/settings filter.",
+        "Still GM-assisted: unreviewed catalog spells, persistent zones/concentration, Shield reactions, conditioned targets and source-rule exceptions; P1.3 lock/replay checks separate."
+      ],
+      "label": "XPHB tactical spell adapters",
+      "scope_note": "Source-checked on-main combat whitelist of 19 source-qualified 2024 XPHB class spell adapters (Phase 1I–1Z). Real installed versioned spell and separate area/allocated/directional cast RPCs; shared tactical condition/timed/typed effects already deployed. See docs/Deployed_Tactical_Spell_Effects_Smoke_Recovery_2026-11-07.md.",
+      "verification": {
+        "source": "inspected-2026-11-07-19-exact-whitelist-keys-and-48-validator-runner-on-main",
+        "live_database": "read-only-2026-11-07-original-cast-rpcs-timed-effect-helpers-and-resolved-v64-smoke-record",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "historical-per-spell-rollback-and-real-smoke-receipts; current-head-authenticated-tests-not-reexecuted",
+        "browser_acceptance": "historical-owner-round6-v63-smoke-only; current-head-19-spell-multiuser-browser-unverified",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval",
+        "Server-authoritative actions/resources/damage/targeting; source-qualified mechanics"
+      ]
+    },
+    {
+      "id": "world-town-map",
+      "status": "protected-production",
+      "code_paths": [
+        "components/MapPageClient.js",
+        "pages/map.js",
+        "pages/town/[id].js"
+      ],
+      "tests": [],
+      "last_checked": "2026-11-01",
+      "open_gaps": [
+        "Do not change world map or conflate tactical grid movement with world travel."
+      ],
+      "label": "World and town map boundaries",
+      "scope_note": "Independent world map and town/city map surfaces exist.",
+      "verification": {
+        "source": "inspected-relevant-entry-points-on-main",
+        "live_database": "not-specific-to-surface",
+        "deployed_sha": "main-sha-matches-ready-vercel",
+        "test_status": "no-current-test-run-claimed",
+        "browser_acceptance": "unverified-this-audit",
+        "owner_approval": "not-claimed-from-source-or-ci"
+      },
+      "protected_boundaries": [
+        "No production SQL changes, grants, merge, or deployment without owner approval",
+        "Do not change world-map travel/camping/weather or mix world/town and tactical maps"
+      ]
+    }
+  ],
+  "research": {
+    "pull_requests": [
+      {
+        "number": 309,
+        "state": "open-draft-unmerged",
+        "head_sha": "a24006624380570bd693a768e97a0c689f1d42b5",
+        "base": "work/consolidated-encounter-research-20261030"
+      },
+      {
+        "number": 312,
+        "state": "open-draft-unmerged",
+        "head_sha": "26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254",
+        "base": "work/eldritch-blast-los-regression-20261030"
+      }
+    ],
+    "deployed": "No candidate executor, typed request intent migration, or new composable spell interpreter deployed at last check."
+  },
+  "live_safety_observations": {
+    "date": "2026-11-01",
+    "core_action_legacy_replay_gap": "confirmed-live-function-code",
+    "active_encounters_count": 2,
+    "actors_in_multiple_active_encounters": 1,
+    "request_intent_column_present": false,
+    "character_can_control_column_present": false,
+    "security_definer_anon_advisor_count": 12,
+    "db_writes": "none",
+    "caveat": "Point-in-time read-only observation; no actual exploit attempt on live production."
+  },
+  "snapshot": {
+    "observed_on": "2026-11-07",
+    "repository": "bob8675309/DNDNEXT",
+    "main_sha": "997902aafe2facd8a492b005f8da4acb8342aeb2",
+    "production_deployment_id": "dpl_7CMJFxVDkK1hzuBE7AZKG68BbRsn",
+    "production_deployment_status": "READY",
+    "database_project": "ucggczovhmauhshvhusx",
+    "limits": "2026-11-07 C3.3: GitHub main 997902aafe2facd8a492b005f8da4acb8342aeb2 before docs receipt, draft #345 exact 8ddbdbc6e3164be3857b1e738684b336a848a2a2 with revised NPC privacy/centered Profile stage1-3 source and 12/12 CI PASS incl real local V00-V24 and Forge regression. New safe NPC/GM/creator RPCs/tables remain absent live, no production SQL or client deployment. Player Profile fallback stage2 revoked-column mismatch fixed in draft. ONE NEXT original direct character/sheet/definer reader + signed role compatibility, then full Forge/browser and separate owner authorized joint migration."
+  }
+}

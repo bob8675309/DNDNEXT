@@ -2087,7 +2087,11 @@
         "candidateBlob": "94b32b8d5bbfac680587c15c2bc9210d195567cf",
         "next": {
           "priorCandidatePath": "docs/research/tranche10a-prior-handoffs/tranche9-ACTIVE_WORK.md",
-          "candidateBlob": "6f23cc95a415b6588d71816462040aec3d26111d"
+          "candidateBlob": "6f23cc95a415b6588d71816462040aec3d26111d",
+          "next": {
+            "priorCandidatePath": "docs/research/tranche10b-prior-handoffs/tranche10a-ACTIVE_WORK.md",
+            "candidateBlob": "c219386cfc6cb93b9095c61c62d0383a802d4410"
+          }
         }
       }
     },
@@ -2099,7 +2103,11 @@
         "candidateBlob": "fec7d6a596892df28740b55e285c84672cd839ed",
         "next": {
           "priorCandidatePath": "docs/research/tranche10a-prior-handoffs/tranche9-HANDOFF_LOG.md",
-          "candidateBlob": "412c7568c6e476315855f75496855ed0b7267e07"
+          "candidateBlob": "412c7568c6e476315855f75496855ed0b7267e07",
+          "next": {
+            "priorCandidatePath": "docs/research/tranche10b-prior-handoffs/tranche10a-HANDOFF_LOG.md",
+            "candidateBlob": "d8326e2012466374885adfeb37accf5635c891fc"
+          }
         }
       }
     }

@@ -8,7 +8,7 @@ import { guard } from "./sources.mjs";
 import { runBrowser } from "./browser.mjs";
 
 process.on("uncaughtExceptionMonitor",error=>{
- const frame=error.stack?.match(/tranche10a\/([\w.-]+\.mjs:\d+:\d+)/)?.[1] ?? "setup";
+ const frame=error.stack?.match(/(tranche10[ab]\/[\w.-]+\.mjs:\d+:\d+)/)?.[1] ?? "setup";
  const category = error.name==="TimeoutError" ? "browser timeout" : error.code ? String(error.code) : error.name;
  const hint = String(error.message).split("\n",1)[0].replace(/[^a-zA-Z0-9 ._:-]/g," ").slice(0,140);
  console.log(`::error title=Tranche 10A ${category}::${frame} ${hint}`);
@@ -110,8 +110,20 @@ for(const who of ["editor","inventory"]){
  assert.ifError(sheet.error);
  assert.equal(sheet.data?.sheet?.marker,who==="editor"?"TR10_CANONICAL_SHEET":undefined);
 }
+function verifyOriginalFinalState() {
+ assert.equal(events(),event);
+ assert.equal(db(`SELECT secret_text FROM public.character_backstory_secrets WHERE character_id=${lit(character)};`),"TR10_CREATOR_PRIVATE_STORY");
+ assert.equal(db(`SELECT sheet->>'marker' FROM public.character_sheets WHERE character_id=${lit(character)};`),"TR10_CANONICAL_SHEET");
+}
+const coordinated = process.env.DNDNEXT_TRANCHE10B_CONFIRM === "DISPOSABLE_10B_PROFILE_ONLY"
+ ? await import("../tranche10b/signed.mjs") : null;
 await runBrowser({root,users,password,character,name,other,getFlags,changeFlags,
- demote:()=>db(`UPDATE public.user_profiles SET role='player' WHERE id=${lit(users.dm.id)};`)});
-assert.equal(events(),event);
-assert.equal(db(`SELECT secret_text FROM public.character_backstory_secrets WHERE character_id=${lit(character)};`),"TR10_CREATOR_PRIVATE_STORY");
-assert.equal(db(`SELECT sheet->>'marker' FROM public.character_sheets WHERE character_id=${lit(character)};`),"TR10_CANONICAL_SHEET");
+ demote:()=>db(`UPDATE public.user_profiles SET role='player' WHERE id=${lit(users.dm.id)};`),
+ preparePages:coordinated?.injectProfile,
+ afterAcceptance:coordinated ? async browser => {
+  verifyOriginalFinalState();
+  await coordinated.runProfileAcceptance({ ...browser, users, character, name, other, args,
+   event, events, anonymous:client(), workdir:root });
+ } : undefined,
+});
+if(!coordinated) verifyOriginalFinalState();
