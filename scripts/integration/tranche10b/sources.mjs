@@ -19,7 +19,7 @@ function replaceOnce(source, from, to) {
 
 export function attachProfile(manager) {
  let code = replaceOnce(manager, 'import CharacterSheetPanel from "../components/CharacterSheetPanel";',
-  'import CharacterSheetPanel from "../components/CharacterSheetPanel";\nimport NpcPanel from "../components/NpcPanel";');
+  'import CharacterSheetPanel from "../components/CharacterSheetPanel";\nimport OriginalProfilePanel from "../components/NpcPanel";');
  code = replaceOnce(code, "function NpcsPage() {", `function NpcsPage() {
   const [researchProfileKey, setResearchProfileKey] = useState(null);`);
  const anchor = '<div className="h5 mb-1" data-testid="t25-selected-character" data-character-id={selected.id}>{selected.name}</div>';
@@ -33,7 +33,7 @@ export function attachProfile(manager) {
                           <div className="app-npc-profile-backdrop" data-testid="tr10b-profile">
                             <section className="app-npc-profile-shell" role="dialog" aria-modal="true"
                               aria-label={selected.name + " character profile"}>
-                              <NpcPanel key={key} npc={selectedPrivateResult.profile}
+                              <OriginalProfilePanel key={key} npc={selectedPrivateResult.profile}
                                 isAdmin={isAdmin && selectedPrivateResult.roleCapabilities.isGameManager}
                                 locations={locations} initialView="profile"
                                 onClose={() => setResearchProfileKey(null)} />

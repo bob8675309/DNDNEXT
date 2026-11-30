@@ -31,15 +31,18 @@ export async function runProfileAcceptance({
 }) {
  const target = { p_character_id: character };
  const url = origin + "/npcs?focus=npc:" + character;
- const initialOther = db(`SELECT md5(to_jsonb(c)::text || s.sheet::text)
+ const unrelated = () => db(`SELECT jsonb_build_object(
+   'character', to_jsonb(c), 'sheet', to_jsonb(s),
+   'grants', (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.user_id)
+     FROM public.character_permissions p WHERE p.character_id=c.id))
    FROM public.characters c JOIN public.character_sheets s ON s.character_id=c.id WHERE c.id=${lit(other)};`);
+ const initialOther = unrelated();
  const provenance = () => db(`SELECT creator_user_id FROM private.character_creator_attribution WHERE character_id=${lit(character)};`);
  const grants = () => db(`SELECT jsonb_agg(to_jsonb(p) ORDER BY p.user_id)
    FROM public.character_permissions p WHERE character_id=${lit(character)};`);
  const storyInDb = () => db(`SELECT secret_text FROM public.character_backstory_secrets WHERE character_id=${lit(character)};`);
  const gmSecretInDb = () => db(`SELECT secret FROM public.characters WHERE id=${lit(character)};`);
- const verifyOther = () => assert.equal(db(`SELECT md5(to_jsonb(c)::text || s.sheet::text)
-   FROM public.characters c JOIN public.character_sheets s ON s.character_id=c.id WHERE c.id=${lit(other)};`), initialOther);
+ const verifyOther = () => assert.equal(unrelated(), initialOther, "Unrelated character, Sheet and grants");
  const setEdit = (who, enabled) => db(`UPDATE public.character_permissions SET can_edit=${enabled ? "true" : "false"}
    WHERE user_id=${lit(users[who].id)} AND character_id=${lit(character)};`);
 
@@ -278,10 +281,23 @@ export async function runProfileAcceptance({
  await page.evaluate(() => window.__sb.auth.signOut());
  await profile.waitFor({ state: "detached" });
  assert.equal(await open.count(), 0);
+
+ await visit("dm");
+ await story.waitFor();
+ await exactText(profile, tokens.gmSecret).waitFor();
+ db(`UPDATE public.user_profiles SET role='player' WHERE id=${lit(users.dm.id)};`);
+ const demotedDossier = await users.dm.api.rpc("get_npc_dossier_admin_v1", target);
+ assert.equal(demotedDossier.error?.code, "42501");
+ await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+ await profile.waitFor({ state: "detached" });
+ await exactText(page, "Requested character is unavailable.").waitFor();
+ assert.equal(await open.count(), 0);
+ assert.equal(await exactText(page, tokens.gmSecret).count(), 0);
+
  assert.equal(storyInDb(), tokens.editedStory);
  assert.equal(gmSecretInDb(), tokens.gmSecret);
  assert.equal(grants(), originalGrants);
  assert.equal(events(), event);
  verifyOther();
- console.log("PASS TR10B-LIFECYCLE: character/actor-scoped Profile remount and existing manager refresh protect private Story, dossier and print on selection change, account switch, logout and same-JWT creator edit revocation.");
+ console.log("PASS TR10B-LIFECYCLE: character/actor-scoped Profile remount and existing manager refresh protect private Story, dossier and print on selection change, account switch, logout and same-JWT creator edit and DM capability revocation.");
 }
