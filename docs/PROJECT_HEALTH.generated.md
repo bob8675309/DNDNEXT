@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-11-30T05:30:35Z | research/c34-ci-efficiency-independent-20261121 (36929e25f7c80f5ce664ffdb4697aac7655341b3) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-11-30T06:09:24Z | research/c34-clean-main-privacy-forge-joint-source-20261112 (7db9a8f4a38372e766744c240fb5ae4eb4cc3897) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
