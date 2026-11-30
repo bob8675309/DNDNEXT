@@ -57,25 +57,35 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   assert.equal((await fetch(off+"/__tranche10a_npcs")).status,404);
   await stop();
   let pages=await derivePages(root);
-  if(preparePages) pages=preparePages(root,pages);
+  if(preparePages) pages=await preparePages(root,pages);
   writeFileSync(join(root,"components/character/AdminCharacterPermissionsPanel.js"),pages.editor,{flag:"wx"});
   writeFileSync(join(root,managerPage),pages.manager,{flag:"wx"});
   writeFileSync(join(root,noticePage),pages.notices,{flag:"wx"});
+  const inventoryRewrite = pages.inventoryRoute ? [
+   {source:"/inventory", destination:pages.inventoryRoute},
+  ] : [];
+  if (inventoryRewrite.length) {
+   assert.equal(pages.inventoryRoute, "/__tranche10c_inventory");
+   assert.equal(env.DNDNEXT_TRANCHE10C_CONFIRM, "DISPOSABLE_10C_GLOBAL_PROFILE_ONLY");
+  }
   writeFileSync(join(root,"next.config.mjs"),`
     if (process.env.NODE_ENV !== "development" || process.env.VERCEL === "1" ||
         process.env.DNDNEXT_TRANCHE10A_CONFIRM !== "DISPOSABLE_10A_PG17_ONLY" ||
         process.env.DNDNEXT_TRANCHE10A_ROUTE !== "1" ||
+        (${Boolean(inventoryRewrite.length)} && process.env.DNDNEXT_TRANCHE10C_CONFIRM !== "DISPOSABLE_10C_GLOBAL_PROFILE_ONLY") ||
         process.env.DNDNEXT_ADMIN_NOTICE_LOCAL_URL !== "http://127.0.0.1:54321") {
       throw new Error("Local research route activation refused");
     }
     export default {async rewrites(){return {beforeFiles:[
       {source:"/npcs",destination:"/__tranche10a_npcs"},
       {source:"/admin/activity",destination:"/admin/__tranche10a_activity"},
+      ...${JSON.stringify(inventoryRewrite)},
     ],afterFiles:[],fallback:[]};}};
   `);
   const origin=await start();
   await ready(origin+"/npcs",managerMarker);
   await ready(origin+"/admin/activity","Character creation notices");
+  if (inventoryRewrite.length) await ready(origin+"/inventory",'data-tranche10c-inventory="original"');
   browser=await chromium.launch({executablePath:env.PR318_BROWSER_CHROME,headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const ctx=await browser.newContext({viewport:{width:1440,height:960}});
   const errors=[];

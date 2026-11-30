@@ -8,7 +8,7 @@ import { guard } from "./sources.mjs";
 import { runBrowser } from "./browser.mjs";
 
 process.on("uncaughtExceptionMonitor",error=>{
- const frame=error.stack?.match(/(tranche10[ab]\/[\w.-]+\.mjs:\d+:\d+)/)?.[1] ?? "setup";
+ const frame=error.stack?.match(/(tranche10[abc]\/[\w.-]+\.mjs:\d+:\d+)/)?.[1] ?? "setup";
  const category = error.name==="TimeoutError" ? "browser timeout" : error.code ? String(error.code) : error.name;
  const hint = String(error.message).split("\n",1)[0].replace(/[^a-zA-Z0-9 ._:-]/g," ").slice(0,140);
  console.log(`::error title=Tranche 10A ${category}::${frame} ${hint}`);
@@ -117,13 +117,21 @@ function verifyOriginalFinalState() {
 }
 const coordinated = process.env.DNDNEXT_TRANCHE10B_CONFIRM === "DISPOSABLE_10B_PROFILE_ONLY"
  ? await import("../tranche10b/signed.mjs") : null;
+const globalProfile = process.env.DNDNEXT_TRANCHE10C_CONFIRM === "DISPOSABLE_10C_GLOBAL_PROFILE_ONLY"
+ ? await import("../tranche10c/signed.mjs") : null;
+assert.ok(!globalProfile || coordinated, "10C requires inherited 10B acceptance");
 await runBrowser({root,users,password,character,name,other,getFlags,changeFlags,
  demote:()=>db(`UPDATE public.user_profiles SET role='player' WHERE id=${lit(users.dm.id)};`),
- preparePages:coordinated?.injectProfile,
+ preparePages:coordinated ? async (root, pages) => {
+  const profilePages = coordinated.injectProfile(root, pages);
+  return globalProfile ? await globalProfile.injectGlobalProfile(root, profilePages) : profilePages;
+ } : undefined,
  afterAcceptance:coordinated ? async browser => {
   verifyOriginalFinalState();
-  await coordinated.runProfileAcceptance({ ...browser, users, character, name, other, args,
-   event, events, anonymous:client(), workdir:root });
+  const context = { ...browser, users, character, name, other, args,
+   event, events, anonymous:client(), workdir:root };
+  await coordinated.runProfileAcceptance(context);
+  if (globalProfile) await globalProfile.runGlobalAcceptance(context);
  } : undefined,
 });
 if(!coordinated) verifyOriginalFinalState();

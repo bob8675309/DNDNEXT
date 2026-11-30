@@ -614,3 +614,10 @@ On `4f9c014f47d96b16076335a52d28741c8fb937c4`, accounted for all 94 original con
 #### 10B signed evidence
 
 Executable `b3d479a24f3eb58d589ceb9c70f704c3e81a2312` passed 6/6 inherited 10A and 5/5 new 10B outcomes in [run 46345768412, job 141607570955](https://github.com/bob8675309/DNDNEXT/actions/runs/46345768412/job/141607570955). The job verified disposable teardown, no unexpected browser origins or uncaught browser errors, and active application source preservation. The authority matrix, original Profile and role-specific three-page PDFs, creator Story edit/replay, canonical Sheet/narrative write, and actor/selection/revocation are bounded to synthetic genuine local Auth. The same run's I1O job stopped at disposable startup before its assertions and verified teardown. See the [10B dossier](research/I2J_FORGE_TRANCHE10B_EXECUTION_2026-11-29.md) for that receipt and the running history. The coordinated release, Stage 4, restore, and original PR retirement remain held. **One next action:** signed non-map global overlay and inventory Profile-to-Sheet/Shop acceptance.
+
+
+### 2026-11-29 Central · tranche 10C · global Profile and inventory
+
+On `f2aa87d536bef7e7e57378093f56c5ed47118642`, retained the 94 original #345 dispositions and exact active application sources. The 10C crosswalk, four offline checks, disposable app-shell overlay and full original inventory run with current T31 authority after 10A/10B. P4A print and merchant return are scoped to the new global path. Exact-head signed results pending the initial commit. Production SQL, maps, deployments, merges and paid services were unused. Option A remains 12/34. [Source, historical receipts and Stage 4 matrix](research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md).
+
+**One next action.** Disposable Stage 4 CHECK/four-policy and original Forge equipment regression.

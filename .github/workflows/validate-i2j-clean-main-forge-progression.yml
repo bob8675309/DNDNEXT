@@ -383,6 +383,10 @@ jobs:
         run: |
           node scripts/audits/verify_forge_tranche10b.mjs
           node --test scripts/audits/test_forge_tranche10b.mjs
+      - name: Verify original global Profile custody and negative controls offline
+        run: |
+          node scripts/audits/verify_forge_tranche10c.mjs
+          node --test scripts/audits/test_forge_tranche10c.mjs
   signed-i1p-earned-v5-rest:
     if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
     runs-on: ubuntu-latest
@@ -572,6 +576,7 @@ jobs:
         run: |
           node scripts/audits/verify_forge_tranche10a.mjs held tr10-c34-input
           node scripts/audits/verify_forge_tranche10b.mjs sources tr10-original-input tr10-c34-input
+          node scripts/audits/verify_forge_tranche10c.mjs held tr10-c34-input
       - name: Install pinned dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install the established isolated Chromium controller
@@ -603,10 +608,11 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/tr10-stack"
           npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
-      - name: Original Forge and notice/editor followed by signed Profile, Sheet and Story
+      - name: Original Forge and notice/editor followed by Profile, Sheet, Story and inventory
         shell: bash
         env:
           DNDNEXT_TRANCHE10B_CONFIRM: DISPOSABLE_10B_PROFILE_ONLY
+          DNDNEXT_TRANCHE10C_CONFIRM: DISPOSABLE_10C_GLOBAL_PROFILE_ONLY
         run: |
           set -euo pipefail
           (cd "$RUNNER_TEMP/tr10-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10-env"
@@ -618,6 +624,7 @@ jobs:
           status=0
           node scripts/audits/verify_forge_tranche10a.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
           node scripts/audits/verify_forge_tranche10b.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          node scripts/audits/verify_forge_tranche10c.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
           exit "$status"
       - name: Remove temporary tree and stop isolated services
         if: always()
@@ -637,5 +644,6 @@ jobs:
           if compgen -G "$RUNNER_TEMP/tranche10a-*" > /dev/null; then exit 1; fi
           test ! -e pages/__tranche10a_npcs.jsx
           test ! -e pages/admin/__tranche10a_activity.jsx
+          test ! -e pages/__tranche10c_inventory.jsx
           git diff --exit-code -- pages components utils styles package.json package-lock.json
           echo '::notice title=Tranche 10A teardown::No tranche 10A project containers remain. Temporary source tree absent and active application files unchanged.'

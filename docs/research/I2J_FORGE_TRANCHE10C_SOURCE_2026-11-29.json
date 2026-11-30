@@ -1,0 +1,180 @@
+{
+  "base": "f2aa87d536bef7e7e57378093f56c5ed47118642",
+  "originalHead": "4f5f8ff7587aff1a68f21581ad68a4752789f54a",
+  "held": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+  "observedHeld": "49ff5108c8a81030614e9c8db3005d900b1251b1",
+  "custody10b": {
+    "path": "docs/research/I2J_FORGE_TRANCHE10B_SOURCE_2026-11-29.json",
+    "blob": "87981d4f23aece0a5e790c4d8ad1066739e1ac77"
+  },
+  "original": [
+    {
+      "path": "components/GlobalNpcProfileOverlay.js",
+      "archive": "docs/research/pr345-original/components/GlobalNpcProfileOverlay.js.txt",
+      "blob": "a0e133a7c2446cba3f8c672a1df78f6a5aa73763",
+      "scope": "Complete dialog and lifecycle, existing T31 replacement reader and fresh focus revalidation"
+    },
+    {
+      "path": "components/NpcPanel.js",
+      "archive": "docs/research/pr345-original/components/NpcPanel.js.txt",
+      "blob": "606db96649dcdf6646afbd4d24f67a6fc54426eb",
+      "scope": "Exact base for P4A intel and print composition, with receiver actor binding"
+    },
+    {
+      "path": "components/CreatorBackstoryPanel.js",
+      "archive": "docs/research/pr345-original/components/CreatorBackstoryPanel.js.txt",
+      "blob": "23b0e86aab7a80b7243365ba107c1d37a5ec5812",
+      "scope": "Exact original signed Story under the actor-bound modal"
+    },
+    {
+      "path": "pages/inventory.js",
+      "archive": "docs/research/pr345-original/pages/inventory.js.txt",
+      "blob": "de0a9e7d787365998a7f08815a330d706bc8f54d",
+      "scope": "Complete original inventory page and Profile action, with sandbox-only T31 and actor-keyed mount"
+    },
+    {
+      "path": "pages/_app.js",
+      "archive": "docs/research/pr345-original/pages/_app.js.txt",
+      "blob": "5a1981d58af0f0b99519538093157d27a0d60d35",
+      "scope": "Original overlay mount anchor replayed in existing C34 application shell"
+    },
+    {
+      "path": "utils/npcProfileOverlay.js",
+      "archive": "docs/research/pr345-original/utils/npcProfileOverlay.js.txt",
+      "blob": "3d809c47a9aaae18d0e7e5ec6500199a9266baac",
+      "scope": "Exact original canonical event dispatch"
+    },
+    {
+      "path": "styles/npc-profile-centered.css",
+      "archive": "docs/research/pr345-original/styles/npc-profile-centered.css.txt",
+      "blob": "150eb9ad78aeba268be955e63c8451e3c0ed0e14",
+      "scope": "Preserved same 10B centered CSS at the non-map entry"
+    },
+    {
+      "path": "utils/officialCharacterSheetPdf.js",
+      "archive": "docs/research/pr345-original/utils/officialCharacterSheetPdf.js.txt",
+      "blob": "c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0",
+      "scope": "Preserved exact 10B three-page PDF generator"
+    },
+    {
+      "path": "docs/C3_3_NPC_READER_COMPATIBILITY_MATRIX_2026-11-07.md",
+      "archive": "docs/research/pr345-original/docs/C3_3_NPC_READER_COMPATIBILITY_MATRIX_2026-11-07.md.txt",
+      "blob": "66b7306eb217d175331b5eb43d5d419a747069e3",
+      "scope": "Historical reader coverage and coordinated cutover gates"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "scripts/integration/c34/candidates/t46_p3_p4a_composed_overlays.mjs",
+      "blob": "c7d56259e89be5759ecb6db31de71dfd1be2ea76",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "scripts/integration/c34/candidates/t46_global_g2_player_profile_overlay.mjs",
+      "blob": "eb6558a181c563c707440df83a06edc8c8b66c40",
+      "scope": "historical/reference-only"
+    },
+    {
+      "path": "scripts/integration/c34/candidates/t46_progression_visibility_discovery_pg17.sql",
+      "blob": "fe2f8ee1bd694601912e28a03ccf3e9a6df4adaa",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "scripts/integration/c34/candidates/t46_p3_p4b_c2_merchant_buy_pg17.sql",
+      "blob": "c96a524407dcdcaf35ced189958d0832ab7e8dce",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "scripts/integration/c34/run_t46_p3_p4b_c2b14_p10_npc_inventory_browser_signed.mjs",
+      "blob": "ff5c1a85f6754f05a15381e4bfd6e403006785a1",
+      "scope": "historical/reference-only"
+    },
+    {
+      "path": "scripts/integration/c34/test_t46_p3_p4a_real_manager_profile_print_intel_signed.mjs",
+      "blob": "c56f7774db673b3e1a4c4c832e901b83e0031032",
+      "scope": "historical/reference-only"
+    },
+    {
+      "path": "scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql",
+      "blob": "cd2db6a6197fa706c14c42c20ea523daadfb0e73",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "sql/20260710_02_character_progression_foundation.sql",
+      "blob": "b1b9781e06e9210a30c520b7f531bce7cbdbd82a",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "sql/20260710_04_character_xp_level_up_review.sql",
+      "blob": "81bce9bec9c59b3b673aeaada913cd054e4b74c7",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "sql/candidates/20261105_inventory_character_owner_constraint_and_dml_review_v1.sql",
+      "blob": "4532ddb8db642d0d0ab14646a3e87c034d4134c6",
+      "scope": "historical/reference-only"
+    },
+    {
+      "path": "utils/c34/readNonMapNpcProfileCandidate.mjs",
+      "blob": "80501d106db9788c466ab39e63a2f6c062a9b0a7",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "utils/c34/t31GameManagerRoleProfileCandidate.mjs",
+      "blob": "1ffba17d4fed9b6717e631dea07613487a6bd9ba",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "components/c34/DiscoveredProgressionIntel.jsx",
+      "blob": "9dcb19a057680dc5b987449373185d4570d29bf6",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "components/CharacterSheetPanel.js",
+      "blob": "cb3511bf25a97be3a07c6e5d93ee62bb16570327",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "components/MerchantPanel.js",
+      "blob": "22e4d0810603bc0322904573cb5fe0c14bad1f88",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "components/character/CharacterInteractionPanel.js",
+      "blob": "28a2dde5696376ee39c01a498b76a146f30aaffa",
+      "scope": "disposable source input"
+    },
+    {
+      "path": "docs/research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md",
+      "blob": "613fcb98bb279bb771521d245c442a9c9d1dd955",
+      "scope": "historical/reference-only"
+    },
+    {
+      "path": "docs/research/C34_T46_GLOBAL_G2_CURRENT_PLAYER_PROFILE_BROWSER_2026-11-20.md",
+      "blob": "b1174068d1e391549ded4e38ce12ca85df346265",
+      "scope": "historical/reference-only"
+    },
+    {
+      "path": "docs/research/C34_T46_P3_P2_SIGNED_PDF_CACHE_2026-11-19.md",
+      "blob": "df43ded1310523c05c5d910b5a48bd2eb9778882",
+      "scope": "historical/reference-only"
+    },
+    {
+      "path": "docs/research/C34_T46_P3_P4B_C2_B14_P1_REAL_SIGNED_ROLE_MATRIX_2026-11-21.md",
+      "blob": "3eaa1df9d3480f4b2944d50725d7e51516f9e9cd",
+      "scope": "historical/reference-only"
+    },
+    {
+      "path": "docs/research/C34_OWNER_ROLE_UNIFICATION_ALL_APP_PERMISSIONS_2026-11-16.md",
+      "blob": "4e878bae5b0e81b89a858e9681a16dd76725a3ea",
+      "scope": "historical/reference-only"
+    }
+  ],
+  "historical": {
+    "p4a": "44796089920/job/136495875700",
+    "g2": "44850129939/job/136679255806",
+    "inventoryP10": "44971006230/job/137050546958",
+    "inventoryP1": "44928308535/job/136919170836",
+    "originalInventory": "42447779245"
+  }
+}
