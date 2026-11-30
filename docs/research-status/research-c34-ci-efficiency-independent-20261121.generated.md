@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `36929e25f7c80f5ce664ffdb4697aac7655341b3` |
+| Exact source commit represented by this archive snapshot | `dc14da9b359557dd03475244289488eea943a050` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject ambiguous synthetic check receipt collections |
+| Last source commit title | test(ci): reject incomplete synthetic check pagination |
 | Files changed relative to main | 341 (265 non-docs; 76 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
