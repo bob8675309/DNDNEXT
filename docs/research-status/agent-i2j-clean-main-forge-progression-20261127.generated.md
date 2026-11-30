@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `b3d479a24f3eb58d589ceb9c70f704c3e81a2312` |
+| Exact source commit represented by this archive snapshot | `f2aa87d536bef7e7e57378093f56c5ed47118642` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Keep bundled PDF viewer requests distinct from outbound traffic |
+| Last source commit title | Record exact signed Profile and Story acceptance |
 | Files changed relative to main | 365 (128 non-docs; 237 docs) |
-| Last source commit | 2 files (1 non-docs; 1 authored docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,8 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_TRANCHE10B_EXECUTION_2026-11-29.md`
-- `scripts/integration/tranche10a/browser.mjs`
+- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
+- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
 
 ## Research-branch change inventory versus main
 
