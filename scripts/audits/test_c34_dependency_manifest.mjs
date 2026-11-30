@@ -1598,6 +1598,47 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyCheckCollection(checkExpected,completeChecks).signedAccepted,false);
       console.log('Synthetic check collection: incomplete and ambiguous receipts rejected; no authenticated pagination proof');
 
+      // Synthetic pagination envelope for the single required-check collection.
+      // Contiguous pages and totals are consistency checks, not API authentication.
+      function classifyCheckPages(expected, envelope) {
+        const fail={receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'};
+        if (!envelope || !Number.isSafeInteger(envelope.total) || envelope.total<1 ||
+            !Number.isSafeInteger(envelope.pageSize) || envelope.pageSize<1 ||
+            envelope.pageSize>100 || !Array.isArray(envelope.pages)) return fail;
+        const count=Math.ceil(envelope.total/envelope.pageSize);
+        if(count>100 || envelope.pages.length!==count) return fail;
+        const records=[];
+        for(let i=0;i<count;i++){
+          const p=envelope.pages[i];
+          const length=Math.min(envelope.pageSize,envelope.total-i*envelope.pageSize);
+          if(!p || p.number!==i+1 || p.total!==envelope.total ||
+             p.next!==(i+1<count?i+2:null) || !Array.isArray(p.records) ||
+             p.records.length!==length) return fail;
+          records.push(...p.records);
+        }
+        return classifyCheckCollection(expected,{complete:true,total:envelope.total,records});
+      }
+      const page={number:1,total:1,next:null,records:[checkReceipt]};
+      const pages={total:1,pageSize:1,pages:[page]};
+      assert.deepEqual(classifyCheckPages(checkExpected,pages),
+        {receiptMatches:true,signedAccepted:false,bypassAuthorized:false,recommendation:'full'});
+      const twoPages={total:2,pageSize:1,pages:[
+        {...page,total:2,next:2},{...page,number:2,total:2}]};
+      for(const envelope of [
+        null,{...pages,pages:[]},{...pages,pageSize:0},{...pages,pageSize:101},
+        {...pages,pages:[{...page,next:2}]},
+        {...pages,pages:[{...page,total:2}]},
+        {...pages,pages:[{...page,number:2}]},
+        {...pages,pages:[{...page,records:[]}]},
+        {...twoPages,pages:[twoPages.pages[0]]},
+        {...twoPages,pages:[{...twoPages.pages[0],next:null},twoPages.pages[1]]},
+        {...twoPages,pages:[twoPages.pages[0],twoPages.pages[0]]},
+        {...twoPages,pages:[...twoPages.pages].reverse()},
+        twoPages
+      ]) assert.deepEqual(classifyCheckPages(checkExpected,envelope),
+        {receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'});
+      console.log('Synthetic pagination envelope: contiguous pages, totals and terminal links required; no API authentication');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
