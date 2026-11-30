@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `49ff5108c8a81030614e9c8db3005d900b1251b1` |
+| Exact source commit represented by this archive snapshot | `227e9c20fae2a7cfeb88872fd609bc624ba70b4f` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): verify replay input 9 source custody |
+| Last source commit title | docs(c34): verify deferred owner constraint fixture custody |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
