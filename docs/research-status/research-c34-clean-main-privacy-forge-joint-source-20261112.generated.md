@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `c82c8c99ecda6b88e9a8b1c3bb9ff6ecd8adead4` |
+| Exact source commit represented by this archive snapshot | `8d95715689870273811028cbf490de8f7dceccf4` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): preserve ordered Warlock invocation fixture custody |
+| Last source commit title | docs(c34): preserve species light replay fixture custody |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
