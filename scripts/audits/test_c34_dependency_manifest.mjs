@@ -1535,6 +1535,41 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyPushCheckout(eligiblePush,twinReceipts,rebound,twinHead).candidate,false);
       console.log('Synthetic push checkout: exact commit required even for identical trees; no release authority');
 
+      // Synthetic required-check receipt consistency, not branch protection
+      // discovery or authentication. A matching receipt never grants bypass.
+      function classifyCheckReceipt(expected, receipt) {
+        const validId=x=>Number.isSafeInteger(x)&&x>0;
+        const matches=Boolean(expected && receipt &&
+          typeof expected.head==='string' && /^[0-9a-f]{40}$/.test(expected.head) &&
+          !/^0+$/.test(expected.head) &&
+          validId(expected.appId) && validId(expected.runId) &&
+          validId(expected.attempt) && validId(expected.workflowId) &&
+          typeof expected.name==='string' && expected.name.length>0 &&
+          receipt.head===expected.head && receipt.appId===expected.appId &&
+          receipt.runId===expected.runId && receipt.attempt===expected.attempt &&
+          receipt.workflowId===expected.workflowId && receipt.name===expected.name &&
+          receipt.status==='completed' && receipt.conclusion==='success');
+        return {receiptMatches:matches,signedAccepted:false,bypassAuthorized:false,
+          recommendation:'full'};
+      }
+      const checkExpected={head:graphHead,appId:101,runId:202,attempt:2,
+        workflowId:303,name:'synthetic signed check'};
+      const checkReceipt={...checkExpected,status:'completed',conclusion:'success'};
+      assert.deepEqual(classifyCheckReceipt(checkExpected,checkReceipt),
+        {receiptMatches:true,signedAccepted:false,bypassAuthorized:false,recommendation:'full'});
+      for(const patch of [
+        {head:twinHead},{appId:102},{runId:201},{attempt:1},{workflowId:304},
+        {name:'other check'},{status:'in_progress'},{conclusion:'skipped'},
+        {conclusion:'neutral'},{conclusion:'cancelled'},{conclusion:'failure'},
+        {appId:undefined},{attempt:'2'}
+      ]) {
+        assert.deepEqual(classifyCheckReceipt(checkExpected,{...checkReceipt,...patch}),
+          {receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'});
+      }
+      assert.equal(classifyCheckReceipt(null,checkReceipt).receiptMatches,false);
+      assert.equal(classifyCheckReceipt(checkExpected,null).receiptMatches,false);
+      console.log('Synthetic check receipts: exact producer, workflow, run, attempt and head required; no signed acceptance');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
