@@ -82,7 +82,20 @@ export function deriveOverlay(src) {
   }, [requested, close]);
 
   if (!requested) return null;`);
- return replaceOnce(src, "            key={character.id}", '            key={openedAuthority.current.actorId + ":" + character.id}\n            profileActorId={openedAuthority.current.actorId}');
+ src = replaceOnce(src, "            key={character.id}", '            key={openedAuthority.current.actorId + ":" + character.id}\n            profileActorId={openedAuthority.current.actorId}');
+ src = replaceOnce(src, "export default function GlobalNpcProfileOverlay()", "function GlobalNpcProfileOverlay()");
+ // Activate at the scoped inventory entry. The original overlay then stays
+ // mounted in the app shell as the user moves to other non-map routes.
+ return src + `
+
+export default function InventoryActivatedGlobalNpcProfileOverlay() {
+  const {pathname} = useRouter();
+  const isInventory = pathname === "/inventory" || pathname === "/__tranche10c_inventory";
+  const [activated, setActivated] = useState(false);
+  useEffect(() => { if (isInventory) setActivated(true); }, [isInventory]);
+  return activated || isInventory ? <GlobalNpcProfileOverlay /> : null;
+}
+`;
 }
 
 export function deriveInteraction(src) {
@@ -107,6 +120,15 @@ export function deriveInventory(src) {
       setIsAdmin(admin);
 
 `);
+ const merchantMetadata = `          const { data: mer } = await supabase
+            .from("characters")
+            .select("id,name,kind,location_id,state")
+            .eq("id", charId)
+            .maybeSingle();`;
+ // Stage 1 never granted the legacy internal movement state column.
+ src = replaceOnce(src, merchantMetadata, `          const { data: mer } = await supabase
+            .rpc("get_npc_profile_visible_v1", {p_character_id:charId});`);
+ src = replaceOnce(src, "if (mer.state) extras.push(mer.state);", "if (mer.status) extras.push(mer.status);");
  // Remount the complete page on actor change. Keep its original signed-out
  // cleanup and protect pending initial reads with the existing mount flag.
  return src + `

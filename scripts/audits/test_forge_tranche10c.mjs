@@ -13,7 +13,8 @@ test("source custody and exact overlay and inventory transformations", () => {
  assert.match(overlay, /__tranche10a_npcs/);
  assert.match(overlay, /event.key === "Escape"/);
  const inventory = deriveInventory(archived("pages/inventory.js"));
- assert.doesNotMatch(inventory, /\.rpc\("is_admin"/);
+ assert.doesNotMatch(inventory, /\.rpc\("is_admin"|location_id,state/);
+ assert.match(inventory, /\.rpc\("get_npc_profile_visible_v1"/);
  assert.match(inventory, /openNpcProfile\(ownerMeta.profileCharacterId\)/);
  assert.match(inventory, /<InventoryPage key=/);
 });

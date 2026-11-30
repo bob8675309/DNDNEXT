@@ -55,6 +55,7 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   const off=await start();
   await ready(off+"/npcs",'npcs-page-root');
   assert.equal((await fetch(off+"/__tranche10a_npcs")).status,404);
+  if (env.DNDNEXT_TRANCHE10C_CONFIRM) assert.equal((await fetch(off+"/__tranche10c_inventory")).status,404);
   await stop();
   let pages=await derivePages(root);
   if(preparePages) pages=await preparePages(root,pages);

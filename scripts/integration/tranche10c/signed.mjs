@@ -97,6 +97,7 @@ export async function runGlobalAcceptance(context) {
   assert.equal(await print.count(), 0);
  }
  await goto("admin");
+ await open.waitFor();
  await emit(randomUUID());
  await dialog.getByRole("alert").filter({hasText:"unavailable to your account"}).waitFor();
  assert.equal(await story.count(), 0);
@@ -160,7 +161,6 @@ export async function runGlobalAcceptance(context) {
   const deniedPopup = await opened;
   if (!deniedPopup.isClosed()) await deniedPopup.waitForEvent("close", {timeout:10000});
   assert.equal(await page.evaluate(() => window.__tr10cPdfCount), 0);
-  assert.equal(await page.evaluate(async () => (await window.__sb.auth.getSession()).data.session.access_token === undefined), false);
   assert.equal(await page.evaluate(async prior => (await window.__sb.auth.getSession()).data.session.access_token === prior, token), true);
   if (who === "gm") {
    setRole("gm", "gm");
@@ -171,7 +171,8 @@ export async function runGlobalAcceptance(context) {
 
  const beforeCommerce = db(`SELECT concat((SELECT count(*) FROM public.character_stock),':',
    (SELECT md5(string_agg(to_jsonb(i)::text,',' ORDER BY id)) FROM public.inventory_items i));`);
- await goto("gm", merchant, "merchant");
+ await goto("editor", merchant, "merchant");
+ await visible(route, "You do not have permission to view this inventory.").waitFor();
  await openCharacter(merchantName);
  const browse = dialog.getByRole("button", {name:"Let me browse your wares.", exact:true});
  const back = dialog.getByRole("button", {name:"Return to Profile", exact:true});
@@ -221,6 +222,7 @@ export async function runGlobalAcceptance(context) {
  await dialog.waitFor({state:"detached"});
  await select(character);
  await emit(merchant);
+ await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
  assert.equal(await dialog.count(), 0, "Global Profile took over management");
  console.log("PASS TR10C-LIFECYCLE: actor-bound curated discovery, selected character change, account switch, logout, focus revocation, and actual navigation away keep the NPC manager independent.");
 }
