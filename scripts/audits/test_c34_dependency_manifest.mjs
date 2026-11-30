@@ -1570,6 +1570,34 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyCheckReceipt(checkExpected,null).receiptMatches,false);
       console.log('Synthetic check receipts: exact producer, workflow, run, attempt and head required; no signed acceptance');
 
+      // Synthetic collection completeness: never select a convenient success
+      // from duplicate, conflicting or partially retrieved check records.
+      function classifyCheckCollection(expected, collection) {
+        const fail={receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'};
+        if (!collection || collection.complete!==true ||
+            !Array.isArray(collection.records) ||
+            !Number.isSafeInteger(collection.total) ||
+            collection.total!==collection.records.length ||
+            collection.records.length!==1) return fail;
+        return classifyCheckReceipt(expected,collection.records[0]);
+      }
+      const completeChecks={complete:true,total:1,records:[checkReceipt]};
+      assert.equal(classifyCheckCollection(checkExpected,completeChecks).receiptMatches,true);
+      for(const collection of [
+        null, {...completeChecks,complete:false}, {...completeChecks,complete:undefined},
+        {...completeChecks,total:2}, {...completeChecks,total:'1'},
+        {complete:true,total:0,records:[]},
+        {complete:true,total:2,records:[checkReceipt,checkReceipt]},
+        {complete:true,total:2,records:[checkReceipt,{...checkReceipt,conclusion:'failure'}]},
+        {complete:true,total:2,records:[{...checkReceipt,attempt:1},checkReceipt]},
+        {...completeChecks,records:[null]}
+      ]) {
+        assert.deepEqual(classifyCheckCollection(checkExpected,collection),
+          {receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'});
+      }
+      assert.equal(classifyCheckCollection(checkExpected,completeChecks).signedAccepted,false);
+      console.log('Synthetic check collection: incomplete and ambiguous receipts rejected; no authenticated pagination proof');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
