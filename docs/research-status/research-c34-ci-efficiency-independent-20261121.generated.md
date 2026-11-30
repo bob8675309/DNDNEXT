@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `28555add412d0c77b998b8e71fb15f10a498097b` |
+| Exact source commit represented by this archive snapshot | `16fdd1a66a32c4a7c42226728ba7991f6547f393` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): bind synthetic check receipts to configuration provenance |
+| Last source commit title | test(ci): reject non-data receipt envelope fields |
 | Files changed relative to main | 341 (265 non-docs; 76 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
