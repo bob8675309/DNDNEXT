@@ -93,7 +93,10 @@ export default function InventoryActivatedGlobalNpcProfileOverlay() {
   const isInventory = pathname === "/inventory" || pathname === "/__tranche10c_inventory";
   const [activated, setActivated] = useState(false);
   useEffect(() => { if (isInventory) setActivated(true); }, [isInventory]);
-  return activated || isInventory ? <GlobalNpcProfileOverlay /> : null;
+  return activated || isInventory ? <>
+    <span hidden data-tranche10c-global-mounted="" />
+    <GlobalNpcProfileOverlay />
+  </> : null;
 }
 `;
 }
