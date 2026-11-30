@@ -1639,6 +1639,27 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
         {receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'});
       console.log('Synthetic pagination envelope: contiguous pages, totals and terminal links required; no API authentication');
 
+      // Rollback restores bytes, not the identity of a previous successful run.
+      const rollbackHead=commit(graphDir(graphEntries('old')),graphHead,'rollback to original tree');
+      assert.notEqual(rollbackHead,graphBase);
+      assert.equal(str(['rev-parse',rollbackHead+'^{tree}']),
+        str(['rev-parse',graphBase+'^{tree}']));
+      const rollbackExpected={...checkExpected,head:rollbackHead,runId:203,attempt:1};
+      const rollbackReceipt={...rollbackExpected,status:'completed',conclusion:'success'};
+      const rollbackPages={...pages,pages:[{...page,records:[rollbackReceipt]}]};
+      const rollbackFail={receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'};
+      assert.deepEqual(classifyCheckPages(rollbackExpected,rollbackPages),
+        {...rollbackFail,receiptMatches:true});
+      for(const stale of [
+        {...rollbackReceipt,head:graphBase},
+        {...rollbackReceipt,head:graphHead},
+        {...rollbackReceipt,runId:checkExpected.runId},
+        {...rollbackReceipt,attempt:checkExpected.attempt},
+        {...rollbackReceipt,conclusion:'cancelled'}
+      ]) assert.deepEqual(classifyCheckPages(rollbackExpected,
+        {...pages,pages:[{...page,records:[stale]}]}),rollbackFail);
+      console.log('Synthetic rollback: restored tree cannot reuse historical check identity; no signed acceptance');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
