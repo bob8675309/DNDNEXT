@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `13329155b3e2662ca84d1d71650bbbcf4c1bc3c4` |
+| Exact source commit represented by this archive snapshot | `534f6255b6654edbb61de3f7b0b86efeedcc3eae` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): verify feat materializer replay dependency custody |
+| Last source commit title | docs(c34): verify progression seed replay dependency custody |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
