@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `ed52a0fd868f6b4a51ca03ccfd6b15bec5156d56` |
+| Exact source commit represented by this archive snapshot | `adb18bffcb4fc83108fac00f60d99316467ec536` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): bind synthetic PR merge checkout to ordered parents and tree |
+| Last source commit title | test(ci): bind synthetic push checkout to exact event commit |
 | Files changed relative to main | 341 (265 non-docs; 76 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
