@@ -1511,6 +1511,30 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(classifyMergeCheckout(eligible,divergentReceipts,graphManifest,syntheticMerge).bypassAuthorized,false);
       console.log('Synthetic PR checkout: ordered merge parents and tree identity required; no authenticated event proof');
 
+      // Push checkout must match the event head, not merely its tree.
+      function classifyPushCheckout(expected, receipts, manifest, checkout) {
+        const fail={candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'};
+        try {
+          if (!expected || expected.kind!=='push' ||
+              typeof checkout!=='string' || !/^[0-9a-f]{40}$/.test(checkout) ||
+              checkout!==expected.head || str(['cat-file','-t',checkout])!=='commit') return fail;
+          return classifyEligibleComparison(expected,receipts,manifest);
+        } catch {return fail;}
+      }
+      const pushResult=classifyPushCheckout(eligiblePush,graphReceipts,graphManifest,graphHead);
+      assert.equal(pushResult.candidate,true);
+      assert.equal(pushResult.bypassAuthorized,false);
+      assert.equal(pushResult.closureProven,false);
+      assert.equal(pushResult.recommendation,'full');
+      for(const checkout of [twinHead,graphBase,null,undefined,'0'.repeat(40),
+        str(['rev-parse',graphHead+'^{tree}'])]) {
+        assert.deepEqual(classifyPushCheckout(eligiblePush,graphReceipts,graphManifest,checkout),
+          {candidate:false,closureProven:false,bypassAuthorized:false,recommendation:'full'});
+      }
+      assert.equal(classifyPushCheckout({...eligiblePush,forced:true},graphReceipts,graphManifest,graphHead).candidate,false);
+      assert.equal(classifyPushCheckout(eligiblePush,twinReceipts,rebound,twinHead).candidate,false);
+      console.log('Synthetic push checkout: exact commit required even for identical trees; no release authority');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
