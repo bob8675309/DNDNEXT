@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `94f47c1bada4dd682ad8061268894290e6c499d9` |
+| Exact source commit represented by this archive snapshot | `b3d479a24f3eb58d589ceb9c70f704c3e81a2312` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Assert anonymous Profile denial through the mounted session |
+| Last source commit title | Keep bundled PDF viewer requests distinct from outbound traffic |
 | Files changed relative to main | 365 (128 non-docs; 237 docs) |
 | Last source commit | 2 files (1 non-docs; 1 authored docs) |
 
@@ -18,7 +18,7 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `docs/research/I2J_FORGE_TRANCHE10B_EXECUTION_2026-11-29.md`
-- `scripts/integration/tranche10b/signed.mjs`
+- `scripts/integration/tranche10a/browser.mjs`
 
 ## Research-branch change inventory versus main
 
