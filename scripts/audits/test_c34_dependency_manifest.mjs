@@ -1683,6 +1683,41 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.deepEqual(classifyBoundCheck(boundExpected,boundConfig,rollbackPages),rollbackFail);
       console.log('Synthetic required configuration binding: stale base, workflow bytes and producer rejected; no authenticated configuration proof');
 
+      // Bind each synthetic receipt to its own provenance, not merely the
+      // configuration snapshot. Matching metadata is not authentication.
+      function classifyProvenanceBoundCheck(expected, config, envelope) {
+        const fail={receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'};
+        const keys=['repository','base','workflowBlob','head','appId','workflowId','runId','attempt','name'];
+        const owns=(o,k)=>o!=null && Object.hasOwn(o,k);
+        if (!keys.every(k=>owns(expected,k)) || !owns(config,'verified') ||
+            !Array.isArray(envelope?.pages)) return fail;
+        for(const p of envelope.pages) {
+          if(!Array.isArray(p?.records)) return fail;
+          for(const record of p.records) {
+            if(!keys.every(k=>owns(record,k) && record[k]===expected[k]) ||
+               !['status','conclusion'].every(k=>owns(record,k))) return fail;
+          }
+        }
+        return classifyBoundCheck(expected,config,envelope);
+      }
+      const provenanceReceipt={...boundExpected,status:'completed',conclusion:'success'};
+      const provenancePages=record=>({...pages,pages:[{...page,records:[record]}]});
+      assert.deepEqual(classifyProvenanceBoundCheck(boundExpected,boundConfig,provenancePages(provenanceReceipt)),
+        {...rollbackFail,receiptMatches:true});
+      for(const patch of [{repository:'other/repo'},{base:graphHead},{workflowBlob:'b'.repeat(40)},
+        {head:twinHead},{appId:102},{workflowId:304},{runId:201},{attempt:1},{conclusion:'cancelled'}]) {
+        assert.deepEqual(classifyProvenanceBoundCheck(boundExpected,boundConfig,
+          provenancePages({...provenanceReceipt,...patch})),rollbackFail);
+      }
+      for(const key of ['repository','base','workflowBlob','status','conclusion']) {
+        const missing={...provenanceReceipt}; delete missing[key];
+        assert.deepEqual(classifyProvenanceBoundCheck(boundExpected,boundConfig,provenancePages(missing)),rollbackFail);
+      }
+      assert.deepEqual(classifyProvenanceBoundCheck(boundExpected,boundConfig,
+        provenancePages(Object.create(provenanceReceipt))),rollbackFail);
+      assert.deepEqual(classifyProvenanceBoundCheck(boundExpected,boundConfig,pages),rollbackFail);
+      console.log('Synthetic receipt provenance binding: mixed repository, base, workflow and execution identity rejected; no authentication or bypass');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
