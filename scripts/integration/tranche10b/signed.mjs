@@ -182,8 +182,14 @@ export async function runProfileAcceptance({
  }
  await page.evaluate(() => window.__sb.auth.signOut());
  await page.goto(url, { waitUntil: "domcontentloaded" });
- await exactText(page, "Requested character is unavailable.").waitFor();
+ await page.waitForFunction(() => Boolean(window.__sb));
+ assert.equal(await page.evaluate(async () => (await window.__sb.auth.getSession()).data.session), null);
+ await page.locator(".npcs-page-root").waitFor();
+ await page.getByText("Loading NPC data…", { exact: true }).waitFor({ state: "detached" });
+ assert.equal(await page.getByTestId("t25-selected-character").count(), 0);
  assert.equal(await open.count(), 0);
+ assert.equal(await profile.count(), 0);
+ assert.equal(await exactText(page, tokens.gmSecret).count(), 0);
  console.log("PASS TR10B-PROFILE-PRINT: complete original Profile and role-gated Sheet mounted in the full manager; genuine GM and coeditor three-page PDFs preserve their distinct data contracts.");
 
  await visit("creator");
