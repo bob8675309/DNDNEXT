@@ -1718,6 +1718,30 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.deepEqual(classifyProvenanceBoundCheck(boundExpected,boundConfig,pages),rollbackFail);
       console.log('Synthetic receipt provenance binding: mixed repository, base, workflow and execution identity rejected; no authentication or bypass');
 
+      // Synthetic JSON envelope fields must be own data properties.
+      function classifyPlainReceipt(expected,config,envelope) {
+        const own=(o,keys)=>o!=null && keys.every(k=>{
+          const d=Object.getOwnPropertyDescriptor(o,k);
+          return d && Object.hasOwn(d,'value');
+        });
+        if(!own(envelope,['total','pageSize','pages']) || !Array.isArray(envelope.pages)) return rollbackFail;
+        for(const p of envelope.pages) {
+          if(!own(p,['number','total','next','records']) || !Array.isArray(p.records)) return rollbackFail;
+          for(const record of p.records) {
+            if(!own(record,['repository','base','workflowBlob','head','appId','workflowId','runId','attempt','name','status','conclusion'])) return rollbackFail;
+          }
+        }
+        return classifyProvenanceBoundCheck(expected,config,envelope);
+      }
+      const plainPages=provenancePages(provenanceReceipt);
+      assert.deepEqual(classifyPlainReceipt(boundExpected,boundConfig,plainPages),{...rollbackFail,receiptMatches:true});
+      assert.deepEqual(classifyPlainReceipt(boundExpected,boundConfig,Object.create(plainPages)),rollbackFail);
+      assert.deepEqual(classifyPlainReceipt(boundExpected,boundConfig,{...plainPages,pages:[Object.create(plainPages.pages[0])]}),rollbackFail);
+      const accessorPage={...plainPages.pages[0]};
+      Object.defineProperty(accessorPage,'next',{get(){throw new Error('must not read accessor');}});
+      assert.deepEqual(classifyPlainReceipt(boundExpected,boundConfig,{...plainPages,pages:[accessorPage]}),rollbackFail);
+      console.log('Synthetic envelope: inherited and accessor fields rejected; no authentication or bypass');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
