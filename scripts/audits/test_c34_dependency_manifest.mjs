@@ -1660,6 +1660,29 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
         {...pages,pages:[{...page,records:[stale]}]}),rollbackFail);
       console.log('Synthetic rollback: restored tree cannot reuse historical check identity; no signed acceptance');
 
+      // Synthetic configuration snapshot must bind the check to the reviewed
+      // repository, workflow bytes and target base, not just a display name.
+      function classifyBoundCheck(expected, config, envelope) {
+        const fail={receiptMatches:false,signedAccepted:false,bypassAuthorized:false,recommendation:'full'};
+        const keys=['repository','base','workflowBlob'];
+        if (!expected || !config || config.verified!==true ||
+            typeof expected.repository!=='string' || !expected.repository ||
+            ![expected.base,expected.workflowBlob].every(x=>typeof x==='string' && /^[0-9a-f]{40}$/.test(x) && !/^0+$/.test(x)) ||
+            !keys.every(k=>Object.hasOwn(config,k) && config[k]===expected[k]) ||
+            !['appId','workflowId','name'].every(k=>Object.hasOwn(config,k) && config[k]===expected[k])) return fail;
+        return classifyCheckPages(expected,envelope);
+      }
+      const boundExpected={...checkExpected,repository:'synthetic/repo',base:graphBase,workflowBlob:'a'.repeat(40)};
+      const boundConfig={...boundExpected,verified:true};
+      assert.deepEqual(classifyBoundCheck(boundExpected,boundConfig,pages),{...rollbackFail,receiptMatches:true});
+      for(const patch of [{repository:'other/repo'},{base:graphHead},{workflowBlob:'b'.repeat(40)},
+        {workflowBlob:undefined},{appId:102},{workflowId:304},{verified:false},{verified:undefined}]) {
+        assert.deepEqual(classifyBoundCheck(boundExpected,{...boundConfig,...patch},pages),rollbackFail);
+      }
+      assert.deepEqual(classifyBoundCheck(boundExpected,Object.create(boundConfig),pages),rollbackFail);
+      assert.deepEqual(classifyBoundCheck(boundExpected,boundConfig,rollbackPages),rollbackFail);
+      console.log('Synthetic required configuration binding: stale base, workflow bytes and producer rejected; no authenticated configuration proof');
+
       assert.throws(()=>collect(multiBase,deleted));
       console.log('Native multi-path receipt agreement: complete, reordered, partial and deletion cases');
       const executable=commit(tree(blob('after'),'100755'),root,'executable');
