@@ -17,7 +17,7 @@ async function port() {
  return result;
 }
 
-export async function runBrowser({root,users,password,character,name,other,getFlags,changeFlags,demote,preparePages,afterAcceptance}){
+export async function runBrowser({root,users,password,character,name,other,getFlags,changeFlags,demote,preparePages,afterAcceptance,globalPhase}){
  const env=process.env;
  const {chromium}=createRequire(join(env.PR318_BROWSER_TOOL_ROOT,"browser.cjs"))("playwright-core");
  const localUrl=env.DNDNEXT_ADMIN_NOTICE_LOCAL_URL;
@@ -50,23 +50,12 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   throw new Error("Next route did not compile: "+serverLog);
  }
  const managerMarker='data-c34-t36="source-derived-stage2"';
- try{
-  assert.ok(!existsSync(join(root,managerPage)) && !existsSync(join(root,noticePage)));
-  const off=await start();
-  await ready(off+"/npcs",'npcs-page-root');
-  assert.equal((await fetch(off+"/__tranche10a_npcs")).status,404);
-  if (env.DNDNEXT_TRANCHE10C_CONFIRM) assert.equal((await fetch(off+"/__tranche10c_inventory")).status,404);
-  await stop();
-  let pages=await derivePages(root);
-  if(preparePages) pages=await preparePages(root,pages);
-  writeFileSync(join(root,"components/character/AdminCharacterPermissionsPanel.js"),pages.editor,{flag:"wx"});
-  writeFileSync(join(root,managerPage),pages.manager,{flag:"wx"});
-  writeFileSync(join(root,noticePage),pages.notices,{flag:"wx"});
-  const inventoryRewrite = pages.inventoryRoute ? [
-   {source:"/inventory", destination:pages.inventoryRoute},
+ function writeConfig(inventoryRoute) {
+  const inventoryRewrite = inventoryRoute ? [
+   {source:"/inventory", destination:inventoryRoute},
   ] : [];
   if (inventoryRewrite.length) {
-   assert.equal(pages.inventoryRoute, "/__tranche10c_inventory");
+   assert.equal(inventoryRoute, "/__tranche10c_inventory");
    assert.equal(env.DNDNEXT_TRANCHE10C_CONFIRM, "DISPOSABLE_10C_GLOBAL_PROFILE_ONLY");
   }
   writeFileSync(join(root,"next.config.mjs"),`
@@ -77,21 +66,20 @@ export async function runBrowser({root,users,password,character,name,other,getFl
         process.env.DNDNEXT_ADMIN_NOTICE_LOCAL_URL !== "http://127.0.0.1:54321") {
       throw new Error("Local research route activation refused");
     }
-    export default {async rewrites(){return {beforeFiles:[
+    export default {
+    ...(${Boolean(inventoryRewrite.length)} ? {distDir: ".next-tranche10c"} : {}),
+    async rewrites(){return {beforeFiles:[
       {source:"/npcs",destination:"/__tranche10a_npcs"},
       {source:"/admin/activity",destination:"/admin/__tranche10a_activity"},
       ...${JSON.stringify(inventoryRewrite)},
     ],afterFiles:[],fallback:[]};}};
   `);
-  const origin=await start();
-  await ready(origin+"/npcs",managerMarker);
-  await ready(origin+"/admin/activity","Character creation notices");
-  if (inventoryRewrite.length) await ready(origin+"/inventory",'data-tranche10c-inventory="original"');
+ }
+ async function openSession(origin) {
   browser=await chromium.launch({executablePath:env.PR318_BROWSER_CHROME,headless:true,args:["--no-sandbox","--disable-dev-shm-usage"]});
   const ctx=await browser.newContext({viewport:{width:1440,height:960}});
   const errors=[];
   const offsite=[];
-  let profileAcceptance = false;
   const nativePdfResources = new Set();
   await ctx.route("**/*", route=>{
    const requestUrl=new URL(route.request().url());
@@ -124,11 +112,40 @@ export async function runBrowser({root,users,password,character,name,other,getFl
    },[email,password]);
    assert.equal(actual,id);
   };
-  const destination=`/npcs?focus=npc:${character}`;
-  const selected=page.getByTestId("t25-selected-character");
   const select=async id=>{
    await page.waitForFunction(input=>document.querySelector('[data-testid="t25-selected-character"]')?.dataset.characterId===input,id);
   };
+  const rosterOther=()=>page.locator(".npc-roster-list").getByText("10A Other NPC",{exact:true}).click();
+  const rosterTarget=()=>page.locator(".npc-roster-list").getByText(name,{exact:true}).click();
+
+  function verifyIsolation(label) {
+   assert.equal(offsite.length, 0, "Unexpected browser origin: " + [...new Set(offsite)].join(", "));
+   assert.deepEqual(errors,[]);
+   console.log("::notice title=" + label + " browser isolation::No unexpected browser origins or uncaught errors. Blocked native PDF viewer hosts: " + ([...nativePdfResources].join(", ") || "none observed"));
+  }
+  return {page,origin,signed,select,rosterOther,rosterTarget,offsite,errors,verifyIsolation};
+ }
+ let profileAcceptance=false;
+ try{
+  assert.ok(!existsSync(join(root,managerPage)) && !existsSync(join(root,noticePage)));
+  const off=await start();
+  await ready(off+"/npcs",'npcs-page-root');
+  assert.equal((await fetch(off+"/__tranche10a_npcs")).status,404);
+  if (env.DNDNEXT_TRANCHE10C_CONFIRM) assert.equal((await fetch(off+"/__tranche10c_inventory")).status,404);
+  await stop();
+  let pages=await derivePages(root);
+  if(preparePages) pages=await preparePages(root,pages);
+  writeFileSync(join(root,"components/character/AdminCharacterPermissionsPanel.js"),pages.editor,{flag:"wx"});
+  writeFileSync(join(root,managerPage),pages.manager,{flag:"wx"});
+  writeFileSync(join(root,noticePage),pages.notices,{flag:"wx"});
+  writeConfig();
+  const origin=await start();
+  await ready(origin+"/npcs",managerMarker);
+  await ready(origin+"/admin/activity","Character creation notices");
+  const session=await openSession(origin);
+  const {page,signed,select,rosterOther,rosterTarget,offsite,errors}=session;
+  const destination=`/npcs?focus=npc:${character}`;
+  const selected=page.getByTestId("t25-selected-character");
   const editorPanel=page.locator("details").filter({has:page.getByText("GM access management",{exact:true})});
   const openPanel=async ()=>{
    const summary=editorPanel.locator("summary");
@@ -136,8 +153,6 @@ export async function runBrowser({root,users,password,character,name,other,getFl
    if((await editorPanel.getAttribute("open"))===null) await summary.click();
    await editorPanel.getByLabel("Grant permissions to account").waitFor();
   };
-  const rosterOther=()=>page.locator(".npc-roster-list").getByText("10A Other NPC",{exact:true}).click();
-  const rosterTarget=()=>page.locator(".npc-roster-list").getByText(name,{exact:true}).click();
   for(const who of ["admin","gm","dm"]){
    await signed(who);
    await page.goto(origin+"/admin/activity",{waitUntil:"domcontentloaded"});
@@ -267,10 +282,22 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   console.log("PASS TR10-DENIAL: scoped edit and inventory are independent, exact role negatives and same-JWT demotion fail closed, missing focus never selects another NPC.");
   if(afterAcceptance) {
    profileAcceptance = true;
-   await afterAcceptance({page,origin,signed,select,rosterOther,rosterTarget});
-   assert.equal(offsite.length, 0, "Unexpected browser origin: " + [...new Set(offsite)].join(", "));
-   assert.deepEqual(errors,[]);
-   console.log("::notice title=Tranche 10B browser isolation::No unexpected browser origins or uncaught errors. Blocked native PDF viewer hosts: " + ([...nativePdfResources].join(", ") || "none observed"));
+   await afterAcceptance(session);
+   session.verifyIsolation("Tranche 10B");
+  }
+  if(globalPhase) {
+   await browser.close();
+   browser=undefined;
+   await stop();
+   const globalPages=await globalPhase.preparePages(root, pages);
+   writeConfig(globalPages.inventoryRoute);
+   const globalOrigin=await start();
+   await ready(globalOrigin+"/inventory",'data-tranche10c-inventory="original"');
+   await ready(globalOrigin+"/npcs",managerMarker);
+   await ready(globalOrigin+"/admin/activity","Character creation notices");
+   const globalSession=await openSession(globalOrigin);
+   await globalPhase.run(globalSession);
+   globalSession.verifyIsolation("Tranche 10C");
   }
  }finally{
   try{if(browser) await browser.close();}

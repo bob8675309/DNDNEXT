@@ -122,16 +122,15 @@ const globalProfile = process.env.DNDNEXT_TRANCHE10C_CONFIRM === "DISPOSABLE_10C
 assert.ok(!globalProfile || coordinated, "10C requires inherited 10B acceptance");
 await runBrowser({root,users,password,character,name,other,getFlags,changeFlags,
  demote:()=>db(`UPDATE public.user_profiles SET role='player' WHERE id=${lit(users.dm.id)};`),
- preparePages:coordinated ? async (root, pages) => {
-  const profilePages = coordinated.injectProfile(root, pages);
-  return globalProfile ? await globalProfile.injectGlobalProfile(root, profilePages) : profilePages;
- } : undefined,
+ preparePages:coordinated?.injectProfile,
  afterAcceptance:coordinated ? async browser => {
   verifyOriginalFinalState();
-  const context = { ...browser, users, character, name, other, args,
-   event, events, anonymous:client(), workdir:root };
-  await coordinated.runProfileAcceptance(context);
-  if (globalProfile) await globalProfile.runGlobalAcceptance(context);
+  await coordinated.runProfileAcceptance({ ...browser, users, character, name, other, args,
+   event, events, anonymous:client(), workdir:root });
+ } : undefined,
+ globalPhase:globalProfile ? {
+  preparePages:globalProfile.injectGlobalProfile,
+  run:browser => globalProfile.runGlobalAcceptance({ ...browser, users, character, name, other, workdir:root }),
  } : undefined,
 });
 if(!coordinated) verifyOriginalFinalState();
