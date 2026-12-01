@@ -2327,3 +2327,8 @@ J168 #334 row 3/8: client wire executor blob `a90013d3dbb590af4dfae76e87863453da
 ## 2026-11-28 — Agent A inherited custody handoff synchronization
 
 Ledger baseline `915cec7586ae95a3a268bffb83f210b95132d2a5`: all 24 original changed-path occurrences compared; direct replay, client-wire and validator static-input receipts recorded. ACTIVE_WORK synchronized at `ba14ecc7d07c8b1e4abeea22303e4c1d38513057`. Historical job metadata is not raw signed acceptance; no runtime tests executed here. Next bounded task: map workflow SQL fixture ordering and signed receipt gaps. Release, price, restoration and retirement HOLD; all safety gates unchanged.
+
+
+### 2026-12-01 — Agent A J168 checkpoint synchronization
+
+Ledger at `4bbfcb980707cf118a1e6acae012ba5e5b20278e` records 23 ordered literal SQL input custody receipts, matching call order, helper prefix and workflow invocation. Diagnostic J153 terminal heuristic cannot attest J164–J168 terminal summary; historical job success does not substitute for raw signed assertions. ACTIVE_WORK synchronized at `8c5074326e9ca180a939443ab533990579bfa49a`. Next: reconcile raw signed logs and case artifact availability or authorized disposable replay. No runtime tests executed; release, pricing, restoration and retirement HOLD unchanged.
