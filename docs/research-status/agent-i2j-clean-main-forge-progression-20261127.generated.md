@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `d80dd55eff971157769c9a6c12e4a0197db0c2ef` |
+| Exact source commit represented by this archive snapshot | `3cec6b8aa1e0d34f5772115cc209743b74241037` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | ci(forge): verify teardown against the exact archived base |
+| Last source commit title | docs(forge): record Stage 4 acceptance and inherited browser retry |
 | Files changed relative to main | 382 (137 non-docs; 245 docs) |
-| Last source commit | 6 files (1 non-docs; 5 authored docs) |
+| Last source commit | 5 files (0 non-docs; 5 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,7 +17,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_TRANCHE10D_EXECUTION_2026-11-30.md`
