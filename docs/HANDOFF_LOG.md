@@ -621,3 +621,9 @@ Executable `b3d479a24f3eb58d589ceb9c70f704c3e81a2312` passed 6/6 inherited 10A a
 On `f2aa87d536bef7e7e57378093f56c5ed47118642`, retained the 94 original #345 dispositions and exact active application sources. The 10C crosswalk, four offline checks, disposable app-shell overlay and full original inventory run with current T31 authority after 10A/10B. P4A print and merchant return are scoped to the new global path. Exact-head signed results pending the initial commit. Production SQL, maps, deployments, merges and paid services were unused. Option A remains 12/34. [Source, historical receipts and Stage 4 matrix](research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md).
 
 **One next action.** Disposable Stage 4 CHECK/four-policy and original Forge equipment regression.
+
+#### 10C signed evidence · 2026-11-30 Central
+
+Executable `6d49bb4e875c0e6a279d92ac429a75f4d626e15f` passed 6/6 inherited 10A, 5/5 inherited 10B and 5/5 new 10C outcomes in [run 46578864790, job 142408080697](https://github.com/bob8675309/DNDNEXT/actions/runs/46578864790/job/142408080697). Two isolated Next and Chromium phases reused the same signed PostgreSQL fixture and canonical character. Original inventory entry, centered global Profile, real PDFs and stale same-JWT export denials, merchant Profile→Shop→Profile and original route cleanup were verified. Both phases passed their browser isolation checks and the job verified teardown. The 94-row #345 manifest, archived components and active app sources remain unchanged. Earlier failures and exact Stage 4 boundaries are in the [10C dossier](research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md). Option A remains 12/34. Production SQL, deployments, merges and paid services were unused.
+
+**One next action.** Disposable Stage 4 CHECK/four-policy and original Forge equipment regression.
