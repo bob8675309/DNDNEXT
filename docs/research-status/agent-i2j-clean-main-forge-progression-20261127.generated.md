@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `3cec6b8aa1e0d34f5772115cc209743b74241037` |
+| Exact source commit represented by this archive snapshot | `f4113942e5c60b20c3ed1f08fab12ec89daa0708` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | docs(forge): record Stage 4 acceptance and inherited browser retry |
-| Files changed relative to main | 382 (137 non-docs; 245 docs) |
-| Last source commit | 5 files (0 non-docs; 5 authored docs) |
+| Last source commit title | test(forge): assert the settled anonymous NPC manager after logout |
+| Files changed relative to main | 384 (137 non-docs; 247 docs) |
+| Last source commit | 8 files (1 non-docs; 7 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,9 +19,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_TRANCHE10D_EXECUTION_2026-11-30.md`
+- `docs/research/I2J_FORGE_TRANCHE10B_EXECUTION_2026-11-29.md`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
+- `docs/research/forge-logout-prior-handoffs/tranche10d-ACTIVE_WORK.md`
+- `docs/research/forge-logout-prior-handoffs/tranche10d-HANDOFF_LOG.md`
+- `scripts/integration/tranche10b/signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -75,7 +78,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_OPTION_A_ACCOUNT_WRITER_COVERAGE_2026-11-11.json`
-- … 332 more
+- … 334 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
