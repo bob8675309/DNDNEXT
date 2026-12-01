@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `6d49bb4e875c0e6a279d92ac429a75f4d626e15f` |
+| Exact source commit represented by this archive snapshot | `aa5e7a36ac7dbe053571a982e2f066756c8b3c30` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Run inherited and global Profile browsers in isolated Next phases |
+| Last source commit title | Record signed global Profile and inventory acceptance |
 | Files changed relative to main | 374 (133 non-docs; 241 docs) |
-| Last source commit | 3 files (2 non-docs; 1 authored docs) |
+| Last source commit | 5 files (0 non-docs; 5 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,9 +17,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md`
-- `scripts/integration/tranche10a/browser.mjs`
-- `scripts/integration/tranche10a/signed.mjs`
+- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
+- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
 
 ## Research-branch change inventory versus main
 
