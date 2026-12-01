@@ -14,7 +14,7 @@ const stock = "00000000-0000-0000-0000-000000009871";
 const originalItem = "00000000-0000-0000-0000-000000009872";
 const select = (table, where = "true") => `SELECT * FROM ${table} WHERE ${where}`;
 const digest = queries => db(`SELECT md5(jsonb_build_array(${queries.map(query =>
-  `(SELECT coalesce(jsonb_agg(to_jsonb(row) ORDER BY to_jsonb(row)::text),'[]'::jsonb) FROM (${query}) row)`
+  `(SELECT coalesce(jsonb_agg(to_jsonb(probe) ORDER BY to_jsonb(probe)::text),'[]'::jsonb) FROM (${query}) AS probe)`
 ).join(",")})::text);`);
 
 const stable = [
@@ -153,8 +153,9 @@ async function run(input) {
   assert.deepEqual([item.user_id, item.owner_type, item.owner_id, item.item_id, item.quantity, item.is_equipped,
     item.card_payload.startingEquipment, item.card_payload.startingEquipmentScope, item.card_payload.startingEquipmentOption],
     [creator.id, "character", character, "training-dagger", 1, false, true, "class", "A"]);
-  const signedNarrative = success(await rpc(creator.api, "get_character_editor_narrative_v1", { p_character_id: character }));
-  assert.ok(JSON.stringify(signedNarrative).includes(narrative));
+  const story = actor => actor.api.from("character_backstory_secrets").select("secret_text").eq("character_id", character);
+  assert.deepEqual(success(await story(creator)), [{ secret_text: narrative }]);
+  assert.deepEqual(success(await story(outsider)), []);
   assert.doesNotMatch(db(`SELECT sheet FROM public.character_sheets WHERE ${where};`), /TR10D synthetic creator-private Story/);
   milestone("FORGE", "Same failed nonce now creates one source-materialized item, zero-copper package, canonical Sheet, creator Story and creation event");
 
@@ -180,6 +181,7 @@ async function run(input) {
     assert.deepEqual(await rowsFor(delegate, item.id), [], "A foreign grant alone must not pass the item account-owner prerequisite");
     const sheet = success(await delegate.api.from("character_sheets").select("sheet").eq("character_id", character).maybeSingle());
     assert.equal(sheet?.sheet?.marker, edit ? marker : undefined);
+    assert.deepEqual(success(await story(delegate)), []);
   }
   assert.deepEqual(await rowsFor(outsider, item.id), []);
   const revoked = signedState();
