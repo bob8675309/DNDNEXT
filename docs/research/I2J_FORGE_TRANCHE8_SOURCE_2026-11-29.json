@@ -2008,7 +2008,11 @@
             "candidateBlob": "e0dfbbc6f648ae74905178a1d1167f54bb174b3f",
             "next": {
               "priorCandidatePath": "docs/research/tranche10d-prior-handoffs/tranche10c-ACTIVE_WORK.md",
-              "candidateBlob": "486d50c6103ce8e9c9344f7a269ac7b973c2b778"
+              "candidateBlob": "486d50c6103ce8e9c9344f7a269ac7b973c2b778",
+              "next": {
+                "priorCandidatePath": "docs/research/forge-logout-prior-handoffs/tranche10d-ACTIVE_WORK.md",
+                "candidateBlob": "fc9808215829a7c4e990721dc03394789308c348"
+              }
             }
           }
         }
@@ -2028,7 +2032,11 @@
             "candidateBlob": "d48d95eece9406e9d968d0d54fdf6abba1580894",
             "next": {
               "priorCandidatePath": "docs/research/tranche10d-prior-handoffs/tranche10c-HANDOFF_LOG.md",
-              "candidateBlob": "522e5389324a0f36db1b19db902ab1afa33dfbb7"
+              "candidateBlob": "522e5389324a0f36db1b19db902ab1afa33dfbb7",
+              "next": {
+                "priorCandidatePath": "docs/research/forge-logout-prior-handoffs/tranche10d-HANDOFF_LOG.md",
+                "candidateBlob": "7087ef41fff335964eea8d5e405b88f779ff267b"
+              }
             }
           }
         }

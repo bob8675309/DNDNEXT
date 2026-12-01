@@ -180,16 +180,48 @@ export async function runProfileAcceptance({
   await exactText(page, "Requested character is unavailable.").waitFor();
   assert.equal(await open.count(), 0);
  }
- await page.evaluate(() => window.__sb.auth.signOut());
- await page.goto(url, { waitUntil: "domcontentloaded" });
- await page.waitForFunction(() => Boolean(window.__sb));
- assert.equal(await page.evaluate(async () => (await window.__sb.auth.getSession()).data.session), null);
- await page.locator(".npcs-page-root").waitFor();
- await page.getByText("Loading NPC data…", { exact: true }).waitFor({ state: "detached" });
- assert.equal(await page.getByTestId("t25-selected-character").count(), 0);
- assert.equal(await open.count(), 0);
- assert.equal(await profile.count(), 0);
- assert.equal(await exactText(page, tokens.gmSecret).count(), 0);
+ const expectAnonymousManager = async () => {
+  await page.waitForFunction(() => Boolean(window.__sb));
+  const session = await page.evaluate(async () => {
+   const { data, error } = await window.__sb.auth.getSession();
+   return { signedIn: data.session !== null, error: error?.message ?? null };
+  });
+  assert.deepEqual(session, { signedIn: false, error: null });
+  // The original manager returns this branch once loading finishes with an
+  // empty roster. Its populated/loading root is absent in the settled view.
+  await exactText(page.locator(".npcs-page"), "No NPCs or merchants found.").waitFor();
+  assert.equal(page.url(), url, "The anonymous request must stay on the focused NPC URL");
+  assert.equal(await page.locator(".npcs-page-root").count(), 0);
+  await page.getByText("Loading NPC data…", { exact: true }).waitFor({ state: "detached" });
+  assert.equal(await page.getByTestId("t25-selected-character").count(), 0);
+  assert.equal(await open.count(), 0);
+  assert.equal(await profile.count(), 0);
+  assert.equal(await story.count(), 0);
+  assert.equal(await print.count(), 0);
+  const visibleText = await page.locator("body").innerText();
+  const fieldValues = await page.locator("input,textarea").evaluateAll(fields => fields.map(field => field.value));
+  for (const value of [tokens.gmSecret, tokens.story, tokens.narrative, tokens.clue, "TR10_CANONICAL_SHEET"]) {
+   assert.ok(!visibleText.includes(value) && fieldValues.every(field => !field.includes(value)),
+    "Anonymous manager retained content from the focused private character");
+  }
+ };
+
+ await visit("gm");
+ await exactText(profile, tokens.gmSecret).waitFor();
+ await story.waitFor();
+ await expectValue(story, tokens.story);
+ const documentStart = await page.evaluate(() => performance.timeOrigin);
+ assert.ifError(await page.evaluate(async () => (await window.__sb.auth.signOut()).error?.message ?? null));
+ await expectAnonymousManager();
+ assert.equal(await page.evaluate(() => performance.timeOrigin), documentStart,
+  "The mounted manager must evict private state without a page reload");
+
+ const anonymousLoad = await page.goto(url, { waitUntil: "domcontentloaded" });
+ assert.equal(anonymousLoad?.status(), 200, "Anonymous focused manager document response");
+ assert.equal(await page.evaluate(() => JSON.parse(document.getElementById("__NEXT_DATA__").textContent).page),
+  "/__tranche10a_npcs", "The focused request must render the source-derived research manager");
+ await expectAnonymousManager();
+ console.log("::notice title=Tranche 10B anonymous manager::Focused NPC route returned HTTP 200 and the original empty roster. GM Secret and creator Story were evicted before reload and stayed absent afterward.");
  console.log("PASS TR10B-PROFILE-PRINT: complete original Profile and role-gated Sheet mounted in the full manager; genuine GM and coeditor three-page PDFs preserve their distinct data contracts.");
 
  await visit("creator");
