@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `aa5e7a36ac7dbe053571a982e2f066756c8b3c30` |
+| Exact source commit represented by this archive snapshot | `0b1b093b617383c71faf1f2abaa85d222e57ad4f` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Record signed global Profile and inventory acceptance |
-| Files changed relative to main | 374 (133 non-docs; 241 docs) |
-| Last source commit | 5 files (0 non-docs; 5 authored docs) |
+| Last source commit title | test(forge): join original Stage 4 inventory to signed Forge authority |
+| Files changed relative to main | 382 (137 non-docs; 245 docs) |
+| Last source commit | 13 files (5 non-docs; 8 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,19 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md`
+- `docs/research/I2J_FORGE_TRANCHE10D_EXECUTION_2026-11-30.md`
+- `docs/research/I2J_FORGE_TRANCHE10D_SOURCE_2026-11-30.json`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
+- `docs/research/tranche10d-prior-handoffs/tranche10c-ACTIVE_WORK.md`
+- `docs/research/tranche10d-prior-handoffs/tranche10c-HANDOFF_LOG.md`
+- `scripts/audits/test_forge_tranche10d.mjs`
+- `scripts/audits/verify_forge_tranche10d.mjs`
+- `scripts/integration/tranche10d/composition.mjs`
+- `scripts/integration/tranche10d/signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -75,7 +83,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_OPTION_A_ACCOUNT_WRITER_COVERAGE_2026-11-11.json`
-- … 324 more
+- … 332 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
