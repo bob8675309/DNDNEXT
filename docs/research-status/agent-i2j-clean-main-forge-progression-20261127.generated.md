@@ -5,19 +5,25 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `131b5d6b00b2269899fc7fc2a53f04d205a6188e` |
+| Exact source commit represented by this archive snapshot | `6784dd80ac4d1003af73aff00352f1f2af8cfdbb` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): retain the exact anonymous GM Secret denial assertion |
+| Last source commit title | test(forge): wait for original overlay focus restoration after Escape |
 | Files changed relative to main | 384 (137 non-docs; 247 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit | 7 files (1 non-docs; 6 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/integration/tranche10b/signed.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/I2J_FORGE_TRANCHE10B_EXECUTION_2026-11-29.md`
+- `docs/research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md`
+- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
+- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
+- `scripts/integration/tranche10c/signed.mjs`
 
 ## Research-branch change inventory versus main
 
