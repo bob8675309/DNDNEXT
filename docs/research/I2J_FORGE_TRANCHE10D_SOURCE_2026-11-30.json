@@ -1,0 +1,45 @@
+{
+  "base": "aa5e7a36ac7dbe053571a982e2f066756c8b3c30",
+  "originalCommit": "4f5f8ff7587aff1a68f21581ad68a4752789f54a",
+  "c34Commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+  "i1dCommit": "79c9607d12c6bc186f8208d9a3e715242060d806",
+  "stages": {
+    "sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql": "9dfe44eee49df6ead8c8ccfc7a0454a996b8bee3",
+    "sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql": "afdd2849c3ae2be5929fd8c11c9b4e19f4f6a7ac",
+    "sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql": "01e48823ac3a46aa5880e98200e97c2595501ce7",
+    "sql/candidates/20261105_inventory_character_owner_constraint_and_dml_review_v1.sql": "4532ddb8db642d0d0ab14646a3e87c034d4134c6"
+  },
+  "archives": {
+    "docs/research/pr345-original/scripts/release/c33_compose_disposable_joint_sql.mjs.txt": "1c677929faebf9fb31fbdacdde790ab2b63ee26c",
+    "docs/research/pr345-original/scripts/fixtures/c33_atomic_preprivacy_inventory_pg17.sql.txt": "bab4b9f1ae5f923fcbebbe23d7ebd5df87b8387d",
+    "docs/research/pr345-original/scripts/release/test_c33_compose_disposable_joint_sql.mjs.txt": "d97b31e3f05bbbe13124626d3bc9f02ac7756f62"
+  },
+  "held": {
+    "scripts/integration/c34/fixtures/forge_creation_replay_local_auth_pr351_pg17.sql": "aa701c679712475cd4f04d4e0a01fedc4616bafa",
+    "scripts/integration/c34/t31_disposable_game_manager_role_unification_pg17.sql": "46da7b3b33730df6f739e850c1c09b35699f040b",
+    "scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql": "12612c4acbe861817037e1ab5a79ddb7c40a55e9",
+    "scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql": "9c479d3f044268f73da3a5515d229096ce03f94a",
+    "scripts/fixtures/forge_creation_original_functions_pg17.sql": "6c64683e14ee148daf5c874a7e6e3c7ff606138c",
+    "scripts/fixtures/forge_materializer_local_auth_extension_pg17.sql": "dad4f97a1a9ba8a2ed99b8ba8b6ac6cdd534103e",
+    "scripts/fixtures/forge_materializer_original_functions_pg17.sql": "d6f5ac4f0cfd571edaa926b4168847eb85e18640",
+    "scripts/fixtures/forge_owner_constraint_original_inventory_handlers_pg17.sql": "aafbfea03d565dfaa1599875ab49c3c485611c51"
+  },
+  "candidate": {
+    "sql/candidates/20261105_player_creation_immutable_intent_v1.sql": "99bceee24c1718570237e70a65fe3172f4c9fbc9",
+    "sql/candidates/20261109_player_story_complete_intent_i1c_research.sql": "91f5fb918bf205f2d4462e2ff0089f656601328e",
+    "scripts/fixtures/i1d_forge_story_inventory_setup_pg17.sql": "fff1f4e507ec7446ff760d3cde3eba80eace0153",
+    "scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs": "7efa461e82bc1f9ca5f933c4b17bee7e18d09c4c"
+  },
+  "outcomes": [
+    "LEGACY",
+    "ATOMIC-RED",
+    "ATOMIC-COMMIT",
+    "SIGNED-ROLLBACK",
+    "FORGE",
+    "REPLAY",
+    "SCOPED-READ",
+    "DIRECT-DML",
+    "MANAGERS",
+    "PRESERVATION"
+  ]
+}

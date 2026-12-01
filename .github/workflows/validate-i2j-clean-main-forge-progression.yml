@@ -647,3 +647,76 @@ jobs:
           test ! -e pages/__tranche10c_inventory.jsx
           git diff --exit-code -- pages components utils styles package.json package-lock.json
           echo '::notice title=Tranche 10A teardown::No tranche 10A project containers remain. Temporary source tree absent and active application files unchanged.'
+  tranche10d-stage4-atomic:
+    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_TRANCHE10D_CONFIRM: DISPOSABLE_10D_PG17_ONLY
+      DNDNEXT_TRANCHE10D_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          path: tr10d-c34-input
+          persist-credentials: false
+      - name: Check exact sources and verifier negative cases
+        run: |
+          node --test scripts/audits/test_forge_tranche10d.mjs
+          node scripts/audits/verify_forge_tranche10d.mjs sources tr10d-c34-input
+          node --check scripts/integration/tranche10d/composition.mjs
+          node --check scripts/integration/tranche10d/signed.mjs
+      - name: Install existing pinned project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure independent pre-Stage-1 PostgreSQL 17 fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/tr10d-stack/supabase"
+          cat > "$RUNNER_TEMP/tr10d-stack/supabase/config.toml" <<'TOML'
+          project_id = "tranche10d-stage4-atomic-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start isolated PostgreSQL 17, GoTrue and PostgREST
+        run: |
+          cd "$RUNNER_TEMP/tr10d-stack"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original four-stage atomic transaction and signed Forge inventory acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          node scripts/integration/tranche10d/signed.mjs tr10d-c34-input 2>&1 | tee "$RUNNER_TEMP/tr10d.log"
+          node scripts/audits/verify_forge_tranche10d.mjs markers "$RUNNER_TEMP/tr10d.log"
+      - name: Stop and discard disposable database and Auth
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/tr10d-stack/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/tr10d-stack"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify Stage 4 teardown and source preservation
+        if: always()
+        run: |
+          test -z "$(docker ps -a --filter name=tranche10d-stage4-atomic-local --format '{{.Names}}')"
+          test -z "$(docker volume ls --filter name=tranche10d-stage4-atomic-local --format '{{.Name}}')"
+          if compgen -G "$RUNNER_TEMP/tranche10d-sources-*" > /dev/null; then exit 1; fi
+          test ! -e "$RUNNER_TEMP/tr10d-env"
+          git diff --exit-code aa5e7a36ac7dbe053571a982e2f066756c8b3c30 HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original
+          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and active application sources match the 10C archive.'
