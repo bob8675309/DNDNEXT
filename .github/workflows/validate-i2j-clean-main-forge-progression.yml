@@ -718,5 +718,7 @@ jobs:
           test -z "$(docker volume ls --filter name=tranche10d-stage4-atomic-local --format '{{.Name}}')"
           if compgen -G "$RUNNER_TEMP/tranche10d-sources-*" > /dev/null; then exit 1; fi
           test ! -e "$RUNNER_TEMP/tr10d-env"
-          git diff --exit-code aa5e7a36ac7dbe053571a982e2f066756c8b3c30 HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original
+          base=aa5e7a36ac7dbe053571a982e2f066756c8b3c30
+          git fetch --no-tags --depth=1 origin "$base"
+          git diff --exit-code "$base" HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original
           echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and active application sources match the 10C archive.'

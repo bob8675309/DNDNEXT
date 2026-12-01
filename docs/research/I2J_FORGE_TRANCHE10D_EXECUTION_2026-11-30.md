@@ -26,6 +26,23 @@ For the transaction negative control a separate in-memory SQL batch inserts one 
 
 Row digests cover inventory, catalogs, stock, merchant and unrelated NPC narratives, along with canonical character, Sheet, permissions, progression, spells, currency, events and account rows. Post-install digests also cover private Story and the nonce reservation. The pre-commit rollback compares constraint definitions, policy definitions, column/table ACLs and relation/function existence. The source composer separately checks row counts and digests for its four protected tables. Signed failures/replays and inventory probes compare before/after digests around the defined state transitions. The job checks project Docker containers and volumes and removal of the temporary SQL tree.
 
+## Signed execution receipt
+
+GitHub Actions job [142436074591](https://github.com/bob8675309/DNDNEXT/actions/runs/46587266618/job/142436074591) executed the exact signed runner at `6384a17bd9a9503d6e048212633e4315655049e9` and published all ten outcomes in order. Its service start and stop steps passed. The final source-preservation step exited 128 after the project container, volume and scratch-tree checks because the shallow checkout did not contain the comparison base. The follow-up fetches only that pinned base for the Git tree comparison. The signed runner and assertions are identical across that workflow fix.
+
+| Outcome | Executed evidence |
+|---|---|
+| LEGACY | Genuine signed original v3 hit SQLSTATE `23514` for `inventory_items_owner_type_chk` and preserved the original snapshot. |
+| ATOMIC-RED | Original bundle reached postflight, then injected `P0001` rolled back pending DDL, ACL and rows. |
+| ATOMIC-COMMIT | The unchanged composer bundle installed all four stages in one transaction and retained four policies and the newer validated CHECK. |
+| SIGNED-ROLLBACK | The original deferred writer rejected an invalid package with `P0001` and rolled back Story, currency, gear, account, event and nonce. |
+| FORGE | The formerly rejected nonce created canonical gear, package currency, one creation event and a creator-only Story. |
+| REPLAY | Identical intent returned the same ID and full snapshot. Changed Story returned `22023`. |
+| SCOPED-READ | Map of inventory/edit/conversion and item account ownership behaved as defined by Stage 4. A revoked creator's replay returned `42501`. |
+| DIRECT-DML | Character mint denied `42501`. Laundering and delete affected zero rows. Three historical self-account ownership categories retained DML. |
+| MANAGERS | Admin, GM and DM signed CRUD passed. Uppercase, unknown, outsider and same-session demoted actors were denied. |
+| PRESERVATION | Protected row digests and the four installed body fingerprints matched. |
+
 ## Remaining gates
 
 | Area | Exact sources and evidence to carry into a coordinated test |
