@@ -51,6 +51,7 @@ export async function runGlobalAcceptance(context) {
  }, id);
 
  await goto("gm");
+ const profileOpener = await open.elementHandle();
  await openCharacter(name);
  await visible(dialog, managerSecret).waitFor();
  await story.waitFor();
@@ -60,7 +61,11 @@ export async function runGlobalAcceptance(context) {
  assert.equal(await dialog.evaluate(node => node.contains(document.activeElement)), true);
  await page.keyboard.press("Escape");
  await dialog.waitFor({state:"detached"});
+ // The original overlay restores focus in a passive effect cleanup, which
+ // can run after React removes the dialog from the DOM.
+ await page.waitForFunction(button => button === document.activeElement, profileOpener);
  assert.equal(await open.evaluate(node => node === document.activeElement), true);
+ await profileOpener.dispose();
  await openCharacter(name);
  await close.click();
  await dialog.waitFor({state:"detached"});
