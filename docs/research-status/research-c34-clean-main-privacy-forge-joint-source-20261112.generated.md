@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `1584e0dbf73576bcdb21ce32a15bbd778fe1937a` |
+| Exact source commit represented by this archive snapshot | `3dfdb7b12875cea2be27bd8d27eb409810d3d2cf` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): record historical signed receipt retrieval boundary |
+| Last source commit title | docs(c34): recover historical signed job log access |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
