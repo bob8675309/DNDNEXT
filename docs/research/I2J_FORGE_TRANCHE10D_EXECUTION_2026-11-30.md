@@ -43,6 +43,10 @@ GitHub Actions job [142436074591](https://github.com/bob8675309/DNDNEXT/actions/
 | MANAGERS | Admin, GM and DM signed CRUD passed. Uppercase, unknown, outsider and same-session demoted actors were denied. |
 | PRESERVATION | Protected row digests and the four installed body fingerprints matched. |
 
+The follow-up head `d80dd55eff971157769c9a6c12e4a0197db0c2ef` repeated all ten signed outcomes and passed exact-base source and teardown checks. GitHub confirmed zero project containers or volumes and removal of the scratch SQL tree and local environment export. The inherited browser job separately timed out waiting for the logged-out NPC page at `scripts/integration/tranche10b/signed.mjs:187`. Its cleanup succeeded. The managed GitHub API denied the same-run retry, so a documentation-only receipt triggers a fresh branch run with the original browser assertions intact. [Stage 4 job](https://github.com/bob8675309/DNDNEXT/actions/runs/46587652104/job/142437368391) · [Inherited browser job](https://github.com/bob8675309/DNDNEXT/actions/runs/46587652104/job/142437368397)
+
+Final source recheck observed #379 at `3dd7f801c512979b8bdc79d0a2038c1182ee5ed2`. Its delta from `ca99f6b1` was also confined to the existing J168 custody dossier, so the C34 executable pin stays `ce2e0cee3b33fa2c665db96b24189debe0d1947b`.
+
 ## Remaining gates
 
 | Area | Exact sources and evidence to carry into a coordinated test |
