@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `7d33d535813863a54dbb17cfc12137c810828c48` |
+| Exact source commit represented by this archive snapshot | `9b335752a1ca348bb0406a665b72b084f3bf662a` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): reconcile historical J166 rollback receipt |
+| Last source commit title | docs(c34): crosswalk historical J167 signed replay receipt |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
