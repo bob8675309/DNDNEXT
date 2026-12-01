@@ -198,6 +198,7 @@ export async function runProfileAcceptance({
   assert.equal(await profile.count(), 0);
   assert.equal(await story.count(), 0);
   assert.equal(await print.count(), 0);
+  assert.equal(await exactText(page, tokens.gmSecret).count(), 0);
   const visibleText = await page.locator("body").innerText();
   const fieldValues = await page.locator("input,textarea").evaluateAll(fields => fields.map(field => field.value));
   for (const value of [tokens.gmSecret, tokens.story, tokens.narrative, tokens.clue, "TR10_CANONICAL_SHEET"]) {
