@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `044234731675be0f0c4bed46c9353bc53a66fa09` |
+| Exact source commit represented by this archive snapshot | `ca99f6b15cd98df6ac50d10bc0cbc07ba5f74c31` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): reconcile replay helper source custody |
+| Last source commit title | docs(c34): reconcile signed replay invocation environment |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
