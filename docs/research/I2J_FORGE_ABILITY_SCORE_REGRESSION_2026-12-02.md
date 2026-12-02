@@ -1,0 +1,51 @@
+# Character Forge ability-score regression
+
+Baseline `4431364591aa388ccccf2e4bd1fb0247971d2364` on `agent/i2j-clean-main-forge-progression-20261127`. This independent assignment adds tests for the current runtime. Tranche 10F remains outstanding.
+
+## Scope and test evidence
+
+The existing creation tests cover the generic sheet builder, class defaults and background boosts. The existing Forge and realistic dice validators also check draft wiring, tray and drop hooks, artwork, CSS and the Ability Guide by source inspection. The added tests use fixed dice sequences in the actual utilities and drive current React components in Chromium.
+
+| Method | Executed assertions |
+| --- | --- |
+| Standard 3d6 | Six exact totals, extrema 3 and 18, no dropped die, six unique allocations, guide and tooltip math, restored assignments after reload. |
+| 4d6 drop lowest | Exact dropped index for ties and all-equal rolls, representative totals at both bounds, drag into a slot, swap assigned dice, move into an empty slot, return a die, and reset allocation, selection and die IDs on reroll. |
+| Point Buy | All eight prices, legal 8–15 range, integer-only inputs, exact 27-point budget, overspend rejection, refund, ability-step gating and reload. |
+| Standard Class Array | Known Wizard and Fighter spreads, read-only inputs, class change applying the correct spread, ability modifiers and derived sheet data. |
+| Manual Assign | Valid scores 1–20, +2/+1 with distinct abilities, three distinct +1 choices, capped bonuses, restored entries and bonus choices, Bonus Feat routing and selected-feat restoration. See the manual maximum issue below. |
+
+A full-motion Chromium case waits for the real dice animation to settle and assigns two identically scored dice by their distinct IDs. Reduced-motion cases use Playwright drag events and clicks against the same tray and assigned-die components. The suite compares the displayed guide and modifier to known fixture scores and checks the actual outgoing sheet for ability scores, HP, maximum HP, spell save DC and spell attack bonus. Draft checks cover full allocations, obsolete roll IDs and isolation between localStorage scopes. Browser sessions require zero page errors, external requests and failed HTTP responses.
+
+The browser mounts the actual Ability Step, Ability Guide and Species Bonus panel with the actual controller and derived model. The loopback host supplies a fictional draft, two class catalog entries and one Lucky feat entry. Test class buttons call the actual controller because the enclosing Forge modal and class-selection pane are outside this fixture. The fixture drives the dice generator using scoped random draws and reads the generated sheet before submission. No database, signed authentication or saved-character UI is exercised.
+
+Node.js 22.23.5 passed 7 new utility tests and 6 existing creation, draft, Forge and dice checks. Chromium 156.0.8078.79 with Playwright Core 1.56.1 passed all 12 top-level cases. Five nested assertions executed and reproduced the known discrepancies recorded below. They are reported as TODO in TAP. There were zero unexpected failures.
+
+## Confirmed defects and proposed corrections
+
+| Observed in Chromium | Minimal proposed correction |
+| --- | --- |
+| Manual Assign accepts 30 in the input. The guide and calculated sheet use 20. | Confirm the supported Manual Assign range and share it across the input, normalized base score, validation and sheet derivation. Apply the bonus cap as a separate rule. |
+| A class change replaces a completed 27-point spread with the class array. It also replaces a manually entered Strength of 19 with 8. Both method labels remain selected. | Recompute base scores on class change only for Standard Class Array. Promote both regression assertions after correction. |
+| A restored allocation can reuse one valid roll ID in all six slots and satisfy the rolled assignment check. The ordinary drag and select path keeps IDs distinct. | Reuse one strict allocation check in restoration and completion. Require one present, distinct ID per slot for completion and discard invalid restored assignments. |
+| Reload hides all six revealed totals when the player has yet to assign one. The saved pool still contains the same dice. | Persist explicit reveal state with the current pool and clear it on initial method selection or full reset. |
+
+The release-relevant components, rules, styling, artwork, SQL, workflows and dependencies were unchanged. Corrective application changes are deferred. **Next Forge task** · preserve Point Buy and Manual Assign entries when the player changes class, while keeping automatic Standard Class Array placement.
+
+## Reproduction
+
+Use locked application packages and the existing browser tooling. Run from the repository root with Node 22.
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+node --loader ./scripts/node_relative_js_loader.mjs --test \
+  scripts/test_forge_ability_scores.mjs \
+  scripts/test_character_creation.mjs \
+  scripts/test_npc_forge_character_creation.mjs \
+  scripts/validate_forge_review_draft_runtime.mjs
+node --test scripts/validate_realistic_dice_core.mjs \
+  scripts/validate_unified_character_forge.mjs \
+  scripts/validate_character_forge_resilience.mjs
+FORGE_BROWSER_TOOL_ROOT=/workspace/.dndnext-forge-browser-tools \
+FORGE_BROWSER_CHROME=/usr/bin/chromium \
+node --test scripts/browser/verify_forge_ability_scores_dom.mjs
+```

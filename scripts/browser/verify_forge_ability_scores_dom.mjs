@@ -1,0 +1,415 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { readFile, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { after, before, test } from "node:test";
+
+const repo = fileURLToPath(new URL("../../", import.meta.url));
+const toolsRoot = process.env.FORGE_BROWSER_TOOL_ROOT;
+const chrome = process.env.FORGE_BROWSER_CHROME;
+assert.ok(toolsRoot && path.isAbsolute(toolsRoot), "Set FORGE_BROWSER_TOOL_ROOT to the existing esbuild and Playwright tools directory");
+assert.ok(chrome && path.isAbsolute(chrome), "Set FORGE_BROWSER_CHROME to an installed Chromium binary");
+const requireTools = createRequire(path.join(toolsRoot, "forge-ability-tools.cjs"));
+const { chromium } = requireTools("playwright-core");
+const { build } = requireTools("esbuild");
+
+const scores = ["Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"];
+const keys = ["str", "dex", "con", "int", "wis", "cha"];
+const wizardArray = [8, 12, 13, 15, 14, 10];
+const fighterArray = [15, 14, 13, 8, 10, 12];
+const triples = [[1, 1, 1], [1, 2, 3], [1, 3, 5], [2, 4, 6], [4, 5, 6], [6, 6, 6]];
+const quads = [[6, 1, 4, 1], [6, 5, 4, 2], [1, 1, 1, 1], [6, 6, 6, 6], [2, 2, 3, 2], [2, 4, 4, 4]];
+const slot = (page, key) => page.locator(".npc-forge-ability-wall__row.is-" + key);
+const score = (page, index) => page.getByRole("spinbutton", { name: scores[index] + " base score" });
+const die = (page, total) => page.getByRole("button", { name: "Rolled total " + total + ". Unassigned.", exact: true });
+const state = async (page) => JSON.parse(await page.locator("#forge-ability-state").textContent());
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const storageKey = "dndnext:player-character-forge:draft:v1:ability-regression";
+const rows = {
+  class_catalog_preferred: [
+    { id: "ability-fighter", class_key: "fighter", class_name: "Fighter", source: "XPHB", ruleset: "vanilla",
+      hit_die: 10, primary_abilities: ["str"], saving_throws: ["str", "con"], raw_payload: {} },
+    { id: "ability-wizard", class_key: "wizard", class_name: "Wizard", source: "XPHB", ruleset: "vanilla",
+      hit_die: 6, primary_abilities: ["int"], saving_throws: ["int", "wis"], spellcasting_ability: "int",
+      caster_progression: "full", raw_payload: {} },
+  ],
+  character_option_catalog_preferred: [
+    { id: "ability-lucky", option_key: "lucky", option_type: "feat", name: "Lucky", source: "XPHB", category: "Origin", raw_payload: {} },
+  ],
+  items_catalog: [],
+};
+let browser;
+let server;
+let origin;
+let scratch;
+
+before(async () => {
+  scratch = await mkdtemp(path.join(tmpdir(), "dndnext-forge-abilities-"));
+  const bundle = path.join(scratch, "abilities.js");
+  server = createServer();
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  origin = "http://127.0.0.1:" + server.address().port;
+  await build({
+    absWorkingDir: repo, entryPoints: ["scripts/browser/forge_ability_scores_dom.jsx"],
+    outfile: bundle, bundle: true, jsx: "automatic", loader: { ".js": "jsx" }, target: "chrome120",
+    define: {
+      "process.env.NODE_ENV": '"production"',
+      "process.env.NEXT_PUBLIC_SUPABASE_URL": JSON.stringify(origin),
+      "process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY": '"local-ability-fixture-only"',
+    },
+  });
+  const js = await readFile(bundle);
+  const css = await readFile(path.join(scratch, "abilities.css"));
+  server.on("request", (req, res) => {
+    const pathname = new URL(req.url, origin).pathname;
+    const table = pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
+    if (req.method === "GET" && Object.hasOwn(rows, table)) {
+      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(rows[table]));
+    } else if (req.method === "GET" && pathname === "/") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><link rel="stylesheet" href="/abilities.css"><title>Forge ability regression</title><div id="forge-fixture"></div><script src="/abilities.js"></script>');
+    } else if (req.method === "GET" && pathname === "/abilities.js") {
+      res.writeHead(200, { "Content-Type": "application/javascript" }).end(js);
+    } else if (req.method === "GET" && pathname === "/abilities.css") {
+      res.writeHead(200, { "Content-Type": "text/css" }).end(css);
+    } else {
+      res.writeHead(404).end();
+    }
+  });
+  browser = await chromium.launch({ executablePath: chrome, headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+});
+
+after(async () => {
+  await browser?.close();
+  if (server?.listening) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  if (scratch) await rm(scratch, { recursive: true, force: true });
+});
+
+async function withPage(run, { reducedMotion = "reduce", draft = null } = {}) {
+  const context = await browser.newContext({ reducedMotion, viewport: { width: 1550, height: 1040 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(10000);
+  const browserErrors = [];
+  const external = [];
+  const unexpectedResponses = [];
+  try {
+    if (draft) await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: storageKey, value: draft });
+    page.on("pageerror", (error) => browserErrors.push(error.message));
+    page.on("response", (response) => {
+      if (!response.ok()) unexpectedResponses.push(response.status() + " " + response.url());
+    });
+    await page.route("**/*", (route) => {
+      if (new URL(route.request().url()).origin === origin) return route.continue();
+      external.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto(origin);
+    await waitForWizard(page);
+    await run(page);
+  } finally {
+    await context.close();
+    assert.deepEqual(browserErrors, []);
+    assert.deepEqual(external, []);
+    assert.deepEqual(unexpectedResponses, []);
+  }
+}
+
+function waitForWizard(page) {
+  return page.waitForFunction(() => JSON.parse(document.querySelector("#forge-ability-state")?.textContent || "{}").selectedClass === "wizard");
+}
+
+async function reloadDraft(page) {
+  await page.reload();
+  await waitForWizard(page);
+}
+
+async function chooseDice(page, method, groups) {
+  await page.evaluate((groups) => window.queueForgeAbilityDice(groups), groups);
+  await button(page, method).click();
+  assert.equal(await page.getByRole("button", { name: "Roll dice first" }).count(), 6);
+  await page.evaluate((groups) => window.queueForgeAbilityDice(groups), groups);
+  await button(page, "Roll Dice").click();
+}
+
+async function assign(page, total, key) {
+  await die(page, total).click();
+  await slot(page, key).getByRole("button", { name: "Place selected die" }).click();
+}
+
+async function expectScores(page, values) {
+  assert.deepEqual(await Promise.all(scores.map((_, index) => score(page, index).inputValue())), values.map(String));
+}
+
+function expectSheet(snapshot, expected, hp, spell) {
+  assert.deepEqual(keys.map((key) => snapshot.finalAbilities[key]), expected);
+  assert.deepEqual(keys.map((key) => snapshot.sheet.abilities[key].score), expected);
+  assert.equal(snapshot.sheet.hp, hp);
+  assert.equal(snapshot.sheet.maxHp, hp);
+  if (spell) assert.deepEqual([snapshot.sheet.spellcasting.spellSaveDc, snapshot.sheet.spellcasting.spellAttackBonus], spell);
+}
+
+async function expectGuide(page, index, value, modifier) {
+  await slot(page, keys[index]).hover();
+  const guide = page.locator(".npc-forge-ability-guide__focus");
+  assert.match(await guide.innerText(), new RegExp(scores[index] + "[\\s\\S]*Score " + value + "\\s+•\\s+Modifier " + (modifier.startsWith("+") ? "\\" : "") + modifier));
+  assert.ok(await guide.locator("li").count() >= 2);
+}
+
+test("3d6 allocates six totals, displays rules math, and persists assignments across reload", async () => withPage(async (page) => {
+  await chooseDice(page, "Standard 3d6", triples);
+  assert.ok((await state(page)).errors.includes("Assign all six generated totals."));
+  const expected = [3, 6, 9, 18, 12, 15];
+  for (const [index, total] of expected.entries()) await assign(page, total, keys[index]);
+  const complete = await state(page);
+  assert.equal(Object.keys(complete.allocation).length, 6);
+  assert.equal(new Set(Object.values(complete.allocation)).size, 6);
+  assert.ok(!complete.errors.includes("Assign all six generated totals."));
+  expectSheet(complete, expected, 11, [14, 6]);
+  await expectGuide(page, 3, 18, "+4");
+  const assigned = slot(page, "int").getByRole("button", { name: /^Rolled total 18/ });
+  await assigned.hover();
+  const tooltip = await assigned.getByRole("tooltip").textContent();
+  assert.match(tooltip, /3d6.*Dice: 6, 6, 6.*6 \+ 6 \+ 6 = 18/);
+  assert.doesNotMatch(tooltip, /Dropped:/);
+
+  await reloadDraft(page);
+  await page.locator("[data-forge-assigned-roll]").last().waitFor();
+  const restored = await state(page);
+  assert.deepEqual(restored.rolls, complete.rolls);
+  assert.deepEqual(restored.allocation, complete.allocation);
+  expectSheet(restored, expected, 11, [14, 6]);
+}));
+
+test("4d6 displays dropped math, supports drag swaps and returns, then resets on reroll", async () => withPage(async (page) => {
+  await chooseDice(page, "4d6 drop lowest", quads);
+  const original = await state(page);
+  assert.deepEqual(original.rolls.map(({ total, droppedIndex }) => [total, droppedIndex]), [[11, 1], [15, 3], [3, 0], [18, 0], [7, 0], [12, 0]]);
+  await die(page, 11).hover();
+  assert.match(await die(page, 11).getByRole("tooltip").textContent(), /Dropped: 1.*6 \+ 4 \+ 1 = 11/);
+  await die(page, 11).dragTo(slot(page, "str"));
+  await assign(page, 15, "dex");
+  const sourceDie = slot(page, "str").getByRole("button", { name: /^Rolled total 11/ });
+  await sourceDie.dragTo(slot(page, "dex"));
+  assert.deepEqual((await state(page)).allocation, { str: original.rolls[1].id, dex: original.rolls[0].id });
+  await slot(page, "dex").getByRole("button", { name: /^Rolled total 11/ }).dragTo(slot(page, "wis"));
+  assert.deepEqual((await state(page)).allocation, { str: original.rolls[1].id, wis: original.rolls[0].id });
+  assert.equal(await slot(page, "wis").getByLabel("Wisdom modifier +0").count(), 1);
+  await slot(page, "str").getByRole("button", { name: "Return rolled total 15 from Strength to the dice tray" }).click();
+  await die(page, 15).waitFor();
+  assert.deepEqual((await state(page)).allocation, { wis: original.rolls[0].id });
+  await die(page, 15).click();
+  assert.equal((await state(page)).selectedRollId, original.rolls[1].id);
+
+  await page.evaluate((quads) => window.queueForgeAbilityDice(quads.reverse()), quads);
+  await page.getByRole("button", { name: /Roll Again/ }).click();
+  const rerolled = await state(page);
+  assert.deepEqual(rerolled.rolls.map(({ total }) => total), [12, 7, 18, 3, 15, 11]);
+  assert.ok(rerolled.rolls.every(({ id }) => !original.rolls.some((roll) => roll.id === id)));
+  assert.deepEqual(rerolled.allocation, {});
+  assert.equal(rerolled.selectedRollId, "");
+  assert.equal(await page.locator("[data-forge-assigned-roll]").count(), 0);
+  assert.equal(await page.getByRole("button", { name: /^Rolled total.* Unassigned\.$/ }).count(), 6);
+  assert.ok(rerolled.errors.includes("Assign all six generated totals."));
+}));
+
+test("Point Buy enforces input bounds and exact budget, and restores spent points", async () => withPage(async (page) => {
+  await button(page, "Point Buy").click();
+  await expectScores(page, [8, 8, 8, 8, 8, 8]);
+  assert.equal(await score(page, 0).getAttribute("min"), "8");
+  assert.equal(await score(page, 0).getAttribute("max"), "15");
+  for (const value of ["7", "16", "8.5"]) {
+    await score(page, 0).fill(value);
+    assert.equal(await score(page, 0).inputValue(), "8");
+  }
+  const spent = [15, 14, 13, 12, 10, 8];
+  for (const [index, value] of spent.entries()) await score(page, index).fill(String(value));
+  assert.equal(await page.getByText("0 / 27 remaining").count(), 1);
+  assert.ok(!(await state(page)).errors.includes("Spend the full 27-point Point Buy budget."));
+  await score(page, 5).fill("9");
+  await expectScores(page, spent);
+  await score(page, 1).fill("13");
+  assert.equal(await page.getByText("2 / 27 remaining").count(), 1);
+  assert.ok((await state(page)).errors.includes("Spend the full 27-point Point Buy budget."));
+  await score(page, 5).fill("10");
+  await reloadDraft(page);
+  await page.getByText("0 / 27 remaining").waitFor();
+  await expectScores(page, [15, 13, 13, 12, 10, 10]);
+  expectSheet(await state(page), [15, 13, 13, 12, 10, 10], 17, [11, 3]);
+}));
+
+test("Standard Class Array switches class placement and keeps inputs read-only", async () => withPage(async (page) => {
+  await expectScores(page, wizardArray);
+  assert.deepEqual(await Promise.all(scores.map((_, index) => score(page, index).evaluate((input) => input.readOnly))), Array(6).fill(true));
+  await expectGuide(page, 0, 8, "-1");
+  expectSheet(await state(page), wizardArray, 17, [12, 4]);
+  await button(page, "Fighter").click();
+  await expectScores(page, fighterArray);
+  expectSheet(await state(page), fighterArray, 25);
+  assert.equal((await state(page)).sheet.spellcasting, null);
+  await button(page, "Wizard").click();
+  await expectScores(page, wizardArray);
+  await button(page, "Manual Assign").click();
+  await score(page, 0).fill("19");
+  await button(page, "Standard Class Array").click();
+  await expectScores(page, wizardArray);
+}));
+
+test("Manual Assign, bonus modes and guide stay consistent with the outgoing sheet", async () => withPage(async (page) => {
+  await button(page, "Manual Assign").click();
+  const entered = [1, 9, 13, 18, 20, 11];
+  for (const [index, value] of entered.entries()) await score(page, index).fill(String(value));
+  await expectScores(page, entered);
+  await expectGuide(page, 0, 1, "-5");
+  await expectGuide(page, 5, 11, "+0");
+  expectSheet(await state(page), entered, 17, [14, 6]);
+  const bonus = page.locator(".npc-forge-ability-bonus-card");
+  const choices = bonus.getByRole("combobox");
+  await choices.nth(0).selectOption("int");
+  await choices.nth(1).selectOption("int");
+  assert.ok((await state(page)).errors.some((error) => error.includes("Choose different abilities")));
+  await choices.nth(1).selectOption("con");
+  await bonus.getByRole("button", { name: /Add bonuses/ }).click();
+  expectSheet(await state(page), [1, 9, 14, 20, 20, 11], 20, [15, 7]);
+  await expectGuide(page, 3, 20, "+5");
+
+  await button(page, "+1 in three different stats").click();
+  for (const name of ["Dexterity", "Constitution", "Wisdom", "Charisma"]) {
+    await bonus.locator(".npc-forge-ability-choice").filter({ has: page.getByText(name, { exact: true }) }).click();
+  }
+  assert.deepEqual((await state(page)).bonus.plusOnes, ["dex", "con", "wis"]);
+  expectSheet(await state(page), [1, 10, 14, 18, 20, 11], 20, [14, 6]);
+  await expectGuide(page, 1, 10, "+0");
+  await reloadDraft(page);
+  await bonus.getByRole("button", { name: /Add bonuses/ }).waitFor();
+  await expectScores(page, entered);
+  expectSheet(await state(page), [1, 10, 14, 18, 20, 11], 20, [14, 6]);
+  await button(page, "Bonus feat").click();
+  assert.match(await bonus.innerText(), /specific feat is chosen later in Training/);
+  assert.ok((await state(page)).errors.includes("Choose the Species Bonus feat."));
+  expectSheet(await state(page), entered, 17, [14, 6]);
+}));
+
+test("Animated dice settle with authoritative totals and equal results remain independently assignable", async () => withPage(async (page) => {
+  const repeatedTotals = [[1, 2, 3], [2, 2, 2], ...triples.slice(2)];
+  await chooseDice(page, "Standard 3d6", repeatedTotals);
+  await page.waitForFunction(() => {
+    const dice = [...document.querySelectorAll('[aria-label="Ability score result dice"] button[data-settled]')];
+    return dice.length === 6 && dice.every((die) => die.dataset.settled === "true");
+  }, null, { timeout: 15000 });
+  const equalDice = die(page, 6);
+  assert.equal(await equalDice.count(), 2);
+  await equalDice.first().click();
+  await slot(page, "str").getByRole("button", { name: "Place selected die" }).click();
+  await assign(page, 6, "dex");
+  const snapshot = await state(page);
+  assert.notEqual(snapshot.allocation.str, snapshot.allocation.dex);
+  assert.equal(snapshot.sheet.abilities.str.score, 6);
+  assert.equal(snapshot.sheet.abilities.dex.score, 6);
+}, { reducedMotion: "no-preference" }));
+
+test("Draft restoration discards obsolete roll IDs and preserves a separate storage scope", async () => {
+  const rolls = triples.map((dice, index) => ({ id: "fixture-" + index, method: "3d6", dice, droppedIndex: -1, total: dice.reduce((total, die) => total + die, 0) }));
+  await withPage(async (page) => {
+    const restored = await state(page);
+    assert.deepEqual(restored.rolls, rolls);
+    assert.deepEqual(restored.allocation, {});
+    assert.equal(restored.selectedRollId, "");
+    assert.ok(restored.errors.includes("Assign all six generated totals."));
+    assert.equal(await page.locator("[data-forge-assigned-roll]").count(), 0);
+    const otherScope = storageKey + "-other";
+    const data = await page.evaluate(({ active, other }) => {
+      localStorage.setItem(other, JSON.stringify({ version: 1, controller: { draft: { name: "Rowan Elsewhere" } } }));
+      return JSON.parse(localStorage.getItem(active)).controller;
+    }, { active: storageKey, other: otherScope });
+    assert.equal(data.draft.name, "Mira Lantern");
+    await button(page, "Manual Assign").click();
+    assert.equal(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).controller.draft.name, otherScope), "Rowan Elsewhere");
+  }, { draft: { version: 1, controller: { step: 3, rolls, allocation: { str: "old-roll" }, selectedRollId: "old-roll",
+    draft: { name: "Mira Lantern", classKey: "wizard", classOptionId: "ability-wizard", abilityMethod: "3d6" } } } });
+});
+
+test("The Forge's advertised Manual Assign upper boundary has consistent display and sheet scores", async (t) => withPage(async (page) => {
+  await button(page, "Manual Assign").click();
+  const input = score(page, 3);
+  const maximum = Number(await input.getAttribute("max"));
+  assert.ok(Number.isInteger(maximum) && maximum >= 20);
+  await input.fill(String(maximum));
+  assert.equal(await input.inputValue(), String(maximum));
+  await slot(page, "int").hover();
+  const guide = await page.locator(".npc-forge-ability-guide__focus small").innerText();
+  const snapshot = await state(page);
+  assert.equal(snapshot.method, "manual");
+  await t.test("the permitted base maximum reaches both guide and sheet", { todo: "the input permits 30 and the derived score caps at 20" }, () => {
+    assert.equal(snapshot.sheet.abilities.int.score, maximum);
+    assert.match(guide, new RegExp("Score " + maximum + "\\b"));
+  });
+}));
+
+test("Revisiting the class selection preserves independently assigned base scores", async (t) => withPage(async (page) => {
+  await button(page, "Point Buy").click();
+  const custom = [15, 15, 15, 8, 8, 8];
+  for (const [index, value] of custom.entries()) await score(page, index).fill(String(value));
+  await expectScores(page, custom);
+  assert.equal(await page.getByText("0 / 27 remaining").count(), 1);
+  await button(page, "Fighter").click();
+  const purchased = await state(page);
+  assert.equal(purchased.method, "pointBuy");
+  assert.equal(purchased.selectedClass, "fighter");
+  await t.test("switching class retains the purchased spread", { todo: "chooseClass replaces Point Buy with the class array" }, () => {
+    assert.deepEqual(keys.map((key) => purchased.base[key]), custom);
+  });
+
+  await button(page, "Manual Assign").click();
+  await score(page, 0).fill("19");
+  assert.equal(await score(page, 0).inputValue(), "19");
+  await button(page, "Wizard").click();
+  const manual = await state(page);
+  assert.equal(manual.method, "manual");
+  assert.equal(manual.selectedClass, "wizard");
+  await t.test("switching class retains manually edited scores", { todo: "chooseClass also replaces Manual Assign scores" }, () => {
+    assert.equal(manual.base.str, 19);
+  });
+}));
+
+test("A restored roll draft requires six distinct assigned IDs", async (t) => {
+  const rolls = triples.map((dice, index) => ({ id: "fixture-" + index, method: "3d6", dice, droppedIndex: -1, total: dice.reduce((total, die) => total + die, 0) }));
+  const allocation = Object.fromEntries(keys.map((key) => [key, rolls[0].id]));
+  await withPage(async (page) => {
+    const snapshot = await state(page);
+    assert.deepEqual(snapshot.rolls, rolls);
+    await t.test("duplicate stored allocations cannot satisfy the ability step", { todo: "restoration and step validation only check ID presence" }, () => {
+      assert.ok(snapshot.errors.includes("Assign all six generated totals."));
+    });
+  }, { draft: { version: 1, controller: { step: 3, rolls, allocation,
+    draft: { classKey: "wizard", classOptionId: "ability-wizard", abilityMethod: "3d6" } } } });
+});
+
+test("Bonus Feat keeps base scores while restoring a valid selected feat", async () => {
+  await withPage(async (page) => {
+    const snapshot = await state(page);
+    assert.equal(snapshot.bonus.featId, "ability-lucky");
+    assert.deepEqual(snapshot.errors, []);
+    assert.deepEqual(snapshot.sheet.feats, ["Lucky"]);
+    expectSheet(snapshot, wizardArray, 17, [12, 4]);
+  }, { draft: { version: 1, controller: { step: 3, draft: {
+    classKey: "wizard", classOptionId: "ability-wizard", abilityMethod: "standard", level: 3,
+    baseAbilities: Object.fromEntries(keys.map((key, index) => [key, wizardArray[index]])),
+    speciesBonus: { mode: "feat", featId: "ability-lucky" },
+  } } } });
+});
+
+test("A just-rolled, unassigned dice pool remains available after reload", async (t) => withPage(async (page) => {
+  await chooseDice(page, "Standard 3d6", triples);
+  const original = await state(page);
+  await die(page, 18).waitFor();
+  await reloadDraft(page);
+  await page.getByRole("button", { name: "Standard 3d6", exact: true }).waitFor();
+  assert.deepEqual((await state(page)).rolls, original.rolls);
+  const visible = await page.getByRole("button", { name: /^Rolled total.* Unassigned\.$/ }).count();
+  await t.test("persisted totals are visible without rerolling", { todo: "the reveal state is reconstructed from allocations only" }, () => {
+    assert.equal(visible, 6);
+  });
+}));
