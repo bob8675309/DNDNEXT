@@ -1802,3 +1802,9 @@ Next bounded task: enumerate one census directory from the pinned tree and compa
 At base `85cb506263ba9e0d1700f261e1819279debfdd62`, compared the census traversal of `utils` with historical subtree `7f17ccc8b4c3ebcf83c837623313d5b6090ed9de`. Node 22.23.5 verified all 118 eligible paths and blob hashes and passed the existing 2392-file custody assertion. Remaining directory walks, runtime dependency closure and required-status policy (HTTP 403) are unresolved. Full signed validation remains the fallback with no bypass.
 
 Next bounded task: measure the pinned `components` traversal using the same rules and report any path, type or blob differences.
+
+## 2026-12-01 Central — Agent B Cloud, pinned census components traversal
+
+Extended the shared traversal check at base `d8e8f5817deeae1e7c19857cee3b2628283c4d22` to compare the scanner's `components` file selection against historical subtree `0506d34e7c8d8aa8da6addf21d75bef20c014cb0`. Node 22.23.5 verified 165 eligible component paths and blob identities, retained the 118-path utils comparison, and passed the 2392-file custody assertion. The remaining walks, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with no bypass.
+
+Next bounded task: use the shared comparison for the pinned `pages` subtree, including bracketed routes.

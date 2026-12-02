@@ -1831,13 +1831,15 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
   console.log('Pinned census dependency slice: 4 blobs bound; directory walks unresolved');
 }
 
-// Compare the census scanner's utils traversal with its historical Git subtree.
-{
+// Compare the census scanner's directory traversal with the historical Git subtrees.
+for (const [directory, subtree, count] of [
+  ['utils', '7f17ccc8b4c3ebcf83c837623313d5b6090ed9de', 118],
+  ['components', '0506d34e7c8d8aa8da6addf21d75bef20c014cb0', 165],
+]) {
   const commit = '881b9fb08e7cad2ef49dde32014346882dcdaa86';
-  const subtree = '7f17ccc8b4c3ebcf83c837623313d5b6090ed9de';
   const eligible = /\.(?:js|jsx|ts|tsx|mjs)$/;
   const excludedDirectories = new Set(['node_modules', '.next']);
-  assert.equal(custodyGit(['rev-parse', commit + ':utils']).trim(), subtree);
+  assert.equal(custodyGit(['rev-parse', commit + ':' + directory]).trim(), subtree);
   const expected = new Map();
   for (const row of custodyGit(['ls-tree', '-r', '-z', subtree]).split('\0').filter(Boolean)) {
     const [metadata, relative] = row.split('\t');
@@ -1845,7 +1847,7 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
         relative.split('/').slice(0, -1).some(part => excludedDirectories.has(part))) continue;
     const [mode, type, blob] = metadata.split(' ');
     assert.ok(['100644', '100755'].includes(mode) && type === 'blob', relative);
-    expected.set('utils/' + relative, blob);
+    expected.set(directory + '/' + relative, blob);
   }
 
   const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -1856,13 +1858,13 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
     assert.ok(entry.isFile(), path);
     return [path];
   });
-  const actual = walk('utils').sort();
-  assert.equal(expected.size, 118);
+  const actual = walk(directory).sort();
+  assert.equal(expected.size, count);
   assert.deepEqual(actual, [...expected.keys()].sort());
   for (const path of actual) {
     const bytes = readFileSync(path);
     const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
     assert.equal(blob, expected.get(path), path);
   }
-  console.log('Pinned census utils traversal: 118 paths and blobs agree');
+  console.log('Pinned census ' + directory + ' traversal: ' + count + ' paths and blobs agree');
 }
