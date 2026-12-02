@@ -599,3 +599,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 8dbc1b655c5ed302cc2c2ef3dbf2106a16a9d414. Its provenance, tactical and docs checks passed (46978498511, 46978498463, and 46978498489).
 - Compared the Phase 1I receipt with the pinned healing helper and added an offline check for normal recovery and preservation of state when healing is blocked. Node.js v22.23.5 passed 34 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace resource spending and the result when Cure Wounds encounters an active healing block.
+
+## December 2, 2026 Central | Agent C blocked Cure Wounds
+
+- Started at verified head 61e28ce090b3f407f8fac999afa03d2ce09f1c31. Provenance, tactical and docs checks passed (46988363601, 46988363578, and 46988363445).
+- Added an offline check for blocked-healing output, resource spending and the original Cure Wounds message. Node.js v22.23.5 passed 35 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, reconcile historical healing-block expiry with the public source and Phase 1Q receipt.

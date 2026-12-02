@@ -555,3 +555,21 @@ test('the historical healing helper preserves defeat when blocked and clears it 
   assert.match(normal, /v_after:=least\(v_max,v_before\+p_amount\);/);
   assert.match(normal, /update public\.encounter_participants\s+set current_hp=v_after,is_defeated=false,[^\n]*\s+where id=v_t\.id;/);
 });
+
+test('historical Cure Wounds reports blocked healing and still spends the cast resources', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260730_01_tactical_legacy_attack_spell_hardening.sql', import.meta.url), 'utf8'
+  );
+  const definition = migration.match(
+    /create or replace function public\.encounter_cast_spell_v1\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/
+  );
+  assert.ok(definition, 'expected the legacy v1 function body');
+  const result = definition[1].match(
+    /v_healing:=public\.encounter_apply_healing_internal_v1\(v_t\.id,v_heal_total\);\s*v_result:=jsonb_build_object\(([\s\S]*?)\);\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1[^\n]*where id=v_slot\.id;\s*v_result:=v_result\|\|jsonb_build_object\('slotRemaining',v_slot\.slots_remaining-1,[^\n]*\);\s*update public\.encounter_participants set action_available=false/
+  );
+  assert.ok(result, 'expected a straight path from healing result to slot and Action spend');
+  assert.match(result[1], /'healingRequested',v_heal_total,'healing',v_healing/);
+
+  const page = readFileSync(new URL('../../pages/encounters/combat.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(data\?\.healing\?\.healingPrevented\) \{\s*return .Cure Wounds was cast, but [^\n]+could not regain Hit Points[^\n]+slots remain/);
+});

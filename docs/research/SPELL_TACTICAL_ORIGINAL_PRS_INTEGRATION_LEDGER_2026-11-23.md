@@ -180,3 +180,7 @@ The Phase 1I foundation status reports one heal, one level-1 slot spend and a sp
 ### Cure Wounds and zero-HP recovery
 
 The Phase 1I smoke records restoring a defeated ally from zero HP and clearing the encounter defeat flag. The healing helper in the later Chill Touch migration (dee0539d8f5401af0ed8cdb08891a1db135db1cb) matches the candidate and originals #309/#312. Its normal path caps resulting HP and clears defeat. The blocked path returns the prior HP and defeat flag before the update. The normal source update does not condition the flag on positive resulting HP, so the positive-healing smoke does not establish what should happen on zero effective healing. The offline check pins the two paths. Current runtime and recovered-source equivalence remain open.
+
+### Cure Wounds when Chill Touch blocks healing
+
+The pinned legacy v1 cast attaches the helper's result under healing and proceeds to spend the selected slot and caster Action. The original combat page reads healing.healingPrevented and reports that Cure Wounds was cast but the target could not regain HP, with the remaining slots when supplied. The offline check ties the returned helper data to the spend and UI message. Phase 1Q records historical prevention and defeated-state preservation, including at 0 HP. The receipt does not independently establish both caster resource deltas for the blocked-heal case at this exact candidate head. Recovered-source equivalence and current runtime remain open.

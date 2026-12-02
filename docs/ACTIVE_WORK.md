@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C blocked Cure Wounds.** The offline test ties the blocked healing result to the cast’s slot and Action spend and the original UI message. Next, reconcile the Phase 1Q receipt with source for healing-block expiry at the source’s next turn end.
+
 > **December 2, 2026 Central | Agent C Cure Wounds zero-HP recovery.** The pinned healing helper caps HP and clears defeat on the normal path while an active healing block returns the prior state. Next, trace what Cure Wounds reports and spends when healing is blocked.
 
 > **December 2, 2026 Central | Agent C Cure Wounds replay.** The pinned source returns duplicate results before healing or resource writes, consistent with the historical Phase 1I smoke. Next, trace the original zero-HP recovery behavior and distinguish it from the evidence still needed for current runtime acceptance.
