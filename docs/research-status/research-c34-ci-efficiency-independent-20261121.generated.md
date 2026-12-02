@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `7d4d1a22d74aefb9f2eda8d3e08952da73192fd1` |
+| Exact source commit represented by this archive snapshot | `1452fd7af88deacf6bb05feefac320f1950f556a` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): fail closed on malformed census receipts |
+| Last source commit title | test(ci): reject inherited census receipt fields |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
