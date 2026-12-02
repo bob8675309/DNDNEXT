@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `4431364591aa388ccccf2e4bd1fb0247971d2364` |
+| Exact source commit represented by this archive snapshot | `f07c3f6ce8208f15c5a6ce10cabbeda0d36d692e` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | docs(forge): record verified tranche 10E signed outcomes |
-| Files changed relative to main | 398 (141 non-docs; 257 docs) |
-| Last source commit | 7 files (0 non-docs; 7 authored docs) |
+| Last source commit title | fix(forge): preserve assigned abilities on class changes |
+| Files changed relative to main | 408 (145 non-docs; 263 docs) |
+| Last source commit | 15 files (6 non-docs; 9 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,13 +17,21 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
+- `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_TRANCHE10E_EXECUTION_2026-12-02.md`
+- `docs/research/I2J_FORGE_ABILITY_SCORE_REGRESSION_2026-12-02.md`
+- `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/tranche10e-prior-handoffs/21f7359c-ACTIVE_WORK.md`
-- `docs/research/tranche10e-prior-handoffs/21f7359c-HANDOFF_LOG.md`
+- `docs/research/forge-class-selection-prior-sources/37255e3c-ACTIVE_WORK.md`
+- `docs/research/forge-class-selection-prior-sources/37255e3c-HANDOFF_LOG.md`
+- `docs/research/forge-class-selection-prior-sources/37255e3c-useNpcForgeController.js.txt`
+- `scripts/audits/test_forge_tranche10b.mjs`
+- `scripts/audits/verify_forge_tranche10b.mjs`
+- `scripts/browser/forge_ability_scores_dom.jsx`
+- `scripts/browser/verify_forge_ability_scores_dom.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -31,6 +39,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `.github/workflows/validate-i2j-clean-main-option-a.yml`
 - `AGENTS.md`
+- `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md`
 - `docs/CHARACTER_CREATION_ADMIN_NOTICE_AND_DELEGATED_RIGHTS_2026-11-04.md`
@@ -76,8 +85,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_C_OPTION_A_CREATOR_SIGNUP_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json`
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
-- `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
-- … 348 more
+- … 358 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
