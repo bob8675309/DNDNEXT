@@ -60,3 +60,11 @@ P4A research paths only: `scripts/integration/c34/candidates/t46_p3_p4a_composed
 ## ONE NEXT T46-P3-P4B
 
 Signed disposable **town/merchant/creator and source-complete consumer parity**, preserving unchanged original T28/T33 defaults. Compare current `pages/town/[id].js` actual NPC/shop entrypoints and held original #345 Profile/Creator source, scoped nonmap-only permissions and role revocation (including `admin/gm/dm`), source-qualified GM Story and curated clue, merchant stock/buy/back, inventory-only and delegated control restrictions, and trusted GM adjudicated roll/dialogue origin. Test full original NPC editor/Sheet/saving, class/features/spells and browser/Print negatives; then propose atomic reviewed migration+rollback **only after all release gates**, never silently cut over production.
+
+## Manager delete source preservation
+
+The original preflight `d93f72405f53537715b5e714fea695545537dc5b`, historical P4A executable `1e8968d597d210f16882b74b1fd77b082fd13c46` and #379 parent `26aec9cd30dd880ab72f3479e06deeca10ad71f3` share manager blob `7fc00b9b3ace6233d1648a3d017f8a05e072d722` at `pages/npcs.js`. The existing P3-P0 static test already enforces this identity.
+
+The original selected Sheet passes its character ID to `handleDeleteNpc`. The handler exits on a missing ID or failed client capability check, offers browser confirmation, and calls `delete_character_v1` only after confirmation. On an RPC error it reports the error and returns before clearing state. On success it clears the selection, Sheet, detail drafts, notes and equipped rows, then reloads NPCs, merchants, merchant profiles and locations. Preserve both the error and success transitions in future manager compositions.
+
+P4A covers merchant return to Profile and authenticated Sheet/Print. The later B12 stock and reroll receipts and B14-P4 inventory acceptance cover separate operations. The matching base manager blob establishes original delete source custody. Candidate parity still needs source review of the temporary manager overlays and separate confirmation, failure and success cases in a disposable browser. The client capability check alone supplies no evidence about the RPC's server authorization.
