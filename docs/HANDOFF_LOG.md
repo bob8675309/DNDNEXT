@@ -2364,3 +2364,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - The T46 delayed-roster fixture executes the transformed selection logic and distinguishes a stale key from an earlier Sheet request generation. Next: check the newer Sheet request started after reselection using synthetic authorization and read responses. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - The T46 source suite now verifies that a new Sheet request for the stale key ends empty when its synthetic read returns no row. Next: verify that a synthetic authority denial prevents the Sheet read entirely. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- T46 now verifies that an initial synthetic authority denial prevents even constructing a private Sheet query after roster reselection. Next: test a grant change between the authorized read and the final authority check using synthetic responses. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

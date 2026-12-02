@@ -211,61 +211,79 @@ test("T46-P3-P0: a delayed P4A roster distinguishes the selected key from the se
   }), false, "the key alone cannot revive a pre-reset Sheet request");
 });
 
-test("T46-P3-P0: a new Sheet request clears state when its roster row is gone", async () => {
-  const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
-  const loader = manager.match(/^  const loadSelectedSheet = useCallback\([\s\S]*?^  }, \[\]\);$/m)?.[0];
-  const keyHelpers = manager.match(/^const keyOf = [\s\S]*?^};$/m)?.[0];
-  assert.ok(loader && keyHelpers);
-  const guardSource = Buffer.from(read("utils/npcSelectionGuard.js")).toString("base64");
-  const guard = await import("data:text/javascript;base64," + guardSource);
-  const state = { sheet: { marker: "previous" }, loading: false, error: "" };
-  const selectedKeyRef = { current: "npc:removed" };
-  const sheetRequestRef = { current: 2 };
-  const calls = [];
-  const readQuery = {
-    select() { return this; },
-    eq(column, value) {
-      assert.equal(column, "character_id");
-      assert.equal(value, "removed");
-      return this;
-    },
-    async maybeSingle() {
-      calls.push("read");
-      return { data: null, error: null };
-    },
-  };
+const sheetRequestCases = [
+  {
+    name: "a new Sheet request clears state when its roster row is gone",
+    canEdit: true,
+    expectedCalls: ["authority", "from", "read"],
+    expectedError: "No authorized character Sheet is available.",
+  },
+  {
+    name: "initial authority denial prevents a private Sheet read",
+    canEdit: false,
+    expectedCalls: ["authority"],
+    expectedError: "Private character Sheet access is not currently granted.",
+  },
+];
 
-  const loadSheet = runInNewContext(keyHelpers + "\n" + loader + "\nloadSelectedSheet", {
-    ...guard,
-    useCallback: callback => callback,
-    selectedKeyRef,
-    sheetRequestRef,
-    supabase: {
-      auth: { getUser: async () => ({ data: { user: { id: "fixture-actor" } } }) },
-      async rpc(name) {
-        assert.equal(name, "c34_t46_get_npc_manager_authority_v1");
-        calls.push("authority");
-        return { data: { can_edit: true } };
+for (const { name, canEdit, expectedCalls, expectedError } of sheetRequestCases) {
+  test("T46-P3-P0: " + name, async () => {
+    const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
+    const loader = manager.match(/^  const loadSelectedSheet = useCallback\([\s\S]*?^  }, \[\]\);$/m)?.[0];
+    const keyHelpers = manager.match(/^const keyOf = [\s\S]*?^};$/m)?.[0];
+    assert.ok(loader && keyHelpers);
+    const guardSource = Buffer.from(read("utils/npcSelectionGuard.js")).toString("base64");
+    const guard = await import("data:text/javascript;base64," + guardSource);
+    const state = { sheet: { marker: "previous" }, loading: false, error: "" };
+    const selectedKeyRef = { current: "npc:removed" };
+    const sheetRequestRef = { current: 2 };
+    const calls = [];
+    const readQuery = {
+      select() { return this; },
+      eq(column, value) {
+        assert.equal(column, "character_id");
+        assert.equal(value, "removed");
+        return this;
       },
-      from(table) {
-        assert.equal(table, "character_sheets");
-        return readQuery;
+      async maybeSingle() {
+        calls.push("read");
+        return { data: null, error: null };
       },
-    },
-    setSheet: value => { state.sheet = value; },
-    setSheetDraft: value => { state.draft = value; },
-    setSheetEditMode: value => { state.editMode = value; },
-    setSheetLoading: value => { state.loading = value; },
-    setSheetLoadError: value => { state.error = value; },
+    };
+
+    const loadSheet = runInNewContext(keyHelpers + "\n" + loader + "\nloadSelectedSheet", {
+      ...guard,
+      useCallback: callback => callback,
+      selectedKeyRef,
+      sheetRequestRef,
+      supabase: {
+        auth: { getUser: async () => ({ data: { user: { id: "fixture-actor" } } }) },
+        async rpc(name) {
+          assert.equal(name, "c34_t46_get_npc_manager_authority_v1");
+          calls.push("authority");
+          return { data: { can_edit: canEdit } };
+        },
+        from(table) {
+          calls.push("from");
+          assert.equal(table, "character_sheets");
+          return readQuery;
+        },
+      },
+      setSheet: value => { state.sheet = value; },
+      setSheetDraft: value => { state.draft = value; },
+      setSheetEditMode: value => { state.editMode = value; },
+      setSheetLoading: value => { state.loading = value; },
+      setSheetLoadError: value => { state.error = value; },
+    });
+
+    assert.equal(await loadSheet(selectedKeyRef.current), null);
+    assert.deepEqual(calls, expectedCalls);
+    assert.equal(sheetRequestRef.current, 3);
+    assert.equal(selectedKeyRef.current, "npc:removed");
+    assert.equal(state.sheet, null);
+    assert.deepEqual(Object.keys(state.draft), []);
+    assert.equal(state.editMode, false);
+    assert.equal(state.loading, false);
+    assert.equal(state.error, expectedError);
   });
-
-  assert.equal(await loadSheet(selectedKeyRef.current), null);
-  assert.deepEqual(calls, ["authority", "read"]);
-  assert.equal(sheetRequestRef.current, 3);
-  assert.equal(selectedKeyRef.current, "npc:removed");
-  assert.equal(state.sheet, null);
-  assert.deepEqual(Object.keys(state.draft), []);
-  assert.equal(state.editMode, false);
-  assert.equal(state.loading, false);
-  assert.equal(state.error, "No authorized character Sheet is available.");
-});
+}

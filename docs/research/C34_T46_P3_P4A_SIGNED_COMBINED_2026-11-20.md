@@ -102,3 +102,5 @@ The fixture imposes the render order and request generations. It does not mount 
 ### New Sheet request after reselection
 
 A separate in-memory test executes the transformed Sheet loader for the stale key with a new request generation, a synthetic positive initial capability response and an empty Sheet read. The new request leaves the key intact, clears Sheet and draft content, exits edit and loading state, and records the missing-Sheet error. It stops before the second authority lookup. This test fixes the response sequence locally. Signed missing-character authority behavior and browser timing remain open.
+
+The same fixture now covers an initial capability response with `can_edit: false`. It records entry into the table API separately from query execution, and the denial case reaches neither. It clears the Sheet and draft, exits edit and loading states, and reports the authorization error while preserving the stale key. The authorized empty-read case remains covered separately.
