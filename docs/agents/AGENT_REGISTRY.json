@@ -23,20 +23,20 @@
     },
     "B": {
       "role": "CI Reliability / issue #389",
-      "title_at_checkpoint": "DNDNext B — CI Reliability :25",
+      "title_at_checkpoint": "DNDNext B — CI Reliability :25 (Cloud)",
       "stable_role_marker": "DNDNext B",
       "exclusive_branch": "research/c34-ci-efficiency-independent-20261121",
       "write_scope": "own research branch only",
-      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=America/Chicago:20261123T212500\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=25\nEND:VEVENT",
+      "schedule": "BEGIN:VEVENT\nDTSTART;TZID=America/Chicago:20261201T182500\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=25\nEND:VEVENT",
       "timezone": "America/Chicago",
-      "enabled_at_checkpoint": false,
-      "head_at_checkpoint": "16fdd1a66a32c4a7c42226728ba7991f6547f393",
-      "next_bounded_task": "Implement a small deterministic pinned repository-tree dependency evidence adapter and executable regression assertions; explicitly report unresolved edges; full signed fallback, bypassAuthorized=false.",
+      "enabled_at_checkpoint": true,
+      "head_at_checkpoint": "85cb506263ba9e0d1700f261e1819279debfdd62",
+      "next_bounded_task": "Enumerate one census directory from the pinned Git tree; compare eligible files with the scanner traversal rules, keeping other dynamic edges unresolved; preserve full signed fallback and bypassAuthorized=false.",
       "handoff_path": "docs/agents/AGENT_B.md",
       "timing_mode": "exact_schedule",
-      "rollover_state": "old_task_paused_verified_awaiting_cloud_replacement",
+      "rollover_state": "cloud_replacement_enabled_two_deliveries_verified_metadata_caveat",
       "checkpoint_date": "2026-12-01",
-      "replacement_environment": "published private DNDNEXT Cloud via validated owner conversation; runtime delivery pending"
+      "replacement_environment": "published private DNDNEXT Cloud; inherited configuration and executor match pilot"
     },
     "C": {
       "role": "Spell & Combat original preservation",
