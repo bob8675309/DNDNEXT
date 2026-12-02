@@ -1,5 +1,9 @@
 # DNDNext Agent D — continuity checkpoint
 
+## December 1, 2026 — supervisor architecture checkpoint
+
+D stays in regular ChatGPT. A/B/C now inherit DNDNEXT Cloud in three separate executor/thread contexts. The old titles and SHA references below are historical. Use the live role lookup and [rollover protocol](ROLLOVER_PROTOCOL.md#december-1-2026--verified-cloud-rollover-extension), not fixed IDs. Verify real changes, exact-head CI, distinct environment/branch ownership, nonduplicative delivery and actual active assignment coordination; inspect C/A first scheduled delivery when available. Remain intervention-only, with no ordinary scheduled writes or new dispatches. Owner-authorized registry actions remain narrowly scoped. The live D prompt and schedule were not changed. Latest D report at 22:44 Central preceded the completed A/C configuration, so do not treat it as current. Do not infer failed delivery from missing run metadata. General direct task launch remains unverified.
+
 Captured 2026-11-24. Live task definition and live source win over historical checkpoint. Current title: Agent D — Supervisor (New). Scope: Engineering Supervisor / registry administration only. Exclusive branch: docs/agent-rollover-registry. Registry branch only; no engineering source writes.
 
 Next bounded task: Check A-C actual completed run reports, HEADs and exact CI after each active cycle; propose bounded corrections and manage rollover checkpoints.
