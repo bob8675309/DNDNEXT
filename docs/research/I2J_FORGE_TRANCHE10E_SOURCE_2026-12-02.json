@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "scope": "public-source-only; signed execution pending",
+  "candidateBase": "6784dd80ac4d1003af73aff00352f1f2af8cfdbb",
+  "heldC34": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+  "sources": {
+    "p2": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/candidates/t46_p3_p4b_c2b14_p2_inventory_authority_pg17.sql",
+      "blob": "e175cd403f0c5032426c0aa995a245e6c260d896"
+    },
+    "p3": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/candidates/t46_p3_p4b_c2b14_p3_inventory_context_pg17.sql",
+      "blob": "c7c8153d875db815be686668d2396855fa1d95a7"
+    },
+    "p4": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/candidates/t46_p3_p4b_c2b14_p4_controlled_npc_gear_pg17.sql",
+      "blob": "d268104b3efffd1fcf34da1d7b083f54f76bbefd"
+    },
+    "p6": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/candidates/t46_p3_p4b_c2b14_p6_npc_capabilities_and_offers_pg17.sql",
+      "blob": "6ba27c821ce75054a7e7aebab4ff893a2d541bea"
+    },
+    "p7": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/candidates/t46_p3_p4b_c2b14_p7_npc_backpack_page_and_equipment_pg17.sql",
+      "blob": "4b8723735bcf9ad57b1c5b88d52ad90c510f0b84"
+    },
+    "p16": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/candidates/t46_p3_p4b_c2b14_p16_disposable_consent_cutover_pg17.sql",
+      "blob": "4aafcb071d21573e2f2f193bfa57eca931ca945c"
+    },
+    "p19": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/candidates/t46_p3_p4b_c2b14_p19_disposable_game_manager_assignment_policy_pg17.sql",
+      "blob": "9619e9b86ea4158c0fb7dcb14d2f4c7a668e84af"
+    },
+    "p2Runner": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/run_t46_p3_p4b_c2b14_p2_inventory_signed.mjs",
+      "blob": "1a3ad290558de8465d2bc510eb745b6fca98210e"
+    },
+    "p4Runner": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/run_t46_p3_p4b_c2b14_p4_controlled_gear_signed.mjs",
+      "blob": "6ae1ad31fb6f63b24c7d4e7615a70b6ecd83455a"
+    },
+    "p6Runner": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/run_t46_p3_p4b_c2b14_p6_npc_offers_signed.mjs",
+      "blob": "afb42728332ec2e630ea50dec6a24d8f4f144193"
+    },
+    "p7Runner": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/run_t46_p3_p4b_c2b14_p7_npc_backpack_signed.mjs",
+      "blob": "37ac66bebd1982440a75427130ebc68cd65f8d16"
+    },
+    "p16Runner": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/run_t46_p3_p4b_c2b14_p16_consent_cutover_signed.mjs",
+      "blob": "35597801eba547662e7aa98e77538ab7b56b9f55"
+    },
+    "p19Runner": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "scripts/integration/c34/run_t46_p3_p4b_c2b14_p19_original_assign_item_source_red_signed.mjs",
+      "blob": "b476b93918c249ddba74304627d7e73f85f8c4bf"
+    },
+    "ownerDecision": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "docs/research/C34_T46_P3_P4B_C2_B14_P4_CONTROLLED_SIDEKICK_GEAR_OWNER_DECISION_2026-11-21.md",
+      "blob": "9fc362e50464ea3fa2b030168db224dbf0a18cef"
+    },
+    "legacySend": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "sql/20260624_01_inventory_item_send_rpc.sql",
+      "blob": "2f1a5818ff0d5a7d87a239e5b1a8f0302b6ff5e6"
+    },
+    "legacySlots": {
+      "commit": "ce2e0cee3b33fa2c665db96b24189debe0d1947b",
+      "path": "sql/20260623_01_inventory_equipment_slots.sql",
+      "blob": "a8293267eb8727d0d8bfd92e90f5337b016747b8"
+    },
+    "base_stage4Composition": {
+      "commit": "6784dd80ac4d1003af73aff00352f1f2af8cfdbb",
+      "path": "scripts/integration/tranche10d/composition.mjs",
+      "blob": "78f4112e193281adf12bfd0f4699fc57b8abbf04"
+    },
+    "base_stage4Runner": {
+      "commit": "6784dd80ac4d1003af73aff00352f1f2af8cfdbb",
+      "path": "scripts/integration/tranche10d/signed.mjs",
+      "blob": "e7d9645f849093754c79277fd6ad9b618305c86f"
+    },
+    "base_stage4Manifest": {
+      "commit": "6784dd80ac4d1003af73aff00352f1f2af8cfdbb",
+      "path": "docs/research/I2J_FORGE_TRANCHE10D_SOURCE_2026-11-30.json",
+      "blob": "ff3978b78ad7fd22d2cbbbb9036b6804bedbc4ce"
+    },
+    "base_stage4Gate": {
+      "commit": "6784dd80ac4d1003af73aff00352f1f2af8cfdbb",
+      "path": "scripts/audits/verify_forge_tranche10d.mjs",
+      "blob": "9dbd4d0d5f45775c22fbc044042cf92aa54da1c1"
+    },
+    "base_legacySend": {
+      "commit": "6784dd80ac4d1003af73aff00352f1f2af8cfdbb",
+      "path": "sql/20260624_01_inventory_item_send_rpc.sql",
+      "blob": "2f1a5818ff0d5a7d87a239e5b1a8f0302b6ff5e6"
+    },
+    "base_legacySlots": {
+      "commit": "6784dd80ac4d1003af73aff00352f1f2af8cfdbb",
+      "path": "sql/20260623_01_inventory_equipment_slots.sql",
+      "blob": "a8293267eb8727d0d8bfd92e90f5337b016747b8"
+    }
+  },
+  "phases": [
+    {
+      "id": "stage4",
+      "after": [],
+      "sources": [
+        "base_stage4Composition",
+        "base_stage4Runner",
+        "base_stage4Manifest",
+        "base_stage4Gate"
+      ]
+    },
+    {
+      "id": "p2-p3",
+      "after": [
+        "stage4"
+      ],
+      "sources": [
+        "p2",
+        "p3",
+        "p2Runner",
+        "legacySend"
+      ]
+    },
+    {
+      "id": "p4-before-cutover",
+      "after": [
+        "p2-p3"
+      ],
+      "sources": [
+        "p4",
+        "p4Runner",
+        "ownerDecision"
+      ]
+    },
+    {
+      "id": "p6-cutover",
+      "after": [
+        "p4-before-cutover"
+      ],
+      "sources": [
+        "p6",
+        "p6Runner"
+      ]
+    },
+    {
+      "id": "p7-equipment",
+      "after": [
+        "p6-cutover"
+      ],
+      "sources": [
+        "p7",
+        "p7Runner",
+        "legacySlots"
+      ]
+    }
+  ],
+  "deferred": [
+    "p16-p19-full-consent-and-assignment",
+    "original-trade-signed-acceptance",
+    "merchant-wallet-commerce",
+    "full-trigger-parity",
+    "production-release"
+  ],
+  "signedAcceptance": false
+}

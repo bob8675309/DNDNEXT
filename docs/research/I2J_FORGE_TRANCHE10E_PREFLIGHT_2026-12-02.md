@@ -1,0 +1,17 @@
+# Tranche 10E — source-locked phase ordering (not signed acceptance)
+
+Base 6784dd80ac4d1003af73aff00352f1f2af8cfdbb; held C34 ce2e0cee3b33fa2c665db96b24189debe0d1947b. The owner explicitly approved bounded parallel work on exclusive branches and isolated test resources on December 2. Prior global coordination veto superseded; actual same-resource conflict remains a stop. No runtime source or existing assertion edits. This gate complements the earlier reported 32-source/55-check preflight, rather than claiming its results independently.
+
+The [manifest](I2J_FORGE_TRANCHE10E_SOURCE_2026-12-02.json) locks 22 public Git blobs from complete non-truncated trees. The source plan verifier and tests keep signedAcceptance=false, fail closed on missing sources, wrong phase order, changed blobs/commits and removed holds. The same verifier function was executed against actual connector-returned trees and eight negative mutations before committing. The Node wrapper and committed test file require execution in the owner checkout; no Node or signed runtime success claimed here.
+
+| Phase | New signed evidence required (not yet executed) |
+|---|---|
+| Stage 4 | Preserve all 10D outcomes, real Forge-created gear, four policies and source/digest evidence. |
+| P2/P3 | Install original authority and context on disposable PG17; preserve single/bulk, expected-owner conflict, atomic rollback, original account-vs-character paths. |
+| P4 BEFORE cutover | Demonstrate current source/account ownership, controlled sidekick donation, auto unequip, same-account PC and unauthorized recipient denial, revoke and concurrency. Use a real Forge item, not only historical seeded gear. |
+| P6 cutover | Original P6 checks P4 exists and revokes authenticated P4 execution. Confirm signed P4 denial after cutover; preserve distinct consent capabilities. Do not regrant P4 to make P7 pass. |
+| P7 equipment | Original P7 requires P6 context and grants; check independent equipment authority, stale expected state, occupied slot, concurrency and denied direct fallback. Preserve source lock ordering and all original negative controls. |
+
+Both original P4 and P7 runners fingerprint preexisting merchant buyer, role and transfer authorities. P4 additionally fingerprints P3; P7 fingerprints P6 and invokes P9 afterward. The reduced 10D fixture does not establish all those dependencies. Do not fabricate stubs or skip original fingerprint checks and then claim the original runner passed. Use a separately named bounded derived runner with explicit assertion crosswalk and genuine original source prerequisites, or isolate the full historical runner in its existing fixture. Existing source identities and prior checks remain intact. P6's cutover is not full legacy direct-transfer closure. P16–P19 full consent/assignment witnesses and original signed trade acceptance stay separate pending gates. No recovered private source, fingerprints or backup bytes in this artifact.
+
+Run after fetching the exact two pinned Git commits: `node scripts/audits/verify_forge_tranche10e_plan.mjs`, then `node --test scripts/audits/test_forge_tranche10e_plan.mjs`. These are source-only checks. Next: compose signed P2/P4/P6/P7 phases on new disposable Stage 4 fixture, retain original witnesses, verify source closure, actual signed outcomes and teardown; preserve all existing 10D signed and browser gates. Merchant/stock/wallet, trade, restoration, full trigger and release acceptance remain held.
