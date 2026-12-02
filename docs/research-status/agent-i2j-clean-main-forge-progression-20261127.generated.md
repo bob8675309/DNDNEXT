@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `b2059d3473f8af6e61a0198e6da99701dc5fd2de` |
+| Exact source commit represented by this archive snapshot | `dd722caae45fcbe3b363e676901d8372875efcc4` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): lock tranche 10E public source and cutover phase order |
+| Last source commit title | test(forge): correct standalone phase gate negative and record Node receipt |
 | Files changed relative to main | 389 (140 non-docs; 249 docs) |
-| Last source commit | 7 files (3 non-docs; 4 authored docs) |
+| Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,13 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `AGENTS.md`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_TRANCHE10E_PREFLIGHT_2026-12-02.md`
-- `docs/research/I2J_FORGE_TRANCHE10E_SOURCE_2026-12-02.json`
 - `scripts/audits/test_forge_tranche10e_plan.mjs`
-- `scripts/audits/verify_forge_tranche10e_plan.mjs`
 
 ## Research-branch change inventory versus main
 
