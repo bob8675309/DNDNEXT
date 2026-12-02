@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, inherited census receipt fields
+
+At base `7d4d1a22d74aefb9f2eda8d3e08952da73192fd1`, confirmed exact-head independent CI, docs and preservation checks passed. Added regressions proving inherited directory and digest values cannot satisfy the receipt validator. Node 22.23.5 passed the manifest suite and 2392-file custody check. Both cases retained the unresolved dynamic edge and full signed fallback with bypass disabled. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task: verify that an inherited array entry cannot substitute for an own receipt entry.
+
 ## 2026-12-02 Central — Agent B Cloud, malformed census receipts
 
 At base `ced2c9db1c0a1674b4b9c91dd68c979b8a8485bf`, made the scoped traversal validator reject malformed containers, missing or non-object entries and accessor fields. Six cases returned an unresolved dynamic edge and full fallback without throwing. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Bypass remains disabled.

@@ -2105,3 +2105,17 @@ for (const receipts of [
   assert.equal(result.recommendation, 'full');
 }
 console.log('Pinned census malformed receipts: six cases retained full fallback');
+
+for (const key of ['directory', 'digest']) {
+  const inheritedReceipt = Object.assign(Object.create({ [key]: firstReceipt[key] }), firstReceipt);
+  delete inheritedReceipt[key];
+  assert.equal(inheritedReceipt[key], firstReceipt[key]);
+  assert.equal(Object.hasOwn(inheritedReceipt, key), false);
+  const result = assessPinnedCensusDependencies([inheritedReceipt, ...remainingReceipts]);
+  assert.equal(result.inventoryValid, false);
+  assert.deepEqual(result.issues, [{ kind: 'dynamic-edge', path: census }]);
+  assert.equal(result.closureProven, false);
+  assert.equal(result.bypassAuthorized, false);
+  assert.equal(result.recommendation, 'full');
+}
+console.log('Pinned census inherited receipt fields: directory and digest rejected');
