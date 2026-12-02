@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `6b3e6bce1c2ce3978b9512a25521149726d95fb1` |
+| Exact source commit represented by this archive snapshot | `bcc5801490fa4f7b79d552d0c7ff36344af48bb7` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): reject noncomparable source fingerprint normalization |
-| Files changed relative to main | 3 (1 non-docs; 2 docs) |
-| Last source commit | 1 files (0 non-docs; 1 authored docs) |
+| Last source commit title | test(spell): crosswalk shared public RPC source |
+| Files changed relative to main | 5 (1 non-docs; 4 docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,16 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/SPELL_TACTICAL_ORIGINAL_PRS_INTEGRATION_LEDGER_2026-11-23.md`
 - `docs/research/spell-source-provenance.test.mjs`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/spell-source-provenance-research.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
 - `docs/research/SPELL_TACTICAL_ORIGINAL_PRS_INTEGRATION_LEDGER_2026-11-23.md`
 - `docs/research/spell-source-provenance.test.mjs`
 
