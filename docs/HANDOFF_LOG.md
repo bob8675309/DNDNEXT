@@ -1796,3 +1796,9 @@ Next bounded task: validate a small independently reviewed real-source inventory
 At base `55744686c41332b50b6f1eed5b8bd9f6b9f6ed22`, verified the prior independent CI pass and bound the historical census entry point and three direct file inputs to commit `881b9fb08e7cad2ef49dde32014346882dcdaa86`. The adapter now accepts literal bracketed route names. The executable inventory reports directory walks across components, pages, utils, sql and supabase as unresolved. Removing the town route reports a missing edge. Node 22.23.5 passed the full local manifest suite, including the existing 2392-file custody check. Full signed validation remains required, with no bypass. Required-status policy remains unresolved (HTTP 403).
 
 Next bounded task: enumerate one census directory from the pinned tree and compare its eligible file list with the scanner's traversal rules, leaving other dynamic inputs unresolved.
+
+## 2026-12-01 Central — Agent B Cloud, pinned census utils traversal
+
+At base `85cb506263ba9e0d1700f261e1819279debfdd62`, compared the census traversal of `utils` with historical subtree `7f17ccc8b4c3ebcf83c837623313d5b6090ed9de`. Node 22.23.5 verified all 118 eligible paths and blob hashes and passed the existing 2392-file custody assertion. Remaining directory walks, runtime dependency closure and required-status policy (HTTP 403) are unresolved. Full signed validation remains the fallback with no bypass.
+
+Next bounded task: measure the pinned `components` traversal using the same rules and report any path, type or blob differences.

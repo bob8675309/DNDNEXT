@@ -238,7 +238,7 @@ console.log('Synthetic commit binding assertions passed');
 
  // Independent native Git oracle: ephemeral synthetic object database, no network.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const oracleDir=mkdtempSync(join(tmpdir(),'c34-git-oracle-'));
@@ -1829,4 +1829,40 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
   ]);
   assert.equal(omitted.recommendation, 'full');
   console.log('Pinned census dependency slice: 4 blobs bound; directory walks unresolved');
+}
+
+// Compare the census scanner's utils traversal with its historical Git subtree.
+{
+  const commit = '881b9fb08e7cad2ef49dde32014346882dcdaa86';
+  const subtree = '7f17ccc8b4c3ebcf83c837623313d5b6090ed9de';
+  const eligible = /\.(?:js|jsx|ts|tsx|mjs)$/;
+  const excludedDirectories = new Set(['node_modules', '.next']);
+  assert.equal(custodyGit(['rev-parse', commit + ':utils']).trim(), subtree);
+  const expected = new Map();
+  for (const row of custodyGit(['ls-tree', '-r', '-z', subtree]).split('\0').filter(Boolean)) {
+    const [metadata, relative] = row.split('\t');
+    if (!eligible.test(relative) ||
+        relative.split('/').slice(0, -1).some(part => excludedDirectories.has(part))) continue;
+    const [mode, type, blob] = metadata.split(' ');
+    assert.ok(['100644', '100755'].includes(mode) && type === 'blob', relative);
+    expected.set('utils/' + relative, blob);
+  }
+
+  const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+    if (excludedDirectories.has(entry.name)) return [];
+    const path = dir + '/' + entry.name;
+    if (entry.isDirectory()) return walk(path);
+    if (!eligible.test(entry.name)) return [];
+    assert.ok(entry.isFile(), path);
+    return [path];
+  });
+  const actual = walk('utils').sort();
+  assert.equal(expected.size, 118);
+  assert.deepEqual(actual, [...expected.keys()].sort());
+  for (const path of actual) {
+    const bytes = readFileSync(path);
+    const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+    assert.equal(blob, expected.get(path), path);
+  }
+  console.log('Pinned census utils traversal: 118 paths and blobs agree');
 }
