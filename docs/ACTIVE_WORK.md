@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, duplicate census record
+
+At base `9628165fea9068daae86d2396439103dacba17fd`, replaced `utils/applyVariants.js` with a duplicate of the existing `pages/admin.js` record while retaining valid receipts and the original count. The adapter rejected the ambiguity and identified the missing edge. The regression compares retained node identities by path because their order follows first occurrence. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify that reordering a complete inventory and its receipts preserves the dependency set and fallback decision.
+
 ## 2026-12-02 Central — Agent B Cloud, census input substitution
 
 At base `fc14e46b05377fe28c5c6c7bbd01bdc59ada7c27`, replaced the required `utils/applyVariants.js` record with tracked `package.json` while keeping supplied record count and valid receipts unchanged. The adapter reported both exact paths and rejected the inventory. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.

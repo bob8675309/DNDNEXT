@@ -2025,9 +2025,23 @@ assert.deepEqual(substitutedDependencies.issues, [
   { kind: 'unexpected-traversal-record', path: outsidePath },
 ]);
 assert.deepEqual(substitutedDependencies.nodes, missingTraversedDependencies.nodes);
+const duplicateRecord = traversalRecords.find(record => record.path === 'pages/admin.js');
+assert.ok(duplicateRecord);
+const duplicateRecords = traversalRecords.map(record =>
+  record.path === missingTraversedInput ? duplicateRecord : record);
+assert.equal(duplicateRecords.length, traversalRecords.length);
+const duplicateDependencies = assessPinnedCensusDependencies(actualReceipts, duplicateRecords);
+assert.equal(duplicateDependencies.inventoryValid, false);
+assert.deepEqual(duplicateDependencies.issues, [
+  { kind: 'ambiguous-input' },
+  { kind: 'missing-edge-target', path: census, target: missingTraversedInput },
+]);
+const nodesByPath = result => new Map(result.nodes.map(node => [node.path, node]));
+assert.equal(duplicateDependencies.nodes.length, missingTraversedDependencies.nodes.length);
+assert.deepEqual(nodesByPath(duplicateDependencies), nodesByPath(missingTraversedDependencies));
 for (const result of [
   traversalDependencies, wrongScannerDependencies, missingInputDependencies, driftedInputDependencies,
-  missingTraversedDependencies, extraInputDependencies, substitutedDependencies,
+  missingTraversedDependencies, extraInputDependencies, substitutedDependencies, duplicateDependencies,
 ]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
@@ -2039,3 +2053,4 @@ console.log('Pinned census explicit input drift: wrong existing blob rejected at
 console.log('Pinned census traversal-only omission: valid receipts cannot mask a missing edge');
 console.log('Pinned census traversal scope: tracked input outside traversal rejected');
 console.log('Pinned census traversal substitution: unchanged count cannot mask a missing edge');
+console.log('Pinned census duplicate record: unchanged count cannot mask an omitted dependency');
