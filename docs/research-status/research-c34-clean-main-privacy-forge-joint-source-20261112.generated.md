@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `e6183d12f8b620d7664a65c28b75cc6bf474d399` |
+| Exact source commit represented by this archive snapshot | `4b76bcdb185d6419dd0f36ac94c8c56d76feaefc` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): pin direct T46 printable model dependencies |
+| Last source commit title | test(c34): pin the T46 official PDF template |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
