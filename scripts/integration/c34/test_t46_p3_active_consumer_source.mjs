@@ -335,3 +335,67 @@ for (const {
     assert.equal(state.error, expectedError);
   });
 }
+
+test("T46-P3-P0: an older Sheet failure cannot change a newer pending selection", { timeout: 2000 }, async () => {
+  const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
+  const loader = manager.match(/^  const loadSelectedSheet = useCallback\([\s\S]*?^  }, \[\]\);$/m)?.[0];
+  const keyHelpers = manager.match(/^const keyOf = [\s\S]*?^};$/m)?.[0];
+  assert.ok(loader && keyHelpers);
+  const guardSource = Buffer.from(read("utils/npcSelectionGuard.js")).toString("base64");
+  const guard = await import("data:text/javascript;base64," + guardSource);
+  const selectedKeyRef = { current: "npc:older" };
+  const sheetRequestRef = { current: 0 };
+  const state = {};
+  const olderRead = Promise.withResolvers();
+  const newerRead = Promise.withResolvers();
+  const olderStarted = Promise.withResolvers();
+  const newerStarted = Promise.withResolvers();
+  const reads = new Map([
+    ["older", { started: olderStarted, reply: olderRead }],
+    ["newer", { started: newerStarted, reply: newerRead }],
+  ]);
+  const loadSheet = runInNewContext(keyHelpers + "\n" + loader + "\nloadSelectedSheet", {
+    ...guard,
+    useCallback: callback => callback,
+    selectedKeyRef,
+    sheetRequestRef,
+    supabase: {
+      auth: { getUser: async () => ({ data: { user: { id: "fixture-actor" } } }) },
+      rpc: async () => ({ data: { can_edit: true } }),
+      from: () => ({
+        select: () => ({
+          eq(_column, id) {
+            const { started, reply } = reads.get(id);
+            return { maybeSingle() { started.resolve(); return reply.promise; } };
+          },
+        }),
+      }),
+    },
+    deepClone: structuredClone,
+    setCharPerm: value => { state.permissions = value; },
+    setSheet: value => { state.sheet = value; },
+    setSheetDraft: value => { state.draft = value; },
+    setSheetEditMode: value => { state.editMode = value; },
+    setSheetLoading: value => { state.loading = value; },
+    setSheetLoadError: value => { state.error = value; },
+  });
+
+  const older = loadSheet("npc:older");
+  await olderStarted.promise;
+  selectedKeyRef.current = "npc:newer";
+  const newer = loadSheet("npc:newer");
+  await newerStarted.promise;
+  const pendingState = { ...state };
+  assert.equal(pendingState.loading, true);
+  assert.equal(pendingState.error, "");
+
+  olderRead.resolve({ error: { message: "synthetic older read failure" } });
+  assert.equal(await older, null);
+  assert.deepEqual(state, pendingState);
+
+  newerRead.resolve({ data: { sheet: syntheticSheet } });
+  assert.equal(await newer, syntheticSheet);
+  assert.deepEqual(state.sheet, syntheticSheet);
+  assert.equal(state.loading, false);
+  assert.equal(state.error, "");
+});
