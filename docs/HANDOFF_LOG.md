@@ -1844,3 +1844,9 @@ Next bounded task: independently bind the scanner's explicit file pins to the tr
 At base `5c143491756bb8cdc1e2b84a4c06c32066c74b37`, cross-checked the pinned scanner's 11 explicit input paths and blob identities against the traversal inventory. The adapter now retains the expected edges independently of the supplied records, and an omitted town route produces a missing-edge diagnostic. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: test a changed explicit input blob and verify the adapter reports the exact pin mismatch while retaining full fallback.
+
+## 2026-12-02 Central — Agent B Cloud, explicit census blob drift
+
+At base `c431e6d320810ec38936e6a903a28b4d68f195c0`, exercised an explicit census path with the real but incorrect blob from another path under valid traversal receipts. The adapter reported the exact path-pin mismatch and missing edge. Node 22.23.5 passed the full manifest suite, including the 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: test that omitting a traversal-only dependency, outside the 11 explicit pins, still produces a missing-edge diagnostic under valid receipts.

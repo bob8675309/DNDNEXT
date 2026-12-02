@@ -1976,10 +1976,25 @@ assert.equal(missingInputDependencies.inventoryValid, false);
 assert.deepEqual(missingInputDependencies.issues, [
   { kind: 'missing-edge-target', path: census, target: missingInput },
 ]);
-for (const result of [traversalDependencies, wrongScannerDependencies, missingInputDependencies]) {
+const replacementBlob = observedTraversalBlobs.get('pages/admin.js');
+assert.match(replacementBlob, /^[0-9a-f]{40}$/);
+assert.notEqual(replacementBlob, observedTraversalBlobs.get(missingInput));
+const driftedInputDependencies = assessPinnedCensusDependencies(actualReceipts,
+  traversalRecords.map(record => record.path === missingInput
+    ? { ...record, blob: replacementBlob }
+    : record));
+assert.equal(driftedInputDependencies.inventoryValid, false);
+assert.deepEqual(driftedInputDependencies.issues, [
+  { kind: 'path-pin-mismatch', path: missingInput },
+  { kind: 'missing-edge-target', path: census, target: missingInput },
+]);
+for (const result of [
+  traversalDependencies, wrongScannerDependencies, missingInputDependencies, driftedInputDependencies,
+]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
   assert.equal(result.recommendation, 'full');
 }
 console.log('Pinned census dependency adapter: 587 file edges bound; mismatched scanner rejected');
 console.log('Pinned census explicit inputs: 11 pins matched; missing input rejected');
+console.log('Pinned census explicit input drift: wrong existing blob rejected at its exact path');
