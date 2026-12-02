@@ -2346,3 +2346,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - T46 Print source custody now pins the previously unchecked printable model shared by the original preflight, historical signed P4A and current #379. Next: compare the model's direct formatter, rules and action dependencies at those refs. [Source preflight](research/C34_T46_P3_P0_ACTIVE_CONSUMER_SOURCE_PREFLIGHT_2026-11-19.md)
 
 - The T46 Print static gate now pins the model’s three direct dependencies, with identical Git blobs at the original preflight, historical signed P4A executable and #379 parent. Next: trace the original PDF template asset from the exporter and compare its blob at those same revisions. [Source preflight](research/C34_T46_P3_P0_ACTIVE_CONSUMER_SOURCE_PREFLIGHT_2026-11-19.md)
+
+- The T46 Print static gate now pins the tracked PDF template used by the exporter. Its blob matches the original preflight, signed P4A executable and #379 parent. Next: compare the locked pdf-lib version and resolved package integrity across those revisions. [Source preflight](research/C34_T46_P3_P0_ACTIVE_CONSUMER_SOURCE_PREFLIGHT_2026-11-19.md)

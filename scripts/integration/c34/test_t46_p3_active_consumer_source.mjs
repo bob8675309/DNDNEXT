@@ -30,6 +30,7 @@ const ORIGINAL=Object.freeze({
   "utils/characterSheetActions.js":"61da2e89823c7bf6dfb3b1c86a063fdbacad5911",
   "utils/playerFacingText.js":"f674e235bb9ba717730c75bbcbe466056a1b5378",
   "utils/officialCharacterSheetPdf.js":"a11c3432b40aa938c572d543ecb2e9316878cce2",
+  "public/forms/5E_CharacterSheet_Fillable.pdf":"0c5646e4af9d544ca8bdf906af611f708ed583ce",
   "hooks/useNpcSheetActionData.js":"61e3acb114c032cd275eb77d4d4c6f245da5ad20",
   "components/CharacterClassPanel.js":"d39d2bceab944d3d4ec42cc2cfda92609ce51a2b",
   "components/MapPageClient.js":"61f8738da2ca3d8635b5a413bfdc18c094228a0a",

@@ -52,3 +52,9 @@ The original preflight, signed P4A executable and #379 parent `b3bafb0266ceb9a8c
 | `utils/playerFacingText.js` | `f674e235bb9ba717730c75bbcbe466056a1b5378` | Player-facing text formatting in the model and official PDF exporter |
 
 The comparison covers the three direct imports of the printable model. Transitive inputs and new signed authorization or PDF execution remain open.
+
+### Official PDF template custody
+
+The exporter defaults to `/forms/5E_CharacterSheet_Fillable.pdf`, backed by the tracked asset `public/forms/5E_CharacterSheet_Fillable.pdf`. It loads the response bytes with pdf-lib and requires at least three pages. The static gate already pinned the exporter and now pins the template bytes as well. Git returned blob `0c5646e4af9d544ca8bdf906af611f708ed583ce` for the asset at the original preflight `d93f72405f53537715b5e714fea695545537dc5b`, signed P4A executable `1e8968d597d210f16882b74b1fd77b082fd13c46` and #379 parent `e6183d12f8b620d7664a65c28b75cc6bf474d399`.
+
+This closes the tracked template identity gap. Served bytes, a fresh rendered PDF and fresh signed authorization remain unverified at the new head.
