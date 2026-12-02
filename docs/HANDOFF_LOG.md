@@ -2340,3 +2340,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 
 
 - 2026-12-02 UTC — linked original #332 signed J166 output to the matching rollback assertion block at #332, #333, clean-main and #379. This is historical execution plus static source retention. Next: crosswalk the original #332 J165 positive/inert replay marker, then return to an original #379 contribution. [Custody ledger](research/C34_PR332_PR334_J168_SOURCE_CUSTODY_2026-11-24.md)
+
+- 2026-12-02 UTC — linked original #332 signed J165 output to the byte-identical positive and inert replay assertions at #332, #333, clean-main and #379. Next: inspect the original #379 T46 privacy consumer inputs and static gate for a bounded acceptance gap. [Custody ledger](research/C34_PR332_PR334_J168_SOURCE_CUSTODY_2026-11-24.md)
