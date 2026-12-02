@@ -354,7 +354,7 @@ verifyPinnedRepositoryTree();
 }
 
  // Historical census delta: pinned metadata, not proof of dependency closure.
-{
+const historicalCensusDiff = (() => {
  const baseId='dbb453a9d1eb3e04c113caa9d95414e2f7035428', headId='881b9fb08e7cad2ef49dde32014346882dcdaa86';
  const expected={baseTreeOid:'bb3de7df4e7f46e210751690b5bbb807c86247a2',headTreeOid:'45f62013cb9cd49dbba9381f29c7320b446baa34',baseTruncated:false,headTruncated:false};
  const read=id=>custodyGit(['ls-tree','-r','-z',id]).split('\0').filter(Boolean).map(row=>{
@@ -383,7 +383,8 @@ verifyPinnedRepositoryTree();
  assert.equal(result.bypassAuthorized,false);
  assert.equal(result.recommendation,'full');
  console.log('Pinned historical census delta verified; dependency closure unresolved');
-}
+ return diff;
+})();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
  // broad trigger pattern without copying workflow source or claiming disjointness.
@@ -2134,3 +2135,15 @@ for (const [name, receipts] of rejectedReceiptCases) {
 }
 assert.equal(indexGetterCalls, 0);
 console.log('Pinned census receipt regressions: ' + rejectedReceiptCases.length + ' rejected cases retained full fallback');
+
+
+// Include the scanner itself alongside every observed file dependency.
+const historicalDependencyPaths = new Set(traversalDependencies.nodes.map(node => node.path));
+const changedHistoricalDependencies = historicalCensusDiff
+  .filter(({ path }) => historicalDependencyPaths.has(path));
+assert.deepEqual(changedHistoricalDependencies, [{ path: census, status: 'modified' }]);
+assert.equal(traversalDependencies.nodes[0].edges.includes(census), false);
+assert.equal(traversalDependencies.closureProven, false);
+assert.equal(traversalDependencies.bypassAuthorized, false);
+assert.equal(traversalDependencies.recommendation, 'full');
+console.log('Pinned historical census diff overlaps the scanner root; full fallback retained');

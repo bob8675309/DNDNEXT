@@ -1922,3 +1922,9 @@ Next bounded task: consolidate the receipt regressions into a table-driven check
 At base `01ac824238f832ed80e9c329a62336fb2b4f8113`, consolidated 13 rejected receipt cases into one named table. Preserved the fixture preconditions, getter checks and the same unresolved dynamic-edge and full fallback assertions. The validator itself was unchanged. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Bypass remains disabled.
 
 Next bounded task: assess whether the pinned census dependency evidence can establish disjointness for a concrete historical diff while preserving the full signed fallback.
+
+## 2026-12-02 Central — Agent B Cloud, historical census diff overlap
+
+At base `be1d0ddcde77036d1c6792433348a695ab936a73`, reused the pinned historical census diff from `dbb453a9` to `881b9fb0` and checked it against the scanner root plus all 587 observed dependencies. The sole modified path was the scanner itself, so the diff was not disjoint. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task — Compare a pinned workflow-only historical diff with the census inventory and verify that a disjoint path set still cannot authorize bypass.
