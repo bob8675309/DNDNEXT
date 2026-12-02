@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, directory receipt substitution
+
+At base `32bf11a629a419d2b840c19cde6f32b8c7296a14`, relabeled a valid receipt for another traversal directory while preserving directory names and count across the inventory. The dependency adapter rejected the substituted evidence and reported the scanner's unresolved dynamic edge. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: test that an extra receipt for an unknown directory leaves traversal evidence unresolved even when all required receipts remain present.
+
 ## 2026-12-02 Central — Agent B Cloud, reordered census evidence
 
 At base `e47e736b4c616e7f45c0f9a240fbf4f1d648e516`, reversed the valid traversal records and receipts. The manifest suite under Node 22.23.5 confirmed the same dependency identities and full fallback decision, and passed the 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Bypass remains disabled.
