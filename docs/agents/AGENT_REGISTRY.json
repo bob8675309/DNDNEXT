@@ -30,10 +30,13 @@
       "schedule": "BEGIN:VEVENT\nDTSTART;TZID=America/Chicago:20261123T212500\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=25\nEND:VEVENT",
       "timezone": "America/Chicago",
       "enabled_at_checkpoint": true,
-      "head_at_checkpoint": "5e6c93e6098a8496fa085ddbbe81ec8eb277bc97",
-      "next_bounded_task": "Commit current-workflow fail-closed pure Node classifier and executable negative tests on own branch.",
+      "head_at_checkpoint": "16fdd1a66a32c4a7c42226728ba7991f6547f393",
+      "next_bounded_task": "Implement a small deterministic pinned repository-tree dependency evidence adapter and executable regression assertions; explicitly report unresolved edges; full signed fallback, bypassAuthorized=false.",
       "handoff_path": "docs/agents/AGENT_B.md",
-      "timing_mode": "exact_schedule"
+      "timing_mode": "exact_schedule",
+      "rollover_state": "owner_approved_cloud_prepared_pause_pending",
+      "checkpoint_date": "2026-12-01",
+      "replacement_environment": "published private DNDNEXT Cloud via validated owner conversation; runtime delivery pending"
     },
     "C": {
       "role": "Spell & Combat original preservation",
