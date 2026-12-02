@@ -268,7 +268,9 @@
       "path": "components/useNpcForgeController.js",
       "original": "6d32e41935be570d1f52040ed3f8d6341cc9c2ed",
       "candidate": "6d32e41935be570d1f52040ed3f8d6341cc9c2ed",
-      "use": "exact inherited"
+      "use": "exact inherited",
+      "priorCandidatePath": "docs/research/forge-class-selection-prior-sources/37255e3c-useNpcForgeController.js.txt",
+      "candidateSuccessor": "50037bec2f1788623e1a15c5e487939d33078a77"
     },
     {
       "path": "components/useNpcForgeDerivedModel.js",

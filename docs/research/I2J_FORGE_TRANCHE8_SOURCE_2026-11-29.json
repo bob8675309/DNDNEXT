@@ -2023,7 +2023,11 @@
                       "candidateBlob": "364a11abc91cd1b96202dd757d4e81eb516800c3",
                       "next": {
                         "priorCandidatePath": "docs/research/forge-abilities-prior-handoffs/44313645-ACTIVE_WORK.md",
-                        "candidateBlob": "3481f52f194253a315d5961858425922bdf21362"
+                        "candidateBlob": "3481f52f194253a315d5961858425922bdf21362",
+                        "next": {
+                          "priorCandidatePath": "docs/research/forge-class-selection-prior-sources/37255e3c-ACTIVE_WORK.md",
+                          "candidateBlob": "e3b54e60e208f01c7cd3a2216fda7ddcb261d53c"
+                        }
                       }
                     }
                   }
@@ -2063,7 +2067,11 @@
                       "candidateBlob": "6ce772073462e36c45ab446d7f56e29126c46d80",
                       "next": {
                         "priorCandidatePath": "docs/research/forge-abilities-prior-handoffs/44313645-HANDOFF_LOG.md",
-                        "candidateBlob": "876b88456367893f3efca0614ada3cd50d8dd743"
+                        "candidateBlob": "876b88456367893f3efca0614ada3cd50d8dd743",
+                        "next": {
+                          "priorCandidatePath": "docs/research/forge-class-selection-prior-sources/37255e3c-HANDOFF_LOG.md",
+                          "candidateBlob": "64bb762e07ce6f892227dace7986bf7b6e4f46be"
+                        }
                       }
                     }
                   }

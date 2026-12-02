@@ -75,6 +75,12 @@ function AbilityFixture() {
     <script type="application/json" id="forge-ability-state">{JSON.stringify({
       selectedClass: selectedClass?.class_key, catalogError: forge.catalogError,
       method: draft.abilityMethod, base: draft.baseAbilities, bonus: draft.speciesBonus,
+      classChoices: {
+        skills: draft.selectedClassSkills,
+        expertise: draft.expertiseSkills,
+        spells: draft.spellSelections,
+        equipment: draft.startingEquipment,
+      },
       rolls, allocation, selectedRollId, finalAbilities, sheet: createPayload.sheet,
       errors: forge.stepErrors("abilities"),
     })}</script>

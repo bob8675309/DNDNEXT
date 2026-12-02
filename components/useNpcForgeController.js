@@ -152,7 +152,23 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   function handleReset() { if (creating) return; if (typeof window === "undefined" || window.confirm("Reset this Character Forge draft? All entries and selections will be cleared.")) resetForm(); }
   function chooseSpecies(option) { const staticKey = SPECIES_DEFINITIONS[option.key] ? option.key : "custom"; patch({ speciesOptionId: option.id, speciesKey: staticKey, customSpecies: staticKey === "custom" ? option.name : "", lineage: "", size: speciesDefaultCharacterSize(option) }); setDetail({ type: "species", option }); }
   function chooseBackground(option) { const featRule = getBackgroundFeatRule(option); const choices = resolveBackgroundFeatOptions(option, featOptions); patch({ backgroundOptionId: option.id, backgroundKey: "custom", customBackground: option.name, backgroundFeatId: !featRule.requiresChoice && choices.length === 1 ? optionId(choices[0]) : "", backgroundSkillChoices: Object.fromEntries((option.skillRule?.choiceGroups || []).map((group) => [group.id, []])), startingEquipment: {} }); setEquipmentModel(null); setDetail({ type: "background", option }); }
-  function chooseClass(option) { const staticKey = CLASS_DEFINITIONS[option.class_key] ? option.class_key : "civilian"; patch({ classOptionId: option.id, classKey: staticKey, selectedClassSkills: [], expertiseSkills: [], baseAbilities: standardScoresForClass(option), spellSelections: {}, startingEquipment: {} }); setSpellModel(null); setSpellRows([]); setEquipmentModel(null); setDetail({ type: "class", option }); }
+  function chooseClass(option) {
+    const staticKey = CLASS_DEFINITIONS[option.class_key] ? option.class_key : "civilian";
+    const values = {
+      classOptionId: option.id,
+      classKey: staticKey,
+      selectedClassSkills: [],
+      expertiseSkills: [],
+      spellSelections: {},
+      startingEquipment: {},
+    };
+    if (draft.abilityMethod === "standard") values.baseAbilities = standardScoresForClass(option);
+    patch(values);
+    setSpellModel(null);
+    setSpellRows([]);
+    setEquipmentModel(null);
+    setDetail({ type: "class", option });
+  }
   function setAbilityMethod(method) { const values = { abilityMethod: method }; if (method === "standard") values.baseAbilities = standardScoresForClass(selectedClass); if (method === "pointBuy") values.baseAbilities = emptyPointBuyScores(); if (method === "3d6" || method === "4d6") { setRolls(rollAbilityPoolForMethod(method)); setAllocation({}); setSelectedRollId(""); } patch(values); }
   function rerollScores() { setRolls(rollAbilityPoolForMethod(draft.abilityMethod)); setAllocation({}); setSelectedRollId(""); }
   function allocateRoll(ability, rollId) {

@@ -49,3 +49,13 @@ FORGE_BROWSER_TOOL_ROOT=/workspace/.dndnext-forge-browser-tools \
 FORGE_BROWSER_CHROME=/usr/bin/chromium \
 node --test scripts/browser/verify_forge_ability_scores_dom.mjs
 ```
+
+## Class-selection correction
+
+The original regression commit `37255e3c600bfd382726c85c39b6e07b30ebe219` retains the five original expected failures. Its successor limits base-score recalculation in the controller to Standard Class Array. The controller still clears prior class skills, expertise, spells, equipment, and the associated intermediate models. The browser checks preserved scores and both unspent and fully spent Point Buy budgets, preserved Manual Assign values, both rolled methods' exact pools and allocations, and the derived HP and spellcasting calculations after changing class. The prior class-choice data is a synthetic draft fixture. The unchanged signed Forge gates continue to cover the actual equipment authority.
+
+The expanded browser suite reproduced two failures on the original controller, for Point Buy and Manual Assign. Both are now required assertions. The corrected local run passed all 15 top-level Chromium cases, and the seven utility tests and 11 existing checks passed. The three existing TODO assertions still address the Manual Assign upper bound, duplicate restored roll IDs, and hiding unassigned dice on reload.
+
+The tranche 6 ledger verifies the original controller bytes and the exact successor hash. The paired handoff documents are archived at their regression-commit revision and the tranche 7 and 8 custody chains include both new revisions. Stage 4 still checks all protected sources against the 10C archive. Its controller comparison verifies the original archived bytes against 10C and verifies the corrected source through the same tranche 6 ledger. The 10B index verifier checks the exact successor row and recomputes the original protected digest with the archived controller row. The exact-head mounted CI job runs both ability suites with its existing browser tools.
+
+**Next Forge task** · decide and enforce one Manual Assign range across the input, guide and generated sheet.

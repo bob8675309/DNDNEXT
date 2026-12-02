@@ -82,6 +82,20 @@ export function verifyReferences(m, originals, held, baseline) {
  }
 }
 
+export function verifyRuntimeIndex(index, expected, controller, read = readFileSync) {
+ const { path, candidate, candidateSuccessor, priorCandidatePath } = controller;
+ assert.equal(path, "components/useNpcForgeController.js");
+ assert.equal(gitBlob(read(priorCandidatePath)), candidate, "Original controller archive differs");
+ const entries = index.toString().split("\0");
+ const current = `100644 ${candidateSuccessor} 0\t${path}`;
+ const position = entries.indexOf(current);
+ assert.notEqual(position, -1, "Approved controller successor is absent from the index");
+ // Recover the original protected digest by replacing just the verified successor row.
+ entries[position] = `100644 ${candidate} 0\t${path}`;
+ assert.equal(createHash("sha256").update(entries.join("\0")).digest("hex"), expected,
+  "Protected application index differs");
+}
+
 export function verifyMarkers(log) {
  assert.deepEqual([...log.matchAll(/^PASS TR10B-([A-Z-]+):/gm)].map(match => match[1]),
   ["AUTHORITY", "PROFILE-PRINT", "STORY-REPLAY", "SHEET-EDIT", "LIFECYCLE"]);
@@ -96,8 +110,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const m = loadCustody();
   verifyPrevious(previous);
   verifyCustody(m);
-  assert.equal(createHash("sha256").update(git(".", "ls-files", "--stage", "-z", "--", ...roots)).digest("hex"),
-   m.runtimeIndexSha256, "Protected application index differs");
+  const tranche6 = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"));
+  const controller = tranche6.dependencies.find(({ path }) => path === "components/useNpcForgeController.js");
+  verifyRuntimeIndex(git(".", "ls-files", "--stage", "-z", "--", ...roots), m.runtimeIndexSha256, controller);
   git(".", "diff", "--exit-code", "--", ...roots);
   if (mode === "sources") {
    const baseline = originalDir === "." && heldDir === "." ? tree(".", start) : null;

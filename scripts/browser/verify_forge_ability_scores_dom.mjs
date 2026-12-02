@@ -348,31 +348,84 @@ test("The Forge's advertised Manual Assign upper boundary has consistent display
   });
 }));
 
-test("Revisiting the class selection preserves independently assigned base scores", async (t) => withPage(async (page) => {
-  await button(page, "Point Buy").click();
-  const custom = [15, 15, 15, 8, 8, 8];
+test("Changing class preserves Point Buy scores and unspent budget while clearing class choices", async () => {
+  const priorChoices = {
+    skills: ["arcana"], expertise: ["arcana"], spells: { "fixture-spell": "known" },
+    equipment: { mode: "package", classOption: "fixture-package" },
+  };
+  await withPage(async (page) => {
+    assert.deepEqual((await state(page)).classChoices, priorChoices);
+    await button(page, "Point Buy").click();
+    const custom = [15, 14, 13, 8, 9, 10];
+    for (const [index, value] of custom.entries()) await score(page, index).fill(String(value));
+    await expectScores(page, custom);
+    assert.equal(await page.getByText("3 / 27 remaining").count(), 1);
+
+    await button(page, "Fighter").click();
+    const purchased = await state(page);
+    assert.equal(purchased.method, "pointBuy");
+    assert.equal(purchased.selectedClass, "fighter");
+    await expectScores(page, custom);
+    assert.equal(await page.getByText("3 / 27 remaining").count(), 1);
+    assert.ok(purchased.errors.includes("Spend the full 27-point Point Buy budget."));
+    assert.deepEqual(purchased.classChoices, { skills: [], expertise: [], spells: {}, equipment: {} });
+    expectSheet(purchased, custom, 25);
+
+    await score(page, 3).fill("11");
+    await button(page, "Wizard").click();
+    await expectScores(page, [15, 14, 13, 11, 9, 10]);
+    assert.equal(await page.getByText("0 / 27 remaining").count(), 1);
+    assert.ok(!(await state(page)).errors.includes("Spend the full 27-point Point Buy budget."));
+  }, { draft: { version: 1, controller: { step: 3, draft: {
+    classKey: "wizard", classOptionId: "ability-wizard", abilityMethod: "standard", level: 3,
+    selectedClassSkills: priorChoices.skills, expertiseSkills: priorChoices.expertise,
+    spellSelections: priorChoices.spells, startingEquipment: priorChoices.equipment,
+  } } } });
+});
+
+test("Changing class preserves all Manual Assign scores and recalculates class statistics", async () => withPage(async (page) => {
+  await button(page, "Manual Assign").click();
+  const custom = [19, 17, 16, 13, 11, 5];
   for (const [index, value] of custom.entries()) await score(page, index).fill(String(value));
   await expectScores(page, custom);
-  assert.equal(await page.getByText("0 / 27 remaining").count(), 1);
-  await button(page, "Fighter").click();
-  const purchased = await state(page);
-  assert.equal(purchased.method, "pointBuy");
-  assert.equal(purchased.selectedClass, "fighter");
-  await t.test("switching class retains the purchased spread", { todo: "chooseClass replaces Point Buy with the class array" }, () => {
-    assert.deepEqual(keys.map((key) => purchased.base[key]), custom);
-  });
 
-  await button(page, "Manual Assign").click();
-  await score(page, 0).fill("19");
-  assert.equal(await score(page, 0).inputValue(), "19");
-  await button(page, "Wizard").click();
+  await button(page, "Fighter").click();
   const manual = await state(page);
   assert.equal(manual.method, "manual");
-  assert.equal(manual.selectedClass, "wizard");
-  await t.test("switching class retains manually edited scores", { todo: "chooseClass also replaces Manual Assign scores" }, () => {
-    assert.equal(manual.base.str, 19);
-  });
+  assert.equal(manual.selectedClass, "fighter");
+  assert.equal(manual.sheet.spellcasting, null);
+  await expectScores(page, custom);
+  expectSheet(manual, custom, 31);
+
+  await button(page, "Wizard").click();
+  await expectScores(page, custom);
+  expectSheet(await state(page), custom, 23, [11, 3]);
 }));
+
+for (const [method, groups, totals] of [
+  ["Standard 3d6", triples, [3, 18, 6]],
+  ["4d6 drop lowest", quads, [11, 15, 18]],
+]) {
+  test("Changing class preserves " + method + " dice, allocations and selected die", async () => withPage(async (page) => {
+    await chooseDice(page, method, groups);
+    await assign(page, totals[0], "str");
+    await assign(page, totals[1], "int");
+    await die(page, totals[2]).click();
+    const before = await state(page);
+    assert.equal(Object.keys(before.allocation).length, 2);
+    assert.ok(before.selectedRollId);
+    await button(page, "Fighter").click();
+    const fighter = await state(page);
+    assert.equal(fighter.selectedClass, "fighter");
+    assert.equal(fighter.method, before.method);
+    assert.deepEqual(fighter.rolls, before.rolls);
+    assert.deepEqual(fighter.allocation, before.allocation);
+    assert.equal(fighter.selectedRollId, before.selectedRollId);
+    assert.deepEqual(fighter.finalAbilities, before.finalAbilities);
+    assert.equal(fighter.sheet.spellcasting, null);
+    assert.equal(await page.locator("[data-forge-assigned-roll]").count(), 2);
+  }));
+}
 
 test("A restored roll draft requires six distinct assigned IDs", async (t) => {
   const rolls = triples.map((dice, index) => ({ id: "fixture-" + index, method: "3d6", dice, droppedIndex: -1, total: dice.reduce((total, die) => total + die, 0) }));

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { loadCustody, verifyCustody, verifyReferences, verifyMarkers } from "./verify_forge_tranche10b.mjs";
+import { loadCustody, verifyCustody, verifyReferences, verifyRuntimeIndex, verifyMarkers } from "./verify_forge_tranche10b.mjs";
 
 test("all 94 records and actual preserved bytes reconcile", () => verifyCustody(loadCustody()));
 test("missing contribution is rejected", () => {
@@ -37,4 +38,20 @@ test("broken dependency identity is rejected against both source trees", () => {
 });
 test("missing or reordered signed markers fail", () => {
  assert.throws(() => verifyMarkers("PASS TR10B-AUTHORITY:\nPASS TR10B-STORY-REPLAY:\n"));
+});
+
+test("protected application index permits only the pinned controller successor", () => {
+ const controller = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"))
+  .dependencies.find(({ path }) => path === "components/useNpcForgeController.js");
+ const { path, candidate, candidateSuccessor } = controller;
+ const style = "100644 " + "1".repeat(40) + " 0\tstyles/forge.css\0";
+ const index = (blob) => `100644 ${blob} 0\t${path}\0${style}`;
+ const baseline = createHash("sha256").update(index(candidate)).digest("hex");
+ verifyRuntimeIndex(Buffer.from(index(candidateSuccessor)), baseline, controller);
+ assert.throws(() => verifyRuntimeIndex(Buffer.from(index("2".repeat(40))), baseline, controller),
+  /Approved controller successor is absent/);
+ assert.throws(() => verifyRuntimeIndex(Buffer.from(index(candidateSuccessor).replace(style, "")), baseline, controller),
+  /Protected application index differs/);
+ assert.throws(() => verifyRuntimeIndex(Buffer.from(index(candidateSuccessor)), baseline, controller, () => Buffer.from("changed")),
+  /Original controller archive differs/);
 });

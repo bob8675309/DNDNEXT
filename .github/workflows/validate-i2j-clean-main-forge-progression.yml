@@ -170,6 +170,13 @@ jobs:
           CHROME="$(command -v google-chrome || command -v chromium)"
           test -x "$CHROME"
           printf 'C33_BROWSER_TOOL_ROOT=%s\nC33_BROWSER_CHROME=%s\n' "$RUNNER_TEMP/i2j-mounted-tools" "$CHROME" >> "$GITHUB_ENV"
+      - name: Verify Forge ability scores and class selection
+        if: matrix.profile == 'mounted'
+        run: |
+          node --loader ./scripts/node_relative_js_loader.mjs --test scripts/test_forge_ability_scores.mjs
+          FORGE_BROWSER_TOOL_ROOT="$C33_BROWSER_TOOL_ROOT" \
+            FORGE_BROWSER_CHROME="$C33_BROWSER_CHROME" \
+            node --test scripts/browser/verify_forge_ability_scores_dom.mjs
       - name: Run the original J169 Chromium successor on current-main components
         if: matrix.profile == 'mounted'
         run: |
@@ -735,5 +742,11 @@ jobs:
           test ! -e "$RUNNER_TEMP/tr10d-env"
           base=aa5e7a36ac7dbe053571a982e2f066756c8b3c30
           git fetch --no-tags --depth=1 origin "$base"
-          git diff --exit-code "$base" HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original
-          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and active application sources match the 10C archive.'
+          git diff --exit-code "$base" HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original \
+            ':(exclude)components/useNpcForgeController.js'
+          controller=components/useNpcForgeController.js
+          original=docs/research/forge-class-selection-prior-sources/37255e3c-useNpcForgeController.js.txt
+          test "$(git rev-parse "$base:$controller")" = "$(git hash-object "$original")"
+          git diff --exit-code HEAD -- "$controller"
+          node scripts/audits/verify_forge_tranche6.mjs
+          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and application sources match the 10C archive, with the verified Forge controller successor.'
