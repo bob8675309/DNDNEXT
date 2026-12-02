@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, pinned census supabase traversal
+
+At base `1f0d7ecb4577831ac15b6226e8b295a121aaf642`, the census traversal check matched all three eligible repository SQL paths and blob hashes against historical subtree `fbb741ab0434313eec28a29ff1c61f94c4a5579d`. Node 22.23.5 passed the manifest suite, all five pinned directory comparisons and the 2392-file custody assertion. Tests used a private temporary directory and read repository SQL as bytes. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: tie the five traversal comparisons to a scoped evidence result and test that a missing or drifted traversal receipt leaves the dynamic edge unresolved.
+
 ## 2026-12-01 Central — Agent B Cloud, pinned census sql traversal
 
 At base `24b97b36760ed6e22cddbd7909a21dc73339fae8`, the shared traversal test used the census `.sql` suffix rule against subtree `b23375ca1fda0c62bd97705a0bc15b3998c87868`. Node 22.23.5 matched all 271 eligible paths and blob hashes. The existing traversal checks and 2392-file custody assertion passed. This was a read of repository files. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.

@@ -1838,6 +1838,7 @@ for (const [directory, subtree, count, eligible = codeSuffix] of [
   ['components', '0506d34e7c8d8aa8da6addf21d75bef20c014cb0', 165],
   ['pages', 'e6c1af80a4e50c602fd506fe0411ab0d98df010f', 30],
   ['sql', 'b23375ca1fda0c62bd97705a0bc15b3998c87868', 271, /\.sql$/],
+  ['supabase', 'fbb741ab0434313eec28a29ff1c61f94c4a5579d', 3, /\.sql$/],
 ]) {
   const commit = '881b9fb08e7cad2ef49dde32014346882dcdaa86';
   const excludedDirectories = new Set(['node_modules', '.next']);
