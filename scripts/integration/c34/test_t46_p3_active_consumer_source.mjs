@@ -239,9 +239,20 @@ const sheetRequestCases = [
     expectedCalls: ["authority", "from", "read", "authority", "setCharPerm", "publishSheet", "publishDraft"],
     expectedSheet: syntheticSheet,
   },
+  {
+    name: "an actor change discards the Sheet even when both authority checks grant access",
+    grants: [true, true],
+    actorIds: ["fixture-actor", "replacement-actor"],
+    readData: { sheet: syntheticSheet },
+    expectedCalls: ["authority", "from", "read", "authority"],
+    expectedError: "Private character Sheet authorization expired.",
+  },
 ];
 
-for (const { name, grants, readData = null, expectedCalls, expectedError = "", expectedSheet = null } of sheetRequestCases) {
+for (const {
+  name, grants, actorIds = grants.map(() => "fixture-actor"), readData = null,
+  expectedCalls, expectedError = "", expectedSheet = null,
+} of sheetRequestCases) {
   test("T46-P3-P0: " + name, async () => {
     const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
     const loader = manager.match(/^  const loadSelectedSheet = useCallback\([\s\S]*?^  }, \[\]\);$/m)?.[0];
@@ -254,6 +265,7 @@ for (const { name, grants, readData = null, expectedCalls, expectedError = "", e
     const sheetRequestRef = { current: 2 };
     const calls = [];
     const remainingGrants = [...grants];
+    const remainingActorIds = [...actorIds];
     const readQuery = {
       select() { return this; },
       eq(column, value) {
@@ -273,7 +285,11 @@ for (const { name, grants, readData = null, expectedCalls, expectedError = "", e
       selectedKeyRef,
       sheetRequestRef,
       supabase: {
-        auth: { getUser: async () => ({ data: { user: { id: "fixture-actor" } } }) },
+        auth: {
+          async getUser() {
+            return { data: { user: { id: remainingActorIds.shift() } } };
+          },
+        },
         async rpc(name) {
           assert.equal(name, "c34_t46_get_npc_manager_authority_v1");
           calls.push("authority");
@@ -303,6 +319,7 @@ for (const { name, grants, readData = null, expectedCalls, expectedError = "", e
     assert.equal(await loadSheet(selectedKeyRef.current), expectedSheet);
     assert.deepEqual(calls, expectedCalls);
     assert.deepEqual(remainingGrants, []);
+    assert.deepEqual(remainingActorIds, []);
     assert.equal(sheetRequestRef.current, 3);
     assert.equal(selectedKeyRef.current, "npc:removed");
     assert.deepEqual(state.sheet, expectedSheet);

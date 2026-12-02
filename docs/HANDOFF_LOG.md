@@ -2370,3 +2370,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - T46 now checks that a final authority denial discards a synthetic Sheet response before publication. Next: add the matching positive control with both checks granting access and the same actor. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - The T46 positive control verifies publication only after the final grant for the same synthetic actor. Next: change the actor between the two checks while keeping both grants positive and verify the payload is discarded. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- The T46 actor-switch control verifies that the loader discards the Sheet even when both grants allow access. Next: check whether a newer request for another character supersedes an older in-flight response without changing the newer request's loading or error state. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
