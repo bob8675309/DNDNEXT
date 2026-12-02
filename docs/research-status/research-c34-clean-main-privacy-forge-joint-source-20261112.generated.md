@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `604c8c7e90c5e46ac5e502ccf54e6f47e73e8556` |
+| Exact source commit represented by this archive snapshot | `b3bafb0266ceb9a8c1fda764c5be80b926340371` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): link original J165 replay receipt across source refs |
+| Last source commit title | test(c34): pin the T46 printable sheet model source |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C34_PR332_PR334_J168_SOURCE_CUSTODY_2026-11-24.md`
+- `docs/research/C34_T46_P3_P0_ACTIVE_CONSUMER_SOURCE_PREFLIGHT_2026-11-19.md`
+- `scripts/integration/c34/test_t46_p3_active_consumer_source.mjs`
 
 ## Research-branch change inventory versus main
 
