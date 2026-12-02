@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `dd722caae45fcbe3b363e676901d8372875efcc4` |
+| Exact source commit represented by this archive snapshot | `6374b50dddd169ac8028eb1a67d33dd51d2165c0` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): correct standalone phase gate negative and record Node receipt |
-| Files changed relative to main | 389 (140 non-docs; 249 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit title | fix(ci): restore Forge handoff custody and guard disposable teardown |
+| Files changed relative to main | 392 (140 non-docs; 252 docs) |
+| Last source commit | 8 files (2 non-docs; 6 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,14 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_TRANCHE10E_PREFLIGHT_2026-12-02.md`
-- `scripts/audits/test_forge_tranche10e_plan.mjs`
+- `.github/workflows/validate-forge-immutable-creation-replay.yml`
+- `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
+- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
+- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
+- `docs/research/tranche10e-prior-handoffs/6784dd80-ACTIVE_WORK.md`
+- `docs/research/tranche10e-prior-handoffs/6784dd80-HANDOFF_LOG.md`
+- `docs/research/tranche10e-prior-handoffs/6784dd80-validate-forge-immutable-creation-replay.yml`
+- `scripts/audits/verify_forge_tranche6.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +78,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json`
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
-- … 339 more
+- … 342 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
