@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, table-driven census receipt regressions
+
+At base `01ac824238f832ed80e9c329a62336fb2b4f8113`, consolidated 13 rejected receipt cases into one named table. Preserved the fixture preconditions, getter checks and the same unresolved dynamic-edge and full fallback assertions. The validator itself was unchanged. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Bypass remains disabled.
+
+Next bounded task: assess whether the pinned census dependency evidence can establish disjointness for a concrete historical diff while preserving the full signed fallback.
+
 ## 2026-12-02 Central — Agent B Cloud, census receipt index accessor
 
 At base `94b38d83163c26b05ee3c6ee3f469abbcb9be6b5`, replaced an own receipt array entry with a getter returning the exact expected receipt. The validator made zero getter calls and reported an unresolved dynamic edge with full signed fallback and bypass disabled. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.

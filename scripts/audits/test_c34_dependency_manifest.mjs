@@ -1980,9 +1980,6 @@ assert.deepEqual(traversalDependencies.issues, []);
 const wrongScannerReceipts = actualReceipts.map(receipt => ({
   ...receipt, scannerBlob: '0'.repeat(40),
 }));
-const wrongScannerDependencies = assessPinnedCensusDependencies(wrongScannerReceipts);
-assert.equal(wrongScannerDependencies.inventoryValid, false);
-assert.deepEqual(wrongScannerDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
 const missingInput = 'pages/town/[id].js';
 const missingInputDependencies = assessPinnedCensusDependencies(actualReceipts,
   traversalRecords.filter(record => record.path !== missingInput));
@@ -2051,16 +2048,11 @@ assert.deepEqual(nodesByPath(duplicateDependencies), nodesByPath(missingTraverse
 const relabeledReceipts = [{ ...remainingReceipts[0], directory: firstReceipt.directory }, ...remainingReceipts];
 assert.deepEqual(relabeledReceipts.map(receipt => receipt.directory),
   actualReceipts.map(receipt => receipt.directory));
-const relabeledDependencies = assessPinnedCensusDependencies(relabeledReceipts);
-assert.equal(relabeledDependencies.inventoryValid, false);
-assert.deepEqual(relabeledDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
 const unknownDirectory = 'docs';
 assert.ok(actualReceipts.every(receipt => receipt.directory !== unknownDirectory));
-const extraDirectoryDependencies = assessPinnedCensusDependencies([
+const extraDirectoryReceipts = [
   ...actualReceipts, { ...firstReceipt, directory: unknownDirectory },
-]);
-assert.equal(extraDirectoryDependencies.inventoryValid, false);
-assert.deepEqual(extraDirectoryDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
+];
 const reorderedDependencies = assessPinnedCensusDependencies(
   [...actualReceipts].reverse(), [...traversalRecords].reverse());
 assert.equal(reorderedDependencies.inventoryValid, true);
@@ -2068,15 +2060,15 @@ assert.deepEqual(reorderedDependencies.issues, []);
 assert.equal(reorderedDependencies.nodes.length, traversalDependencies.nodes.length);
 assert.deepEqual(nodesByPath(reorderedDependencies), nodesByPath(traversalDependencies));
 for (const result of [
-  traversalDependencies, wrongScannerDependencies, missingInputDependencies, driftedInputDependencies,
+  traversalDependencies, missingInputDependencies, driftedInputDependencies,
   missingTraversedDependencies, extraInputDependencies, substitutedDependencies, duplicateDependencies,
-  reorderedDependencies, relabeledDependencies, extraDirectoryDependencies,
+  reorderedDependencies,
 ]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
   assert.equal(result.recommendation, 'full');
 }
-console.log('Pinned census dependency adapter: 587 file edges bound; mismatched scanner rejected');
+console.log('Pinned census dependency adapter: 587 file edges bound');
 console.log('Pinned census explicit inputs: 11 pins matched; missing input rejected');
 console.log('Pinned census explicit input drift: wrong existing blob rejected at its exact path');
 console.log('Pinned census traversal-only omission: valid receipts cannot mask a missing edge');
@@ -2084,41 +2076,20 @@ console.log('Pinned census traversal scope: tracked input outside traversal reje
 console.log('Pinned census traversal substitution: unchanged count cannot mask a missing edge');
 console.log('Pinned census duplicate record: unchanged count cannot mask an omitted dependency');
 console.log('Pinned census reordered inventory: dependency set and fallback preserved');
-console.log('Pinned census receipt substitution: relabeled directory evidence rejected');
-console.log('Pinned census receipt scope: unknown directory rejected with all required receipts present');
-
 const sparseReceipts = [...actualReceipts];
 delete sparseReceipts[0];
 const accessorReceipt = {
   ...firstReceipt,
   get digest() { assert.fail('Receipt accessor must not run'); },
 };
-for (const receipts of [
-  null, {}, sparseReceipts, [null, ...remainingReceipts],
-  [42, ...remainingReceipts], [accessorReceipt, ...remainingReceipts],
-]) {
-  const result = assessPinnedCensusDependencies(receipts);
-  assert.equal(result.inventoryValid, false);
-  assert.deepEqual(result.issues, [{ kind: 'dynamic-edge', path: census }]);
-  assert.equal(result.closureProven, false);
-  assert.equal(result.bypassAuthorized, false);
-  assert.equal(result.recommendation, 'full');
-}
-console.log('Pinned census malformed receipts: six cases retained full fallback');
 
-for (const key of ['directory', 'digest']) {
-  const inheritedReceipt = Object.assign(Object.create({ [key]: firstReceipt[key] }), firstReceipt);
-  delete inheritedReceipt[key];
-  assert.equal(inheritedReceipt[key], firstReceipt[key]);
-  assert.equal(Object.hasOwn(inheritedReceipt, key), false);
-  const result = assessPinnedCensusDependencies([inheritedReceipt, ...remainingReceipts]);
-  assert.equal(result.inventoryValid, false);
-  assert.deepEqual(result.issues, [{ kind: 'dynamic-edge', path: census }]);
-  assert.equal(result.closureProven, false);
-  assert.equal(result.bypassAuthorized, false);
-  assert.equal(result.recommendation, 'full');
-}
-console.log('Pinned census inherited receipt fields: directory and digest rejected');
+const inheritedFieldCases = ['directory', 'digest'].map(key => {
+  const receipt = Object.assign(Object.create({ [key]: firstReceipt[key] }), firstReceipt);
+  delete receipt[key];
+  assert.equal(receipt[key], firstReceipt[key]);
+  assert.equal(Object.hasOwn(receipt, key), false);
+  return ['inherited ' + key, [receipt, ...remainingReceipts]];
+});
 
 const receiptsWithInheritedEntry = [...actualReceipts];
 delete receiptsWithInheritedEntry[0];
@@ -2127,13 +2098,6 @@ Object.defineProperty(receiptArrayPrototype, '0', { value: firstReceipt });
 Object.setPrototypeOf(receiptsWithInheritedEntry, receiptArrayPrototype);
 assert.equal(receiptsWithInheritedEntry[0], firstReceipt);
 assert.equal(Object.hasOwn(receiptsWithInheritedEntry, 0), false);
-const inheritedEntryDependencies = assessPinnedCensusDependencies(receiptsWithInheritedEntry);
-assert.equal(inheritedEntryDependencies.inventoryValid, false);
-assert.deepEqual(inheritedEntryDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
-assert.equal(inheritedEntryDependencies.closureProven, false);
-assert.equal(inheritedEntryDependencies.bypassAuthorized, false);
-assert.equal(inheritedEntryDependencies.recommendation, 'full');
-console.log('Pinned census inherited array entry: unresolved with full fallback');
 
 const receiptsWithIndexGetter = [...actualReceipts];
 let indexGetterCalls = 0;
@@ -2143,11 +2107,30 @@ Object.defineProperty(receiptsWithIndexGetter, '0', {
     return firstReceipt;
   },
 });
-const indexGetterDependencies = assessPinnedCensusDependencies(receiptsWithIndexGetter);
+
+const rejectedReceiptCases = [
+  ['wrong scanner blob', wrongScannerReceipts],
+  ['relabeled directory', relabeledReceipts],
+  ['unknown directory', extraDirectoryReceipts],
+  ['null container', null],
+  ['non-array container', {}],
+  ['sparse array', sparseReceipts],
+  ['null entry', [null, ...remainingReceipts]],
+  ['numeric entry', [42, ...remainingReceipts]],
+  ['digest accessor', [accessorReceipt, ...remainingReceipts]],
+  ...inheritedFieldCases,
+  ['inherited array entry', receiptsWithInheritedEntry],
+  ['array index accessor', receiptsWithIndexGetter],
+];
+for (const [name, receipts] of rejectedReceiptCases) {
+  const { nodes, ...result } = assessPinnedCensusDependencies(receipts);
+  assert.deepEqual(result, {
+    inventoryValid: false,
+    issues: [{ kind: 'dynamic-edge', path: census }],
+    closureProven: false,
+    bypassAuthorized: false,
+    recommendation: 'full',
+  }, name);
+}
 assert.equal(indexGetterCalls, 0);
-assert.equal(indexGetterDependencies.inventoryValid, false);
-assert.deepEqual(indexGetterDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
-assert.equal(indexGetterDependencies.closureProven, false);
-assert.equal(indexGetterDependencies.bypassAuthorized, false);
-assert.equal(indexGetterDependencies.recommendation, 'full');
-console.log('Pinned census array index accessor: rejected without invoking getter');
+console.log('Pinned census receipt regressions: ' + rejectedReceiptCases.length + ' rejected cases retained full fallback');
