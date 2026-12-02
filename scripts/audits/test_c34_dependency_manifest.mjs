@@ -2039,9 +2039,16 @@ assert.deepEqual(duplicateDependencies.issues, [
 const nodesByPath = result => new Map(result.nodes.map(node => [node.path, node]));
 assert.equal(duplicateDependencies.nodes.length, missingTraversedDependencies.nodes.length);
 assert.deepEqual(nodesByPath(duplicateDependencies), nodesByPath(missingTraversedDependencies));
+const reorderedDependencies = assessPinnedCensusDependencies(
+  [...actualReceipts].reverse(), [...traversalRecords].reverse());
+assert.equal(reorderedDependencies.inventoryValid, true);
+assert.deepEqual(reorderedDependencies.issues, []);
+assert.equal(reorderedDependencies.nodes.length, traversalDependencies.nodes.length);
+assert.deepEqual(nodesByPath(reorderedDependencies), nodesByPath(traversalDependencies));
 for (const result of [
   traversalDependencies, wrongScannerDependencies, missingInputDependencies, driftedInputDependencies,
   missingTraversedDependencies, extraInputDependencies, substitutedDependencies, duplicateDependencies,
+  reorderedDependencies,
 ]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
@@ -2054,3 +2061,4 @@ console.log('Pinned census traversal-only omission: valid receipts cannot mask a
 console.log('Pinned census traversal scope: tracked input outside traversal rejected');
 console.log('Pinned census traversal substitution: unchanged count cannot mask a missing edge');
 console.log('Pinned census duplicate record: unchanged count cannot mask an omitted dependency');
+console.log('Pinned census reordered inventory: dependency set and fallback preserved');

@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, reordered census evidence
+
+At base `e47e736b4c616e7f45c0f9a240fbf4f1d648e516`, reversed the valid traversal records and receipts. The manifest suite under Node 22.23.5 confirmed the same dependency identities and full fallback decision, and passed the 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Bypass remains disabled.
+
+Next bounded task: verify that a receipt bound to a different traversal directory cannot be substituted for a valid receipt.
+
 ## 2026-12-02 Central — Agent B Cloud, duplicate census record
 
 At base `9628165fea9068daae86d2396439103dacba17fd`, replaced `utils/applyVariants.js` with a duplicate of the existing `pages/admin.js` record while retaining valid receipts and the original count. The adapter rejected the ambiguity and identified the missing edge. The regression compares retained node identities by path because their order follows first occurrence. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
