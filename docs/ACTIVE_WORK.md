@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, census traversal scope
+
+At base `309951ea09007224aa11464962ecc81ed0914a30`, verified that an extra tracked file with a valid Git blob cannot expand the census inventory. The scope check rejects `package.json` by exact path and preserves the 587 accepted traversal nodes as dependency targets. Node 22.23.5 passed the manifest suite and the 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: test that an extra tracked input cannot conceal an omitted traversal dependency when the supplied record count is unchanged.
+
 ## 2026-12-02 Central — Agent B Cloud, traversal-only omission
 
 At base `bdbf011bab466e1b4a8231fa92f82a0c5d81e6ac`, removed the `utils/applyVariants.js` traversal-only dependency record while retaining valid receipts. The adapter reported the exact missing edge and retained full signed fallback. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Bypass remains disabled.

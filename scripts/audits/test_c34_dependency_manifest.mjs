@@ -1945,7 +1945,8 @@ for (const [path, blob] of explicitPins) {
 
 function assessPinnedCensusDependencies(receipts, records = traversalRecords) {
   const traversal = assessCensusTraversal(receipts);
-  return readDependencyEvidence({
+  const unexpected = records.filter(record => !observedTraversalBlobs.has(record.path));
+  const result = readDependencyEvidence({
     cwd: process.cwd(),
     commit: traversalCommit,
     tree: '45f62013cb9cd49dbba9381f29c7320b446baa34',
@@ -1955,8 +1956,12 @@ function assessPinnedCensusDependencies(receipts, records = traversalRecords) {
       edges: traversalRecords.map(record => record.path),
       unresolved: [],
       dynamicUnknown: traversal.dynamicUnknown, generatedUnknown: false,
-    }, ...records],
+    }, ...records.filter(record => observedTraversalBlobs.has(record.path))],
   });
+  for (const { path } of unexpected) {
+    result.issues.push({ kind: 'unexpected-traversal-record', path });
+  }
+  return { ...result, inventoryValid: result.inventoryValid && unexpected.length === 0 };
 }
 
 const traversalDependencies = assessPinnedCensusDependencies(actualReceipts);
@@ -1997,9 +2002,22 @@ assert.equal(missingTraversedDependencies.inventoryValid, false);
 assert.deepEqual(missingTraversedDependencies.issues, [
   { kind: 'missing-edge-target', path: census, target: missingTraversedInput },
 ]);
+const outsidePath = 'package.json';
+const outsideBlob = '36ece2419cb3647051b9e3fe24ce60e51f0b10c0';
+assert.equal(custodyGit(['rev-parse', traversalCommit + ':' + outsidePath]).trim(), outsideBlob);
+const extraInputDependencies = assessPinnedCensusDependencies(actualReceipts, [
+  ...traversalRecords,
+  {
+    path: outsidePath, blob: outsideBlob, mode: '100644', reviewed: true,
+    edges: [], unresolved: [], dynamicUnknown: false, generatedUnknown: false,
+  },
+]);
+assert.equal(extraInputDependencies.inventoryValid, false);
+assert.deepEqual(extraInputDependencies.issues, [{ kind: 'unexpected-traversal-record', path: outsidePath }]);
+assert.deepEqual(extraInputDependencies.nodes, traversalDependencies.nodes);
 for (const result of [
   traversalDependencies, wrongScannerDependencies, missingInputDependencies, driftedInputDependencies,
-  missingTraversedDependencies,
+  missingTraversedDependencies, extraInputDependencies,
 ]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
@@ -2009,3 +2027,4 @@ console.log('Pinned census dependency adapter: 587 file edges bound; mismatched 
 console.log('Pinned census explicit inputs: 11 pins matched; missing input rejected');
 console.log('Pinned census explicit input drift: wrong existing blob rejected at its exact path');
 console.log('Pinned census traversal-only omission: valid receipts cannot mask a missing edge');
+console.log('Pinned census traversal scope: tracked input outside traversal rejected');
