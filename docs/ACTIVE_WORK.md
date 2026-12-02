@@ -1,3 +1,9 @@
+## 2026-12-01 Central — Agent B Cloud, pinned census sql traversal
+
+At base `24b97b36760ed6e22cddbd7909a21dc73339fae8`, the shared traversal test used the census `.sql` suffix rule against subtree `b23375ca1fda0c62bd97705a0bc15b3998c87868`. Node 22.23.5 matched all 271 eligible paths and blob hashes. The existing traversal checks and 2392-file custody assertion passed. This was a read of repository files. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify the remaining pinned `supabase` subtree with the same suffix rule.
+
 ## 2026-12-01 Central — Agent B Cloud, pinned census pages traversal
 
 At base `e394ad5ee35b40a2a7372dfa37cc45c093c2704e`, extended the shared comparison to historical pages subtree `e6c1af80a4e50c602fd506fe0411ab0d98df010f`. Node 22.23.5 matched all 30 eligible paths and blob identities, including the literal route `pages/town/[id].js`. The utils and components comparisons and the 2392-file custody assertion passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback and bypass stays disabled.

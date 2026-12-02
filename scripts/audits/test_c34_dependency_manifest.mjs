@@ -1832,13 +1832,14 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
 }
 
 // Compare the census scanner's directory traversal with the historical Git subtrees.
-for (const [directory, subtree, count] of [
+const codeSuffix = /\.(?:js|jsx|ts|tsx|mjs)$/;
+for (const [directory, subtree, count, eligible = codeSuffix] of [
   ['utils', '7f17ccc8b4c3ebcf83c837623313d5b6090ed9de', 118],
   ['components', '0506d34e7c8d8aa8da6addf21d75bef20c014cb0', 165],
   ['pages', 'e6c1af80a4e50c602fd506fe0411ab0d98df010f', 30],
+  ['sql', 'b23375ca1fda0c62bd97705a0bc15b3998c87868', 271, /\.sql$/],
 ]) {
   const commit = '881b9fb08e7cad2ef49dde32014346882dcdaa86';
-  const eligible = /\.(?:js|jsx|ts|tsx|mjs)$/;
   const excludedDirectories = new Set(['node_modules', '.next']);
   assert.equal(custodyGit(['rev-parse', commit + ':' + directory]).trim(), subtree);
   const expected = new Map();
