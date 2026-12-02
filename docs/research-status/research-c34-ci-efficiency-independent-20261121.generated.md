@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `c69a1f906d84b3e027624907151f1543ecf95fd1` |
+| Exact source commit represented by this archive snapshot | `bf12adff05a5bdb497b932a2d90ce070d76e61bf` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify pinned census supabase traversal |
+| Last source commit title | test(ci): bind scoped census traversal evidence |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
