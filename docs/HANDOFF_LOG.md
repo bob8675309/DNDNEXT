@@ -1826,3 +1826,9 @@ Next bounded task: verify the remaining pinned `supabase` subtree with the same 
 At base `1f0d7ecb4577831ac15b6226e8b295a121aaf642`, the census traversal check matched all three eligible repository SQL paths and blob hashes against historical subtree `fbb741ab0434313eec28a29ff1c61f94c4a5579d`. Node 22.23.5 passed the manifest suite, all five pinned directory comparisons and the 2392-file custody assertion. Tests used a private temporary directory and read repository SQL as bytes. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: tie the five traversal comparisons to a scoped evidence result and test that a missing or drifted traversal receipt leaves the dynamic edge unresolved.
+
+## 2026-12-02 Central — Agent B Cloud, scoped census traversal evidence
+
+At base `c69a1f906d84b3e027624907151f1543ecf95fd1`, bound all five directory comparisons to the pinned census commit, scanner blob, subtree identities, path counts and path/blob digests. Node 22.23.5 accepted the complete inventory and rejected seven incomplete or drifted receipt cases. The 2392-file custody assertion passed. Only the historical scanner's directory inventory was resolved. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: feed scoped traversal evidence into the dependency adapter for the pinned census root, with a regression that rejects evidence from a different scanner blob.

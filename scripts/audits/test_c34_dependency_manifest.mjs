@@ -1833,16 +1833,25 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
 
 // Compare the census scanner's directory traversal with the historical Git subtrees.
 const codeSuffix = /\.(?:js|jsx|ts|tsx|mjs)$/;
-for (const [directory, subtree, count, eligible = codeSuffix] of [
+const traversalPins = [
   ['utils', '7f17ccc8b4c3ebcf83c837623313d5b6090ed9de', 118],
   ['components', '0506d34e7c8d8aa8da6addf21d75bef20c014cb0', 165],
   ['pages', 'e6c1af80a4e50c602fd506fe0411ab0d98df010f', 30],
   ['sql', 'b23375ca1fda0c62bd97705a0bc15b3998c87868', 271, /\.sql$/],
   ['supabase', 'fbb741ab0434313eec28a29ff1c61f94c4a5579d', 3, /\.sql$/],
-]) {
-  const commit = '881b9fb08e7cad2ef49dde32014346882dcdaa86';
+];
+const traversalCommit = '881b9fb08e7cad2ef49dde32014346882dcdaa86';
+const scannerBlob = '1e9dc33a3f782271447e443dce65642a5daf6a7f';
+const inventoryHash = paths => createHash('sha256').update(JSON.stringify(paths)).digest('hex');
+const actualReceipts = [];
+const expectedReceipts = [];
+assert.equal(custodyGit(['rev-parse', traversalCommit + ':' + census]).trim(), scannerBlob);
+const hashBlob = bytes => createHash('sha1')
+  .update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+assert.equal(hashBlob(readFileSync(census)), scannerBlob);
+for (const [directory, subtree, count, eligible = codeSuffix] of traversalPins) {
   const excludedDirectories = new Set(['node_modules', '.next']);
-  assert.equal(custodyGit(['rev-parse', commit + ':' + directory]).trim(), subtree);
+  assert.equal(custodyGit(['rev-parse', traversalCommit + ':' + directory]).trim(), subtree);
   const expected = new Map();
   for (const row of custodyGit(['ls-tree', '-r', '-z', subtree]).split('\0').filter(Boolean)) {
     const [metadata, relative] = row.split('\t');
@@ -1864,10 +1873,52 @@ for (const [directory, subtree, count, eligible = codeSuffix] of [
   const actual = walk(directory).sort();
   assert.equal(expected.size, count);
   assert.deepEqual(actual, [...expected.keys()].sort());
-  for (const path of actual) {
-    const bytes = readFileSync(path);
-    const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  const observed = actual.map(path => {
+    const blob = hashBlob(readFileSync(path));
     assert.equal(blob, expected.get(path), path);
-  }
+    return [path, blob];
+  });
+  const receipt = { commit: traversalCommit, scannerBlob, directory, subtree, count };
+  actualReceipts.push({ ...receipt, digest: inventoryHash(observed) });
+  expectedReceipts.push({ ...receipt, digest: inventoryHash([...expected].sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0)) });
   console.log('Pinned census ' + directory + ' traversal: ' + count + ' paths and blobs agree');
 }
+
+// Resolve only this pinned scanner's directory inventory. Release decisions
+// still require independent evidence of runtime closure and required status.
+function assessCensusTraversal(receipts) {
+  const byDirectory = new Map(receipts.map(receipt => [receipt.directory, receipt]));
+  const complete = receipts.length === expectedReceipts.length &&
+    byDirectory.size === receipts.length &&
+    expectedReceipts.every(expected => {
+      const observed = byDirectory.get(expected.directory);
+      return observed && Object.entries(expected).every(([key, value]) => observed[key] === value);
+    });
+  return {
+    directoryWalksResolved: complete,
+    dynamicUnknown: !complete,
+    closureProven: false,
+    bypassAuthorized: false,
+    recommendation: 'full',
+  };
+}
+
+const completeTraversal = assessCensusTraversal(actualReceipts);
+assert.deepEqual(completeTraversal, {
+  directoryWalksResolved: true, dynamicUnknown: false,
+  closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+const [firstReceipt, ...remainingReceipts] = actualReceipts;
+for (const receipts of [
+  remainingReceipts,
+  [remainingReceipts[0], ...remainingReceipts],
+  ...['commit', 'scannerBlob', 'subtree', 'count', 'digest'].map(key =>
+    [{ ...firstReceipt, [key]: null }, ...remainingReceipts]),
+]) {
+  assert.deepEqual(assessCensusTraversal(receipts), {
+    directoryWalksResolved: false, dynamicUnknown: true,
+    closureProven: false, bypassAuthorized: false, recommendation: 'full',
+  });
+}
+console.log('Pinned census traversal evidence: 5 directories bound; 7 invalid receipts rejected');
