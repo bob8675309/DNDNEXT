@@ -446,3 +446,19 @@ test('the original Forge writer initializes sheet and class level from one start
   assert.match(writer, /insert into public\.character_sheets\(character_id, sheet, updated_at\)\s*values\(v_character_id, v_sheet, now\(\)\);/);
   assert.match(writer, /insert into public\.character_progression\(\s*character_id, class_id, class_level,[^)]*\)\s*values\(\s*v_character_id, v_class\.id, v_level,/);
 });
+
+test('the historical level-up writer advances the existing class and mirrors its level to the sheet', () => {
+  const source = readFileSync(new URL('../../sql/20260808_19_source_aware_level_up_spell_access.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + source.length + '\0').update(source).digest('hex');
+  assert.equal(blob, 'ba4443302d37bb99532695e438bd1c0d0f1e4e5c');
+
+  const migration = source.toString('utf8');
+  const writer = migration.match(
+    /create or replace function private\.complete_character_level_up_base_v3\(([\s\S]*?)revoke all on function private\.complete_character_level_up_base_v3/
+  );
+  assert.ok(writer, 'expected the historical base writer');
+  assert.match(writer[1], /where class_id = v_progression\.class_id and class_level = v_progression\.class_level \+ 1;/);
+  assert.match(writer[1], /'level', v_next\.class_level,/);
+  assert.match(writer[1], /update public\.character_sheets set sheet = v_sheet/);
+  assert.match(writer[1], /update public\.character_progression\s+set class_level = v_next\.class_level,/);
+});

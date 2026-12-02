@@ -557,3 +557,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head db1520aa41cde078968ed353c855bc1d91182177. Provenance, tactical, and docs CI succeeded (46895035207, 46895035286, 46895035355).
 - Added an offline check for the original Forge creation path's starting-level input, selected class, and paired sheet/progression writes. Node.js v22.23.5 passed 29 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the public level-up writer for evidence of a separate multiclass total after creation.
+
+## December 2, 2026 Central | Agent C historical level-up writer
+
+- Started at verified head 5163f70235ab5194950711e88448fb437542a43a. Provenance, tactical, and docs CI succeeded (46905719926, 46905720133, 46905720135).
+- Added an offline check of the historical base writer's next-class-level lookup and paired sheet/progression writes. Node.js v22.23.5 passed 30 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, assemble the evidence checklist for a Fire Bolt multiclass boundary fixture with distinct class and total levels and an asserted dice count.

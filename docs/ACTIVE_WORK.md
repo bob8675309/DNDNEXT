@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C historical level-up writer.** The v3 base writer mirrors the next level of the existing class to the sheet and progression row. Next, assemble a single evidence checklist for a Fire Bolt multiclass boundary fixture, with separate class and total levels and an asserted dice count.
+
 > **December 2, 2026 Central | Agent C Forge level writer.** The historical Forge create path initializes the sheet and class row from one starting level. Next, trace the public level-up writer to see whether it can establish a distinct multiclass total after creation.
 
 > **December 2, 2026 Central | Agent C level-source comparison.** The historical progression schema has one class row per character. The Forge migration can read a distinct sheet level, whose multiclass meaning remains unverified. Next, trace the public authoring path for the sheet level and look for evidence that it sums levels across classes.

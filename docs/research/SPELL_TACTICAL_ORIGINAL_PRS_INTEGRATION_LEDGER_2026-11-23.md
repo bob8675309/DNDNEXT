@@ -143,3 +143,7 @@ The historical progression schema (b1b9781e06e9210a30c520b7f531bce7cbdbd82a) use
 ### Forge creation uses one starting level
 
 The original Forge v2 creation migration (84bae166ca2e6332cf40b57e60b039cd7a3a7181) reads a starting level from the input sheet, validates it against one selected class, and writes that same value to the normalized sheet and the progression row. The offline check pins the input, selected class lookup, and both writes. This creation path provides equal initial values. It supplies no independent multiclass total for a Fire Bolt boundary fixture. The post-creation level-up path, recovered source, and deployed behavior remain open.
+
+### Historical level-up mirrors the existing class level
+
+The August 8 source-aware level-up migration (ba4443302d37bb99532695e438bd1c0d0f1e4e5c) looks up the next level of the current class in its v3 base writer. It carries that value to the sheet and the progression row. The offline regression checks these writes in that specific function. This extends the creation trace through historical level-up completion. A supported way to author a distinct multiclass total, recovered-source equivalence, and current runtime behavior remain unresolved.
