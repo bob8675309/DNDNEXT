@@ -78,3 +78,9 @@ This proves source retention of the handler, conditional branches and UI wiring.
 ### Selection reset after delete
 
 The source gate compares the full `selectCharacterKey` callback after each P4A manager transform. The secure transform deliberately forces `hasCachedSheet` to false. The rest of the callback is identical, including the same-key early return, the Sheet, equipment and notes request invalidation, and the clearing of the draft, edit state, equipment, notes and last roll. With a previously selected character, the delete handler's `selectCharacterKey(null)` call clears the selection and makes the loading expression false in both versions. This test checks the transformed source in memory. The roster reload and a signed delete with in-flight requests remain separate verification gaps.
+
+### Default selection during the post-delete reload
+
+The default-selection effect is byte-identical before and after both manager transforms. After the delete handler clears selection, a render with a nonempty roster can choose an existing URL `focus` match or the first merged roster row. An empty roster leaves selection unset. The replacement row need not be the same in the two versions because the overlay reloads NPCs and merchants together from its role-scoped projection, whereas the original uses separate loaders.
+
+The effect has no reload-completion guard. A render before the updated roster arrives can still see pre-reload rows, potentially including the deleted row. This is a source-derived timing possibility. The static comparison does not establish whether the browser selects that row or how a fresh roster response affects it. A disposable browser case should delay the roster reply after success and observe both selection and pending Sheet state.

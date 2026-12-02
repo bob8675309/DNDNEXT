@@ -159,3 +159,13 @@ test("T46-P3-P0: the P4A overlays preserve selection reset with private cache re
   assert.equal(secureManager.match(selectionHelper)?.[0], expected);
   assert.equal(buildManagerWithGuard(secureManager).match(selectionHelper)?.[0], expected);
 });
+
+test("T46-P3-P0: the P4A manager overlays retain default selection after a roster reload", () => {
+  const manager = read("pages/npcs.js");
+  const defaultSelection = /^  \/\* pick default selection once roster exists \*\/\n[\s\S]*?^  }, \[roster, selectedKey, selectCharacterKey\]\);$/m;
+  const original = manager.match(defaultSelection)?.[0];
+  assert.ok(original, "original roster selection effect missing");
+  const secureManager = buildSecureManagerCandidate(manager);
+  assert.equal(secureManager.match(defaultSelection)?.[0], original);
+  assert.equal(buildManagerWithGuard(secureManager).match(defaultSelection)?.[0], original);
+});

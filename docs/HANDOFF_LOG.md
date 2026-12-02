@@ -2356,3 +2356,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - The T46 source gate now checks that the P4A overlays preserve the original manager delete handler and Sheet callback. Next: compare the success-path selection/reset helper under the same overlays. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - The T46 P4A source gate checks that selection reset preserves request invalidation and state clearing with private Sheet cache reads disabled. Next: trace the post-delete roster reload through the manager overlay and check whether it can select a replacement row. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- The T46 P4A source gate now verifies that both overlays preserve default roster selection, including its ability to pick a replacement after delete. Next: trace whether a transient selection of a removed row gets cleared when the roster response arrives. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
