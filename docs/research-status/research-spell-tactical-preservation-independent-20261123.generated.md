@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `bcc5801490fa4f7b79d552d0c7ff36344af48bb7` |
+| Exact source commit represented by this archive snapshot | `c2d51132e575a03a2c323cd612a3dd054e5e5ffd` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): crosswalk shared public RPC source |
+| Last source commit title | test(spell): preserve original single-target caller routes |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
