@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `05bb37e501d505106843f4499c76fefe1331d23e` |
+| Exact source commit represented by this archive snapshot | `21f7359c79c0ef5f727fce2f65acefcfc8a0b781` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): witness coordinated original transfer and equipment stages |
+| Last source commit title | test(forge): match the exact held June ACL block terminator |
 | Files changed relative to main | 396 (141 non-docs; 255 docs) |
-| Last source commit | 9 files (2 non-docs; 7 authored docs) |
+| Last source commit | 2 files (1 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,14 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_TRANCHE10E_EXECUTION_2026-12-02.md`
-- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/tranche10e-prior-handoffs/6374b50d-ACTIVE_WORK.md`
-- `docs/research/tranche10e-prior-handoffs/6374b50d-HANDOFF_LOG.md`
 - `scripts/integration/tranche10e/signed.mjs`
 
 ## Research-branch change inventory versus main
