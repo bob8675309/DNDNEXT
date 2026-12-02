@@ -2352,3 +2352,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - T46 Print now checks the historical P4A pdf-lib lock entry alongside the template and source inputs. Next: review the latest T46 town/merchant acceptance receipt and identify one remaining original manager parity case that can be verified without a signed rerun. [Source preflight](research/C34_T46_P3_P0_ACTIVE_CONSUMER_SOURCE_PREFLIGHT_2026-11-19.md)
 
 - Preserved original manager delete semantics in the T46 P4A receipt using identical preflight, signed executable and #379 manager blobs. Next: compare the temporary manager overlays with the original delete callback and success/error transitions. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- The T46 source gate now checks that the P4A overlays preserve the original manager delete handler and Sheet callback. Next: compare the success-path selection/reset helper under the same overlays. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

@@ -8,6 +8,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import { buildSecureManagerCandidate } from "./candidates/t46_p3_p3_manager_overlay.mjs";
+import { buildGuardedSheetPanel, buildManagerWithGuard } from "./candidates/t46_p3_p4a_composed_overlays.mjs";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../../..");
 const read=filename=>fs.readFileSync(path.join(root,filename),"utf8");
@@ -124,4 +126,23 @@ test("T46-P3-P0-06: no T46 client mounted in active routes and protected world m
   assert.match(town,/T28_P2_TOWN_SHOP_ENABLED = process\.env\.NEXT_PUBLIC_C34_T28_P2_TOWN_SHOP === "1"/);
   assert.match(town,/T33_TOWN_SAFE_ENABLED = T28_P2_TOWN_SHOP_ENABLED && /);
   assert.match(read("components/c34/DiscoveredProgressionIntel.jsx"),/UNMOUNTED research-only/);
+});
+
+test("T46-P3-P0: the P4A overlays preserve the original manager delete path", () => {
+  const manager = read("pages/npcs.js");
+  const deleteHandler = /^  async function handleDeleteNpc\([\s\S]*?^  }$/m;
+  const deleteCallback = /^ +onDelete=\{\(\) => handleDeleteNpc\(selected\?\.id\)\}$/m;
+  const secureManager = buildSecureManagerCandidate(manager);
+  for (const pattern of [deleteHandler, deleteCallback]) {
+    const original = manager.match(pattern);
+    assert.ok(original, "original manager delete source missing");
+    assert.equal(secureManager.match(pattern)?.[0], original[0]);
+    assert.equal(buildManagerWithGuard(secureManager).match(pattern)?.[0], original[0]);
+  }
+
+  const sheet = read("components/CharacterSheetPanel.js");
+  const deleteBinding = source => source.split("\n").filter(line => line.includes("onDelete"));
+  const originalBinding = deleteBinding(sheet);
+  assert.ok(originalBinding.some(line => line.includes("onClick={onDelete}")));
+  assert.deepEqual(deleteBinding(buildGuardedSheetPanel(sheet)), originalBinding);
 });

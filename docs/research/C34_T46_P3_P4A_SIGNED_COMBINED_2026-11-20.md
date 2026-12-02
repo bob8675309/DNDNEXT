@@ -68,3 +68,9 @@ The original preflight `d93f72405f53537715b5e714fea695545537dc5b`, historical P4
 The original selected Sheet passes its character ID to `handleDeleteNpc`. The handler exits on a missing ID or failed client capability check, offers browser confirmation, and calls `delete_character_v1` only after confirmation. On an RPC error it reports the error and returns before clearing state. On success it clears the selection, Sheet, detail drafts, notes and equipped rows, then reloads NPCs, merchants, merchant profiles and locations. Preserve both the error and success transitions in future manager compositions.
 
 P4A covers merchant return to Profile and authenticated Sheet/Print. The later B12 stock and reroll receipts and B14-P4 inventory acceptance cover separate operations. The matching base manager blob establishes original delete source custody. Candidate parity still needs source review of the temporary manager overlays and separate confirmation, failure and success cases in a disposable browser. The client capability check alone supplies no evidence about the RPC's server authorization.
+
+### P4A delete overlay source comparison
+
+The two overlay modules match their bytes at P4A executable `1e8968d597d210f16882b74b1fd77b082fd13c46`. Running the manager transforms in the historical runner's order in memory preserved the entire original delete handler and selected-character callback at both stages. The guarded Sheet transform also preserved the original `onDelete` default, edit-mode condition and click binding. The static source gate now checks these comparisons against the pinned original files.
+
+This proves source retention of the handler, conditional branches and UI wiring. Changes to enclosing capabilities or called helpers may affect behavior. Confirmation cancellation, server denial, and authorized success with state refresh still require disposable runtime evidence.
