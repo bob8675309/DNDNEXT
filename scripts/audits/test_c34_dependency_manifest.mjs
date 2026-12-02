@@ -1835,6 +1835,7 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
 for (const [directory, subtree, count] of [
   ['utils', '7f17ccc8b4c3ebcf83c837623313d5b6090ed9de', 118],
   ['components', '0506d34e7c8d8aa8da6addf21d75bef20c014cb0', 165],
+  ['pages', 'e6c1af80a4e50c602fd506fe0411ab0d98df010f', 30],
 ]) {
   const commit = '881b9fb08e7cad2ef49dde32014346882dcdaa86';
   const eligible = /\.(?:js|jsx|ts|tsx|mjs)$/;

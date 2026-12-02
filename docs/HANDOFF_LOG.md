@@ -1808,3 +1808,9 @@ Next bounded task: measure the pinned `components` traversal using the same rule
 Extended the shared traversal check at base `d8e8f5817deeae1e7c19857cee3b2628283c4d22` to compare the scanner's `components` file selection against historical subtree `0506d34e7c8d8aa8da6addf21d75bef20c014cb0`. Node 22.23.5 verified 165 eligible component paths and blob identities, retained the 118-path utils comparison, and passed the 2392-file custody assertion. The remaining walks, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with no bypass.
 
 Next bounded task: use the shared comparison for the pinned `pages` subtree, including bracketed routes.
+
+## 2026-12-01 Central — Agent B Cloud, pinned census pages traversal
+
+At base `e394ad5ee35b40a2a7372dfa37cc45c093c2704e`, extended the shared comparison to historical pages subtree `e6c1af80a4e50c602fd506fe0411ab0d98df010f`. Node 22.23.5 matched all 30 eligible paths and blob identities, including the literal route `pages/town/[id].js`. The utils and components comparisons and the 2392-file custody assertion passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback and bypass stays disabled.
+
+Next bounded task: extend the pinned traversal check to the historical `sql` subtree using the census SQL suffix rule.
