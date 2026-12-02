@@ -74,3 +74,7 @@ P4A covers merchant return to Profile and authenticated Sheet/Print. The later B
 The two overlay modules match their bytes at P4A executable `1e8968d597d210f16882b74b1fd77b082fd13c46`. Running the manager transforms in the historical runner's order in memory preserved the entire original delete handler and selected-character callback at both stages. The guarded Sheet transform also preserved the original `onDelete` default, edit-mode condition and click binding. The static source gate now checks these comparisons against the pinned original files.
 
 This proves source retention of the handler, conditional branches and UI wiring. Changes to enclosing capabilities or called helpers may affect behavior. Confirmation cancellation, server denial, and authorized success with state refresh still require disposable runtime evidence.
+
+### Selection reset after delete
+
+The source gate compares the full `selectCharacterKey` callback after each P4A manager transform. The secure transform deliberately forces `hasCachedSheet` to false. The rest of the callback is identical, including the same-key early return, the Sheet, equipment and notes request invalidation, and the clearing of the draft, edit state, equipment, notes and last roll. With a previously selected character, the delete handler's `selectCharacterKey(null)` call clears the selection and makes the loading expression false in both versions. This test checks the transformed source in memory. The roster reload and a signed delete with in-flight requests remain separate verification gaps.

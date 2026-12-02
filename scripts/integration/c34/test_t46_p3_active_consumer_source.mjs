@@ -146,3 +146,16 @@ test("T46-P3-P0: the P4A overlays preserve the original manager delete path", ()
   assert.ok(originalBinding.some(line => line.includes("onClick={onDelete}")));
   assert.deepEqual(deleteBinding(buildGuardedSheetPanel(sheet)), originalBinding);
 });
+
+test("T46-P3-P0: the P4A overlays preserve selection reset with private cache reads disabled", () => {
+  const manager = read("pages/npcs.js");
+  const selectionHelper = /^  const selectCharacterKey = useCallback\([\s\S]*?^  }, \[\]\);$/m;
+  const original = manager.match(selectionHelper)?.[0];
+  assert.ok(original, "original selection helper missing");
+  const cacheLookup = "const hasCachedSheet = Boolean(selectedId) && sheetCacheRef.current.has(String(selectedId));";
+  assert.ok(original.includes(cacheLookup), "original cache lookup missing");
+  const expected = original.replace(cacheLookup, "const hasCachedSheet = false;");
+  const secureManager = buildSecureManagerCandidate(manager);
+  assert.equal(secureManager.match(selectionHelper)?.[0], expected);
+  assert.equal(buildManagerWithGuard(secureManager).match(selectionHelper)?.[0], expected);
+});
