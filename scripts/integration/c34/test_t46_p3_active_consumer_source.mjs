@@ -211,6 +211,7 @@ test("T46-P3-P0: a delayed P4A roster distinguishes the selected key from the se
   }), false, "the key alone cannot revive a pre-reset Sheet request");
 });
 
+const syntheticSheet = { marker: "synthetic response" };
 const sheetRequestCases = [
   {
     name: "a new Sheet request clears state when its roster row is gone",
@@ -227,13 +228,20 @@ const sheetRequestCases = [
   {
     name: "final authority denial discards a previously authorized Sheet read",
     grants: [true, false],
-    readData: { sheet: { marker: "synthetic response" } },
+    readData: { sheet: syntheticSheet },
     expectedCalls: ["authority", "from", "read", "authority"],
     expectedError: "Private character Sheet authorization expired.",
   },
+  {
+    name: "the same actor receives the Sheet after both authority checks grant access",
+    grants: [true, true],
+    readData: { sheet: syntheticSheet },
+    expectedCalls: ["authority", "from", "read", "authority", "setCharPerm", "publishSheet", "publishDraft"],
+    expectedSheet: syntheticSheet,
+  },
 ];
 
-for (const { name, grants, readData = null, expectedCalls, expectedError } of sheetRequestCases) {
+for (const { name, grants, readData = null, expectedCalls, expectedError = "", expectedSheet = null } of sheetRequestCases) {
   test("T46-P3-P0: " + name, async () => {
     const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
     const loader = manager.match(/^  const loadSelectedSheet = useCallback\([\s\S]*?^  }, \[\]\);$/m)?.[0];
@@ -292,13 +300,19 @@ for (const { name, grants, readData = null, expectedCalls, expectedError } of sh
       setSheetLoadError: value => { state.error = value; },
     });
 
-    assert.equal(await loadSheet(selectedKeyRef.current), null);
+    assert.equal(await loadSheet(selectedKeyRef.current), expectedSheet);
     assert.deepEqual(calls, expectedCalls);
     assert.deepEqual(remainingGrants, []);
     assert.equal(sheetRequestRef.current, 3);
     assert.equal(selectedKeyRef.current, "npc:removed");
-    assert.equal(state.sheet, null);
-    assert.deepEqual(Object.keys(state.draft), []);
+    assert.deepEqual(state.sheet, expectedSheet);
+    if (expectedSheet) {
+      assert.deepEqual(state.draft, expectedSheet);
+      assert.notEqual(state.sheet, expectedSheet);
+      assert.notEqual(state.draft, state.sheet);
+    } else {
+      assert.deepEqual(Object.keys(state.draft), []);
+    }
     assert.equal(state.editMode, false);
     assert.equal(state.loading, false);
     assert.equal(state.error, expectedError);

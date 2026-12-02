@@ -1,3 +1,5 @@
+> The T46 positive control verifies publication only after the final grant for the same synthetic actor. Next: change the actor between the two checks while keeping both grants positive and verify the payload is discarded. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > T46 now checks that a final authority denial discards a synthetic Sheet response before publication. Next: add the matching positive control with both checks granting access and the same actor. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > T46 now verifies that an initial synthetic authority denial prevents even constructing a private Sheet query after roster reselection. Next: test a grant change between the authorized read and the final authority check using synthetic responses. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
