@@ -337,3 +337,35 @@ test('the predecessor redirects Fire Bolt and retains the Cure Wounds healing pa
   assert.ok(cureWoundsOnly > legacyLedger, 'the legacy path must retain its Cure Wounds restriction');
   assert.ok(healing > cureWoundsOnly, 'the guarded Cure Wounds path must apply healing');
 });
+
+test('the v11 wrapper preserves the original Fire Bolt resolver', () => {
+  const resolver = readFileSync(new URL('../../sql/20260729_04_tactical_guiding_bolt.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + resolver.length + '\0').update(resolver).digest('hex');
+  assert.equal(blob, 'f9eedc520b168012e4caf62ab2e2b9dc0f33f694');
+  const definition = resolver.toString('utf8').match(
+    /create or replace function public\.encounter_cast_spell_v11\(([^)]*)\)[^$]*\$function\$([\s\S]*?)\$function\$;/
+  );
+  assert.ok(definition, 'expected the original v11 resolver');
+  const parameters = definition[1].split(',').map(argument => argument.trim());
+  assert.deepEqual(parameters, [
+    'p_caster_id uuid', 'p_assignment_id uuid', 'p_target_id uuid',
+    'p_slot_level integer', 'p_request_id uuid',
+  ]);
+  assert.match(definition[2], /if v_key='fire-bolt\|xphb' then\s*v_die_size:=10; v_damage_type:='fire';/);
+
+  const migration = readFileSync(new URL('../../sql/20260730_03_tactical_healing_word.sql', import.meta.url), 'utf8');
+  const rename = migration.indexOf(
+    'alter function public.encounter_cast_spell_v11(uuid,uuid,uuid,integer,uuid) rename to encounter_cast_spell_v11_pre_1v;'
+  );
+  const wrapper = migration.match(
+    /create or replace function public\.encounter_cast_spell_v11\(([^)]*)\)[^$]*as \$\$([\s\S]*?)\$\$;/
+  );
+  assert.ok(wrapper && rename >= 0 && rename < wrapper.index, 'expected the rename before the replacement v11 wrapper');
+  assert.deepEqual(wrapper[1].split(',').map(argument => argument.trim()), parameters);
+  assert.deepEqual(wrapper[2].trim().split('\n').map(line => line.trim()), [
+    'begin',
+    'perform private.encounter_enforce_spell_slot_cast_turn_v1(p_caster_id,p_assignment_id,p_request_id);',
+    'return public.encounter_cast_spell_v11_pre_1v(p_caster_id,p_assignment_id,p_target_id,p_slot_level,p_request_id);',
+    'end;',
+  ]);
+});

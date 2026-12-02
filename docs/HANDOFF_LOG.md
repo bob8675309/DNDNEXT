@@ -527,3 +527,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started from verified head `6b31c2cd1b4c456fa8b0c23b2a6a6ae99914fab1`. Its provenance, tactical, and research docs workflows succeeded (46844921669, 46844921557, and 46844921516).
 - Added an offline regression for the pinned predecessor's Fire Bolt redirect and separate Cure Wounds healing path. Node.js v22.23.5 passed 24 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, identify the v11 wrapper and resolver in effect after the same migration sequence. Recovered-source and runtime results remain open.
+
+## December 2, 2026 Central | Agent C v11 resolver provenance
+
+- Started from verified head 488f8c55865dcbb30ed0f76ade9cdc5923806871. Its provenance, tactical, and research docs workflows succeeded (46854484398, 46854484460, and 46854484604).
+- Pinned the shared public v11 resolver and added an offline regression for the rename, replacement wrapper, and original Fire Bolt branch. Node.js v22.23.5 passed 25 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, isolate the historical Fire Bolt scaling rule and document the outstanding class-level versus total-character-level evidence.

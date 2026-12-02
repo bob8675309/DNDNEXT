@@ -123,3 +123,7 @@ The preceding legacy hardening migration has blob `6bdb8e82d68bc6fea676a2026ca32
 ### Fire Bolt and Cure Wounds diverge inside the predecessor
 
 The pinned legacy hardening migration (`6bdb8e82d68bc6fea676a2026ca323565bfea5ae`) resolves the spell key from the caster's assignment. The Fire Bolt branch passes all five arguments to public v11 and returns before the legacy command ledger insert. The remaining path checks the XPHB Cure Wounds key before applying healing. The offline regression checks both paths in the v1 body, including the redirect order and the healing restriction. The public wrapper's earlier guard remains covered by its own test. Recovered-body equivalence and current runtime behavior remain unresolved.
+
+### Fire Bolt reaches the original v11 resolver through its wrapper
+
+The candidate and both original #309/#312 commits share the v11 resolver from the July 29 Guiding Bolt migration, public Git blob f9eedc520b168012e4caf62ab2e2b9dc0f33f694. The July 30 Healing Word migration renames that signature to encounter_cast_spell_v11_pre_1v and creates the public v11 wrapper. The offline test checks the rename order, both signatures, the wrapper guard and forwarding, and the historical Fire Bolt fire-damage branch. This source chain leaves recovered-body equivalence and current runtime behavior unresolved.
