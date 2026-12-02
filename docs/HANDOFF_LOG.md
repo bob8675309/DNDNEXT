@@ -1910,3 +1910,9 @@ Next bounded task: verify that an inherited array entry cannot substitute for an
 At base `1452fd7af88deacf6bb05feefac320f1950f556a`, added a regression with a missing own array entry and the exact expected receipt on a private prototype. The validator preserved the unresolved dynamic edge and full signed fallback with bypass disabled. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
 
 Next bounded task: confirm that an own accessor at an array index does not execute during receipt validation.
+
+## 2026-12-02 Central — Agent B Cloud, census receipt index accessor
+
+At base `94b38d83163c26b05ee3c6ee3f469abbcb9be6b5`, replaced an own receipt array entry with a getter returning the exact expected receipt. The validator made zero getter calls and reported an unresolved dynamic edge with full signed fallback and bypass disabled. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task: consolidate the receipt regressions into a table-driven check without dropping coverage or changing validation behavior.

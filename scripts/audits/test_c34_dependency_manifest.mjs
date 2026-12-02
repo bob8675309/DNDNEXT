@@ -2134,3 +2134,20 @@ assert.equal(inheritedEntryDependencies.closureProven, false);
 assert.equal(inheritedEntryDependencies.bypassAuthorized, false);
 assert.equal(inheritedEntryDependencies.recommendation, 'full');
 console.log('Pinned census inherited array entry: unresolved with full fallback');
+
+const receiptsWithIndexGetter = [...actualReceipts];
+let indexGetterCalls = 0;
+Object.defineProperty(receiptsWithIndexGetter, '0', {
+  get() {
+    indexGetterCalls++;
+    return firstReceipt;
+  },
+});
+const indexGetterDependencies = assessPinnedCensusDependencies(receiptsWithIndexGetter);
+assert.equal(indexGetterCalls, 0);
+assert.equal(indexGetterDependencies.inventoryValid, false);
+assert.deepEqual(indexGetterDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
+assert.equal(indexGetterDependencies.closureProven, false);
+assert.equal(indexGetterDependencies.bypassAuthorized, false);
+assert.equal(indexGetterDependencies.recommendation, 'full');
+console.log('Pinned census array index accessor: rejected without invoking getter');
