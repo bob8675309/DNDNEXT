@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `488f8c55865dcbb30ed0f76ade9cdc5923806871` |
+| Exact source commit represented by this archive snapshot | `d12714f13fbafbe484a47e925213365126740e10` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve distinct legacy spell resolver paths |
+| Last source commit title | test(spell): pin v11 wrapper and Fire Bolt resolver |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
