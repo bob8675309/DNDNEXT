@@ -217,3 +217,36 @@ test('missing or mutually unknown normalization is noncomparable', () => {
 test('common normalization does not excuse differing body fingerprints', () => {
   assert.throws(()=>compareBodyEvidence(historicalBody,{...recoveredBody,sha256:digest('different synthetic body')}),/fingerprint mismatch/);
 });
+
+// Public source crosswalk. Read repository files as bytes and SQL as text.
+test('Fire Bolt and Cure Wounds share the pinned public entry point', () => {
+  const rpc = 'public.encounter_cast_spell_v1';
+  const foundation = 'sql/20260727_13_tactical_spell_casting_slice.sql';
+  const wrapper = 'sql/20260730_03_tactical_healing_word.sql';
+  const rows = manifest.spells.filter(row => row.rpc === rpc)
+    .map(({ key, source, sql, mechanicsFamily }) => ({ key, source, sql, mechanicsFamily }))
+    .sort((left, right) => left.key.localeCompare(right.key));
+  assert.deepEqual(rows, [
+    { key: 'cure-wounds|xphb', source: 'XPHB', sql: foundation, mechanicsFamily: 'single-target-healing' },
+    { key: 'fire-bolt|xphb', source: 'XPHB', sql: foundation, mechanicsFamily: 'ranged-spell-attack' },
+  ]);
+
+  const pinnedSources = [
+    [foundation, '7d9add0665f35a7db91c8d5508346e5d37dc1dbc'],
+    [wrapper, '9493093d49324b51557214efd29f6732c3b0d625'],
+  ];
+  for (const [path, expectedBlob] of pinnedSources) {
+    const bytes = readFileSync(new URL('../../' + path, import.meta.url));
+    const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+    assert.equal(blob, expectedBlob, path);
+    const declaration = bytes.toString('utf8').match(
+      /create or replace function public\.encounter_cast_spell_v1\s*\(([^)]*)\)\s*returns jsonb/i
+    );
+    assert.ok(declaration, path + ' must declare the shared public function');
+    assert.deepEqual(
+      declaration[1].split(',').map(argument => argument.trim().split(/\s+/).at(-1)),
+      ['uuid', 'uuid', 'uuid', 'integer', 'uuid'],
+      path
+    );
+  }
+});
