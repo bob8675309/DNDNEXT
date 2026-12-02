@@ -385,6 +385,16 @@ test('historical Fire Bolt class-level tiers diverge at multiclass boundaries', 
   assert.equal(Number(scaling[2]), 1);
 
   const diceAt = level => tiers.find(([threshold]) => level >= threshold)?.[1] ?? Number(scaling[2]);
+
+  // Synthetic class breakdown. The historical progression row stores only the casting class.
+  const classLevels = new Map([['wizard', 4], ['fighter', 1]]);
+  const castingClassLevel = classLevels.get('wizard');
+  const totalCharacterLevel = [...classLevels.values()].reduce((total, level) => total + level, 0);
+  assert.deepEqual([castingClassLevel, totalCharacterLevel], [4, 5]);
+  assert.deepEqual(
+    [diceAt(castingClassLevel), diceAt(totalCharacterLevel)].map(count => count + 'd10'),
+    ['1d10', '2d10']
+  );
   for (const [classLevel, totalLevel, classDice, totalDice] of [
     [4, 5, 1, 2], [10, 11, 2, 3], [16, 17, 3, 4], [17, 17, 4, 4],
   ]) {

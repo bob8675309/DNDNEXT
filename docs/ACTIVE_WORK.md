@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C Fire Bolt fixture inputs.** The offline fixture derives casting level 4 and total level 5 from a synthetic two-class record. The pinned Eldritch Blast candidate also uses one progression row. Next, resume the public adapter crosswalk with the Cure Wounds slot and Action path while independent multiclass runtime evidence remains open.
+
 > **December 2, 2026 Central | Agent C Fire Bolt receipt disposition.** The reviewed historical receipts leave the multiclass dice boundary open. Next, identify a supported fixture authoring route that can record class level 4 and total level 5 independently before seeking approval for a signed run.
 
 > **December 2, 2026 Central | Agent C Fire Bolt fixture evidence.** The ledger specifies a noncritical multiclass boundary receipt and the offline check pins the resolver output fields. Next, search existing signed receipts for an eligible case before proposing a new runtime run.

@@ -575,3 +575,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 3705dffe01bd24d6c64e21c67b720dae39743e53. Its provenance, tactical, and docs checks succeeded (46928617377, 46928619616, 46928616872).
 - Compared the original #309 signed run metadata, #312 delegated fixture source, and the Phase 1I status against the boundary checklist. Recorded the missing evidence per source. Node.js v22.23.5 passed the existing 31 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, identify an independently sourced class/total fixture before proposing a signed run.
+
+## December 2, 2026 Central | Agent C Fire Bolt fixture inputs
+
+- Started at verified head 22e4e9c7c74bf39f28403fd738a6d75fb25937d4. Docs and tactical preservation checks passed (46934467023 and 46934467003).
+- Compared the original Eldritch Blast candidate's level source and added a synthetic two-class record that proves the Fire Bolt boundary inputs independently. Node.js v22.23.5 passed the existing suite of 31 tests with the new assertions. Exact-head CI was pending at authoring. No SQL or signed runtime test was executed.
+- Next, trace Cure Wounds slot and Action handling in public source while multiclass runtime evidence remains open.

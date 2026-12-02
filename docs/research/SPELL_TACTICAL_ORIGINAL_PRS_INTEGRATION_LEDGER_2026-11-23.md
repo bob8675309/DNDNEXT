@@ -164,3 +164,7 @@ The August 8 source-aware level-up migration (ba4443302d37bb99532695e438bd1c0d0f
 | Phase 1I foundation status | The preserved Fire Bolt smoke covers spending an Action without spending a slot and duplicate replay. It does not record the class/total split and noncritical dice result required here. |
 
 The reviewed evidence leaves the class-4/total-5 case unresolved. No new signed or hosted test ran.
+
+### Independent inputs for the offline multiclass fixture
+
+The original Eldritch Blast candidate migration has the same public blob in #309 and #312 (a41e34c545e7c84c607b383061847b048fa1a764). It reads one progression class level and explicitly leaves multiclass total-level support for later verification. It supplies no independent runtime fixture for Fire Bolt. The offline fixture now models Wizard 4 and Fighter 1 as separate synthetic inputs. It selects Wizard 4 as the casting level and sums both classes to establish total level 5, then applies the extracted historical tiers to each input. The expected noncritical dice are 1d10 and 2d10, respectively. A supported runtime authoring route remains unresolved.
