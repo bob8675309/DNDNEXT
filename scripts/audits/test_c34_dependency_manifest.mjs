@@ -2119,3 +2119,18 @@ for (const key of ['directory', 'digest']) {
   assert.equal(result.recommendation, 'full');
 }
 console.log('Pinned census inherited receipt fields: directory and digest rejected');
+
+const receiptsWithInheritedEntry = [...actualReceipts];
+delete receiptsWithInheritedEntry[0];
+const receiptArrayPrototype = Object.create(Array.prototype);
+Object.defineProperty(receiptArrayPrototype, '0', { value: firstReceipt });
+Object.setPrototypeOf(receiptsWithInheritedEntry, receiptArrayPrototype);
+assert.equal(receiptsWithInheritedEntry[0], firstReceipt);
+assert.equal(Object.hasOwn(receiptsWithInheritedEntry, 0), false);
+const inheritedEntryDependencies = assessPinnedCensusDependencies(receiptsWithInheritedEntry);
+assert.equal(inheritedEntryDependencies.inventoryValid, false);
+assert.deepEqual(inheritedEntryDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
+assert.equal(inheritedEntryDependencies.closureProven, false);
+assert.equal(inheritedEntryDependencies.bypassAuthorized, false);
+assert.equal(inheritedEntryDependencies.recommendation, 'full');
+console.log('Pinned census inherited array entry: unresolved with full fallback');
