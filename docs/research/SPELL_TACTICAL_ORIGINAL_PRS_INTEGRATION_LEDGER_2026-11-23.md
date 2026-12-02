@@ -168,3 +168,7 @@ The reviewed evidence leaves the class-4/total-5 case unresolved. No new signed 
 ### Independent inputs for the offline multiclass fixture
 
 The original Eldritch Blast candidate migration has the same public blob in #309 and #312 (a41e34c545e7c84c607b383061847b048fa1a764). It reads one progression class level and explicitly leaves multiclass total-level support for later verification. It supplies no independent runtime fixture for Fire Bolt. The offline fixture now models Wizard 4 and Fighter 1 as separate synthetic inputs. It selects Wizard 4 as the casting level and sums both classes to establish total level 5, then applies the extracted historical tiers to each input. The expected noncritical dice are 1d10 and 2d10, respectively. A supported runtime authoring route remains unresolved.
+
+### Cure Wounds slot and Action spending
+
+The legacy v1 hardening migration at public blob 6bdb8e82d68bc6fea676a2026ca323565bfea5ae matches the candidate and both original #309/#312 trees. Its Cure Wounds path checks Action availability and legal slot level, rejects zero or multiple eligible pools, and locks the remaining slot row. After healing, it decrements that selected slot by one and clears the caster's Action. The new offline regression verifies the order of those source statements. Recovered-body equivalence, concurrent behavior, and current runtime behavior remain open.

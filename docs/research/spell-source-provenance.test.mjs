@@ -484,3 +484,30 @@ test('Fire Bolt boundary evidence uses reported dice and distinguishes critical 
   assert.ok(criticalAdjustment >= 0, 'expected historical critical-hit doubling');
   assert.ok(resultProjection > criticalAdjustment, 'expected reported dice after the critical adjustment');
 });
+
+test('Cure Wounds locks one eligible slot and spends it with the caster Action', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260730_01_tactical_legacy_attack_spell_hardening.sql', import.meta.url), 'utf8'
+  );
+  const definition = migration.match(
+    /create or replace function public\.encounter_cast_spell_v1\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/
+  );
+  assert.ok(definition, 'expected the legacy v1 function body');
+  const body = definition[1];
+  const steps = [
+    /if not v_c\.action_available then raise exception/,
+    /if v_key<>'cure-wounds\|xphb' then/,
+    /if p_slot_level is null or p_slot_level<v_spell\.level or p_slot_level>9 then raise exception/,
+    /if v_slot_count=0 then raise exception[^;]*;\s*end if;\s*if v_slot_count>1 then raise exception/,
+    /select \* into v_slot\s+from public\.encounter_spell_slots s\s+where s\.participant_id=v_c\.id and s\.slot_level=p_slot_level and s\.slots_remaining>0\s+for update;/,
+    /v_healing:=public\.encounter_apply_healing_internal_v1/,
+    /update public\.encounter_spell_slots set slots_remaining=slots_remaining-1[^\n]*where id=v_slot\.id;/,
+    /update public\.encounter_participants set action_available=false[^\n]*where id=v_c\.id;/,
+  ];
+  let previousIndex = -1;
+  for (const step of steps) {
+    const index = body.search(step);
+    assert.ok(index > previousIndex, 'missing or out-of-order source step: ' + step.source);
+    previousIndex = index;
+  }
+});

@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C Cure Wounds resources.** The public-source check traces slot eligibility, locking, and spending alongside the caster Action. Next, reconcile the original Cure Wounds replay evidence with the source order of its cached return and resource writes.
+
 > **December 2, 2026 Central | Agent C Fire Bolt fixture inputs.** The offline fixture derives casting level 4 and total level 5 from a synthetic two-class record. The pinned Eldritch Blast candidate also uses one progression row. Next, resume the public adapter crosswalk with the Cure Wounds slot and Action path while independent multiclass runtime evidence remains open.
 
 > **December 2, 2026 Central | Agent C Fire Bolt receipt disposition.** The reviewed historical receipts leave the multiclass dice boundary open. Next, identify a supported fixture authoring route that can record class level 4 and total level 5 independently before seeking approval for a signed run.

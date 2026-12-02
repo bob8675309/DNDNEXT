@@ -581,3 +581,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 22e4e9c7c74bf39f28403fd738a6d75fb25937d4. Docs and tactical preservation checks passed (46934467023 and 46934467003).
 - Compared the original Eldritch Blast candidate's level source and added a synthetic two-class record that proves the Fire Bolt boundary inputs independently. Node.js v22.23.5 passed the existing suite of 31 tests with the new assertions. Exact-head CI was pending at authoring. No SQL or signed runtime test was executed.
 - Next, trace Cure Wounds slot and Action handling in public source while multiclass runtime evidence remains open.
+
+## December 2, 2026 Central | Agent C Cure Wounds resources
+
+- Started at verified head 5a236783dea6fee5c358d2b796cbb869fd0615d9. The previously pending provenance, tactical, and docs checks succeeded (46947712419, 46947711770, and 46947711798).
+- Added an offline check for slot eligibility, row locking, and resource spending in the public Cure Wounds source. Node.js v22.23.5 passed 32 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, reconcile the original Cure Wounds replay evidence with the cached return and resource writes.
