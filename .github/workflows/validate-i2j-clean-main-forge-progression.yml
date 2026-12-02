@@ -677,6 +677,10 @@ jobs:
           node scripts/audits/verify_forge_tranche10d.mjs sources tr10d-c34-input
           node --check scripts/integration/tranche10d/composition.mjs
           node --check scripts/integration/tranche10d/signed.mjs
+          git fetch --no-tags --depth=1 origin 6784dd80ac4d1003af73aff00352f1f2af8cfdbb ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          node scripts/audits/verify_forge_tranche10e_plan.mjs
+          node --test scripts/audits/test_forge_tranche10e_plan.mjs
+          node --check scripts/integration/tranche10e/signed.mjs
       - name: Install existing pinned project dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Configure independent pre-Stage-1 PostgreSQL 17 fixture
@@ -704,6 +708,17 @@ jobs:
           export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
           node scripts/integration/tranche10d/signed.mjs tr10d-c34-input 2>&1 | tee "$RUNNER_TEMP/tr10d.log"
           node scripts/audits/verify_forge_tranche10d.mjs markers "$RUNNER_TEMP/tr10d.log"
+      - name: Signed Stage 4 gear through P2 P3 P4 P6 and P7 authorities
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10E_CONFIRM: AFTER_VERIFIED_DISPOSABLE_STAGE4_ONLY
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          node scripts/integration/tranche10e/signed.mjs tr10d-c34-input
       - name: Stop and discard disposable database and Auth
         if: always()
         run: |
