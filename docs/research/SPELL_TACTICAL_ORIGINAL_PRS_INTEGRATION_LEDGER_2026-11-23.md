@@ -139,3 +139,7 @@ The historical v11 resolver calls encounter_spellcasting_profile_v1 for the cast
 ### A separate level input in public Forge source
 
 The historical progression schema (b1b9781e06e9210a30c520b7f531bce7cbdbd82a) uses character_id as its primary key, so summing its rows cannot establish multiclass totals. The public Forge source magic migration (8fb2953f0308a667d91569f6d08f94cac5537e41) derives its local character level from the same character's sheet level first, falls back to class level and then 1, and clamps the result to 1–20. The offline check pins that data-flow distinction. This identifies a separate input to investigate. It leaves open how the sheet level is authored and whether a supported multiclass writer makes it a reliable total. No recovered or deployed evidence was used.
+
+### Forge creation uses one starting level
+
+The original Forge v2 creation migration (84bae166ca2e6332cf40b57e60b039cd7a3a7181) reads a starting level from the input sheet, validates it against one selected class, and writes that same value to the normalized sheet and the progression row. The offline check pins the input, selected class lookup, and both writes. This creation path provides equal initial values. It supplies no independent multiclass total for a Fire Bolt boundary fixture. The post-creation level-up path, recovered source, and deployed behavior remain open.

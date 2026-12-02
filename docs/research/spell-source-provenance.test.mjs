@@ -434,3 +434,15 @@ test('public level sources distinguish one progression row from the Forge sheet 
   assert.match(forge, /select coalesce\(cs\.sheet,'\{\}'::jsonb\) into v_sheet\s+from public\.character_sheets cs\s+where cs\.character_id=new\.character_id;/);
   assert.match(forge, /v_character_level := greatest\(1, least\(20, coalesce\(nullif\(v_sheet->>'level',''\)::integer, new\.class_level, 1\)\)\);/);
 });
+
+test('the original Forge writer initializes sheet and class level from one starting level', () => {
+  const source = readFileSync(new URL('../../sql/20260804_01_multi_player_character_forge_v2.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + source.length + '\0').update(source).digest('hex');
+  assert.equal(blob, '84bae166ca2e6332cf40b57e60b039cd7a3a7181');
+  const writer = source.toString('utf8');
+  assert.match(writer, /v_level := coalesce\(nullif\(v_sheet->>'level', ''\)::integer, 1\);/);
+  assert.match(writer, /where class_id = v_class\.id and class_level = v_level;/);
+  assert.match(writer, /v_sheet := v_sheet \|\| jsonb_build_object\(\s*'classKey', v_class\.class_key,\s*'className', v_class\.class_name,\s*'class', v_class\.class_name,\s*'level', v_level,/);
+  assert.match(writer, /insert into public\.character_sheets\(character_id, sheet, updated_at\)\s*values\(v_character_id, v_sheet, now\(\)\);/);
+  assert.match(writer, /insert into public\.character_progression\(\s*character_id, class_id, class_level,[^)]*\)\s*values\(\s*v_character_id, v_class\.id, v_level,/);
+});

@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C Forge level writer.** The historical Forge create path initializes the sheet and class row from one starting level. Next, trace the public level-up writer to see whether it can establish a distinct multiclass total after creation.
+
 > **December 2, 2026 Central | Agent C level-source comparison.** The historical progression schema has one class row per character. The Forge migration can read a distinct sheet level, whose multiclass meaning remains unverified. Next, trace the public authoring path for the sheet level and look for evidence that it sums levels across classes.
 
 > **December 2, 2026 Central | Agent C casting profile.** The offline crosswalk traces v11 classLevel to character_progression.class_level and pins the historical profile projection. Next, look for a public source that independently establishes total character level for a multiclass fixture.

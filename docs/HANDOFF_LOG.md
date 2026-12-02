@@ -551,3 +551,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 46e2e00a64245b6b30e8dd7795eb85178ebb4f5b. Its provenance, tactical, and research docs workflows succeeded (46884882235, 46884882126, and 46884882143).
 - Added an offline check for the historical one-row progression schema and the Forge sheet-level input and fallback. Node.js v22.23.5 passed 28 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the sheet-level authoring path and verify whether it computes a total across classes.
+
+## December 2, 2026 Central | Agent C Forge level writer
+
+- Started at verified head db1520aa41cde078968ed353c855bc1d91182177. Provenance, tactical, and docs CI succeeded (46895035207, 46895035286, 46895035355).
+- Added an offline check for the original Forge creation path's starting-level input, selected class, and paired sheet/progression writes. Node.js v22.23.5 passed 29 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace the public level-up writer for evidence of a separate multiclass total after creation.
