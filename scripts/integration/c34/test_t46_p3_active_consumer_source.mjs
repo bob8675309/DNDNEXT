@@ -25,6 +25,7 @@ const ORIGINAL=Object.freeze({
   "pages/town/[id].js":"c66508b798645e189bb900e63bc17b85b8662e10",
   "pages/inventory.js":"02d52821d0f22aa82ad92263c5014712906ee385",
   "components/CharacterSheetPanel.js":"cb3511bf25a97be3a07c6e5d93ee62bb16570327",
+  "utils/printableCharacterSheet.js":"adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae",
   "utils/officialCharacterSheetPdf.js":"a11c3432b40aa938c572d543ecb2e9316878cce2",
   "hooks/useNpcSheetActionData.js":"61e3acb114c032cd275eb77d4d4c6f245da5ad20",
   "components/CharacterClassPanel.js":"d39d2bceab944d3d4ec42cc2cfda92609ce51a2b",
