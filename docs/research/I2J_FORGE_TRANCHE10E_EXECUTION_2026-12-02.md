@@ -26,3 +26,7 @@ The designated workflow runs the unchanged full 10D signed runner and marker gat
 The historical legacy `public.is_admin` adapter is the pre-existing disposable Stage 4 adapter. Signed tests of versioned manager authority use the exact C34 P2 role helper. The execution stays within public source. Original signed `accept_trade(uuid)`, full P16–P19 consent/assignment acceptance, merchant and wallet commerce, crafting, full trigger parity and production cutover remain held. No privately recovered definition, fingerprint or backup is used.
 
 **Next bounded task.** After the 10E signed receipt, have the owner validate the full coordinated P16–P19 consent and legacy fallback matrix on an isolated fixture. Trade remains separately gated by owner-managed source compatibility.
+
+## Initial signed receipt
+
+[Job 143566515136](https://github.com/bob8675309/DNDNEXT/actions/runs/46911120301/job/143566515136) at `05bb37e501d505106843f4499c76fefe1331d23e` passed all ten unchanged Stage 4 assertions, real Forge creation, P2/P3, P4 and teardown. The bounded runner then stopped on its P16 slice assertion. The pinned block's closing line starts with `END`, which the original extraction pattern omitted. The corrected pattern requires that exact terminator. A local test against the actual held source passed and separately rejected a changed terminator. The failure occurred before executing the June ACL slice or the remaining P6 and P7 assertions.

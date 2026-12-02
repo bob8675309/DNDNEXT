@@ -272,7 +272,7 @@ async function run() {
   // Close only the two historical June entrypoints in scratch. P16's other
   // writers and consent adapters stay outside this bounded fixture.
   const p16Source = source("p16");
-  const oldTargets = p16Source.match(/^DO \$p16_optional_june_target\$[\s\S]+?^\$p16_optional_june_target\$;/m)?.[0];
+  const oldTargets = p16Source.match(/^DO \$p16_optional_june_target\$[\s\S]+?^END \$p16_optional_june_target\$;/m)?.[0];
   const oldSend = p16Source.match(/^REVOKE ALL ON FUNCTION public\.transfer_inventory_item_v1\(uuid,text,text\)\n FROM PUBLIC,anon,authenticated;/m)?.[0];
   assert.ok(oldTargets && oldSend);
   db(oldTargets + "\n" + oldSend);
