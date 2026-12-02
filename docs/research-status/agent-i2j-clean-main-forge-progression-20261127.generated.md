@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `6784dd80ac4d1003af73aff00352f1f2af8cfdbb` |
+| Exact source commit represented by this archive snapshot | `b2059d3473f8af6e61a0198e6da99701dc5fd2de` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): wait for original overlay focus restoration after Escape |
-| Files changed relative to main | 384 (137 non-docs; 247 docs) |
-| Last source commit | 7 files (1 non-docs; 6 authored docs) |
+| Last source commit title | test(forge): lock tranche 10E public source and cutover phase order |
+| Files changed relative to main | 389 (140 non-docs; 249 docs) |
+| Last source commit | 7 files (3 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,19 +17,20 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `AGENTS.md`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_TRANCHE10B_EXECUTION_2026-11-29.md`
-- `docs/research/I2J_FORGE_TRANCHE10C_EXECUTION_2026-11-29.md`
-- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `scripts/integration/tranche10c/signed.mjs`
+- `docs/research/I2J_FORGE_TRANCHE10E_PREFLIGHT_2026-12-02.md`
+- `docs/research/I2J_FORGE_TRANCHE10E_SOURCE_2026-12-02.json`
+- `scripts/audits/test_forge_tranche10e_plan.mjs`
+- `scripts/audits/verify_forge_tranche10e_plan.mjs`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-forge-immutable-creation-replay.yml`
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `.github/workflows/validate-i2j-clean-main-option-a.yml`
+- `AGENTS.md`
 - `docs/ACTIVE_WORK.md`
 - `docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md`
 - `docs/CHARACTER_CREATION_ADMIN_NOTICE_AND_DELEGATED_RIGHTS_2026-11-04.md`
@@ -76,8 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json`
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
-- `docs/I2_E_OPTION_A_ACCOUNT_WRITER_COVERAGE_2026-11-11.json`
-- … 334 more
+- … 339 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
