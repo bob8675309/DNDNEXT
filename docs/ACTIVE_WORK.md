@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C wrapper forwarding.** The public-source crosswalk now verifies the wrapper and its predecessor signature and pins all five forwarded arguments in order. Next, trace the predecessor’s Fire Bolt redirect to the v11 resolver and distinguish it from the Cure Wounds path.
+
 > **December 2, 2026 Central | Agent C caller routing.** The public-source crosswalk now checks the original single-target caller and its five RPC arguments. Next, trace the public wrapper to its predecessor and pin the argument forwarding order. Recovered and deployed behavior remain unresolved.
 
 > **December 2, 2026 Central | Agent C research branch.** The [shared spell RPC crosswalk](research/SPELL_TACTICAL_ORIGINAL_PRS_INTEGRATION_LEDGER_2026-11-23.md#public-source-crosswalk-for-the-shared-legacy-spell-rpc) pins the public Fire Bolt and Cure Wounds mappings and migration signatures. Next, trace the two original caller routes to that identity while keeping recovered-body parity unresolved.

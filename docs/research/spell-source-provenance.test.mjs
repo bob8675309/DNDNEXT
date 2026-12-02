@@ -233,6 +233,7 @@ test('Fire Bolt and Cure Wounds share the pinned public entry point', () => {
 
   const pinnedSources = [
     [foundation, '7d9add0665f35a7db91c8d5508346e5d37dc1dbc'],
+    ['sql/20260730_01_tactical_legacy_attack_spell_hardening.sql', '6bdb8e82d68bc6fea676a2026ca323565bfea5ae'],
     [wrapper, '9493093d49324b51557214efd29f6732c3b0d625'],
   ];
   for (const [path, expectedBlob] of pinnedSources) {
@@ -282,4 +283,32 @@ test('Fire Bolt and Cure Wounds callers reach the shared single-target RPC', () 
     'p_slot_level: slotLevel,',
     'p_request_id: requestId(),',
   ]);
+});
+
+test('the shared public wrapper forwards all five arguments in declaration order', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260730_03_tactical_healing_word.sql', import.meta.url), 'utf8'
+  );
+  assert.match(
+    migration,
+    /alter function public\.encounter_cast_spell_v1\(uuid,uuid,uuid,integer,uuid\) rename to encounter_cast_spell_v1_pre_1v;/
+  );
+
+  const wrapper = migration.match(
+    /create or replace function public\.encounter_cast_spell_v1\(([^)]*)\)[^$]*as \$\$([\s\S]*?)\$\$;/
+  );
+  assert.ok(wrapper, 'expected the public wrapper declaration and body');
+  const declared = wrapper[1].split(',').map(argument => argument.trim().split(/\s+/)[0]);
+  assert.deepEqual(declared, [
+    'p_caster_id', 'p_assignment_id', 'p_target_id', 'p_slot_level', 'p_request_id',
+  ]);
+
+  const statements = wrapper[2].trim().split('\n').map(statement => statement.trim());
+  assert.equal(statements.length, 4);
+  const [begin, guard, forward, end] = statements;
+  assert.equal(begin, 'begin');
+  assert.equal(guard,
+    'perform private.encounter_enforce_spell_slot_cast_turn_v1(p_caster_id,p_assignment_id,p_request_id);');
+  assert.equal(forward, 'return public.encounter_cast_spell_v1_pre_1v(' + declared.join(',') + ');');
+  assert.equal(end, 'end;');
 });

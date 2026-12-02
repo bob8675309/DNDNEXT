@@ -113,3 +113,9 @@ Default-branch search for dndnext.resource_bridge_sync returned five paths, no a
 The public combat page on the research branch and at original #309 and #312 has an identical routing expression and five-argument call for the single-target path. Fire Bolt and Cure Wounds both use the fallback `encounter_cast_spell_v1`. Sacred Flame takes its explicit `encounter_cast_spell_v2` route. The source-only check reads the candidate caller, verifies both registrations and the target guard, and checks that the caster, assignment, target, slot level, and request ID are passed to the selected RPC.
 
 The compared combat page blobs are `117cab624f837d2f4205b17424ee916dedad6342` (candidate and historical inventory revision), `477ac308ef2753188686b849f4b5a09518a5bd96` (#309), and `f7679b3d9e351dd046839d5326ab242241bcdaaf` (#312). This comparison covers the routing expression and argument object. The full pages differ, and recovered-source and runtime comparisons remain open.
+
+### Wrapper and predecessor
+
+The public healing-word migration renames the existing five-argument v1 function to `encounter_cast_spell_v1_pre_1v` before defining the public wrapper. The wrapper calls the turn-slot guard, then forwards caster, assignment, target, slot level, and request ID in declaration order. The offline test reads the migration as text and checks the rename, guard order, predecessor identity, and positional forwarding.
+
+The preceding legacy hardening migration has blob `6bdb8e82d68bc6fea676a2026ca323565bfea5ae` at the candidate and both original #309/#312 commits. It declares the same v1 signature. This extends the public source chain. Recovered-body comparison and current runtime behavior remain open.
