@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `6f77c18059f3a698f8dbb16d7523a9c5c6b43db5` |
+| Exact source commit represented by this archive snapshot | `600f90b6792bde82eeb9c542eac179a88d6c4032` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): checkpoint recovered historical J164–J168 receipts |
+| Last source commit title | docs(c34): synchronize historical signed receipt handoff |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
@@ -17,7 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
 
 ## Research-branch change inventory versus main
 
