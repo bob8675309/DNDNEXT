@@ -47,10 +47,13 @@
       "schedule": "BEGIN:VEVENT\nDTSTART;TZID=America/Chicago:20261123T214500\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=45\nEND:VEVENT",
       "timezone": "America/Chicago",
       "enabled_at_checkpoint": true,
-      "head_at_checkpoint": "bb3939eeb9a38cf416996a1dca3b196b156b2915",
-      "next_bounded_task": "Commit original #309/#312 signed Eldritch Blast source preservation ledger; then one unresolved negative contract.",
+      "head_at_checkpoint": "6b3e6bce1c2ce3978b9512a25521149726d95fb1",
+      "next_bounded_task": "Complete bounded source-provenance reconciliation for the 19 original XPHB adapters / 18 distinct RPC names, beginning with one exact shared RPC identity: compare pinned public historical sources and authorized privately reviewed recovered metadata only where normalization is comparable. Commit a small executable public-source crosswalk or regression with explicit unresolved private-source gaps; no raw recovered definitions or private fingerprints in Cloud/GitHub. Preserve #309/#312 original behavior and signed negative evidence; no runtime acceptance or protected gameplay edits.",
       "handoff_path": "docs/agents/AGENT_C.md",
-      "timing_mode": "exact_schedule"
+      "timing_mode": "exact_schedule",
+      "rollover_state": "owner_approved_cloud_prepared_pause_pending",
+      "checkpoint_date": "2026-12-01",
+      "replacement_environment": "published private DNDNEXT Cloud via separate owner-created conversation; runtime delivery pending"
     },
     "D": {
       "role": "Engineering Supervisor / registry administration only",
