@@ -533,3 +533,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started from verified head 488f8c55865dcbb30ed0f76ade9cdc5923806871. Its provenance, tactical, and research docs workflows succeeded (46854484398, 46854484460, and 46854484604).
 - Pinned the shared public v11 resolver and added an offline regression for the rename, replacement wrapper, and original Fire Bolt branch. Node.js v22.23.5 passed 25 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, isolate the historical Fire Bolt scaling rule and document the outstanding class-level versus total-character-level evidence.
+
+## December 2, 2026 Central | Agent C Fire Bolt scaling
+
+- Started from verified head d12714f13fbafbe484a47e925213365126740e10. Its provenance, tactical, and research docs workflows succeeded (46863726717, 46863726632, and 46863726736).
+- Added an offline boundary comparison tied to the original public v11 Fire Bolt source. Node.js v22.23.5 passed 26 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace the v11 casting profile’s class level and check whether public source provides a distinct total-level field.

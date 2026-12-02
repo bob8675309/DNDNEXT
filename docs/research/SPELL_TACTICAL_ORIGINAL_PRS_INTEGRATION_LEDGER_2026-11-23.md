@@ -127,3 +127,7 @@ The pinned legacy hardening migration (`6bdb8e82d68bc6fea676a2026ca323565bfea5ae
 ### Fire Bolt reaches the original v11 resolver through its wrapper
 
 The candidate and both original #309/#312 commits share the v11 resolver from the July 29 Guiding Bolt migration, public Git blob f9eedc520b168012e4caf62ab2e2b9dc0f33f694. The July 30 Healing Word migration renames that signature to encounter_cast_spell_v11_pre_1v and creates the public v11 wrapper. The offline test checks the rename order, both signatures, the wrapper guard and forwarding, and the historical Fire Bolt fire-damage branch. This source chain leaves recovered-body equivalence and current runtime behavior unresolved.
+
+### Fire Bolt multiclass scaling evidence
+
+The pinned v11 public resolver reads classLevel from its profile and uses 1d10 below level 5, 2d10 at level 5, 3d10 at level 11, and 4d10 at level 17. The offline comparison extracts the historical thresholds and applies them separately to class level and total character level. The synthetic class/total pairs 4/5, 10/11, and 16/17 distinguish the two rules. The 17/17 pair is a control. Future runtime evidence needs a multiclass fixture with different class and total levels and an asserted dice count. Recovered and deployed behavior remain unresolved.

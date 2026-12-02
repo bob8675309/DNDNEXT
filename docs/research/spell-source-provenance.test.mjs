@@ -369,3 +369,25 @@ test('the v11 wrapper preserves the original Fire Bolt resolver', () => {
     'end;',
   ]);
 });
+
+test('historical Fire Bolt class-level tiers diverge at multiclass boundaries', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260729_04_tactical_guiding_bolt.sql', import.meta.url), 'utf8'
+  );
+  const fireBolt = migration.match(/if v_key='fire-bolt\|xphb' then([\s\S]*?)elsif/);
+  assert.ok(fireBolt, 'expected the historical Fire Bolt calculation');
+  const scaling = fireBolt[1].match(/v_dice_count:=case (.+) else (\d+) end;/);
+  assert.ok(scaling, 'expected a tiered dice count with a default');
+  const clause = /when coalesce\(\(v_profile->>'classLevel'\)::integer,1\)>=(\d+) then (\d+)/g;
+  const tiers = [...scaling[1].matchAll(clause)].map(([, level, dice]) => [Number(level), Number(dice)]);
+  assert.equal(scaling[1].replace(clause, '').trim(), '');
+  assert.deepEqual(tiers, [[17, 4], [11, 3], [5, 2]]);
+  assert.equal(Number(scaling[2]), 1);
+
+  const diceAt = level => tiers.find(([threshold]) => level >= threshold)?.[1] ?? Number(scaling[2]);
+  for (const [classLevel, totalLevel, classDice, totalDice] of [
+    [4, 5, 1, 2], [10, 11, 2, 3], [16, 17, 3, 4], [17, 17, 4, 4],
+  ]) {
+    assert.deepEqual([diceAt(classLevel), diceAt(totalLevel)], [classDice, totalDice]);
+  }
+});

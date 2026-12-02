@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C Fire Bolt scaling.** The offline crosswalk checks where the historical class-level rule diverges from the same tiers applied to total character level. Next, trace the public source of the v11 profile’s class-level field and look for a separately sourced total-level field without changing the resolver.
+
 > **December 2, 2026 Central | Agent C v11 resolver provenance.** The public-source crosswalk now pins the original v11 Fire Bolt resolver and its replacement wrapper. Next, isolate the historical Fire Bolt scaling rule and document the class-level versus total-character-level comparison needed for runtime parity.
 
 > **December 2, 2026 Central | Agent C predecessor routing.** The public-source crosswalk now checks the Fire Bolt redirect to v11 before the legacy command ledger and the separate Cure Wounds healing path. Next, identify the v11 wrapper and resolver that are in effect after the same migration sequence.
