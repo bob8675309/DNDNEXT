@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `ced2c9db1c0a1674b4b9c91dd68c979b8a8485bf` |
+| Exact source commit represented by this archive snapshot | `7d4d1a22d74aefb9f2eda8d3e08952da73192fd1` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject unknown census traversal receipt |
+| Last source commit title | test(ci): fail closed on malformed census receipts |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
