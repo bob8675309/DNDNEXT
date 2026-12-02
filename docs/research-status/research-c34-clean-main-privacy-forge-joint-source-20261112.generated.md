@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `26aec9cd30dd880ab72f3479e06deeca10ad71f3` |
+| Exact source commit represented by this archive snapshot | `e73ba1b7ee9e5595153e735c2f415dc952e99418` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): preserve the T46 PDF exporter lock entry |
+| Last source commit title | docs(c34): crosswalk original manager delete source |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,8 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C34_T46_P3_P0_ACTIVE_CONSUMER_SOURCE_PREFLIGHT_2026-11-19.md`
-- `scripts/integration/c34/test_t46_p3_active_consumer_source.mjs`
+- `docs/research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md`
 
 ## Research-branch change inventory versus main
 
