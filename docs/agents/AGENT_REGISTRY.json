@@ -95,5 +95,16 @@
     "automatic_context_capacity_detection": false,
     "create_target_conversation_supported": false,
     "first_run_verification_required": true
+  },
+  "coordination_policy": {
+    "effective": "2026-12-02 Central",
+    "global_single_assignment_required": false,
+    "exactly_one_writer_per_branch": true,
+    "isolated_mutable_resources_required": true,
+    "unknown_global_activity_veto": false,
+    "uncertain_same_resource_conflict_stop": true,
+    "shared_integration_requires_coordination": true,
+    "additional_dispatch_authorized": false,
+    "notes": "Owner-approved 2026-12-02 Central: bounded parallel development supersedes all earlier global one-active-Codex-assignment restrictions. Existing A/B/C and owner primary Forge may run concurrently only on exclusive branches, separate worktrees/executors and isolated mutable test resources. Verify own branch/HEAD/clean state/ownership and resource isolation before writing; stop on actual or uncertain same-resource collision, not merely unknown global activity. Non-force expected-head updates, pinned shared sources read-only, no duplicate writers, shared integration still coordinated. D monitors evidence and conflicts, remains independent ChatGPT condition-watch, no dispatch or new task. All roles, schedules, existing authority, privacy, production, security, billing, required checks and release holds unchanged. No nested tasks or added spend."
   }
 }

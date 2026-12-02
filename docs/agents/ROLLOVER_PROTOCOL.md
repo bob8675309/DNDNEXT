@@ -1,5 +1,11 @@
 # Owner-approved DNDNext scheduled agent rollover protocol
 
+## Current coordination directive — 2026-12-02 Central
+
+Owner-approved 2026-12-02 Central: bounded parallel development supersedes all earlier global one-active-Codex-assignment restrictions. Existing A/B/C and owner primary Forge may run concurrently only on exclusive branches, separate worktrees/executors and isolated mutable test resources. Verify own branch/HEAD/clean state/ownership and resource isolation before writing; stop on actual or uncertain same-resource collision, not merely unknown global activity. Non-force expected-head updates, pinned shared sources read-only, no duplicate writers, shared integration still coordinated. D monitors evidence and conflicts, remains independent ChatGPT condition-watch, no dispatch or new task. All roles, schedules, existing authority, privacy, production, security, billing, required checks and release holds unchanged. No nested tasks or added spend.
+
+Prior dated instructions below are preserved as historical evidence; the current directive governs coordination only.
+
 Approved 2026-11-24. This is a docs-only continuity registry, not a gameplay change. No paid services or new connectors (including Daybreak). The live saved task definition and branch-local ACTIVE_WORK/HANDOFF_LOG are authoritative; GitHub snapshots support recovery, not automatic overrides.
 
 ## Detect and classify

@@ -1,5 +1,11 @@
 # DNDNext Agent D — continuity checkpoint
 
+## Current coordination directive — 2026-12-02 Central
+
+Owner-approved 2026-12-02 Central: bounded parallel development supersedes all earlier global one-active-Codex-assignment restrictions. Existing A/B/C and owner primary Forge may run concurrently only on exclusive branches, separate worktrees/executors and isolated mutable test resources. Verify own branch/HEAD/clean state/ownership and resource isolation before writing; stop on actual or uncertain same-resource collision, not merely unknown global activity. Non-force expected-head updates, pinned shared sources read-only, no duplicate writers, shared integration still coordinated. D monitors evidence and conflicts, remains independent ChatGPT condition-watch, no dispatch or new task. All roles, schedules, existing authority, privacy, production, security, billing, required checks and release holds unchanged. No nested tasks or added spend.
+
+Prior dated instructions below are preserved as historical evidence; the current directive governs coordination only.
+
 ## December 1, 2026 — supervisor architecture checkpoint
 
 D stays in regular ChatGPT. A/B/C now inherit DNDNEXT Cloud in three separate executor/thread contexts. The old titles and SHA references below are historical. Use the live role lookup and [rollover protocol](ROLLOVER_PROTOCOL.md#december-1-2026--verified-cloud-rollover-extension), not fixed IDs. Verify real changes, exact-head CI, distinct environment/branch ownership, nonduplicative delivery and actual active assignment coordination; inspect C/A first scheduled delivery when available. Remain intervention-only, with no ordinary scheduled writes or new dispatches. Owner-authorized registry actions remain narrowly scoped. The live D prompt and schedule were not changed. Latest D report at 22:44 Central preceded the completed A/C configuration, so do not treat it as current. Do not infer failed delivery from missing run metadata. General direct task launch remains unverified.
