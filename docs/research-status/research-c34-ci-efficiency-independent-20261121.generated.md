@@ -5,18 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `16fdd1a66a32c4a7c42226728ba7991f6547f393` |
+| Exact source commit represented by this archive snapshot | `55744686c41332b50b6f1eed5b8bd9f6b9f6ed22` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject non-data receipt envelope fields |
-| Files changed relative to main | 341 (265 non-docs; 76 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit title | test(ci): bind dependency evidence to pinned Git trees |
+| Files changed relative to main | 342 (266 non-docs; 76 docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `scripts/audits/c34_dependency_evidence.mjs`
 - `scripts/audits/test_c34_dependency_manifest.mjs`
 
 ## Research-branch change inventory versus main
@@ -71,7 +74,7 @@
 - `docs/research/C34_ORIGINAL_31_TRIGGER_CENSUS_CAPTURE_2026-11-05.md`
 - `docs/research/C34_OWNER_ROLE_UNIFICATION_ALL_APP_PERMISSIONS_2026-11-16.md`
 - `docs/research/C34_P345_SECURE_PROFILE_RECOVERY_PLAN_2026-11-14.md`
-- … 291 more
+- … 292 more
 
 ## Trust and update procedure
 
