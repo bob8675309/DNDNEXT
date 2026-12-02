@@ -58,3 +58,7 @@ The comparison covers the three direct imports of the printable model. Transitiv
 The exporter defaults to `/forms/5E_CharacterSheet_Fillable.pdf`, backed by the tracked asset `public/forms/5E_CharacterSheet_Fillable.pdf`. It loads the response bytes with pdf-lib and requires at least three pages. The static gate already pinned the exporter and now pins the template bytes as well. Git returned blob `0c5646e4af9d544ca8bdf906af611f708ed583ce` for the asset at the original preflight `d93f72405f53537715b5e714fea695545537dc5b`, signed P4A executable `1e8968d597d210f16882b74b1fd77b082fd13c46` and #379 parent `e6183d12f8b620d7664a65c28b75cc6bf474d399`.
 
 This closes the tracked template identity gap. Served bytes, a fresh rendered PDF and fresh signed authorization remain unverified at the new head.
+
+### PDF exporter package custody
+
+The original preflight `d93f72405f53537715b5e714fea695545537dc5b`, signed P4A executable `1e8968d597d210f16882b74b1fd77b082fd13c46` and #379 parent `4b76bcdb185d6419dd0f36ac94c8c56d76feaefc` all declare `pdf-lib` as `^1.17.1` in the lockfile root and resolve `packages["node_modules/pdf-lib"]` to the same 1.17.1 tarball URL and SHA-512 integrity. The P4A workflow installs dependencies with `npm ci --ignore-scripts --no-audit --no-fund`. The static gate checks only the package's version, URL and integrity fields, so unrelated lockfile changes can proceed independently. This comparison does not verify installed bytes, transitive package resolution or a fresh signed run.

@@ -75,6 +75,14 @@ test("T46-P3-P0-03: shared Interaction, Class and action hook need authenticated
   assert.match(hook,/\.from\("character_sheets"\)/);
 });
 
+test("T46-P3-P0: the PDF exporter package matches the signed P4A lock entry", () => {
+  const lock = JSON.parse(read("package-lock.json"));
+  const { version, resolved, integrity } = lock.packages["node_modules/pdf-lib"];
+  assert.equal(version, "1.17.1");
+  assert.equal(resolved, "https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz");
+  assert.equal(integrity, "sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw==");
+});
+
 test("T46-P3-P0-04: actual printable Sheet consumes parent-provided private data; print must be invalidated on role change",()=>{
   const manager=read("pages/npcs.js");
   const panel=read("components/CharacterSheetPanel.js");
