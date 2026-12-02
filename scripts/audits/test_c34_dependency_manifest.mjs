@@ -1845,6 +1845,7 @@ const scannerBlob = '1e9dc33a3f782271447e443dce65642a5daf6a7f';
 const inventoryHash = paths => createHash('sha256').update(JSON.stringify(paths)).digest('hex');
 const actualReceipts = [];
 const expectedReceipts = [];
+const traversalRecords = [];
 assert.equal(custodyGit(['rev-parse', traversalCommit + ':' + census]).trim(), scannerBlob);
 const hashBlob = bytes => createHash('sha1')
   .update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
@@ -1853,6 +1854,7 @@ for (const [directory, subtree, count, eligible = codeSuffix] of traversalPins) 
   const excludedDirectories = new Set(['node_modules', '.next']);
   assert.equal(custodyGit(['rev-parse', traversalCommit + ':' + directory]).trim(), subtree);
   const expected = new Map();
+  const modes = new Map();
   for (const row of custodyGit(['ls-tree', '-r', '-z', subtree]).split('\0').filter(Boolean)) {
     const [metadata, relative] = row.split('\t');
     if (!eligible.test(relative) ||
@@ -1860,6 +1862,7 @@ for (const [directory, subtree, count, eligible = codeSuffix] of traversalPins) 
     const [mode, type, blob] = metadata.split(' ');
     assert.ok(['100644', '100755'].includes(mode) && type === 'blob', relative);
     expected.set(directory + '/' + relative, blob);
+    modes.set(directory + '/' + relative, mode);
   }
 
   const walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
@@ -1876,6 +1879,10 @@ for (const [directory, subtree, count, eligible = codeSuffix] of traversalPins) 
   const observed = actual.map(path => {
     const blob = hashBlob(readFileSync(path));
     assert.equal(blob, expected.get(path), path);
+    traversalRecords.push({
+      path, blob, mode: modes.get(path), reviewed: true, edges: [], unresolved: [],
+      dynamicUnknown: false, generatedUnknown: false,
+    });
     return [path, blob];
   });
   const receipt = { commit: traversalCommit, scannerBlob, directory, subtree, count };
@@ -1922,3 +1929,37 @@ for (const receipts of [
   });
 }
 console.log('Pinned census traversal evidence: 5 directories bound; 7 invalid receipts rejected');
+
+// Bind the observed files as byte inputs to this scanner. The scanner reads
+// their contents without evaluating them as programs.
+function assessPinnedCensusDependencies(receipts) {
+  const traversal = assessCensusTraversal(receipts);
+  return readDependencyEvidence({
+    cwd: process.cwd(),
+    commit: traversalCommit,
+    tree: '45f62013cb9cd49dbba9381f29c7320b446baa34',
+    roots: [census],
+    records: [{
+      path: census, blob: scannerBlob, mode: '100644', reviewed: true,
+      edges: traversalRecords.map(record => record.path), unresolved: [],
+      dynamicUnknown: traversal.dynamicUnknown, generatedUnknown: false,
+    }, ...traversalRecords],
+  });
+}
+
+const traversalDependencies = assessPinnedCensusDependencies(actualReceipts);
+assert.equal(traversalDependencies.inventoryValid, true);
+assert.equal(traversalDependencies.nodes[0].edges.length, 587);
+assert.deepEqual(traversalDependencies.issues, []);
+const wrongScannerReceipts = actualReceipts.map(receipt => ({
+  ...receipt, scannerBlob: '0'.repeat(40),
+}));
+const wrongScannerDependencies = assessPinnedCensusDependencies(wrongScannerReceipts);
+assert.equal(wrongScannerDependencies.inventoryValid, false);
+assert.deepEqual(wrongScannerDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
+for (const result of [traversalDependencies, wrongScannerDependencies]) {
+  assert.equal(result.closureProven, false);
+  assert.equal(result.bypassAuthorized, false);
+  assert.equal(result.recommendation, 'full');
+}
+console.log('Pinned census dependency adapter: 587 file edges bound; mismatched scanner rejected');

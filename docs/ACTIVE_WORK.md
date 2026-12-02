@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, census traversal edges
+
+At base `bf12adff05a5bdb497b932a2d90ce070d76e61bf`, fed the pinned scanner and 587 observed byte-input edges into the dependency adapter. The Node 22.23.5 suite accepted the matching traversal receipts, retained the census dynamic-edge diagnostic for a different scanner blob, and passed the 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: independently bind the scanner's explicit file pins to the traversal inventory and test that a missing explicit input fails closed.
+
 ## 2026-12-02 Central — Agent B Cloud, scoped census traversal evidence
 
 At base `c69a1f906d84b3e027624907151f1543ecf95fd1`, bound all five directory comparisons to the pinned census commit, scanner blob, subtree identities, path counts and path/blob digests. Node 22.23.5 accepted the complete inventory and rejected seven incomplete or drifted receipt cases. The 2392-file custody assertion passed. Only the historical scanner's directory inventory was resolved. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
