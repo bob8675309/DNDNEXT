@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `5a236783dea6fee5c358d2b796cbb869fd0615d9` |
+| Exact source commit represented by this archive snapshot | `3854c9b5ce42f3505e33f2f42ae80c1974b23052` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): derive Fire Bolt boundary from separate class levels |
+| Last source commit title | test(spell): trace Cure Wounds slot and Action spending |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 

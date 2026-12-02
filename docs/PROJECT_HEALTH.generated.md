@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-02T20:29:48Z | research/c34-ci-efficiency-independent-20261121 (94b38d83163c26b05ee3c6ee3f469abbcb9be6b5) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-12-02T20:46:53Z | research/spell-tactical-preservation-independent-20261123 (3854c9b5ce42f3505e33f2f42ae80c1974b23052) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
