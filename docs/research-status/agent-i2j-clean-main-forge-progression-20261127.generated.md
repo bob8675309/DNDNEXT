@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `21f7359c79c0ef5f727fce2f65acefcfc8a0b781` |
+| Exact source commit represented by this archive snapshot | `4431364591aa388ccccf2e4bd1fb0247971d2364` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): match the exact held June ACL block terminator |
-| Files changed relative to main | 396 (141 non-docs; 255 docs) |
-| Last source commit | 2 files (1 non-docs; 1 authored docs) |
+| Last source commit title | docs(forge): record verified tranche 10E signed outcomes |
+| Files changed relative to main | 398 (141 non-docs; 257 docs) |
+| Last source commit | 7 files (0 non-docs; 7 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,8 +17,13 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_TRANCHE10E_EXECUTION_2026-12-02.md`
-- `scripts/integration/tranche10e/signed.mjs`
+- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
+- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
+- `docs/research/tranche10e-prior-handoffs/21f7359c-ACTIVE_WORK.md`
+- `docs/research/tranche10e-prior-handoffs/21f7359c-HANDOFF_LOG.md`
 
 ## Research-branch change inventory versus main
 
@@ -72,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json`
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_E_HP_ADMIN_RAGE_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
-- … 346 more
+- … 348 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
