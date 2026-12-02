@@ -176,3 +176,7 @@ The legacy v1 hardening migration at public blob 6bdb8e82d68bc6fea676a2026ca3235
 ### Cure Wounds duplicate return and historical smoke
 
 The Phase 1I foundation status reports one heal, one level-1 slot spend and a spent Action on the initial cast. It records no second heal or slot spend on duplicate replay. The pinned public legacy v1 body (6bdb8e82d68bc6fea676a2026ca323565bfea5ae) returns the existing result or a pending marker on the duplicate path before healing, slot decrement, Action clearing, or command result writes. The offline test checks this ordering. The smoke does not report a separate post-replay Action-state comparison. Current runtime behavior and recovered-source equivalence remain open.
+
+### Cure Wounds and zero-HP recovery
+
+The Phase 1I smoke records restoring a defeated ally from zero HP and clearing the encounter defeat flag. The healing helper in the later Chill Touch migration (dee0539d8f5401af0ed8cdb08891a1db135db1cb) matches the candidate and originals #309/#312. Its normal path caps resulting HP and clears defeat. The blocked path returns the prior HP and defeat flag before the update. The normal source update does not condition the flag on positive resulting HP, so the positive-healing smoke does not establish what should happen on zero effective healing. The offline check pins the two paths. Current runtime and recovered-source equivalence remain open.

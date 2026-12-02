@@ -537,3 +537,21 @@ test('the historical Cure Wounds duplicate path returns before resource writes',
     assert.ok(body.indexOf(write) >= afterDuplicate, write + ' must follow the duplicate return');
   }
 });
+
+test('the historical healing helper preserves defeat when blocked and clears it on the normal path', () => {
+  const migration = readFileSync(new URL('../../sql/20260728_07_tactical_chill_touch.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + migration.length + '\0').update(migration).digest('hex');
+  assert.equal(blob, 'dee0539d8f5401af0ed8cdb08891a1db135db1cb');
+  const definition = migration.toString('utf8').match(
+    /create or replace function public\.encounter_apply_healing_internal_v1\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/
+  );
+  assert.ok(definition, 'expected the pinned healing helper');
+  const body = definition[1];
+  const blocked = body.match(/if found then\s*return jsonb_build_object\(([\s\S]*?)\);\s*end if;/);
+  assert.ok(blocked, 'expected an early return for the active healing block');
+  assert.match(blocked[1], /'healing',0,[\s\S]*?'targetHp',v_before,[\s\S]*?'targetDefeated',v_t\.is_defeated/);
+
+  const normal = body.slice(blocked.index + blocked[0].length);
+  assert.match(normal, /v_after:=least\(v_max,v_before\+p_amount\);/);
+  assert.match(normal, /update public\.encounter_participants\s+set current_hp=v_after,is_defeated=false,[^\n]*\s+where id=v_t\.id;/);
+});

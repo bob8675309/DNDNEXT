@@ -593,3 +593,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 3854c9b5ce42f3505e33f2f42ae80c1974b23052. Provenance, tactical, and docs checks passed (46967058630, 46967058605, and 46967058722).
 - Reconciled the Phase 1I receipt with the cached or pending return in the pinned legacy source. Added an offline ordering regression and recorded the missing post-replay Action comparison. Node.js v22.23.5 passed 33 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace original zero-HP recovery and distinguish historical source from current runtime evidence.
+
+## December 2, 2026 Central | Agent C Cure Wounds zero-HP recovery
+
+- Started at verified head 8dbc1b655c5ed302cc2c2ef3dbf2106a16a9d414. Its provenance, tactical and docs checks passed (46978498511, 46978498463, and 46978498489).
+- Compared the Phase 1I receipt with the pinned healing helper and added an offline check for normal recovery and preservation of state when healing is blocked. Node.js v22.23.5 passed 34 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace resource spending and the result when Cure Wounds encounters an active healing block.
