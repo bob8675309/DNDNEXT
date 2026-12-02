@@ -569,3 +569,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head ee5c72492382bf46eeabcd87f8f88e0e3558f322. Provenance, tactical, and docs CI succeeded (46917715065, 46917715232, 46917715243).
 - Added an executable check for the pinned resolver's hit, critical, and dice projection and documented the separate fixture inputs needed to distinguish 1d10 from 2d10. Node.js v22.23.5 passed 31 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, look for an existing signed receipt that meets the checklist before proposing a new runtime run.
+
+## December 2, 2026 Central | Agent C Fire Bolt receipt disposition
+
+- Started at verified head 3705dffe01bd24d6c64e21c67b720dae39743e53. Its provenance, tactical, and docs checks succeeded (46928617377, 46928619616, 46928616872).
+- Compared the original #309 signed run metadata, #312 delegated fixture source, and the Phase 1I status against the boundary checklist. Recorded the missing evidence per source. Node.js v22.23.5 passed the existing 31 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, identify an independently sourced class/total fixture before proposing a signed run.

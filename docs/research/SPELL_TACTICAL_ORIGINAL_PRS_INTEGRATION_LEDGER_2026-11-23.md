@@ -154,3 +154,13 @@ The August 8 source-aware level-up migration (ba4443302d37bb99532695e438bd1c0d0f
 - Establish casting-class level 4 and total character level 5 from independent fixture inputs. For example, record a four-level casting class and one level in a second class. The traced Forge and level-up writers mirror one class level, so their paired fields alone cannot establish this split.
 - Capture one successful, noncritical cast and assert the response's spell identity, hit flag, critical flag, and reported damageDice. The historical class-level rule predicts 1d10. Applying the same thresholds to total level predicts 2d10. A raw damage roll cannot distinguish the rules, and a critical hit can double 1d10 to 2d10.
 - Record the exact source head and signed test receipt separately from the offline suite. The pinned public resolver projects damageDice after critical doubling. A matching runtime fixture and recovered-source comparison remain outstanding.
+
+### Existing evidence for the Fire Bolt boundary
+
+| Evidence reviewed | Disposition |
+| --- | --- |
+| [Original #309 signed run](https://github.com/bob8675309/DNDNEXT/actions/runs/41216758552) | GitHub reports success at a24006624380570bd693a768e97a0c689f1d42b5. The preserved signed cases concern Eldritch Blast and do not establish the Fire Bolt multiclass dice boundary. |
+| Original #312 delegated local Auth harness and Fire Bolt P2 fixture at 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254 | Source asserts Fire Bolt identity for the successful race outcome. The P2 fixture projects classLevel from the progression column and checks a class-level-5 row. The reviewed source provides neither an independently established total level nor a noncritical damageDice assertion for the race outcome. |
+| Phase 1I foundation status | The preserved Fire Bolt smoke covers spending an Action without spending a slot and duplicate replay. It does not record the class/total split and noncritical dice result required here. |
+
+The reviewed evidence leaves the class-4/total-5 case unresolved. No new signed or hosted test ran.
