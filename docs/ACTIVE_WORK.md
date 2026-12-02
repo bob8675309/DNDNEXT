@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C level-source comparison.** The historical progression schema has one class row per character. The Forge migration can read a distinct sheet level, whose multiclass meaning remains unverified. Next, trace the public authoring path for the sheet level and look for evidence that it sums levels across classes.
+
 > **December 2, 2026 Central | Agent C casting profile.** The offline crosswalk traces v11 classLevel to character_progression.class_level and pins the historical profile projection. Next, look for a public source that independently establishes total character level for a multiclass fixture.
 
 > **December 2, 2026 Central | Agent C Fire Bolt scaling.** The offline crosswalk checks where the historical class-level rule diverges from the same tiers applied to total character level. Next, trace the public source of the v11 profile’s class-level field and look for a separately sourced total-level field without changing the resolver.

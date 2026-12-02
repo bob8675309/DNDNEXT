@@ -545,3 +545,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started from verified head 6d408a7b01f774ff69a54f88e8e94a015daee156. Its provenance, tactical, and research docs workflows succeeded (46873652721, 46873652614, and 46873652508).
 - Added an offline check for the historical v11 profile call, class-level projection, and returned fields. Node.js v22.23.5 passed 27 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, look for a public source that independently establishes total character level for a multiclass fixture.
+
+## December 2, 2026 Central | Agent C level-source comparison
+
+- Started at verified head 46e2e00a64245b6b30e8dd7795eb85178ebb4f5b. Its provenance, tactical, and research docs workflows succeeded (46884882235, 46884882126, and 46884882143).
+- Added an offline check for the historical one-row progression schema and the Forge sheet-level input and fallback. Node.js v22.23.5 passed 28 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace the sheet-level authoring path and verify whether it computes a total across classes.

@@ -135,3 +135,7 @@ The pinned v11 public resolver reads classLevel from its profile and uses 1d10 b
 ### Source of the v11 casting level
 
 The historical v11 resolver calls encounter_spellcasting_profile_v1 for the caster. The July 27 spell foundation migration projects character_progression.class_level as classLevel for the participant's character. Its top-level profile has no separate total-character-level field. The migration blob 736bc855baf8b8f0d30c59301f8fc4108be25a92 matches the candidate and original #309/#312 trees. The offline check ties the resolver call to that projection. It leaves open where a total level can be sourced independently and whether the recovered or deployed profile differs.
+
+### A separate level input in public Forge source
+
+The historical progression schema (b1b9781e06e9210a30c520b7f531bce7cbdbd82a) uses character_id as its primary key, so summing its rows cannot establish multiclass totals. The public Forge source magic migration (8fb2953f0308a667d91569f6d08f94cac5537e41) derives its local character level from the same character's sheet level first, falls back to class level and then 1, and clamps the result to 1–20. The offline check pins that data-flow distinction. This identifies a separate input to investigate. It leaves open how the sheet level is authored and whether a supported multiclass writer makes it a reliable total. No recovered or deployed evidence was used.

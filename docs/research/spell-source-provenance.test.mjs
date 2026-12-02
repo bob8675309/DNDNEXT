@@ -418,3 +418,19 @@ test('the original v11 casting profile projects a class level without a total le
     'canonicalSlotProgression', 'slotSnapshot', 'knownSpells',
   ]);
 });
+
+test('public level sources distinguish one progression row from the Forge sheet level', () => {
+  const progression = readFileSync(
+    new URL('../../sql/20260710_02_character_progression_foundation.sql', import.meta.url), 'utf8'
+  );
+  const table = progression.match(/create table if not exists public\.character_progression \(([\s\S]*?)^\);/m);
+  assert.ok(table, 'expected the historical progression schema');
+  assert.match(table[1], /character_id uuid primary key/);
+  assert.match(table[1], /class_level integer not null/);
+
+  const forge = readFileSync(
+    new URL('../../sql/20260810_86_player_forge_source_magic_materialization.sql', import.meta.url), 'utf8'
+  );
+  assert.match(forge, /select coalesce\(cs\.sheet,'\{\}'::jsonb\) into v_sheet\s+from public\.character_sheets cs\s+where cs\.character_id=new\.character_id;/);
+  assert.match(forge, /v_character_level := greatest\(1, least\(20, coalesce\(nullif\(v_sheet->>'level',''\)::integer, new\.class_level, 1\)\)\);/);
+});
