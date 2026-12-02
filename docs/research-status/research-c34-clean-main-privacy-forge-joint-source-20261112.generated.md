@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `c1eab9325514f614abd203c53879dfba7bdadd9e` |
+| Exact source commit represented by this archive snapshot | `ed1131c55fbf3146c52aec37f2c24bae07611117` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): preserve manager delete wiring in P4A overlays |
+| Last source commit title | test(c34): preserve manager selection reset in P4A overlays |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
