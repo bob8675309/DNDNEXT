@@ -2332,3 +2332,8 @@ Ledger baseline `915cec7586ae95a3a268bffb83f210b95132d2a5`: all 24 original chan
 ### 2026-12-01 — Agent A J168 checkpoint synchronization
 
 Ledger at `4bbfcb980707cf118a1e6acae012ba5e5b20278e` records 23 ordered literal SQL input custody receipts, matching call order, helper prefix and workflow invocation. Diagnostic J153 terminal heuristic cannot attest J164–J168 terminal summary; historical job success does not substitute for raw signed assertions. ACTIVE_WORK synchronized at `8c5074326e9ca180a939443ab533990579bfa49a`. Next: reconcile raw signed logs and case artifact availability or authorized disposable replay. No runtime tests executed; release, pricing, restoration and retirement HOLD unchanged.
+
+
+### 2026-12-01 — historical signed J164–J168 receipt handoff
+
+Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read at `6f77c18059f3a698f8dbb16d7523a9c5c6b43db5` (ledger blob `4620307414b083ac2560584f0b75f9fb8665b86f`, ACTIVE_WORK blob `3858d92627b9c4aa1cf71dde947d9ca79b175bc9`). Historical signed job [128313966389](https://github.com/bob8675309/DNDNEXT/actions/runs/42342793461/job/128313966389), execution SHA `4b799ad362456fe2c65a9bef143f1cc0d4c25063`, now has source-linked individual J164–J168 and terminal receipts, including J166 denial/rollback and J165/J167/J168 inert replay. This supersedes the preceding raw-marker gap for that job only. Case artifact contents, successor runtime, rendered browser and full 31-trigger coverage remain open. Next: reconcile inherited #332/#333 historical signed semantic receipts without repeating J164–J168. No new runtime execution; release, price, restoration and retirement HOLD unchanged. No Codex dispatch; active state not confirmed.
