@@ -312,3 +312,28 @@ test('the shared public wrapper forwards all five arguments in declaration order
   assert.equal(forward, 'return public.encounter_cast_spell_v1_pre_1v(' + declared.join(',') + ');');
   assert.equal(end, 'end;');
 });
+
+test('the predecessor redirects Fire Bolt and retains the Cure Wounds healing path', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260730_01_tactical_legacy_attack_spell_hardening.sql', import.meta.url),
+    'utf8'
+  );
+  const definition = migration.match(
+    /create or replace function public\.encounter_cast_spell_v1\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/
+  );
+  assert.ok(definition, 'expected the legacy v1 function body');
+  const body = definition[1];
+  const redirect = body.search(
+    /if v_key='fire-bolt\|xphb' then\s*return public\.encounter_cast_spell_v11\(p_caster_id,p_assignment_id,p_target_id,p_slot_level,p_request_id\);\s*end if;/
+  );
+  const legacyLedger = body.indexOf('insert into public.encounter_command_requests');
+  const cureWoundsOnly = body.search(
+    /if v_key<>'cure-wounds\|xphb' then\s*raise exception '[^']+';\s*end if;/
+  );
+  const healing = body.indexOf('v_healing:=public.encounter_apply_healing_internal_v1(v_t.id,v_heal_total);');
+
+  assert.ok(redirect >= 0, 'Fire Bolt must forward all five arguments to v11');
+  assert.ok(legacyLedger > redirect, 'Fire Bolt must return before the legacy command ledger insert');
+  assert.ok(cureWoundsOnly > legacyLedger, 'the legacy path must retain its Cure Wounds restriction');
+  assert.ok(healing > cureWoundsOnly, 'the guarded Cure Wounds path must apply healing');
+});

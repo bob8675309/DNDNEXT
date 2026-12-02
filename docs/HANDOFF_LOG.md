@@ -521,3 +521,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started from verified head `c2d51132e575a03a2c323cd612a3dd054e5e5ffd`. Its provenance, tactical, and research docs workflows succeeded (46835550847, 46835550813, and 46835550856).
 - Pinned the public legacy hardening migration shared by the candidate and both originals. Added an offline check of the public wrapper rename, guard order, predecessor identity, and five forwarded arguments. Node.js v22.23.5 passed 23 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the predecessor’s Fire Bolt redirect to v11 and distinguish it from its Cure Wounds path. Recovered and current runtime evidence remain unresolved.
+
+## December 2, 2026 Central | Agent C predecessor routing
+
+- Started from verified head `6b31c2cd1b4c456fa8b0c23b2a6a6ae99914fab1`. Its provenance, tactical, and research docs workflows succeeded (46844921669, 46844921557, and 46844921516).
+- Added an offline regression for the pinned predecessor's Fire Bolt redirect and separate Cure Wounds healing path. Node.js v22.23.5 passed 24 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, identify the v11 wrapper and resolver in effect after the same migration sequence. Recovered-source and runtime results remain open.

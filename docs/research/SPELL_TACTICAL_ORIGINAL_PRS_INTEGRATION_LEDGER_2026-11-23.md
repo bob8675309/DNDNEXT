@@ -119,3 +119,7 @@ The compared combat page blobs are `117cab624f837d2f4205b17424ee916dedad6342` (c
 The public healing-word migration renames the existing five-argument v1 function to `encounter_cast_spell_v1_pre_1v` before defining the public wrapper. The wrapper calls the turn-slot guard, then forwards caster, assignment, target, slot level, and request ID in declaration order. The offline test reads the migration as text and checks the rename, guard order, predecessor identity, and positional forwarding.
 
 The preceding legacy hardening migration has blob `6bdb8e82d68bc6fea676a2026ca323565bfea5ae` at the candidate and both original #309/#312 commits. It declares the same v1 signature. This extends the public source chain. Recovered-body comparison and current runtime behavior remain open.
+
+### Fire Bolt and Cure Wounds diverge inside the predecessor
+
+The pinned legacy hardening migration (`6bdb8e82d68bc6fea676a2026ca323565bfea5ae`) resolves the spell key from the caster's assignment. The Fire Bolt branch passes all five arguments to public v11 and returns before the legacy command ledger insert. The remaining path checks the XPHB Cure Wounds key before applying healing. The offline regression checks both paths in the v1 body, including the redirect order and the healing restriction. The public wrapper's earlier guard remains covered by its own test. Recovered-body equivalence and current runtime behavior remain unresolved.
