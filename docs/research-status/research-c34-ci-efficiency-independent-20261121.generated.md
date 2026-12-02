@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `94b38d83163c26b05ee3c6ee3f469abbcb9be6b5` |
+| Exact source commit represented by this archive snapshot | `01ac824238f832ed80e9c329a62336fb2b4f8113` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject inherited census receipt entries |
+| Last source commit title | test(ci): reject census receipt index accessors |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
