@@ -98,3 +98,7 @@ A bounded disposable test can hold the refreshed roster response after a success
 The source suite now executes the transformed manager's selection memo and default effect with synthetic rows. The fixture supplies an old roster at the first render after the delete clears the key. The original URL focus restores that key. After the synthetic roster response omits the row, the memo returns null while the key stays set. An independent check runs the actual Sheet request guard and confirms that the earlier request generation is stale even when its key matches again.
 
 The fixture imposes the render order and request generations. It does not mount React, execute the delete RPC or evaluate the authorization outcome and Sheet state for a new request started after reselection.
+
+### New Sheet request after reselection
+
+A separate in-memory test executes the transformed Sheet loader for the stale key with a new request generation, a synthetic positive initial capability response and an empty Sheet read. The new request leaves the key intact, clears Sheet and draft content, exits edit and loading state, and records the missing-Sheet error. It stops before the second authority lookup. This test fixes the response sequence locally. Signed missing-character authority behavior and browser timing remain open.
