@@ -462,3 +462,15 @@ test('the historical level-up writer advances the existing class and mirrors its
   assert.match(writer[1], /update public\.character_sheets set sheet = v_sheet/);
   assert.match(writer[1], /update public\.character_progression\s+set class_level = v_next\.class_level,/);
 });
+
+test('Fire Bolt boundary evidence uses reported dice and distinguishes critical hits', () => {
+  const resolver = readFileSync(
+    new URL('../../sql/20260729_04_tactical_guiding_bolt.sql', import.meta.url), 'utf8'
+  );
+  const criticalAdjustment = resolver.indexOf('if v_crit then v_dice_count:=v_dice_count*2; end if;');
+  const resultProjection = resolver.indexOf(
+    "'hit',v_hit,'critical',v_crit,'damageDice',v_dice_count::text||'d'||v_die_size::text"
+  );
+  assert.ok(criticalAdjustment >= 0, 'expected historical critical-hit doubling');
+  assert.ok(resultProjection > criticalAdjustment, 'expected reported dice after the critical adjustment');
+});

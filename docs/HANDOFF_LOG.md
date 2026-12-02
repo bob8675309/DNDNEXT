@@ -563,3 +563,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 5163f70235ab5194950711e88448fb437542a43a. Provenance, tactical, and docs CI succeeded (46905719926, 46905720133, 46905720135).
 - Added an offline check of the historical base writer's next-class-level lookup and paired sheet/progression writes. Node.js v22.23.5 passed 30 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, assemble the evidence checklist for a Fire Bolt multiclass boundary fixture with distinct class and total levels and an asserted dice count.
+
+## December 2, 2026 Central | Agent C Fire Bolt fixture evidence
+
+- Started at verified head ee5c72492382bf46eeabcd87f8f88e0e3558f322. Provenance, tactical, and docs CI succeeded (46917715065, 46917715232, 46917715243).
+- Added an executable check for the pinned resolver's hit, critical, and dice projection and documented the separate fixture inputs needed to distinguish 1d10 from 2d10. Node.js v22.23.5 passed 31 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, look for an existing signed receipt that meets the checklist before proposing a new runtime run.

@@ -147,3 +147,10 @@ The original Forge v2 creation migration (84bae166ca2e6332cf40b57e60b039cd7a3a71
 ### Historical level-up mirrors the existing class level
 
 The August 8 source-aware level-up migration (ba4443302d37bb99532695e438bd1c0d0f1e4e5c) looks up the next level of the current class in its v3 base writer. It carries that value to the sheet and the progression row. The offline regression checks these writes in that specific function. This extends the creation trace through historical level-up completion. A supported way to author a distinct multiclass total, recovered-source equivalence, and current runtime behavior remain unresolved.
+
+### Evidence required for a Fire Bolt multiclass boundary fixture
+
+- Pin the source commit, applied resolver migration, and Fire Bolt XPHB assignment used by the disposable fixture.
+- Establish casting-class level 4 and total character level 5 from independent fixture inputs. For example, record a four-level casting class and one level in a second class. The traced Forge and level-up writers mirror one class level, so their paired fields alone cannot establish this split.
+- Capture one successful, noncritical cast and assert the response's spell identity, hit flag, critical flag, and reported damageDice. The historical class-level rule predicts 1d10. Applying the same thresholds to total level predicts 2d10. A raw damage roll cannot distinguish the rules, and a critical hit can double 1d10 to 2d10.
+- Record the exact source head and signed test receipt separately from the offline suite. The pinned public resolver projects damageDice after critical doubling. A matching runtime fixture and recovered-source comparison remain outstanding.
