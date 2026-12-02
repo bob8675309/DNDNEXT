@@ -92,3 +92,9 @@ At #379 parent `5214be717444e7464a75ccb42b68796799eb3ace`, the original and P4A 
 The research overlay separately clears its manager state when actor or capability revalidation fails or changes. The successful roster response itself does not call that reset. The source trace therefore establishes a conditional gap between clearing the derived row and clearing its key. It does not establish the actual browser render order, the authority RPC response for a missing character, or how long the stale key could persist.
 
 A bounded disposable test can hold the refreshed roster response after a successful delete with the deleted row as the original URL focus, then release a roster containing only a surviving row and check the key, details and private Sheet state independently.
+
+### Delayed-roster fixture
+
+The source suite now executes the transformed manager's selection memo and default effect with synthetic rows. The fixture supplies an old roster at the first render after the delete clears the key. The original URL focus restores that key. After the synthetic roster response omits the row, the memo returns null while the key stays set. An independent check runs the actual Sheet request guard and confirms that the earlier request generation is stale even when its key matches again.
+
+The fixture imposes the render order and request generations. It does not mount React, execute the delete RPC or evaluate the authorization outcome and Sheet state for a new request started after reselection.

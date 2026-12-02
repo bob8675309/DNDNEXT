@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { runInNewContext } from "node:vm";
 import {fileURLToPath} from "node:url";
 import { buildSecureManagerCandidate } from "./candidates/t46_p3_p3_manager_overlay.mjs";
 import { buildGuardedSheetPanel, buildManagerWithGuard } from "./candidates/t46_p3_p4a_composed_overlays.mjs";
@@ -168,4 +169,44 @@ test("T46-P3-P0: the P4A manager overlays retain default selection after a roste
   const secureManager = buildSecureManagerCandidate(manager);
   assert.equal(secureManager.match(defaultSelection)?.[0], original);
   assert.equal(buildManagerWithGuard(secureManager).match(defaultSelection)?.[0], original);
+});
+
+test("T46-P3-P0: a delayed P4A roster distinguishes the selected key from the selected row", async () => {
+  const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
+  const resolveSelection = manager.match(/^  const selected = useMemo\([\s\S]*?^  }, \[selectedKey, roster\]\);$/m)?.[0];
+  const selectDefault = manager.match(/\/\* pick default selection once roster exists \*\/([\s\S]*?^  }, \[roster, selectedKey, selectCharacterKey\]\);)/m)?.[1];
+  const keyHelpers = manager.match(/^const keyOf = [\s\S]*?^};$/m)?.[0];
+  assert.ok(resolveSelection && selectDefault && keyHelpers);
+
+  const removed = { type: "npc", id: "removed" };
+  const survivor = { type: "npc", id: "surviving" };
+  const state = {
+    roster: [removed, survivor],
+    selectedKey: null,
+    window: { location: { search: "?focus=npc:removed" } },
+    URLSearchParams,
+    useMemo: resolve => resolve(),
+    useEffect: effect => effect(),
+    selectCharacterKey: key => { state.selectedKey = key; },
+  };
+
+  const renderSelection = () => runInNewContext(
+    keyHelpers + "\n" + resolveSelection + "\n" + selectDefault + "\nselected",
+    { ...state },
+  );
+  renderSelection();
+  assert.equal(state.selectedKey, "npc:removed");
+  assert.equal(renderSelection(), removed);
+
+  state.roster = [survivor];
+  assert.equal(renderSelection(), null);
+  assert.equal(state.selectedKey, "npc:removed");
+  const guardSource = Buffer.from(read("utils/npcSelectionGuard.js")).toString("base64");
+  const { isCurrentNpcSelectionRequest } = await import("data:text/javascript;base64," + guardSource);
+  assert.equal(isCurrentNpcSelectionRequest({
+    activeKey: state.selectedKey,
+    requestedKey: "npc:removed",
+    activeRequestId: 2,
+    requestId: 1,
+  }), false, "the key alone cannot revive a pre-reset Sheet request");
 });
