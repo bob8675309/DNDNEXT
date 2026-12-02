@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C Cure Wounds replay.** The pinned source returns duplicate results before healing or resource writes, consistent with the historical Phase 1I smoke. Next, trace the original zero-HP recovery behavior and distinguish it from the evidence still needed for current runtime acceptance.
+
 > **December 2, 2026 Central | Agent C Cure Wounds resources.** The public-source check traces slot eligibility, locking, and spending alongside the caster Action. Next, reconcile the original Cure Wounds replay evidence with the source order of its cached return and resource writes.
 
 > **December 2, 2026 Central | Agent C Fire Bolt fixture inputs.** The offline fixture derives casting level 4 and total level 5 from a synthetic two-class record. The pinned Eldritch Blast candidate also uses one progression row. Next, resume the public adapter crosswalk with the Cure Wounds slot and Action path while independent multiclass runtime evidence remains open.

@@ -511,3 +511,29 @@ test('Cure Wounds locks one eligible slot and spends it with the caster Action',
     previousIndex = index;
   }
 });
+
+test('the historical Cure Wounds duplicate path returns before resource writes', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260730_01_tactical_legacy_attack_spell_hardening.sql', import.meta.url), 'utf8'
+  );
+  const definition = migration.match(
+    /create or replace function public\.encounter_cast_spell_v1\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/
+  );
+  assert.ok(definition, 'expected the legacy v1 function body');
+
+  const body = definition[1];
+  const duplicate = body.match(
+    /on conflict\(request_id\) do nothing;\s*get diagnostics v_inserted=row_count;\s*if v_inserted=0 then[\s\S]*?return coalesce\(v_existing\.result,jsonb_build_object\('duplicate',true,'pending',true\)\);\s*end if;/
+  );
+  assert.ok(duplicate, 'expected the cached or pending return on duplicate insert');
+  const afterDuplicate = duplicate.index + duplicate[0].length;
+  const writes = [
+    'v_healing:=public.encounter_apply_healing_internal_v1',
+    'update public.encounter_spell_slots set slots_remaining=slots_remaining-1',
+    'update public.encounter_participants set action_available=false',
+    'update public.encounter_command_requests set result=v_result',
+  ];
+  for (const write of writes) {
+    assert.ok(body.indexOf(write) >= afterDuplicate, write + ' must follow the duplicate return');
+  }
+});

@@ -587,3 +587,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 5a236783dea6fee5c358d2b796cbb869fd0615d9. The previously pending provenance, tactical, and docs checks succeeded (46947712419, 46947711770, and 46947711798).
 - Added an offline check for slot eligibility, row locking, and resource spending in the public Cure Wounds source. Node.js v22.23.5 passed 32 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, reconcile the original Cure Wounds replay evidence with the cached return and resource writes.
+
+## December 2, 2026 Central | Agent C Cure Wounds replay
+
+- Started at verified head 3854c9b5ce42f3505e33f2f42ae80c1974b23052. Provenance, tactical, and docs checks passed (46967058630, 46967058605, and 46967058722).
+- Reconciled the Phase 1I receipt with the cached or pending return in the pinned legacy source. Added an offline ordering regression and recorded the missing post-replay Action comparison. Node.js v22.23.5 passed 33 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace original zero-HP recovery and distinguish historical source from current runtime evidence.

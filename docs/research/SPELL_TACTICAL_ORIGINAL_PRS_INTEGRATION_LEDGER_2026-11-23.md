@@ -172,3 +172,7 @@ The original Eldritch Blast candidate migration has the same public blob in #309
 ### Cure Wounds slot and Action spending
 
 The legacy v1 hardening migration at public blob 6bdb8e82d68bc6fea676a2026ca323565bfea5ae matches the candidate and both original #309/#312 trees. Its Cure Wounds path checks Action availability and legal slot level, rejects zero or multiple eligible pools, and locks the remaining slot row. After healing, it decrements that selected slot by one and clears the caster's Action. The new offline regression verifies the order of those source statements. Recovered-body equivalence, concurrent behavior, and current runtime behavior remain open.
+
+### Cure Wounds duplicate return and historical smoke
+
+The Phase 1I foundation status reports one heal, one level-1 slot spend and a spent Action on the initial cast. It records no second heal or slot spend on duplicate replay. The pinned public legacy v1 body (6bdb8e82d68bc6fea676a2026ca323565bfea5ae) returns the existing result or a pending marker on the duplicate path before healing, slot decrement, Action clearing, or command result writes. The offline test checks this ordering. The smoke does not report a separate post-replay Action-state comparison. Current runtime behavior and recovered-source equivalence remain open.
