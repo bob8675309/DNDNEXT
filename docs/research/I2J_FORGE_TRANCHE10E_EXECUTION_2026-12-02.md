@@ -30,3 +30,16 @@ The historical legacy `public.is_admin` adapter is the pre-existing disposable S
 ## Initial signed receipt
 
 [Job 143566515136](https://github.com/bob8675309/DNDNEXT/actions/runs/46911120301/job/143566515136) at `05bb37e501d505106843f4499c76fefe1331d23e` passed all ten unchanged Stage 4 assertions, real Forge creation, P2/P3, P4 and teardown. The bounded runner then stopped on its P16 slice assertion. The pinned block's closing line starts with `END`, which the original extraction pattern omitted. The corrected pattern requires that exact terminator. A local test against the actual held source passed and separately rejected a changed terminator. The failure occurred before executing the June ACL slice or the remaining P6 and P7 assertions.
+
+## Verified signed PG17 receipt
+
+On executable `21f7359c79c0ef5f727fce2f65acefcfc8a0b781`, [job 143569112299](https://github.com/bob8675309/DNDNEXT/actions/runs/46911847299/job/143569112299) passed source checks, all ten Stage 4 outcomes, and all six bounded 10E milestones. It used real local GoTrue identities and signed PostgREST requests.
+
+- **Forge.** Three genuine package items were assigned to their source characters. The same-account destination was a real tagged Forge character.
+- **P2/P3.** Original June and P2 other-player transfers succeeded. Tagged destination and wrong-account attempts failed. Stale owner and simultaneous writes produced one winner. Mixed, duplicate and missing bulk requests preserved full inventory digests.
+- **P4.** Real Forge donations succeeded for current control and independent edit. Wrong actor, convert-only source, and tagged destination requests failed, including manager requests to a tagged player character. Concurrent donation had one winner and automatically reset equipped state and slot.
+- **P6.** Authenticated owner and GM both lost direct P4 execution. The original pending offer left inventory intact until the signed GM accepted. The separately scoped June ACL closure rejected signed old-endpoint attempts without changing the function body.
+- **P7.** Independent equipment grants, same-JWT revoke, bounded redacted reads, stale-state and occupied-slot failures, same-item and same-slot races, and denied raw fallback all passed.
+- **Preservation.** Original Stage 4 policy, catalogue, stock and prior Forge snapshots plus function fingerprints matched. GitHub confirmed project database/container and volume removal, absence of temporary source and environment export, and protected source parity.
+
+This receipt covers the bounded public-source 10E execution. The complete original chains and separate trade and P16–P19 release gates remain in custody as above.
