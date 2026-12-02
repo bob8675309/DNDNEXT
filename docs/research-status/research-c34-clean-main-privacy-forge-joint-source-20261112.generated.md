@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `e6f5dce575d063ca65ed15fb0ebb7237ad3e9ad0` |
+| Exact source commit represented by this archive snapshot | `fcd2fd43aa89fd07b06793297e8624c446b50632` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): recover historical J165 signed assertion receipt |
+| Last source commit title | docs(c34): crosswalk historical J164 and terminal receipts |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
