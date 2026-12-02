@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `be1d0ddcde77036d1c6792433348a695ab936a73` |
+| Exact source commit represented by this archive snapshot | `e15481b232703931a795f47660053b97a92a32ba` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): consolidate pinned census receipt regressions |
+| Last source commit title | test(ci): check historical census diff against scanner dependencies |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
