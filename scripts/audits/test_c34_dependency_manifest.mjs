@@ -2045,6 +2045,13 @@ assert.deepEqual(relabeledReceipts.map(receipt => receipt.directory),
 const relabeledDependencies = assessPinnedCensusDependencies(relabeledReceipts);
 assert.equal(relabeledDependencies.inventoryValid, false);
 assert.deepEqual(relabeledDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
+const unknownDirectory = 'docs';
+assert.ok(actualReceipts.every(receipt => receipt.directory !== unknownDirectory));
+const extraDirectoryDependencies = assessPinnedCensusDependencies([
+  ...actualReceipts, { ...firstReceipt, directory: unknownDirectory },
+]);
+assert.equal(extraDirectoryDependencies.inventoryValid, false);
+assert.deepEqual(extraDirectoryDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
 const reorderedDependencies = assessPinnedCensusDependencies(
   [...actualReceipts].reverse(), [...traversalRecords].reverse());
 assert.equal(reorderedDependencies.inventoryValid, true);
@@ -2054,7 +2061,7 @@ assert.deepEqual(nodesByPath(reorderedDependencies), nodesByPath(traversalDepend
 for (const result of [
   traversalDependencies, wrongScannerDependencies, missingInputDependencies, driftedInputDependencies,
   missingTraversedDependencies, extraInputDependencies, substitutedDependencies, duplicateDependencies,
-  reorderedDependencies, relabeledDependencies,
+  reorderedDependencies, relabeledDependencies, extraDirectoryDependencies,
 ]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
@@ -2069,3 +2076,4 @@ console.log('Pinned census traversal substitution: unchanged count cannot mask a
 console.log('Pinned census duplicate record: unchanged count cannot mask an omitted dependency');
 console.log('Pinned census reordered inventory: dependency set and fallback preserved');
 console.log('Pinned census receipt substitution: relabeled directory evidence rejected');
+console.log('Pinned census receipt scope: unknown directory rejected with all required receipts present');

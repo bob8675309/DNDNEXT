@@ -1886,3 +1886,9 @@ Next bounded task: verify that a receipt bound to a different traversal director
 At base `32bf11a629a419d2b840c19cde6f32b8c7296a14`, relabeled a valid receipt for another traversal directory while preserving directory names and count across the inventory. The dependency adapter rejected the substituted evidence and reported the scanner's unresolved dynamic edge. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: test that an extra receipt for an unknown directory leaves traversal evidence unresolved even when all required receipts remain present.
+
+## 2026-12-02 Central — Agent B Cloud, extra census directory receipt
+
+At base `2062d80bbed6be5a7653c0819102c2c86921d68e`, retained all five valid traversal receipts and appended a receipt naming the out-of-scope `docs` directory. The dependency adapter rejected the inventory and surfaced the scanner's unresolved dynamic edge. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify that a malformed receipt entry returns unresolved evidence without throwing, preserving the full fallback.
