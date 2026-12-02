@@ -132,7 +132,11 @@
       "candidate": "12b69e7981f25b6de87a2d7c1875b8d9043de8b4",
       "use": "existing candidate variant",
       "priorCandidatePath": "docs/research/forge-tranche7-workflows/candidate-tranche6-validate-forge-immutable-creation-replay.yml",
-      "candidateSuccessor": "44ccfa60e9ea34dacfa148f02119fece06095468"
+      "candidateSuccessor": "44ccfa60e9ea34dacfa148f02119fece06095468",
+      "next": {
+        "priorCandidatePath": "docs/research/tranche10e-prior-handoffs/6784dd80-validate-forge-immutable-creation-replay.yml",
+        "candidateBlob": "cc68b17f807d75410fc61085092b0492d880955b"
+      }
     },
     {
       "path": ".github/workflows/validate-p1-3-levelup-v5-auth-locks.yml",

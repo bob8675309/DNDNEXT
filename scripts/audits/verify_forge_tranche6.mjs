@@ -50,10 +50,15 @@ if (mode === undefined) {
     if (file.candidatePath) assertBlob(file.candidatePath, file.blob);
     else assert.equal(file.historicalRef, manifest.source);
   }
-  for (const { path, candidate, priorCandidatePath, candidateSuccessor } of manifest.dependencies) {
+  for (const { path, candidate, priorCandidatePath, candidateSuccessor, next } of manifest.dependencies) {
     if (priorCandidatePath) {
       assertBlob(priorCandidatePath, candidate);
-      assertBlob(path, candidateSuccessor);
+      let expected = candidateSuccessor;
+      for (let successor = next; successor; successor = successor.next) {
+        assertBlob(successor.priorCandidatePath, expected);
+        expected = successor.candidateBlob;
+      }
+      assertBlob(path, expected);
     } else if (candidate) assertBlob(path, candidate);
     else assert.throws(() => readFileSync(path), { code: "ENOENT" });
   }

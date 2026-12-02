@@ -2099,7 +2099,11 @@
                 "candidateBlob": "486d50c6103ce8e9c9344f7a269ac7b973c2b778",
                 "next": {
                   "priorCandidatePath": "docs/research/forge-logout-prior-handoffs/tranche10d-ACTIVE_WORK.md",
-                  "candidateBlob": "99fef935bac91d87f94dc9d0b66259f69ea106f5"
+                  "candidateBlob": "99fef935bac91d87f94dc9d0b66259f69ea106f5",
+                  "next": {
+                    "priorCandidatePath": "docs/research/tranche10e-prior-handoffs/6784dd80-ACTIVE_WORK.md",
+                    "candidateBlob": "c9109b64077513816f03238e82bf4bbb91a6b854"
+                  }
                 }
               }
             }
@@ -2127,13 +2131,21 @@
                 "candidateBlob": "522e5389324a0f36db1b19db902ab1afa33dfbb7",
                 "next": {
                   "priorCandidatePath": "docs/research/forge-logout-prior-handoffs/tranche10d-HANDOFF_LOG.md",
-                  "candidateBlob": "7fbbc917c4aeecdef549785c39bf614f6ee2d622"
+                  "candidateBlob": "7fbbc917c4aeecdef549785c39bf614f6ee2d622",
+                  "next": {
+                    "priorCandidatePath": "docs/research/tranche10e-prior-handoffs/6784dd80-HANDOFF_LOG.md",
+                    "candidateBlob": "4d2e925c4f9f3ace0b395f1b23718f7d0e111305"
+                  }
                 }
               }
             }
           }
         }
       }
+    },
+    ".github/workflows/validate-forge-immutable-creation-replay.yml": {
+      "priorCandidatePath": "docs/research/tranche10e-prior-handoffs/6784dd80-validate-forge-immutable-creation-replay.yml",
+      "candidateBlob": "cc68b17f807d75410fc61085092b0492d880955b"
     }
   }
 }

@@ -262,11 +262,16 @@ jobs:
       - name: Stop and destroy disposable local services
         if: always()
         run: |
-          cd "$RUNNER_TEMP/forge-replay-local"
-          npx --yes supabase@2.120.0 stop --no-backup || true
+          project="$RUNNER_TEMP/forge-replay-local"
+          if [[ -f "$project/supabase/config.toml" ]]; then
+            cd "$project"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
       - name: Verify disposable Forge containers were removed
-        if: always() && inputs.i2j_equivalence
+        if: always()
         run: |
           containers=$(docker ps -a --filter name=forge-replay-local-research --format '{{.Names}}')
+          volumes=$(docker volume ls --filter name=forge-replay-local-research --format '{{.Name}}')
           test -z "$containers"
-          echo '::notice title=Forge teardown::No Forge replay project containers remain.'
+          test -z "$volumes"
+          echo '::notice title=Forge teardown::No Forge replay project containers or volumes remain.'
