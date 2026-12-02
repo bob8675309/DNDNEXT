@@ -40,3 +40,15 @@ Six T0 assertions pin the exact active component Git blobs, deliberately charact
 The Print assertion already checked that `CharacterSheetPanel.js` calls the printable model and the PDF generator, and the original blob table pinned the panel and generator. The intervening `utils/printableCharacterSheet.js` model could drift without failing that gate. The model converts Sheet and caller-provided profile/notes into the data handed to the exporter.
 
 The static gate now pins model blob `adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae`, identical at the original preflight `d93f72405f53537715b5e714fea695545537dc5b`, signed P4A executable `1e8968d597d210f16882b74b1fd77b082fd13c46`, and #379 parent `604c8c7e90c5e46ac5e502ccf54e6f47e73e8556`. Existing assertions are preserved. This establishes model source identity; authorization and export behavior remain tied to the historical [signed P4A run](https://github.com/bob8675309/DNDNEXT/actions/runs/44796089920). Direct model dependencies and fresh signed consumer acceptance remain open.
+
+### Direct printable model dependencies
+
+The original preflight, signed P4A executable and #379 parent `b3bafb0266ceb9a8c1fda764c5be80b926340371` contain identical blobs for all three local modules imported by the printable model. The static gate now checks these inputs along with the model itself.
+
+| Input | Git blob | Use in the print path |
+|---|---|---|
+| `utils/characterSheetRules.js` | `2eda6512e44bf54a1bc6fc282469fc52b998b339` | Armor class, initiative, passive perception and class unarmored defense |
+| `utils/characterSheetActions.js` | `61da2e89823c7bf6dfb3b1c86a063fdbacad5911` | Action list handed to the printable model |
+| `utils/playerFacingText.js` | `f674e235bb9ba717730c75bbcbe466056a1b5378` | Player-facing text formatting in the model and official PDF exporter |
+
+The comparison covers the three direct imports of the printable model. Transitive inputs and new signed authorization or PDF execution remain open.
