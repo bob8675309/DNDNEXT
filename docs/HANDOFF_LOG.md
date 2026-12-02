@@ -1790,3 +1790,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 On base `16fdd1a66a32c4a7c42226728ba7991f6547f393`, added a repository-tree adapter that validates reviewed dependency records against a pinned commit, tree and regular Git blobs. In the existing manifest suite, Node 22.23.5 passed one positive and ten negative adapter cases and the 2392-file pinned comparison. The adapter scopes completeness to supplied records. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback. No live workflow, production, deployment or billing changes.
 
 Next bounded task: validate a small independently reviewed real-source inventory through the adapter and record any unresolved edges. Exact-head CI is pending publication.
+
+## 2026-12-01 Central — Agent B Cloud, pinned census dependency slice
+
+At base `55744686c41332b50b6f1eed5b8bd9f6b9f6ed22`, verified the prior independent CI pass and bound the historical census entry point and three direct file inputs to commit `881b9fb08e7cad2ef49dde32014346882dcdaa86`. The adapter now accepts literal bracketed route names. The executable inventory reports directory walks across components, pages, utils, sql and supabase as unresolved. Removing the town route reports a missing edge. Node 22.23.5 passed the full local manifest suite, including the existing 2392-file custody check. Full signed validation remains required, with no bypass. Required-status policy remains unresolved (HTTP 403).
+
+Next bounded task: enumerate one census directory from the pinned tree and compare its eligible file list with the scanner's traversal rules, leaving other dynamic inputs unresolved.

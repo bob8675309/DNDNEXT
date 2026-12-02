@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 const isOid = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
 const isPath = value => typeof value === 'string' &&
-  /^[A-Za-z0-9_.@/-]+$/.test(value) &&
+  /^[A-Za-z0-9_.@/\[\]-]+$/.test(value) &&
   value.split('/').every(part => part && part !== '.' && part !== '..');
 
 // Bind explicit review records to committed objects. Review completeness is

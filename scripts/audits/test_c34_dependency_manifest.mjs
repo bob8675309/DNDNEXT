@@ -1785,3 +1785,48 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
 
   console.log('Synthetic receipt agreement: endpoint, path and tree-pin consistency; native integration and closure unresolved');
 }
+
+// Source review at the historical census commit. The scanner reads these
+// three files explicitly and also discovers inputs with directory walks.
+{
+  const dependencies = [
+    ['components/MerchantPanel.js', '22e4d0810603bc0322904573cb5fe0c14bad1f88'],
+    ['pages/town/[id].js', 'c66508b798645e189bb900e63bc17b85b8662e10'],
+    ['supabase/advance_all_characters_v3.sql', 'da0f39e320075ed1859a3ffaf41cd892e7d47387'],
+  ];
+  const record = (path, blob) => ({
+    path, blob, mode: '100644', reviewed: true, edges: [], unresolved: [],
+    dynamicUnknown: false, generatedUnknown: false,
+  });
+  const censusRecord = {
+    ...record(census, '1e9dc33a3f782271447e443dce65642a5daf6a7f'),
+    edges: dependencies.map(([path]) => path),
+    dynamicUnknown: true,
+  };
+  const input = {
+    cwd: process.cwd(),
+    commit: '881b9fb08e7cad2ef49dde32014346882dcdaa86',
+    tree: '45f62013cb9cd49dbba9381f29c7320b446baa34',
+    roots: [census],
+    records: [censusRecord, ...dependencies.map(([path, blob]) => record(path, blob))],
+  };
+  const result = readDependencyEvidence(input);
+  assert.deepEqual(result.nodes, input.records);
+  assert.deepEqual(result.issues, [{ kind: 'dynamic-edge', path: census }]);
+  assert.equal(result.inventoryValid, false);
+  assert.equal(result.closureProven, false);
+  assert.equal(result.bypassAuthorized, false);
+  assert.equal(result.recommendation, 'full');
+
+  // The bracketed route resolves literally. Omitting it leaves a missing edge.
+  const omitted = readDependencyEvidence({
+    ...input,
+    records: input.records.filter(node => node.path !== 'pages/town/[id].js'),
+  });
+  assert.deepEqual(omitted.issues, [
+    { kind: 'dynamic-edge', path: census },
+    { kind: 'missing-edge-target', path: census, target: 'pages/town/[id].js' },
+  ]);
+  assert.equal(omitted.recommendation, 'full');
+  console.log('Pinned census dependency slice: 4 blobs bound; directory walks unresolved');
+}
