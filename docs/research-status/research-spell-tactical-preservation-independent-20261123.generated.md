@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `6d408a7b01f774ff69a54f88e8e94a015daee156` |
+| Exact source commit represented by this archive snapshot | `46e2e00a64245b6b30e8dd7795eb85178ebb4f5b` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): document Fire Bolt multiclass scaling boundaries |
+| Last source commit title | test(spell): trace historical casting profile class level |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
