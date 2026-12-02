@@ -1,3 +1,5 @@
+> T46 now checks that a final authority denial discards a synthetic Sheet response before publication. Next: add the matching positive control with both checks granting access and the same actor. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > T46 now verifies that an initial synthetic authority denial prevents even constructing a private Sheet query after roster reselection. Next: test a grant change between the authorized read and the final authority check using synthetic responses. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > The T46 source suite now verifies that a new Sheet request for the stale key ends empty when its synthetic read returns no row. Next: verify that a synthetic authority denial prevents the Sheet read entirely. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

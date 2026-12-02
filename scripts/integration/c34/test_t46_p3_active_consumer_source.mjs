@@ -214,19 +214,26 @@ test("T46-P3-P0: a delayed P4A roster distinguishes the selected key from the se
 const sheetRequestCases = [
   {
     name: "a new Sheet request clears state when its roster row is gone",
-    canEdit: true,
+    grants: [true],
     expectedCalls: ["authority", "from", "read"],
     expectedError: "No authorized character Sheet is available.",
   },
   {
     name: "initial authority denial prevents a private Sheet read",
-    canEdit: false,
+    grants: [false],
     expectedCalls: ["authority"],
     expectedError: "Private character Sheet access is not currently granted.",
   },
+  {
+    name: "final authority denial discards a previously authorized Sheet read",
+    grants: [true, false],
+    readData: { sheet: { marker: "synthetic response" } },
+    expectedCalls: ["authority", "from", "read", "authority"],
+    expectedError: "Private character Sheet authorization expired.",
+  },
 ];
 
-for (const { name, canEdit, expectedCalls, expectedError } of sheetRequestCases) {
+for (const { name, grants, readData = null, expectedCalls, expectedError } of sheetRequestCases) {
   test("T46-P3-P0: " + name, async () => {
     const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
     const loader = manager.match(/^  const loadSelectedSheet = useCallback\([\s\S]*?^  }, \[\]\);$/m)?.[0];
@@ -238,6 +245,7 @@ for (const { name, canEdit, expectedCalls, expectedError } of sheetRequestCases)
     const selectedKeyRef = { current: "npc:removed" };
     const sheetRequestRef = { current: 2 };
     const calls = [];
+    const remainingGrants = [...grants];
     const readQuery = {
       select() { return this; },
       eq(column, value) {
@@ -247,7 +255,7 @@ for (const { name, canEdit, expectedCalls, expectedError } of sheetRequestCases)
       },
       async maybeSingle() {
         calls.push("read");
-        return { data: null, error: null };
+        return { data: readData, error: null };
       },
     };
 
@@ -261,7 +269,7 @@ for (const { name, canEdit, expectedCalls, expectedError } of sheetRequestCases)
         async rpc(name) {
           assert.equal(name, "c34_t46_get_npc_manager_authority_v1");
           calls.push("authority");
-          return { data: { can_edit: canEdit } };
+          return { data: { can_edit: remainingGrants.shift() } };
         },
         from(table) {
           calls.push("from");
@@ -269,8 +277,16 @@ for (const { name, canEdit, expectedCalls, expectedError } of sheetRequestCases)
           return readQuery;
         },
       },
-      setSheet: value => { state.sheet = value; },
-      setSheetDraft: value => { state.draft = value; },
+      deepClone: structuredClone,
+      setCharPerm: () => { calls.push("setCharPerm"); },
+      setSheet: value => {
+        if (value !== null) calls.push("publishSheet");
+        state.sheet = value;
+      },
+      setSheetDraft: value => {
+        if (Object.keys(value).length) calls.push("publishDraft");
+        state.draft = value;
+      },
       setSheetEditMode: value => { state.editMode = value; },
       setSheetLoading: value => { state.loading = value; },
       setSheetLoadError: value => { state.error = value; },
@@ -278,6 +294,7 @@ for (const { name, canEdit, expectedCalls, expectedError } of sheetRequestCases)
 
     assert.equal(await loadSheet(selectedKeyRef.current), null);
     assert.deepEqual(calls, expectedCalls);
+    assert.deepEqual(remainingGrants, []);
     assert.equal(sheetRequestRef.current, 3);
     assert.equal(selectedKeyRef.current, "npc:removed");
     assert.equal(state.sheet, null);
