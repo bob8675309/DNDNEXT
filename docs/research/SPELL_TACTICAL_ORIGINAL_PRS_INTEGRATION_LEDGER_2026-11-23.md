@@ -107,3 +107,9 @@ Default-branch search for dndnext.resource_bridge_sync returned five paths, no a
 - **Candidate source.** The executable crosswalk checks both adapter mappings, the two file blobs and their declared signatures on this research branch. The original inventory assertions still cover all 19 adapters and 18 distinct RPC names.
 - **Recovered source.** Comparison with the recovered definition remains unresolved. No comparable authorized normalized body evidence was available for this run.
 - **Signed runtime.** Historical #309 run [41216758552](https://github.com/bob8675309/DNDNEXT/actions/runs/41216758552) remains evidence for the original Eldritch Blast cases documented above. The shared Fire Bolt and Cure Wounds entry point still needs separate runtime evidence.
+
+### Original caller routing
+
+The public combat page on the research branch and at original #309 and #312 has an identical routing expression and five-argument call for the single-target path. Fire Bolt and Cure Wounds both use the fallback `encounter_cast_spell_v1`. Sacred Flame takes its explicit `encounter_cast_spell_v2` route. The source-only check reads the candidate caller, verifies both registrations and the target guard, and checks that the caster, assignment, target, slot level, and request ID are passed to the selected RPC.
+
+The compared combat page blobs are `117cab624f837d2f4205b17424ee916dedad6342` (candidate and historical inventory revision), `477ac308ef2753188686b849f4b5a09518a5bd96` (#309), and `f7679b3d9e351dd046839d5326ab242241bcdaaf` (#312). This comparison covers the routing expression and argument object. The full pages differ, and recovered-source and runtime comparisons remain open.

@@ -250,3 +250,36 @@ test('Fire Bolt and Cure Wounds share the pinned public entry point', () => {
     );
   }
 });
+
+test('Fire Bolt and Cure Wounds callers reach the shared single-target RPC', () => {
+  const source = readFileSync(new URL('../../pages/encounters/combat.js', import.meta.url), 'utf8');
+  const cast = source.match(/function castSpell\(\) \{([\s\S]*?)return runRpc\(rpcName, \{([\s\S]*?)\}, \(data\) =>/);
+  assert.ok(cast, 'castSpell must send the selected RPC and argument object');
+  const routing = cast[1].match(/if \(!spellTarget\) return;\s*const rpcName = ([^;]+);\s*$/);
+  assert.ok(routing, 'single-target routing must follow the target guard');
+  assert.match(cast[1], /const key = spellKey\(selectedSpell\);/);
+
+  const conditional = /key === "([^"]+)"\s*\?\s*"([^"]+)"\s*:\s*/g;
+  const branches = [...routing[1].matchAll(conditional)];
+  assert.ok(branches.length > 0, 'expected explicit alternate routes');
+  const fallback = routing[1].replace(conditional, '').trim();
+  assert.match(fallback, /^"[a-z0-9_]+"$/, 'routing must use literal RPC names');
+  const routes = new Map(branches.map(([, key, rpc]) => [key, rpc]));
+  assert.equal(routes.size, branches.length, 'alternate routes must be unique');
+
+  const registration = source.match(/const SUPPORTED_SPELL_KEYS = new Set\(\[([\s\S]*?)\]\);/);
+  assert.ok(registration, 'expected the original supported spell set');
+  for (const key of ['fire-bolt|xphb', 'cure-wounds|xphb']) {
+    assert.ok(registration[1].includes('"' + key + '"'), key + ' must remain registered');
+    assert.doesNotMatch(cast[1].slice(0, routing.index), new RegExp('key === "' + key.replace('|', '\\|') + '"'));
+    assert.equal(routes.get(key) ?? JSON.parse(fallback), 'encounter_cast_spell_v1', key);
+  }
+  assert.equal(routes.get('sacred-flame|xphb'), 'encounter_cast_spell_v2');
+  assert.deepEqual(cast[2].trim().split('\n').map(line => line.trim()), [
+    'p_caster_id: active.id,',
+    'p_assignment_id: selectedSpell.assignmentId,',
+    'p_target_id: spellTarget.id,',
+    'p_slot_level: slotLevel,',
+    'p_request_id: requestId(),',
+  ]);
+});

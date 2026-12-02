@@ -509,3 +509,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Branch `research/spell-tactical-preservation-independent-20261123` started from live head `6b3e6bce1c2ce3978b9512a25521149726d95fb1`. Added an executable Fire Bolt and Cure Wounds crosswalk to the existing provenance suite and recorded public, recovered, candidate and signed evidence in the research ledger.
 - Local Node.js v22.23.5 passed all 21 tests. Exact-head CI was pending when this entry was authored. No database, deployment, merge, or paid services were used.
 - Next, trace the two original caller routes to the pinned shared function identity. Recovered-body and current runtime parity remain open.
+
+## December 2, 2026 Central | Agent C original caller routing
+
+- Started from verified branch head `bcc5801490fa4f7b79d552d0c7ff36344af48bb7`. Its provenance, tactical, and research docs workflows succeeded (46827590048, 46827590616, and 46827590046).
+- Compared the public single-target dispatch and five arguments across the candidate and both original source commits. Added one offline caller-route test and updated the ledger. Node.js v22.23.5 passed 22 tests. Exact-head CI for this change was pending at authoring. No database or deployment was used.
+- Next, verify the public wrapper's argument forwarding to its predecessor. Recovered-source and runtime evidence remain separate.
