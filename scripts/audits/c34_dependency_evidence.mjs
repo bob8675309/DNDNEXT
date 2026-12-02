@@ -1,0 +1,83 @@
+import { execFileSync } from 'node:child_process';
+
+const isOid = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
+const isPath = value => typeof value === 'string' &&
+  /^[A-Za-z0-9_.@/-]+$/.test(value) &&
+  value.split('/').every(part => part && part !== '.' && part !== '..');
+
+// Bind explicit review records to committed objects. Review completeness is
+// scoped to the supplied inventory and cannot establish runtime closure.
+export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
+  const issues = [];
+  const nodes = new Map();
+  const result = () => ({
+    inventoryValid: issues.length === 0,
+    issues,
+    nodes: [...nodes.values()],
+    closureProven: false,
+    bypassAuthorized: false,
+    recommendation: 'full',
+  });
+  if (!isOid(commit) || !isOid(tree) || !Array.isArray(roots) || !roots.length ||
+      !roots.every(isPath) || new Set(roots).size !== roots.length ||
+      !Array.isArray(records)) {
+    issues.push({ kind: 'ambiguous-input' });
+    return result();
+  }
+
+  const git = args => execFileSync('git', ['--no-replace-objects', ...args], {
+    cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 8 * 1024 * 1024,
+  });
+  let inventory;
+  try {
+    if (git(['cat-file', '-t', commit]).trim() !== 'commit' ||
+        git(['rev-parse', '--verify', commit + '^{tree}']).trim() !== tree) {
+      issues.push({ kind: 'tree-mismatch' });
+      return result();
+    }
+    inventory = new Set(git(['ls-tree', '-r', '-z', '--full-tree', tree]).split('\0'));
+  } catch {
+    issues.push({ kind: 'missing-or-unreadable-object', object: commit });
+    return result();
+  }
+
+  for (const record of records) {
+    if (!record || !isPath(record.path) || !isOid(record.blob) ||
+        !['100644', '100755'].includes(record.mode) ||
+        !Array.isArray(record.edges) || !record.edges.every(isPath) ||
+        new Set(record.edges).size !== record.edges.length ||
+        !Array.isArray(record.unresolved) ||
+        !record.unresolved.every(value => typeof value === 'string' && value.trim()) ||
+        typeof record.dynamicUnknown !== 'boolean' || typeof record.generatedUnknown !== 'boolean' ||
+        nodes.has(record.path)) {
+      issues.push({ kind: 'ambiguous-input' });
+      continue;
+    }
+    const { path, blob, mode, edges, unresolved, dynamicUnknown, generatedUnknown } = record;
+    if (!inventory.has(mode + ' blob ' + blob + '\t' + path)) {
+      issues.push({ kind: 'path-pin-mismatch', path });
+      continue;
+    }
+    try {
+      git(['cat-file', '-e', blob]);
+    } catch {
+      issues.push({ kind: 'missing-or-unreadable-object', path, object: blob });
+      continue;
+    }
+    nodes.set(path, { path, blob, mode, edges: [...edges], reviewed: record.reviewed === true,
+      unresolved: [...unresolved], dynamicUnknown, generatedUnknown });
+    if (record.reviewed !== true) issues.push({ kind: 'incomplete-review', path });
+    for (const detail of unresolved) issues.push({ kind: 'unresolved-import', path, detail });
+    if (dynamicUnknown) issues.push({ kind: 'dynamic-edge', path });
+    if (generatedUnknown) issues.push({ kind: 'generated-dependency', path });
+  }
+  for (const path of roots) {
+    if (!nodes.has(path)) issues.push({ kind: 'missing-root', path });
+  }
+  for (const { path, edges } of nodes.values()) {
+    for (const target of edges) {
+      if (!nodes.has(target)) issues.push({ kind: 'missing-edge-target', path, target });
+    }
+  }
+  return result();
+}

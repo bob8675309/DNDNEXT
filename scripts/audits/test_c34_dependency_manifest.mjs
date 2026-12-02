@@ -1,5 +1,6 @@
 // Research-only synthetic manifest verifier. No live bypass or signed acceptance.
 import assert from 'node:assert/strict';
+import { readDependencyEvidence } from './c34_dependency_evidence.mjs';
 import { createHash } from 'node:crypto';
 const sha = s => createHash('sha1').update('blob '+Buffer.byteLength(s)+'\0').update(s).digest('hex');
 const oid = s => typeof s === 'string' && /^[0-9a-f]{40}$/.test(s);
@@ -265,6 +266,38 @@ try {
     assert.equal(boundCommitTree(raw,id),tree);
     assert.equal(boundCommitTree(raw+'tampered',id),null);
   }
+  const records = entries.slice(0, 2).map(entry => ({
+    ...entry, reviewed: true, edges: [], unresolved: [], dynamicUnknown: false, generatedUnknown: false,
+  }));
+  records[0].edges.push(records[1].path);
+  const evidence = { cwd: oracleDir, commit: head, tree, roots: [records[0].path], records };
+  const positive = readDependencyEvidence(evidence);
+  assert.equal(positive.inventoryValid, true);
+  assert.deepEqual(positive.nodes, records);
+  const cases = [
+    [{ ...evidence, commit: '0'.repeat(40) }, 'missing-or-unreadable-object'],
+    [{ ...evidence, tree: '0'.repeat(40) }, 'tree-mismatch'],
+    [{ ...evidence, records: records.slice(0, 1) }, 'missing-edge-target'],
+    [{ ...evidence, roots: ['absent.js'] }, 'missing-root'],
+    [{ ...evidence, records: [...records, records[0]] }, 'ambiguous-input'],
+    [{ ...evidence, records: [{ ...records[0], blob: records[1].blob }, records[1]] }, 'path-pin-mismatch'],
+    [{ ...evidence, records: [{ ...records[0], reviewed: false }, records[1]] }, 'incomplete-review'],
+    [{ ...evidence, records: [{ ...records[0], unresolved: ['pkg'] }, records[1]] }, 'unresolved-import'],
+    [{ ...evidence, records: [{ ...records[0], dynamicUnknown: true }, records[1]] }, 'dynamic-edge'],
+    [{ ...evidence, records: [{ ...records[0], generatedUnknown: true }, records[1]] }, 'generated-dependency'],
+  ];
+  for (const [input, kind] of cases) {
+    const result = readDependencyEvidence(input);
+    assert.equal(result.inventoryValid, false);
+    assert.ok(result.issues.some(issue => issue.kind === kind), kind);
+    assert.equal(result.recommendation, 'full');
+    assert.equal(result.closureProven, false);
+    assert.equal(result.bypassAuthorized, false);
+  }
+  assert.equal(positive.recommendation, 'full');
+  assert.equal(positive.closureProven, false);
+  assert.equal(positive.bypassAuthorized, false);
+  console.log('Repository-tree dependency adapter: 1 positive and 10 negative cases passed');
   console.log('Native Git oracle assertions passed');
 } finally { rmSync(oracleDir,{recursive:true,force:true}); }
 
