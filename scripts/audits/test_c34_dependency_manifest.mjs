@@ -1895,12 +1895,21 @@ for (const [directory, subtree, count, eligible = codeSuffix] of traversalPins) 
 // Resolve only this pinned scanner's directory inventory. Release decisions
 // still require independent evidence of runtime closure and required status.
 function assessCensusTraversal(receipts) {
-  const byDirectory = new Map(receipts.map(receipt => [receipt.directory, receipt]));
-  const complete = receipts.length === expectedReceipts.length &&
-    byDirectory.size === receipts.length &&
+  const byDirectory = new Map();
+  if (Array.isArray(receipts) && receipts.length === expectedReceipts.length) {
+    for (let i = 0; i < receipts.length; i++) {
+      const receipt = Object.getOwnPropertyDescriptor(receipts, i)?.value;
+      if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) break;
+      const directory = Object.getOwnPropertyDescriptor(receipt, 'directory')?.value;
+      if (typeof directory !== 'string' || byDirectory.has(directory)) break;
+      byDirectory.set(directory, receipt);
+    }
+  }
+  const complete = byDirectory.size === expectedReceipts.length &&
     expectedReceipts.every(expected => {
       const observed = byDirectory.get(expected.directory);
-      return observed && Object.entries(expected).every(([key, value]) => observed[key] === value);
+      return observed && Object.entries(expected).every(([key, value]) =>
+        Object.getOwnPropertyDescriptor(observed, key)?.value === value);
     });
   return {
     directoryWalksResolved: complete,
@@ -2077,3 +2086,22 @@ console.log('Pinned census duplicate record: unchanged count cannot mask an omit
 console.log('Pinned census reordered inventory: dependency set and fallback preserved');
 console.log('Pinned census receipt substitution: relabeled directory evidence rejected');
 console.log('Pinned census receipt scope: unknown directory rejected with all required receipts present');
+
+const sparseReceipts = [...actualReceipts];
+delete sparseReceipts[0];
+const accessorReceipt = {
+  ...firstReceipt,
+  get digest() { assert.fail('Receipt accessor must not run'); },
+};
+for (const receipts of [
+  null, {}, sparseReceipts, [null, ...remainingReceipts],
+  [42, ...remainingReceipts], [accessorReceipt, ...remainingReceipts],
+]) {
+  const result = assessPinnedCensusDependencies(receipts);
+  assert.equal(result.inventoryValid, false);
+  assert.deepEqual(result.issues, [{ kind: 'dynamic-edge', path: census }]);
+  assert.equal(result.closureProven, false);
+  assert.equal(result.bypassAuthorized, false);
+  assert.equal(result.recommendation, 'full');
+}
+console.log('Pinned census malformed receipts: six cases retained full fallback');

@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, malformed census receipts
+
+At base `ced2c9db1c0a1674b4b9c91dd68c979b8a8485bf`, made the scoped traversal validator reject malformed containers, missing or non-object entries and accessor fields. Six cases returned an unresolved dynamic edge and full fallback without throwing. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Bypass remains disabled.
+
+Next bounded task: verify that inherited receipt fields cannot stand in for own data fields.
+
 ## 2026-12-02 Central — Agent B Cloud, extra census directory receipt
 
 At base `2062d80bbed6be5a7653c0819102c2c86921d68e`, retained all five valid traversal receipts and appended a receipt naming the out-of-scope `docs` directory. The dependency adapter rejected the inventory and surfaced the scanner's unresolved dynamic edge. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
