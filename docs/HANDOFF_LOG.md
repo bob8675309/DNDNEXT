@@ -1862,3 +1862,9 @@ Next bounded task: verify that an extra repository-backed record outside the cen
 At base `309951ea09007224aa11464962ecc81ed0914a30`, verified that an extra tracked file with a valid Git blob cannot expand the census inventory. The scope check rejects `package.json` by exact path and preserves the 587 accepted traversal nodes as dependency targets. Node 22.23.5 passed the manifest suite and the 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: test that an extra tracked input cannot conceal an omitted traversal dependency when the supplied record count is unchanged.
+
+## 2026-12-02 Central — Agent B Cloud, census input substitution
+
+At base `fc14e46b05377fe28c5c6c7bbd01bdc59ada7c27`, replaced the required `utils/applyVariants.js` record with tracked `package.json` while keeping supplied record count and valid receipts unchanged. The adapter reported both exact paths and rejected the inventory. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: add a duplicate in-scope record regression and verify that duplicates cannot compensate for an omitted dependency.

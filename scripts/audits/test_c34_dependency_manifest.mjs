@@ -2005,19 +2005,29 @@ assert.deepEqual(missingTraversedDependencies.issues, [
 const outsidePath = 'package.json';
 const outsideBlob = '36ece2419cb3647051b9e3fe24ce60e51f0b10c0';
 assert.equal(custodyGit(['rev-parse', traversalCommit + ':' + outsidePath]).trim(), outsideBlob);
+const outsideRecord = {
+  path: outsidePath, blob: outsideBlob, mode: '100644', reviewed: true,
+  edges: [], unresolved: [], dynamicUnknown: false, generatedUnknown: false,
+};
 const extraInputDependencies = assessPinnedCensusDependencies(actualReceipts, [
-  ...traversalRecords,
-  {
-    path: outsidePath, blob: outsideBlob, mode: '100644', reviewed: true,
-    edges: [], unresolved: [], dynamicUnknown: false, generatedUnknown: false,
-  },
+  ...traversalRecords, outsideRecord,
 ]);
 assert.equal(extraInputDependencies.inventoryValid, false);
 assert.deepEqual(extraInputDependencies.issues, [{ kind: 'unexpected-traversal-record', path: outsidePath }]);
 assert.deepEqual(extraInputDependencies.nodes, traversalDependencies.nodes);
+const substitutedRecords = traversalRecords.map(record =>
+  record.path === missingTraversedInput ? outsideRecord : record);
+assert.equal(substitutedRecords.length, traversalRecords.length);
+const substitutedDependencies = assessPinnedCensusDependencies(actualReceipts, substitutedRecords);
+assert.equal(substitutedDependencies.inventoryValid, false);
+assert.deepEqual(substitutedDependencies.issues, [
+  { kind: 'missing-edge-target', path: census, target: missingTraversedInput },
+  { kind: 'unexpected-traversal-record', path: outsidePath },
+]);
+assert.deepEqual(substitutedDependencies.nodes, missingTraversedDependencies.nodes);
 for (const result of [
   traversalDependencies, wrongScannerDependencies, missingInputDependencies, driftedInputDependencies,
-  missingTraversedDependencies, extraInputDependencies,
+  missingTraversedDependencies, extraInputDependencies, substitutedDependencies,
 ]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
@@ -2028,3 +2038,4 @@ console.log('Pinned census explicit inputs: 11 pins matched; missing input rejec
 console.log('Pinned census explicit input drift: wrong existing blob rejected at its exact path');
 console.log('Pinned census traversal-only omission: valid receipts cannot mask a missing edge');
 console.log('Pinned census traversal scope: tracked input outside traversal rejected');
+console.log('Pinned census traversal substitution: unchanged count cannot mask a missing edge');
