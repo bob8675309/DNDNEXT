@@ -1988,8 +1988,18 @@ assert.deepEqual(driftedInputDependencies.issues, [
   { kind: 'path-pin-mismatch', path: missingInput },
   { kind: 'missing-edge-target', path: census, target: missingInput },
 ]);
+const missingTraversedInput = 'utils/applyVariants.js';
+assert.ok(observedTraversalBlobs.has(missingTraversedInput));
+assert.ok(!explicitPins.some(([path]) => path === missingTraversedInput));
+const missingTraversedDependencies = assessPinnedCensusDependencies(actualReceipts,
+  traversalRecords.filter(record => record.path !== missingTraversedInput));
+assert.equal(missingTraversedDependencies.inventoryValid, false);
+assert.deepEqual(missingTraversedDependencies.issues, [
+  { kind: 'missing-edge-target', path: census, target: missingTraversedInput },
+]);
 for (const result of [
   traversalDependencies, wrongScannerDependencies, missingInputDependencies, driftedInputDependencies,
+  missingTraversedDependencies,
 ]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
@@ -1998,3 +2008,4 @@ for (const result of [
 console.log('Pinned census dependency adapter: 587 file edges bound; mismatched scanner rejected');
 console.log('Pinned census explicit inputs: 11 pins matched; missing input rejected');
 console.log('Pinned census explicit input drift: wrong existing blob rejected at its exact path');
+console.log('Pinned census traversal-only omission: valid receipts cannot mask a missing edge');

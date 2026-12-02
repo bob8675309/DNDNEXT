@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, traversal-only omission
+
+At base `bdbf011bab466e1b4a8231fa92f82a0c5d81e6ac`, removed the `utils/applyVariants.js` traversal-only dependency record while retaining valid receipts. The adapter reported the exact missing edge and retained full signed fallback. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Bypass remains disabled.
+
+Next bounded task: verify that an extra repository-backed record outside the census traversal cannot silently expand the verified scanner inventory.
+
 ## 2026-12-02 Central — Agent B Cloud, explicit census blob drift
 
 At base `c431e6d320810ec38936e6a903a28b4d68f195c0`, exercised an explicit census path with the real but incorrect blob from another path under valid traversal receipts. The adapter reported the exact path-pin mismatch and missing edge. Node 22.23.5 passed the full manifest suite, including the 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
