@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `9a13ace28b7a3538867444fe67a7c8d5ca44beae` |
+| Exact source commit represented by this archive snapshot | `176a8d6b344fa0408a8799e3fead60e6c3a7ae7a` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): model delayed roster selection after delete |
+| Last source commit title | test(c34): check new Sheet request after roster reselection |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
