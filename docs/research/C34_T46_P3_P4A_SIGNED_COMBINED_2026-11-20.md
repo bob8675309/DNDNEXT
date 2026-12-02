@@ -84,3 +84,11 @@ The source gate compares the full `selectCharacterKey` callback after each P4A m
 The default-selection effect is byte-identical before and after both manager transforms. After the delete handler clears selection, a render with a nonempty roster can choose an existing URL `focus` match or the first merged roster row. An empty roster leaves selection unset. The replacement row need not be the same in the two versions because the overlay reloads NPCs and merchants together from its role-scoped projection, whereas the original uses separate loaders.
 
 The effect has no reload-completion guard. A render before the updated roster arrives can still see pre-reload rows, potentially including the deleted row. This is a source-derived timing possibility. The static comparison does not establish whether the browser selects that row or how a fresh roster response affects it. A disposable browser case should delay the roster reply after success and observe both selection and pending Sheet state.
+
+### Selection when the refreshed roster omits the deleted row
+
+At #379 parent `5214be717444e7464a75ccb42b68796799eb3ace`, the original and P4A manager loaders replace roster data without clearing the selected key on a successful response. If the default effect reselected the deleted row before that response, the refreshed roster makes the derived `selected` value null and the details effect clears both detail states. The stale `selectedKey` can still remain set, so the existing default-selection effect returns before it can choose a surviving row.
+
+The research overlay separately clears its manager state when actor or capability revalidation fails or changes. The successful roster response itself does not call that reset. The source trace therefore establishes a conditional gap between clearing the derived row and clearing its key. It does not establish the actual browser render order, the authority RPC response for a missing character, or how long the stale key could persist.
+
+A bounded disposable test can hold the refreshed roster response after a successful delete with the deleted row as the original URL focus, then release a roster containing only a surviving row and check the key, details and private Sheet state independently.
