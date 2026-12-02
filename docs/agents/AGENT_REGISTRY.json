@@ -14,12 +14,14 @@
       "write_scope": "own research branch only",
       "schedule": "BEGIN:VEVENT\nDTSTART;TZID=America/Chicago:20261124T180500\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=05\nEND:VEVENT",
       "timezone": "America/Chicago",
-      "enabled_at_checkpoint": false,
-      "head_at_checkpoint": "2c9e9e4eec41300971b7e9b1e84c2442c46e9172",
-      "next_bounded_task": "Create docs/research/C34_PR332_PR334_J168_SOURCE_CUSTODY_2026-11-24.md with exact fixture custody and explicit unresolved semantics; verify commit, then branch handoffs.",
+      "enabled_at_checkpoint": true,
+      "head_at_checkpoint": "600f90b6792bde82eeb9c542eac179a88d6c4032",
+      "next_bounded_task": "Reconcile inherited #332/#333 semantic-receipt gaps against the already accepted clean-main tranche 7 source archive and actual historical assertion sources; commit one bounded nonduplicative source-backed receipt/crosswalk, then prioritize remaining original #379 C34 contributions over redundant retired PR custody. Preserve separate historical/source/successor acceptance states and all holds; no protected implementation.",
       "handoff_path": "docs/agents/AGENT_A.md",
       "timing_mode": "exact_schedule",
-      "rollover_state": "old_task_paused_verified_awaiting_fresh_chat"
+      "rollover_state": "owner_approved_cloud_prepared_pause_pending",
+      "checkpoint_date": "2026-12-01",
+      "replacement_environment": "published private DNDNEXT Cloud via separate owner-created conversation; runtime delivery pending"
     },
     "B": {
       "role": "CI Reliability / issue #389",
