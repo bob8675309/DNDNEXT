@@ -1932,7 +1932,18 @@ console.log('Pinned census traversal evidence: 5 directories bound; 7 invalid re
 
 // Bind the observed files as byte inputs to this scanner. The scanner reads
 // their contents without evaluating them as programs.
-function assessPinnedCensusDependencies(receipts) {
+// The pinned scanner declares its explicit byte inputs as a JSON object.
+const scannerSource = readFileSync(census, 'utf8');
+const [, explicitPinText] = /^const must=(\{[^}]*\});$/m.exec(scannerSource) ?? [];
+assert.ok(explicitPinText, 'Pinned scanner explicit input declarations missing');
+const explicitPins = Object.entries(JSON.parse(explicitPinText));
+assert.equal(explicitPins.length, 11);
+const observedTraversalBlobs = new Map(traversalRecords.map(({ path, blob }) => [path, blob]));
+for (const [path, blob] of explicitPins) {
+  assert.equal(observedTraversalBlobs.get(path), blob, 'Explicit scanner input: ' + path);
+}
+
+function assessPinnedCensusDependencies(receipts, records = traversalRecords) {
   const traversal = assessCensusTraversal(receipts);
   return readDependencyEvidence({
     cwd: process.cwd(),
@@ -1941,9 +1952,10 @@ function assessPinnedCensusDependencies(receipts) {
     roots: [census],
     records: [{
       path: census, blob: scannerBlob, mode: '100644', reviewed: true,
-      edges: traversalRecords.map(record => record.path), unresolved: [],
+      edges: traversalRecords.map(record => record.path),
+      unresolved: [],
       dynamicUnknown: traversal.dynamicUnknown, generatedUnknown: false,
-    }, ...traversalRecords],
+    }, ...records],
   });
 }
 
@@ -1957,9 +1969,17 @@ const wrongScannerReceipts = actualReceipts.map(receipt => ({
 const wrongScannerDependencies = assessPinnedCensusDependencies(wrongScannerReceipts);
 assert.equal(wrongScannerDependencies.inventoryValid, false);
 assert.deepEqual(wrongScannerDependencies.issues, [{ kind: 'dynamic-edge', path: census }]);
-for (const result of [traversalDependencies, wrongScannerDependencies]) {
+const missingInput = 'pages/town/[id].js';
+const missingInputDependencies = assessPinnedCensusDependencies(actualReceipts,
+  traversalRecords.filter(record => record.path !== missingInput));
+assert.equal(missingInputDependencies.inventoryValid, false);
+assert.deepEqual(missingInputDependencies.issues, [
+  { kind: 'missing-edge-target', path: census, target: missingInput },
+]);
+for (const result of [traversalDependencies, wrongScannerDependencies, missingInputDependencies]) {
   assert.equal(result.closureProven, false);
   assert.equal(result.bypassAuthorized, false);
   assert.equal(result.recommendation, 'full');
 }
 console.log('Pinned census dependency adapter: 587 file edges bound; mismatched scanner rejected');
+console.log('Pinned census explicit inputs: 11 pins matched; missing input rejected');

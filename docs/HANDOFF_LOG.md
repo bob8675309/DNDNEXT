@@ -1838,3 +1838,9 @@ Next bounded task: feed scoped traversal evidence into the dependency adapter fo
 At base `bf12adff05a5bdb497b932a2d90ce070d76e61bf`, fed the pinned scanner and 587 observed byte-input edges into the dependency adapter. The Node 22.23.5 suite accepted the matching traversal receipts, retained the census dynamic-edge diagnostic for a different scanner blob, and passed the 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: independently bind the scanner's explicit file pins to the traversal inventory and test that a missing explicit input fails closed.
+
+## 2026-12-02 Central — Agent B Cloud, explicit census inputs
+
+At base `5c143491756bb8cdc1e2b84a4c06c32066c74b37`, cross-checked the pinned scanner's 11 explicit input paths and blob identities against the traversal inventory. The adapter now retains the expected edges independently of the supplied records, and an omitted town route produces a missing-edge diagnostic. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: test a changed explicit input blob and verify the adapter reports the exact pin mismatch while retaining full fallback.
