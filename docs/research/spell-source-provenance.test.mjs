@@ -391,3 +391,30 @@ test('historical Fire Bolt class-level tiers diverge at multiclass boundaries', 
     assert.deepEqual([diceAt(classLevel), diceAt(totalLevel)], [classDice, totalDice]);
   }
 });
+
+test('the original v11 casting profile projects a class level without a total level', () => {
+  const resolver = readFileSync(
+    new URL('../../sql/20260729_04_tactical_guiding_bolt.sql', import.meta.url), 'utf8'
+  );
+  assert.match(resolver, /v_profile:=public\.encounter_spellcasting_profile_v1\(v_c\.id\);/);
+
+  const migration = readFileSync(new URL('../../sql/20260727_12_tactical_spell_foundation.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + migration.length + '\0').update(migration).digest('hex');
+  assert.equal(blob, '736bc855baf8b8f0d30c59301f8fc4108be25a92');
+  const profile = migration.toString('utf8').match(
+    /create or replace function public\.encounter_spellcasting_profile_v1\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/
+  );
+  assert.ok(profile, 'expected the original spellcasting profile body');
+  assert.match(profile[1], /select cp\.class_id,cp\.class_level,[\s\S]*?into v_class_id,v_class_level,[\s\S]*?from public\.character_progression cp[\s\S]*?where cp\.character_id=v_participant\.character_id;/);
+
+  const result = profile[1].match(/return jsonb_build_object\(([\s\S]*?)\);/);
+  assert.ok(result, 'expected the profile return object');
+  assert.match(result[1], /'classLevel',v_class_level,/);
+  const keys = [...result[1].matchAll(/^\s*'([^']+)',/gm)].map(([, key]) => key);
+  assert.deepEqual(keys, [
+    'participantId', 'characterId', 'classId', 'classKey', 'className', 'classSource', 'ruleset',
+    'classLevel', 'isClassCaster', 'castingAbility', 'castingAbilityScore', 'castingAbilityModifier',
+    'proficiencyBonus', 'spellAttackBonus', 'spellSaveDc', 'casterProgression', 'preparedSpellsFormula',
+    'canonicalSlotProgression', 'slotSnapshot', 'knownSpells',
+  ]);
+});

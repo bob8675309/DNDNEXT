@@ -131,3 +131,7 @@ The candidate and both original #309/#312 commits share the v11 resolver from th
 ### Fire Bolt multiclass scaling evidence
 
 The pinned v11 public resolver reads classLevel from its profile and uses 1d10 below level 5, 2d10 at level 5, 3d10 at level 11, and 4d10 at level 17. The offline comparison extracts the historical thresholds and applies them separately to class level and total character level. The synthetic class/total pairs 4/5, 10/11, and 16/17 distinguish the two rules. The 17/17 pair is a control. Future runtime evidence needs a multiclass fixture with different class and total levels and an asserted dice count. Recovered and deployed behavior remain unresolved.
+
+### Source of the v11 casting level
+
+The historical v11 resolver calls encounter_spellcasting_profile_v1 for the caster. The July 27 spell foundation migration projects character_progression.class_level as classLevel for the participant's character. Its top-level profile has no separate total-character-level field. The migration blob 736bc855baf8b8f0d30c59301f8fc4108be25a92 matches the candidate and original #309/#312 trees. The offline check ties the resolver call to that projection. It leaves open where a total level can be sourced independently and whether the recovered or deployed profile differs.

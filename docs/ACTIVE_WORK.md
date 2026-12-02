@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C casting profile.** The offline crosswalk traces v11 classLevel to character_progression.class_level and pins the historical profile projection. Next, look for a public source that independently establishes total character level for a multiclass fixture.
+
 > **December 2, 2026 Central | Agent C Fire Bolt scaling.** The offline crosswalk checks where the historical class-level rule diverges from the same tiers applied to total character level. Next, trace the public source of the v11 profile’s class-level field and look for a separately sourced total-level field without changing the resolver.
 
 > **December 2, 2026 Central | Agent C v11 resolver provenance.** The public-source crosswalk now pins the original v11 Fire Bolt resolver and its replacement wrapper. Next, isolate the historical Fire Bolt scaling rule and document the class-level versus total-character-level comparison needed for runtime parity.

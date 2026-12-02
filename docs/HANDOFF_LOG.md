@@ -539,3 +539,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started from verified head d12714f13fbafbe484a47e925213365126740e10. Its provenance, tactical, and research docs workflows succeeded (46863726717, 46863726632, and 46863726736).
 - Added an offline boundary comparison tied to the original public v11 Fire Bolt source. Node.js v22.23.5 passed 26 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the v11 casting profile’s class level and check whether public source provides a distinct total-level field.
+
+## December 2, 2026 Central | Agent C casting profile
+
+- Started from verified head 6d408a7b01f774ff69a54f88e8e94a015daee156. Its provenance, tactical, and research docs workflows succeeded (46873652721, 46873652614, and 46873652508).
+- Added an offline check for the historical v11 profile call, class-level projection, and returned fields. Node.js v22.23.5 passed 27 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, look for a public source that independently establishes total character level for a multiclass fixture.
