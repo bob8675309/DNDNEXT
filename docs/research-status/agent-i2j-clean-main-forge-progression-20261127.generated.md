@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `b9e1bba7727f94c84d4116e282b5e70fa6a98edb` |
+| Exact source commit represented by this archive snapshot | `beb69e4dcea976551e78491a6edb25d121d823f8` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | fix(forge): retain live class completion gate at creation |
-| Files changed relative to main | 453 (155 non-docs; 298 docs) |
+| Last source commit title | fix(forge): keep original class choice serialization contract |
+| Files changed relative to main | 454 (155 non-docs; 299 docs) |
 | Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -20,7 +20,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/NewNpcModalV3.js`
 - `docs/research/I2J_FORGE_EXPERTISE_DEPENDENCY_2026-12-03.md`
 - `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
-- `docs/research/forge-expertise-prior-sources/0d038485-NewNpcModalV3.js.txt`
+- `docs/research/forge-expertise-prior-sources/b9e1bba7-NewNpcModalV3.js.txt`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +74,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I1_N_LEGACY_PLAYER_SHEET_AUTHORITY_REVIEW_2026-11-11.md`
 - `docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json`
 - `docs/I1_O_CROSS_FAMILY_SIGNED_LEGACY_SHEET_RESEARCH_2026-11-11.md`
-- … 403 more
+- … 404 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
