@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `0b9501790dbb7d5d0fd645d7731e37fb1d3c2bb1` |
+| Exact source commit represented by this archive snapshot | `56bf4f48644c69f58935bd639debfc9454ac5771` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify census byte-input overlap |
+| Last source commit title | test(ci): verify added census input overlap |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
