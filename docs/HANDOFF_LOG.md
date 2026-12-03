@@ -653,3 +653,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head a8f52da9afe987150497d099240c68d4f3bb2c32. Provenance, tactical, and docs checks passed (47069561674, 47069561822, and 47069561712).
 - Compared existing public Start/Resume and End Turn fixture assertions with the later-round slotted healing case. Recorded the remaining evidence gap. Node.js v22.23.5 passed 40 offline tests. Exact-head CI was pending at authoring. No SQL or signed fixtures ran.
 - Next, compare the two historical healing formulas and how each applies its casting modifier.
+
+## December 3, 2026 Central | Agent C healing formulas
+
+- Started at verified head 83efe072fd68d64cde068a26088bb434baf893b0. Tactical and docs checks passed (47078694767 and 47078694748).
+- Added an offline regression for die size, slot scaling, and the single post-roll modifier application. Node.js v22.23.5 passed 41 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, compare where Cure Wounds and Healing Word obtain their casting ability.

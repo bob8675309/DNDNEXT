@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C healing formulas.** The offline crosswalk pins the die size, slot scaling, and one modifier addition for both healing spells. Next, compare the public sources each spell uses to derive its casting ability.
+
 > **December 3, 2026 Central | Agent C later-round healing evidence.** The public cast and turn fixtures cover separate parts of the later-round case. Next, compare Healing Word and Cure Wounds healing-dice scaling and the boundary at which each applies its casting modifier.
 
 > **December 3, 2026 Central | Agent C healing turn boundary.** The offline crosswalk links the historical turn writer to the guard’s round and turn keys. Next, check existing public fixture evidence for a slotted heal by the same caster after the round wraps.

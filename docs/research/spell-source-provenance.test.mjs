@@ -650,3 +650,33 @@ test('the turn writer advances the round and turn keys used by the slot guard', 
   assert.match(writer, /update public\.encounter_participants set[^\n]*\baction_available=true,bonus_action_available=true[^\n]*where id=v_next_id;/);
   assert.match(writer, /update public\.encounters set active_participant_id=v_next_id,round=v_round,turn_index=v_next_pos-1,[^\n]*where id=v_e\.id;/);
 });
+
+test('historical healing casts scale dice by slot and add the modifier once', () => {
+  const cases = [
+    {
+      path: '20260730_01_tactical_legacy_attack_spell_hardening.sql',
+      rpc: 'encounter_cast_spell_v1',
+      die: /v_die_size integer:=8;/,
+      roll: /floor\(random\(\)\*v_die_size\)::integer\+1/,
+    },
+    {
+      path: '20260730_03_tactical_healing_word.sql',
+      rpc: 'encounter_cast_spell_v13',
+      die: /'healingDice',v_dice_count::text\|\|'d4'/,
+      roll: /floor\(random\(\)\*4\)::integer\+1/,
+    },
+  ];
+  for (const { path, rpc, die, roll } of cases) {
+    const migration = readFileSync(new URL('../../sql/' + path, import.meta.url), 'utf8');
+    const start = migration.indexOf('create or replace function public.' + rpc + '(');
+    const end = migration.indexOf('revoke all on function public.' + rpc + '(', start);
+    assert.ok(start >= 0 && end > start, rpc);
+    const body = migration.slice(start, end);
+    assert.match(body, die);
+    const formula = body.match(
+      /v_dice_count:=2\*p_slot_level;\s*for v_i in 1\.\.v_dice_count loop\s*v_heal_roll:=v_heal_roll\+([^;]+);\s*end loop;\s*v_heal_total:=greatest\(0,v_heal_roll\+v_cast_mod\);/
+    );
+    assert.ok(formula, rpc + ' adds the modifier after the dice loop and floors the total at zero');
+    assert.match(formula[1], roll);
+  }
+});

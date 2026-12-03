@@ -216,3 +216,7 @@ The Vicious Mockery turn-writer migration (19dfdcbee1d57d6c8e9c0bde1793e8d1ab8af
 ### Later-round slotted healing coverage
 
 The public Start/Resume fixture (714a8cb0bd1fe806016cfcfb6e175869bb45c92c, cases 19–21) encodes a valid Healing Word cast after encounter activation and another after resume. Neither case spans a round wrap with a prior same-caster slot spend. The v13-to-v12 fixture (0a42b8e8ca49b14298912cdc6435dfaad016c21f, case 35) exercises End Turn with a delegated Vicious Mockery cantrip. Its check addresses cast ordering, without a second slotted heal. These are fixture-source observations. Together with the Phase 1V receipt they leave the later-round cast open. A future disposable fixture needs the same actor and turn index in consecutive rounds, adequate slots for both casts, and assertions for the first spend, same-turn denial, and one further spend after the wrap.
+
+### Historical healing dice and modifier
+
+Cure Wounds rolls two d8s per slot level in the legacy migration (6bdb8e82d68bc6fea676a2026ca323565bfea5ae). Healing Word rolls two d4s per slot level in v13 (9493093d49324b51557214efd29f6732c3b0d625). Both add the casting modifier once after the dice loop and clamp the requested total at zero before calling the healing helper. The pinned blobs match #309 and #312. The offline regression covers the formula, while actual HP restored still depends on the helper and target state.
