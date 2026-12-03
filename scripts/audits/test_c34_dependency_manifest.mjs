@@ -351,7 +351,7 @@ const historicalWorkflowDiff = (() => {
  assert.equal(deriveTreeDelta(a.slice(1),b,expected),null);
  assert.equal(deriveTreeDelta(a,b.slice(1),expected),null);
  console.log('Pinned historical delta oracle passed: one independent workflow modification');
- return delta;
+ return { head: headId, tree: expected.headTreeOid, changes: delta };
 })();
 
  // Historical census delta: pinned metadata, not proof of dependency closure.
@@ -384,7 +384,7 @@ const historicalCensusDiff = (() => {
  assert.equal(result.bypassAuthorized,false);
  assert.equal(result.recommendation,'full');
  console.log('Pinned historical census delta verified; dependency closure unresolved');
- return diff;
+ return { head: headId, tree: expected.headTreeOid, changes: diff };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -1842,6 +1842,7 @@ const traversalPins = [
   ['sql', 'b23375ca1fda0c62bd97705a0bc15b3998c87868', 271, /\.sql$/],
   ['supabase', 'fbb741ab0434313eec28a29ff1c61f94c4a5579d', 3, /\.sql$/],
 ];
+const traversalTree = '45f62013cb9cd49dbba9381f29c7320b446baa34';
 const traversalCommit = '881b9fb08e7cad2ef49dde32014346882dcdaa86';
 const scannerBlob = '1e9dc33a3f782271447e443dce65642a5daf6a7f';
 const inventoryHash = paths => createHash('sha256').update(JSON.stringify(paths)).digest('hex');
@@ -1960,7 +1961,7 @@ function assessPinnedCensusDependencies(receipts, records = traversalRecords) {
   const result = readDependencyEvidence({
     cwd: process.cwd(),
     commit: traversalCommit,
-    tree: '45f62013cb9cd49dbba9381f29c7320b446baa34',
+    tree: traversalTree,
     roots: [census],
     records: [{
       path: census, blob: scannerBlob, mode: '100644', reviewed: true,
@@ -2140,7 +2141,7 @@ console.log('Pinned census receipt regressions: ' + rejectedReceiptCases.length 
 
 // Include the scanner itself alongside every observed file dependency.
 const historicalDependencyPaths = new Set(traversalDependencies.nodes.map(node => node.path));
-const changedHistoricalDependencies = historicalCensusDiff
+const changedHistoricalDependencies = historicalCensusDiff.changes
   .filter(({ path }) => historicalDependencyPaths.has(path));
 assert.deepEqual(changedHistoricalDependencies, [{ path: census, status: 'modified' }]);
 assert.equal(traversalDependencies.nodes[0].edges.includes(census), false);
@@ -2152,10 +2153,36 @@ console.log('Pinned historical census diff overlaps the scanner root; full fallb
 
 // This is a path comparison across pinned snapshots. It cannot establish
 // runtime closure or authorize a change to required validation.
-assert.equal(historicalWorkflowDiff.length, 1);
-assert.deepEqual(historicalWorkflowDiff.filter(({ path }) => historicalDependencyPaths.has(path)), []);
+assert.equal(historicalWorkflowDiff.changes.length, 1);
+assert.deepEqual(historicalWorkflowDiff.changes.filter(({ path }) => historicalDependencyPaths.has(path)), []);
 assert.equal(traversalDependencies.inventoryValid, true);
 assert.equal(traversalDependencies.closureProven, false);
 assert.equal(traversalDependencies.bypassAuthorized, false);
 assert.equal(traversalDependencies.recommendation, 'full');
 console.log('Pinned workflow-only diff is disjoint from the census inventory; full fallback retained');
+
+
+// The path-only comparison above cannot reuse census evidence across revisions.
+function assessCensusDiffHead(diff) {
+  const matches = diff.head === traversalCommit && diff.tree === traversalTree;
+  return {
+    overlaps: matches && traversalDependencies.inventoryValid
+      ? diff.changes.filter(({ path }) => historicalDependencyPaths.has(path))
+      : null,
+    closureProven: false,
+    bypassAuthorized: false,
+    recommendation: 'full',
+  };
+}
+
+for (const [diff, overlaps] of [
+  [historicalCensusDiff, changedHistoricalDependencies],
+  [historicalWorkflowDiff, null],
+  [{ ...historicalCensusDiff, head: historicalWorkflowDiff.head }, null],
+  [{ ...historicalCensusDiff, tree: historicalWorkflowDiff.tree }, null],
+]) {
+  assert.deepEqual(assessCensusDiffHead(diff), {
+    overlaps, closureProven: false, bypassAuthorized: false, recommendation: 'full',
+  });
+}
+console.log('Pinned census diff binding: matching head accepted; three cross-revision cases rejected');

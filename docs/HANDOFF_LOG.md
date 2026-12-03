@@ -1934,3 +1934,9 @@ Next bounded task — Compare a pinned workflow-only historical diff with the ce
 At base `e15481b232703931a795f47660053b97a92a32ba`, reused the pinned workflow-only diff from `05580aa8` to `c19f7bd6`. Its sole path had no overlap with the historical census scanner root or its 587 observed dependencies. Node 22.23.5 passed the manifest suite and 2392-file custody check. The path comparison across historical snapshots leaves runtime closure and required-status policy (HTTP 403) unresolved. The full signed fallback and bypass denial remain in effect.
 
 Next bounded task: verify that census traversal evidence is bound to its Git tree and cannot be reused as evidence for a different diff head.
+
+## 2026-12-02 Central — Agent B Cloud, census diff head binding
+
+At base `d5e6e3a52d3e18c3ccf1a90b960d7539b7f0ec25`, bound the scoped census comparison to both its pinned commit and tree. The matching historical census diff reported the scanner overlap. The workflow-only diff and separate commit and tree mismatches returned no overlap determination. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify that a truncated diff cannot produce a scoped overlap determination even with matching head and tree.
