@@ -228,3 +228,7 @@ Both pinned resolvers prefer a nonblank assignment casting stat and fall back to
 ### Existing casting-ability fixture coverage
 
 The Phase 1V rollback summary records 2d4 + WIS and upcast scaling, with a prepared Cleric/Wisdom assignment. The public Start/Resume Healing Word setup (67d006fe18b3675e587500378956663c02f36f52) also supplies the same Wisdom value on both the assignment and modeled profile. These cases cannot distinguish assignment-derived Wisdom from profile fallback. The historical validator checks the mismatch guard in the resolver source. The reviewed evidence leaves two runtime cases open: a blank assignment stat with a valid Wisdom profile, and a nonblank stat different from that profile. A future disposable receipt would need to capture the reported ability for the fallback case and the rejection with unchanged slot and Bonus Action for the mismatch.
+
+### Historical healing class-list checks
+
+Both pinned resolver bodies require a class-sourced assignment and a canonical casting profile. Healing Word v13 also compares the assignment source label with the profile's class name and checks that name against the catalog spell's class list. The legacy Cure Wounds body has no equivalent explicit label or catalog membership check. That comparison is limited to the two resolver bodies. Assignment creation may enforce additional constraints upstream. The offline assertions preserve the distinction in the matching #309/#312 source. Runtime behavior remains unverified.

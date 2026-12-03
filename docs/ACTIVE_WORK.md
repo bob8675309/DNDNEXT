@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C healing class lists.** The offline crosswalk distinguishes class-assignment checks from Healing Word’s explicit source-label and spell-list checks. Next, trace the public assignment writer that supplies class labels for these casts.
+
 > **December 3, 2026 Central | Agent C healing ability fixture coverage.** The reviewed Healing Word fixtures use matching Wisdom inputs. Blank-stat fallback and mismatched-stat rejection remain open at runtime. Next, compare the original class-list checks in the two healing resolvers.
 
 > **December 3, 2026 Central | Agent C healing casting ability.** The source test distinguishes the historical ability checks for Cure Wounds and Healing Word. Next, compare historical fixture coverage for a blank assignment casting stat and a mismatch with the class profile.

@@ -671,3 +671,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 42b256f5e98d86350547cbc561645d047aa2ac5a. Provenance, tactical and docs checks passed (47098577489, 47098577528, and 47098577494).
 - Compared the historical receipt and public fixture inputs. Both use matching Wisdom, leaving blank-stat fallback and mismatch rejection unverified at runtime. Node.js v22.23.5 passed the Healing Word validator and 42 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, compare historical class-list checks in the two healing resolvers.
+
+## December 3, 2026 Central | Agent C healing class lists
+
+- Started at verified head 753e5d4e41eadd1604f7bbdfc80889466e952a52. Tactical and docs checks passed (47109489350 and 47109489267).
+- Extended the offline healing comparison to cover assignment source type, class profile, label, and spell-list checks. Node.js v22.23.5 passed all 42 tests. Exact-head CI was pending at authoring. No SQL ran.
+- Next, trace public assignment creation to see where the class label and spell-list membership are established upstream.

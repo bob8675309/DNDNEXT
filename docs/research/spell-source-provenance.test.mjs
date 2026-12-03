@@ -697,5 +697,14 @@ test('historical healing casts share ability lookup but differ in the canonical-
     assert.match(body, /v_casting_score:=private\.encounter_ability_score_v1\(v_c\.character_id,v_casting_ability\);\s*v_cast_mod:=floor\(\(coalesce\(v_casting_score,10\)-10\)\/2\.0\)::integer;/);
     const canonicalCheck = "if v_casting_ability<>lower(coalesce(v_profile->>'castingAbility','')) then raise exception";
     assert.equal(body.includes(canonicalCheck), rpc === 'encounter_cast_spell_v13', rpc);
+    assert.match(body, /if lower\(coalesce\(v_assignment\.source_type,''\)\)<>'class' then/);
+    assert.match(body, /if not coalesce\(\(v_profile->>'isClassCaster'\)::boolean,false\) then/);
+    if (rpc === 'encounter_cast_spell_v13') {
+      assert.match(body, /v_class_name:=lower\(coalesce\(v_profile->>'className',''\)\);/);
+      assert.match(body, /if lower\(coalesce\(v_assignment\.source_label,''\)\)<>v_class_name then raise exception/);
+      assert.match(body, /if not exists\(select 1 from unnest\(v_spell\.classes\) cls where lower\(cls\)=v_class_name\) then raise exception/);
+    } else {
+      assert.doesNotMatch(body, /v_assignment\.source_label|v_spell\.classes/);
+    }
   }
 });
