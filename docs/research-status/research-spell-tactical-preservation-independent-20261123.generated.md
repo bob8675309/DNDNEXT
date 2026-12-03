@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `80d529114f521ebe6e8a5674157f4fd4fa6666c6` |
+| Exact source commit represented by this archive snapshot | `96b02320c04a05e56d9ae57f93775b6607e836fc` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): pin source-turn healing-block expiry |
+| Last source commit title | test(spell): pin Chill Touch refresh ownership |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
