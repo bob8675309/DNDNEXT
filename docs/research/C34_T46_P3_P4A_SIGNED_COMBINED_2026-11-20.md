@@ -165,3 +165,9 @@ The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/4707288481
 The existing runtime fixture therefore lacks the original delete RPC. For the next browser case, use a separate synthetic target and stub its delete response and subsequent roster reply inside the disposable runner. This permits an observation of UI ordering without changing fixture SQL. Signed delete effects and authorization require separate original-source setup and evidence. The two auxiliary pull-request-target workflows continued to report startup failure at this executable HEAD (47072892504 and 47072890574).
 
 The existing runner now seeds a separate synthetic NPC after its original browser cases. For that target it stubs delete success and the post-delete Sheet response, delays the filtered local roster reply, and checks the original UI for stale reselection, empty details/Print, and recovery by selecting the surviving NPC. No rows are deleted. The canonical snapshots for the original four IDs are still checked, and the new marker labels the case as stubbed UI evidence. Browser execution is pending exact-head CI.
+
+### Post-delete browser stub receipt
+
+The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47092466880/job/144204709298) succeeded at executable HEAD `56f5367c49b02201fb3adee36c77b92aaab7410d`. The decoded log emitted the same-character reload PASS at `2026-12-03T11:07:47.5135888Z` and `PASS T46-P3-P4A-POST-DELETE-UI-STUB: stale selection left no Sheet and the surviving NPC reopened` at `11:08:09.9859316Z`. The disposable stop message followed at `11:08:12.9643600Z`, and the cleanup step succeeded.
+
+This establishes the observed browser ordering with a stubbed delete reply and scoped roster and Sheet responses. It leaves signed delete authorization and database effects open. The two auxiliary workflows continued to report startup failure (47092474703 and 47092472473).
