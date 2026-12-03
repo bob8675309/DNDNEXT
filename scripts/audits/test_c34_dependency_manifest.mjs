@@ -1202,13 +1202,21 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
     assert.equal(parseRawBlobChanges(diff(base,commit(tree('100755','blob',a)))),null);
     assert.equal(parseRawBlobChanges(diff(base,commit(tree('120000','blob',b)))),null);
     assert.equal(parseRawBlobChanges(diff(base,commit(tree('160000','commit',base)))),null);
+    const newTarget = commit(tree('100644', 'blob', b));
+    const oldGitlink = commit(tree('160000', 'commit', base));
+    const newGitlink = commit(tree('160000', 'commit', newTarget));
+    const gitlinkUpdate = diff(oldGitlink, newGitlink);
+    assert.deepEqual(gitlinkUpdate, Buffer.from(
+      ':160000 160000 ' + base + ' ' + newTarget + ' M\0candidate.md\0',
+    ));
+    assert.equal(parseRawBlobChanges(gitlinkUpdate), null);
     assert.equal(parseRawBlobChanges(diff(commit(tree('100755','blob',a)),commit(tree('100755','blob',b)))),null);
     const row=':100644 100644 '+a+' '+b+' M\0candidate.md\0';
     assert.equal(parseRawBlobChanges(Buffer.from(row.slice(0,-1))),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row+row)),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row.replace(a,'0'.repeat(40)))),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row.replace(b,a))),null);
-    console.log('Native raw Git evidence: 9 assertions; regular blob identity only, closure unresolved');
+    console.log('Native raw Git evidence: 11 assertions; regular blob identity only, closure unresolved');
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
 

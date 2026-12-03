@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, raw Git gitlink target update
+
+At base `49e6b03913bace104f77ee3dcbc238273f289e45`, added an exact NUL-delimited Git diff assertion for a gitlink that changes target while keeping its path and mode. The raw blob-change parser rejected the record. Node 22.23.5 passed the manifest suite, all 11 raw-evidence assertions, and the pinned 2392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify that a mixed raw diff containing a regular modification and a gitlink update rejects the entire batch.
+
 ## 2026-12-03 Central — Agent B Cloud, native Git gitlink target update
 
 At base `021baf66839d6e84faa0324e3fb944b206b020db`, native Git reported a modification when a gitlink kept its path and mode but changed its target commit. The research verifier rejected reconstruction and left the delta unresolved. Node 22.23.5 passed the manifest suite and pinned 2392-file tree comparison. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
