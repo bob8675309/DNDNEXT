@@ -629,3 +629,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 505a609f306041840c229cfa24c0e78564273f7f. Tactical and docs checks passed (47029673030 and 47029672958).
 - Added an offline check for v13 blocked-healing output, slot and Bonus Action spending, and its historical UI message. Node.js v22.23.5 passed 38 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the one-slot-per-turn guard shared by the healing spell paths.
+
+## December 3, 2026 Central | Agent C healing slot guard
+
+- Started at verified head 7a0bb9b0579fe4b916887c90196a08732c586ec3. Provenance, tactical and docs checks passed (47037782196, 47037782383, and 47037782214).
+- Added an offline regression for the shared guard's ledger scope and Healing Word's guard-before-spend order. Node.js v22.23.5 passed 39 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, compare the Phase 1V receipt against both cross-spell cast orders and the next-turn boundary.

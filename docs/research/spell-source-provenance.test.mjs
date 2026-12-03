@@ -612,3 +612,26 @@ test('blocked Healing Word reports the helper result and spends the slot and Bon
   const page = readFileSync(new URL('../../pages/encounters/combat.js', import.meta.url), 'utf8');
   assert.match(page, /if \(data\?\.healing\?\.healingPrevented\) \{\s*return .Healing Word was cast, but [^\n]+could not regain Hit Points[^\n]+Bonus Action spent; Action unchanged\./);
 });
+
+test('both historical healing casts use the same one-slot-per-turn ledger check', () => {
+  const migration = readFileSync(new URL('../../sql/20260730_03_tactical_healing_word.sql', import.meta.url), 'utf8');
+  const guard = migration.match(
+    /create or replace function private\.encounter_enforce_spell_slot_cast_turn_v1\([^)]*\)[^$]*as \$\$([\s\S]*?)\$\$;/
+  );
+  assert.ok(guard, 'expected the historical turn guard');
+  assert.match(guard[1], /if not found or coalesce\(v_level,0\)<=0 then return; end if;/);
+  assert.match(guard[1], /from public\.encounters where id=v_p\.encounter_id for update;/);
+  assert.match(guard[1], /l\.encounter_id=v_e\.id\s+and l\.round=v_e\.round\s+and l\.turn_index=v_e\.turn_index\s+and l\.actor_participant_id=v_p\.id\s+and l\.event_type='spell_cast'/);
+  assert.match(guard[1], /coalesce\(nullif\(l\.detail->>'slotLevel',''\)::integer,0\)>0\s+and coalesce\(l\.detail->>'requestId',''\)<>v_request_text/);
+
+  // The v1 wrapper check already pins its call before forwarding to the original resolver.
+  const healingWord = migration.match(
+    /create or replace function public\.encounter_cast_spell_v13\([^)]*\)[^$]*as \$\$([\s\S]*?)\$\$;/
+  );
+  assert.ok(healingWord, 'expected the historical Healing Word resolver');
+  const guardCall = healingWord[1].indexOf(
+    'perform private.encounter_enforce_spell_slot_cast_turn_v1(v_c.id,v_assignment.id,p_request_id);'
+  );
+  const slotSpend = healingWord[1].indexOf('update public.encounter_spell_slots set slots_remaining=slots_remaining-1');
+  assert.ok(guardCall >= 0 && slotSpend > guardCall, 'Healing Word must check the turn before spending');
+});

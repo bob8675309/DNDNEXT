@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C healing slot guard.** The offline crosswalk pins the common turn guard and its ledger scope. Next, compare the Phase 1V receipt against cross-spell ordering in both directions and the behavior on the following turn.
+
 > **December 2, 2026 Central | Agent C blocked Healing Word.** Historical v13 returns the healing block and spends one slot and the Bonus Action. Next, trace the one-slot-per-turn guard shared by the healing spell paths.
 
 > **December 2, 2026 Central | Agent C Chill Touch evidence.** Phase 1Q covers expiry and restored healing. The same-caster refresh and different-caster overlap remain source-only in the reviewed evidence. Next, trace the historical Healing Word blocked-heal path to see whether its resource and result contract differs from Cure Wounds.

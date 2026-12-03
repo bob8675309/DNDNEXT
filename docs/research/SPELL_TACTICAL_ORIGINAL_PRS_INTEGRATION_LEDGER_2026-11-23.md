@@ -200,3 +200,7 @@ The Phase 1Q status (public blob c82e4780887e13ba24cfc4d8df04765d17ef527b) recor
 ### Blocked Healing Word compared with Cure Wounds
 
 The pinned v13 migration (9493093d49324b51557214efd29f6732c3b0d625 in the candidate, #309, and #312) passes through the shared healing helper's result and spends the selected spell slot even when healing is blocked. Healing Word clears the Bonus Action. Cure Wounds clears the Action. The historical combat page reports blocked Healing Word and explicitly says the Action is unchanged. The offline check covers the v13 output, one-slot spend, and Bonus Action write. Current runtime and recovered-source equivalence remain open.
+
+### Common one-slot-per-turn guard
+
+The Phase 1V migration (9493093d49324b51557214efd29f6732c3b0d625 in the candidate, #309 and #312) calls the same guard from the public Cure Wounds wrapper and from Healing Word before its slot spend. The guard skips cantrips, locks the encounter row and checks for a positive-slot spell-cast log entry for the same encounter, round, turn and actor under a different request ID. The offline regression pins the guard scope and Healing Word call order alongside the existing wrapper assertions. Signed cross-spell ordering, current runtime behavior, and recovered-source equivalence remain open.
