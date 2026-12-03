@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `cee58f2088870c92c2325d83cbdb86461d8005d3` |
+| Exact source commit represented by this archive snapshot | `0372ab608e230632ce02e3882c7c278c844214bf` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): preserve newer Sheet after late successful response |
+| Last source commit title | test(c34): isolate the same-character Sheet request generation |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
