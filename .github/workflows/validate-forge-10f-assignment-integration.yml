@@ -9,6 +9,7 @@ on:
       - 'scripts/integration/tranche10f/offer_lifecycle.mjs'
       - 'scripts/browser/forge_10f_assignment_signed_dom.jsx'
       - 'scripts/integration/tranche10f/mounted_assignment.mjs'
+      - 'scripts/integration/tranche10f/original_batch_status.mjs'
       - 'components/AssignItemButton.js'
 permissions:
   contents: read
@@ -105,6 +106,26 @@ jobs:
           export FORGE_BROWSER_CHROME="$CHROME"
           node --check scripts/integration/tranche10f/mounted_assignment.mjs
           node scripts/integration/tranche10f/mounted_assignment.mjs
+      - name: Original batch and current-status suite in successor fixture
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10F_ASSIGNMENT_CONFIRM: DISPOSABLE_AFTER_STAGE4_10E
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C34_LOCAL_URL: http://127.0.0.1:54321
+          C34_P14_SIGNED_CONFIRM: P14_STATUS_LOCAL_SIGNED_ONLY
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_C34_LOCAL_ANON_KEY="$ANON_KEY"
+          node --check scripts/integration/tranche10f/original_batch_status.mjs
+          node scripts/integration/tranche10f/original_batch_status.mjs tr10d-c34-input 2>&1 | tee "$RUNNER_TEMP/tr10f-p14.log"
+          for marker in LOCAL BULK-PENDING BULK-TERMINAL SINGLE UNMAPPED-RED PLAYER REVOKE GM-CANCEL-RACE ATOMIC CONCURRENT-PARITY SIGNED; do
+            grep -q "^PASS P14-${marker}:" "$RUNNER_TEMP/tr10f-p14.log"
+          done
+          grep -q '^PASS TR10F-P14-PRESERVATION:' "$RUNNER_TEMP/tr10f-p14.log"
       - name: Stop and discard disposable database and Auth
         if: always()
         run: |
