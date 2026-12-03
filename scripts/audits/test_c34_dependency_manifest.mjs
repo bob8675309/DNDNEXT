@@ -298,6 +298,18 @@ try {
   assert.equal(positive.closureProven, false);
   assert.equal(positive.bypassAuthorized, false);
   console.log('Repository-tree dependency adapter: 1 positive and 10 negative cases passed');
+  const [modeInput, ...otherInputs] = entries;
+  const executableInputs = [{ ...modeInput, mode: '100755' }, ...otherInputs];
+  git(['update-index', '--index-info'], '100755 ' + modeInput.blob + '\t' + modeInput.path + '\n');
+  const executableTree = git(['write-tree']).trim();
+  assert.notEqual(executableTree, tree);
+  const modeDelta = git(['diff-tree', '-r', '--raw', '--no-abbrev', '--no-renames', tree, executableTree]);
+  assert.equal(modeDelta.trimEnd(),
+    ':100644 100755 ' + modeInput.blob + ' ' + modeInput.blob + ' M\t' + modeInput.path);
+  assert.equal(deriveTreeDelta(entries, executableInputs, {
+    baseTreeOid: tree, headTreeOid: executableTree, baseTruncated: false, headTruncated: false,
+  }), null);
+  console.log('Native Git mode oracle: same-blob executable-bit change is modified; research fallback retained');
   console.log('Native Git oracle assertions passed');
 } finally { rmSync(oracleDir,{recursive:true,force:true}); }
 

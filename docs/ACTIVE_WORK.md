@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, native Git mode comparison
+
+At base `ac302ef6e85af477ca0ff7405746778efbce3d5e`, used the isolated Git fixture to compare two actual trees differing only in one file's executable bit. Git reported a modified path with identical blob IDs. The research verifier returned unresolved for the unsupported mode. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed fallback and bypass denial remain in effect.
+
+Next bounded task: support regular executable files in research tree reconstruction and verify the derived delta against the native mode-only result while preserving full fallback.
+
 ## 2026-12-03 Central — Agent B Cloud, census mode-only fallback
 
 At base `53056202c451e308b7fa326677172d0d40697b07`, used a synthetic base with the same scanner input path and blob but executable mode. The regular-file tree verifier rejected that mode and the scoped comparison left overlap unresolved. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
