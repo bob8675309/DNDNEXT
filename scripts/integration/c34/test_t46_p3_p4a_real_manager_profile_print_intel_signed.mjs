@@ -226,6 +226,12 @@ assert.ok(contract.includes("CREATE OR REPLACE FUNCTION public.c34_t46_get_npc_m
 assert.ok(contract.includes("CREATE OR REPLACE FUNCTION public.c34_t46_get_npc_manager_identity_v1"));
 sql(contract);
 sql("NOTIFY pgrst,'reload schema'");
+const deletePrerequisites = JSON.parse(sql(`SELECT json_build_object(
+  'deleteRpc', to_regprocedure('public.delete_character_v1(uuid)') IS NOT NULL,
+  'characterAdminHelper', to_regprocedure('private.require_character_admin_v1()') IS NOT NULL,
+  'locationRosterHelper', to_regprocedure('private.location_roster_character_id_v1(jsonb)') IS NOT NULL
+)`));
+console.log("T46-P3-P4A-DELETE-CATALOG " + JSON.stringify(deletePrerequisites));
 const sleepUntil=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 for(let n=0;n<30;n++){
  const r=await actors.GM.who.rpc("c34_t46_get_npc_manager_roster_v1");
