@@ -1,3 +1,5 @@
+> Selected the P4B C2 synthetic inventory shape for a separate signed delete case and documented the P1.3 legacy ownership-check caveat. Next, scope a disposable delete runner that preserves P4A foreign keys and exercises inventory, roster and rollback controls. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Exact-head P4A confirmed that inventory_items is absent and all four tracked character foreign keys use NO ACTION. Next: find an existing isolated inventory fixture shape for a separate signed delete case without changing the P4A child constraints. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Added a disposable catalog observation for T46 inventory ownership types and four child-table foreign-key delete actions. Next: verify the exact-head DELETE-SCHEMA receipt and use it to decide the minimum original-source fixture scope. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

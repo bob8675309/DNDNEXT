@@ -187,3 +187,17 @@ The disposable runner now emits a separate `T46-P3-P4A-DELETE-SCHEMA` receipt. I
 The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47123382209/job/144313072778) succeeded at executable commit `06efd1dc9e78a25800f6d0a13978e13046be2f94`. At `2026-12-03T14:10:50.2795102Z` the disposable catalog reported no `inventory_items` table and an empty ownership-column map. It returned one `NO ACTION` character foreign key from each of `character_level_events`, `character_permissions`, `character_progression` and `character_sheets`. The stubbed post-delete case passed at `14:12:15.9982151Z`, and disposable cleanup succeeded.
 
 The minimum separate database case needs synthetic inventory ownership rows, the original roster helper and a synthetic character without dependent child rows for its success path. A second target with a child row can check rollback without weakening existing constraints. The catalog receipt leaves installation, signed authorization and database effects open. The two auxiliary workflows again reported startup failure (47123396594 and 47123393264).
+
+### Synthetic inventory fixture for a separate signed delete case
+
+Compared the following checked-in fixture definitions at `1ce5def83fcfe81c021e1f646e1d7fa7b186c67d`.
+
+| Existing fixture | What it contributes |
+| --- | --- |
+| [T46 P4B C2 merchant buy](../../scripts/integration/c34/candidates/t46_p3_p4b_c2_merchant_buy_pg17.sql) | Synthetic inventory with a UUID primary key and text `owner_type` and `owner_id`. Enables RLS and revokes direct access from public API roles. The same script also installs wallet, recipe and merchant-buy support. |
+| [Forge materializer extension](../../scripts/fixtures/forge_materializer_local_auth_extension_pg17.sql) | Uses the same ownership column types. Its broader setup includes character currency and simplified materializer helpers. |
+| [P1.3 original merchant inventory extension](../../scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql) | Preserves two ownership checks. The older `NOT VALID` check still applies to new rows, and the fixture explicitly verifies rejection of a new `character`-owned item. |
+
+Use the P4B inventory definition and access restrictions as the reference for a standalone disposable delete fixture. Seed `npc` and `merchant` rows for the target, a `player` row with the same owner ID, and an `npc` row for another owner. These controls distinguish the delete predicate's owner-type filter from its owner-ID filter. Keep a synthetic `character`-owned row as a separately labeled predicate case if needed. Its insertion uses the reduced fixture shape, and the P1.3 source independently records the legacy insertion constraint.
+
+Keep the four P4A foreign keys as observed. For the rollback case, seed a tracked child row and verify that the blocked character delete leaves both the inventory and roster intact. Use the checked-in original roster helper and cover string and object entries. This receipt is a source comparison. Signed delete authorization, effects and rollback still require an executable disposable case.
