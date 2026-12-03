@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `ac302ef6e85af477ca0ff7405746778efbce3d5e` |
+| Exact source commit represented by this archive snapshot | `17c1d967352a6cd33706fec89cab689d7a9a2408` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): retain fallback for census mode-only changes |
+| Last source commit title | test(ci): compare executable-bit changes with native Git |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
