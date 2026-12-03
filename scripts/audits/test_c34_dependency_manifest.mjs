@@ -1210,13 +1210,22 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       ':160000 160000 ' + base + ' ' + newTarget + ' M\0candidate.md\0',
     ));
     assert.equal(parseRawBlobChanges(gitlinkUpdate), null);
+    const mixedTree = (blob, target) => str(['mktree'],
+      '100644 blob ' + blob + '\tcandidate.md\n' +
+      '160000 commit ' + target + '\tfixture-submodule\n');
+    const mixedUpdate = diff(commit(mixedTree(a, base)), commit(mixedTree(b, newTarget)));
+    assert.deepEqual(mixedUpdate, Buffer.from(
+      ':100644 100644 ' + a + ' ' + b + ' M\0candidate.md\0' +
+      ':160000 160000 ' + base + ' ' + newTarget + ' M\0fixture-submodule\0',
+    ));
+    assert.equal(parseRawBlobChanges(mixedUpdate), null);
     assert.equal(parseRawBlobChanges(diff(commit(tree('100755','blob',a)),commit(tree('100755','blob',b)))),null);
     const row=':100644 100644 '+a+' '+b+' M\0candidate.md\0';
     assert.equal(parseRawBlobChanges(Buffer.from(row.slice(0,-1))),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row+row)),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row.replace(a,'0'.repeat(40)))),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row.replace(b,a))),null);
-    console.log('Native raw Git evidence: 11 assertions; regular blob identity only, closure unresolved');
+    console.log('Native raw Git evidence: 13 assertions; regular blob identity only, closure unresolved');
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
 

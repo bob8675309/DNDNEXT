@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, mixed raw Git diff
+
+Native Git emitted a regular file modification followed by a gitlink target update. The parser rejected the whole diff. Node 22.23.5 passed the manifest suite, including 13 raw Git assertions and the pinned 2,392-file tree comparison. Required-status policy (HTTP 403) and runtime closure remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify the complete regular-only multi-path positive case in the same parser fixture.
+
 ## 2026-12-03 Central — Agent B Cloud, raw Git gitlink target update
 
 At base `49e6b03913bace104f77ee3dcbc238273f289e45`, added an exact NUL-delimited Git diff assertion for a gitlink that changes target while keeping its path and mode. The raw blob-change parser rejected the record. Node 22.23.5 passed the manifest suite, all 11 raw-evidence assertions, and the pinned 2392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
