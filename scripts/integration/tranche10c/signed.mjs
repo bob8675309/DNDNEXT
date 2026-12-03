@@ -51,8 +51,15 @@ export async function runGlobalAcceptance(context) {
  }, id);
 
  await goto("gm");
+ // Wait for the original manager role and owner inventory to finish loading.
+ // A pre-role ownerMeta result may be replaced when isAdmin changes.
+ const manageLink = route.getByRole("link", {name:"Manage in NPC page", exact:true});
+ await manageLink.waitFor({state:"visible"});
+ assert.equal(await manageLink.getAttribute("href"), "/npcs?focus=" + encodeURIComponent("npc:" + character));
+ await visible(route, item).first().waitFor({state:"visible"});
  const profileOpener = await open.elementHandle();
- await openCharacter(name);
+ await profileOpener.click();
+ await expectProfile(name);
  await visible(dialog, managerSecret).waitFor();
  await story.waitFor();
  assert.equal(await story.inputValue(), privateStory);
@@ -63,7 +70,16 @@ export async function runGlobalAcceptance(context) {
  await dialog.waitFor({state:"detached"});
  // The original overlay restores focus in a passive effect cleanup, which
  // can run after React removes the dialog from the DOM.
- await page.waitForFunction(button => button === document.activeElement, profileOpener);
+ try {
+  await page.waitForFunction(button => button === document.activeElement, profileOpener);
+ } catch (error) {
+  console.error("TR10C focus diagnostic:", await profileOpener.evaluate(button => ({
+   originalConnected:button.isConnected,
+   originalFocused:button === document.activeElement,
+   currentTag:document.activeElement?.tagName || null,
+  })));
+  throw error;
+ }
  assert.equal(await open.evaluate(node => node === document.activeElement), true);
  await profileOpener.dispose();
  await openCharacter(name);

@@ -710,3 +710,8 @@ Continued from `10592422117f77e0ac5db2eff2ac3bd4c6b6ee32`. Reproduced unearned E
 ## 2026-12-03 Central — isolated 10A browser routing candidate (unverified at publication)
 
 Owner priority: urgent full Forge gate, then 10F integration before multiclass. Work branch `agent/forge-10a-route-isolation-20261203` from primary `beb69e4dcea976551e78491a6edb25d121d823f8`, main `be1b20d9`, independent 10F `25553b88`. Observed prior signed RED at job 144347301210 after original editor, teardown green. Added one stable context route owner, focused pure route-unit controls, and scratch-only exact original 10A–C workflow job. Original source and handoffs archived with successor chains. See [dossier](research/I2J_FORGE_10A_ROUTE_OWNERSHIP_2026-12-03.md). Signed candidate results pending, not release approval. No hosted SQL, gameplay, agent, paid, main, deployment or merge operation. Next inspect actual job and preserve all original signed assertions; reconcile 10F only after coordinated review.
+
+
+## 2026-12-03 Central — isolated route GREEN, focus follow-up
+
+`156064dac8ef04338151cffb09b4e0a9849c4a8c` [job 144440434924](https://github.com/bob8675309/DNDNEXT/actions/runs/47158878619/job/144440434924) passed six unit, six signed 10A and five signed 10B witnesses, custody and teardown. 10C focus timed out before first marker. Original inventory role/ownerMeta reload is a possible cause; successor awaits actual manager link and inventory item, exact opener click and unchanged restoration assertion. Original source and handoff preimages retained. [Dossier](research/I2J_FORGE_10A_ROUTE_OWNERSHIP_2026-12-03.md). No app or production changes. Next inspect exact signed result.
