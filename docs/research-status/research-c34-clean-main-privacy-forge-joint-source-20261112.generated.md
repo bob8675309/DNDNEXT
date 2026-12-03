@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `c406bcf0431d9e0475e1477752bb9be0a880be84` |
+| Exact source commit represented by this archive snapshot | `661cc4b5a4fbdd40b21c18a421d71c5a13fcb73a` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): record signed same-character Sheet reload receipt |
+| Last source commit title | docs(c34): distinguish auxiliary pre-job failures from signed CI |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
