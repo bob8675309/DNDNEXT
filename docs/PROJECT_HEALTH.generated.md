@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-03T18:33:20Z | agent/forge-canonical-integration-20261203 (27d6ad670fd43285860712cbd7b883c62a8c37c8) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-12-03T18:37:35Z | agent/forge-canonical-integration-20261203 (b05e5af6d4baecc423c787de4c6144019c7e69f7) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

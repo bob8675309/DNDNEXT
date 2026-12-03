@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/forge-canonical-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `27d6ad670fd43285860712cbd7b883c62a8c37c8` |
+| Exact source commit represented by this archive snapshot | `b05e5af6d4baecc423c787de4c6144019c7e69f7` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | ci(forge): verify canonical integration against combined source |
-| Files changed relative to main | 493 (171 non-docs; 322 docs) |
-| Last source commit | 9 files (2 non-docs; 7 authored docs) |
+| Last source commit title | ci(forge): admit canonical candidate to signed immutable creation |
+| Files changed relative to main | 494 (171 non-docs; 323 docs) |
+| Last source commit | 6 files (2 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,15 +17,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-forge-immutable-creation-replay.yml`
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
-- `.github/workflows/validate-i2j-clean-main-option-a.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_CANONICAL_INTEGRATION_2026-12-03.md`
+- `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/forge-canonical-prior-handoffs/710b1b19-ACTIVE_WORK.md`
-- `docs/research/forge-canonical-prior-handoffs/710b1b19-HANDOFF_LOG.md`
+- `docs/research/forge-canonical-prior-handoffs/710b1b19-validate-forge-immutable-creation-replay.yml`
 
 ## Research-branch change inventory versus main
 
@@ -79,7 +76,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I1_J_KHORAVAR_ORIGINAL_SKILL_VERSATILITY_SIGNED_RESEARCH_2026-11-10.md`
 - `docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md`
 - `docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md`
-- … 443 more
+- … 444 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
