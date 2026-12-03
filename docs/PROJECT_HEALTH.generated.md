@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-03T17:45:38Z | agent/forge-10a-route-isolation-20261203 (d99cee13317b0c3669bf7d911b8424eccbc9d38b) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-12-03T18:00:25Z | agent/forge-10f-combined-20261203 (d99cee13317b0c3669bf7d911b8424eccbc9d38b) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
