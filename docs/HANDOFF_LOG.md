@@ -1940,3 +1940,9 @@ Next bounded task: verify that census traversal evidence is bound to its Git tre
 At base `d5e6e3a52d3e18c3ccf1a90b960d7539b7f0ec25`, bound the scoped census comparison to both its pinned commit and tree. The matching historical census diff reported the scanner overlap. The workflow-only diff and separate commit and tree mismatches returned no overlap determination. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: verify that a truncated diff cannot produce a scoped overlap determination even with matching head and tree.
+
+## 2026-12-02 Central — Agent B Cloud, truncated census diff
+
+At base `0d74983a5430c649c359b4ddcbeb756c1498e0c6`, passed a truncated historical tree inventory through the existing delta verifier. The verifier returned no diff, and the scoped census comparison left overlap unresolved despite matching commit and tree identities. Node 22.23.5 passed the manifest suite and 2392-file custody check. Full signed validation remains the fallback with bypass disabled. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task: verify that the same missing path is rejected when truncation is not declared, by passing the existing tree-identity mismatch result through the census comparison.

@@ -384,7 +384,9 @@ const historicalCensusDiff = (() => {
  assert.equal(result.bypassAuthorized,false);
  assert.equal(result.recommendation,'full');
  console.log('Pinned historical census delta verified; dependency closure unresolved');
- return { head: headId, tree: expected.headTreeOid, changes: diff };
+ const truncatedChanges = deriveTreeDelta(a, b.slice(1), { ...expected, headTruncated: true });
+ assert.equal(truncatedChanges, null);
+ return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -2166,7 +2168,7 @@ console.log('Pinned workflow-only diff is disjoint from the census inventory; fu
 function assessCensusDiffHead(diff) {
   const matches = diff.head === traversalCommit && diff.tree === traversalTree;
   return {
-    overlaps: matches && traversalDependencies.inventoryValid
+    overlaps: matches && traversalDependencies.inventoryValid && Array.isArray(diff.changes)
       ? diff.changes.filter(({ path }) => historicalDependencyPaths.has(path))
       : null,
     closureProven: false,
@@ -2186,3 +2188,10 @@ for (const [diff, overlaps] of [
   });
 }
 console.log('Pinned census diff binding: matching head accepted; three cross-revision cases rejected');
+
+
+const truncatedCensusDiff = { ...historicalCensusDiff, changes: historicalCensusDiff.truncatedChanges };
+assert.deepEqual(assessCensusDiffHead(truncatedCensusDiff), {
+  overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+console.log('Pinned truncated census diff: matching head and tree leave overlap unresolved');
