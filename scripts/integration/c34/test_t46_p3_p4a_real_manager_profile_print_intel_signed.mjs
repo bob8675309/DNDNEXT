@@ -36,7 +36,9 @@ assert.ok(fs.existsSync(nextBin),"Pinned Next.js npm ci required");
 const require=createRequire(path.join(env.C33_BROWSER_TOOL_ROOT,"t46-p2-playwright-anchor.cjs"));
 const {chromium}=require("playwright-core");
 const gitBlob=b=>crypto.createHash("sha1").update(Buffer.concat([Buffer.from("blob "+b.length+"\0"),b])).digest("hex");
+const deleteSourcePath="sql/20260617_02_npc_forge_foundation_v1.sql";
 const immutable={
+ [deleteSourcePath]:"76b57620d3dfcc5b91b6983f5e838df1c97f2377",
  "scripts/integration/c34/fixtures/forge_creation_replay_local_auth_pr351_pg17.sql":"aa701c679712475cd4f04d4e0a01fedc4616bafa",
  "scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql":"12612c4acbe861817037e1ab5a79ddb7c40a55e9",
  "scripts/integration/c34/sources/02_npc_profile_stage1.sql":"9dfe44eee49df6ead8c8ccfc7a0454a996b8bee3",
@@ -257,6 +259,12 @@ const deleteSchema = JSON.parse(sql(`SELECT json_build_object(
   ), '[]'::json)
 )`));
 console.log("T46-P3-P4A-DELETE-SCHEMA " + JSON.stringify(deleteSchema));
+const deleteSource=original[deleteSourcePath];
+const deleteAcl=deleteSource.match(/^(?:revoke all|grant execute) on function public\.delete_character_v1\(uuid\) (?:from|to) .+;$/gm);
+assert.equal(deleteAcl?.length,2,"Missing original delete RPC grants");
+sql("BEGIN; "+fn(deleteSource,"public.delete_character_v1")+"; "+deleteAcl.join(" ")+
+ " NOTIFY pgrst,'reload schema'; COMMIT;");
+
 const sleepUntil=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 for(let n=0;n<30;n++){
  const r=await actors.GM.who.rpc("c34_t46_get_npc_manager_roster_v1");
@@ -719,7 +727,58 @@ try{
  assert.deepEqual(errors,[],"Actual manager runtime failure "+serverLog.slice(-4500));
  assert.ok(offsite.every(x=>x.startsWith("https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/")),
   "Unexpected external browser calls "+JSON.stringify(offsite.slice(0,5)));
+
+ // Exercise original delete with signed actors after the browser checks.
+ sql(fn(deleteSource,"private.require_character_admin_v1"));
+ sql(fn(deleteSource,"private.location_roster_character_id_v1"));
+ sql(`CREATE TABLE public.inventory_items (
+   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), owner_type text, owner_id text
+ );
+ ALTER TABLE public.inventory_items ENABLE ROW LEVEL SECURITY;
+ REVOKE ALL ON public.inventory_items FROM PUBLIC,anon,authenticated;`);
+ const deletable=randomUUID();
+ const blocked=randomUUID();
+ const location=9746001;
+ const survivors=[{id:ids.npc,label:"keeper"},ids.merchant];
+ const blockedEntry={id:blocked,label:"blocked"};
+ const roster=[deletable,survivors[0],blockedEntry,{id:deletable},survivors[1]];
+ sql(`INSERT INTO public.characters(id,name,kind) VALUES
+   (${q(deletable)},'T46 disposable delete','npc'), (${q(blocked)},'T46 disposable blocked','npc');
+ INSERT INTO public.character_sheets(character_id,sheet) VALUES (${q(blocked)},'{}');
+ INSERT INTO public.locations(id,npcs) VALUES (${location},${lit(JSON.stringify(roster))});
+ INSERT INTO public.inventory_items(owner_type,owner_id) VALUES
+   ('npc',${q(deletable)}), ('merchant',${q(deletable)}), ('player',${q(deletable)}),
+   ('npc',${q(blocked)});`);
+ const deleteSnapshot=()=>JSON.parse(sql(`SELECT jsonb_build_object(
+   'characters',(SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id) FROM public.characters c
+     WHERE id IN (${q(deletable)},${q(blocked)})),
+   'sheet',(SELECT to_jsonb(s) FROM public.character_sheets s WHERE character_id=${q(blocked)}),
+   'inventory',(SELECT jsonb_agg(to_jsonb(i) ORDER BY i.id) FROM public.inventory_items i),
+   'roster',(SELECT npcs FROM public.locations WHERE id=${location})
+ )`));
+ const beforeDelete=deleteSnapshot();
+ const deleteCharacter=(actor,id)=>invoke(actor.who,"delete_character_v1",{p_character_id:id});
+ const denied=await deleteCharacter(actors.OUTSIDER,deletable);
+ assert.equal(denied.error?.code,"42501",JSON.stringify(denied.error));
+ assert.deepEqual(deleteSnapshot(),beforeDelete,"Non-admin delete modified fixture state");
+ const rollback=await deleteCharacter(actors.ADMIN,blocked);
+ assert.equal(rollback.error?.code,"23503",JSON.stringify(rollback.error));
+ assert.deepEqual(deleteSnapshot(),beforeDelete,"Blocked delete modified fixture state");
+ const deleted=await deleteCharacter(actors.ADMIN,deletable);
+ assert.ifError(deleted.error);
+ assert.deepEqual(deleted.data,{
+  ok:true,character_id:deletable,character_name:"T46 disposable delete",
+  inventory_items_deleted:2,location_rosters_cleaned:1
+ });
+ assert.deepEqual(deleteSnapshot(),{
+  characters:beforeDelete.characters.filter(row=>row.id!==deletable),
+  sheet:beforeDelete.sheet,
+  inventory:beforeDelete.inventory.filter(row=>row.owner_id!==deletable||row.owner_type==="player"),
+  roster:[survivors[0],blockedEntry,survivors[1]]
+ });
+ console.log("PASS T46-P3-P4A-SIGNED-DELETE: non-admin denial, foreign-key rollback, inventory and roster cleanup");
  console.log("PASS T46-P3-P4A combined real manager+held PR345 Profile/Creator+T46 per-user intel+both PDF guards+merchant Profile->Shop->Profile, signed; town/full parity still open, production HOLD.");
+
 }finally{
  if(browser)await browser.close().catch(()=>{});
  if(server){

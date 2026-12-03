@@ -215,3 +215,5 @@ Pin the [foundation source](../../sql/20260617_02_npc_forge_foundation_v1.sql) t
 | Admin on a target without child rows | Exact success receipt with two inventory deletions and one affected location, even if the location contains both target roster representations. Verify character absence, both inventory controls, and the order and contents of the surviving roster entries. |
 
 Use distinct synthetic targets for rollback and success and read postconditions through the runner's existing disposable PostgreSQL helper after each signed RPC returns. The scoped source comparison leaves installation and all three runtime assertions pending.
+
+The runner now registers the pinned public RPC before browser startup so PostgREST can refresh its schema cache. It installs the original helpers and synthetic rows after the browser assertions. The inventory fixture uses only the ID and ownership columns consumed by this RPC. The signed success assertion uses the existing `ADMIN` account, and the rollback and denial assertions compare complete fixture snapshots. Exact-head signed execution is pending.

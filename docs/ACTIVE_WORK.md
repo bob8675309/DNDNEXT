@@ -1,3 +1,5 @@
+> Added the P4A signed NPC delete assertions for denial, rollback and cleanup. Next, verify the exact-head SIGNED-DELETE marker and disposable teardown in GitHub Actions. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Identified the exact delete RPC source boundary and the signed denial, rollback and success assertions for P4A. Next, implement the isolated assertion block after the existing browser cases. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Selected the P4B C2 synthetic inventory shape for a separate signed delete case and documented the P1.3 legacy ownership-check caveat. Next, scope a disposable delete runner that preserves P4A foreign keys and exercises inventory, roster and rollback controls. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
