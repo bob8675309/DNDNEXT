@@ -2402,3 +2402,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - T46 delete dependency comparison found reduced roster decoding, non-cascading references on the standard seed and unverified inventory table availability. Next: observe inventory ownership columns and child foreign-key delete actions in the disposable catalog. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Added a disposable catalog observation for T46 inventory ownership types and four child-table foreign-key delete actions. Next: verify the exact-head DELETE-SCHEMA receipt and use it to decide the minimum original-source fixture scope. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Exact-head P4A confirmed that inventory_items is absent and all four tracked character foreign keys use NO ACTION. Next: find an existing isolated inventory fixture shape for a separate signed delete case without changing the P4A child constraints. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

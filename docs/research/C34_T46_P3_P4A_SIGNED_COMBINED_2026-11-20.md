@@ -181,3 +181,9 @@ The fixture roster helper extracts an object ID only. The original also accepts 
 A bounded first signed database case can use a synthetic character without those child rows and separate synthetic inventory and roster controls once the catalog prerequisites are verified. A browser case with an actual Sheet requires separate evidence for the intended child-row lifecycle. This review used checked-in source only.
 
 The disposable runner now emits a separate `T46-P3-P4A-DELETE-SCHEMA` receipt. Its read-only catalog query reports inventory table presence, declared types of the two ownership columns, and delete actions for foreign keys from the four tracked child tables to characters. Missing objects are represented by false or empty collections. The observation reads no application rows and leaves the schema intact. Exact-head runtime output is pending.
+
+### Delete schema runtime receipt
+
+The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47123382209/job/144313072778) succeeded at executable commit `06efd1dc9e78a25800f6d0a13978e13046be2f94`. At `2026-12-03T14:10:50.2795102Z` the disposable catalog reported no `inventory_items` table and an empty ownership-column map. It returned one `NO ACTION` character foreign key from each of `character_level_events`, `character_permissions`, `character_progression` and `character_sheets`. The stubbed post-delete case passed at `14:12:15.9982151Z`, and disposable cleanup succeeded.
+
+The minimum separate database case needs synthetic inventory ownership rows, the original roster helper and a synthetic character without dependent child rows for its success path. A second target with a child row can check rollback without weakening existing constraints. The catalog receipt leaves installation, signed authorization and database effects open. The two auxiliary workflows again reported startup failure (47123396594 and 47123393264).
