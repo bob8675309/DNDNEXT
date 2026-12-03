@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/validate-forge-10f-assignment-integration.yml'
       - 'scripts/integration/tranche10f/assignment.mjs'
+      - 'scripts/integration/tranche10f/offer_lifecycle.mjs'
       - 'components/AssignItemButton.js'
 permissions:
   contents: read
@@ -93,6 +94,8 @@ jobs:
           rm -- "$RUNNER_TEMP/tr10d-env"
           export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
           node scripts/integration/tranche10f/assignment.mjs
+          node --check scripts/integration/tranche10f/offer_lifecycle.mjs
+          node scripts/integration/tranche10f/offer_lifecycle.mjs
       - name: Stop and discard disposable database and Auth
         if: always()
         run: |
