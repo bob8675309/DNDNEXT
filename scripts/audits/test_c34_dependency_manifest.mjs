@@ -414,8 +414,18 @@ const historicalCensusDiff = (() => {
    ...expected, baseTreeOid: nativeTreeOid(baseWithRemovedInput),
  });
  assert.deepEqual(removedInputChanges, [{ path: removedPath, status: 'removed' }]);
+ const baseBeforeRename = b.map(entry => entry.path === inputPath
+   ? { ...entry, path: removedPath }
+   : entry);
+ const renameChanges = deriveTreeDelta(baseBeforeRename, b, {
+   ...expected, baseTreeOid: nativeTreeOid(baseBeforeRename),
+ });
+ assert.deepEqual(renameChanges, [
+   { path: inputPath, status: 'added' },
+   { path: removedPath, status: 'removed' },
+ ]);
  return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges, omittedChanges,
-   inputChanges, addedInputChanges, removedInputChanges };
+   inputChanges, addedInputChanges, removedInputChanges, renameChanges };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -2258,3 +2268,12 @@ assert.deepEqual(assessCensusDiffHead(censusRemovedInputDiff), {
   overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
 });
 console.log('Pinned census removed-input diff: head-only evidence leaves overlap unresolved');
+
+
+const censusRenameDiff = { ...historicalCensusDiff, changes: historicalCensusDiff.renameChanges };
+assert.ok(historicalDependencyPaths.has(censusRenameDiff.changes[0].path));
+assert.ok(!historicalDependencyPaths.has(censusRenameDiff.changes[1].path));
+assert.deepEqual(assessCensusDiffHead(censusRenameDiff), {
+  overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+console.log('Pinned census rename diff: removal and addition leave overlap unresolved');

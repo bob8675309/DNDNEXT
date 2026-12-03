@@ -1970,3 +1970,9 @@ Next bounded task: verify conservative handling of a removed scanner input that 
 At base `56bf4f48644c69f58935bd639debfc9454ac5771`, confirmed the prior exact-head checks passed. Added a synthetic base with an eligible scanner input absent from the pinned head. The verified delta reported the removal, and the head-only comparison left overlap unresolved. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: verify the same conservative fallback for a rename represented as a removal and addition.
+
+## 2026-12-03 Central — Agent B Cloud, census rename fallback
+
+At base `c2c3d84cb95116a1b37d13b9572a6b1735a6ea52`, used a synthetic base with an unchanged blob at a previous eligible path. The pinned head delta reported a removal and addition. The head-only comparison left overlap unresolved even though the destination was an observed scanner input. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify that the tree delta detects a mode-only change at an observed scanner input.
