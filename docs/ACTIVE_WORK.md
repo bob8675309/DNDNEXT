@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, shared native unsupported-mode regressions
+
+At base `a069ae3243b5a8436083897fcd0e29eef4efcb4c`, consolidated the symlink and gitlink rejection checks. Each fixture still verifies its own native Git evidence, rejects tree reconstruction, and returns unresolved with the unsupported mode on either side of the delta. Node 22.23.5 passed the manifest suite and pinned 2392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to add a native Git regression for a gitlink target update with stable path and mode.
+
 ## 2026-12-03 Central — Agent B Cloud, native Git gitlink boundary
 
 At base `3b1765b824779b8f08a211777e15415baa7fe9e3`, built a native tree containing a gitlink to a local fixture commit. Git reported the added commit entry. The regular-file verifier rejected reconstruction and returned unresolved for both addition and removal. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.

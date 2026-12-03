@@ -317,15 +317,6 @@ try {
   const symlinkTree = git(['write-tree']).trim();
   assert.equal(git(['diff-tree', '-r', '--raw', '--no-abbrev', '--no-renames', executableTree, symlinkTree]).trimEnd(),
     ':100755 120000 ' + modeInput.blob + ' ' + modeInput.blob + ' T\t' + modeInput.path);
-  assert.equal(nativeTreeOid(symlinkInputs), null);
-  const symlinkDelta = {
-    baseTreeOid: executableTree, headTreeOid: symlinkTree, baseTruncated: false, headTruncated: false,
-  };
-  assert.equal(deriveTreeDelta(executableInputs, symlinkInputs, symlinkDelta), null);
-  assert.equal(deriveTreeDelta(symlinkInputs, executableInputs, {
-    ...symlinkDelta, baseTreeOid: symlinkTree, headTreeOid: executableTree,
-  }), null);
-  console.log('Native Git symlink oracle: type change detected; research delta unresolved in both directions');
   git(['read-tree', tree]);
   const gitlinkPath = 'fixture-submodule';
   git(['update-index', '--index-info'], '160000 ' + head + '\t' + gitlinkPath + '\n');
@@ -335,16 +326,19 @@ try {
   assert.equal(git(['diff-tree', '-r', '--name-status', '--no-renames', tree, gitlinkTree]).trimEnd(),
     'A\t' + gitlinkPath);
   const gitlinkInputs = [...entries, { path: gitlinkPath, mode: '160000', blob: head }];
-  assert.equal(nativeTreeOid(gitlinkInputs), null);
-  for (const [before, after, baseTreeOid, headTreeOid] of [
-    [entries, gitlinkInputs, tree, gitlinkTree],
-    [gitlinkInputs, entries, gitlinkTree, tree],
+  for (const [kind, regularInputs, unsupportedInputs, regularTree, unsupportedTree] of [
+    ['symlink', executableInputs, symlinkInputs, executableTree, symlinkTree],
+    ['gitlink', entries, gitlinkInputs, tree, gitlinkTree],
   ]) {
-    assert.equal(deriveTreeDelta(before, after, {
-      baseTreeOid, headTreeOid, baseTruncated: false, headTruncated: false,
-    }), null);
+    assert.equal(nativeTreeOid(unsupportedInputs), null, kind + ' tree reconstruction');
+    assert.equal(deriveTreeDelta(regularInputs, unsupportedInputs, {
+      baseTreeOid: regularTree, headTreeOid: unsupportedTree, baseTruncated: false, headTruncated: false,
+    }), null, kind + ' in head tree');
+    assert.equal(deriveTreeDelta(unsupportedInputs, regularInputs, {
+      baseTreeOid: unsupportedTree, headTreeOid: regularTree, baseTruncated: false, headTruncated: false,
+    }), null, kind + ' in base tree');
+    console.log('Native Git ' + kind + ' oracle: research delta unresolved in both directions');
   }
-  console.log('Native Git gitlink oracle: commit entry rejected in both delta directions');
   console.log('Native Git oracle assertions passed');
 } finally { rmSync(oracleDir,{recursive:true,force:true}); }
 
