@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C Healing Word sight.** The offline check pins how the original targeting helper classifies obstruction on the hex line. Next, review existing evidence for a clear in-range target versus an obstructed target at the same distance.
+
 > **December 3, 2026 Central | Agent C Healing Word distance.** The offline check pins the shared five-feet-per-hex conversion and the 12/13-hex boundary. Next, trace how the original targeting helper determines obstruction for Healing Word.
 
 > **December 3, 2026 Central | Agent C Healing Word targeting.** The offline crosswalk distinguishes self-targeting from sight and range checks on another target. Next, compare the shared distance helper with the 60-foot boundary and its historical fixture evidence.

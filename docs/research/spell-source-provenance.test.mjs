@@ -769,7 +769,7 @@ test('historical Healing Word treats self as distance zero and checks other targ
   assert.ok(body.indexOf('v_healing:=public.encounter_apply_healing_internal_v1') > targeting.index);
 });
 
-test('the historical targeting helper maps Healing Word’s 60-foot boundary to 12 hexes', () => {
+test('the historical targeting helper preserves Healing Word range and sight inputs', () => {
   const migration = readFileSync(new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url));
   const blob = createHash('sha1').update('blob ' + migration.length + '\0').update(migration).digest('hex');
   assert.equal(blob, '711c3fee3138450b184cd95096138fca31de7e0e');
@@ -783,4 +783,9 @@ test('the historical targeting helper maps Healing Word’s 60-foot boundary to 
   const feetPerHex = Number(distance[1]);
   assert.equal(12 * feetPerHex, 60);
   assert.equal(13 * feetPerHex, 65);
+  assert.match(body, /v_line := public\.encounter_hex_line_internal_v1\(v_a\.q,v_a\.r,v_t\.q,v_t\.r\);/);
+  assert.match(body, /for v_cell in select value from jsonb_array_elements\(v_line\) loop\s*v_index := v_index\+1;\s*if v_index=1 then continue; end if;/);
+  assert.match(body, /where map_id=v_e\.map_id and q=v_q and r=v_r/);
+  assert.match(body, /if v_obj\.blocks_los or v_obj\.cover_level='total' then\s*v_blocked:=true;/);
+  assert.match(body, /'hasLineOfSight',not v_blocked,\s*'coverLevel',case when v_blocked then 'total' else v_cover end/);
 });

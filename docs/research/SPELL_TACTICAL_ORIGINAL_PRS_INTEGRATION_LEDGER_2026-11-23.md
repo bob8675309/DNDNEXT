@@ -256,3 +256,7 @@ The pinned v13 migration (9493093d49324b51557214efd29f6732c3b0d625 in the candid
 ### Healing Word distance boundary
 
 The original targeting migration (711c3fee3138450b184cd95096138fca31de7e0e in the candidate, #309 and #312) derives axial hex distance from participant coordinates and returns five feet per hex. The offline check pins that projection. For clear targets at 12 and 13 hexes, v13's strict greater-than-60 range check distinguishes 60 feet from 65 feet. The reviewed Phase 1V summary and Start/Resume fixture do not capture that pair. No new runtime case ran.
+
+### Healing Word line-of-sight input
+
+The pinned targeting migration (711c3fee3138450b184cd95096138fca31de7e0e in the candidate, #309 and #312) walks the hex line after skipping the caster's starting hex. It checks objects on the encounter map and marks sight blocked when an object blocks line of sight or provides total cover. Partial cover is recorded separately. The helper projects the result as hasLineOfSight, which v13 checks before healing another target. The offline regression verifies this source chain. A current-runtime pair with equal distance and different obstruction remains open.

@@ -713,3 +713,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 90df6d8e46bd2f8ca82a930bc1adca71683913d5. Provenance, tactical and docs checks passed (47199826668, 47199826875, and 47199826722).
 - Pinned the original axial distance and feet conversion with the 12/13-hex boundary. Node.js v22.23.5 passed 47 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the original obstruction path for Healing Word.
+
+## December 3, 2026 Central | Agent C Healing Word sight
+
+- Started at verified head 0821ad296465ad5d213849917b55cc47993df7d1. Provenance, tactical, and docs checks passed (47210545812, 47210545870, and 47210545843).
+- Extended the historical targeting source check to cover line traversal, encounter map scope, obstruction and result projection. Node.js v22.23.5 passed 47 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, check existing fixture evidence for clear and obstructed targets at equal range.
