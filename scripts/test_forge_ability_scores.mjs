@@ -73,6 +73,19 @@ test("Both six-result 4d6 utilities agree with the Forge pool", () => {
   stream.complete();
 });
 
+test("A known roll contributes to only one score in canonical ability order", () => {
+  const pool = [{ id: "mira-one", total: 15 }, { id: "mira-two", total: 12 }, { total: 18 }];
+  const allocation = { cha: "mira-one", con: "obsolete", dex: "mira-two", str: "mira-one", wis: "" };
+  assert.deepEqual(abilityScoresFromRollAllocation(pool, allocation),
+    { str: 15, dex: 12, con: 10, int: 10, wis: 10, cha: 10 });
+});
+
+test("Different roll IDs with the same total contribute independent scores", () => {
+  const pool = [{ id: "mira-one", total: 14 }, { id: "mira-two", total: 14 }];
+  assert.deepEqual(abilityScoresFromRollAllocation(pool, { str: "mira-one", dex: "mira-two" }),
+    { str: 14, dex: 14, con: 10, int: 10, wis: 10, cha: 10 });
+});
+
 test("Point Buy uses the nonlinear prices and permits exactly 27 points", () => {
   const starting = emptyPointBuyScores();
   assert.deepEqual(starting, { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 });

@@ -114,9 +114,24 @@ export function defaultRollAllocation() {
   return {};
 }
 
+export function normalizeRollAllocation(pool = [], allocation = {}) {
+  const availableIds = new Set(pool.map((roll) => roll?.id).filter((id) => typeof id === "string" && id.length > 0));
+  const normalized = {};
+  // The first slot in ability order keeps a roll claimed by multiple slots.
+  for (const ability of ABILITY_KEYS) {
+    const rollId = allocation?.[ability];
+    if (availableIds.delete(rollId)) normalized[ability] = rollId;
+  }
+  return normalized;
+}
+
 export function abilityScoresFromRollAllocation(pool = [], allocation = {}) {
-  const byId = new Map(pool.map((roll) => [roll.id, roll.total]));
-  return Object.fromEntries(ABILITY_KEYS.map((ability) => [ability, Number(byId.get(allocation[ability]) || 10)]));
+  const normalized = normalizeRollAllocation(pool, allocation);
+  const byId = new Map(pool.map((roll) => [roll?.id, roll?.total]));
+  return Object.fromEntries(ABILITY_KEYS.map((ability) => {
+    const rollId = normalized[ability];
+    return [ability, rollId ? Number(byId.get(rollId) || 10) : 10];
+  }));
 }
 
 export function flexibleAbilityBoosts(baseScores = {}, boosts = {}) {

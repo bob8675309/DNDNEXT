@@ -82,16 +82,20 @@ export function verifyReferences(m, originals, held, baseline) {
  }
 }
 
-export function verifyRuntimeIndex(index, expected, controller, read = readFileSync) {
- const { path, candidate, candidateSuccessor, priorCandidatePath } = controller;
- assert.equal(path, "components/useNpcForgeController.js");
- assert.equal(gitBlob(read(priorCandidatePath)), candidate, "Original controller archive differs");
+export function verifyRuntimeIndex(index, expected, approved, read = readFileSync) {
  const entries = index.toString().split("\0");
- const current = `100644 ${candidateSuccessor} 0\t${path}`;
- const position = entries.indexOf(current);
- assert.notEqual(position, -1, "Approved controller successor is absent from the index");
- // Recover the original protected digest by replacing just the verified successor row.
- entries[position] = `100644 ${candidate} 0\t${path}`;
+ for (const { path, candidate, candidateSuccessor, priorCandidatePath, next } of approved) {
+  assert.equal(gitBlob(read(priorCandidatePath)), candidate, "Original runtime archive differs: " + path);
+  let approvedBlob = candidateSuccessor;
+  for (let successor = next; successor; successor = successor.next) {
+   assert.equal(gitBlob(read(successor.priorCandidatePath)), approvedBlob, "Runtime successor archive differs: " + path);
+   approvedBlob = successor.candidateBlob;
+  }
+  const position = entries.indexOf(`100644 ${approvedBlob} 0\t${path}`);
+  assert.notEqual(position, -1, "Approved runtime successor is absent from the index: " + path);
+  // Recover the original protected digest using the verified historical row.
+  entries[position] = `100644 ${candidate} 0\t${path}`;
+ }
  assert.equal(createHash("sha256").update(entries.join("\0")).digest("hex"), expected,
   "Protected application index differs");
 }
@@ -111,8 +115,10 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   verifyPrevious(previous);
   verifyCustody(m);
   const tranche6 = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"));
-  const controller = tranche6.dependencies.find(({ path }) => path === "components/useNpcForgeController.js");
-  verifyRuntimeIndex(git(".", "ls-files", "--stage", "-z", "--", ...roots), m.runtimeIndexSha256, controller);
+  const dependencies = [...tranche6.dependencies, ...tranche6.supplementalDependencies];
+  const approved = ["components/useNpcForgeController.js", "utils/characterCreationGuidance.js"].map(
+   (path) => dependencies.find((dependency) => dependency.path === path));
+  verifyRuntimeIndex(git(".", "ls-files", "--stage", "-z", "--", ...roots), m.runtimeIndexSha256, approved);
   git(".", "diff", "--exit-code", "--", ...roots);
   if (mode === "sources") {
    const baseline = originalDir === "." && heldDir === "." ? tree(".", start) : null;

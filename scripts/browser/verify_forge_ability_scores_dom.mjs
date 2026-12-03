@@ -427,17 +427,72 @@ for (const [method, groups, totals] of [
   }));
 }
 
-test("A restored roll draft requires six distinct assigned IDs", async (t) => {
-  const rolls = triples.map((dice, index) => ({ id: "fixture-" + index, method: "3d6", dice, droppedIndex: -1, total: dice.reduce((total, die) => total + die, 0) }));
-  const allocation = Object.fromEntries(keys.map((key) => [key, rolls[0].id]));
+function savedRolls(groups = triples) {
+  return groups.map((dice, index) => ({
+    id: "fixture-" + index, method: "3d6", dice, droppedIndex: -1,
+    total: dice.reduce((total, die) => total + die, 0),
+  }));
+}
+
+function savedDiceDraft(rolls, allocation, selectedRollId = "") {
+  return { version: 1, controller: { step: 3, rolls, allocation, selectedRollId,
+    draft: { classKey: "wizard", classOptionId: "ability-wizard", abilityMethod: "3d6", level: 3,
+      speciesBonus: { mode: "feat", featId: "ability-lucky" } } } };
+}
+
+test("A restored roll draft requires six distinct assigned IDs", async () => {
+  const rolls = savedRolls();
+  const duplicate = Object.fromEntries(keys.map((key) => [key, rolls[0].id]));
   await withPage(async (page) => {
     const snapshot = await state(page);
     assert.deepEqual(snapshot.rolls, rolls);
-    await t.test("duplicate stored allocations cannot satisfy the ability step", { todo: "restoration and step validation only check ID presence" }, () => {
-      assert.ok(snapshot.errors.includes("Assign all six generated totals."));
-    });
-  }, { draft: { version: 1, controller: { step: 3, rolls, allocation,
-    draft: { classKey: "wizard", classOptionId: "ability-wizard", abilityMethod: "3d6" } } } });
+    assert.deepEqual(snapshot.allocation, { str: rolls[0].id });
+    assert.deepEqual(snapshot.errors, ["Assign all six generated totals."]);
+    assert.equal(await page.locator("[data-forge-assigned-roll]").count(), 1);
+    assert.deepEqual(keys.map((key) => snapshot.sheet.abilities[key].score), [3, 10, 10, 10, 10, 10]);
+
+    for (const [index, key] of keys.slice(1).entries()) await assign(page, rolls[index + 1].total, key);
+    const complete = await state(page);
+    assert.deepEqual(complete.errors, []);
+    assert.deepEqual(complete.rolls, rolls);
+    assert.deepEqual(Object.values(complete.allocation), rolls.map(({ id }) => id));
+    expectSheet(complete, [3, 6, 9, 12, 15, 18], 11, [11, 3]);
+  }, { draft: savedDiceDraft(rolls, duplicate) });
+});
+
+test("Restoring a partial draft keeps valid assignments and clears only stale or repeated entries", async () => {
+  const rolls = savedRolls();
+  const saved = { wis: rolls[4].id, int: "obsolete", str: rolls[0].id, con: rolls[0].id, dex: "" };
+  const expected = { str: rolls[0].id, wis: rolls[4].id };
+  await withPage(async (page) => {
+    const restored = await state(page);
+    assert.deepEqual(restored.rolls, rolls);
+    assert.deepEqual(restored.allocation, expected);
+    assert.equal(restored.selectedRollId, rolls[2].id);
+    assert.deepEqual(restored.errors, ["Assign all six generated totals."]);
+    assert.equal(await page.locator("[data-forge-assigned-roll]").count(), 2);
+    assert.equal(await page.getByRole("button", { name: /^Rolled total.* Unassigned\.$/ }).count(), 4);
+    expectSheet(restored, [3, 10, 10, 10, 15, 10], 14, [10, 2]);
+
+    const persisted = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).controller, storageKey);
+    assert.deepEqual(persisted.rolls, rolls);
+    assert.deepEqual(persisted.allocation, expected);
+  }, { draft: savedDiceDraft(rolls, saved, rolls[2].id) });
+});
+
+test("A fully assigned draft restores identical totals by distinct IDs and can complete", async () => {
+  const rolls = savedRolls([[1, 2, 3], [2, 2, 2], ...triples.slice(2)]);
+  const allocation = Object.fromEntries(keys.map((key, index) => [key, rolls[index].id]));
+  await withPage(async (page) => {
+    const restored = await state(page);
+    assert.deepEqual(restored.rolls, rolls);
+    assert.deepEqual(restored.allocation, allocation);
+    assert.deepEqual(restored.errors, []);
+    assert.equal(await page.locator("[data-forge-assigned-roll]").count(), 6);
+    assert.equal(await slot(page, "str").locator("[data-forge-assigned-roll]").getAttribute("data-forge-assigned-roll"), rolls[0].id);
+    assert.equal(await slot(page, "dex").locator("[data-forge-assigned-roll]").getAttribute("data-forge-assigned-roll"), rolls[1].id);
+    expectSheet(restored, [6, 6, 9, 12, 15, 18], 11, [11, 3]);
+  }, { draft: savedDiceDraft(rolls, allocation) });
 });
 
 test("Bonus Feat keeps base scores while restoring a valid selected feat", async () => {

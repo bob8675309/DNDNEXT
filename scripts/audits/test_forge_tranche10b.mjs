@@ -40,18 +40,30 @@ test("missing or reordered signed markers fail", () => {
  assert.throws(() => verifyMarkers("PASS TR10B-AUTHORITY:\nPASS TR10B-STORY-REPLAY:\n"));
 });
 
-test("protected application index permits only the pinned controller successor", () => {
- const controller = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"))
-  .dependencies.find(({ path }) => path === "components/useNpcForgeController.js");
- const { path, candidate, candidateSuccessor } = controller;
+test("protected application index permits only the two pinned Forge runtime successors", () => {
+ const manifest = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"));
+ const controller = manifest.dependencies.find(({ path }) => path === "components/useNpcForgeController.js");
+ const [guidance] = manifest.supplementalDependencies;
+ const approved = [controller, guidance];
  const style = "100644 " + "1".repeat(40) + " 0\tstyles/forge.css\0";
- const index = (blob) => `100644 ${blob} 0\t${path}\0${style}`;
- const baseline = createHash("sha256").update(index(candidate)).digest("hex");
- verifyRuntimeIndex(Buffer.from(index(candidateSuccessor)), baseline, controller);
- assert.throws(() => verifyRuntimeIndex(Buffer.from(index("2".repeat(40))), baseline, controller),
-  /Approved controller successor is absent/);
- assert.throws(() => verifyRuntimeIndex(Buffer.from(index(candidateSuccessor).replace(style, "")), baseline, controller),
+ const row = (dependency, blob) => `100644 ${blob} 0\t${dependency.path}\0`;
+ const original = row(controller, controller.candidate) + style + row(guidance, guidance.candidate);
+ const updated = row(controller, controller.next.candidateBlob) + style + row(guidance, guidance.candidateSuccessor);
+ const baseline = createHash("sha256").update(original).digest("hex");
+ verifyRuntimeIndex(Buffer.from(updated), baseline, approved);
+ for (const dependency of approved) {
+  const latest = dependency.next?.candidateBlob ?? dependency.candidateSuccessor;
+  assert.throws(() => verifyRuntimeIndex(Buffer.from(updated.replace(latest, "2".repeat(40))), baseline, approved),
+   /Approved runtime successor is absent/);
+ }
+ assert.throws(() => verifyRuntimeIndex(Buffer.from(updated.replace(style, "")), baseline, approved),
   /Protected application index differs/);
- assert.throws(() => verifyRuntimeIndex(Buffer.from(index(candidateSuccessor)), baseline, controller, () => Buffer.from("changed")),
-  /Original controller archive differs/);
+ for (const [archive, message] of [
+  [controller.priorCandidatePath, /Original runtime archive differs/],
+  [controller.next.priorCandidatePath, /Runtime successor archive differs/],
+  [guidance.priorCandidatePath, /Original runtime archive differs/],
+ ]) {
+  const read = (path) => path === archive ? Buffer.from("changed") : readFileSync(path);
+  assert.throws(() => verifyRuntimeIndex(Buffer.from(updated), baseline, approved, read), message);
+ }
 });

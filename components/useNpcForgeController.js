@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
 import { PROFESSION_DEFINITIONS, PROFESSION_KEYS } from "../utils/craftingProfessions";
 import { ABILITY_KEYS, ABILITY_LABELS, CLASS_DEFINITIONS, FEAT_OPTIONS, SKILL_DEFINITIONS, SPECIES_DEFINITIONS, buildCharacterCreatePayload } from "../utils/characterCreation";
-import { FALLBACK_SKILL_DESCRIPTIONS, abilityScoresFromRollAllocation, defaultRollAllocation, flexibleAbilityBoosts } from "../utils/characterCreationGuidance";
+import { normalizeRollAllocation } from "../utils/characterCreationGuidance";
 import { extractClassSkillConfiguration, mergePreferredBackgrounds, mergePreferredClasses, mergePreferredSpecies, normalizeSkillKey, optionMatchesQuery, safeText, slug, uniqueText } from "../utils/npcForgeCatalog";
 import { emptyPointBuyScores, pointBuyRemaining, rollAbilityPoolForMethod, spellChoicesForRpc, validateStartingSpellSelections } from "../utils/playerForgeRules";
 import { normalizeStartingEquipmentSelection, startingEquipmentSelectionComplete } from "../utils/playerForgeStartingEquipment";
@@ -41,8 +41,11 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   const [featToAdd, setFeatToAdd] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [rolls, setRolls] = useState(() => Array.isArray(restoredController.rolls) && restoredController.rolls.length ? restoredController.rolls : rollAbilityPoolForMethod("4d6"));
-  const [allocation, setAllocation] = useState(() => restoredController.allocation && typeof restoredController.allocation === "object" ? restoredController.allocation : {});
-  const [selectedRollId, setSelectedRollId] = useState(() => String(restoredController.selectedRollId || ""));
+  const [allocation, setAllocation] = useState(() => normalizeRollAllocation(rolls, restoredController.allocation));
+  const [selectedRollId, setSelectedRollId] = useState(() => {
+    const restoredId = restoredController.selectedRollId;
+    return restoredId && rolls.some((roll) => roll?.id === restoredId) ? restoredId : "";
+  });
   const [detail, setDetail] = useState(null);
   const [portraitPickerOpen, setPortraitPickerOpen] = useState(false);
   const [spellModel, setSpellModel] = useState(null);
@@ -50,17 +53,6 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   const [equipmentModel, setEquipmentModel] = useState(null);
   const { state: classChoiceState } = useNpcForgeClassChoice();
   const selectedSubclass = selectedSubclassOption(classChoiceState);
-
-  useEffect(() => {
-    if (draft.abilityMethod !== "3d6" && draft.abilityMethod !== "4d6") return;
-    const validRollIds = new Set((rolls || []).map((roll) => String(roll?.id || "")).filter(Boolean));
-    setAllocation((current) => {
-      const entries = Object.entries(current || {});
-      const currentIsValid = entries.length > 0 && entries.every(([, rollId]) => validRollIds.has(String(rollId || "")));
-      return currentIsValid ? current : defaultRollAllocation(rolls);
-    });
-    setSelectedRollId((current) => validRollIds.has(String(current || "")) ? current : "");
-  }, [rolls, draft.abilityMethod]);
 
   useEffect(() => {
     if (!playerMode) return;
@@ -185,6 +177,7 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
       setError("");
       return;
     }
+    if (!rolls.some((roll) => roll?.id === rollId)) return;
     setAllocation((current) => {
       const next = { ...current };
       const prior = next[ability];
@@ -238,7 +231,10 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
     if (key === "background") { if (!selectedBackground) errors.push("Choose a background."); if (selectedBackgroundFeatRule.requiresChoice && !selectedBackgroundFeat) errors.push("Choose the feat granted by this background."); }
     if (key === "class") { if (!selectedClass) errors.push("Choose a class or No Adventuring Class."); if (Number(draft.level) < 1 || Number(draft.level) > 20) errors.push("Level must be between 1 and 20."); }
     if (key === "abilities") {
-      if ((draft.abilityMethod === "3d6" || draft.abilityMethod === "4d6") && ABILITY_KEYS.some((ability) => !allocation[ability])) errors.push("Assign all six generated totals.");
+      if ((draft.abilityMethod === "3d6" || draft.abilityMethod === "4d6")
+        && Object.keys(normalizeRollAllocation(rolls, allocation)).length !== ABILITY_KEYS.length) {
+        errors.push("Assign all six generated totals.");
+      }
       if (draft.abilityMethod === "pointBuy" && pointBuyRemaining(draft.baseAbilities) !== 0) errors.push("Spend the full 27-point Point Buy budget.");
       const bonus = draft.speciesBonus || {};
       if (bonus.mode === "feat") { if (!speciesBonusFeat) errors.push("Choose the Species Bonus feat."); }
