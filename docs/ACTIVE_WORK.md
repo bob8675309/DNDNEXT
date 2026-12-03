@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, native Git gitlink boundary
+
+At base `3b1765b824779b8f08a211777e15415baa7fe9e3`, built a native tree containing a gitlink to a local fixture commit. Git reported the added commit entry. The regular-file verifier rejected reconstruction and returned unresolved for both addition and removal. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: consolidate the native fixture's unsupported-mode cases while preserving both delta directions.
+
 ## 2026-12-03 Central — Agent B Cloud, native Git symlink boundary
 
 At base `6de54a369f10d432c9ea5489fcf697919b099380`, verified that native Git reports a type change from executable file to symlink even when the blob ID is identical. The research verifier rejected the symlink tree and returned an unresolved delta in both directions. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
