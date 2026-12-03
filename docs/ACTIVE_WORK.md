@@ -1,3 +1,5 @@
+> Exact executable 21faf3ee passed the signed T46 same-character reload and disposable cleanup. Next: review the two auxiliary workflow startup failures at that executable HEAD and establish their cause from available check metadata. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Implemented the same-character retry case inside the existing T46 P4A signed runner. Next: inspect exact-head CI for the standalone SAME-CHARACTER-RELOAD marker and existing teardown results. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Identified the active roster row's loading-state retry as the signed P4A same-character overlap entry point. Next: add the temporary generation observer and gated local Sheet route inside the existing P4A runner. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

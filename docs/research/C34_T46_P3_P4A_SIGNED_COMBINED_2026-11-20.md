@@ -129,3 +129,9 @@ The existing signed runner can exercise the overlap within its initial GM sessio
 This is a fixture design based on the current manager and P4A runner. The signed browser case and its test-only observation point have yet to be implemented or run.
 
 The signed runner now includes this case. The temporary manager records start, publication and settlement by key and generation. The runner holds the first successful fixture Sheet response from the local origin and releases it after the retry publishes. Existing teardown restores the original manager bytes. The signed case is pending exact-head CI.
+
+### Signed same-character reload receipt
+
+[Push run 47025013788, job 143975659833](https://github.com/bob8675309/DNDNEXT/actions/runs/47025013788/job/143975659833) succeeded at executable HEAD `21faf3ee84273d6ee5414b534904df15bc9b2248`. Decoded job output emitted the standalone `PASS T46-P3-P4A-SAME-CHARACTER-RELOAD: only the newer Sheet request published` at `2026-12-03T03:08:12.9414499Z`. The combined GM marker followed at `03:08:23.5576846Z`; the disposable cleanup step succeeded and emitted `Stopped supabase local development setup.` at `03:08:39.6109071Z`.
+
+This establishes the same-character retry in the signed disposable browser with the first response held while the retry publishes. It leaves the separate post-delete roster race and production release open. The exact executable HEAD also had four other successful workflows. Two auxiliary pull-request-target workflows, handoff continuity (47025019432) and full source inheritance (47025017644), reported startup failure. Their cause has not been determined.
