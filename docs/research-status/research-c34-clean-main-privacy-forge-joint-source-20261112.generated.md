@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `661cc4b5a4fbdd40b21c18a421d71c5a13fcb73a` |
+| Exact source commit represented by this archive snapshot | `584c021949ecbc4fd4f50a4d5b15440ac0072df0` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): distinguish auxiliary pre-job failures from signed CI |
+| Last source commit title | docs(c34): scope isolated post-delete P4A case |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
