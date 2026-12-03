@@ -1,0 +1,345 @@
+name: Combined Forge 10A–F source and signed research
+on:
+  push:
+    branches: [agent/forge-10f-combined-20261203]
+permissions:
+  contents: read
+jobs:
+  combined-source-custody:
+    if: github.ref == 'refs/heads/agent/forge-10f-combined-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify exact parent source union and custody
+        run: |
+          git fetch --no-tags --depth=1 origin 863529543fe16c896c3786df610ef05db15cc3d9 d99cee13317b0c3669bf7d911b8424eccbc9d38b 25553b88e9e9175d314b1ff6a9c36c951f3ecba6
+          node scripts/audits/verify_forge_10f_combined_custody.mjs
+          node scripts/audits/verify_forge_tranche7_source.mjs
+          node scripts/audits/verify_forge_tranche8.mjs
+          node scripts/audits/verify_forge_tranche6.mjs
+          node scripts/audits/verify_forge_tranche10b.mjs
+  tranche10a-npc-editor:
+    needs: combined-source-custody
+    if: github.ref == 'refs/heads/agent/forge-10f-combined-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_ADMIN_NOTICE_LOCAL_CONFIRM: EPHEMERAL_LOCAL_GOTRUE_ONLY
+      DNDNEXT_TRANCHE10A_CONFIRM: DISPOSABLE_10A_PG17_ONLY
+      DNDNEXT_TRANCHE10A_ROUTE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Route ownership unit tests and preserved source
+        run: |
+          test "$(git hash-object docs/research/forge-10a-route-prior-sources/beb69e4d-browser.mjs.txt)" = 19d83248682cec8c0b9eb8e67362b00e5a1329b8
+          node --check scripts/integration/tranche10a/browser.mjs
+          node --test scripts/audits/test_forge_10a_held_response.mjs
+          node scripts/audits/verify_forge_tranche7_source.mjs
+          node scripts/audits/verify_forge_tranche8.mjs
+      - name: Read only pinned C34 source checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          path: tr10-c34-input
+          persist-credentials: false
+      - name: Read only exact original #345 source
+        uses: actions/checkout@v4
+        with:
+          ref: 4f5f8ff7587aff1a68f21581ad68a4752789f54a
+          path: tr10-original-input
+          persist-credentials: false
+      - name: Validate pinned dependencies and exact source crosswalk
+        run: |
+          node scripts/audits/verify_forge_tranche10a.mjs held tr10-c34-input
+          node scripts/audits/verify_forge_tranche10b.mjs sources tr10-original-input tr10-c34-input
+          node scripts/audits/verify_forge_tranche10c.mjs held tr10-c34-input
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install the established isolated Chromium controller
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pr318-browser-tools" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
+          chrome="$(command -v google-chrome || command -v chromium)"
+          test -x "$chrome"
+          if ! command -v pdftotext; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          printf 'PR318_BROWSER_CHROME=%s\nPR318_BROWSER_TOOL_ROOT=%s\n' "$chrome" "$RUNNER_TEMP/pr318-browser-tools" >> "$GITHUB_ENV"
+      - name: Configure isolated Next tree and PostgreSQL 17
+        run: |
+          scratch=$(mktemp -d "$RUNNER_TEMP/tranche10a-XXXXXX")
+          git -C tr10-c34-input archive HEAD | tar -x -C "$scratch"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$scratch/node_modules"
+          printf 'TR10_NEXT_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/tr10-stack/supabase"
+          cat > "$RUNNER_TEMP/tr10-stack/supabase/config.toml" <<'TOML'
+          project_id = "tranche10a-npc-editor-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable Auth, PostgREST and PostgreSQL 17
+        run: |
+          cd "$RUNNER_TEMP/tr10-stack"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original Forge and notice/editor followed by Profile, Sheet, Story and inventory
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10B_CONFIRM: DISPOSABLE_10B_PROFILE_ONLY
+          DNDNEXT_TRANCHE10C_CONFIRM: DISPOSABLE_10C_GLOBAL_PROFILE_ONLY
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10-env"
+          source "$RUNNER_TEMP/tr10-env"
+          export DNDNEXT_ADMIN_NOTICE_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_ADMIN_NOTICE_LOCAL_ANON_KEY="$ANON_KEY"
+          command -v pdftotext
+          node scripts/integration/tranche10a/signed.mjs 2>&1 | tee "$RUNNER_TEMP/tr10.log"
+          status=0
+          node scripts/audits/verify_forge_tranche10a.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          node scripts/audits/verify_forge_tranche10b.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          node scripts/audits/verify_forge_tranche10c.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          exit "$status"
+      - name: Remove temporary tree and stop isolated services
+        if: always()
+        run: |
+          if [[ "${TR10_NEXT_ROOT:-}" == "$RUNNER_TEMP"/tranche10a-* ]]; then
+            rm -rf -- "$TR10_NEXT_ROOT"
+          fi
+          if [[ -f "$RUNNER_TEMP/tr10-stack/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/tr10-stack"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify tranche 10A teardown and active page preservation
+        if: always()
+        run: |
+          containers=$(docker ps -a --filter name=tranche10a-npc-editor-local --format '{{.Names}}')
+          test -z "$containers"
+          if compgen -G "$RUNNER_TEMP/tranche10a-*" > /dev/null; then exit 1; fi
+          test ! -e pages/__tranche10a_npcs.jsx
+          test ! -e pages/admin/__tranche10a_activity.jsx
+          test ! -e pages/__tranche10c_inventory.jsx
+          git diff --exit-code -- pages components utils styles package.json package-lock.json
+          echo '::notice title=Tranche 10A teardown::No tranche 10A project containers remain. Temporary source tree absent and active application files unchanged.'
+  assignment-integration:
+    needs: combined-source-custody
+    if: github.ref == 'refs/heads/agent/forge-10f-combined-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_TRANCHE10D_CONFIRM: DISPOSABLE_10D_PG17_ONLY
+      DNDNEXT_TRANCHE10D_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/checkout@v4
+        with:
+          ref: ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          path: tr10d-c34-input
+          persist-credentials: false
+      - name: Check exact sources and verifier negative cases
+        run: |
+          node --test scripts/audits/test_forge_tranche10d.mjs
+          node scripts/audits/verify_forge_tranche10d.mjs sources tr10d-c34-input
+          node --check scripts/integration/tranche10d/composition.mjs
+          node --check scripts/integration/tranche10d/signed.mjs
+          git fetch --no-tags --depth=1 origin 6784dd80ac4d1003af73aff00352f1f2af8cfdbb ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          node scripts/audits/verify_forge_tranche10e_plan.mjs
+          node --test scripts/audits/test_forge_tranche10e_plan.mjs
+          node --check scripts/integration/tranche10e/signed.mjs
+      - name: Install existing pinned project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure independent pre-Stage-1 PostgreSQL 17 fixture
+        run: |
+          mkdir -p "$RUNNER_TEMP/tr10d-stack/supabase"
+          cat > "$RUNNER_TEMP/tr10d-stack/supabase/config.toml" <<'TOML'
+          project_id = "tranche10f-assignment-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start isolated PostgreSQL 17, GoTrue and PostgREST
+        run: |
+          cd "$RUNNER_TEMP/tr10d-stack"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original four-stage atomic transaction and signed Forge inventory acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          node scripts/integration/tranche10d/signed.mjs tr10d-c34-input 2>&1 | tee "$RUNNER_TEMP/tr10d.log"
+          node scripts/audits/verify_forge_tranche10d.mjs markers "$RUNNER_TEMP/tr10d.log"
+      - name: Signed Stage 4 gear through P2 P3 P4 P6 and P7 authorities
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10E_CONFIRM: AFTER_VERIFIED_DISPOSABLE_STAGE4_ONLY
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          node scripts/integration/tranche10e/signed.mjs tr10d-c34-input
+      - name: Original manager assignment and ordinary inventory read
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10F_ASSIGNMENT_CONFIRM: DISPOSABLE_AFTER_STAGE4_10E
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          node scripts/integration/tranche10f/assignment.mjs
+          node --check scripts/integration/tranche10f/offer_lifecycle.mjs
+          node scripts/integration/tranche10f/offer_lifecycle.mjs
+          npm install --prefix "$RUNNER_TEMP/forge-10f-mounted-tools" --no-audit --no-fund --no-progress --no-save --package-lock=false esbuild@0.25.12 playwright-core@1.56.1
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          export FORGE_BROWSER_TOOL_ROOT="$RUNNER_TEMP/forge-10f-mounted-tools"
+          export FORGE_BROWSER_CHROME="$CHROME"
+          node --check scripts/integration/tranche10f/mounted_assignment.mjs
+          node scripts/integration/tranche10f/mounted_assignment.mjs
+      - name: Original batch and current-status suite in successor fixture
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10F_ASSIGNMENT_CONFIRM: DISPOSABLE_AFTER_STAGE4_10E
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C34_LOCAL_URL: http://127.0.0.1:54321
+          C34_P14_SIGNED_CONFIRM: P14_STATUS_LOCAL_SIGNED_ONLY
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_C34_LOCAL_ANON_KEY="$ANON_KEY"
+          node --check scripts/integration/tranche10f/original_batch_status.mjs
+          node scripts/integration/tranche10f/original_batch_status.mjs tr10d-c34-input 2>&1 | tee "$RUNNER_TEMP/tr10f-p14.log"
+          for marker in LOCAL BULK-PENDING BULK-TERMINAL SINGLE UNMAPPED-RED PLAYER REVOKE GM-CANCEL-RACE ATOMIC CONCURRENT-PARITY SIGNED; do
+            grep -q "^PASS P14-${marker}:" "$RUNNER_TEMP/tr10f-p14.log"
+          done
+          grep -q '^PASS TR10F-P14-PRESERVATION:' "$RUNNER_TEMP/tr10f-p14.log"
+      - name: Joint original consent and Forge creation compatibility
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10F_ASSIGNMENT_CONFIRM: DISPOSABLE_AFTER_STAGE4_10E
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          C34_P16_SIGNED_CONFIRM: P16_NO_BYPASS_DISPOSABLE_PG17_ONLY
+          C34_P18_SIGNED_CONFIRM: P18_CHARACTER_INSERT_DISPOSABLE_PG17_ONLY
+          DNDNEXT_TRANCHE10F_JOINT_CONFIRM: AFTER_ORIGINAL_P14_DISPOSABLE_ONLY
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export FORGE_BROWSER_TOOL_ROOT="$RUNNER_TEMP/forge-10f-mounted-tools"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$FORGE_BROWSER_CHROME"
+          node --check scripts/integration/tranche10f/joint_consent_creation.mjs
+          node scripts/integration/tranche10f/joint_consent_creation.mjs tr10d-c34-input 2>&1 | tee "$RUNNER_TEMP/tr10f-joint.log"
+          for marker in OVERLAYS FORGE GIFT BATCH PRESERVATION; do
+            grep -q "^PASS TR10F-JOINT-${marker}:" "$RUNNER_TEMP/tr10f-joint.log"
+          done
+      - name: Stop and discard disposable database and Auth
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/tr10d-stack/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/tr10d-stack"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify Stage 4 teardown and source preservation
+        if: always()
+        run: |
+          test -z "$(docker ps -a --filter name=tranche10f-assignment-local --format '{{.Names}}')"
+          test -z "$(docker volume ls --filter name=tranche10f-assignment-local --format '{{.Name}}')"
+          if compgen -G "$RUNNER_TEMP/tranche10d-sources-*" > /dev/null; then exit 1; fi
+          test ! -e "$RUNNER_TEMP/tr10d-env"
+          base=aa5e7a36ac7dbe053571a982e2f066756c8b3c30
+          git fetch --no-tags --depth=1 origin "$base"
+          git diff --exit-code "$base" HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original \
+            ':(exclude)components/NpcForgeAbilityStep.js' ':(exclude)components/useNpcForgeController.js' \
+            ':(exclude)utils/characterCreation.js' ':(exclude)utils/characterCreationGuidance.js' \
+            ':(exclude)components/NewNpcModalV3.js' ':(exclude)components/NpcForgeClassChoiceContext.js' \
+            ':(exclude)components/NpcForgeClassGuide.js' ':(exclude)components/NpcForgeClassGuideModel.js' \
+            ':(exclude)components/NpcForgeTrainingStepPlayer.js' ':(exclude)components/NpcForgeReviewPanel.js'
+          abilities=components/NpcForgeAbilityStep.js
+          controller=components/useNpcForgeController.js
+          creation=utils/characterCreation.js
+          guidance=utils/characterCreationGuidance.js
+          original_abilities=docs/research/forge-dice-reveal-prior-sources/a2c84d9a-NpcForgeAbilityStep.js.txt
+          original_controller=docs/research/forge-class-selection-prior-sources/37255e3c-useNpcForgeController.js.txt
+          original_creation=docs/research/forge-manual-score-prior-sources/fec26d9a-characterCreation.js.txt
+          original_guidance=docs/research/forge-dice-allocation-prior-sources/f07c3f6c-characterCreationGuidance.js.txt
+          test "$(git rev-parse "$base:$abilities")" = "$(git hash-object "$original_abilities")"
+          test "$(git rev-parse "$base:$controller")" = "$(git hash-object "$original_controller")"
+          test "$(git rev-parse "$base:$creation")" = "$(git hash-object "$original_creation")"
+          test "$(git rev-parse "$base:$guidance")" = "$(git hash-object "$original_guidance")"
+          git diff --exit-code HEAD -- "$abilities" "$controller" "$creation" "$guidance"
+          node scripts/audits/verify_forge_tranche6.mjs
+          node scripts/audits/verify_forge_tranche10b.mjs
+          git fetch --no-tags --depth=1 origin d99cee13317b0c3669bf7d911b8424eccbc9d38b
+          git diff --exit-code d99cee13317b0c3669bf7d911b8424eccbc9d38b HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original
+          echo '::notice title=Combined 10F teardown::Original teardown, ten Forge source successor gate and exact corrected Forge runtime baseline passed.'
+  assignment-client:
+    needs: combined-source-custody
+    if: github.ref == 'refs/heads/agent/forge-10f-combined-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Original handler regression
+        run: node --test scripts/audits/test_forge_10f_assignment_client.mjs
+      - name: Install lockfile dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install existing Forge browser tool versions
+        run: |
+          npm install --prefix "$RUNNER_TEMP/forge-10f-assignment-tools" --no-audit --no-fund --no-progress --no-save --package-lock=false esbuild@0.25.12 playwright-core@1.56.1
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          printf 'FORGE_BROWSER_TOOL_ROOT=%s\nFORGE_BROWSER_CHROME=%s\n' "$RUNNER_TEMP/forge-10f-assignment-tools" "$CHROME" >> "$GITHUB_ENV"
+      - name: Mounted original assignment component regression
+        run: node --test scripts/browser/verify_forge_10f_assignment_dom.mjs
+      - name: Focused current Forge ability scores and class progression
+        run: |
+          node --loader ./scripts/node_relative_js_loader.mjs --test scripts/test_forge_ability_scores.mjs scripts/test_forge_class_progression.mjs
+          node --test scripts/browser/verify_forge_ability_scores_dom.mjs

@@ -1,0 +1,39 @@
+name: Forge 10F assignment client
+on:
+  push:
+    branches:
+      - research/forge-10f-item-assignment-client-20261202
+    paths:
+      - '.github/workflows/validate-forge-10f-assignment-client.yml'
+      - 'components/AssignItemButton.js'
+      - 'scripts/audits/test_forge_10f_assignment_client.mjs'
+      - 'scripts/browser/forge_10f_assignment_dom.jsx'
+      - 'scripts/browser/verify_forge_10f_assignment_dom.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+permissions:
+  contents: read
+jobs:
+  assignment-client:
+    if: github.ref == 'refs/heads/research/forge-10f-item-assignment-client-20261202'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Original handler regression
+        run: node --test scripts/audits/test_forge_10f_assignment_client.mjs
+      - name: Install lockfile dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install existing Forge browser tool versions
+        run: |
+          npm install --prefix "$RUNNER_TEMP/forge-10f-assignment-tools" --no-audit --no-fund --no-progress --no-save --package-lock=false esbuild@0.25.12 playwright-core@1.56.1
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          printf 'FORGE_BROWSER_TOOL_ROOT=%s\nFORGE_BROWSER_CHROME=%s\n' "$RUNNER_TEMP/forge-10f-assignment-tools" "$CHROME" >> "$GITHUB_ENV"
+      - name: Mounted original assignment component regression
+        run: node --test scripts/browser/verify_forge_10f_assignment_dom.mjs
