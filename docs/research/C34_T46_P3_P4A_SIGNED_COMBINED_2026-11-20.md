@@ -157,3 +157,9 @@ At `584c021949ecbc4fd4f50a4d5b15440ac0072df0` the five explicit P4A `psql -f` in
 This is an installation-source trace. Availability, schema compatibility, and actor authorization remain unverified at runtime. Keep the existing signed P4A result scoped to its exercised paths. The next bounded signed step is a disposable catalog prerequisite check for the delete RPC and helpers before selecting between an isolated original-source install and a browser-only fixture.
 
 The guarded disposable runner now records a read-only catalog observation after installing its manager contract. The `T46-P3-P4A-DELETE-CATALOG` line contains only presence booleans for the delete RPC and its two helpers. It does not assert an anticipated catalog result or inspect function bodies, privileges or user data. Runtime evidence for this observation is pending exact-head CI.
+
+### Delete catalog runtime receipt
+
+The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47072884819/job/144136532170) succeeded at executable HEAD `63a15b8053a3cf46db8f8119f374341b2d97567b`. At `2026-12-03T09:09:20.3263675Z` its catalog observation reported `{"deleteRpc":false,"characterAdminHelper":true,"locationRosterHelper":true}`. The same-character reload marker followed at `09:09:34.4144868Z`. The disposable stop message appeared at `09:09:58.2492928Z` and the cleanup step succeeded.
+
+The existing runtime fixture therefore lacks the original delete RPC. For the next browser case, use a separate synthetic target and stub its delete response and subsequent roster reply inside the disposable runner. This permits an observation of UI ordering without changing fixture SQL. Signed delete effects and authorization require separate original-source setup and evidence. The two auxiliary pull-request-target workflows continued to report startup failure at this executable HEAD (47072892504 and 47072890574).

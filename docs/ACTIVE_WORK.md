@@ -1,3 +1,5 @@
+> Exact-head P4A confirmed both helpers present and the original delete RPC absent. Next: exercise the post-delete UI ordering with a synthetic target and scoped stub responses in the disposable browser fixture. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Added a read-only delete prerequisite catalog observation to the existing disposable P4A runner. Next: verify the exact-head DELETE-CATALOG output before selecting the post-delete fixture approach. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > The T46 P4A fixture includes define both delete helpers but omit an explicit install of the original delete RPC. Next: add a disposable catalog prerequisite observation without changing the installed schema. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
