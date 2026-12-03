@@ -232,6 +232,31 @@ const deletePrerequisites = JSON.parse(sql(`SELECT json_build_object(
   'locationRosterHelper', to_regprocedure('private.location_roster_character_id_v1(jsonb)') IS NOT NULL
 )`));
 console.log("T46-P3-P4A-DELETE-CATALOG " + JSON.stringify(deletePrerequisites));
+const deleteSchema = JSON.parse(sql(`SELECT json_build_object(
+  'inventoryTable', to_regclass('public.inventory_items') IS NOT NULL,
+  'inventoryOwnerColumns', COALESCE((
+    SELECT json_object_agg(attname, format_type(atttypid, atttypmod) ORDER BY attname)
+    FROM pg_catalog.pg_attribute
+    WHERE attrelid = to_regclass('public.inventory_items')
+      AND attnum > 0 AND NOT attisdropped AND attname IN ('owner_id', 'owner_type')
+  ), '{}'::json),
+  'characterForeignKeys', COALESCE((
+    SELECT json_agg(json_build_object(
+      'table', rel.relname, 'constraint', fk.conname, 'onDelete', action.delete_rule
+    ) ORDER BY rel.relname, fk.conname)
+    FROM pg_catalog.pg_constraint fk
+    JOIN pg_catalog.pg_class rel ON rel.oid = fk.conrelid
+    JOIN pg_catalog.pg_namespace ns ON ns.oid = rel.relnamespace
+    JOIN (VALUES ('a', 'NO ACTION'), ('r', 'RESTRICT'), ('c', 'CASCADE'),
+                 ('n', 'SET NULL'), ('d', 'SET DEFAULT')) action(code, delete_rule)
+      ON action.code = fk.confdeltype::text
+    WHERE fk.contype = 'f' AND fk.confrelid = to_regclass('public.characters')
+      AND ns.nspname = 'public'
+      AND rel.relname IN ('character_sheets', 'character_permissions',
+                          'character_progression', 'character_level_events')
+  ), '[]'::json)
+)`));
+console.log("T46-P3-P4A-DELETE-SCHEMA " + JSON.stringify(deleteSchema));
 const sleepUntil=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 for(let n=0;n<30;n++){
  const r=await actors.GM.who.rpc("c34_t46_get_npc_manager_roster_v1");

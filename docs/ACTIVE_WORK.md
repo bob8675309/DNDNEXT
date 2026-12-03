@@ -1,3 +1,5 @@
+> Added a disposable catalog observation for T46 inventory ownership types and four child-table foreign-key delete actions. Next: verify the exact-head DELETE-SCHEMA receipt and use it to decide the minimum original-source fixture scope. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > T46 delete dependency comparison found reduced roster decoding, non-cascading references on the standard seed and unverified inventory table availability. Next: observe inventory ownership columns and child foreign-key delete actions in the disposable catalog. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Recorded the exact-head P4A post-delete browser stub receipt and verified disposable teardown. Next: review the checked-in delete RPC's table and helper dependencies against the disposable schema before considering a separate original-source signed case. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
