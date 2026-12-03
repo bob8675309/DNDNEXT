@@ -116,3 +116,14 @@ A two-request fixture holds both synthetic reads, then releases the older one wi
 A second case completes the newer synthetic read first and confirms its Sheet and draft publication. The older read then completes with a different Sheet and positive authority responses. The older loader returns null and the complete tracked state remains equal to the snapshot after the newer publication. The controlled reply order tests the in-memory loader. Signed browser behavior remains open.
 
 The overlap fixture also runs two reads for the same character key and actor. Both receive positive authority responses. After the newer request publishes, the older response cannot replace the Sheet or draft even though the active key still matches. This isolates the request generation check in the in-memory loader.
+
+### Signed browser case for a same-character reload
+
+The existing signed runner can exercise the overlap within its initial GM session, before the first manager Print assertion. The mounted roster button calls `retrySelectedSheet` when its row is already active and the Sheet is loading. Clicking the active row after loading completes takes the selection path and does not provide the required retry. The retry clears the selected cache entry, increments the request generation and advances the reload token that drives the existing Sheet effect.
+
+1. Before GM login, register a page route matching only GETs to the disposable PostgREST Sheet endpoint whose `character_id` equality filter names the fixture NPC. Let all other traffic use the existing routes and origin allowlist. Fetch the first matching response from the permitted local origin and hold delivery after checking that it is successful. Keep the signed response body intact.
+2. Wait for the active NPC row while the first response is still held. Click that row, wait for the second matching GET and let its real response complete. Assert that the row is still active and the existing private Sheet marker and enabled Print control are visible.
+3. Release the first response. Require evidence that the older loader has settled before repeating the assertions. Because both responses can contain identical data, visibility alone cannot prove that the stale result was rejected. A temporary probe on the transformed loader can record each request generation and whether it reaches the Sheet publication setter. Require two settled generations and publication only from the newer one.
+4. Release any held route in a nested cleanup block and remove the narrow route. Reuse the runner's existing teardown and source restoration. Keep the existing GM, role-revocation, Profile and PDF assertions in the same workflow.
+
+This is a fixture design based on the current manager and P4A runner. The signed browser case and its test-only observation point have yet to be implemented or run.
