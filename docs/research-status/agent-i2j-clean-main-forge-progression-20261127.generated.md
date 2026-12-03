@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `c760b78e9f673d5d073853e73fb8afb90ea6ea94` |
+| Exact source commit represented by this archive snapshot | `a81eae55d69644c10ccf994f0274b92e19efc387` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): characterize class progression and review |
-| Files changed relative to main | 428 (149 non-docs; 279 docs) |
-| Last source commit | 10 files (3 non-docs; 7 authored docs) |
+| Last source commit title | fix(forge): normalize starting levels at the draft boundary |
+| Files changed relative to main | 431 (149 non-docs; 282 docs) |
+| Last source commit | 13 files (4 non-docs; 9 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,14 +17,17 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
+- `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_CLASS_PROGRESSION_REVIEW_2026-12-03.md`
+- `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/forge-class-progression-prior-handoffs/86352954-ACTIVE_WORK.md`
-- `docs/research/forge-class-progression-prior-handoffs/86352954-HANDOFF_LOG.md`
-- `scripts/browser/forge_ability_scores_dom.jsx`
+- `docs/research/forge-starting-level-prior-sources/c760b78e-ACTIVE_WORK.md`
+- `docs/research/forge-starting-level-prior-sources/c760b78e-HANDOFF_LOG.md`
+- `docs/research/forge-starting-level-prior-sources/c760b78e-useNpcForgeController.js.txt`
 - `scripts/browser/verify_forge_ability_scores_dom.mjs`
 - `scripts/test_forge_class_progression.mjs`
 
@@ -80,7 +83,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_C_OPTION_A_CREATION_SOURCE_WRITER_COVERAGE_2026-11-11.json`
 - `docs/I2_C_OPTION_A_CREATOR_SIGNUP_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json`
-- … 378 more
+- … 381 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
