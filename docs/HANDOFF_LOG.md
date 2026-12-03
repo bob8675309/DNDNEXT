@@ -719,3 +719,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 0821ad296465ad5d213849917b55cc47993df7d1. Provenance, tactical, and docs checks passed (47210545812, 47210545870, and 47210545843).
 - Extended the historical targeting source check to cover line traversal, encounter map scope, obstruction and result projection. Node.js v22.23.5 passed 47 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, check existing fixture evidence for clear and obstructed targets at equal range.
+
+## December 3, 2026 Central | Agent C Healing Word sight evidence
+
+- Started at verified head e534fce2256fe79673e9627c96d296a679fb1d9d. Provenance, tactical and docs checks passed (47220326381, 47220326838, and 47220326343).
+- Reviewed public Start/Resume calls and Phase 1V targeting evidence. Recorded the missing equal-range ally case. Node.js v22.23.5 passed 47 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, compare Cure Wounds’ touch-range boundary with the shared targeting helper.

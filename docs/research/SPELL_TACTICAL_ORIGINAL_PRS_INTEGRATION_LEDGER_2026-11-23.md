@@ -260,3 +260,7 @@ The original targeting migration (711c3fee3138450b184cd95096138fca31de7e0e in th
 ### Healing Word line-of-sight input
 
 The pinned targeting migration (711c3fee3138450b184cd95096138fca31de7e0e in the candidate, #309 and #312) walks the hex line after skipping the caster's starting hex. It checks objects on the encounter map and marks sight blocked when an object blocks line of sight or provides total cover. Partial cover is recorded separately. The helper projects the result as hasLineOfSight, which v13 checks before healing another target. The offline regression verifies this source chain. A current-runtime pair with equal distance and different obstruction remains open.
+
+### Healing Word obstruction fixture coverage
+
+The Start/Resume fixture (714a8cb0bd1fe806016cfcfb6e175869bb45c92c) passes the caster as the target in its cast helper and in the explicit race call. Those casts take the self-target shortcut, so the fixture does not exercise the shared line-of-sight helper for an ally. The Phase 1V status describes visible targeting but does not record a paired clear and obstructed ally outcome at equal range. A disposable follow-up can hold caster, target, distance, and slot level fixed across cases and vary only the blocking object. The receipt should record successful healing on the clear path and unchanged HP, slot, and Bonus Action on rejection. No such runtime pair was executed here.

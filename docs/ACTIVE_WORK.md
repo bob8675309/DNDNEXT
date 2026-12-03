@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C Healing Word sight evidence.** The Start/Resume fixture casts on self and leaves equal-distance ally targeting open. Next, compare Cure Wounds’ historical touch-range boundary with the shared targeting helper.
+
 > **December 3, 2026 Central | Agent C Healing Word sight.** The offline check pins how the original targeting helper classifies obstruction on the hex line. Next, review existing evidence for a clear in-range target versus an obstructed target at the same distance.
 
 > **December 3, 2026 Central | Agent C Healing Word distance.** The offline check pins the shared five-feet-per-hex conversion and the 12/13-hex boundary. Next, trace how the original targeting helper determines obstruction for Healing Word.
