@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-03T16:24:40Z | research/forge-10f-item-assignment-client-20261202 (25553b88e9e9175d314b1ff6a9c36c951f3ecba6) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-12-03T17:08:42Z | agent/forge-10a-route-isolation-20261203 (beb69e4dcea976551e78491a6edb25d121d823f8) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
