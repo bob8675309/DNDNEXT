@@ -390,7 +390,17 @@ const historicalCensusDiff = (() => {
  assert.equal(headWithoutScanner.length, b.length - 1);
  const omittedChanges = deriveTreeDelta(a, headWithoutScanner, expected);
  assert.equal(omittedChanges, null);
- return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges, omittedChanges };
+ // Use a synthetic base to isolate a byte-input change against the real pinned head.
+ const inputPath = 'utils/applyVariants.js';
+ const syntheticBase = b.map(entry => entry.path === inputPath
+   ? { ...entry, blob: sha('synthetic previous scanner input') }
+   : entry);
+ const syntheticBaseTree = nativeTreeOid(syntheticBase);
+ assert.notEqual(syntheticBaseTree, expected.headTreeOid);
+ const inputChanges = deriveTreeDelta(syntheticBase, b, { ...expected, baseTreeOid: syntheticBaseTree });
+ assert.deepEqual(inputChanges, [{ path: inputPath, status: 'modified' }]);
+ return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges, omittedChanges,
+   inputChanges };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -2206,3 +2216,11 @@ assert.deepEqual(assessCensusDiffHead(censusDiffWithOmittedPath), {
   overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
 });
 console.log('Pinned census diff omission: undeclared missing scanner leaves overlap unresolved');
+
+
+const censusByteInputDiff = { ...historicalCensusDiff, changes: historicalCensusDiff.inputChanges };
+assert.deepEqual(assessCensusDiffHead(censusByteInputDiff), {
+  overlaps: [{ path: 'utils/applyVariants.js', status: 'modified' }],
+  closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+console.log('Pinned census byte-input diff: verified overlap against a synthetic base');

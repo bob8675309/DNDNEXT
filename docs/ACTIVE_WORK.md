@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, census byte-input overlap
+
+At base `60da3df8e4f8755a7e0fa93d671c528801115d01`, derived a verified tree delta from a synthetic base to the pinned historical head, with only the traversed `utils/applyVariants.js` blob changed. The comparison reported that exact dependency overlap and retained full signed validation with bypass disabled. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task: verify that a newly added eligible file is treated as an overlap when present in the pinned head inventory.
+
 ## 2026-12-02 Central — Agent B Cloud, undeclared census inventory omission
 
 At base `47e6dc614aa58b8f1d559514c703bdf4ad7f9aca`, removed the sole modified scanner path from the historical head inventory while leaving both truncation flags false. The verified tree identity rejected the inventory and the census comparison left overlap unresolved. Node 22.23.5 passed the manifest suite and the 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
