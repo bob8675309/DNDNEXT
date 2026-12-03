@@ -144,7 +144,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/forge_creation_replay_candidate_pg17.sql
 
   true-local-supabase-jwt:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository || (inputs.i2j_equivalence && github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127')
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository || (inputs.i2j_equivalence && (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203'))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -182,7 +182,7 @@ jobs:
           node --check scripts/agents/forge_warlock_client_wire.mjs
           node scripts/agents/forge_warlock_client_wire.mjs --selftest
       - name: Verify tranche-seven source custody and offline acceptance controls
-        if: inputs.i2j_equivalence && github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+        if: inputs.i2j_equivalence && (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
         run: |
           node scripts/audits/verify_forge_tranche7_source.mjs
           node --test scripts/audits/test_forge_signed_acceptance.mjs
@@ -224,7 +224,7 @@ jobs:
             echo '::notice title=Forge original signed cases::J164–J168 passed with the original dependent-child denial and signed nonce replay.'
           fi
       - name: Require exact signed Forge and seeded scenario acceptance
-        if: inputs.i2j_equivalence && github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+        if: inputs.i2j_equivalence && (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
         run: |
           node scripts/audits/verify_forge_signed_acceptance.mjs \
             "$RUNNER_TEMP/forge-jwt-output.log" research-agent-artifact/FORGE_SEEDED_SCENARIOS.json

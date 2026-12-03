@@ -2265,7 +2265,11 @@
     },
     ".github/workflows/validate-forge-immutable-creation-replay.yml": {
       "priorCandidatePath": "docs/research/tranche10e-prior-handoffs/6784dd80-validate-forge-immutable-creation-replay.yml",
-      "candidateBlob": "cc68b17f807d75410fc61085092b0492d880955b"
+      "candidateBlob": "cc68b17f807d75410fc61085092b0492d880955b",
+      "next": {
+        "priorCandidatePath": "docs/research/forge-canonical-prior-handoffs/710b1b19-validate-forge-immutable-creation-replay.yml",
+        "candidateBlob": "f160af0e739fed761a2342296b02f55abc66c94e"
+      }
     }
   }
 }

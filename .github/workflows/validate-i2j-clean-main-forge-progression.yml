@@ -36,6 +36,9 @@ jobs:
           git diff --exit-code "$combined" HEAD -- . \
             ':(exclude).github/workflows/validate-i2j-clean-main-forge-progression.yml' \
             ':(exclude).github/workflows/validate-i2j-clean-main-option-a.yml' \
+            ':(exclude).github/workflows/validate-forge-immutable-creation-replay.yml' \
+            ':(exclude)docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json' \
+            ':(exclude)docs/research/forge-canonical-prior-handoffs/710b1b19-validate-forge-immutable-creation-replay.yml' \
             ':(exclude)docs/ACTIVE_WORK.md' ':(exclude)docs/HANDOFF_LOG.md' \
             ':(exclude)docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json' \
             ':(exclude)docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json' \
@@ -46,6 +49,7 @@ jobs:
           git worktree add --detach "$scratch" "$combined"
           trap 'git worktree remove "$scratch"' EXIT
           (cd "$scratch" && node scripts/audits/verify_forge_10f_combined_custody.mjs)
+          node scripts/audits/verify_forge_tranche6.mjs
           node scripts/audits/verify_forge_tranche7_source.mjs
           node scripts/audits/verify_forge_tranche8.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
