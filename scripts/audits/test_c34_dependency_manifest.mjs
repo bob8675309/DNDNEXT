@@ -92,7 +92,7 @@ function nativeTreeOid(entries) {
   if(!Array.isArray(entries)||!entries.length) return null;
   const top=new Map();
   for(const e of entries) {
-    if(!e||typeof e.path!=='string'||/[\x00-\x1f\x7f]/.test(e.path)||!e.path.split('/').every(x=>x&&x!=='.'&&x!=='..')||!oid(e.blob)||e.mode!=='100644') return null;
+    if(!e||typeof e.path!=='string'||/[\x00-\x1f\x7f]/.test(e.path)||!e.path.split('/').every(x=>x&&x!=='.'&&x!=='..')||!oid(e.blob)||!['100644','100755'].includes(e.mode)) return null;
     const parts=e.path.split('/');
     let dir=top;
     for(const name of parts.slice(0,-1)) {
@@ -102,14 +102,14 @@ function nativeTreeOid(entries) {
     }
     const name=parts.at(-1);
     if(dir.has(name)) return null;
-    dir.set(name,e.blob);
+    dir.set(name,{mode:e.mode,blob:e.blob});
   }
   function hash(dir) {
     const rows=[...dir].map(([name,value])=>({name,value,key:name+(value instanceof Map?'/':'')}));
     rows.sort((a,b)=>Buffer.compare(Buffer.from(a.key),Buffer.from(b.key)));
     const bytes=Buffer.concat(rows.map(({name,value})=>Buffer.concat([
-      Buffer.from((value instanceof Map?'40000':'100644')+' '+name+'\0'),
-      Buffer.from(value instanceof Map?hash(value):value,'hex')
+      Buffer.from((value instanceof Map?'40000':value.mode)+' '+name+'\0'),
+      Buffer.from(value instanceof Map?hash(value):value.blob,'hex')
     ])));
     return createHash('sha1').update('tree '+bytes.length+'\0').update(bytes).digest('hex');
   }
@@ -153,9 +153,10 @@ export function deriveTreeDelta(base, head, expected) {
   if (!expected || expected.baseTruncated!==false || expected.headTruncated!==false ||
       !oid(expected.baseTreeOid) || !oid(expected.headTreeOid) ||
       nativeTreeOid(base)!==expected.baseTreeOid || nativeTreeOid(head)!==expected.headTreeOid) return null;
-  const a=new Map(base.map(e=>[e.path,e.blob])), b=new Map(head.map(e=>[e.path,e.blob]));
+  const a=new Map(base.map(e=>[e.path,e])), b=new Map(head.map(e=>[e.path,e]));
   return [...new Set([...a.keys(),...b.keys()])].sort().flatMap(path=>
-    a.get(path)===b.get(path)?[]:[{path,status:!a.has(path)?'added':!b.has(path)?'removed':'modified'}]);
+    a.get(path)?.blob===b.get(path)?.blob && a.get(path)?.mode===b.get(path)?.mode
+      ? [] : [{path,status:!a.has(path)?'added':!b.has(path)?'removed':'modified'}]);
 }
 export function verifyDerivedDelta(m, base, expected) {
   const fail={candidate:false,reason:'unverified or inconsistent tree delta',closureProven:false,bypassAuthorized:false,recommendation:'full'};
@@ -306,10 +307,11 @@ try {
   const modeDelta = git(['diff-tree', '-r', '--raw', '--no-abbrev', '--no-renames', tree, executableTree]);
   assert.equal(modeDelta.trimEnd(),
     ':100644 100755 ' + modeInput.blob + ' ' + modeInput.blob + ' M\t' + modeInput.path);
-  assert.equal(deriveTreeDelta(entries, executableInputs, {
+  assert.equal(nativeTreeOid(executableInputs), executableTree);
+  assert.deepEqual(deriveTreeDelta(entries, executableInputs, {
     baseTreeOid: tree, headTreeOid: executableTree, baseTruncated: false, headTruncated: false,
-  }), null);
-  console.log('Native Git mode oracle: same-blob executable-bit change is modified; research fallback retained');
+  }), [{ path: modeInput.path, status: 'modified' }]);
+  console.log('Native Git mode oracle: reconstructed tree and same-blob modified delta agree');
   console.log('Native Git oracle assertions passed');
 } finally { rmSync(oracleDir,{recursive:true,force:true}); }
 
@@ -439,11 +441,15 @@ const historicalCensusDiff = (() => {
  const pinnedInput = b.find(({ path }) => path === inputPath);
  assert.equal(pinnedInput.mode, '100644');
  const executableBase = b.map(entry => entry === pinnedInput ? { ...entry, mode: '100755' } : entry);
- assert.equal(nativeTreeOid(executableBase), null);
+ const executableBaseTree = nativeTreeOid(executableBase);
+ assert.ok(oid(executableBaseTree));
+ assert.notEqual(executableBaseTree, expected.baseTreeOid);
+ const verifiedModeChanges = deriveTreeDelta(executableBase, b, { ...expected, baseTreeOid: executableBaseTree });
+ assert.deepEqual(verifiedModeChanges, [{ path: inputPath, status: 'modified' }]);
  const modeOnlyChanges = deriveTreeDelta(executableBase, b, expected);
  assert.equal(modeOnlyChanges, null);
  return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges, omittedChanges,
-   inputChanges, addedInputChanges, removedInputChanges, renameChanges, modeOnlyChanges };
+   inputChanges, addedInputChanges, removedInputChanges, renameChanges, modeOnlyChanges, verifiedModeChanges };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -2301,4 +2307,12 @@ const censusModeOnlyDiff = { ...historicalCensusDiff, changes: historicalCensusD
 assert.deepEqual(assessCensusDiffHead(censusModeOnlyDiff), {
   overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
 });
-console.log('Pinned census mode-only change: unsupported mode leaves overlap unresolved');
+console.log('Pinned census mode-only change: mismatched base identity leaves overlap unresolved');
+
+
+const verifiedCensusModeDiff = { ...historicalCensusDiff, changes: historicalCensusDiff.verifiedModeChanges };
+assert.deepEqual(assessCensusDiffHead(verifiedCensusModeDiff), {
+  overlaps: [{ path: 'utils/applyVariants.js', status: 'modified' }],
+  closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+console.log('Pinned census executable-bit delta: verified mode-only overlap retains full fallback');

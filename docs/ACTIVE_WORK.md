@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, executable-mode tree reconstruction
+
+At base `17c1d967352a6cd33706fec89cab689d7a9a2408`, extended tree reconstruction to regular executable files and included file mode in delta comparisons. The reconstructed tree matched native Git, and a mode-only change produced the same modified path. The census regression reported overlap for the verified mode change and kept the mismatched base unresolved. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify with the native fixture that a symlink mode stays outside the supported regular-file scope.
+
 ## 2026-12-03 Central — Agent B Cloud, native Git mode comparison
 
 At base `ac302ef6e85af477ca0ff7405746778efbce3d5e`, used the isolated Git fixture to compare two actual trees differing only in one file's executable bit. Git reported a modified path with identical blob IDs. The research verifier returned unresolved for the unsupported mode. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed fallback and bypass denial remain in effect.
