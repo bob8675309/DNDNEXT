@@ -594,3 +594,21 @@ test('Chill Touch refreshes one block and checks for an active source conflict',
   assert.match(refresh[1], /expiry_trigger='source_turn_end'/);
   assert.match(migration, /fx\.participant_id=p_target_id\s+and fx\.effect_key='chill_touch_no_healing'\s+and fx\.remaining_target_turn_starts>0\s+and fx\.source_participant_id is distinct from p_caster_id\s+\) then\s+raise exception 'Overlapping Chill Touch healing locks from different casters remain GM-assisted'/);
 });
+
+test('blocked Healing Word reports the helper result and spends the slot and Bonus Action', () => {
+  const migration = readFileSync(new URL('../../sql/20260730_03_tactical_healing_word.sql', import.meta.url), 'utf8');
+  const definition = migration.match(
+    /create or replace function public\.encounter_cast_spell_v13\([^)]*\)[^$]*as \$\$([\s\S]*?)\$\$;/
+  );
+  assert.ok(definition, 'expected the historical v13 function');
+  const spend = definition[1].match(
+    /v_healing:=public\.encounter_apply_healing_internal_v1\(v_t\.id,v_heal_total\);\s*v_result:=jsonb_build_object\(([\s\S]*?)\);\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1[^\n]*where id=v_slot\.id;\s*v_result:=v_result\|\|jsonb_build_object\('slotRemaining',v_slot\.slots_remaining-1,[^\n]*\);\s*update public\.encounter_participants set bonus_action_available=false/
+  );
+  assert.ok(spend, 'expected the helper result to flow directly into resource spending');
+  assert.match(spend[1], /'actionType','bonus_action'/);
+  assert.match(spend[1], /'healing',v_healing/);
+  assert.doesNotMatch(definition[1], /set action_available\s*=\s*false/);
+
+  const page = readFileSync(new URL('../../pages/encounters/combat.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(data\?\.healing\?\.healingPrevented\) \{\s*return .Healing Word was cast, but [^\n]+could not regain Hit Points[^\n]+Bonus Action spent; Action unchanged\./);
+});

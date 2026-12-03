@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C blocked Healing Word.** Historical v13 returns the healing block and spends one slot and the Bonus Action. Next, trace the one-slot-per-turn guard shared by the healing spell paths.
+
 > **December 2, 2026 Central | Agent C Chill Touch evidence.** Phase 1Q covers expiry and restored healing. The same-caster refresh and different-caster overlap remain source-only in the reviewed evidence. Next, trace the historical Healing Word blocked-heal path to see whether its resource and result contract differs from Cure Wounds.
 
 > **December 2, 2026 Central | Agent C Chill Touch refresh.** The offline check pins the refresh key, source, and counter and the guard for an active block from another caster. Next, review Phase 1Q evidence for same-caster refresh and different-caster overlap.

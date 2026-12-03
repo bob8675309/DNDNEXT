@@ -623,3 +623,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 96b02320c04a05e56d9ae57f93775b6607e836fc. Provenance, tactical, and docs checks passed (47022946325, 47022946256, and 47022946267).
 - Reconciled the Phase 1Q validation status and historical validator with refresh and overlap. Node.js v22.23.5 passed the original validator and 37 provenance tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the historical Healing Word result and resource use when healing is blocked.
+
+## December 2, 2026 Central | Agent C blocked Healing Word
+
+- Started at verified head 505a609f306041840c229cfa24c0e78564273f7f. Tactical and docs checks passed (47029673030 and 47029672958).
+- Added an offline check for v13 blocked-healing output, slot and Bonus Action spending, and its historical UI message. Node.js v22.23.5 passed 38 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace the one-slot-per-turn guard shared by the healing spell paths.
