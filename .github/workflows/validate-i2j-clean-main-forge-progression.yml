@@ -746,7 +746,8 @@ jobs:
             ':(exclude)components/NpcForgeAbilityStep.js' ':(exclude)components/useNpcForgeController.js' \
             ':(exclude)utils/characterCreation.js' ':(exclude)utils/characterCreationGuidance.js' \
             ':(exclude)components/NewNpcModalV3.js' ':(exclude)components/NpcForgeClassChoiceContext.js' \
-            ':(exclude)components/NpcForgeClassGuide.js' ':(exclude)components/NpcForgeClassGuideModel.js'
+            ':(exclude)components/NpcForgeClassGuide.js' ':(exclude)components/NpcForgeClassGuideModel.js' \
+            ':(exclude)components/NpcForgeTrainingStepPlayer.js' ':(exclude)components/NpcForgeReviewPanel.js'
           abilities=components/NpcForgeAbilityStep.js
           controller=components/useNpcForgeController.js
           creation=utils/characterCreation.js
@@ -762,4 +763,4 @@ jobs:
           git diff --exit-code HEAD -- "$abilities" "$controller" "$creation" "$guidance"
           node scripts/audits/verify_forge_tranche6.mjs
           node scripts/audits/verify_forge_tranche10b.mjs
-          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and application sources match the 10C archive, with eight verified Forge source successors.'
+          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and application sources match the 10C archive, with ten verified Forge source successors.'

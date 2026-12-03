@@ -36,7 +36,12 @@ if (mode === "historical") {
       const successor = tranche6.dependencies.find((dependency) => dependency.path === path);
       assert.equal(successor.candidate, candidate, path);
       assertBlob(successor.priorCandidatePath, candidate);
-      assertBlob(path, successor.candidateSuccessor);
+      let expected = successor.candidateSuccessor;
+      for (let next = successor.next; next; next = next.next) {
+        assertBlob(next.priorCandidatePath, expected);
+        expected = next.candidateBlob;
+      }
+      assertBlob(path, expected);
     } else if (candidate) assertBlob(path, candidate);
     else assert.throws(() => readFileSync(path), { code: "ENOENT" });
   }

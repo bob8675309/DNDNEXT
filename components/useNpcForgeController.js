@@ -12,7 +12,8 @@ import { clearPlayerForgeDraft, readPlayerForgeDraft, writePlayerForgeDraft } fr
 import { generateNpcName } from "../utils/npcNameGenerator";
 import { generateNpcStory, generatedStoryLocationLabel } from "../utils/npcStoryGenerator";
 import { backgroundFeatRule as getBackgroundFeatRule, backgroundFeatSummary, resolveBackgroundFeatOptions } from "../utils/backgroundMechanics";
-import { selectedSubclassOption, useNpcForgeClassChoice } from "./NpcForgeClassChoiceContext";
+import { forgeProficientSkillKeys, selectedSubclassOption, useNpcForgeClassChoice } from "./NpcForgeClassChoiceContext";
+import { useNpcForgeSpeciesChoices } from "./NpcForgeSpeciesChoiceContext";
 import { useNpcForgeSourceChoices } from "./NpcForgeSourceChoiceContext";
 import { buildSpeciesSourceChoiceGroups } from "../utils/playerForgeSpeciesChoices";
 import useNpcForgeDerivedModel from "./useNpcForgeDerivedModel";
@@ -63,7 +64,8 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   const [spellModel, setSpellModel] = useState(null);
   const [spellRows, setSpellRows] = useState([]);
   const [equipmentModel, setEquipmentModel] = useState(null);
-  const { state: classChoiceState } = useNpcForgeClassChoice();
+  const { state: classChoiceState, registerExpertiseSkills } = useNpcForgeClassChoice();
+  const { state: speciesChoiceState } = useNpcForgeSpeciesChoices();
   const selectedSubclass = selectedSubclassOption(classChoiceState);
 
   useEffect(() => {
@@ -104,6 +106,12 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
     baseAbilities, appliedBonus, finalAbilities, classHitDie, dynamicHp, selectedSkillKeys, selectedProfessionServices, selectedTrainedProfessions,
     storyWorldLocation, backgroundMechanicDetails, createPayload,
   } = derived;
+
+  const expertiseSkillSignature = playerMode
+    ? forgeProficientSkillKeys(createPayload.sheet.proficiencies.skills, speciesChoiceState, sourceChoiceState).join("|") : "";
+  useEffect(() => {
+    if (show && playerMode) registerExpertiseSkills?.(expertiseSkillSignature.split("|").filter(Boolean));
+  }, [show, playerMode, registerExpertiseSkills, expertiseSkillSignature]);
 
   useEffect(() => {
     if (!show || !playerMode) {

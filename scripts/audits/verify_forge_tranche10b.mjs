@@ -119,6 +119,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const approved = [
    "components/NpcForgeAbilityStep.js", "components/useNpcForgeController.js", "utils/characterCreation.js", "utils/characterCreationGuidance.js",
    "components/NewNpcModalV3.js", "components/NpcForgeClassChoiceContext.js", "components/NpcForgeClassGuide.js", "components/NpcForgeClassGuideModel.js",
+   "components/NpcForgeTrainingStepPlayer.js", "components/NpcForgeReviewPanel.js",
   ].map(
    (path) => dependencies.find((dependency) => dependency.path === path));
   verifyRuntimeIndex(git(".", "ls-files", "--stage", "-z", "--", ...roots), m.runtimeIndexSha256, approved);

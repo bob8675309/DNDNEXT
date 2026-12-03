@@ -9,7 +9,7 @@ import { clearForgeValidationGuidance, showForgeValidationGuidance } from "../ut
 import { clearPlayerForgeDraft, readPlayerForgeDraft, writePlayerForgeDraft } from "../utils/playerForgeDraftPersistence";
 import NewNpcModalV3Refined from "./NewNpcModalV3Refined";
 import { EMPTY_SPECIES_CHOICE_STATE, NpcForgeSpeciesChoiceContext, serializeSpeciesChoiceState, speciesChoiceStateComplete, speciesFeatChoicesFromState, speciesSkillChoicesFromState, speciesSpellcastingFromChoiceState } from "./NpcForgeSpeciesChoiceContext";
-import { classChoiceSelectionSummary, classChoiceStateComplete, classChoiceStateRequiresSelection, classFeatureChoiceStateRequiresSelection, classStepChoiceStateComplete, EMPTY_CLASS_CHOICE_STATE, NpcForgeClassChoiceContext, projectClassFeatureChoices, selectedSubclassOption, serializeClassChoiceState, trainingClassChoiceStateComplete } from "./NpcForgeClassChoiceContext";
+import { classChoiceSelectionSummary, classChoiceStateComplete, classChoiceStateRequiresSelection, classFeatureChoiceStateRequiresSelection, classStepChoiceStateComplete, EMPTY_CLASS_CHOICE_STATE, forgeProficientSkillKeys, NpcForgeClassChoiceContext, projectClassFeatureChoices, selectedSubclassOption, serializeClassChoiceState, trainingClassChoiceStateComplete } from "./NpcForgeClassChoiceContext";
 import { EMPTY_SOURCE_CHOICE_STATE, normalizeSourceChoiceState, NpcForgeSourceChoiceContext, serializeSourceChoiceState, sourceChoiceSelectionSummary, sourceChoiceStateComplete } from "./NpcForgeSourceChoiceContext";
 import { applyDirectSourceChoiceSelection } from "../utils/directSourceChoiceState.js";
 
@@ -80,6 +80,7 @@ function normalizeClassChoiceState(classRow, options = [], level = 1, catalogRea
     options: resolvedOptions,
     catalogReady,
     selectedKey,
+    expertiseSkillKeys: previous.expertiseSkillKeys,
     featureCatalogReady: state.featureCatalogReady && resolvedLevel === state.level,
   }, state.featureGroups);
 }
@@ -106,7 +107,7 @@ function payloadWithSubclass(payload = {}, classChoiceState = EMPTY_CLASS_CHOICE
 function mergeSkillAuthority(skills = {}, proficient = [], expertise = []) {
   const next = { ...(skills || {}) };
   proficient.forEach((key) => { if (key) next[key] = { ...(next[key] || {}), proficient: true }; });
-  expertise.forEach((key) => { if (key) next[key] = { ...(next[key] || {}), proficient: true, expertise: true }; });
+  expertise.forEach((key) => { if (next[key]?.proficient) next[key] = { ...next[key], expertise: true }; });
   return next;
 }
 function mergeSaveAuthority(saves = {}, proficient = []) {
@@ -118,7 +119,6 @@ function mergedFeatureText(existing = "", additions = []) { return uniqueText([.
 function featAuthorityFromState(sourceChoiceState = EMPTY_SOURCE_CHOICE_STATE) {
   const instances = featInstanceSummaries(sourceChoiceState.groups || [], sourceChoiceState.selections || {});
   const abilityEffects = [];
-  const skillKeys = [];
   const expertiseKeys = [];
   const savingThrowKeys = [];
   const tools = [];
@@ -129,7 +129,6 @@ function featAuthorityFromState(sourceChoiceState = EMPTY_SOURCE_CHOICE_STATE) {
     }
     for (const choices of Object.values(instance.choices || {})) {
       for (const choice of choices || []) {
-        if (choice.kind === "skill") skillKeys.push(choice.value);
         if (choice.kind === "expertise") expertiseKeys.push(choice.value);
         if (choice.kind === "tool") tools.push(choice.label || choice.value);
         if (choice.kind === "spell") spells.push({ ...choice, featInstanceId: instance.instanceId, featName: instance.name, featSource: instance.source });
@@ -138,7 +137,7 @@ function featAuthorityFromState(sourceChoiceState = EMPTY_SOURCE_CHOICE_STATE) {
       }
     }
   }
-  return { instances, abilityEffects, skillKeys: uniqueText(skillKeys), expertiseKeys: uniqueText(expertiseKeys), savingThrowKeys: uniqueText(savingThrowKeys), tools: uniqueText(tools), spells };
+  return { instances, abilityEffects, expertiseKeys: uniqueText(expertiseKeys), savingThrowKeys: uniqueText(savingThrowKeys), tools: uniqueText(tools), spells };
 }
 function applyFeatAbilityAuthority(sheet = {}, abilityEffects = []) {
   const abilities = { ...(sheet.abilities || {}) };
@@ -156,7 +155,13 @@ function applyFeatAbilityAuthority(sheet = {}, abilityEffects = []) {
   const hpAdjustment = (endingModifier - startingModifier) * level;
   return { abilities, hp: Math.max(1, Number(sheet.hp || 1) + hpAdjustment), maxHp: Math.max(1, Number(sheet.maxHp || sheet.hp || 1) + hpAdjustment) };
 }
-function payloadWithSourceChoices(payload = {}, speciesChoiceState = EMPTY_SPECIES_CHOICE_STATE, classChoiceState = EMPTY_CLASS_CHOICE_STATE, sourceChoiceState = EMPTY_SOURCE_CHOICE_STATE) {
+function projectExpertiseForSheet(sheet, speciesState, classState, sourceState) {
+  return projectClassFeatureChoices({
+    ...classState,
+    expertiseSkillKeys: forgeProficientSkillKeys(sheet?.proficiencies?.skills, speciesState, sourceState),
+  }, classState.featureGroups);
+}
+export function payloadWithSourceChoices(payload = {}, speciesChoiceState = EMPTY_SPECIES_CHOICE_STATE, classChoiceState = EMPTY_CLASS_CHOICE_STATE, sourceChoiceState = EMPTY_SOURCE_CHOICE_STATE) {
   const sheet = payload.sheet && typeof payload.sheet === "object" ? payload.sheet : {};
   const meta = sheet.meta && typeof sheet.meta === "object" ? sheet.meta : {};
   const proficiencies = sheet.proficiencies && typeof sheet.proficiencies === "object" ? sheet.proficiencies : {};
@@ -164,8 +169,9 @@ function payloadWithSourceChoices(payload = {}, speciesChoiceState = EMPTY_SPECI
   const speciesSkillChoices = speciesSkillChoicesFromState(speciesChoiceState);
   const speciesChoiceFeats = speciesFeatChoicesFromState(speciesChoiceState);
   const speciesSpells = speciesSpellcastingFromChoiceState(speciesChoiceState);
-  const classFeatureChoices = serializeClassChoiceState(classChoiceState);
-  const classFeatureChoiceSummary = classChoiceSelectionSummary(classChoiceState);
+  const eligibleClassChoices = projectExpertiseForSheet(sheet, speciesChoiceState, classChoiceState, sourceChoiceState);
+  const classFeatureChoices = serializeClassChoiceState(eligibleClassChoices);
+  const classFeatureChoiceSummary = classChoiceSelectionSummary(eligibleClassChoices);
   const sourceChoices = serializeSourceChoiceState(sourceChoiceState);
   const sourceChoiceSummary = sourceChoiceSelectionSummary(sourceChoiceState);
   const featAuthority = featAuthorityFromState(sourceChoiceState);
@@ -176,11 +182,10 @@ function payloadWithSourceChoices(payload = {}, speciesChoiceState = EMPTY_SPECI
   const speciesChoiceLines = [...speciesSkillChoices.map((entry) => `Species Choice: ${entry.trait} — ${entry.label}`), ...speciesChoiceFeats.map((entry) => `Species Choice: ${entry.trait} — ${entry.label}`)];
   const sourceChoiceLines = sourceChoiceSummary.map((entry) => `${entry.ownerType === "origin" ? "Origin" : entry.ownerType[0]?.toUpperCase() + entry.ownerType.slice(1)} Choice: ${entry.groupLabel} — ${entry.label}`);
   const selectedFeatNames = uniqueText([...(Array.isArray(sheet.feats) ? sheet.feats : []), ...speciesChoiceFeats.map((entry) => entry.label), ...classChoiceFeats.map((entry) => entry.name), ...featAuthority.instances.map((entry) => entry.name)]);
-  const speciesSkillKeys = speciesSkillChoices.map((entry) => canonicalSkillKey(entry.value));
-  const sourceSkillKeys = sourceChoiceSummary.filter((entry) => entry.kind === "skill").map((entry) => canonicalSkillKey(entry.value));
   const sourceExpertiseKeys = sourceChoiceSummary.filter((entry) => entry.kind === "expertise").map((entry) => canonicalSkillKey(entry.value));
-  const expertiseKeys = uniqueText([...classExpertise.map(canonicalSkillKey), ...sourceExpertiseKeys, ...featAuthority.expertiseKeys.map(canonicalSkillKey)]);
-  const proficientSkillKeys = uniqueText([...speciesSkillKeys, ...sourceSkillKeys, ...featAuthority.skillKeys.map(canonicalSkillKey)]);
+  const expertiseKeys = uniqueText([...classExpertise.map(canonicalSkillKey), ...sourceExpertiseKeys, ...featAuthority.expertiseKeys.map(canonicalSkillKey)])
+    .filter((key) => eligibleClassChoices.expertiseSkillKeys.includes(key));
+  const proficientSkillKeys = eligibleClassChoices.expertiseSkillKeys;
   // Echoing Soul is granted by the database feat-acquisition trigger.
   // Do not pre-seed its extra language: the trigger checks the character's
   // existing languages and then appends it exactly once.
@@ -222,7 +227,7 @@ export default function NewNpcModalV3(props) {
     const saved = restoredChoices.class;
     const restoredDraft = restoredPlayerDraftRef.current?.controller?.draft;
     if (!saved || (restoredDraft?.classOptionId && restoredDraft.classOptionId !== saved.classId)) return EMPTY_CLASS_CHOICE_STATE;
-    return projectClassFeatureChoices({ ...saved, level: clampCharacterLevel(restoredDraft?.level ?? saved.level) }, saved.featureGroups);
+    return projectClassFeatureChoices({ ...saved, level: clampCharacterLevel(restoredDraft?.level ?? saved.level), expertiseSkillKeys: [] }, saved.featureGroups);
   });
   const [sourceChoiceState, setSourceChoiceState] = useState(() => restoredSourceChoiceState(restoredChoices.source));
   const choiceStateRef = useRef(speciesChoiceState);
@@ -258,10 +263,16 @@ export default function NewNpcModalV3(props) {
     if (!catalogReady) return { ...current, featureCatalogReady: false };
     return projectClassFeatureChoices({ ...current, featureCatalogReady: true }, groups);
   }), []);
+  const registerExpertiseSkills = useCallback((keys) => setClassChoiceState((current) => (
+    current.expertiseSkillKeys?.join("|") === keys.join("|")
+      ? current
+      : projectClassFeatureChoices({ ...current, expertiseSkillKeys: keys }, current.featureGroups)
+  )), []);
   const toggleFeatureOption = useCallback((groupId, optionKey) => setClassChoiceState((current) => {
     const group = current.featureGroups.find((entry) => entry.id === groupId);
     const option = group?.options.find((entry) => entry.key === optionKey);
     if (!option || Number(option.minLevel || 1) > current.level) return current;
+    if (group.kind === "expertise" && playerMode && !current.expertiseSkillKeys?.includes(normalizeSkillKey(option.name))) return current;
     const selections = current.featureSelections;
     const updated = toggleClassFeatureSelection(current.featureGroups, selections, groupId, optionKey);
     if (updated === selections) return current;
@@ -269,18 +280,19 @@ export default function NewNpcModalV3(props) {
       ...current,
       retainedFeatureSelections: { ...(current.retainedFeatureSelections ?? selections), [groupId]: updated[groupId] },
     }, current.featureGroups);
-  }), []);
+  }), [playerMode]);
   const registerSourceGroups = useCallback((groups = [], catalogReady = true, scope = "foundation") => setSourceChoiceState((current) => normalizeSourceChoiceState(groups, catalogReady, current, scope)), []);
   const toggleSourceChoice = useCallback((groupId, fieldId, optionKey) => setSourceChoiceState((current) => ({ ...current, selections: { ...(current.selections || {}), ...toggleSourceChoiceSelection(current.groups || [], current.selections || {}, groupId, fieldId, optionKey) } })), []);
   const setSourceChoice = useCallback((groupOrId, fieldId, optionKeys) => setSourceChoiceState((current) => (
     applyDirectSourceChoiceSelection(current, groupOrId, fieldId, optionKeys)
   )), []);
   const speciesContextValue = useMemo(() => ({ state: speciesChoiceState, registerSpecies, selectChoice }), [registerSpecies, selectChoice, speciesChoiceState]);
-  const classContextValue = useMemo(() => ({ state: classChoiceState, registerClass, selectSubclass, registerFeatureGroups, toggleFeatureOption }), [classChoiceState, registerClass, registerFeatureGroups, selectSubclass, toggleFeatureOption]);
+  const classContextValue = useMemo(() => ({ state: classChoiceState, registerClass, selectSubclass, registerFeatureGroups, registerExpertiseSkills, toggleFeatureOption }), [classChoiceState, registerClass, registerFeatureGroups, registerExpertiseSkills, selectSubclass, toggleFeatureOption]);
   const sourceContextValue = useMemo(() => ({ state: sourceChoiceState, registerGroups: registerSourceGroups, toggleChoice: toggleSourceChoice, setChoice: setSourceChoice }), [registerSourceGroups, setSourceChoice, sourceChoiceState, toggleSourceChoice]);
   const createCharacter = useCallback((originalPayload, spellChoices = []) => {
     if (playerMode && !speciesChoiceStateComplete(choiceStateRef.current)) return Promise.resolve({ data: null, error: { message: "Complete every required Species choice before creating the character." } });
-    if (playerMode && !classChoiceStateComplete(classChoiceStateRef.current)) return Promise.resolve({ data: null, error: { message: "Complete the subclass and every required Class, Training, or spellbook-dependent feature choice before creating the character." } });
+    const classState = projectExpertiseForSheet(originalPayload.sheet, choiceStateRef.current, classChoiceStateRef.current, sourceChoiceStateRef.current);
+    if (playerMode && !classChoiceStateComplete(classState)) return Promise.resolve({ data: null, error: { message: "Complete the subclass and every required Class, Training, or spellbook-dependent feature choice before creating the character." } });
     if (playerMode && !sourceChoiceStateComplete(sourceChoiceStateRef.current)) return Promise.resolve({ data: null, error: { message: "Complete every required Origin, Background, Class, Ability, Advancement, and Training source choice before creating the character." } });
     const subclassPayload = payloadWithSubclass(originalPayload, classChoiceStateRef.current);
     const payload = payloadWithSourceChoices(subclassPayload, choiceStateRef.current, classChoiceStateRef.current, sourceChoiceStateRef.current);

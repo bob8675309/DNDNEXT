@@ -29,12 +29,17 @@ const state = async (page) => JSON.parse(await page.locator("#forge-ability-stat
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const storageKey = "dndnext:player-character-forge:draft:v1:ability-regression";
 const clericId = "00000000-0000-4000-8000-000000000345";
+const rogueId = "00000000-0000-4000-8000-000000000347";
+const otherBackgroundId = "00000000-0000-4000-8000-000000000348";
 const backgroundId = "00000000-0000-4000-8000-000000000346";
 const progressionStorage = "dndnext:player-character-forge:draft:v1:class-progression";
 const clericFeatures = { 1: ["Divine Order"], 2: ["Channel Divinity"], 3: ["Cleric Subclass"],
   4: ["Ability Score Improvement"], 5: ["Sear Undead"], 19: ["Epic Boon"], 20: ["Greater Divine Intervention"] };
 const rows = {
   class_catalog_preferred: [
+    { id: rogueId, class_key: "rogue", class_name: "Rogue", source: "XPHB", ruleset: "vanilla",
+      hit_die: 8, primary_abilities: ["dex"], saving_throws: ["dex", "int"],
+      raw_payload: { startingProficiencies: { skills: [{ choose: { from: ["arcana", "stealth", "history", "medicine"], count: 4 } }] } } },
     { id: clericId, class_key: "cleric", class_name: "Cleric", source: "XPHB", ruleset: "vanilla",
       hit_die: 8, primary_abilities: ["wis"], saving_throws: ["wis", "cha"], spellcasting_ability: "wis",
       caster_progression: "full", raw_payload: {} },
@@ -45,7 +50,12 @@ const rows = {
       caster_progression: "full", raw_payload: {} },
   ],
   character_option_catalog_preferred: [
-    { id: backgroundId, option_key: "lantern-keeper", option_type: "background", name: "Lantern Keeper", source: "XPHB", raw_payload: {} },
+    { id: backgroundId, option_key: "lantern-keeper", option_type: "background", name: "Lantern Keeper", source: "XPHB",
+      raw_payload: { skillProficiencies: [{ arcana: true }] } },
+    { id: otherBackgroundId, option_key: "river-guide", option_type: "background", name: "River Guide", source: "XPHB",
+      raw_payload: { skillProficiencies: [{ choose: { from: ["history", "medicine"], count: 1 } }] } },
+    ...["Arcana", "Stealth", "History", "Medicine"].map((name) =>
+      ({ id: "fixture-skill-" + name, option_key: name.toLowerCase(), option_type: "skill", name, source: "XPHB" })),
     { id: "ability-lucky", option_key: "lucky", option_type: "feat", name: "Lucky", source: "XPHB", category: "Origin", raw_payload: {} },
   ],
   items_catalog: [],
@@ -103,7 +113,7 @@ before(async () => {
       let body = "";
       for await (const chunk of req) body += chunk;
       const { p_class_id, p_background_id, p_level } = JSON.parse(body);
-      if (p_class_id !== clericId || p_background_id !== backgroundId || !Number.isInteger(p_level)) {
+      if (![clericId, rogueId].includes(p_class_id) || ![backgroundId, otherBackgroundId].includes(p_background_id) || !Number.isInteger(p_level)) {
         res.writeHead(400).end();
       } else {
         res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({
@@ -118,9 +128,14 @@ before(async () => {
       res.writeHead(200, { "Content-Type": "application/javascript" }).end(js);
     } else if (req.method === "GET" && pathname === "/abilities.css") {
       res.writeHead(200, { "Content-Type": "text/css" }).end(css);
-    } else if (req.method === "GET" && /^\/media\/(?:classes|subclasses|species)\/[\w-]+\.webp$/.test(pathname)) {
+    } else if (req.method === "GET" && (/^\/media\/(?:classes|subclasses|species)\/[\w-]+\.webp$/.test(pathname) ||
+        /^\/ui\/forge\/backgrounds\/(?:icons|crests|banners)\/[\w-]+\.webp$/.test(pathname))) {
       const artwork = await readFile(path.join(repo, "public", pathname)).catch(() => null);
       if (artwork) res.writeHead(200, { "Content-Type": "image/webp" }).end(artwork);
+      else res.writeHead(404).end();
+    } else if (req.method === "GET" && /^\/ui\/forge\/training\/[\w-]+\.svg$/.test(pathname)) {
+      const icon = await readFile(path.join(repo, "public", pathname)).catch(() => null);
+      if (icon) res.writeHead(200, { "Content-Type": "image/svg+xml" }).end(icon);
       else res.writeHead(404).end();
     } else {
       res.writeHead(404).end();
@@ -913,5 +928,107 @@ test("A saved subclass becomes inactive below entry and returns after reload and
     const afterSwitch = (await saved()).choices.class;
     assert.equal(afterSwitch.selectedKey, "");
     assert.deepEqual(afterSwitch.retainedFeatureSelections, {});
+  }, { progressionDraft: fixture });
+});
+
+test("Review excludes saved Expertise without proficiency even before visiting Training", async () => {
+  const fixture = classDraft(9, 5, "XPHB:life-domain");
+  fixture.controller.draft.selectedClassSkills = ["medicine"];
+  const id = "fixture-expertise";
+  fixture.choices.class.featureGroups = [{
+    id, kind: "expertise", label: "Expertise", required: true, count: 2, level: 1, placement: "training",
+    options: [{ key: "arcana|XPHB", name: "Arcana" }, { key: "medicine|XPHB", name: "Medicine" }],
+  }];
+  fixture.choices.class.featureSelections = { [id]: ["arcana|XPHB", "medicine|XPHB"] };
+  await withPage(async (page) => {
+    const training = page.locator(".npc-forge-review-section").filter({ has: page.getByText("Training & Professions", { exact: true }) });
+    await training.getByText("Medicine", { exact: true }).first().waitFor();
+    assert.equal(await training.getByText("Arcana", { exact: true }).count(), 0);
+    const persisted = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressionStorage);
+    assert.deepEqual(persisted.choices.class.retainedFeatureSelections[id], ["arcana|XPHB", "medicine|XPHB"]);
+  }, { progressionDraft: fixture });
+});
+
+
+test("Mounted Expertise survives one grant, pauses after the last is removed, and returns with proficiency", async () => {
+  const fixture = classDraft(9, 6);
+  const skills = ["arcana", "stealth", "history", "medicine"];
+  const keys = skills.map((key) => key + "|XPHB");
+  const id = "rogue-expertise";
+  Object.assign(fixture.controller.draft, {
+    classKey: "rogue", classOptionId: rogueId, backgroundOptionId: backgroundId,
+    selectedClassSkills: skills, secret: "The river keeps a secret.",
+  });
+  fixture.choices.class = {
+    ...fixture.choices.class, classId: rogueId, classKey: "rogue", className: "Rogue", options: [],
+    featureGroups: [{ id, kind: "expertise", label: "Expertise", required: true, count: 4, level: 1, placement: "training",
+      options: skills.map((name, index) => ({ key: keys[index], name })) }],
+    featureSelections: { [id]: keys },
+  };
+  await withPage(async (page) => {
+    const training = page.locator(".npc-forge-review-section").filter({ has: page.getByText("Training & Professions", { exact: true }) });
+    const edit = training.getByRole("button", { name: "Edit", exact: true });
+    await training.getByText("arcana", { exact: true }).waitFor();
+    const waitForPicks = (expected) => page.waitForFunction(({ key, id, expected }) => {
+      const picks = JSON.parse(localStorage.getItem(key)).choices.class.featureSelections[id];
+      return JSON.stringify(picks) === JSON.stringify(expected);
+    }, { key: progressionStorage, id, expected });
+    const sheet = (backgroundSkills) => page.evaluate(({ key, backgroundSkills }) =>
+      window.forgeExpertiseFixture(JSON.parse(localStorage.getItem(key)), backgroundSkills), { key: progressionStorage, backgroundSkills });
+    const checkArcana = async (backgroundSkills, proficient, expertise, complete, expectedModifier) => {
+      const result = await sheet(backgroundSkills);
+      const flags = result.sheet.proficiencies.skills.arcana;
+      assert.deepEqual(flags, { proficient, expertise });
+      const abilityModifier = Math.floor((result.sheet.abilities.int.score - 10) / 2);
+      assert.equal(abilityModifier + (flags.proficient ? result.sheet.proficiencyBonus * (flags.expertise ? 2 : 1) : 0), expectedModifier);
+      assert.equal(result.complete, complete);
+      assert.equal(result.sheet.meta.expertiseSkills.includes("arcana"), expertise);
+    };
+    const nav = page.getByRole("navigation", { name: "Character creation steps" });
+    const skillRow = (name) => page.locator(".npc-forge-training-skill-list article").filter({ has: page.getByRole("button", { name: new RegExp("^" + name + " ") }) });
+    const openSavedStep = async (step) => {
+      await page.addInitScript(({ key, step }) => {
+        const marker = "expertise-fixture-open-step-" + step;
+        if (sessionStorage.getItem(marker)) return;
+        const saved = JSON.parse(localStorage.getItem(key));
+        saved.controller.step = step;
+        localStorage.setItem(key, JSON.stringify(saved));
+        sessionStorage.setItem(marker, "1");
+      }, { key: progressionStorage, step });
+      await page.reload();
+    };
+
+    await waitForPicks(keys);
+    await checkArcana(["arcana"], true, true, true, 6);
+    await nav.getByRole("button", { name: /Background/ }).click();
+    await page.getByRole("button", { name: /^River Guide/ }).click();
+    await page.waitForFunction(({ key, id }) => JSON.parse(localStorage.getItem(key)).controller.draft.backgroundOptionId === id,
+      { key: progressionStorage, id: otherBackgroundId });
+    await waitForPicks(keys);
+    await checkArcana([], true, true, true, 6);
+
+    await openSavedStep(4);
+    await skillRow("Arcana").getByRole("button", { name: "Deselect" }).click();
+    await waitForPicks(keys.slice(1));
+    await checkArcana([], false, false, false, 0);
+    await openSavedStep(9);
+    await training.getByText("stealth", { exact: true }).waitFor();
+    assert.equal(await training.getByText("arcana", { exact: true }).count(), 0);
+    await edit.click();
+    await skillRow("Arcana").getByRole("button", { name: "Select", exact: true }).click();
+    await waitForPicks(keys);
+    await checkArcana([], true, true, true, 6);
+
+    await nav.getByRole("button", { name: /Class/, exact: false }).click();
+    const level = page.getByRole("spinbutton", { name: "Starting character level" });
+    await level.fill("5");
+    await waitForPicks(keys.slice(0, 2));
+    await checkArcana([], true, true, true, 6);
+    assert.deepEqual((await sheet([])).sheet.proficiencies.skills.history, { proficient: true, expertise: false });
+    await level.fill("6");
+    await waitForPicks(keys);
+    await checkArcana([], true, true, true, 6);
+    const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressionStorage);
+    assert.equal(saved.controller.draft.secret, fixture.controller.draft.secret);
   }, { progressionDraft: fixture });
 });

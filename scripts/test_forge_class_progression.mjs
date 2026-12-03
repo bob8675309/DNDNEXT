@@ -8,7 +8,7 @@ import { buildAdvancementSourceChoiceGroups } from "../utils/playerForgeAdvancem
 import { resolveSubclassCatalog, guideSubclassFeatures } from "../utils/classes/subclassCompatibility.js";
 import {
   eligibleSubclassOptions, selectedSubclassOption, classStepChoiceStateComplete, classChoiceSelectionSummary,
-  normalizedClassFeatureChoiceState, projectClassFeatureChoices, serializeClassChoiceState, trainingClassChoiceStateComplete,
+  forgeProficientSkillKeys, normalizedClassFeatureChoiceState, projectClassFeatureChoices, serializeClassChoiceState, trainingClassChoiceStateComplete,
 } from "../components/NpcForgeClassChoiceContext.js";
 
 const fighter = { id: "rowan-fighter", class_key: "fighter", class_name: "Fighter", source: "XPHB" };
@@ -187,4 +187,31 @@ test("An ASI slot stays dormant below its earned level and reactivates only for 
   const other = register(low, 4, { ...fighter, id: "other-fighter-source-row" });
   assert.equal(sourceChoiceStateComplete(other, { placement: "training" }), false);
   assert.deepEqual(serializeSourceChoiceState(register(low, 4)), serializeSourceChoiceState(filled));
+});
+
+test("Expertise stays saved but only qualifies while an independent proficiency source remains", () => {
+  const group = { id: "rogue-expertise", label: "Expertise", kind: "expertise", level: 1, count: 2,
+    required: true, placement: "training", options: [
+      { key: "arcana|XPHB", name: "Arcana" }, { key: "stealth|XPHB", name: "Stealth" }, { key: "history|XPHB", name: "History" },
+    ] };
+  const saved = { level: 1, featureCatalogReady: true,
+    featureSelections: { [group.id]: ["arcana|XPHB", "stealth|XPHB"] } };
+  const qualified = projectClassFeatureChoices({ ...saved, expertiseSkillKeys: ["arcana", "stealth"] }, [group]);
+  assert.equal(trainingClassChoiceStateComplete(qualified), true);
+  const removed = projectClassFeatureChoices({ ...qualified, expertiseSkillKeys: ["stealth"] }, [group]);
+  assert.deepEqual(classChoiceSelectionSummary(removed).map(({ name }) => name), ["Stealth"]);
+  assert.equal(trainingClassChoiceStateComplete(removed), false);
+  assert.deepEqual(removed.retainedFeatureSelections, saved.featureSelections);
+  const restored = projectClassFeatureChoices({ ...removed, expertiseSkillKeys: ["arcana", "stealth"] }, [group]);
+  assert.deepEqual(serializeClassChoiceState(restored), serializeClassChoiceState(qualified));
+});
+
+test("A source-owned skill grant qualifies Expertise while a tool or Expertise pick alone does not", () => {
+  const source = (kind) => ({ groups: [{ id: "benefit", fields: [{
+    id: "grant", kind: "skill-or-tool", options: [{ key: "arcana", value: "Arcana", kind }],
+  }] }], selections: { benefit: { grant: ["arcana"] } } });
+  assert.deepEqual(forgeProficientSkillKeys({}, undefined, source("skill")), ["arcana"]);
+  assert.deepEqual(forgeProficientSkillKeys({ arcana: { proficient: true } }, undefined, source("skill")), ["arcana"]);
+  assert.deepEqual(forgeProficientSkillKeys({ arcana: { expertise: true } }, undefined, source("tool")), []);
+  assert.deepEqual(forgeProficientSkillKeys({}, undefined, source("expertise")), []);
 });

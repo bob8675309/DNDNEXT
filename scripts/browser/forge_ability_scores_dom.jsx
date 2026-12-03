@@ -1,4 +1,6 @@
-import NewNpcModalV3 from "../../components/NewNpcModalV3";
+import NewNpcModalV3, { payloadWithSourceChoices } from "../../components/NewNpcModalV3";
+import { buildCharacterSheetFromDraft } from "../../utils/characterCreation";
+import { trainingClassChoiceStateComplete } from "../../components/NpcForgeClassChoiceContext";
 import { createRoot } from "react-dom/client";
 import NpcForgeAbilityStep from "../../components/NpcForgeAbilityStep";
 import { NpcForgeControllerProvider } from "../../components/NpcForgeControllerContext";
@@ -103,6 +105,17 @@ function AbilityFixture() {
     })}</script>
   </main></NpcForgeControllerProvider>;
 }
+
+window.forgeExpertiseFixture = (saved, backgroundSkills) => {
+  const draft = saved.controller.draft;
+  const sheet = buildCharacterSheetFromDraft(draft);
+  const skills = new Set([...draft.selectedClassSkills, ...backgroundSkills]);
+  for (const [key, flags] of Object.entries(sheet.proficiencies.skills)) flags.proficient = skills.has(key);
+  return {
+    sheet: payloadWithSourceChoices({ sheet }, undefined, saved.choices.class).sheet,
+    complete: trainingClassChoiceStateComplete(saved.choices.class),
+  };
+};
 
 const progression = new URLSearchParams(location.search).has("progression");
 createRoot(document.getElementById("forge-fixture")).render(progression

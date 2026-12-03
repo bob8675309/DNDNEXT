@@ -700,3 +700,8 @@ Published the ten-file review checkpoint `c760b78e9f673d5d073853e73fb8afb90ea6ea
 ## 2026-12-03 Central — Character Forge class-choice retention
 
 Continued from `a81eae55d69644c10ccf994f0274b92e19efc387`. Reproduced the loss of a saved subclass and an ineligible stored choice being treated as active. The provider now retains same-source choices across level changes and projects only choices available at the current level. Higher-level Expertise picks, conditional choices and source-owned ASI slots have deterministic coverage. Original components and handoffs have byte-exact archives. The inherited Escape-focus assertions are unchanged. [Evidence and follow-up](research/I2J_FORGE_CLASS_CHOICE_RETENTION_2026-12-03.md). **ONE NEXT** · verify Expertise behavior when the underlying proficiency changes in a resumed draft.
+
+
+## 2026-12-03 Central — Character Forge Expertise dependencies
+
+Continued from `10592422117f77e0ac5db2eff2ac3bd4c6b6ee32`. Reproduced unearned Expertise in Review and traced the Training effect that deleted saved picks. Class Expertise now projects against independent skill proficiency across the Forge, and creation checks the outgoing sheet's proficiency inputs again. The original same-class draft retention model preserves dormant picks. Actual mounted tests change both background and class skill inputs, reopen the draft and cross the Rogue level 5/6 Expertise threshold. Existing Escape-focus checks and retry behavior are unchanged. [Results and boundaries](research/I2J_FORGE_EXPERTISE_DEPENDENCY_2026-12-03.md). **ONE NEXT** · verify spellbook-dependent class feature choices during starting-level changes.

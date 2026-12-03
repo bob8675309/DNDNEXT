@@ -156,7 +156,11 @@
       "candidate": "5b4f3cc4e56a0055b57d7ae792ed77c7d3fdcead",
       "use": "existing candidate variant",
       "priorCandidatePath": "docs/research/forge-class-retention-prior-sources/a81eae55-NewNpcModalV3.js.txt",
-      "candidateSuccessor": "ba05e705df11d2658e3e377ffd67cc44972a30b7"
+      "candidateSuccessor": "ba05e705df11d2658e3e377ffd67cc44972a30b7",
+      "next": {
+        "priorCandidatePath": "docs/research/forge-expertise-prior-sources/10592422-NewNpcModalV3.js.txt",
+        "candidateBlob": "d6439d8274cd1e5f05d95587fd619fef4b04cee9"
+      }
     },
     {
       "path": "components/NewNpcModalV3Refined.js",
@@ -178,7 +182,11 @@
       "candidate": "8fc895b94da3b1dfcb7719712c1a698ca2e41fcc",
       "use": "exact inherited",
       "priorCandidatePath": "docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassChoiceContext.js.txt",
-      "candidateSuccessor": "8f717aad0d29ae69130f79836d3a3ad22ed975ed"
+      "candidateSuccessor": "8f717aad0d29ae69130f79836d3a3ad22ed975ed",
+      "next": {
+        "priorCandidatePath": "docs/research/forge-expertise-prior-sources/10592422-NpcForgeClassChoiceContext.js.txt",
+        "candidateBlob": "92aeaf8280e20a0ea8584ad6d00bc63ba9ad92f5"
+      }
     },
     {
       "path": "components/NpcForgeClassGuideModel.js",
@@ -210,7 +218,9 @@
       "path": "components/NpcForgeReviewPanel.js",
       "original": "3b8e9b591b1384448c2df71df11d9a10d16e4d78",
       "candidate": "3b8e9b591b1384448c2df71df11d9a10d16e4d78",
-      "use": "exact inherited"
+      "use": "exact inherited",
+      "priorCandidatePath": "docs/research/forge-expertise-prior-sources/10592422-NpcForgeReviewPanel.js.txt",
+      "candidateSuccessor": "8a479cd6574c79f1ea581a1deeb785b954ac7be6"
     },
     {
       "path": "components/NpcForgeSpeciesBonusPanel.js",
@@ -246,7 +256,9 @@
       "path": "components/NpcForgeTrainingStepPlayer.js",
       "original": "bd5245c89ef992fd0a91f323309e304163467e3a",
       "candidate": "bd5245c89ef992fd0a91f323309e304163467e3a",
-      "use": "exact inherited"
+      "use": "exact inherited",
+      "priorCandidatePath": "docs/research/forge-expertise-prior-sources/10592422-NpcForgeTrainingStepPlayer.js.txt",
+      "candidateSuccessor": "8be9e8df283c36fdf1853b4c566819c5fea6b82b"
     },
     {
       "path": "components/NpcPanel.js",
@@ -290,7 +302,11 @@
             "candidateBlob": "feac8f047fe95d5e3f30107a5cacd9d81ee33c72",
             "next": {
               "priorCandidatePath": "docs/research/forge-starting-level-prior-sources/c760b78e-useNpcForgeController.js.txt",
-              "candidateBlob": "f0c4eae69ed538fd8b77268650d4f14cee161617"
+              "candidateBlob": "f0c4eae69ed538fd8b77268650d4f14cee161617",
+              "next": {
+                "priorCandidatePath": "docs/research/forge-expertise-prior-sources/10592422-useNpcForgeController.js.txt",
+                "candidateBlob": "83a42daf6a3932945e576af539dcc921bfbb8632"
+              }
             }
           }
         }
