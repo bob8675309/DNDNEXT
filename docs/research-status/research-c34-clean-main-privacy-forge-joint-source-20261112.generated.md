@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `0372ab608e230632ce02e3882c7c278c844214bf` |
+| Exact source commit represented by this archive snapshot | `21b949568ef610a1a8045ef61b88b119273a278d` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): isolate the same-character Sheet request generation |
+| Last source commit title | docs(c34): specify signed browser case for same-character reload |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md`
-- `scripts/integration/c34/test_t46_p3_active_consumer_source.mjs`
 
 ## Research-branch change inventory versus main
 
