@@ -386,7 +386,11 @@ const historicalCensusDiff = (() => {
  console.log('Pinned historical census delta verified; dependency closure unresolved');
  const truncatedChanges = deriveTreeDelta(a, b.slice(1), { ...expected, headTruncated: true });
  assert.equal(truncatedChanges, null);
- return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges };
+ const headWithoutScanner = b.filter(({ path }) => path !== census);
+ assert.equal(headWithoutScanner.length, b.length - 1);
+ const omittedChanges = deriveTreeDelta(a, headWithoutScanner, expected);
+ assert.equal(omittedChanges, null);
+ return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges, omittedChanges };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -2195,3 +2199,10 @@ assert.deepEqual(assessCensusDiffHead(truncatedCensusDiff), {
   overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
 });
 console.log('Pinned truncated census diff: matching head and tree leave overlap unresolved');
+
+
+const censusDiffWithOmittedPath = { ...historicalCensusDiff, changes: historicalCensusDiff.omittedChanges };
+assert.deepEqual(assessCensusDiffHead(censusDiffWithOmittedPath), {
+  overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+console.log('Pinned census diff omission: undeclared missing scanner leaves overlap unresolved');

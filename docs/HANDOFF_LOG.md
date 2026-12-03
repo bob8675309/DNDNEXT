@@ -1946,3 +1946,9 @@ Next bounded task: verify that a truncated diff cannot produce a scoped overlap 
 At base `0d74983a5430c649c359b4ddcbeb756c1498e0c6`, passed a truncated historical tree inventory through the existing delta verifier. The verifier returned no diff, and the scoped census comparison left overlap unresolved despite matching commit and tree identities. Node 22.23.5 passed the manifest suite and 2392-file custody check. Full signed validation remains the fallback with bypass disabled. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
 
 Next bounded task: verify that the same missing path is rejected when truncation is not declared, by passing the existing tree-identity mismatch result through the census comparison.
+
+## 2026-12-02 Central — Agent B Cloud, undeclared census inventory omission
+
+At base `47e6dc614aa58b8f1d559514c703bdf4ad7f9aca`, removed the sole modified scanner path from the historical head inventory while leaving both truncation flags false. The verified tree identity rejected the inventory and the census comparison left overlap unresolved. Node 22.23.5 passed the manifest suite and the 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify that a valid census diff can also report a dependency-file overlap when the changed path is a byte input of the scanner.
