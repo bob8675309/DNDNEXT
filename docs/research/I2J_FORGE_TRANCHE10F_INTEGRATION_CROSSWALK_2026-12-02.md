@@ -56,3 +56,15 @@ The prior six-case signed assignment test omitted an explicit player recipient. 
 Execution pending. This covers ordinary manager-issued account rewards, not the separate earned-item architecture, full P16/P14 batch integration, or production acceptance. The mounted inventory page remains untested by this signed witness. Primary Forge independently observed at a81eae55d69644c10ccf994f0274b92e19efc387; no writes to that branch. Canonical handoff integration remains outstanding.
 
 **ONE NEXT:** verify the three new reward outcomes and preservation in the actual exact-head job. No merge or deployment.
+
+## Verified player reward assignment — December 3, 2026 Central
+
+Exact executable `2be4587635009769d1d6fbaa6a7249794ef9655a`: [workflow 47107354287, job 144256577484](https://github.com/bob8675309/DNDNEXT/actions/runs/47107354287/job/144256577484) passed attempt one. The actual job log contains all six NPC/merchant assignment markers, all three player reward markers, both gift lifecycle markers, all preservation markers, and successful teardown/source preservation. The receiver's signed account query returned all three rewards. Docs workflow 47107354282 passed. The original Stage 4 and bounded 10E gates succeeded. No application or permission changes.
+
+## Mounted original assignment with actual disposable service
+
+Added `scripts/browser/forge_10f_assignment_signed_dom.jsx` and `scripts/integration/tranche10f/mounted_assignment.mjs`. They mount the unchanged original React button and original Supabase client, use ordinary fictional GM/player sign-in in separate browser contexts, click the button, check persisted item metadata, and show the saved item in a small fixture view that uses the inventory page's existing query. Two cases: GM NPC assignment and GM player reward, including independently signed player display. Existing inventory is compared before and after; the existing stack teardown remains unchanged. This is not a mounted copy of the complete InventoryPage. Browser origin and service are restricted to the local fixture; no hosted connections or real player data.
+
+The dedicated research workflow adds only these cases after existing Stage 4, 10E, assignment and gift checks, reusing the previously accepted esbuild/Playwright versions. Previous workflow bytes remain in Git at `2be4587635009769d1d6fbaa6a7249794ef9655a` (blob `9166167f9398b30a2a43549587ac243d2fc0ab9d`). No changes to existing production application files, existing primary workflows, permissions or dependencies. No local execution or new runtime acceptance claimed until CI completes. Primary Forge observed at 10592422117f77e0ac5db2eff2ac3bd4c6b6ee32 with a separate unresolved NPC focus failure. Canonical handoff integration, full P16/P14 batch and consent composition, original trade and production acceptance remain outstanding.
+
+**ONE NEXT:** inspect exact-head mounted results and preservation; report any actual failure. Do not infer full 10F release readiness from this bounded application witness.

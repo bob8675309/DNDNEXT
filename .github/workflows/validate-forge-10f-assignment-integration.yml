@@ -7,6 +7,8 @@ on:
       - '.github/workflows/validate-forge-10f-assignment-integration.yml'
       - 'scripts/integration/tranche10f/assignment.mjs'
       - 'scripts/integration/tranche10f/offer_lifecycle.mjs'
+      - 'scripts/browser/forge_10f_assignment_signed_dom.jsx'
+      - 'scripts/integration/tranche10f/mounted_assignment.mjs'
       - 'components/AssignItemButton.js'
 permissions:
   contents: read
@@ -96,6 +98,13 @@ jobs:
           node scripts/integration/tranche10f/assignment.mjs
           node --check scripts/integration/tranche10f/offer_lifecycle.mjs
           node scripts/integration/tranche10f/offer_lifecycle.mjs
+          npm install --prefix "$RUNNER_TEMP/forge-10f-mounted-tools" --no-audit --no-fund --no-progress --no-save --package-lock=false esbuild@0.25.12 playwright-core@1.56.1
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          export FORGE_BROWSER_TOOL_ROOT="$RUNNER_TEMP/forge-10f-mounted-tools"
+          export FORGE_BROWSER_CHROME="$CHROME"
+          node --check scripts/integration/tranche10f/mounted_assignment.mjs
+          node scripts/integration/tranche10f/mounted_assignment.mjs
       - name: Stop and discard disposable database and Auth
         if: always()
         run: |
