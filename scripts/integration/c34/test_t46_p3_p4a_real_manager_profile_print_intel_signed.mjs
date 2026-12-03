@@ -740,20 +740,23 @@ try{
  REVOKE ALL ON public.inventory_items FROM PUBLIC,anon,authenticated;`);
  const deletable=randomUUID();
  const blocked=randomUUID();
+ const protectedByName=randomUUID();
  const location=9746001;
  const survivors=[{id:ids.npc,label:"keeper"},ids.merchant];
  const blockedEntry={id:blocked,label:"blocked"};
- const roster=[deletable,survivors[0],blockedEntry,{id:deletable},survivors[1]];
+ const survivingRoster=[survivors[0],blockedEntry,survivors[1],{id:protectedByName}];
+ const roster=[deletable,...survivingRoster,{id:deletable}];
  sql(`INSERT INTO public.characters(id,name,kind) VALUES
-   (${q(deletable)},'T46 disposable delete','npc'), (${q(blocked)},'T46 disposable blocked','npc');
+   (${q(deletable)},'T46 disposable delete','npc'), (${q(blocked)},'T46 disposable blocked','npc'),
+   (${q(protectedByName)},'  mOg  ','npc');
  INSERT INTO public.character_sheets(character_id,sheet) VALUES (${q(blocked)},'{}');
  INSERT INTO public.locations(id,npcs) VALUES (${location},${lit(JSON.stringify(roster))});
  INSERT INTO public.inventory_items(owner_type,owner_id) VALUES
    ('npc',${q(deletable)}), ('merchant',${q(deletable)}), ('player',${q(deletable)}),
-   ('npc',${q(blocked)});`);
+   ('npc',${q(blocked)}), ('npc',${q(protectedByName)});`);
  const deleteSnapshot=()=>JSON.parse(sql(`SELECT jsonb_build_object(
    'characters',(SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id) FROM public.characters c
-     WHERE id IN (${q(deletable)},${q(blocked)})),
+     WHERE id IN (${q(deletable)},${q(blocked)},${q(protectedByName)})),
    'sheet',(SELECT to_jsonb(s) FROM public.character_sheets s WHERE character_id=${q(blocked)}),
    'inventory',(SELECT jsonb_agg(to_jsonb(i) ORDER BY i.id) FROM public.inventory_items i),
    'roster',(SELECT npcs FROM public.locations WHERE id=${location})
@@ -763,6 +766,11 @@ try{
  const denied=await deleteCharacter(actors.OUTSIDER,deletable);
  assert.equal(denied.error?.code,"42501",JSON.stringify(denied.error));
  assert.deepEqual(deleteSnapshot(),beforeDelete,"Non-admin delete modified fixture state");
+ const protectedDelete=await deleteCharacter(actors.ADMIN,protectedByName);
+ assert.equal(protectedDelete.error?.code,"42501",JSON.stringify(protectedDelete.error));
+ assert.equal(protectedDelete.error?.message,"Mog is protected and cannot be deleted");
+ assert.deepEqual(deleteSnapshot(),beforeDelete,"Protected-name delete modified fixture state");
+ console.log("PASS T46-P3-P4A-SIGNED-DELETE-PROTECTED-NAME: signed Admin denied and fixture unchanged");
  const rollback=await deleteCharacter(actors.ADMIN,blocked);
  assert.equal(rollback.error?.code,"23503",JSON.stringify(rollback.error));
  assert.deepEqual(deleteSnapshot(),beforeDelete,"Blocked delete modified fixture state");
@@ -776,7 +784,7 @@ try{
   characters:beforeDelete.characters.filter(row=>row.id!==deletable),
   sheet:beforeDelete.sheet,
   inventory:beforeDelete.inventory.filter(row=>row.owner_id!==deletable||row.owner_type==="player"),
-  roster:[survivors[0],blockedEntry,survivors[1]]
+  roster:survivingRoster
  });
  console.log("PASS T46-P3-P4A-SIGNED-DELETE: non-admin denial, foreign-key rollback, inventory and roster cleanup");
  console.log("PASS T46-P3-P4A combined real manager+held PR345 Profile/Creator+T46 per-user intel+both PDF guards+merchant Profile->Shop->Profile, signed; town/full parity still open, production HOLD.");
