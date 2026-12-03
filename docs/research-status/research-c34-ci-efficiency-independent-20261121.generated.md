@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `6c10039651ea2f22863bfcde7e3a77a996425806` |
+| Exact source commit represented by this archive snapshot | `76486811ebbc0aadfbc971715fd4304f6320ee9e` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject native gitlink retargeting in raw blob parser |
+| Last source commit title | test(ci): reject mixed blob and gitlink raw diffs |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
