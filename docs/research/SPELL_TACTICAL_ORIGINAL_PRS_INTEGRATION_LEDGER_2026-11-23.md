@@ -232,3 +232,7 @@ The Phase 1V rollback summary records 2d4 + WIS and upcast scaling, with a prepa
 ### Historical healing class-list checks
 
 Both pinned resolver bodies require a class-sourced assignment and a canonical casting profile. Healing Word v13 also compares the assignment source label with the profile's class name and checks that name against the catalog spell's class list. The legacy Cure Wounds body has no equivalent explicit label or catalog membership check. That comparison is limited to the two resolver bodies. Assignment creation may enforce additional constraints upstream. The offline assertions preserve the distinction in the matching #309/#312 source. Runtime behavior remains unverified.
+
+### Forge class spell assignment metadata
+
+The original Forge v2 migration (84bae166ca2e6332cf40b57e60b039cd7a3a7181 in the candidate, #309, and #312) checks that a selected starting spell belongs to the chosen class before inserting its assignment. The writer sets the source type to class, takes the source label from the selected class name, and records that class's casting ability. This establishes an upstream class-list check for the traced creation path. Other assignment writers and current runtime behavior remain open.

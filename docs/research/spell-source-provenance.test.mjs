@@ -708,3 +708,15 @@ test('historical healing casts share ability lookup but differ in the canonical-
     }
   }
 });
+
+test('historical Forge creation validates the class list before assigning class spell metadata', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260804_01_multi_player_character_forge_v2.sql', import.meta.url), 'utf8'
+  );
+  const membership = migration.match(
+    /select \* into v_spell from public\.spells_catalog where id = v_spell_id;[\s\S]*?if not exists \(\s*select 1 from unnest\(coalesce\(v_spell\.classes, '\{\}'::text\[\]\)\) class_name\s+where lower\(class_name\) = lower\(v_class\.class_name\)\s*\) then\s*raise exception '% is not on the % class spell list\.', v_spell\.name, v_class\.class_name;\s*end if;/
+  );
+  assert.ok(membership, 'expected selected spell membership validation');
+  const afterMembership = migration.slice(membership.index + membership[0].length);
+  assert.match(afterMembership, /insert into public\.character_spells\(\s*character_id, spell_id, source_type, source_label, prepared, always_available, casting_stat, raw_payload\s*\) values\(\s*v_character_id, v_spell_id, 'class', v_class\.class_name,\s*case when v_spell\.level = 0 then true else v_prepared end,\s*v_spell\.level = 0,\s*v_class\.spellcasting_ability,/);
+});

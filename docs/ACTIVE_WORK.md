@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C Forge class spell assignments.** The original Forge create path validates membership before writing class metadata. Next, compare that path with the historical level-up spell writer for assignments added after creation.
+
 > **December 3, 2026 Central | Agent C healing class lists.** The offline crosswalk distinguishes class-assignment checks from Healing Word’s explicit source-label and spell-list checks. Next, trace the public assignment writer that supplies class labels for these casts.
 
 > **December 3, 2026 Central | Agent C healing ability fixture coverage.** The reviewed Healing Word fixtures use matching Wisdom inputs. Blank-stat fallback and mismatched-stat rejection remain open at runtime. Next, compare the original class-list checks in the two healing resolvers.

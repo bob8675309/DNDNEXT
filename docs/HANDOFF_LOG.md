@@ -677,3 +677,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 753e5d4e41eadd1604f7bbdfc80889466e952a52. Tactical and docs checks passed (47109489350 and 47109489267).
 - Extended the offline healing comparison to cover assignment source type, class profile, label, and spell-list checks. Node.js v22.23.5 passed all 42 tests. Exact-head CI was pending at authoring. No SQL ran.
 - Next, trace public assignment creation to see where the class label and spell-list membership are established upstream.
+
+## December 3, 2026 Central | Agent C Forge class spell assignments
+
+- Started at verified head 39e4142d92c5fd771ef9b29ae29c89b4ca69ae68. Provenance, tactical, and docs checks passed (47119625793, 47119625573, and 47119625963).
+- Added an offline check for the historical Forge class-list validation and its assignment metadata. Node.js v22.23.5 passed 43 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, compare the historical level-up spell writer for post-creation assignments.
