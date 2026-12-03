@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/forge-10f-item-assignment-client-20261202` |
-| Exact source commit represented by this archive snapshot | `290f46a5dffef3954a8d4d766e3b26e8f014979b` |
+| Exact source commit represented by this archive snapshot | `9b4b69d0c8a37bddbcb8d3f676b1d082fa0c4f53` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | ci(forge): run isolated 10F assignment client regressions |
+| Last source commit title | docs(forge): record 14 passing 10F assignment client cases |
 | Files changed relative to main | 429 (152 non-docs; 277 docs) |
-| Last source commit | 2 files (1 non-docs; 1 authored docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,7 +17,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-forge-10f-assignment-client.yml`
 - `docs/research/I2J_FORGE_TRANCHE10F_ASSIGNMENT_CLIENT_2026-12-02.md`
 
 ## Research-branch change inventory versus main
