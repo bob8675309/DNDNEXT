@@ -2036,3 +2036,9 @@ Next bounded task is to verify the complete regular-only multi-path positive cas
 Native Git emitted a raw diff with two regular file modifications. The parser returned both paths with their exact before and after blob IDs. Node 22.23.5 passed the manifest suite, including 14 raw Git assertions and the pinned 2,392-file tree comparison. Required-status policy (HTTP 403) and runtime closure remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to test that a truncated second record invalidates the entire native two-file diff.
+
+## 2026-12-03 Central — Agent B Cloud, truncated raw Git diff
+
+The native two-file diff remained the positive control. The parser rejected the entire batch when bytes ended inside the second path or immediately after its header delimiter. Node 22.23.5 passed the manifest suite, including 17 raw Git assertions and the pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify that independent path evidence rejects omission of an entire well-formed raw record.

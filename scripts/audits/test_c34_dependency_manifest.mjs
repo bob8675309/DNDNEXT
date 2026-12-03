@@ -1227,13 +1227,17 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       { path: 'candidate.md', oldBlob: a, newBlob: b },
       { path: 'second.md', oldBlob: b, newBlob: a },
     ]);
+    const secondPathStart = regularUpdate.lastIndexOf(0, regularUpdate.length - 2) + 1;
+    assert.equal(regularUpdate.subarray(secondPathStart).toString(), 'second.md\0');
+    assert.equal(parseRawBlobChanges(regularUpdate.subarray(0, secondPathStart + 3)), null);
+    assert.equal(parseRawBlobChanges(regularUpdate.subarray(0, secondPathStart)), null);
     assert.equal(parseRawBlobChanges(diff(commit(tree('100755','blob',a)),commit(tree('100755','blob',b)))),null);
     const row=':100644 100644 '+a+' '+b+' M\0candidate.md\0';
     assert.equal(parseRawBlobChanges(Buffer.from(row.slice(0,-1))),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row+row)),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row.replace(a,'0'.repeat(40)))),null);
     assert.equal(parseRawBlobChanges(Buffer.from(row.replace(b,a))),null);
-    console.log('Native raw Git evidence: 14 assertions; regular blob identity only, closure unresolved');
+    console.log('Native raw Git evidence: 17 assertions; regular blob identity only, closure unresolved');
   }finally{rmSync(dir,{recursive:true,force:true});}
 }
 
