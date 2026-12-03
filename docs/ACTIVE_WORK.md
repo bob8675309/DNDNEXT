@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C level-up spell assignments.** The historical post-creation writer checks level-specific spell access and stores its result alongside class metadata. Next, inspect the public access helper to distinguish base class and expanded access paths.
+
 > **December 3, 2026 Central | Agent C Forge class spell assignments.** The original Forge create path validates membership before writing class metadata. Next, compare that path with the historical level-up spell writer for assignments added after creation.
 
 > **December 3, 2026 Central | Agent C healing class lists.** The offline crosswalk distinguishes class-assignment checks from Healing Word’s explicit source-label and spell-list checks. Next, trace the public assignment writer that supplies class labels for these casts.

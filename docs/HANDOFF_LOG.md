@@ -683,3 +683,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 39e4142d92c5fd771ef9b29ae29c89b4ca69ae68. Provenance, tactical, and docs checks passed (47119625793, 47119625573, and 47119625963).
 - Added an offline check for the historical Forge class-list validation and its assignment metadata. Node.js v22.23.5 passed 43 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, compare the historical level-up spell writer for post-creation assignments.
+
+## December 3, 2026 Central | Agent C level-up spell assignments
+
+- Started at verified head 99221a75587d975b266a92adc65bfd20f56cf936. Provenance, tactical, and docs checks passed (47129776471, 47129776621, and 47129776398).
+- Added an offline check for level-specific spell access and assignment metadata in the pinned level-up writer. Node.js v22.23.5 passed 44 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, distinguish the public access helper's base class and expanded access paths.

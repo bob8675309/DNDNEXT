@@ -236,3 +236,7 @@ Both pinned resolver bodies require a class-sourced assignment and a canonical c
 ### Forge class spell assignment metadata
 
 The original Forge v2 migration (84bae166ca2e6332cf40b57e60b039cd7a3a7181 in the candidate, #309, and #312) checks that a selected starting spell belongs to the chosen class before inserting its assignment. The writer sets the source type to class, takes the source label from the selected class name, and records that class's casting ability. This establishes an upstream class-list check for the traced creation path. Other assignment writers and current runtime behavior remain open.
+
+### Historical post-creation spell assignments
+
+The level-up v3 base writer (ba4443302d37bb99532695e438bd1c0d0f1e4e5c in the candidate, #309 and #312) checks the preferred spell version and uses a level-specific access helper before insertion. Like the traced Forge create path, it supplies the class name and casting ability. It also supplies a class key and records the access result in the assignment payload. The resulting class label alone does not identify which access rule granted the spell. The offline regression preserves that distinction. Runtime behavior remains open.

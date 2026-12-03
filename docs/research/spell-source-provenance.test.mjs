@@ -720,3 +720,19 @@ test('historical Forge creation validates the class list before assigning class 
   const afterMembership = migration.slice(membership.index + membership[0].length);
   assert.match(afterMembership, /insert into public\.character_spells\(\s*character_id, spell_id, source_type, source_label, prepared, always_available, casting_stat, raw_payload\s*\) values\(\s*v_character_id, v_spell_id, 'class', v_class\.class_name,\s*case when v_spell\.level = 0 then true else v_prepared end,\s*v_spell\.level = 0,\s*v_class\.spellcasting_ability,/);
 });
+
+test('historical level-up checks spell access before writing class assignment metadata', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260808_19_source_aware_level_up_spell_access.sql', import.meta.url), 'utf8'
+  );
+  const writer = migration.match(
+    /create or replace function private\.complete_character_level_up_base_v3\(([\s\S]*?)revoke all on function private\.complete_character_level_up_base_v3/
+  );
+  assert.ok(writer, 'expected the historical base writer');
+  const access = writer[1].match(
+    /v_spell_access := private\.level_up_spell_access_v1\(p_character_id, v_next\.class_level, v_spell\.id\);\s*if v_spell_access is null then\s*raise exception[^;]+;\s*end if;/
+  );
+  assert.ok(access, 'expected the level-specific access check');
+  assert.match(writer[1].slice(access.index + access[0].length),
+    /insert into public\.character_spells\(\s*character_id, spell_id, source_type, source_key, source_label,\s*known, prepared, always_available, casting_stat, raw_payload\s*\) values \(\s*p_character_id, v_spell\.id, 'class', v_class\.class_key, v_class\.class_name,\s*true, case when v_spell\.level = 0 then true else v_prepared end,\s*v_spell\.level = 0, v_class\.spellcasting_ability,\s*jsonb_build_object\(\s*'grantedAtLevel', v_next\.class_level,\s*'rulesetSource', v_class\.source,\s*'creator', 'level_up_v3',\s*'accessType', v_spell_access/);
+});
