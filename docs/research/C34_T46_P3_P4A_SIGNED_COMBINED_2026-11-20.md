@@ -171,3 +171,11 @@ The existing runner now seeds a separate synthetic NPC after its original browse
 The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47092466880/job/144204709298) succeeded at executable HEAD `56f5367c49b02201fb3adee36c77b92aaab7410d`. The decoded log emitted the same-character reload PASS at `2026-12-03T11:07:47.5135888Z` and `PASS T46-P3-P4A-POST-DELETE-UI-STUB: stale selection left no Sheet and the surviving NPC reopened` at `11:08:09.9859316Z`. The disposable stop message followed at `11:08:12.9643600Z`, and the cleanup step succeeded.
 
 This establishes the observed browser ordering with a stubbed delete reply and scoped roster and Sheet responses. It leaves signed delete authorization and database effects open. The two auxiliary workflows continued to report startup failure (47092474703 and 47092472473).
+
+### Original delete RPC compatibility with the disposable fixture
+
+Compared the checked-in foundation blob `76b57620d3dfcc5b91b6983f5e838df1c97f2377` with the disposable setup at `251af1df7764dba6d7881ae2fda383439281d1ea`. The RPC uses the character-admin helper, deletes matching inventory ownership rows, removes matching entries from JSONB location rosters, then deletes the character. The fixture supplies a UUID character ID and JSONB location roster. The traced setup has no explicit `inventory_items` table definition, so its runtime presence and ownership columns still need a disposable catalog check.
+
+The fixture roster helper extracts an object ID only. The original also accepts string entries and normalizes empty values. A signed case that reuses the fixture helper would miss that original coverage. Separately, the fixture declares non-cascading character references from Sheet, permissions, progression and level events. Its standard seed creates dependent rows in three of those tables. Installing the RPC alone would leave those references in the way of an ordinary seeded delete. The stubbed browser result leaves both dependency differences open.
+
+A bounded first signed database case can use a synthetic character without those child rows and separate synthetic inventory and roster controls once the catalog prerequisites are verified. A browser case with an actual Sheet requires separate evidence for the intended child-row lifecycle. This review used checked-in source only.
