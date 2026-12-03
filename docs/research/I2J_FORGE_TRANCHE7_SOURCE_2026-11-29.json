@@ -2120,7 +2120,11 @@
                               "candidateBlob": "2e52a9184596a529c37e6ad64adb8af95e5528a6",
                               "next": {
                                 "priorCandidatePath": "docs/research/forge-dice-reveal-prior-sources/a2c84d9a-ACTIVE_WORK.md",
-                                "candidateBlob": "041f7e716de9ee089cb3ab51c1f73dc5ed041fc4"
+                                "candidateBlob": "041f7e716de9ee089cb3ab51c1f73dc5ed041fc4",
+                                "next": {
+                                  "priorCandidatePath": "docs/research/forge-manual-score-prior-sources/fec26d9a-ACTIVE_WORK.md",
+                                  "candidateBlob": "90d6b3c7300164c1f7c901c035f34fa1b7acfa6d"
+                                }
                               }
                             }
                           }
@@ -2176,7 +2180,11 @@
                               "candidateBlob": "419a5ff468c09bde79679ef5ead7ba5594ced77f",
                               "next": {
                                 "priorCandidatePath": "docs/research/forge-dice-reveal-prior-sources/a2c84d9a-HANDOFF_LOG.md",
-                                "candidateBlob": "4dc81d62f75715e0716eb3cae675880ef132eee9"
+                                "candidateBlob": "4dc81d62f75715e0716eb3cae675880ef132eee9",
+                                "next": {
+                                  "priorCandidatePath": "docs/research/forge-manual-score-prior-sources/fec26d9a-HANDOFF_LOG.md",
+                                  "candidateBlob": "4e1bcc1d0a47a8fb6b75e4fcb211bc989e91613a"
+                                }
                               }
                             }
                           }

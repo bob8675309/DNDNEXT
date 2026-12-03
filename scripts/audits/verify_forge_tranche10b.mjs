@@ -116,7 +116,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   verifyCustody(m);
   const tranche6 = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"));
   const dependencies = [...tranche6.dependencies, ...tranche6.supplementalDependencies];
-  const approved = ["components/NpcForgeAbilityStep.js", "components/useNpcForgeController.js", "utils/characterCreationGuidance.js"].map(
+  const approved = ["components/NpcForgeAbilityStep.js", "components/useNpcForgeController.js", "utils/characterCreation.js", "utils/characterCreationGuidance.js"].map(
    (path) => dependencies.find((dependency) => dependency.path === path));
   verifyRuntimeIndex(git(".", "ls-files", "--stage", "-z", "--", ...roots), m.runtimeIndexSha256, approved);
   git(".", "diff", "--exit-code", "--", ...roots);

@@ -88,7 +88,7 @@ after(async () => {
   if (scratch) await rm(scratch, { recursive: true, force: true });
 });
 
-async function withPage(run, { reducedMotion = "reduce", draft = null } = {}) {
+async function withPage(run, { reducedMotion = "reduce", draft = null, mode = "player" } = {}) {
   const context = await browser.newContext({ reducedMotion, viewport: { width: 1550, height: 1040 } });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
@@ -106,7 +106,11 @@ async function withPage(run, { reducedMotion = "reduce", draft = null } = {}) {
       external.push(route.request().url());
       return route.abort();
     });
-    await page.goto(origin);
+    await page.goto(mode === "npc" ? origin + "/?mode=npc" : origin);
+    if (mode === "npc") {
+      await button(page, "Wizard").click();
+      await button(page, "Abilities").click();
+    }
     await waitForWizard(page);
     await run(page);
   } finally {
@@ -344,22 +348,64 @@ test("Draft restoration discards obsolete roll IDs and preserves a separate stor
     draft: { name: "Mira Lantern", classKey: "wizard", classOptionId: "ability-wizard", abilityMethod: "3d6" } } } });
 });
 
-test("The Forge's advertised Manual Assign upper boundary has consistent display and sheet scores", async (t) => withPage(async (page) => {
-  await button(page, "Manual Assign").click();
-  const input = score(page, 3);
-  const maximum = Number(await input.getAttribute("max"));
-  assert.ok(Number.isInteger(maximum) && maximum >= 20);
-  await input.fill(String(maximum));
-  assert.equal(await input.inputValue(), String(maximum));
-  await slot(page, "int").hover();
-  const guide = await page.locator(".npc-forge-ability-guide__focus small").innerText();
-  const snapshot = await state(page);
-  assert.equal(snapshot.method, "manual");
-  await t.test("the permitted base maximum reaches both guide and sheet", { todo: "the input permits 30 and the derived score caps at 20" }, () => {
-    assert.equal(snapshot.sheet.abilities.int.score, maximum);
-    assert.match(guide, new RegExp("Score " + maximum + "\\b"));
-  });
-}));
+for (const [mode, hp] of [["player", 35], ["npc", 13]]) {
+  test(mode + " Manual Assign normalizes the input and preserves high scores in the guide, preview and sheet", async () => withPage(async (page) => {
+    assert.equal((await state(page)).playerMode, mode === "player");
+    await button(page, "Manual Assign").click();
+    const intelligence = score(page, 3);
+    assert.equal(await intelligence.getAttribute("min"), "1");
+    assert.equal(await intelligence.getAttribute("max"), "30");
+    await intelligence.fill("30");
+    await score(page, 2).fill("24");
+    await expectGuide(page, 3, 30, "+10");
+    await expectGuide(page, 2, 24, "+7");
+
+    const inputs = ["-2", "7.6", "24", "31", "12.6", "20"];
+    for (const [index, value] of inputs.entries()) await score(page, index).fill(value);
+    const expected = [1, 8, 24, 30, 13, 20];
+    await expectScores(page, expected);
+    expectSheet(await state(page), expected, hp, [20, 12]);
+
+    const choices = page.locator(".npc-forge-ability-bonus-card").getByRole("combobox");
+    await choices.nth(0).selectOption("int");
+    await choices.nth(1).selectOption("con");
+    for (const [base, final] of [[18, 20], [19, 20], [20, 20], [24, 24], [30, 30]]) {
+      await intelligence.fill(String(base));
+      const snapshot = await state(page);
+      assert.equal(snapshot.base.int, base);
+      assert.equal(snapshot.sheet.abilities.int.score, final);
+    }
+    expectSheet(await state(page), expected, hp, [20, 12]);
+
+    await button(page, "Review").click();
+    const preview = page.locator(".npc-forge-review-abilities > div");
+    assert.deepEqual(await preview.locator("strong").allTextContents(), expected.map(String));
+    assert.deepEqual(await preview.locator("small").allTextContents(), ["-5", "-1", "+7", "+10", "+1", "+5"]);
+    assert.ok(await page.locator(".npc-forge-review-banner").getByText(hp + " HP", { exact: true }).isVisible());
+
+    if (mode === "player") {
+      await button(page, "Abilities").click();
+      await reloadDraft(page);
+      await expectScores(page, expected);
+      await expectGuide(page, 3, 30, "+10");
+      expectSheet(await state(page), expected, hp, [20, 12]);
+    }
+  }, { mode }));
+}
+
+test("Restoring a saved Manual Assign draft normalizes old out-of-range and fractional scores", async () => {
+  const baseAbilities = { str: 0, dex: "8.6", con: 27, int: "30.75", wis: { score: "11.4" }, cha: "invalid" };
+  const saved = { version: 1, controller: { step: 3, draft: {
+    name: "Mira Lantern", classKey: "wizard", classOptionId: "ability-wizard", abilityMethod: "manual", level: 3, baseAbilities,
+  } } };
+  await withPage(async (page) => {
+    const expected = [1, 9, 27, 30, 11, 10];
+    await expectScores(page, expected);
+    expectSheet(await state(page), expected, 38, [20, 12]);
+    const persisted = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).controller.draft.baseAbilities, storageKey);
+    assert.deepEqual(keys.map((key) => persisted[key]), expected);
+  }, { draft: saved });
+});
 
 test("Changing class preserves Point Buy scores and unspent budget while clearing class choices", async () => {
   const priorChoices = {

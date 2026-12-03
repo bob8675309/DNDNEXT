@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  ABILITY_KEYS, abilityModifierForScore, applyBackgroundAbilityBoosts, maximumHitPoints,
+  ABILITY_KEYS, abilityModifierForScore, applyBackgroundAbilityBoosts, buildCharacterSheetFromDraft, maximumHitPoints,
   normalizeAbilityScores, roll4d6DropLowest, rollAbilitySet, standardAbilityScores,
 } from "../utils/characterCreation.js";
 import {
@@ -132,4 +132,28 @@ test("Existing +2/+1 and three-distinct-+1 bonuses cap boosts and avoid stacking
     { ...base, dex: 14, con: 14 });
   assert.deepEqual(applyBackgroundAbilityBoosts(base, "soldier", { mode: "twoOne", plusTwo: "int", plusOne: "con" }),
     { ...base, con: 14 });
+});
+
+
+test("Ordinary ability boosts cap at 20 and preserve a higher custom base", () => {
+  const plusTwo = { mode: "twoOne", plusTwo: "int", plusOne: "con" };
+  for (const [base, expected] of [[18, 20], [19, 20], [20, 20], [24, 24], [30, 30]]) {
+    assert.equal(flexibleAbilityBoosts({ int: base }, plusTwo).int, expected);
+    assert.equal(applyBackgroundAbilityBoosts({ int: base }, "custom", plusTwo).int, expected);
+  }
+  const bases = { str: 18, dex: "19", con: 24, int: 30, wis: 20, cha: 24 };
+  assert.deepEqual(flexibleAbilityBoosts(bases), { ...bases, dex: 19 });
+  assert.deepEqual(flexibleAbilityBoosts(bases, { mode: "three", plusOnes: ["dex", "con", "int"] }),
+    { ...bases, dex: 20 });
+  assert.equal(abilityModifierForScore(30), 10);
+});
+
+test("Generic character sheet uses high ability scores for HP and spellcasting", () => {
+  const sheet = buildCharacterSheetFromDraft({
+    classKey: "wizard", level: 3, abilityMethod: "manual", baseAbilities: { con: 24, int: 30 },
+    backgroundBoosts: { mode: "twoOne", plusTwo: "int", plusOne: "con" },
+  });
+  assert.deepEqual([sheet.abilities.con.score, sheet.abilities.int.score], [24, 30]);
+  assert.deepEqual([sheet.hp, sheet.maxHp], [35, 35]);
+  assert.deepEqual([sheet.spellcasting.spellSaveDc, sheet.spellcasting.spellAttackBonus], [20, 12]);
 });

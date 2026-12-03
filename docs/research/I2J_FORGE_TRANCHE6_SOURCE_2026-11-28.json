@@ -278,7 +278,11 @@
         "candidateBlob": "86450117fe5300f6c59b570e471a6295de48240f",
         "next": {
           "priorCandidatePath": "docs/research/forge-dice-reveal-prior-sources/a2c84d9a-useNpcForgeController.js.txt",
-          "candidateBlob": "fb0a6cab57dad4416dc0a2a7e7fdbf823b9ee876"
+          "candidateBlob": "fb0a6cab57dad4416dc0a2a7e7fdbf823b9ee876",
+          "next": {
+            "priorCandidatePath": "docs/research/forge-manual-score-prior-sources/fec26d9a-useNpcForgeController.js.txt",
+            "candidateBlob": "feac8f047fe95d5e3f30107a5cacd9d81ee33c72"
+          }
         }
       }
     },
@@ -1185,10 +1189,20 @@
   ],
   "supplementalDependencies": [
     {
+      "path": "utils/characterCreation.js",
+      "candidate": "cc34ebd68ec9cf446eb37bf1a61e0231cc3989bc",
+      "priorCandidatePath": "docs/research/forge-manual-score-prior-sources/fec26d9a-characterCreation.js.txt",
+      "candidateSuccessor": "5d24f294bbcdeefd71b3698f462d8fbb371eadae"
+    },
+    {
       "path": "utils/characterCreationGuidance.js",
       "candidate": "241b2acd61f36679bd4a7cb0fd87b27252c7329f",
       "priorCandidatePath": "docs/research/forge-dice-allocation-prior-sources/f07c3f6c-characterCreationGuidance.js.txt",
-      "candidateSuccessor": "5b43f4cc9c223a611f717fd25c42917f4dd3409e"
+      "candidateSuccessor": "5b43f4cc9c223a611f717fd25c42917f4dd3409e",
+      "next": {
+        "priorCandidatePath": "docs/research/forge-manual-score-prior-sources/fec26d9a-characterCreationGuidance.js.txt",
+        "candidateBlob": "f0f775e721221d4cee904b66f5feee255f85753d"
+      }
     }
   ]
 }

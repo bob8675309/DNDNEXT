@@ -1,4 +1,4 @@
-import { ABILITY_KEYS, SKILL_DEFINITIONS } from "./characterCreation";
+import { ABILITY_KEYS, SKILL_DEFINITIONS, applyCreationAbilityBoosts } from "./characterCreation";
 
 export const ABILITY_DESCRIPTIONS = Object.freeze({
   str: "Physical power. Strength affects Athletics, lifting and carrying, grappling, and most heavy melee weapons.",
@@ -135,19 +135,7 @@ export function abilityScoresFromRollAllocation(pool = [], allocation = {}) {
 }
 
 export function flexibleAbilityBoosts(baseScores = {}, boosts = {}) {
-  const scores = Object.fromEntries(ABILITY_KEYS.map((ability) => [ability, Math.max(1, Math.min(20, Number(baseScores?.[ability] || 10)))]));
-  if (boosts.mode === "three") {
-    [...new Set(Array.isArray(boosts.plusOnes) ? boosts.plusOnes : [])]
-      .filter((ability) => ABILITY_KEYS.includes(ability))
-      .slice(0, 3)
-      .forEach((ability) => { scores[ability] = Math.min(20, scores[ability] + 1); });
-  } else {
-    const plusTwo = ABILITY_KEYS.includes(boosts.plusTwo) ? boosts.plusTwo : null;
-    const plusOne = ABILITY_KEYS.includes(boosts.plusOne) && boosts.plusOne !== plusTwo ? boosts.plusOne : null;
-    if (plusTwo) scores[plusTwo] = Math.min(20, scores[plusTwo] + 2);
-    if (plusOne) scores[plusOne] = Math.min(20, scores[plusOne] + 1);
-  }
-  return scores;
+  return applyCreationAbilityBoosts(baseScores, boosts);
 }
 
 export function startingSpellRequirements(classRow = null, levelRow = null) {

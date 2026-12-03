@@ -44,7 +44,7 @@ assert.equal(new Set(manifest.files.map(file => file.path)).size, 24);
 assert.equal(restored.length, 22);
 assert.equal(archives.length, 3);
 assert.equal(manifest.dependencies.length, 173);
-assert.deepEqual(manifest.supplementalDependencies.map(({ path }) => path), ["utils/characterCreationGuidance.js"]);
+assert.deepEqual(manifest.supplementalDependencies.map(({ path }) => path), ["utils/characterCreation.js", "utils/characterCreationGuidance.js"]);
 
 if (mode === undefined) {
   for (const file of manifest.files) {
@@ -63,7 +63,7 @@ if (mode === undefined) {
     } else if (candidate) assertBlob(path, candidate);
     else assert.throws(() => readFileSync(path), { code: "ENOENT" });
   }
-  console.log("PASS FORGE-TRANCHE6-SOURCE: 22 restored exact blobs, two pinned historical handoffs, three inert archives, 173 inherited references and one supplemental Forge source.");
+  console.log("PASS FORGE-TRANCHE6-SOURCE: 22 restored exact blobs, two pinned historical handoffs, three inert archives, 173 inherited references and two supplemental Forge sources.");
 } else if (mode === "scope") {
   assert.ok(Object.hasOwn(stages, arg), arg);
   // Keep the original validator and its workflow paths intact in a temporary source layout.

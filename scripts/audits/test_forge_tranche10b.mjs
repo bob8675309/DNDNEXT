@@ -40,9 +40,9 @@ test("missing or reordered signed markers fail", () => {
  assert.throws(() => verifyMarkers("PASS TR10B-AUTHORITY:\nPASS TR10B-STORY-REPLAY:\n"));
 });
 
-test("protected application index permits only the three pinned Forge runtime successors", () => {
+test("protected application index permits only the four pinned Forge runtime successors", () => {
  const manifest = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"));
- const paths = ["components/NpcForgeAbilityStep.js", "components/useNpcForgeController.js", "utils/characterCreationGuidance.js"];
+ const paths = ["components/NpcForgeAbilityStep.js", "components/useNpcForgeController.js", "utils/characterCreation.js", "utils/characterCreationGuidance.js"];
  const approved = paths.map((path) => [...manifest.dependencies, ...manifest.supplementalDependencies]
   .find((dependency) => dependency.path === path));
  const style = "100644 " + "1".repeat(40) + " 0\tstyles/forge.css\0";

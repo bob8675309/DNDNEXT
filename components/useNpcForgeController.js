@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
 import { PROFESSION_DEFINITIONS, PROFESSION_KEYS } from "../utils/craftingProfessions";
-import { ABILITY_KEYS, ABILITY_LABELS, CLASS_DEFINITIONS, FEAT_OPTIONS, SKILL_DEFINITIONS, SPECIES_DEFINITIONS, buildCharacterCreatePayload } from "../utils/characterCreation";
+import { ABILITY_KEYS, ABILITY_LABELS, CLASS_DEFINITIONS, FEAT_OPTIONS, SKILL_DEFINITIONS, SPECIES_DEFINITIONS, buildCharacterCreatePayload, clampAbilityScore, normalizeAbilityScores } from "../utils/characterCreation";
 import { normalizeRollAllocation } from "../utils/characterCreationGuidance";
 import { extractClassSkillConfiguration, mergePreferredBackgrounds, mergePreferredClasses, mergePreferredSpecies, normalizeSkillKey, optionMatchesQuery, safeText, slug, uniqueText } from "../utils/npcForgeCatalog";
 import { emptyPointBuyScores, pointBuyRemaining, rollAbilityPoolForMethod, spellChoicesForRpc, validateStartingSpellSelections } from "../utils/playerForgeRules";
@@ -26,7 +26,11 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   if (restoredPlayerDraftRef.current === undefined) restoredPlayerDraftRef.current = playerMode ? readPlayerForgeDraft(draftStorageScope) : null;
   const restoredController = restoredPlayerDraftRef.current?.controller || {};
   const [step, setStep] = useState(() => Math.max(0, Math.min(STEP_LABELS.length - 1, Number(restoredController.step || 0))));
-  const [draft, setDraft] = useState(() => ({ ...initialDraft(), ...(restoredController.draft || {}) }));
+  const [draft, setDraft] = useState(() => {
+    const restored = { ...initialDraft(), ...(restoredController.draft || {}) };
+    if (restored.abilityMethod === "manual") restored.baseAbilities = normalizeAbilityScores(restored.baseAbilities);
+    return restored;
+  });
   const [creating, setCreating] = useState(false);
   const [loadingCatalogs, setLoadingCatalogs] = useState(false);
   const [catalogError, setCatalogError] = useState("");
@@ -175,6 +179,7 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
     const values = { abilityMethod: method };
     if (method === "standard") values.baseAbilities = standardScoresForClass(selectedClass);
     if (method === "pointBuy") values.baseAbilities = emptyPointBuyScores();
+    if (method === "manual") values.baseAbilities = normalizeAbilityScores(draft.baseAbilities);
     if (method === "3d6" || method === "4d6") {
       setRolls(rollAbilityPoolForMethod(method));
       setAllocation({});
@@ -218,7 +223,14 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
     setSelectedRollId("");
     setError("");
   }
-  function setAbility(key, value) { setDraft((current) => ({ ...current, baseAbilities: { ...(current.baseAbilities || {}), [key]: Number(value) } })); setDetail({ type: "ability", key }); setError(""); }
+  function setAbility(key, value) {
+    setDraft((current) => ({
+      ...current,
+      baseAbilities: { ...(current.baseAbilities || {}), [key]: clampAbilityScore(value) },
+    }));
+    setDetail({ type: "ability", key });
+    setError("");
+  }
   function setSpeciesBonus(values) { setDraft((current) => ({ ...current, speciesBonus: { ...(current.speciesBonus || {}), ...values } })); setError(""); }
   function toggleSpeciesPlusOne(ability) { setDraft((current) => { const selected = uniqueText(current.speciesBonus?.plusOnes || []); const next = selected.includes(ability) ? selected.filter((key) => key !== ability) : selected.length < 3 ? [...selected, ability] : selected; return { ...current, speciesBonus: { ...(current.speciesBonus || {}), mode: "three", plusOnes: next, featId: "" } }; }); }
   function toggleBackgroundSkill(groupId, skillKey, count) { setDraft((current) => { const choices = { ...(current.backgroundSkillChoices || {}) }; const selected = uniqueText(choices[groupId] || []); choices[groupId] = selected.includes(skillKey) ? selected.filter((key) => key !== skillKey) : selected.length < count ? [...selected, skillKey] : [...selected.slice(0, Math.max(0, count - 1)), skillKey]; return { ...current, backgroundSkillChoices: choices }; }); setError(""); }

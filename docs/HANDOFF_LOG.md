@@ -680,3 +680,8 @@ Continued from `f07c3f6ce8208f15c5a6ce10cabbeda0d36d692e`. A shared allocation h
 ## 2026-12-02 Central — Character Forge dice tray visibility
 
 Continued from `a2c84d9a5d925ea393705a90dee45ffced67c54a`. Persisted a reveal flag alongside the current version-1 rolls and allocations. Legacy drafts infer reveal only from valid assignments. Chromium reproduced hidden unassigned totals on reload and when revisiting Abilities, then verified both paths with the original pool intact. Last-die return, class changes, method changes, reset, legacy drafts and Roll Again animation are covered. Manual Assign bounds remain the sole expected failure in this suite. Archived the prior handoffs, controller and ability-step source and verified their custody chains. [Evidence and regression scope](research/I2J_FORGE_ABILITY_SCORE_REGRESSION_2026-12-02.md#dice-tray-visibility). **ONE NEXT** · decide and enforce one Manual Assign range.
+
+
+## 2026-12-02 Central — Character Forge Manual Assign consistency
+
+Continued from `fec26d9afc5c54946e1a471df83e9921c24c4aee`. Manual entries and player drafts now use the existing integer normalization for 1–30. The shared creation bonus helper caps only the increase and preserves a higher base. Browser cases exercise both player and NPC mode with the actual guide and review preview, spellcasting calculations and generated sheet. The final Manual Assign expected failure is now a required test. Archived the prior runtime and handoff bytes. [Downstream limits and regression scope](research/I2J_FORGE_ABILITY_SCORE_REGRESSION_2026-12-02.md#manual-assign-consistency). The inherited NPC browser reliability investigation remains separate.
