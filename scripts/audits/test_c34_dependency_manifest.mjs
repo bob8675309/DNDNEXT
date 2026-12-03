@@ -399,8 +399,14 @@ const historicalCensusDiff = (() => {
  assert.notEqual(syntheticBaseTree, expected.headTreeOid);
  const inputChanges = deriveTreeDelta(syntheticBase, b, { ...expected, baseTreeOid: syntheticBaseTree });
  assert.deepEqual(inputChanges, [{ path: inputPath, status: 'modified' }]);
+ const baseWithoutInput = b.filter(({ path }) => path !== inputPath);
+ assert.equal(baseWithoutInput.length, b.length - 1);
+ const addedInputChanges = deriveTreeDelta(baseWithoutInput, b, {
+   ...expected, baseTreeOid: nativeTreeOid(baseWithoutInput),
+ });
+ assert.deepEqual(addedInputChanges, [{ path: inputPath, status: 'added' }]);
  return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges, omittedChanges,
-   inputChanges };
+   inputChanges, addedInputChanges };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -2224,3 +2230,11 @@ assert.deepEqual(assessCensusDiffHead(censusByteInputDiff), {
   closureProven: false, bypassAuthorized: false, recommendation: 'full',
 });
 console.log('Pinned census byte-input diff: verified overlap against a synthetic base');
+
+
+const censusAddedInputDiff = { ...historicalCensusDiff, changes: historicalCensusDiff.addedInputChanges };
+assert.deepEqual(assessCensusDiffHead(censusAddedInputDiff), {
+  overlaps: [{ path: 'utils/applyVariants.js', status: 'added' }],
+  closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+console.log('Pinned census added-input diff: verified overlap against a synthetic base');

@@ -1958,3 +1958,9 @@ Next bounded task: verify that a valid census diff can also report a dependency-
 At base `60da3df8e4f8755a7e0fa93d671c528801115d01`, derived a verified tree delta from a synthetic base to the pinned historical head, with only the traversed `utils/applyVariants.js` blob changed. The comparison reported that exact dependency overlap and retained full signed validation with bypass disabled. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
 
 Next bounded task: verify that a newly added eligible file is treated as an overlap when present in the pinned head inventory.
+
+## 2026-12-02 Central — Agent B Cloud, added census input overlap
+
+At base `0b9501790dbb7d5d0fd645d7731e37fb1d3c2bb1`, compared the pinned historical head with a synthetic base that omitted only `utils/applyVariants.js`. The verified tree delta reported the file as added and the census comparison reported the same path as an overlap. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify conservative handling of a removed scanner input that is absent from the head dependency inventory.
