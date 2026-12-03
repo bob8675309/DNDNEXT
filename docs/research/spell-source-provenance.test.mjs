@@ -635,3 +635,18 @@ test('both historical healing casts use the same one-slot-per-turn ledger check'
   const slotSpend = healingWord[1].indexOf('update public.encounter_spell_slots set slots_remaining=slots_remaining-1');
   assert.ok(guardCall >= 0 && slotSpend > guardCall, 'Healing Word must check the turn before spending');
 });
+
+test('the turn writer advances the round and turn keys used by the slot guard', () => {
+  const migration = readFileSync(new URL('../../sql/20260730_02_tactical_vicious_mockery.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + migration.length + '\0').update(migration).digest('hex');
+  assert.equal(blob, '19dfdcbee1d57d6c8e9c0bde1793e8d1ab8af3b7');
+  const source = migration.toString('utf8');
+  const start = source.indexOf('create or replace function public.encounter_end_turn_v1(');
+  const end = source.indexOf('revoke all on function public.encounter_end_turn_v1', start);
+  assert.ok(start >= 0 && end > start, 'expected the historical turn writer');
+  const writer = source.slice(start, end);
+  assert.match(writer, /v_next_pos:=case when v_current_pos>=v_count then 1 else v_current_pos\+1 end;/);
+  assert.match(writer, /v_round:=case when v_next_pos=1 then greatest\(1,v_e\.round\)\+1 else greatest\(1,v_e\.round\) end;/);
+  assert.match(writer, /update public\.encounter_participants set[^\n]*\baction_available=true,bonus_action_available=true[^\n]*where id=v_next_id;/);
+  assert.match(writer, /update public\.encounters set active_participant_id=v_next_id,round=v_round,turn_index=v_next_pos-1,[^\n]*where id=v_e\.id;/);
+});

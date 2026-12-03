@@ -208,3 +208,7 @@ The Phase 1V migration (9493093d49324b51557214efd29f6732c3b0d625 in the candidat
 ### Phase 1V coverage of cross-spell ordering
 
 The Phase 1V rollback summary (public blob 5a638dfb4c24d902c68e36022fe0a7185d99724a) records rejection of Cure Wounds and other slotted paths after a slotted cast. It also records the reverse order blocking Healing Word without spending its Bonus Action. Healing Word plus an Action cantrip remained legal in either order. The summary gives no per-spell state snapshots for all rejection cases and records no successful slotted heal on a subsequent turn. The guard's encounter, round, turn-index and actor filters supply source evidence for that boundary. Current runtime and recovered-source equivalence remain open.
+
+### Turn advancement and the shared slot guard
+
+The Vicious Mockery turn-writer migration (19dfdcbee1d57d6c8e9c0bde1793e8d1ab8af3b7 in the candidate, #309 and #312) advances the initiative position, increments the round on wrap, writes the zero-based position as turn_index, and resets the next participant's Action and Bonus Action. The healing slot guard compares both round and turn index. A prior-round cast therefore falls outside its lookup even when the same actor and turn index recur. The offline test pins these source assignments. A successful later-turn heal with an otherwise eligible slot remains unverified at runtime.

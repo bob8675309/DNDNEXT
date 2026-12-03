@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C healing turn boundary.** The offline crosswalk links the historical turn writer to the guard’s round and turn keys. Next, check existing public fixture evidence for a slotted heal by the same caster after the round wraps.
+
 > **December 3, 2026 Central | Agent C Phase 1V receipt.** The historical rollback summary covers both same-turn spell orders and cantrip compatibility. Next, trace turn-index and round advancement in public source for the guard’s next-turn boundary.
 
 > **December 3, 2026 Central | Agent C healing slot guard.** The offline crosswalk pins the common turn guard and its ledger scope. Next, compare the Phase 1V receipt against cross-spell ordering in both directions and the behavior on the following turn.
