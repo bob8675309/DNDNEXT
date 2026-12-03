@@ -768,3 +768,19 @@ test('historical Healing Word treats self as distance zero and checks other targ
   assert.match(targeting[2], /v_dist_ft:=coalesce\(\(v_targeting->>'distanceFt'\)::integer,0\);/);
   assert.ok(body.indexOf('v_healing:=public.encounter_apply_healing_internal_v1') > targeting.index);
 });
+
+test('the historical targeting helper maps Healing Word’s 60-foot boundary to 12 hexes', () => {
+  const migration = readFileSync(new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + migration.length + '\0').update(migration).digest('hex');
+  assert.equal(blob, '711c3fee3138450b184cd95096138fca31de7e0e');
+  const source = migration.toString('utf8');
+  const start = source.indexOf('create or replace function public.encounter_targeting_context_internal_v1(');
+  assert.ok(start >= 0, 'expected the historical targeting helper');
+  const body = source.slice(start).split('$function$;')[0];
+  assert.match(body, /v_dist_hex := greatest\(abs\(v_t\.q-v_a\.q\),abs\(v_t\.r-v_a\.r\),abs\(\(v_t\.q-v_a\.q\)\+\(v_t\.r-v_a\.r\)\)\);/);
+  const distance = body.match(/'distanceHex',v_dist_hex,'distanceFt',v_dist_hex\*(\d+)/);
+  assert.ok(distance, 'expected distance in hexes and feet');
+  const feetPerHex = Number(distance[1]);
+  assert.equal(12 * feetPerHex, 60);
+  assert.equal(13 * feetPerHex, 65);
+});

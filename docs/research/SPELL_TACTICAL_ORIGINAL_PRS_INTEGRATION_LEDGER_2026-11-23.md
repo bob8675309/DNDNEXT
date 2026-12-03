@@ -252,3 +252,7 @@ The public starting-spells fixture (d56ed5ea44289bbb20720c1323f9b22f362b31c5) re
 ### Healing Word target distance and sight
 
 The pinned v13 migration (9493093d49324b51557214efd29f6732c3b0d625 in the candidate, #309 and #312) assigns self distance zero and clear sight. For another target it uses the shared targeting context, requires clear sight, then rejects distances greater than 60 feet before healing. Phase 1V describes the same target contract. Its rollback summary does not separately list exact-range, out-of-range, and obstructed-target outcomes. The offline regression records the source ordering. Runtime evidence for those boundaries remains open.
+
+### Healing Word distance boundary
+
+The original targeting migration (711c3fee3138450b184cd95096138fca31de7e0e in the candidate, #309 and #312) derives axial hex distance from participant coordinates and returns five feet per hex. The offline check pins that projection. For clear targets at 12 and 13 hexes, v13's strict greater-than-60 range check distinguishes 60 feet from 65 feet. The reviewed Phase 1V summary and Start/Resume fixture do not capture that pair. No new runtime case ran.

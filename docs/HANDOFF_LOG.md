@@ -707,3 +707,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head b01f6cfae664dfd87d63ae6af1c8d5d8ffbe0c43. Tactical and docs checks passed (47188260462 and 47188261273).
 - Added an offline check for self distance, other-target sight, and the 60-foot threshold before healing. Node.js v22.23.5 passed 46 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the shared distance helper and look for a historical fixture at the 60-foot boundary.
+
+## December 3, 2026 Central | Agent C Healing Word distance
+
+- Started at verified head 90df6d8e46bd2f8ca82a930bc1adca71683913d5. Provenance, tactical and docs checks passed (47199826668, 47199826875, and 47199826722).
+- Pinned the original axial distance and feet conversion with the 12/13-hex boundary. Node.js v22.23.5 passed 47 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace the original obstruction path for Healing Word.
