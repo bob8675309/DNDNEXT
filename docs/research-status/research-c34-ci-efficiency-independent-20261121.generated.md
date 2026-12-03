@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `021baf66839d6e84faa0324e3fb944b206b020db` |
+| Exact source commit represented by this archive snapshot | `49e6b03913bace104f77ee3dcbc238273f289e45` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): share native unsupported tree mode regressions |
+| Last source commit title | test(ci): verify native gitlink target updates fail closed |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
