@@ -281,7 +281,11 @@
           "candidateBlob": "fb0a6cab57dad4416dc0a2a7e7fdbf823b9ee876",
           "next": {
             "priorCandidatePath": "docs/research/forge-manual-score-prior-sources/fec26d9a-useNpcForgeController.js.txt",
-            "candidateBlob": "feac8f047fe95d5e3f30107a5cacd9d81ee33c72"
+            "candidateBlob": "feac8f047fe95d5e3f30107a5cacd9d81ee33c72",
+            "next": {
+              "priorCandidatePath": "docs/research/forge-starting-level-prior-sources/c760b78e-useNpcForgeController.js.txt",
+              "candidateBlob": "f0c4eae69ed538fd8b77268650d4f14cee161617"
+            }
           }
         }
       }

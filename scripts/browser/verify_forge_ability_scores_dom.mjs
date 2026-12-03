@@ -29,13 +29,15 @@ const state = async (page) => JSON.parse(await page.locator("#forge-ability-stat
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const storageKey = "dndnext:player-character-forge:draft:v1:ability-regression";
 const clericId = "00000000-0000-4000-8000-000000000345";
+const backgroundId = "00000000-0000-4000-8000-000000000346";
 const progressionStorage = "dndnext:player-character-forge:draft:v1:class-progression";
 const clericFeatures = { 1: ["Divine Order"], 2: ["Channel Divinity"], 3: ["Cleric Subclass"],
   4: ["Ability Score Improvement"], 5: ["Sear Undead"], 19: ["Epic Boon"], 20: ["Greater Divine Intervention"] };
 const rows = {
   class_catalog_preferred: [
     { id: clericId, class_key: "cleric", class_name: "Cleric", source: "XPHB", ruleset: "vanilla",
-      hit_die: 8, primary_abilities: ["wis"], saving_throws: ["wis", "cha"], raw_payload: {} },
+      hit_die: 8, primary_abilities: ["wis"], saving_throws: ["wis", "cha"], spellcasting_ability: "wis",
+      caster_progression: "full", raw_payload: {} },
     { id: "ability-fighter", class_key: "fighter", class_name: "Fighter", source: "XPHB", ruleset: "vanilla",
       hit_die: 10, primary_abilities: ["str"], saving_throws: ["str", "con"], raw_payload: {} },
     { id: "ability-wizard", class_key: "wizard", class_name: "Wizard", source: "XPHB", ruleset: "vanilla",
@@ -43,12 +45,15 @@ const rows = {
       caster_progression: "full", raw_payload: {} },
   ],
   character_option_catalog_preferred: [
+    { id: backgroundId, option_key: "lantern-keeper", option_type: "background", name: "Lantern Keeper", source: "XPHB", raw_payload: {} },
     { id: "ability-lucky", option_key: "lucky", option_type: "feat", name: "Lucky", source: "XPHB", category: "Origin", raw_payload: {} },
   ],
   items_catalog: [],
   spells_catalog: [],
   class_feature_option_catalog: [],
   class_feature_catalog: [
+    { id: "fixture-asi-level-4", name: "Ability Score Improvement", class_name: "Cleric", level: 4,
+      feature_type: "class", source: "XPHB", class_source: "XPHB", description: "Ability Score Improvement." },
     { id: "fixture-life-level-3", name: "Disciple of Life", level: 3, feature_type: "subclass",
       source: "XPHB", class_source: "XPHB", subclass_name: "Life Domain", subclass_short_name: "Life",
       description: "A fictional fixture for the source-defined acquisition level." },
@@ -80,10 +85,26 @@ before(async () => {
   const js = await readFile(bundle);
   const css = await readFile(path.join(scratch, "abilities.css"));
   server.on("request", async (req, res) => {
-    const pathname = new URL(req.url, origin).pathname;
+    const { pathname, searchParams } = new URL(req.url, origin);
     const table = pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
     if (req.method === "GET" && Object.hasOwn(rows, table)) {
-      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(rows[table]));
+      const level = searchParams.get("class_level");
+      const data = table === "class_level_progression" && level
+        ? rows[table].filter((row) => level === "eq." + row.class_level)
+        : rows[table];
+      res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(data));
+    } else if (req.method === "POST" && pathname === "/rest/v1/rpc/get_player_forge_starting_equipment_v1") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const { p_class_id, p_background_id, p_level } = JSON.parse(body);
+      if (p_class_id !== clericId || p_background_id !== backgroundId || !Number.isInteger(p_level)) {
+        res.writeHead(400).end();
+      } else {
+        res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({
+          catalogReady: true, sourceIncomplete: true, level: p_level,
+          classOptions: [], backgroundOptions: [], choiceOptions: {},
+        }));
+      }
     } else if (req.method === "GET" && pathname === "/") {
       res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(
         '<!doctype html><html lang="en"><meta charset="utf-8"><link rel="icon" href="data:,"><link rel="stylesheet" href="/abilities.css"><title>Forge ability regression</title><div id="forge-fixture"></div><script src="/abilities.js"></script>');
@@ -751,12 +772,76 @@ test("Mounted review restores the chosen subclass and class statistics after rev
   }, { progressionDraft: classDraft(9, 17, "life-domain|XPHB") });
 });
 
-test("Class guide accepts a fractional level and leaves the progression table without a current row", async () => {
+test("Starting-level edits select exactly one progression row and preserve unrelated draft choices", async () => {
+  const saved = classDraft(2, 4, "life-domain|XPHB");
+  Object.assign(saved.controller.draft, { selectedClassSkills: ["medicine"], secret: "The lamp speaks at dusk." });
   await withPage(async (page) => {
     const input = page.getByRole("spinbutton", { name: "Starting character level" });
-    await input.fill("4.5");
-    assert.equal(await input.inputValue(), "4.5");
-    assert.equal(await page.getByRole("table").locator(".is-current").count(), 0);
-    assert.equal(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).controller.draft.level, progressionStorage), 4.5);
-  }, { progressionDraft: classDraft(2, 4) });
+    await input.waitFor();
+    const current = page.getByRole("table").locator(".is-current");
+    for (const [entered, level] of [["4.5", 5], ["4.49", 4], ["", 1], ["-3", 1], ["25", 20], ["2.5", 3]]) {
+      await input.fill(entered);
+      assert.equal(await input.inputValue(), String(level));
+      assert.equal(await current.count(), 1);
+      assert.equal(await current.locator("strong").innerText(), String(level));
+      const restored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressionStorage);
+      assert.equal(restored.controller.draft.level, level);
+      for (const field of ["selectedClassSkills", "secret", "baseAbilities", "classOptionId"]) {
+        assert.deepEqual(restored.controller.draft[field], saved.controller.draft[field]);
+      }
+    }
+  }, { progressionDraft: saved });
+});
+
+test("Restored fractional levels reach the mounted progression, feat, spell and equipment reads as integers", async () => {
+  const restored = classDraft(2, "4.5", "life-domain|XPHB");
+  restored.controller.draft.backgroundOptionId = backgroundId;
+  await withPage(async (page) => {
+    const requestFor = (matches) => page.waitForRequest((request) => matches(new URL(request.url())));
+    const [featRead, equipmentRead] = await Promise.all([
+      requestFor((url) => url.pathname === "/rest/v1/class_feature_catalog" &&
+        url.searchParams.get("name")?.includes("Ability Score Improvement")),
+      requestFor((url) => url.pathname === "/rest/v1/rpc/get_player_forge_starting_equipment_v1"),
+      page.reload(),
+    ]);
+    assert.equal(new URL(featRead.url()).searchParams.get("level"), "lte.5");
+    assert.deepEqual(equipmentRead.postDataJSON(), {
+      p_class_id: clericId, p_background_id: backgroundId, p_level: 5,
+    });
+    const current = page.getByRole("table").locator(".is-current");
+    assert.equal(await current.locator("strong").innerText(), "5");
+    await current.getByRole("button", { name: "View Sear Undead details" }).waitFor();
+  }, { progressionDraft: restored });
+  await withPage(async (page) => {
+    const [spellRead] = await Promise.all([
+      page.waitForRequest((request) => {
+        const url = new URL(request.url());
+        return url.pathname === "/rest/v1/class_level_progression" && url.searchParams.has("class_level");
+      }),
+      page.reload(),
+    ]);
+    assert.equal(new URL(spellRead.url()).searchParams.get("class_level"), "eq.5");
+  }, { progressionDraft: classDraft(5, "4.5", "life-domain|XPHB") });
+  await withPage(async (page) => {
+    const preview = page.locator(".npc-forge-review-banner");
+    await preview.getByText(/Cleric level 5.*Life Domain/).waitFor();
+    assert.match(await preview.innerText(), /PB \+3[\s\S]*38 HP[\s\S]*5d8/);
+  }, { progressionDraft: classDraft(9, "4.5", "life-domain|XPHB") });
+});
+
+test("Restored drafts normalize legacy starting levels in the generated sheet", async () => {
+  for (const [level, expected] of [["4.5", 5], ["", 1], ["Infinity", 1], [null, 1], [-2, 1], [22, 20], [9, 9]]) {
+    const { draft } = classDraft(3, level).controller;
+    Object.assign(draft, { classKey: "wizard", classOptionId: "ability-wizard" });
+    await withPage(async (page) => {
+      const { sheet } = await state(page);
+      assert.equal(sheet.level, expected);
+      assert.equal(sheet.meta.level, expected);
+      assert.equal(sheet.proficiencyBonus, 2 + Math.floor((expected - 1) / 4));
+      assert.equal(sheet.hitDice, expected + "d6");
+      assert.equal(sheet.maxHp, 8 + (expected - 1) * 6);
+      const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
+      assert.equal(stored.controller.draft.level, expected);
+    }, { draft: { version: 1, controller: { step: 3, draft } } });
+  }
 });

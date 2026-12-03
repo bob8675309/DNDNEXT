@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
 import { PROFESSION_DEFINITIONS, PROFESSION_KEYS } from "../utils/craftingProfessions";
-import { ABILITY_KEYS, ABILITY_LABELS, CLASS_DEFINITIONS, FEAT_OPTIONS, SKILL_DEFINITIONS, SPECIES_DEFINITIONS, buildCharacterCreatePayload, clampAbilityScore, normalizeAbilityScores } from "../utils/characterCreation";
+import { ABILITY_KEYS, ABILITY_LABELS, CLASS_DEFINITIONS, FEAT_OPTIONS, SKILL_DEFINITIONS, SPECIES_DEFINITIONS, buildCharacterCreatePayload, clampAbilityScore, clampCharacterLevel, normalizeAbilityScores } from "../utils/characterCreation";
 import { normalizeRollAllocation } from "../utils/characterCreationGuidance";
 import { extractClassSkillConfiguration, mergePreferredBackgrounds, mergePreferredClasses, mergePreferredSpecies, normalizeSkillKey, optionMatchesQuery, safeText, slug, uniqueText } from "../utils/npcForgeCatalog";
 import { emptyPointBuyScores, pointBuyRemaining, rollAbilityPoolForMethod, spellChoicesForRpc, validateStartingSpellSelections } from "../utils/playerForgeRules";
@@ -28,6 +28,7 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   const [step, setStep] = useState(() => Math.max(0, Math.min(STEP_LABELS.length - 1, Number(restoredController.step || 0))));
   const [draft, setDraft] = useState(() => {
     const restored = { ...initialDraft(), ...(restoredController.draft || {}) };
+    restored.level = clampCharacterLevel(restored.level);
     if (restored.abilityMethod === "manual") restored.baseAbilities = normalizeAbilityScores(restored.baseAbilities);
     return restored;
   });
@@ -147,7 +148,14 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
     return () => { active = false; };
   }, [show, playerMode, selectedClass?.id, selectedBackground?.id, draft.level]);
 
-  function patch(values) { setDraft((current) => ({ ...current, ...values })); setError(""); clearForgeValidationGuidance(); }
+  function patch(values) {
+    const updates = Object.hasOwn(values, "level")
+      ? { ...values, level: clampCharacterLevel(values.level) }
+      : values;
+    setDraft((current) => ({ ...current, ...updates }));
+    setError("");
+    clearForgeValidationGuidance();
+  }
   function resetForm() {
     if (playerMode) clearPlayerForgeDraft(draftStorageScope);
     setDiceRevealed(false);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildCharacterSheetFromDraft, proficiencyBonusForLevel } from "../utils/characterCreation.js";
+import { buildCharacterSheetFromDraft, clampCharacterLevel, proficiencyBonusForLevel } from "../utils/characterCreation.js";
 import { eligibleRows } from "../utils/classFeatureChoiceParsing.js";
 import { buildAdvancementSourceChoiceGroups } from "../utils/playerForgeAdvancement.js";
 import { resolveSubclassCatalog, guideSubclassFeatures } from "../utils/classes/subclassCompatibility.js";
@@ -96,4 +96,23 @@ test("Class choice normalization retains eligible prior choices and removes opti
   assert.deepEqual(classChoiceSelectionSummary(state).map(({ name }) => name), ["Defense"]);
   assert.deepEqual(serializeClassChoiceState(state).style.selections.map(({ name }) => name), ["Defense"]);
   assert.deepEqual(serializeClassChoiceState(state).later.selections, []);
+});
+
+
+test("Starting-level normalization preserves rounding, bounds and sheet metadata", () => {
+  for (const [entered, level] of [
+    ["4.49", 4], ["4.5", 5], [2.5, 3], ["", 1], [null, 1], [undefined, 1],
+    [NaN, 1], [Infinity, 1], [-Infinity, 1], ["Infinity", 1], ["invalid", 1],
+    [-7, 1], [0, 1], [21, 20], ["25", 20], [1, 1], ["9", 9], [20, 20],
+  ]) {
+    assert.equal(clampCharacterLevel(entered), level, String(entered));
+    const sheet = buildCharacterSheetFromDraft({
+      name: "Rowan Flint", classKey: "fighter", level: entered, baseAbilities: { con: 14 },
+    });
+    assert.equal(sheet.level, level);
+    assert.equal(sheet.meta.level, level);
+    assert.equal(sheet.proficiencyBonus, 2 + Math.floor((level - 1) / 4));
+    assert.equal(sheet.hitDice, level + "d10");
+    assert.equal(sheet.maxHp, 12 + (level - 1) * 8);
+  }
 });

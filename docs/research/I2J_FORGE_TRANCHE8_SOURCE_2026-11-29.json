@@ -2038,7 +2038,11 @@
                                 "candidateBlob": "90d6b3c7300164c1f7c901c035f34fa1b7acfa6d",
                                 "next": {
                                   "priorCandidatePath": "docs/research/forge-class-progression-prior-handoffs/86352954-ACTIVE_WORK.md",
-                                  "candidateBlob": "356cf0b3d1db0f09ee54413bab27a15d9282fe48"
+                                  "candidateBlob": "356cf0b3d1db0f09ee54413bab27a15d9282fe48",
+                                  "next": {
+                                    "priorCandidatePath": "docs/research/forge-starting-level-prior-sources/c760b78e-ACTIVE_WORK.md",
+                                    "candidateBlob": "53f51b829ab385a86cc262b56c65bc52bed12a2b"
+                                  }
                                 }
                               }
                             }
@@ -2098,7 +2102,11 @@
                                 "candidateBlob": "4e1bcc1d0a47a8fb6b75e4fcb211bc989e91613a",
                                 "next": {
                                   "priorCandidatePath": "docs/research/forge-class-progression-prior-handoffs/86352954-HANDOFF_LOG.md",
-                                  "candidateBlob": "a5ca8d96deae1325eacccadc882aa6a8180ff587"
+                                  "candidateBlob": "a5ca8d96deae1325eacccadc882aa6a8180ff587",
+                                  "next": {
+                                    "priorCandidatePath": "docs/research/forge-starting-level-prior-sources/c760b78e-HANDOFF_LOG.md",
+                                    "candidateBlob": "0720fe88a2822e1ed25ee319aadf616d0720863d"
+                                  }
                                 }
                               }
                             }

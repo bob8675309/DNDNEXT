@@ -26,3 +26,14 @@ Entering `4.5` in the player Class guide persists `4.5` in the draft and leaves 
 Local Node 22 passed 4 progression tests, 11 ability utilities and 10 existing validators or model suites. Chromium passed all 26 cases, including the 23 inherited ability cases and the 3 mounted progression cases. The fractional-level case is a characterization of current behavior. Tranche 6–8 and 10B source custody and handoff validation passed.
 
 Run the progression model with `node --loader ./scripts/node_relative_js_loader.mjs --test scripts/test_forge_class_progression.mjs`. The mounted progression cases run with the existing `scripts/browser/verify_forge_ability_scores_dom.mjs` suite and its documented Chromium and browser-tools environment variables.
+
+
+## Starting-level consistency
+
+The controller normalizes the saved draft at initialization and normalizes explicit level patches before updating state. The player Class guide and the NPC Class step already send level edits through that patch. The new-draft and reset defaults already use 1. Equipment responses, training grants, abilities, proficiency and unrelated edits preserve the current level. Existing level-dependent refresh behavior still applies to spell selections.
+
+The prior `4.5` characterization now requires the input and current row to show 5, and the persisted draft to contain integer 5. It also covers `4.49`, empty input, below-range and above-range input, level 3 from `2.5`, and preservation of class, skills, ability scores and Story text. Restored fictional Cleric drafts verify the actual ASI and spell level filters, the starting-equipment RPC argument, Life Domain on Review, +3 proficiency, 38 HP and 5d8. These mounted reads use synthetic catalog data and a source-incomplete equipment response on loopback. No character is written. The generated sheet checks use the actual controller with restored Wizard drafts. Node model coverage includes true nonfinite values, half-up rounding, bounds, proficiency, HP, hit dice and level metadata.
+
+The original defect evidence remains above and at the independently published review commit. The original controller and the two handoff files at that checkpoint have byte-exact archives in [forge-starting-level-prior-sources](forge-starting-level-prior-sources/). The tranche 6–8 custody manifests link these revisions to their successors. Existing ability, integer progression, class choice and restoration cases continue to run.
+
+Local verification passed 20 Node tests across the ability, progression, character creation, review and nested-choice suites, six additional Forge validators, and all 28 Chromium cases with zero TODOs. Eight source verifiers and 46 custody tests passed. The mounted browser suite uses loopback fixtures and rejects unexpected HTTP responses, page errors and external requests.

@@ -173,7 +173,7 @@ jobs:
       - name: Verify Forge ability scores and class selection
         if: matrix.profile == 'mounted'
         run: |
-          node --loader ./scripts/node_relative_js_loader.mjs --test scripts/test_forge_ability_scores.mjs
+          node --loader ./scripts/node_relative_js_loader.mjs --test scripts/test_forge_ability_scores.mjs scripts/test_forge_class_progression.mjs
           FORGE_BROWSER_TOOL_ROOT="$C33_BROWSER_TOOL_ROOT" \
             FORGE_BROWSER_CHROME="$C33_BROWSER_CHROME" \
             node --test scripts/browser/verify_forge_ability_scores_dom.mjs

@@ -690,3 +690,8 @@ Continued from `fec26d9afc5c54946e1a471df83e9921c24c4aee`. Manual entries and pl
 ## 2026-12-03 Central — Character Forge class progression review
 
 Reviewed `863529543fe16c896c3786df610ef05db15cc3d9` and added deterministic tests for level-based features, subclass eligibility, ASI and feat availability, proficiency, hit dice, HP, and mounted navigation and Review. A fractional Class level of 4.5 persists and leaves no current guide row. The new browser test records the behavior. Application runtime is unchanged. [Regression scope and recommendation](research/I2J_FORGE_CLASS_PROGRESSION_REVIEW_2026-12-03.md). **ONE NEXT** · normalize starting levels at the Forge draft boundary and verify Class, Review and the generated payload agree.
+
+
+## 2026-12-03 Central — Character Forge starting-level consistency
+
+Published the ten-file review checkpoint `c760b78e9f673d5d073853e73fb8afb90ea6ea94` as a fast-forward from `863529543fe16c896c3786df610ef05db15cc3d9`. The shared Forge controller now normalizes starting-level edits and restored player drafts with `clampCharacterLevel`. The passing regression requires one highlighted integer level row and verifies catalog reads, saved state, Review and generated sheet metadata. Both Node suites run under the existing Forge workflow. Exact prior controller and handoff revisions are archived and linked from the custody manifests. [Details and test scope](research/I2J_FORGE_CLASS_PROGRESSION_REVIEW_2026-12-03.md#starting-level-consistency). **ONE NEXT** · add a focused regression for saved class choices when lowering and then raising starting level.
