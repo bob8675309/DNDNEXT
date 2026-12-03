@@ -2054,3 +2054,9 @@ Next bounded task is to verify that an extra well-formed raw record also fails a
 The native two-file fixture parsed a third well-formed raw record for a distinct path. Git's independently collected path receipt still identified only the two actual modifications, and receipt agreement rejected the extra evidence. Node 22.23.5 passed the manifest suite and the pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to verify rejection when a raw record substitutes a different path while preserving the total record count.
+
+## 2026-12-03 Central — Agent B Cloud, substituted raw Git path
+
+Replaced one path in the native two-file raw diff while retaining both records and their blob IDs. The independent Git path list kept the original paths, and receipt agreement rejected the substituted path. Node 22.23.5 passed the manifest suite and the pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify rejection when two valid blob pairs are swapped between existing paths.

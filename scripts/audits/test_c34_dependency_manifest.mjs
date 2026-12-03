@@ -1387,6 +1387,15 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.deepEqual(extraRawRecord[2], multi[2]);
       assert.equal(agree(...extraRawRecord), false);
       console.log('Native receipt agreement rejected an extra well-formed raw record');
+      const substitutedRawRecord = collect(multiBase, multiHead, bytes => {
+        const records = fields(bytes);
+        records[1] = extraRow.path;
+        return Buffer.from(records.join('\0') + '\0');
+      });
+      assert.deepEqual(substitutedRawRecord[3].rows, [extraRow, ...multi[3].rows.slice(1)]);
+      assert.deepEqual(substitutedRawRecord[2], multi[2]);
+      assert.equal(agree(...substitutedRawRecord), false);
+      console.log('Native receipt agreement rejected a substituted path with unchanged record count');
       for(const index of [2,3,4]){
         const partial=structuredClone(multi);
         partial[index].rows.pop();
