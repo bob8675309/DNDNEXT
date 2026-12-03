@@ -10,6 +10,7 @@ on:
       - 'scripts/browser/forge_10f_assignment_signed_dom.jsx'
       - 'scripts/integration/tranche10f/mounted_assignment.mjs'
       - 'scripts/integration/tranche10f/original_batch_status.mjs'
+      - 'scripts/integration/tranche10f/joint_consent_creation.mjs'
       - 'components/AssignItemButton.js'
 permissions:
   contents: read
@@ -126,6 +127,28 @@ jobs:
             grep -q "^PASS P14-${marker}:" "$RUNNER_TEMP/tr10f-p14.log"
           done
           grep -q '^PASS TR10F-P14-PRESERVATION:' "$RUNNER_TEMP/tr10f-p14.log"
+      - name: Joint original consent and Forge creation compatibility
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10F_ASSIGNMENT_CONFIRM: DISPOSABLE_AFTER_STAGE4_10E
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          C34_P16_SIGNED_CONFIRM: P16_NO_BYPASS_DISPOSABLE_PG17_ONLY
+          C34_P18_SIGNED_CONFIRM: P18_CHARACTER_INSERT_DISPOSABLE_PG17_ONLY
+          DNDNEXT_TRANCHE10F_JOINT_CONFIRM: AFTER_ORIGINAL_P14_DISPOSABLE_ONLY
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10d-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10d-env"
+          source "$RUNNER_TEMP/tr10d-env"
+          rm -- "$RUNNER_TEMP/tr10d-env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export FORGE_BROWSER_TOOL_ROOT="$RUNNER_TEMP/forge-10f-mounted-tools"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$FORGE_BROWSER_CHROME"
+          node --check scripts/integration/tranche10f/joint_consent_creation.mjs
+          node scripts/integration/tranche10f/joint_consent_creation.mjs tr10d-c34-input 2>&1 | tee "$RUNNER_TEMP/tr10f-joint.log"
+          for marker in OVERLAYS FORGE GIFT BATCH PRESERVATION; do
+            grep -q "^PASS TR10F-JOINT-${marker}:" "$RUNNER_TEMP/tr10f-joint.log"
+          done
       - name: Stop and discard disposable database and Auth
         if: always()
         run: |
