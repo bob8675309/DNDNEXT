@@ -1,0 +1,28 @@
+# Tranche 10F — historical and successor evidence crosswalk
+
+December 2, 2026 Central. Research-only integration review; not new runtime acceptance.
+
+Primary candidate observed: `863529543fe16c896c3786df610ef05db15cc3d9`, seven successful exact-head workflows. Independent client branch base for this review: `9b4b69d0c8a37bddbcb8d3f676b1d082fa0c4f53`; docs-only run 47045561499 succeeded. Held original C34 executable source: `ce2e0cee3b33fa2c665db96b24189debe0d1947b`.
+
+## Evidence reviewed
+
+The four original P16–P19 dossiers were reopened at the held source pin. Their historical job logs were independently checked: [P16](https://github.com/bob8675309/DNDNEXT/actions/runs/45035561125/job/137248419328), [P17](https://github.com/bob8675309/DNDNEXT/actions/runs/45043770001/job/137273728496), [P18](https://github.com/bob8675309/DNDNEXT/actions/runs/45048148474/job/137287146908), [P19](https://github.com/bob8675309/DNDNEXT/actions/runs/45053692275/job/137304165997). The original historical outcomes remain evidence only for their respective disposable installations. The current Stage 4 job [143962454518](https://github.com/bob8675309/DNDNEXT/actions/runs/47021026988/job/143962454518) contains all ten Stage 4 markers. The accepted 10E execution dossier and actual runner were reopened. Current 10E evidence is bounded as documented in [the execution dossier](I2J_FORGE_TRANCHE10E_EXECUTION_2026-12-02.md). The separate client [job 144043844418](https://github.com/bob8675309/DNDNEXT/actions/runs/47045408444/job/144043844418) passed 8 handler and 6 mounted cases at executable 290f46a5dffef3954a8d4d766e3b26e8f014979b.
+
+## Application crosswalk
+
+| Requirement | Already established | Remaining evidence |
+| --- | --- | --- |
+| P16 consent lifecycle | Historical nine markers; 10E genuine pending offer and GM acceptance, equipment and transfer outcomes | Complete successor application lifecycle, including declined/cancelled requests, batch and status behavior and compatibility with the retained historical contracts. Do not treat the bounded 10E composition as full P16 acceptance. |
+| P17 historical regression | Original source census and historical witness marker verified in job 137273728496 | Retain historical evidence; reconcile it with current Stage 4, without recreating historical failures in the successor or weakening working behavior. |
+| P18 item creation | Historical P18 fixture passed; current Stage 4 establishes genuine Forge package creation, transaction consistency and manager inventory behavior | Joint application compatibility of original creation and assignment paths with the successor; historical synthetic materializer is not the full Forge creation transaction. |
+| P19 original assignment | Historical original client-shaped assignment tests and temporary research policy experiment passed in their own fixture. New 14 client tests passed against original source with mocked service. | Actual ordinary manager assignment through original component request contract on the successor; independently verify resulting inventory display and persisted item. No new policy or client payload change inferred from this review. |
+| Trade | Historical source recovered privately in earlier lead review; compatibility still unverified | Separate owner-controlled recovery and compatibility decision; no private definitions or fingerprints published. |
+| Earned items, commerce, crafting | Separate historical contributions | Separate outstanding work. |
+
+## Specific P19 integration gap
+
+The original `components/AssignItemButton.js` blob is `dc09dc77c66896ed842d240c584225cde26581db`. Its source contract is still the original minimal-return assignment and metadata handling, confirmed by all 14 client tests. The Stage 4 signed runner `scripts/integration/tranche10d/signed.mjs` (blob `e7d9645f849093754c79277fd6ad9b618305c86f`) uses a different synthetic item helper and an explicit returned-row read in its manager CRUD witness. These are complementary tests, not a joint test of the original interface. The earlier historical P19 receipt specifically distinguishes assignment from subsequent inventory reading; retain that distinction.
+
+**ONE NEXT:** establish an ordinary successful item-assignment integration witness using the existing original component contract and disposable fictional catalog and recipient data in the accepted Forge composition. Verify the completion response, the correct persisted inventory item and subsequent intended manager inventory display separately. Use the existing accepted fixture and no production connections. If the existing composition cannot support that ordinary application case, record its actual blocker; do not improvise changes to database permissions or claim broader acceptance. Keep other historical requirements and release holds explicit.
+
+This review executed no new database or browser tests, and does not claim P16–P19 integrated acceptance. No application source, existing workflow, production service, agent, or billing change. No merge or deployment. The standalone research dossier remains the branch-local continuation record; canonical ACTIVE_WORK/HANDOFF_LOG integration remains outstanding to preserve existing pinned document custody.

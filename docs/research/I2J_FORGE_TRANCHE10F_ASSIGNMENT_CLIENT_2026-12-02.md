@@ -64,3 +64,7 @@ The dedicated [workflow 47045408444](https://github.com/bob8675309/DNDNEXT/actio
 Scope: original component and mocked application service only. No database persistence, permissions, full P16–P19 composition, or original trade acceptance was exercised. This documents successful P19 client coverage, not full P19 or 10F release acceptance. No existing application or workflow changed, no deployment initiated, no private source used. The primary Forge branch remained `863529543fe16c896c3786df610ef05db15cc3d9` during review. This receipt-only successor does not retrigger the dedicated client workflow; the cited executable commit is the tested revision.
 
 **ONE NEXT:** independently review the remaining P16–P19 application integration requirements against the accepted 10E fixture and the original source records. Preserve the test-only branch for coordinated integration; do not merge or modify the primary candidate without checking ownership and the applicable custody chain. Original trade, commerce, earned-item architecture, and production release remain held. Canonical handoff integration remains outstanding.
+
+## Historical and successor crosswalk
+
+The lead reopened all four original dossiers, inspected historical job markers and compared the actual Stage 4/10E source. See [10F integration crosswalk](I2J_FORGE_TRANCHE10F_INTEGRATION_CROSSWALK_2026-12-02.md). ONE NEXT: ordinary successful original item-assignment integration witness, then separate persisted item and manager display checks. No new runtime acceptance claimed.
