@@ -1,3 +1,4 @@
+import NewNpcModalV3 from "../../components/NewNpcModalV3";
 import { createRoot } from "react-dom/client";
 import NpcForgeAbilityStep from "../../components/NpcForgeAbilityStep";
 import { NpcForgeControllerProvider } from "../../components/NpcForgeControllerContext";
@@ -103,4 +104,7 @@ function AbilityFixture() {
   </main></NpcForgeControllerProvider>;
 }
 
-createRoot(document.getElementById("forge-fixture")).render(<AbilityFixture />);
+const progression = new URLSearchParams(location.search).has("progression");
+createRoot(document.getElementById("forge-fixture")).render(progression
+  ? <NewNpcModalV3 show mode="player" draftStorageScope="class-progression" />
+  : <AbilityFixture />);

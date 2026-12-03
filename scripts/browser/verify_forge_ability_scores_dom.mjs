@@ -28,8 +28,14 @@ const die = (page, total) => page.getByRole("button", { name: "Rolled total " + 
 const state = async (page) => JSON.parse(await page.locator("#forge-ability-state").textContent());
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const storageKey = "dndnext:player-character-forge:draft:v1:ability-regression";
+const clericId = "00000000-0000-4000-8000-000000000345";
+const progressionStorage = "dndnext:player-character-forge:draft:v1:class-progression";
+const clericFeatures = { 1: ["Divine Order"], 2: ["Channel Divinity"], 3: ["Cleric Subclass"],
+  4: ["Ability Score Improvement"], 5: ["Sear Undead"], 19: ["Epic Boon"], 20: ["Greater Divine Intervention"] };
 const rows = {
   class_catalog_preferred: [
+    { id: clericId, class_key: "cleric", class_name: "Cleric", source: "XPHB", ruleset: "vanilla",
+      hit_die: 8, primary_abilities: ["wis"], saving_throws: ["wis", "cha"], raw_payload: {} },
     { id: "ability-fighter", class_key: "fighter", class_name: "Fighter", source: "XPHB", ruleset: "vanilla",
       hit_die: 10, primary_abilities: ["str"], saving_throws: ["str", "con"], raw_payload: {} },
     { id: "ability-wizard", class_key: "wizard", class_name: "Wizard", source: "XPHB", ruleset: "vanilla",
@@ -40,6 +46,16 @@ const rows = {
     { id: "ability-lucky", option_key: "lucky", option_type: "feat", name: "Lucky", source: "XPHB", category: "Origin", raw_payload: {} },
   ],
   items_catalog: [],
+  spells_catalog: [],
+  class_feature_option_catalog: [],
+  class_feature_catalog: [
+    { id: "fixture-life-level-3", name: "Disciple of Life", level: 3, feature_type: "subclass",
+      source: "XPHB", class_source: "XPHB", subclass_name: "Life Domain", subclass_short_name: "Life",
+      description: "A fictional fixture for the source-defined acquisition level." },
+  ],
+  class_level_progression: Array.from({ length: 20 }, (_, index) => ({
+    class_level: index + 1, proficiency_bonus: 2 + Math.floor(index / 4), features: clericFeatures[index + 1] || [],
+  })),
 };
 let browser;
 let server;
@@ -63,7 +79,7 @@ before(async () => {
   });
   const js = await readFile(bundle);
   const css = await readFile(path.join(scratch, "abilities.css"));
-  server.on("request", (req, res) => {
+  server.on("request", async (req, res) => {
     const pathname = new URL(req.url, origin).pathname;
     const table = pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
     if (req.method === "GET" && Object.hasOwn(rows, table)) {
@@ -75,6 +91,10 @@ before(async () => {
       res.writeHead(200, { "Content-Type": "application/javascript" }).end(js);
     } else if (req.method === "GET" && pathname === "/abilities.css") {
       res.writeHead(200, { "Content-Type": "text/css" }).end(css);
+    } else if (req.method === "GET" && /^\/media\/(?:classes|subclasses|species)\/[\w-]+\.webp$/.test(pathname)) {
+      const artwork = await readFile(path.join(repo, "public", pathname)).catch(() => null);
+      if (artwork) res.writeHead(200, { "Content-Type": "image/webp" }).end(artwork);
+      else res.writeHead(404).end();
     } else {
       res.writeHead(404).end();
     }
@@ -88,7 +108,7 @@ after(async () => {
   if (scratch) await rm(scratch, { recursive: true, force: true });
 });
 
-async function withPage(run, { reducedMotion = "reduce", draft = null, mode = "player" } = {}) {
+async function withPage(run, { reducedMotion = "reduce", draft = null, mode = "player", progressionDraft = null } = {}) {
   const context = await browser.newContext({ reducedMotion, viewport: { width: 1550, height: 1040 } });
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
@@ -97,6 +117,9 @@ async function withPage(run, { reducedMotion = "reduce", draft = null, mode = "p
   const unexpectedResponses = [];
   try {
     if (draft) await page.addInitScript(({ key, value }) => localStorage.setItem(key, JSON.stringify(value)), { key: storageKey, value: draft });
+    if (progressionDraft) await page.addInitScript(({ key, value }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(value));
+    }, { key: progressionStorage, value: progressionDraft });
     page.on("pageerror", (error) => browserErrors.push(error.message));
     page.on("response", (response) => {
       if (!response.ok()) unexpectedResponses.push(response.status() + " " + response.url());
@@ -106,7 +129,11 @@ async function withPage(run, { reducedMotion = "reduce", draft = null, mode = "p
       external.push(route.request().url());
       return route.abort();
     });
-    await page.goto(mode === "npc" ? origin + "/?mode=npc" : origin);
+    await page.goto(progressionDraft ? origin + "/?progression" : mode === "npc" ? origin + "/?mode=npc" : origin);
+    if (progressionDraft) {
+      await run(page);
+      return;
+    }
     if (mode === "npc") {
       await button(page, "Wizard").click();
       await button(page, "Abilities").click();
@@ -670,4 +697,66 @@ test("Legacy drafts with no valid assignment keep the Roll Dice prompt", async (
       assert.equal(await visibleDice(page).count(), 0);
     }, { draft: savedDiceDraft(rolls, allocation) });
   }
+});
+
+function classDraft(step, level, selectedKey = "") {
+  const options = [{ key: "life-domain|XPHB", name: "Life Domain", source: "XPHB", firstLevel: 3 }];
+  return { version: 1, controller: { step, draft: {
+    name: "Mira Lantern", classKey: "cleric", classOptionId: clericId, level, abilityMethod: "manual",
+    baseAbilities: { str: 10, dex: 10, con: 14, int: 10, wis: 16, cha: 10 },
+  } }, choices: { class: {
+    classId: clericId, classKey: "cleric", className: "Cleric", classSource: "XPHB", options, level,
+    selectedKey, catalogReady: true, featureCatalogReady: true, featureGroups: [], featureSelections: {},
+  } } };
+}
+
+test("Mounted Class guide shows catalog features on their rows and tracks the starting level", async () => {
+  await withPage(async (page) => {
+    const input = page.getByRole("spinbutton", { name: "Starting character level" });
+    await input.waitFor();
+    const guide = page.getByRole("table");
+    await page.getByRole("button", { name: "Open Subclass Browser. Subclass selection unlocks at level 3." }).waitFor();
+    await input.fill("3");
+    await page.getByRole("button", { name: "Open Subclass Browser", exact: true }).waitFor();
+    for (const [level, name] of [[1, "Divine Order"], [2, "Channel Divinity"], [5, "Sear Undead"], [19, "Epic Boon"], [20, "Greater Divine Intervention"]]) {
+      const row = guide.getByRole("row").filter({ has: page.getByRole("button", { name: "View " + name + " details", exact: true }) });
+      assert.equal(await row.locator("strong").innerText(), String(level));
+    }
+    for (const level of [1, 3, 5, 9, 13, 17, 20]) {
+      await input.fill(String(level));
+      const current = guide.locator(".is-current");
+      assert.equal(await current.locator("strong").innerText(), String(level));
+      assert.match(await current.innerText(), new RegExp("\\+" + (2 + Math.floor((level - 1) / 4))));
+    }
+  }, { progressionDraft: classDraft(2, 1) });
+});
+
+test("Mounted review restores the chosen subclass and class statistics after revisiting Abilities", async () => {
+  await withPage(async (page) => {
+    const preview = page.locator(".npc-forge-review-banner");
+    await preview.getByText(/Cleric level 17.*Life Domain/).waitFor();
+    assert.match(await preview.innerText(), /Cleric level 17.*Life Domain/);
+    assert.match(await preview.innerText(), /PB \+6[\s\S]*122 HP[\s\S]*17d8/);
+    const nav = page.getByRole("navigation", { name: "Character creation steps" });
+    await nav.getByRole("button", { name: /Abilities/ }).click();
+    assert.equal(await score(page, 2).inputValue(), "14");
+    const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressionStorage);
+    assert.equal(saved.choices.class.selectedKey, "life-domain|XPHB");
+    assert.equal(saved.controller.draft.level, 17);
+    await page.reload();
+    await score(page, 2).waitFor();
+    const restored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressionStorage);
+    assert.deepEqual(restored.choices.class, saved.choices.class);
+    assert.equal(restored.controller.draft.baseAbilities.con, 14);
+  }, { progressionDraft: classDraft(9, 17, "life-domain|XPHB") });
+});
+
+test("Class guide accepts a fractional level and leaves the progression table without a current row", async () => {
+  await withPage(async (page) => {
+    const input = page.getByRole("spinbutton", { name: "Starting character level" });
+    await input.fill("4.5");
+    assert.equal(await input.inputValue(), "4.5");
+    assert.equal(await page.getByRole("table").locator(".is-current").count(), 0);
+    assert.equal(await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).controller.draft.level, progressionStorage), 4.5);
+  }, { progressionDraft: classDraft(2, 4) });
 });
