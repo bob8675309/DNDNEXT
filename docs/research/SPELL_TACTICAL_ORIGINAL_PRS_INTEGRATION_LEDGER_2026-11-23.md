@@ -204,3 +204,7 @@ The pinned v13 migration (9493093d49324b51557214efd29f6732c3b0d625 in the candid
 ### Common one-slot-per-turn guard
 
 The Phase 1V migration (9493093d49324b51557214efd29f6732c3b0d625 in the candidate, #309 and #312) calls the same guard from the public Cure Wounds wrapper and from Healing Word before its slot spend. The guard skips cantrips, locks the encounter row and checks for a positive-slot spell-cast log entry for the same encounter, round, turn and actor under a different request ID. The offline regression pins the guard scope and Healing Word call order alongside the existing wrapper assertions. Signed cross-spell ordering, current runtime behavior, and recovered-source equivalence remain open.
+
+### Phase 1V coverage of cross-spell ordering
+
+The Phase 1V rollback summary (public blob 5a638dfb4c24d902c68e36022fe0a7185d99724a) records rejection of Cure Wounds and other slotted paths after a slotted cast. It also records the reverse order blocking Healing Word without spending its Bonus Action. Healing Word plus an Action cantrip remained legal in either order. The summary gives no per-spell state snapshots for all rejection cases and records no successful slotted heal on a subsequent turn. The guard's encounter, round, turn-index and actor filters supply source evidence for that boundary. Current runtime and recovered-source equivalence remain open.
