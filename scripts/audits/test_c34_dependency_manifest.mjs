@@ -1319,13 +1319,13 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       const root=commit(original,null,'root');
       const base=commit(original,root,'base');
       const head=commit(modified,root,'head');
-      function collect(base,head){
+      function collect(base,head,readRaw = bytes => bytes){
         const bases=str(['merge-base','--all',base,head]).split('\n');
         assert.equal(bases.length,1);
         const from=bases[0],to=head;
         const args=['-z','--no-renames','--no-ext-diff','--no-textconv','--ignore-submodules=none',from,to,'--'];
         const names=fields(git(['diff','--name-status',...args]));
-        const raw=fields(git(['diff','--raw','--no-abbrev',...args]));
+        const raw=fields(readRaw(git(['diff','--raw','--no-abbrev',...args])));
         assert.equal(names.length%2,0);assert.equal(raw.length%2,0);
         const nameRows=[],rawRows=[],pins=[];
         for(let i=0;i<names.length;i+=2){
@@ -1368,6 +1368,15 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.equal(multi[1].mergeBase,multiRoot);
       assert.deepEqual(new Set(multi[2].rows),new Set([file,second]));
       assert.equal(agree(...multi),true);
+      const omittedRawRecord = collect(multiBase, multiHead, bytes => {
+        const firstHeaderEnd = bytes.indexOf(0);
+        const firstPathEnd = bytes.indexOf(0, firstHeaderEnd + 1);
+        return bytes.subarray(0, firstPathEnd + 1);
+      });
+      assert.deepEqual(omittedRawRecord[3].rows, multi[3].rows.slice(0, 1));
+      assert.deepEqual(omittedRawRecord[2], multi[2]);
+      assert.equal(agree(...omittedRawRecord), false);
+      console.log('Native receipt agreement rejected omission at a complete raw record boundary');
       for(const index of [2,3,4]){
         const partial=structuredClone(multi);
         partial[index].rows.pop();
