@@ -1994,3 +1994,9 @@ Next bounded task: support regular executable files in research tree reconstruct
 At base `17c1d967352a6cd33706fec89cab689d7a9a2408`, extended tree reconstruction to regular executable files and included file mode in delta comparisons. The reconstructed tree matched native Git, and a mode-only change produced the same modified path. The census regression reported overlap for the verified mode change and kept the mismatched base unresolved. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: verify with the native fixture that a symlink mode stays outside the supported regular-file scope.
+
+## 2026-12-03 Central — Agent B Cloud, native Git symlink boundary
+
+At base `6de54a369f10d432c9ea5489fcf697919b099380`, verified that native Git reports a type change from executable file to symlink even when the blob ID is identical. The research verifier rejected the symlink tree and returned an unresolved delta in both directions. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify that a native Git gitlink is also rejected by the regular-file tree verifier.

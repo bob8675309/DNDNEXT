@@ -312,6 +312,20 @@ try {
     baseTreeOid: tree, headTreeOid: executableTree, baseTruncated: false, headTruncated: false,
   }), [{ path: modeInput.path, status: 'modified' }]);
   console.log('Native Git mode oracle: reconstructed tree and same-blob modified delta agree');
+  const symlinkInputs = [{ ...modeInput, mode: '120000' }, ...otherInputs];
+  git(['update-index', '--index-info'], '120000 ' + modeInput.blob + '\t' + modeInput.path + '\n');
+  const symlinkTree = git(['write-tree']).trim();
+  assert.equal(git(['diff-tree', '-r', '--raw', '--no-abbrev', '--no-renames', executableTree, symlinkTree]).trimEnd(),
+    ':100755 120000 ' + modeInput.blob + ' ' + modeInput.blob + ' T\t' + modeInput.path);
+  assert.equal(nativeTreeOid(symlinkInputs), null);
+  const symlinkDelta = {
+    baseTreeOid: executableTree, headTreeOid: symlinkTree, baseTruncated: false, headTruncated: false,
+  };
+  assert.equal(deriveTreeDelta(executableInputs, symlinkInputs, symlinkDelta), null);
+  assert.equal(deriveTreeDelta(symlinkInputs, executableInputs, {
+    ...symlinkDelta, baseTreeOid: symlinkTree, headTreeOid: executableTree,
+  }), null);
+  console.log('Native Git symlink oracle: type change detected; research delta unresolved in both directions');
   console.log('Native Git oracle assertions passed');
 } finally { rmSync(oracleDir,{recursive:true,force:true}); }
 
