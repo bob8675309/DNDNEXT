@@ -754,3 +754,17 @@ test('historical level-up preserves distinct spell access reasons and precedence
   ]);
   assert.match(body, /return null;\s*end;\s*$/);
 });
+
+test('historical Healing Word treats self as distance zero and checks other targets for sight and range', () => {
+  const migration = readFileSync(new URL('../../sql/20260730_03_tactical_healing_word.sql', import.meta.url), 'utf8');
+  const start = migration.indexOf('create or replace function public.encounter_cast_spell_v13(');
+  assert.ok(start >= 0, 'expected the historical Healing Word resolver');
+  const body = migration.slice(start);
+  const targeting = body.match(/if p_target_id=v_c\.id then\s*v_targeting:=jsonb_build_object\(([^;]+)\);\s*v_dist_ft:=0;\s*else([\s\S]*?)end if;\s*if v_dist_ft>60 then raise exception 'Target is beyond Healing Word range'; end if;/);
+  assert.ok(targeting, 'expected both target paths followed by the 60-foot limit');
+  assert.match(targeting[1], /'distanceFt',0,'hasLineOfSight',true/);
+  assert.match(targeting[2], /v_targeting:=public\.encounter_targeting_context_internal_v1\(v_c\.id,v_t\.id\);/);
+  assert.match(targeting[2], /if not coalesce\(\(v_targeting->>'hasLineOfSight'\)::boolean,false\) then raise exception/);
+  assert.match(targeting[2], /v_dist_ft:=coalesce\(\(v_targeting->>'distanceFt'\)::integer,0\);/);
+  assert.ok(body.indexOf('v_healing:=public.encounter_apply_healing_internal_v1') > targeting.index);
+});

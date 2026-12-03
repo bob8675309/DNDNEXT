@@ -701,3 +701,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 41ec88e1e820e4762ada3809030d8ae6be6a8888. Provenance, tactical, and docs checks passed (47178322303, 47178322386, and 47178322528).
 - Compared public expanded-choice and Healing Word fixtures with the v13 cast-time class-list check. Node.js v22.23.5 passed the progression validator and all 45 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the original Healing Word self-target and ally-target range paths.
+
+## December 3, 2026 Central | Agent C Healing Word targeting
+
+- Started at verified head b01f6cfae664dfd87d63ae6af1c8d5d8ffbe0c43. Tactical and docs checks passed (47188260462 and 47188261273).
+- Added an offline check for self distance, other-target sight, and the 60-foot threshold before healing. Node.js v22.23.5 passed 46 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace the shared distance helper and look for a historical fixture at the 60-foot boundary.
