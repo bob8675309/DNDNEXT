@@ -689,3 +689,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 99221a75587d975b266a92adc65bfd20f56cf936. Provenance, tactical, and docs checks passed (47129776471, 47129776621, and 47129776398).
 - Added an offline check for level-specific spell access and assignment metadata in the pinned level-up writer. Node.js v22.23.5 passed 44 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, distinguish the public access helper's base class and expanded access paths.
+
+## December 3, 2026 Central | Agent C level-up access reasons
+
+- Started at verified head a150ea8267c44bfec3682114c3d6036806d86f2a. Provenance, tactical, and docs checks passed (47142972295, 47142972412, and 47142972452).
+- Added an offline check for the historical helper's base, Magical Secrets, and background-expanded access reasons and precedence. Node.js v22.23.5 passed 45 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, check for public fixture evidence connecting expanded access to Healing Word cast-time acceptance.

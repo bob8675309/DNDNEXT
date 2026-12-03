@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C level-up access reasons.** The source test preserves the helper’s base class, Magical Secrets, and background access order. Next, check whether a public fixture establishes that expanded access survives the Healing Word cast-time class-list check.
+
 > **December 3, 2026 Central | Agent C level-up spell assignments.** The historical post-creation writer checks level-specific spell access and stores its result alongside class metadata. Next, inspect the public access helper to distinguish base class and expanded access paths.
 
 > **December 3, 2026 Central | Agent C Forge class spell assignments.** The original Forge create path validates membership before writing class metadata. Next, compare that path with the historical level-up spell writer for assignments added after creation.

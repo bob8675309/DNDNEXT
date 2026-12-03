@@ -240,3 +240,7 @@ The original Forge v2 migration (84bae166ca2e6332cf40b57e60b039cd7a3a7181 in the
 ### Historical post-creation spell assignments
 
 The level-up v3 base writer (ba4443302d37bb99532695e438bd1c0d0f1e4e5c in the candidate, #309 and #312) checks the preferred spell version and uses a level-specific access helper before insertion. Like the traced Forge create path, it supplies the class name and casting ability. It also supplies a class key and records the access result in the assignment payload. The resulting class label alone does not identify which access rule granted the spell. The offline regression preserves that distinction. Runtime behavior remains open.
+
+### Level-up access reasons and precedence
+
+The pinned helper (ba4443302d37bb99532695e438bd1c0d0f1e4e5c in the candidate, #309, and #312) checks the base class list first. It then evaluates Magical Secrets for XPHB Bards at level 10 or above and checks background-expanded names using normalized spell names. It returns distinct reasons for these paths and null when none matches. The offline regression preserves that order. The recorded access reason establishes why the historical writer could grant the spell. Cast-time acceptance for expanded access remains a separate question.

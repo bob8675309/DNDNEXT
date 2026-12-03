@@ -736,3 +736,21 @@ test('historical level-up checks spell access before writing class assignment me
   assert.match(writer[1].slice(access.index + access[0].length),
     /insert into public\.character_spells\(\s*character_id, spell_id, source_type, source_key, source_label,\s*known, prepared, always_available, casting_stat, raw_payload\s*\) values \(\s*p_character_id, v_spell\.id, 'class', v_class\.class_key, v_class\.class_name,\s*true, case when v_spell\.level = 0 then true else v_prepared end,\s*v_spell\.level = 0, v_class\.spellcasting_ability,\s*jsonb_build_object\(\s*'grantedAtLevel', v_next\.class_level,\s*'rulesetSource', v_class\.source,\s*'creator', 'level_up_v3',\s*'accessType', v_spell_access/);
 });
+
+test('historical level-up preserves distinct spell access reasons and precedence', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260808_19_source_aware_level_up_spell_access.sql', import.meta.url), 'utf8'
+  );
+  const definition = migration.match(
+    /create or replace function private\.level_up_spell_access_v1\([^)]*\)[^$]*as \$\$([\s\S]*?)\$\$;/
+  );
+  assert.ok(definition, 'expected the pinned access helper');
+  const body = definition[1];
+  assert.match(body, /where lower\(listed\) = lower\(v_class\.class_name\)\s*\) then\s*return 'class';/);
+  assert.match(body, /lower\(v_class\.class_key\) = 'bard'\s+and upper\(v_class\.source\) = 'XPHB'\s+and v_to >= 10[\s\S]*?where lower\(listed\) in \('bard', 'cleric', 'druid', 'wizard'\)\s*\)\s*then\s*return 'magical-secrets';/);
+  assert.match(body, /private\.normalize_player_choice_name_v1\(expanded\.spell_name\)\s*=\s*private\.normalize_player_choice_name_v1\(v_spell\.name\)\s*\) then\s*return 'background-expanded';/);
+  assert.deepEqual([...body.matchAll(/return '([^']+)';/g)].map(([, reason]) => reason), [
+    'class', 'magical-secrets', 'background-expanded',
+  ]);
+  assert.match(body, /return null;\s*end;\s*$/);
+});
