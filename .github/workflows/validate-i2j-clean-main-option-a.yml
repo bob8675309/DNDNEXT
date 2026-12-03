@@ -1,12 +1,12 @@
 name: Clean-main signed Option A prerequisites
 on:
   push:
-    branches: [agent/i2j-clean-main-forge-progression-20261127]
+    branches: [agent/i2j-clean-main-forge-progression-20261127, agent/forge-canonical-integration-20261203]
 permissions:
   contents: read
 jobs:
   signed-option-a-no-mirror-first-slice:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 17
     env:
@@ -87,7 +87,7 @@ jobs:
           test -z "$containers"
           echo '::notice title=I2B teardown::No I2B project containers remain.'
   source-species-option-a-joint-auth:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -224,7 +224,7 @@ jobs:
   original-levelup-v1-signed-auth:
     name: Signed original v1 Fighter level-up source RED and scratch GREEN
     needs: source-species-option-a-joint-auth
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 17
     env:
@@ -301,7 +301,7 @@ jobs:
   original-tough-v5-signed-auth:
     name: Original Tough through signed v5, original RED and scratch GREEN
     needs: original-levelup-v1-signed-auth
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 17
     env:
@@ -379,7 +379,7 @@ jobs:
   original-admin-feature-signed-auth:
     name: Original signed Admin grants RED to guarded no-mirror GREEN and role ACL probe
     needs: original-tough-v5-signed-auth
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 17
     env:

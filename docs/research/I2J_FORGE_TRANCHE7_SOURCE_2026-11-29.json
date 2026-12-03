@@ -2144,7 +2144,11 @@
                                               "candidateBlob": "8a01ff5b78df12ee66b496038055b4699e0ca798",
                                               "next": {
                                                 "priorCandidatePath": "docs/research/forge-10f-combined-prior-sources/d99cee13-ACTIVE_WORK.md",
-                                                "candidateBlob": "5ec7337d1487219ea988a6139b3f50184a413dd9"
+                                                "candidateBlob": "5ec7337d1487219ea988a6139b3f50184a413dd9",
+                                                "next": {
+                                                  "priorCandidatePath": "docs/research/forge-canonical-prior-handoffs/710b1b19-ACTIVE_WORK.md",
+                                                  "candidateBlob": "e0774ba4e12533a84d5a1516f39fcef568e8209d"
+                                                }
                                               }
                                             }
                                           }
@@ -2232,7 +2236,11 @@
                                               "candidateBlob": "d95498342fed7a8b7b0b1396ee7a8c720da28500",
                                               "next": {
                                                 "priorCandidatePath": "docs/research/forge-10f-combined-prior-sources/d99cee13-HANDOFF_LOG.md",
-                                                "candidateBlob": "6eed6e60fe8745948dad7331c0f4613c0a7acf62"
+                                                "candidateBlob": "6eed6e60fe8745948dad7331c0f4613c0a7acf62",
+                                                "next": {
+                                                  "priorCandidatePath": "docs/research/forge-canonical-prior-handoffs/710b1b19-HANDOFF_LOG.md",
+                                                  "candidateBlob": "65036c36b94a952c522077dd19dceb47b305feb9"
+                                                }
                                               }
                                             }
                                           }

@@ -1,12 +1,12 @@
 name: Clean-main signed Forge and progression candidate
 on:
   push:
-    branches: [agent/i2j-clean-main-forge-progression-20261127]
+    branches: [agent/i2j-clean-main-forge-progression-20261127, agent/forge-canonical-integration-20261203]
 permissions:
   contents: read
 jobs:
   bridge:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -27,6 +27,27 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify the integration delta and original combined source union
+        if: github.ref == 'refs/heads/agent/forge-canonical-integration-20261203'
+        run: |
+          set -euo pipefail
+          combined=710b1b19e9147d7669b4b10c15ca7f6ef1fc7277
+          git fetch --no-tags --depth=1 origin "$combined" 863529543fe16c896c3786df610ef05db15cc3d9 d99cee13317b0c3669bf7d911b8424eccbc9d38b 25553b88e9e9175d314b1ff6a9c36c951f3ecba6
+          git diff --exit-code "$combined" HEAD -- . \
+            ':(exclude).github/workflows/validate-i2j-clean-main-forge-progression.yml' \
+            ':(exclude).github/workflows/validate-i2j-clean-main-option-a.yml' \
+            ':(exclude)docs/ACTIVE_WORK.md' ':(exclude)docs/HANDOFF_LOG.md' \
+            ':(exclude)docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json' \
+            ':(exclude)docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json' \
+            ':(exclude)docs/research/I2J_FORGE_CANONICAL_INTEGRATION_2026-12-03.md' \
+            ':(exclude)docs/research/forge-canonical-prior-handoffs/710b1b19-ACTIVE_WORK.md' \
+            ':(exclude)docs/research/forge-canonical-prior-handoffs/710b1b19-HANDOFF_LOG.md'
+          scratch=$(mktemp -d "$RUNNER_TEMP/forge-combined-custody.XXXXXX")
+          git worktree add --detach "$scratch" "$combined"
+          trap 'git worktree remove "$scratch"' EXIT
+          (cd "$scratch" && node scripts/audits/verify_forge_10f_combined_custody.mjs)
+          node scripts/audits/verify_forge_tranche7_source.mjs
+          node scripts/audits/verify_forge_tranche8.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Generate pinned public-source schema bridge
         run: |
@@ -73,7 +94,7 @@ jobs:
           node --input-type=module < "$bundle"
           echo '::notice title=Signed advancement::Completed historical, repeatability, resource, rest, removal, provenance, replacement and equivalence stages.'
       - name: Upload signed advancement equivalence receipt
-        if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+        if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: i2j-advancement-equivalence
@@ -94,13 +115,13 @@ jobs:
           test -z "$containers"
           echo '::notice title=Advancement teardown::No advancement project containers remain.'
   forge-creation:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     uses: ./.github/workflows/validate-forge-immutable-creation-replay.yml
     with:
       i2j_equivalence: true
 
   compare-signed-equivalence:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     needs: [bridge, forge-creation, warlock-original-guards-joint-signed]
     runs-on: ubuntu-latest
     steps:
@@ -122,7 +143,7 @@ jobs:
             "$RUNNER_TEMP/i2j-equivalence/i2j-advancement-equivalence.json" \
             "$RUNNER_TEMP/i2j-equivalence/i2j-mounted-j168-equivalence.json"
   warlock-original-guards-joint-signed:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     strategy:
       fail-fast: false
       matrix:
@@ -276,13 +297,13 @@ jobs:
             npx --yes supabase@2.120.0 stop --no-backup
           fi
       - name: Verify joined fixture containers were removed
-        if: always() && github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+        if: always() && (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
         run: |
           containers=$(docker ps -a --filter "name=$FORGE_FIXTURE_PROJECT" --format '{{.Names}}')
           test -z "$containers"
           echo "::notice title=Disposable database teardown::No joined project containers remain for $FORGE_FIXTURE_PROJECT."
   historical-i1b-story-nonce:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -357,7 +378,7 @@ jobs:
           test -z "$containers"
           echo '::notice title=Historical I1B teardown::No I1B project containers remain.'
   offline-i1n-census:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -395,7 +416,7 @@ jobs:
           node scripts/audits/verify_forge_tranche10c.mjs
           node --test scripts/audits/test_forge_tranche10c.mjs
   signed-i1p-earned-v5-rest:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 17
     env:
@@ -470,7 +491,7 @@ jobs:
           test -z "$containers"
           echo '::notice title=I1P teardown::No I1P project containers remain.'
   paired-pr318-site-activity:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -547,7 +568,7 @@ jobs:
           git diff --exit-code -- pages/admin/activity.js pages/npcs.js
           echo '::notice title=PR318 paired teardown::No PR318 project containers remain. Temporary Next tree absent and active pages unchanged.'
   tranche10a-npc-editor:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
@@ -655,7 +676,7 @@ jobs:
           git diff --exit-code -- pages components utils styles package.json package-lock.json
           echo '::notice title=Tranche 10A teardown::No tranche 10A project containers remain. Temporary source tree absent and active application files unchanged.'
   tranche10d-stage4-atomic:
-    if: github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127'
+    if: (github.ref == 'refs/heads/agent/i2j-clean-main-forge-progression-20261127' || github.ref == 'refs/heads/agent/forge-canonical-integration-20261203')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

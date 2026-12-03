@@ -729,3 +729,8 @@ Live main `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` matched latest Vercel produ
 ## 2026-12-03 Central — isolated combined Forge/10F source reconciliation
 
 Browser candidate `d99cee13317b0c3669bf7d911b8424eccbc9d38b` [job 144466081970](https://github.com/bob8675309/DNDNEXT/actions/runs/47165984797/job/144466081970) passed all 22 focused and signed 10A–C witnesses, original custody, browser isolation and teardown. Independent 10F documentation head `25553b88e9e9175d314b1ff6a9c36c951f3ecba6`, executable `69c0cb72f6ec72f0a0e7055c102f7fbd00485ac1` [signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/47139638772/job/144371265581). Combined scratch uses both exact parents, 15 independent-only paths unchanged, reconciles four docs/custody paths and preserves both preimages. [Dossier](research/I2J_FORGE_10F_COMBINED_RECONCILIATION_2026-12-03.md). Current combined suite pending; previous results are not combined acceptance. No production, hosted SQL, map, tactical runtime, agent, paid, original PR or release change. Next inspect exact combined 10A–F and client results.
+
+
+## 2026-12-03 Central — canonical Forge integration candidate
+
+Separated `agent/forge-canonical-integration-20261203` from combined `710b1b19e9147d7669b4b10c15ca7f6ef1fc7277`. Primary `beb69e4d` and main `be1b20d9` remain intact. Existing Forge and Option A workflows admit this exact branch without changing signed, historical or negative expectations. The CI delta guard retains the original combined tree verifier and the tranche 7/8 receipt chains. [Contribution ledger, #345/#379 gates and sequence](research/I2J_FORGE_CANONICAL_INTEGRATION_2026-12-03.md). **ONE NEXT** · review the source/test slice and ten active Forge paths for separate owner-approved main review.
