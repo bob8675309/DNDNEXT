@@ -1,4 +1,6 @@
 import { createContext, useContext } from "react";
+import { normalized } from "../utils/classFeatureChoiceConstants";
+import { normalizeSubclassName } from "../utils/classes/subclassCompatibility";
 import {
   activeClassFeatureGroups,
   classFeatureGroupsComplete,
@@ -26,7 +28,33 @@ export function eligibleSubclassOptions(state = EMPTY_CLASS_CHOICE_STATE) {
 }
 
 export function selectedSubclassOption(state = EMPTY_CLASS_CHOICE_STATE) {
-  return (state.options || []).find((option) => option.key === state.selectedKey) || null;
+  return eligibleSubclassOptions(state).find((option) => option.key === state.selectedKey) || null;
+}
+
+export function projectClassFeatureChoices(state, groups = []) {
+  const retained = state.retainedFeatureSelections ?? state.featureSelections ?? {};
+  const subclass = selectedSubclassOption(state);
+  const subclassNames = new Set([subclass?.name, subclass?.shortName].filter(Boolean).map(normalizeSubclassName));
+  const activeGroups = groups.filter((group) => Number(group.level || 1) <= state.level &&
+    (!group.subclassName || subclassNames.has(normalizeSubclassName(group.subclassName))));
+  const eligibleGroups = activeGroups.map((group) => ({
+    ...group, options: group.options.filter((option) => Number(option.minLevel || 1) <= state.level),
+  }));
+  const selections = normalizeClassFeatureSelections(eligibleGroups, retained);
+  // A removed prerequisite can deactivate another selection in the same pass.
+  while (true) {
+    const selected = selectedClassFeatureOptions(eligibleGroups, selections);
+    const names = new Set(selected.map((option) => normalized(option.name)));
+    const unavailable = selected.filter((option) => option.requires && !names.has(normalized(option.requires)));
+    if (!unavailable.length) break;
+    for (const { groupId, key } of unavailable) selections[groupId] = selections[groupId].filter((selectedKey) => selectedKey !== key);
+  }
+  return {
+    ...state,
+    featureGroups: activeGroups,
+    featureSelections: selections,
+    retainedFeatureSelections: retained,
+  };
 }
 
 export function classChoiceStateRequiresSelection(state = EMPTY_CLASS_CHOICE_STATE) {

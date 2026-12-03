@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
 import { activeClassFeatureGroups, classFeatureGroupsComplete, toggleClassFeatureSelection } from "../utils/classFeatureChoices";
+import { clampCharacterLevel } from "../utils/characterCreation";
 import { normalizeSkillKey } from "../utils/npcForgeCatalog";
 import { featInstanceSummaries } from "../utils/playerForgeFeatChoices";
 import { setSourceChoiceSelection, toggleSourceChoiceSelection } from "../utils/playerForgeSourceChoices";
@@ -8,7 +9,7 @@ import { clearForgeValidationGuidance, showForgeValidationGuidance } from "../ut
 import { clearPlayerForgeDraft, readPlayerForgeDraft, writePlayerForgeDraft } from "../utils/playerForgeDraftPersistence";
 import NewNpcModalV3Refined from "./NewNpcModalV3Refined";
 import { EMPTY_SPECIES_CHOICE_STATE, NpcForgeSpeciesChoiceContext, serializeSpeciesChoiceState, speciesChoiceStateComplete, speciesFeatChoicesFromState, speciesSkillChoicesFromState, speciesSpellcastingFromChoiceState } from "./NpcForgeSpeciesChoiceContext";
-import { classChoiceSelectionSummary, classChoiceStateComplete, classChoiceStateRequiresSelection, classFeatureChoiceStateRequiresSelection, classStepChoiceStateComplete, EMPTY_CLASS_CHOICE_STATE, normalizedClassFeatureChoiceState, NpcForgeClassChoiceContext, selectedSubclassOption, serializeClassChoiceState, trainingClassChoiceStateComplete } from "./NpcForgeClassChoiceContext";
+import { classChoiceSelectionSummary, classChoiceStateComplete, classChoiceStateRequiresSelection, classFeatureChoiceStateRequiresSelection, classStepChoiceStateComplete, EMPTY_CLASS_CHOICE_STATE, NpcForgeClassChoiceContext, projectClassFeatureChoices, selectedSubclassOption, serializeClassChoiceState, trainingClassChoiceStateComplete } from "./NpcForgeClassChoiceContext";
 import { EMPTY_SOURCE_CHOICE_STATE, normalizeSourceChoiceState, NpcForgeSourceChoiceContext, serializeSourceChoiceState, sourceChoiceSelectionSummary, sourceChoiceStateComplete } from "./NpcForgeSourceChoiceContext";
 import { applyDirectSourceChoiceSelection } from "../utils/directSourceChoiceState.js";
 
@@ -62,17 +63,25 @@ function normalizeSpeciesChoiceState(species, rules = [], previous = EMPTY_SPECI
 function normalizeClassChoiceState(classRow, options = [], level = 1, catalogReady = false, previous = EMPTY_CLASS_CHOICE_STATE) {
   if (!classRow) return { ...EMPTY_CLASS_CHOICE_STATE, options: [], featureGroups: [], featureSelections: {} };
   const classId = String(classRow.id || classRow.class_key || classRow.class_name || "");
-  const resolvedLevel = Math.max(1, Math.min(20, Number(level || 1)));
-  const validOptions = Array.isArray(options) ? options : [];
-  const sameClass = classId && classId === previous.classId;
-  // The class guide remounts with an empty catalogue, then loads asynchronously.
-  // An empty transient list is not an instruction to erase the selected subclass.
-  const resolvedOptions = sameClass && !catalogReady && !validOptions.length
-    ? previous.options || []
-    : validOptions;
-  const selected = sameClass ? resolvedOptions.find((option) => option.key === previous.selectedKey) : null;
-  const featureGroups = sameClass ? previous.featureGroups || [] : [];
-  return { classId, classKey: classRow.class_key || "", className: classRow.class_name || "", classSource: classRow.source || "", level: resolvedLevel, options: resolvedOptions, catalogReady: Boolean(catalogReady), selectedKey: selected && Number(selected.firstLevel || 1) <= resolvedLevel ? selected.key : (sameClass && !catalogReady ? previous.selectedKey || "" : ""), featureGroups, featureSelections: normalizedClassFeatureChoiceState(featureGroups, sameClass ? previous.featureSelections || {} : {}), featureCatalogReady: sameClass ? Boolean(previous.featureCatalogReady) : false };
+  const classSource = classRow.source || "";
+  const resolvedLevel = clampCharacterLevel(level);
+  const sameClass = classId === previous.classId && classSource === previous.classSource;
+  const state = sameClass ? previous : EMPTY_CLASS_CHOICE_STATE;
+  const validOptions = catalogReady && Array.isArray(options) ? options : [];
+  // Retain the same class's choices while its guide catalogue is loading.
+  const awaitingOptions = sameClass && !catalogReady && !validOptions.length;
+  const resolvedOptions = awaitingOptions ? previous.options || [] : validOptions;
+  const selectedKey = sameClass && (awaitingOptions || resolvedOptions.some((option) => option.key === previous.selectedKey))
+    ? previous.selectedKey || "" : "";
+  return projectClassFeatureChoices({
+    ...state,
+    classId, classKey: classRow.class_key || "", className: classRow.class_name || "", classSource,
+    level: resolvedLevel,
+    options: resolvedOptions,
+    catalogReady,
+    selectedKey,
+    featureCatalogReady: state.featureCatalogReady && resolvedLevel === state.level,
+  }, state.featureGroups);
 }
 async function persistSpeciesChoices(created, choiceState) {
   if (!created?.id || !(choiceState.rules || []).length || !speciesChoiceStateComplete(choiceState)) return;
@@ -209,7 +218,12 @@ export default function NewNpcModalV3(props) {
   if (restoredPlayerDraftRef.current === undefined) restoredPlayerDraftRef.current = playerMode ? readPlayerForgeDraft(draftStorageScope) : null;
   const restoredChoices = restoredPlayerDraftRef.current?.choices || {};
   const [speciesChoiceState, setSpeciesChoiceState] = useState(() => restoredChoices.species || ({ speciesId: "", speciesName: "", rules: [], selections: {} }));
-  const [classChoiceState, setClassChoiceState] = useState(() => restoredChoices.class || ({ ...EMPTY_CLASS_CHOICE_STATE, options: [], featureGroups: [], featureSelections: {} }));
+  const [classChoiceState, setClassChoiceState] = useState(() => {
+    const saved = restoredChoices.class;
+    const restoredDraft = restoredPlayerDraftRef.current?.controller?.draft;
+    if (!saved || (restoredDraft?.classOptionId && restoredDraft.classOptionId !== saved.classId)) return EMPTY_CLASS_CHOICE_STATE;
+    return projectClassFeatureChoices({ ...saved, level: clampCharacterLevel(restoredDraft?.level ?? saved.level) }, saved.featureGroups);
+  });
   const [sourceChoiceState, setSourceChoiceState] = useState(() => restoredSourceChoiceState(restoredChoices.source));
   const choiceStateRef = useRef(speciesChoiceState);
   const classChoiceStateRef = useRef(classChoiceState);
@@ -231,18 +245,31 @@ export default function NewNpcModalV3(props) {
   const selectChoice = useCallback((ruleId, fieldId, value) => setSpeciesChoiceState((current) => ({ ...current, selections: { ...(current.selections || {}), [ruleId]: { ...(current.selections?.[ruleId] || {}), [fieldId]: value } } })), []);
   const registerClass = useCallback((classRow, options = [], level = 1, catalogReady = false) => setClassChoiceState((current) => normalizeClassChoiceState(classRow, options, level, catalogReady, current)), []);
   const selectSubclass = useCallback((option) => setClassChoiceState((current) => {
-    if (!option) return { ...current, selectedKey: "", featureGroups: [], featureSelections: {}, featureCatalogReady: false };
+    if (!option) return { ...current, selectedKey: "", featureGroups: [], featureSelections: {}, retainedFeatureSelections: {}, featureCatalogReady: false };
     const eligible = (current.options || []).find((candidate) => candidate.key === option.key && Number(candidate.firstLevel || 1) <= Number(current.level || 1));
-    return eligible ? { ...current, selectedKey: eligible.key, featureGroups: [], featureSelections: {}, featureCatalogReady: false } : current;
+    return eligible && eligible.key !== current.selectedKey
+      ? { ...current, selectedKey: eligible.key, featureGroups: [], featureSelections: {}, retainedFeatureSelections: {}, featureCatalogReady: false }
+      : current;
   }), []);
   const registerFeatureGroups = useCallback((classRow, groups = [], level = 1, catalogReady = false) => setClassChoiceState((current) => {
     const classId = String(classRow?.id || classRow?.class_key || classRow?.class_name || "");
-    if (!classId || classId !== current.classId) return current;
-    const validGroups = Array.isArray(groups) ? groups : [];
-    if (!catalogReady && !validGroups.length) return { ...current, featureCatalogReady: false };
-    return { ...current, level: Math.max(1, Math.min(20, Number(level || 1))), featureGroups: validGroups, featureSelections: normalizedClassFeatureChoiceState(validGroups, current.featureSelections || {}), featureCatalogReady: Boolean(catalogReady) };
+    if (!classId || classId !== current.classId || (classRow.source || "") !== current.classSource
+        || clampCharacterLevel(level) !== current.level) return current;
+    if (!catalogReady) return { ...current, featureCatalogReady: false };
+    return projectClassFeatureChoices({ ...current, featureCatalogReady: true }, groups);
   }), []);
-  const toggleFeatureOption = useCallback((groupId, optionKey) => setClassChoiceState((current) => ({ ...current, featureSelections: toggleClassFeatureSelection(current.featureGroups || [], current.featureSelections || {}, groupId, optionKey) })), []);
+  const toggleFeatureOption = useCallback((groupId, optionKey) => setClassChoiceState((current) => {
+    const group = current.featureGroups.find((entry) => entry.id === groupId);
+    const option = group?.options.find((entry) => entry.key === optionKey);
+    if (!option || Number(option.minLevel || 1) > current.level) return current;
+    const selections = current.featureSelections;
+    const updated = toggleClassFeatureSelection(current.featureGroups, selections, groupId, optionKey);
+    if (updated === selections) return current;
+    return projectClassFeatureChoices({
+      ...current,
+      retainedFeatureSelections: { ...(current.retainedFeatureSelections ?? selections), [groupId]: updated[groupId] },
+    }, current.featureGroups);
+  }), []);
   const registerSourceGroups = useCallback((groups = [], catalogReady = true, scope = "foundation") => setSourceChoiceState((current) => normalizeSourceChoiceState(groups, catalogReady, current, scope)), []);
   const toggleSourceChoice = useCallback((groupId, fieldId, optionKey) => setSourceChoiceState((current) => ({ ...current, selections: { ...(current.selections || {}), ...toggleSourceChoiceSelection(current.groups || [], current.selections || {}, groupId, fieldId, optionKey) } })), []);
   const setSourceChoice = useCallback((groupOrId, fieldId, optionKeys) => setSourceChoiceState((current) => (

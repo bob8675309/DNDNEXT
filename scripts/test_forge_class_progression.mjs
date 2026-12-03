@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { buildCharacterSheetFromDraft, clampCharacterLevel, proficiencyBonusForLevel } from "../utils/characterCreation.js";
+import { buildClassFeatureChoiceGroups } from "../utils/classFeatureChoices.js";
+import { normalizeSourceChoiceState, serializeSourceChoiceState, sourceChoiceStateComplete } from "../components/NpcForgeSourceChoiceContext.js";
 import { eligibleRows } from "../utils/classFeatureChoiceParsing.js";
 import { buildAdvancementSourceChoiceGroups } from "../utils/playerForgeAdvancement.js";
 import { resolveSubclassCatalog, guideSubclassFeatures } from "../utils/classes/subclassCompatibility.js";
 import {
-  eligibleSubclassOptions, classStepChoiceStateComplete, classChoiceSelectionSummary,
-  normalizedClassFeatureChoiceState, serializeClassChoiceState,
+  eligibleSubclassOptions, selectedSubclassOption, classStepChoiceStateComplete, classChoiceSelectionSummary,
+  normalizedClassFeatureChoiceState, projectClassFeatureChoices, serializeClassChoiceState, trainingClassChoiceStateComplete,
 } from "../components/NpcForgeClassChoiceContext.js";
 
 const fighter = { id: "rowan-fighter", class_key: "fighter", class_name: "Fighter", source: "XPHB" };
@@ -115,4 +117,74 @@ test("Starting-level normalization preserves rounding, bounds and sheet metadata
     assert.equal(sheet.hitDice, level + "d10");
     assert.equal(sheet.maxHp, 12 + (level - 1) * 8);
   }
+});
+
+test("A retained subclass cannot satisfy selection or enter the sheet below its source entry level", () => {
+  const early = { key: "early|XPHB", name: "Early Path", source: "XPHB", firstLevel: 3 };
+  const late = { key: "late|XPHB", name: "Late Path", source: "XPHB", firstLevel: 5 };
+  const state = { options: [early, late], selectedKey: late.key, level: 4, catalogReady: true, featureCatalogReady: true };
+  assert.equal(selectedSubclassOption(state), null);
+  assert.equal(classStepChoiceStateComplete(state), false);
+  assert.equal(selectedSubclassOption({ ...state, level: 5 }), late);
+});
+
+test("Choice projection leaves level-gated and prerequisite-gated options out of the sheet", () => {
+  const groups = [
+    { id: "invocations", level: 2, label: "Invocations", count: 3, required: true, options: [
+      { key: "blade", name: "Pact of the Blade" },
+      { key: "smite", name: "Eldritch Smite", minLevel: 5, requires: "Pact of the Blade" },
+      { key: "lessons", name: "Lessons of the First Ones" },
+    ] },
+    { id: "lesson", level: 2, label: "Lesson", count: 1, required: true,
+      activeWhen: { optionNames: ["Lessons of the First Ones"] }, options: [{ key: "lucky", name: "Lucky" }] },
+  ];
+  const draft = { level: 5, featureCatalogReady: true,
+    featureSelections: { invocations: ["blade", "smite", "lessons"], lesson: ["lucky"] } };
+  const atFive = projectClassFeatureChoices(draft, groups);
+  assert.deepEqual(classChoiceSelectionSummary(atFive).map(({ key }) => key), ["blade", "smite", "lessons", "lucky"]);
+  const atFour = projectClassFeatureChoices({ ...atFive, level: 4 }, groups);
+  assert.deepEqual(serializeClassChoiceState(atFour).invocations.selections.map(({ key }) => key), ["blade", "lessons"]);
+  assert.equal(trainingClassChoiceStateComplete(atFour), false);
+  const changedParent = projectClassFeatureChoices({ ...atFive,
+    retainedFeatureSelections: { invocations: ["smite"], lesson: ["lucky"] } }, groups);
+  assert.deepEqual(classChoiceSelectionSummary(changedParent), []);
+  assert.equal(Object.hasOwn(serializeClassChoiceState(changedParent), "lesson"), false);
+  assert.deepEqual(changedParent.retainedFeatureSelections.lesson, ["lucky"]);
+});
+
+test("Rogue Expertise contracts to the first two picks and restores all four when earned again", () => {
+  const selectedClass = { id: "rowan-rogue", class_key: "rogue", class_name: "Rogue", source: "XPHB" };
+  const catalogRows = ["Arcana", "History", "Investigation", "Stealth"].map((name) =>
+    ({ option_type: "skill", name, source: "XPHB" }));
+  const forLevel = (level) => buildClassFeatureChoiceGroups({ selectedClass, catalogRows, level });
+  const [expertise] = forLevel(6);
+  assert.equal(expertise.count, 4);
+  const keys = expertise.options.map(({ key }) => key);
+  const atSix = projectClassFeatureChoices({ level: 6, featureCatalogReady: true, featureSelections: { [expertise.id]: keys } }, forLevel(6));
+  const atFive = projectClassFeatureChoices({ ...atSix, level: 5 }, forLevel(5));
+  assert.deepEqual(classChoiceSelectionSummary(atFive).map(({ key }) => key), keys.slice(0, 2));
+  assert.equal(trainingClassChoiceStateComplete(atFive), true);
+  const raised = projectClassFeatureChoices({ ...atFive, level: 6 }, forLevel(6));
+  assert.deepEqual(serializeClassChoiceState(raised)[expertise.id].selections.map(({ key }) => key), keys);
+  const newlyEarned = projectClassFeatureChoices({ ...atFive, level: 6,
+    retainedFeatureSelections: atFive.featureSelections }, forLevel(6));
+  assert.equal(trainingClassChoiceStateComplete(newlyEarned), false);
+});
+
+test("An ASI slot stays dormant below its earned level and reactivates only for its owning class row", () => {
+  const classFeatureRows = [feature("Ability Score Improvement", 4)];
+  const featOptions = [{ id: "actor", name: "Actor", option_type: "feat", category: "G" }];
+  const register = (state, level, selectedClass = fighter) => normalizeSourceChoiceState(
+    buildAdvancementSourceChoiceGroups({ selectedClass, classFeatureRows, featOptions, level }), true, state, "advancement");
+  const high = register(undefined, 4);
+  const [slot] = high.groups;
+  assert.equal(sourceChoiceStateComplete(high, { placement: "training" }), false);
+  const filled = register({ ...high, selections: { [slot.id]: { feat: ["actor"] } } }, 4);
+  assert.equal(sourceChoiceStateComplete(filled, { placement: "training" }), true);
+  const low = register(filled, 3);
+  assert.deepEqual(low.selections[slot.id].feat, ["actor"]);
+  assert.deepEqual(serializeSourceChoiceState(low), {});
+  const other = register(low, 4, { ...fighter, id: "other-fighter-source-row" });
+  assert.equal(sourceChoiceStateComplete(other, { placement: "training" }), false);
+  assert.deepEqual(serializeSourceChoiceState(register(low, 4)), serializeSourceChoiceState(filled));
 });

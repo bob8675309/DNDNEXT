@@ -52,9 +52,14 @@ const rows = {
   spells_catalog: [],
   class_feature_option_catalog: [],
   class_feature_catalog: [
-    { id: "fixture-asi-level-4", name: "Ability Score Improvement", class_name: "Cleric", level: 4,
+    ...[[1, "Divine Order", "Protector"], [5, "Sear Undead", "Lantern Ward"]].map(([level, name, option]) => ({
+      id: "fixture-permanent-" + level, name, class_key: "cleric", level, feature_type: "class",
+      source: "XPHB", class_source: "XPHB", description: "Choose one of the following options.",
+      entries: [{ type: "entries", name: option, entries: ["Fictional permanent selection."] }],
+    })),
+    { id: "fixture-asi-level-4", class_key: "cleric", name: "Ability Score Improvement", class_name: "Cleric", level: 4,
       feature_type: "class", source: "XPHB", class_source: "XPHB", description: "Ability Score Improvement." },
-    { id: "fixture-life-level-3", name: "Disciple of Life", level: 3, feature_type: "subclass",
+    { id: "fixture-life-level-3", class_key: "cleric", name: "Disciple of Life", level: 3, feature_type: "subclass",
       source: "XPHB", class_source: "XPHB", subclass_name: "Life Domain", subclass_short_name: "Life",
       description: "A fictional fixture for the source-defined acquisition level." },
   ],
@@ -89,9 +94,10 @@ before(async () => {
     const table = pathname.match(/^\/rest\/v1\/([a-z_]+)$/)?.[1];
     if (req.method === "GET" && Object.hasOwn(rows, table)) {
       const level = searchParams.get("class_level");
-      const data = table === "class_level_progression" && level
-        ? rows[table].filter((row) => level === "eq." + row.class_level)
-        : rows[table];
+      const classKey = searchParams.get("class_key");
+      const data = rows[table].filter((row) =>
+        (table !== "class_level_progression" || !level || level === "eq." + row.class_level) &&
+        (table !== "class_feature_catalog" || !classKey || classKey === "eq." + row.class_key));
       res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(data));
     } else if (req.method === "POST" && pathname === "/rest/v1/rpc/get_player_forge_starting_equipment_v1") {
       let body = "";
@@ -721,7 +727,7 @@ test("Legacy drafts with no valid assignment keep the Roll Dice prompt", async (
 });
 
 function classDraft(step, level, selectedKey = "") {
-  const options = [{ key: "life-domain|XPHB", name: "Life Domain", source: "XPHB", firstLevel: 3 }];
+  const options = [{ key: "XPHB:life-domain", name: "Life Domain", source: "XPHB", firstLevel: 3 }];
   return { version: 1, controller: { step, draft: {
     name: "Mira Lantern", classKey: "cleric", classOptionId: clericId, level, abilityMethod: "manual",
     baseAbilities: { str: 10, dex: 10, con: 14, int: 10, wis: 16, cha: 10 },
@@ -762,18 +768,18 @@ test("Mounted review restores the chosen subclass and class statistics after rev
     await nav.getByRole("button", { name: /Abilities/ }).click();
     assert.equal(await score(page, 2).inputValue(), "14");
     const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressionStorage);
-    assert.equal(saved.choices.class.selectedKey, "life-domain|XPHB");
+    assert.equal(saved.choices.class.selectedKey, "XPHB:life-domain");
     assert.equal(saved.controller.draft.level, 17);
     await page.reload();
     await score(page, 2).waitFor();
     const restored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressionStorage);
     assert.deepEqual(restored.choices.class, saved.choices.class);
     assert.equal(restored.controller.draft.baseAbilities.con, 14);
-  }, { progressionDraft: classDraft(9, 17, "life-domain|XPHB") });
+  }, { progressionDraft: classDraft(9, 17, "XPHB:life-domain") });
 });
 
 test("Starting-level edits select exactly one progression row and preserve unrelated draft choices", async () => {
-  const saved = classDraft(2, 4, "life-domain|XPHB");
+  const saved = classDraft(2, 4, "XPHB:life-domain");
   Object.assign(saved.controller.draft, { selectedClassSkills: ["medicine"], secret: "The lamp speaks at dusk." });
   await withPage(async (page) => {
     const input = page.getByRole("spinbutton", { name: "Starting character level" });
@@ -794,7 +800,7 @@ test("Starting-level edits select exactly one progression row and preserve unrel
 });
 
 test("Restored fractional levels reach the mounted progression, feat, spell and equipment reads as integers", async () => {
-  const restored = classDraft(2, "4.5", "life-domain|XPHB");
+  const restored = classDraft(2, "4.5", "XPHB:life-domain");
   restored.controller.draft.backgroundOptionId = backgroundId;
   await withPage(async (page) => {
     const requestFor = (matches) => page.waitForRequest((request) => matches(new URL(request.url())));
@@ -821,12 +827,12 @@ test("Restored fractional levels reach the mounted progression, feat, spell and 
       page.reload(),
     ]);
     assert.equal(new URL(spellRead.url()).searchParams.get("class_level"), "eq.5");
-  }, { progressionDraft: classDraft(5, "4.5", "life-domain|XPHB") });
+  }, { progressionDraft: classDraft(5, "4.5", "XPHB:life-domain") });
   await withPage(async (page) => {
     const preview = page.locator(".npc-forge-review-banner");
     await preview.getByText(/Cleric level 5.*Life Domain/).waitFor();
     assert.match(await preview.innerText(), /PB \+3[\s\S]*38 HP[\s\S]*5d8/);
-  }, { progressionDraft: classDraft(9, "4.5", "life-domain|XPHB") });
+  }, { progressionDraft: classDraft(9, "4.5", "XPHB:life-domain") });
 });
 
 test("Restored drafts normalize legacy starting levels in the generated sheet", async () => {
@@ -844,4 +850,68 @@ test("Restored drafts normalize legacy starting levels in the generated sheet", 
       assert.equal(stored.controller.draft.level, expected);
     }, { draft: { version: 1, controller: { step: 3, draft } } });
   }
+});
+
+test("A saved subclass becomes inactive below entry and returns after reload and raising the level", async () => {
+  const fixture = classDraft(9, 5, "XPHB:life-domain");
+  fixture.controller.draft.secret = "A quiet lantern keeps the secret.";
+  const base = "cleric-xphb-base-1-divine-order-named";
+  const later = "cleric-xphb-base-5-sear-undead-named";
+  const choices = { [base]: ["protector|XPHB"], [later]: ["lantern-ward|XPHB"] };
+  for (const [id, keys] of Object.entries(choices)) {
+    fixture.choices.class.featureGroups.push({
+      id, level: id === base ? 1 : 5, count: 1, required: true,
+      options: [{ key: keys[0], name: id === base ? "Protector" : "Lantern Ward", source: "XPHB" }],
+    });
+  }
+  fixture.choices.class.featureSelections = choices;
+  await withPage(async (page) => {
+    const preview = page.locator(".npc-forge-review-banner");
+    await preview.getByText(/Cleric level 5.*Life Domain/).waitFor();
+    const classReview = page.locator(".npc-forge-review-section").filter({ has: page.getByText("Class Progression", { exact: true }) });
+    await classReview.getByRole("button", { name: "Edit", exact: true }).click();
+    const input = page.getByRole("spinbutton", { name: "Starting character level" });
+    await input.fill("2");
+    await page.getByRole("button", { name: "Open Subclass Browser. Subclass selection unlocks at level 3." }).waitFor();
+    const saved = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressionStorage);
+    const below = (await saved()).choices.class;
+    assert.equal(below.selectedKey, "XPHB:life-domain");
+    assert.deepEqual(below.featureSelections, { [base]: choices[base] });
+    assert.deepEqual(below.retainedFeatureSelections, choices);
+    await page.getByText("Life Domain is saved and becomes available at level 3.").waitFor();
+    await page.getByText("Some saved class choices are unavailable with this level or selection.").waitFor();
+    // Hydrate the Review step to inspect a draft whose other required steps are intentionally incomplete.
+    await page.evaluate((key) => {
+      const savedDraft = JSON.parse(localStorage.getItem(key));
+      savedDraft.controller.step = 9;
+      localStorage.setItem(key, JSON.stringify(savedDraft));
+    }, progressionStorage);
+    await page.reload();
+    await preview.getByText(/Cleric level 2/).waitFor();
+    assert.equal(await preview.getByText(/Life Domain/).count(), 0);
+    await classReview.getByText("Protector", { exact: true }).waitFor();
+    assert.equal(await classReview.getByText("Lantern Ward", { exact: true }).count(), 0);
+    await classReview.getByRole("button", { name: "Edit", exact: true }).click();
+    await input.waitFor();
+    assert.equal(await input.inputValue(), "2");
+    await input.fill("3");
+    await page.getByRole("table").locator(".is-current").getByRole("button", { name: "View Disciple of Life details" }).waitFor();
+    await input.fill("5");
+    await page.waitForFunction(({ key, id }) => JSON.parse(localStorage.getItem(key)).choices.class.featureSelections[id]?.[0] === "lantern-ward|XPHB", { key: progressionStorage, id: later });
+    const restored = await saved();
+    assert.equal(restored.choices.class.selectedKey, "XPHB:life-domain");
+    assert.deepEqual(restored.choices.class.featureSelections, choices);
+    for (const field of ["name", "secret", "baseAbilities"]) assert.deepEqual(restored.controller.draft[field], fixture.controller.draft[field]);
+
+    await page.locator("button[data-class-key='wizard']").click();
+    await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key)).choices.class.classKey === "wizard", progressionStorage);
+    await page.locator("button[data-class-key='cleric']").click();
+    await page.waitForFunction((key) => {
+      const { class: state } = JSON.parse(localStorage.getItem(key)).choices;
+      return state.classKey === "cleric" && state.featureCatalogReady;
+    }, progressionStorage);
+    const afterSwitch = (await saved()).choices.class;
+    assert.equal(afterSwitch.selectedKey, "");
+    assert.deepEqual(afterSwitch.retainedFeatureSelections, {});
+  }, { progressionDraft: fixture });
 });

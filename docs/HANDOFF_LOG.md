@@ -695,3 +695,8 @@ Reviewed `863529543fe16c896c3786df610ef05db15cc3d9` and added deterministic test
 ## 2026-12-03 Central — Character Forge starting-level consistency
 
 Published the ten-file review checkpoint `c760b78e9f673d5d073853e73fb8afb90ea6ea94` as a fast-forward from `863529543fe16c896c3786df610ef05db15cc3d9`. The shared Forge controller now normalizes starting-level edits and restored player drafts with `clampCharacterLevel`. The passing regression requires one highlighted integer level row and verifies catalog reads, saved state, Review and generated sheet metadata. Both Node suites run under the existing Forge workflow. Exact prior controller and handoff revisions are archived and linked from the custody manifests. [Details and test scope](research/I2J_FORGE_CLASS_PROGRESSION_REVIEW_2026-12-03.md#starting-level-consistency). **ONE NEXT** · add a focused regression for saved class choices when lowering and then raising starting level.
+
+
+## 2026-12-03 Central — Character Forge class-choice retention
+
+Continued from `a81eae55d69644c10ccf994f0274b92e19efc387`. Reproduced the loss of a saved subclass and an ineligible stored choice being treated as active. The provider now retains same-source choices across level changes and projects only choices available at the current level. Higher-level Expertise picks, conditional choices and source-owned ASI slots have deterministic coverage. Original components and handoffs have byte-exact archives. The inherited Escape-focus assertions are unchanged. [Evidence and follow-up](research/I2J_FORGE_CLASS_CHOICE_RETENTION_2026-12-03.md). **ONE NEXT** · verify Expertise behavior when the underlying proficiency changes in a resumed draft.

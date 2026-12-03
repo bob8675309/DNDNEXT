@@ -2129,7 +2129,11 @@
                                     "candidateBlob": "356cf0b3d1db0f09ee54413bab27a15d9282fe48",
                                     "next": {
                                       "priorCandidatePath": "docs/research/forge-starting-level-prior-sources/c760b78e-ACTIVE_WORK.md",
-                                      "candidateBlob": "53f51b829ab385a86cc262b56c65bc52bed12a2b"
+                                      "candidateBlob": "53f51b829ab385a86cc262b56c65bc52bed12a2b",
+                                      "next": {
+                                        "priorCandidatePath": "docs/research/forge-class-retention-prior-sources/a81eae55-ACTIVE_WORK.md",
+                                        "candidateBlob": "d4dd3f3824afbe0206c0e40eacaff06b05ef852c"
+                                      }
                                     }
                                   }
                                 }
@@ -2197,7 +2201,11 @@
                                     "candidateBlob": "a5ca8d96deae1325eacccadc882aa6a8180ff587",
                                     "next": {
                                       "priorCandidatePath": "docs/research/forge-starting-level-prior-sources/c760b78e-HANDOFF_LOG.md",
-                                      "candidateBlob": "0720fe88a2822e1ed25ee319aadf616d0720863d"
+                                      "candidateBlob": "0720fe88a2822e1ed25ee319aadf616d0720863d",
+                                      "next": {
+                                        "priorCandidatePath": "docs/research/forge-class-retention-prior-sources/a81eae55-HANDOFF_LOG.md",
+                                        "candidateBlob": "de678d5556d1b1f1614c758423596b7eaa1f8e55"
+                                      }
                                     }
                                   }
                                 }

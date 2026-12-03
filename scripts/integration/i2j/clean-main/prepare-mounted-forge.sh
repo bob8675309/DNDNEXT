@@ -19,6 +19,8 @@ check_components() {
   [[ "$(git hash-object components/NpcForgeStepContent.js)" == "$step" ]]
 }
 
+# The historical overlay is anchored to the archived candidate modal.
+cp docs/research/forge-class-retention-prior-sources/a81eae55-NewNpcModalV3.js.txt components/NewNpcModalV3.js
 check_components 5b4f3cc4e56a0055b57d7ae792ed77c7d3fdcead 1772c63392532cfde5661d5d7c5a95352bff25e6 c4899549592e898ebbf5f07a9627c9378afec446
 git apply --unidiff-zero --check "$patch"
 git apply --unidiff-zero "$patch"

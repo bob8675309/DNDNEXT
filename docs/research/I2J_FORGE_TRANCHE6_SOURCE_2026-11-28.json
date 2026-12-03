@@ -154,7 +154,9 @@
       "path": "components/NewNpcModalV3.js",
       "original": "27c8aa95bf95c88adeb80274e7139dbe17270098",
       "candidate": "5b4f3cc4e56a0055b57d7ae792ed77c7d3fdcead",
-      "use": "existing candidate variant"
+      "use": "existing candidate variant",
+      "priorCandidatePath": "docs/research/forge-class-retention-prior-sources/a81eae55-NewNpcModalV3.js.txt",
+      "candidateSuccessor": "ba05e705df11d2658e3e377ffd67cc44972a30b7"
     },
     {
       "path": "components/NewNpcModalV3Refined.js",
@@ -174,13 +176,17 @@
       "path": "components/NpcForgeClassChoiceContext.js",
       "original": "8fc895b94da3b1dfcb7719712c1a698ca2e41fcc",
       "candidate": "8fc895b94da3b1dfcb7719712c1a698ca2e41fcc",
-      "use": "exact inherited"
+      "use": "exact inherited",
+      "priorCandidatePath": "docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassChoiceContext.js.txt",
+      "candidateSuccessor": "8f717aad0d29ae69130f79836d3a3ad22ed975ed"
     },
     {
       "path": "components/NpcForgeClassGuideModel.js",
       "original": "e01d61b8778bcab1124fe671bdf5cd2069e8bb5d",
       "candidate": "e01d61b8778bcab1124fe671bdf5cd2069e8bb5d",
-      "use": "exact inherited"
+      "use": "exact inherited",
+      "priorCandidatePath": "docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassGuideModel.js.txt",
+      "candidateSuccessor": "9d7dfae06d3e835705b10e33d7ddb4ed1d6d07ba"
     },
     {
       "path": "components/NpcForgeCoreSupport.js",
@@ -1207,6 +1213,14 @@
         "priorCandidatePath": "docs/research/forge-manual-score-prior-sources/fec26d9a-characterCreationGuidance.js.txt",
         "candidateBlob": "f0f775e721221d4cee904b66f5feee255f85753d"
       }
+    },
+    {
+      "path": "components/NpcForgeClassGuide.js",
+      "original": "4d9843c751f8b713be95c9817aa1a4c11adba3df",
+      "candidate": "4d9843c751f8b713be95c9817aa1a4c11adba3df",
+      "use": "exact inherited",
+      "priorCandidatePath": "docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassGuide.js.txt",
+      "candidateSuccessor": "a83f9048b6f4be7ab91c550cc318109917d502d1"
     }
   ]
 }

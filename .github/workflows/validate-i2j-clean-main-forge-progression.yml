@@ -744,7 +744,9 @@ jobs:
           git fetch --no-tags --depth=1 origin "$base"
           git diff --exit-code "$base" HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original \
             ':(exclude)components/NpcForgeAbilityStep.js' ':(exclude)components/useNpcForgeController.js' \
-            ':(exclude)utils/characterCreation.js' ':(exclude)utils/characterCreationGuidance.js'
+            ':(exclude)utils/characterCreation.js' ':(exclude)utils/characterCreationGuidance.js' \
+            ':(exclude)components/NewNpcModalV3.js' ':(exclude)components/NpcForgeClassChoiceContext.js' \
+            ':(exclude)components/NpcForgeClassGuide.js' ':(exclude)components/NpcForgeClassGuideModel.js'
           abilities=components/NpcForgeAbilityStep.js
           controller=components/useNpcForgeController.js
           creation=utils/characterCreation.js
@@ -759,4 +761,5 @@ jobs:
           test "$(git rev-parse "$base:$guidance")" = "$(git hash-object "$original_guidance")"
           git diff --exit-code HEAD -- "$abilities" "$controller" "$creation" "$guidance"
           node scripts/audits/verify_forge_tranche6.mjs
-          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and application sources match the 10C archive, with four verified Forge source successors.'
+          node scripts/audits/verify_forge_tranche10b.mjs
+          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and application sources match the 10C archive, with eight verified Forge source successors.'
