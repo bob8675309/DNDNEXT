@@ -2012,3 +2012,9 @@ Next bounded task: consolidate the native fixture's unsupported-mode cases while
 At base `a069ae3243b5a8436083897fcd0e29eef4efcb4c`, consolidated the symlink and gitlink rejection checks. Each fixture still verifies its own native Git evidence, rejects tree reconstruction, and returns unresolved with the unsupported mode on either side of the delta. Node 22.23.5 passed the manifest suite and pinned 2392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
 
 Next bounded task is to add a native Git regression for a gitlink target update with stable path and mode.
+
+## 2026-12-03 Central — Agent B Cloud, native Git gitlink target update
+
+At base `021baf66839d6e84faa0324e3fb944b206b020db`, native Git reported a modification when a gitlink kept its path and mode but changed its target commit. The research verifier rejected reconstruction and left the delta unresolved. Node 22.23.5 passed the manifest suite and pinned 2392-file tree comparison. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify that the raw blob-change parser rejects the native gitlink target-update record.

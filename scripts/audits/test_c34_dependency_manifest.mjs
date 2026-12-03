@@ -339,6 +339,17 @@ try {
     }), null, kind + ' in base tree');
     console.log('Native Git ' + kind + ' oracle: research delta unresolved in both directions');
   }
+  git(['update-index', '--index-info'], '160000 ' + base + '\t' + gitlinkPath + '\n');
+  const retargetedTree = git(['write-tree']).trim();
+  const retargetedInputs = [...entries, { path: gitlinkPath, mode: '160000', blob: base }];
+  assert.notEqual(head, base);
+  assert.equal(git(['diff-tree', '-r', '--raw', '--no-abbrev', '--no-renames', gitlinkTree, retargetedTree]).trimEnd(),
+    ':160000 160000 ' + head + ' ' + base + ' M\t' + gitlinkPath);
+  assert.equal(nativeTreeOid(retargetedInputs), null);
+  assert.equal(deriveTreeDelta(gitlinkInputs, retargetedInputs, {
+    baseTreeOid: gitlinkTree, headTreeOid: retargetedTree, baseTruncated: false, headTruncated: false,
+  }), null);
+  console.log('Native Git gitlink target update: same-path, same-mode modification leaves research delta unresolved');
   console.log('Native Git oracle assertions passed');
 } finally { rmSync(oracleDir,{recursive:true,force:true}); }
 
