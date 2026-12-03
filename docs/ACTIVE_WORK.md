@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C healing ability fixture coverage.** The reviewed Healing Word fixtures use matching Wisdom inputs. Blank-stat fallback and mismatched-stat rejection remain open at runtime. Next, compare the original class-list checks in the two healing resolvers.
+
 > **December 3, 2026 Central | Agent C healing casting ability.** The source test distinguishes the historical ability checks for Cure Wounds and Healing Word. Next, compare historical fixture coverage for a blank assignment casting stat and a mismatch with the class profile.
 
 > **December 3, 2026 Central | Agent C healing formulas.** The offline crosswalk pins the die size, slot scaling, and one modifier addition for both healing spells. Next, compare the public sources each spell uses to derive its casting ability.

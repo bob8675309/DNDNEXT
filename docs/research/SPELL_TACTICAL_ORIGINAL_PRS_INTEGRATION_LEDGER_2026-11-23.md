@@ -224,3 +224,7 @@ Cure Wounds rolls two d8s per slot level in the legacy migration (6bdb8e82d68bc6
 ### Historical healing casting ability
 
 Both pinned resolvers prefer a nonblank assignment casting stat and fall back to the class profile. Both fetch the character's corresponding ability score and compute its modifier with a default score of 10. Historical Cure Wounds admits the six ability keys after requiring a class casting profile. Healing Word also requires the selected ability to match the profile and accepts only INT, WIS, or CHA. The source files match #309 and #312. The offline test preserves this distinction without changing either resolver. Runtime behavior for blank or mismatched assignment stats remains open.
+
+### Existing casting-ability fixture coverage
+
+The Phase 1V rollback summary records 2d4 + WIS and upcast scaling, with a prepared Cleric/Wisdom assignment. The public Start/Resume Healing Word setup (67d006fe18b3675e587500378956663c02f36f52) also supplies the same Wisdom value on both the assignment and modeled profile. These cases cannot distinguish assignment-derived Wisdom from profile fallback. The historical validator checks the mismatch guard in the resolver source. The reviewed evidence leaves two runtime cases open: a blank assignment stat with a valid Wisdom profile, and a nonblank stat different from that profile. A future disposable receipt would need to capture the reported ability for the fallback case and the rejection with unchanged slot and Bonus Action for the mismatch.

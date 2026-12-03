@@ -665,3 +665,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 759267e6cf51c2c945985812ff8fe32225a34749. Provenance, tactical and docs checks passed (47088654700, 47088654651, and 47088654783).
 - Added an offline comparison for ability selection, accepted keys, canonical equality, and modifier calculation. Node.js v22.23.5 passed 42 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, compare existing fixture evidence for blank assignment stats and profile mismatches.
+
+## December 3, 2026 Central | Agent C healing ability fixture coverage
+
+- Started at verified head 42b256f5e98d86350547cbc561645d047aa2ac5a. Provenance, tactical and docs checks passed (47098577489, 47098577528, and 47098577494).
+- Compared the historical receipt and public fixture inputs. Both use matching Wisdom, leaving blank-stat fallback and mismatch rejection unverified at runtime. Node.js v22.23.5 passed the Healing Word validator and 42 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, compare historical class-list checks in the two healing resolvers.
