@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `3b1765b824779b8f08a211777e15415baa7fe9e3` |
+| Exact source commit represented by this archive snapshot | `a069ae3243b5a8436083897fcd0e29eef4efcb4c` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify symlink boundary against native Git |
+| Last source commit title | test(ci): verify gitlink boundary against native Git |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
