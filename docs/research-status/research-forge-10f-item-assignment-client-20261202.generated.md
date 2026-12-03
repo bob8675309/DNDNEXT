@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/forge-10f-item-assignment-client-20261202` |
-| Exact source commit represented by this archive snapshot | `ca89c99df81789f7e7272064ef58230b564807f9` |
+| Exact source commit represented by this archive snapshot | `290f46a5dffef3954a8d4d766e3b26e8f014979b` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): prepare mounted item assignment regression fixture |
-| Files changed relative to main | 428 (151 non-docs; 277 docs) |
-| Last source commit | 3 files (2 non-docs; 1 authored docs) |
+| Last source commit title | ci(forge): run isolated 10F assignment client regressions |
+| Files changed relative to main | 429 (152 non-docs; 277 docs) |
+| Last source commit | 2 files (1 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,12 +17,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-forge-10f-assignment-client.yml`
 - `docs/research/I2J_FORGE_TRANCHE10F_ASSIGNMENT_CLIENT_2026-12-02.md`
-- `scripts/browser/forge_10f_assignment_dom.jsx`
-- `scripts/browser/verify_forge_10f_assignment_dom.mjs`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/validate-forge-10f-assignment-client.yml`
 - `.github/workflows/validate-forge-immutable-creation-replay.yml`
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `.github/workflows/validate-i2j-clean-main-option-a.yml`
@@ -72,8 +72,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_B_OPTION_A_SOURCE_WRITER_COVERAGE_2026-11-11.json`
 - `docs/I2_C_OPTION_A_CREATION_SOURCE_WRITER_COVERAGE_2026-11-11.json`
 - `docs/I2_C_OPTION_A_CREATOR_SIGNUP_SIGNED_RESEARCH_2026-11-11.md`
-- `docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json`
-- … 378 more
+- … 379 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
