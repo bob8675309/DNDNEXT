@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/forge-10a-route-isolation-20261203` |
-| Exact source commit represented by this archive snapshot | `156064dac8ef04338151cffb09b4e0a9849c4a8c` |
+| Exact source commit represented by this archive snapshot | `d99cee13317b0c3669bf7d911b8424eccbc9d38b` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): isolate tranche 10A held response routing on scratch branch |
-| Files changed relative to main | 461 (158 non-docs; 303 docs) |
-| Last source commit | 12 files (4 non-docs; 8 authored docs) |
+| Last source commit title | test(forge): synchronize original manager focus witness with inventory readiness |
+| Files changed relative to main | 464 (158 non-docs; 306 docs) |
+| Last source commit | 9 files (1 non-docs; 8 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,18 +17,15 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-forge-10a-route-isolation.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_10A_ROUTE_OWNERSHIP_2026-12-03.md`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/forge-10a-route-prior-sources/beb69e4d-ACTIVE_WORK.md`
-- `docs/research/forge-10a-route-prior-sources/beb69e4d-HANDOFF_LOG.md`
-- `docs/research/forge-10a-route-prior-sources/beb69e4d-browser.mjs.txt`
-- `scripts/audits/test_forge_10a_held_response.mjs`
-- `scripts/integration/tranche10a/browser.mjs`
-- `scripts/integration/tranche10a/held-response.mjs`
+- `docs/research/forge-10a-route-prior-sources/156064da-ACTIVE_WORK.md`
+- `docs/research/forge-10a-route-prior-sources/156064da-HANDOFF_LOG.md`
+- `docs/research/forge-10a-route-prior-sources/156064da-tranche10c-signed.mjs.txt`
+- `scripts/integration/tranche10c/signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -82,7 +79,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md`
 - `docs/I1_N_LEGACY_PLAYER_SHEET_AUTHORITY_REVIEW_2026-11-11.md`
 - `docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json`
-- … 411 more
+- … 414 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
