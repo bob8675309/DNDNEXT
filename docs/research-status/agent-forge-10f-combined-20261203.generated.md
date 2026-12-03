@@ -5,31 +5,26 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/forge-10f-combined-20261203` |
-| Exact source commit represented by this archive snapshot | `d99cee13317b0c3669bf7d911b8424eccbc9d38b` |
+| Exact source commit represented by this archive snapshot | `710b1b19e9147d7669b4b10c15ca7f6ef1fc7277` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): synchronize original manager focus witness with inventory readiness |
-| Files changed relative to main | 464 (158 non-docs; 306 docs) |
-| Last source commit | 9 files (1 non-docs; 8 authored docs) |
+| Last source commit title | research(forge): reconcile verified browser and 10F source trees for isolated joint acceptance |
+| Files changed relative to main | 490 (171 non-docs; 319 docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_10A_ROUTE_OWNERSHIP_2026-12-03.md`
-- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/forge-10a-route-prior-sources/156064da-ACTIVE_WORK.md`
-- `docs/research/forge-10a-route-prior-sources/156064da-HANDOFF_LOG.md`
-- `docs/research/forge-10a-route-prior-sources/156064da-tranche10c-signed.mjs.txt`
-- `scripts/integration/tranche10c/signed.mjs`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-forge-10a-route-isolation.yml`
+- `.github/workflows/validate-forge-10f-assignment-client.yml`
+- `.github/workflows/validate-forge-10f-assignment-integration.yml`
+- `.github/workflows/validate-forge-10f-combined.yml`
 - `.github/workflows/validate-forge-immutable-creation-replay.yml`
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `.github/workflows/validate-i2j-clean-main-option-a.yml`
@@ -76,10 +71,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I1_J_KHORAVAR_ORIGINAL_SKILL_VERSATILITY_SIGNED_RESEARCH_2026-11-10.md`
 - `docs/I1_K_SPECIES_CANTRIP_ORIGINAL_SIGNED_RESEARCH_2026-11-10.md`
 - `docs/I1_L_ARTIFICER_ORIGINAL_MAGIC_ITEM_PLANS_SIGNED_RESEARCH_2026-11-10.md`
-- `docs/I1_M_ARTIFICER_LEGACY_MULTI_CHARACTER_RESEARCH_2026-11-11.md`
-- `docs/I1_N_LEGACY_PLAYER_SHEET_AUTHORITY_REVIEW_2026-11-11.md`
-- `docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json`
-- … 414 more
+- … 440 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
