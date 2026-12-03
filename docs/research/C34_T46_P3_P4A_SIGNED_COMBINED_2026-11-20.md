@@ -127,3 +127,5 @@ The existing signed runner can exercise the overlap within its initial GM sessio
 4. Release any held route in a nested cleanup block and remove the narrow route. Reuse the runner's existing teardown and source restoration. Keep the existing GM, role-revocation, Profile and PDF assertions in the same workflow.
 
 This is a fixture design based on the current manager and P4A runner. The signed browser case and its test-only observation point have yet to be implemented or run.
+
+The signed runner now includes this case. The temporary manager records start, publication and settlement by key and generation. The runner holds the first successful fixture Sheet response from the local origin and releases it after the retry publishes. Existing teardown restores the original manager bytes. The signed case is pending exact-head CI.

@@ -280,7 +280,19 @@ try{
  assert.ok(transformed.includes("Open public Profile"));
  assert.ok(!transformed.includes('.select("character_id,sheet")'));
  assert.ok(!transformed.includes('loadCharacterSecrets(supabase'));
- fs.writeFileSync(managerPath,transformed);
+ // Observe request generations only in the temporary browser fixture.
+ let observedManager = transformed;
+ for (const [line, event] of [
+  ["    const requestId = ++sheetRequestRef.current;", "started"],
+  ["      setSheet(deepClone(result.data.sheet));", "published"],
+  ["      if (current()) setSheetLoading(false);", "settled"],
+ ]) {
+  assert.equal(observedManager.split(line).length, 2, "Sheet observation anchor drift");
+  const observation = 'if (typeof window !== "undefined") window.__p4SheetRequests?.push({key: requestedKey, requestId, event: "' + event + '"});';
+  const indented = line.match(/^ +/)[0] + observation;
+  observedManager = observedManager.replace(line, event === "started" ? line + "\n" + indented : indented + "\n" + line);
+ }
+ fs.writeFileSync(managerPath,observedManager);
  overlaid=true;
  fs.writeFileSync(npcPath,buildHeldNpcWithIntelAndPrint(heldNpcSource.toString("utf8")));
  npcOverlaid=true;
@@ -335,7 +347,7 @@ try{
      u.startsWith("ws://127.0.0.1:"+port))return route.continue();
   offsite.push(u.slice(0,170));return route.abort();
  });
- await page.goto(origin+"/__c34_t46_p3_manager_probe",{waitUntil:"domcontentloaded",timeout:90000});
+ await page.goto(origin+"/__c34_t46_p3_manager_probe?focus="+encodeURIComponent("npc:"+ids.npc),{waitUntil:"domcontentloaded",timeout:90000});
  await page.waitForFunction(()=>!!window.__t46manager,null,{timeout:90000});
  const op=(name,...args)=>page.evaluate(async({name,args})=>{
   const f=window.__t46manager?.[name];if(typeof f!=="function")throw Error(name+" missing");
@@ -420,10 +432,57 @@ try{
   await profile.waitFor({state:"detached",timeout:30000});
  };
  const npcName=page.getByText("T46 Arcane Scholar",{exact:true}).first();
- await login("GM");
- await npcName.waitFor({timeout:70000});
  const print=page.getByRole("button",{name:"Print Sheet"});
- await print.waitFor({timeout:55000});
+ const fixtureKey = "npc:" + ids.npc;
+ const matchesFixtureSheet = url => url.origin === env.DNDNEXT_C34_LOCAL_URL &&
+  url.pathname === "/rest/v1/character_sheets" &&
+  url.searchParams.get("character_id") === "eq." + ids.npc &&
+  url.searchParams.get("select") === "sheet";
+ const releaseFirst = Promise.withResolvers();
+ let heldFirst = false;
+ const gateFirstRead = async route => {
+  if (heldFirst || route.request().method() !== "GET") return route.fallback();
+  heldFirst = true;
+  const response = await route.fetch({ maxRedirects: 0, timeout: 20000 });
+  await page.evaluate(status => { window.__p4HeldSheetStatus = status; }, response.status());
+  await releaseFirst.promise;
+  await route.fulfill({ response });
+ };
+ await page.evaluate(() => { window.__p4SheetRequests = []; });
+ await page.route(matchesFixtureSheet, gateFirstRead);
+ try {
+  await login("GM");
+  await npcName.waitFor({timeout:70000});
+  const activeRow = page.locator("button.list-group-item.active").filter({ hasText: "T46 Arcane Scholar" });
+  await activeRow.waitFor({timeout:30000});
+  const getEvents = key => window.__p4SheetRequests.filter(event => event.key === key);
+  await page.waitForFunction(key => window.__p4SheetRequests.some(event =>
+   event.key === key && event.event === "started"), fixtureKey, { timeout: 20000 });
+  const [first] = await page.evaluate(getEvents, fixtureKey);
+  assert.equal(first.event, "started");
+  await page.waitForFunction(() => Number.isInteger(window.__p4HeldSheetStatus), null, { timeout: 25000 });
+  assert.equal(await page.evaluate(() => window.__p4HeldSheetStatus), 200);
+  await activeRow.click();
+  const published = await page.waitForFunction(({ key, firstId }) =>
+   window.__p4SheetRequests.find(event =>
+    event.key === key && event.event === "published" && event.requestId > firstId),
+   { key: fixtureKey, firstId: first.requestId }, { timeout: 30000 });
+  const newer = await published.jsonValue();
+  await print.waitFor({timeout:55000});
+  releaseFirst.resolve();
+  await page.waitForFunction(({ key, firstId }) => window.__p4SheetRequests.some(event =>
+   event.key === key && event.event === "settled" && event.requestId === firstId),
+   { key: fixtureKey, firstId: first.requestId }, { timeout: 30000 });
+  const events = await page.evaluate(getEvents, fixtureKey);
+  assert.deepEqual(events.filter(event => event.event === "published").map(event => event.requestId), [newer.requestId]);
+  assert.ok(events.some(event => event.event === "settled" && event.requestId === newer.requestId));
+  assert.equal(await activeRow.count(), 1);
+  assert.ok(await print.isEnabled());
+  console.log("PASS T46-P3-P4A-SAME-CHARACTER-RELOAD: only the newer Sheet request published");
+ } finally {
+  releaseFirst.resolve();
+  await page.unroute(matchesFixtureSheet, gateFirstRead);
+ }
  await clickActualPdfAndVerify("T46-P3-P4A-GM-MANAGER-PRINT",print);
  await openProfile();
  await profile.getByText(fixtures.npc.secret,{exact:false}).first().waitFor({timeout:50000});
