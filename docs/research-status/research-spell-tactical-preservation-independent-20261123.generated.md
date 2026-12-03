@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `a2acd9085001159aef1c72c58a243a39cca8e46c` |
+| Exact source commit represented by this archive snapshot | `e0e745986551ef24b94e79e7cd8a6a05cd9b0bfc` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): pin shared healing slot-turn guard |
+| Last source commit title | docs(spell): reconcile Phase 1V slot ordering evidence |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
-| Last source commit | 4 files (0 non-docs; 4 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/SPELL_TACTICAL_ORIGINAL_PRS_INTEGRATION_LEDGER_2026-11-23.md`
-- `docs/research/spell-source-provenance.test.mjs`
 
 ## Research-branch change inventory versus main
 
