@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `1ce5def83fcfe81c021e1f646e1d7fa7b186c67d` |
+| Exact source commit represented by this archive snapshot | `b62fba83ea1953d25a5710a4003da2fdef952d3d` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): record disposable delete schema receipt |
+| Last source commit title | docs(c34): scope synthetic inventory for signed NPC delete |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
