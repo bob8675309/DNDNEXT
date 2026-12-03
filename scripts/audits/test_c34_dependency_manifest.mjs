@@ -405,8 +405,17 @@ const historicalCensusDiff = (() => {
    ...expected, baseTreeOid: nativeTreeOid(baseWithoutInput),
  });
  assert.deepEqual(addedInputChanges, [{ path: inputPath, status: 'added' }]);
+ const removedPath = 'utils/c34/syntheticFormerScannerInput.mjs';
+ assert.ok(!b.some(({ path }) => path === removedPath));
+ const baseWithRemovedInput = [...b, {
+   path: removedPath, mode: '100644', blob: sha('synthetic former scanner input'),
+ }];
+ const removedInputChanges = deriveTreeDelta(baseWithRemovedInput, b, {
+   ...expected, baseTreeOid: nativeTreeOid(baseWithRemovedInput),
+ });
+ assert.deepEqual(removedInputChanges, [{ path: removedPath, status: 'removed' }]);
  return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges, omittedChanges,
-   inputChanges, addedInputChanges };
+   inputChanges, addedInputChanges, removedInputChanges };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -2187,8 +2196,11 @@ console.log('Pinned workflow-only diff is disjoint from the census inventory; fu
 // The path-only comparison above cannot reuse census evidence across revisions.
 function assessCensusDiffHead(diff) {
   const matches = diff.head === traversalCommit && diff.tree === traversalTree;
+  // Head-only evidence cannot classify paths removed from the base.
+  const hasCompleteHeadCoverage = Array.isArray(diff.changes) &&
+    diff.changes.every(({ status }) => status === 'added' || status === 'modified');
   return {
-    overlaps: matches && traversalDependencies.inventoryValid && Array.isArray(diff.changes)
+    overlaps: matches && traversalDependencies.inventoryValid && hasCompleteHeadCoverage
       ? diff.changes.filter(({ path }) => historicalDependencyPaths.has(path))
       : null,
     closureProven: false,
@@ -2238,3 +2250,11 @@ assert.deepEqual(assessCensusDiffHead(censusAddedInputDiff), {
   closureProven: false, bypassAuthorized: false, recommendation: 'full',
 });
 console.log('Pinned census added-input diff: verified overlap against a synthetic base');
+
+
+const censusRemovedInputDiff = { ...historicalCensusDiff, changes: historicalCensusDiff.removedInputChanges };
+assert.ok(!historicalDependencyPaths.has(censusRemovedInputDiff.changes[0].path));
+assert.deepEqual(assessCensusDiffHead(censusRemovedInputDiff), {
+  overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+console.log('Pinned census removed-input diff: head-only evidence leaves overlap unresolved');

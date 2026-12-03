@@ -1964,3 +1964,9 @@ Next bounded task: verify that a newly added eligible file is treated as an over
 At base `0b9501790dbb7d5d0fd645d7731e37fb1d3c2bb1`, compared the pinned historical head with a synthetic base that omitted only `utils/applyVariants.js`. The verified tree delta reported the file as added and the census comparison reported the same path as an overlap. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
 
 Next bounded task: verify conservative handling of a removed scanner input that is absent from the head dependency inventory.
+
+## 2026-12-03 Central — Agent B Cloud, removed census input
+
+At base `56bf4f48644c69f58935bd639debfc9454ac5771`, confirmed the prior exact-head checks passed. Added a synthetic base with an eligible scanner input absent from the pinned head. The verified delta reported the removal, and the head-only comparison left overlap unresolved. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: verify the same conservative fallback for a rename represented as a removal and addition.
