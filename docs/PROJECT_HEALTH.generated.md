@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-03T13:29:47Z | research/c34-ci-efficiency-independent-20261121 (021baf66839d6e84faa0324e3fb944b206b020db) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-12-03T13:30:48Z | research/forge-10f-item-assignment-client-20261202 (12bda6d3ab062691c6acde54be2a56b072aaaaa3) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
