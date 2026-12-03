@@ -201,3 +201,17 @@ Compared the following checked-in fixture definitions at `1ce5def83fcfe81c021e1f
 Use the P4B inventory definition and access restrictions as the reference for a standalone disposable delete fixture. Seed `npc` and `merchant` rows for the target, a `player` row with the same owner ID, and an `npc` row for another owner. These controls distinguish the delete predicate's owner-type filter from its owner-ID filter. Keep a synthetic `character`-owned row as a separately labeled predicate case if needed. Its insertion uses the reduced fixture shape, and the P1.3 source independently records the legacy insertion constraint.
 
 Keep the four P4A foreign keys as observed. For the rollback case, seed a tracked child row and verify that the blocked character delete leaves both the inventory and roster intact. Use the checked-in original roster helper and cover string and object entries. This receipt is a source comparison. Signed delete authorization, effects and rollback still require an executable disposable case.
+
+### Signed delete runner source boundary
+
+At `b62fba83ea1953d25a5710a4003da2fdef952d3d`, the P4A GitHub Actions job already owns disposable PostgreSQL 17 startup, original fixture installation, local Auth configuration and teardown. The signed runner has a Git blob guard, a function extractor and a signed actor factory. These provide an entry point for a database-only assertion block within P4A. Run that block after the stubbed browser work has finished so its additional roster entries cannot change the existing browser inputs. Use the existing job-local database and test identities, with no second service startup.
+
+Pin the [foundation source](../../sql/20260617_02_npc_forge_foundation_v1.sql) to blob `76b57620d3dfcc5b91b6983f5e838df1c97f2377`. Install only the exact `private.require_character_admin_v1`, `private.location_roster_character_id_v1` and `public.delete_character_v1` definitions and the original delete RPC revoke/grant statements. Reuse the fixture's `private.current_user_is_admin()` prerequisite. This avoids installing the foundation create/edit RPCs and global trigger. The delete body has its own protected-character check. Trigger behavior would require separate coverage.
+
+| Signed call | Assert after the call |
+| --- | --- |
+| Non-admin on an otherwise deletable target | SQLSTATE `42501` and identical character, roster and inventory snapshots. |
+| Admin on a target with one synthetic `character_sheets` row | SQLSTATE `23503` and identical character, Sheet, roster and inventory snapshots. The original body modifies inventory and rosters before attempting the character delete, so checking both snapshots verifies statement rollback. |
+| Admin on a target without child rows | Exact success receipt with two inventory deletions and one affected location, even if the location contains both target roster representations. Verify character absence, both inventory controls, and the order and contents of the surviving roster entries. |
+
+Use distinct synthetic targets for rollback and success and read postconditions through the runner's existing disposable PostgreSQL helper after each signed RPC returns. The scoped source comparison leaves installation and all three runtime assertions pending.
