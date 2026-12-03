@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `4a92015451a131ee3d73db3977b3cec8709db6f4` |
+| Exact source commit represented by this archive snapshot | `10592422117f77e0ac5db2eff2ac3bd4c6b6ee32` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | fix(forge): retain class choices across starting levels |
+| Last source commit title | test(forge): verify class choice successors in Option A custody |
 | Files changed relative to main | 442 (153 non-docs; 289 docs) |
-| Last source commit | 22 files (10 non-docs; 12 authored docs) |
+| Last source commit | 2 files (1 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,28 +17,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
-- `components/NewNpcModalV3.js`
-- `components/NpcForgeClassChoiceContext.js`
-- `components/NpcForgeClassGuide.js`
-- `components/NpcForgeClassGuideModel.js`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
 - `docs/research/I2J_FORGE_CLASS_CHOICE_RETENTION_2026-12-03.md`
-- `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
-- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
-- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/forge-class-retention-prior-sources/a81eae55-ACTIVE_WORK.md`
-- `docs/research/forge-class-retention-prior-sources/a81eae55-HANDOFF_LOG.md`
-- `docs/research/forge-class-retention-prior-sources/a81eae55-NewNpcModalV3.js.txt`
-- `docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassChoiceContext.js.txt`
-- `docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassGuide.js.txt`
-- `docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassGuideModel.js.txt`
-- `scripts/audits/verify_forge_tranche10b.mjs`
-- `scripts/audits/verify_forge_tranche6.mjs`
-- `scripts/browser/verify_forge_ability_scores_dom.mjs`
-- `scripts/integration/i2j/clean-main/prepare-mounted-forge.sh`
-- `scripts/test_forge_class_progression.mjs`
+- `scripts/audits/verify_forge_tranche5.mjs`
 
 ## Research-branch change inventory versus main
 
