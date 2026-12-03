@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-03T12:37:32Z | research/forge-10f-item-assignment-client-20261202 (2be4587635009769d1d6fbaa6a7249794ef9655a) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-12-03T12:50:21Z | research/spell-tactical-preservation-independent-20261123 (753e5d4e41eadd1604f7bbdfc80889466e952a52) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
