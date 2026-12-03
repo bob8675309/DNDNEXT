@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ABILITY_KEYS, ABILITY_LABELS, abilityModifierForScore } from "../utils/characterCreation";
 import {
   POINT_BUY_BUDGET,
@@ -9,6 +9,7 @@ import {
 } from "../utils/playerForgeRules";
 import ForgeAbilityDiceTray, { ForgeAssignedAbilityDie } from "./dice/adapters/ForgeAbilityDiceTray";
 import NpcForgeAbilityGlyph, { ABILITY_WALL_COPY } from "./NpcForgeAbilityGlyph";
+import { useNpcForgeControllerContext } from "./NpcForgeControllerContext";
 
 function methodHelp(method) {
   if (method === "3d6") return "Roll three d6 for each total, then drag the six results into the ability slots on the left.";
@@ -40,16 +41,8 @@ export default function NpcForgeAbilityStep({
   const pointBuy = draft.abilityMethod === "pointBuy";
   const standard = draft.abilityMethod === "standard";
   const remaining = pointBuy ? pointBuyRemaining(draft.baseAbilities) : null;
-  const [hasRolled, setHasRolled] = useState(() => rolled && Object.values(allocation || {}).some(Boolean));
+  const hasRolled = Boolean(useNpcForgeControllerContext()?.diceRevealed);
   const [rollSequence, setRollSequence] = useState(0);
-
-  useEffect(() => {
-    if (!rolled) {
-      setHasRolled(false);
-      return;
-    }
-    setHasRolled(Object.values(allocation || {}).some(Boolean));
-  }, [draft.abilityMethod]);
 
   function chooseMethod(method) {
     if (method === draft.abilityMethod) return;
@@ -59,7 +52,6 @@ export default function NpcForgeAbilityStep({
   function rollDice() {
     if (!rolled) return;
     onReroll();
-    setHasRolled(true);
     setRollSequence((current) => current + 1);
   }
 

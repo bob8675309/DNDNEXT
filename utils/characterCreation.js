@@ -297,28 +297,32 @@ export function normalizeAbilityScores(value = {}) {
   return Object.fromEntries(ABILITY_KEYS.map((key) => [key, clampAbilityScore(value?.[key]?.score ?? value?.[key] ?? 10)]));
 }
 
-export function applyBackgroundAbilityBoosts(baseScores = {}, backgroundKey = "custom", boosts = {}) {
-  const background = BACKGROUND_DEFINITIONS[backgroundKey] || BACKGROUND_DEFINITIONS.custom;
-  const allowed = new Set(background.abilities);
-  const normalized = normalizeAbilityScores(baseScores);
-  const result = { ...normalized };
-  const mode = boosts.mode === "three" ? "three" : "twoOne";
+export function applyCreationAbilityBoosts(baseScores = {}, boosts = {}, eligibleAbilities = ABILITY_KEYS) {
+  const allowed = new Set(eligibleAbilities);
+  const result = normalizeAbilityScores(baseScores);
+  const increase = (ability, amount) => {
+    const base = result[ability];
+    if (base < 20) result[ability] = Math.min(20, base + amount);
+  };
 
-  if (mode === "three") {
-    const selected = Array.from(new Set(Array.isArray(boosts.plusOnes) ? boosts.plusOnes : []))
+  if (boosts.mode === "three") {
+    Array.from(new Set(Array.isArray(boosts.plusOnes) ? boosts.plusOnes : []))
       .filter((ability) => allowed.has(ability))
-      .slice(0, 3);
-    selected.forEach((ability) => {
-      result[ability] = Math.min(20, result[ability] + 1);
-    });
+      .slice(0, 3)
+      .forEach((ability) => increase(ability, 1));
   } else {
     const plusTwo = allowed.has(boosts.plusTwo) ? boosts.plusTwo : null;
     const plusOne = allowed.has(boosts.plusOne) && boosts.plusOne !== plusTwo ? boosts.plusOne : null;
-    if (plusTwo) result[plusTwo] = Math.min(20, result[plusTwo] + 2);
-    if (plusOne) result[plusOne] = Math.min(20, result[plusOne] + 1);
+    if (plusTwo) increase(plusTwo, 2);
+    if (plusOne) increase(plusOne, 1);
   }
 
   return result;
+}
+
+export function applyBackgroundAbilityBoosts(baseScores = {}, backgroundKey = "custom", boosts = {}) {
+  const background = BACKGROUND_DEFINITIONS[backgroundKey] || BACKGROUND_DEFINITIONS.custom;
+  return applyCreationAbilityBoosts(baseScores, boosts, background.abilities);
 }
 
 export function defaultBackgroundBoosts(backgroundKey = "custom", classKey = "civilian") {
