@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/forge-10f-item-assignment-client-20261202` |
-| Exact source commit represented by this archive snapshot | `7210bcb368b8e28e776c39a7ad5d2d342d849116` |
+| Exact source commit represented by this archive snapshot | `b6ce28cd5b185e59435cf8304b497f2c39cbfa34` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): verify ordinary assignment with disposable Forge integration |
-| Files changed relative to main | 432 (154 non-docs; 278 docs) |
+| Last source commit title | test(forge): cover ordinary declined and cancelled item gifts |
+| Files changed relative to main | 433 (155 non-docs; 278 docs) |
 | Last source commit | 3 files (2 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `.github/workflows/validate-forge-10f-assignment-integration.yml`
 - `docs/research/I2J_FORGE_TRANCHE10F_INTEGRATION_CROSSWALK_2026-12-02.md`
-- `scripts/integration/tranche10f/assignment.mjs`
+- `scripts/integration/tranche10f/offer_lifecycle.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_B_OPTION_A_FIRST_SIGNED_FREEZE_SLICE_2026-11-11.md`
 - `docs/I2_B_OPTION_A_SOURCE_WRITER_COVERAGE_2026-11-11.json`
 - `docs/I2_C_OPTION_A_CREATION_SOURCE_WRITER_COVERAGE_2026-11-11.json`
-- … 382 more
+- … 383 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
