@@ -244,3 +244,7 @@ The level-up v3 base writer (ba4443302d37bb99532695e438bd1c0d0f1e4e5c in the can
 ### Level-up access reasons and precedence
 
 The pinned helper (ba4443302d37bb99532695e438bd1c0d0f1e4e5c in the candidate, #309, and #312) checks the base class list first. It then evaluates Magical Secrets for XPHB Bards at level 10 or above and checks background-expanded names using normalized spell names. It returns distinct reasons for these paths and null when none matches. The offline regression preserves that order. The recorded access reason establishes why the historical writer could grant the spell. Cast-time acceptance for expanded access remains a separate question.
+
+### Expanded acquisition and Healing Word cast evidence
+
+The public starting-spells fixture (d56ed5ea44289bbb20720c1323f9b22f362b31c5) represents background-expanded choices. The progression validator checks the Magical Secrets and background-expanded branches in source. The Healing Word Start/Resume fixture (67d006fe18b3675e587500378956663c02f36f52) uses a prepared Cleric assignment and a Cleric profile. The reviewed cases leave expanded-access casting unverified. The pinned v13 resolver checks the canonical class against the spell catalog list and does not consult the stored accessType. That source predicts rejection when the class is absent from the catalog list, even if a historical writer recorded expanded access. A matching runtime receipt remains open.
