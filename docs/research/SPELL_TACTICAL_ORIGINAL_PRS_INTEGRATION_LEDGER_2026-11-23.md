@@ -220,3 +220,7 @@ The public Start/Resume fixture (714a8cb0bd1fe806016cfcfb6e175869bb45c92c, cases
 ### Historical healing dice and modifier
 
 Cure Wounds rolls two d8s per slot level in the legacy migration (6bdb8e82d68bc6fea676a2026ca323565bfea5ae). Healing Word rolls two d4s per slot level in v13 (9493093d49324b51557214efd29f6732c3b0d625). Both add the casting modifier once after the dice loop and clamp the requested total at zero before calling the healing helper. The pinned blobs match #309 and #312. The offline regression covers the formula, while actual HP restored still depends on the helper and target state.
+
+### Historical healing casting ability
+
+Both pinned resolvers prefer a nonblank assignment casting stat and fall back to the class profile. Both fetch the character's corresponding ability score and compute its modifier with a default score of 10. Historical Cure Wounds admits the six ability keys after requiring a class casting profile. Healing Word also requires the selected ability to match the profile and accepts only INT, WIS, or CHA. The source files match #309 and #312. The offline test preserves this distinction without changing either resolver. Runtime behavior for blank or mismatched assignment stats remains open.

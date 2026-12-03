@@ -680,3 +680,22 @@ test('historical healing casts scale dice by slot and add the modifier once', ()
     assert.match(formula[1], roll);
   }
 });
+
+test('historical healing casts share ability lookup but differ in the canonical-class check', () => {
+  for (const [file, rpc, allowed] of [
+    ['20260730_01_tactical_legacy_attack_spell_hardening.sql', 'encounter_cast_spell_v1', "'str','dex','con','int','wis','cha'"],
+    ['20260730_03_tactical_healing_word.sql', 'encounter_cast_spell_v13', "'int','wis','cha'"],
+  ]) {
+    const migration = readFileSync(new URL('../../sql/' + file, import.meta.url), 'utf8');
+    const start = migration.indexOf('create or replace function public.' + rpc + '(');
+    const end = migration.indexOf('revoke all on function public.' + rpc + '(', start);
+    assert.ok(start >= 0 && end > start, rpc);
+    const body = migration.slice(start, end);
+    assert.match(body, /v_profile:=public\.encounter_spellcasting_profile_v1\(v_c\.id\);/);
+    assert.match(body, /v_casting_ability:=lower\(coalesce\(nullif\(btrim\(v_assignment\.casting_stat\),''\),v_profile->>'castingAbility',''\)\);/);
+    assert.ok(body.includes('if v_casting_ability not in (' + allowed + ')'));
+    assert.match(body, /v_casting_score:=private\.encounter_ability_score_v1\(v_c\.character_id,v_casting_ability\);\s*v_cast_mod:=floor\(\(coalesce\(v_casting_score,10\)-10\)\/2\.0\)::integer;/);
+    const canonicalCheck = "if v_casting_ability<>lower(coalesce(v_profile->>'castingAbility','')) then raise exception";
+    assert.equal(body.includes(canonicalCheck), rpc === 'encounter_cast_spell_v13', rpc);
+  }
+});

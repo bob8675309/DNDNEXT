@@ -659,3 +659,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 83efe072fd68d64cde068a26088bb434baf893b0. Tactical and docs checks passed (47078694767 and 47078694748).
 - Added an offline regression for die size, slot scaling, and the single post-roll modifier application. Node.js v22.23.5 passed 41 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, compare where Cure Wounds and Healing Word obtain their casting ability.
+
+## December 3, 2026 Central | Agent C healing casting ability
+
+- Started at verified head 759267e6cf51c2c945985812ff8fe32225a34749. Provenance, tactical and docs checks passed (47088654700, 47088654651, and 47088654783).
+- Added an offline comparison for ability selection, accepted keys, canonical equality, and modifier calculation. Node.js v22.23.5 passed 42 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, compare existing fixture evidence for blank assignment stats and profile mismatches.
