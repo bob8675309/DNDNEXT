@@ -28,3 +28,25 @@ This is new client-handler coverage for the original P19 interface, not acceptan
 This contribution is isolated on a research branch to avoid concurrent writes to the owner's active candidate. No existing workflow, handoff, application file, database permission, agent or production service is changed. No private recovered source used. No manual CI dispatch or merge. The tested base had seven successful exact-head workflows; those are base evidence only, not acceptance of this branch.
 
 Next: review the mounted item-assignment UI and its ordinary completion behavior in a disposable fictional-character fixture. Keep the outstanding integrated requirements explicit. Do not infer database acceptance from this mock.
+
+## Mounted component fixture — follow-up, December 2 Central
+
+The prior client-test commit `0e43c3c4972d8003c77038400b93c58599e0f504` received docs-only workflow [47033323204](https://github.com/bob8675309/DNDNEXT/actions/runs/47033323204), success. It did not run the assignment tests. Primary Forge remained `863529543fe16c896c3786df610ef05db15cc3d9` at review.
+
+Added `scripts/browser/forge_10f_assignment_dom.jsx` (blob `93d9e07446870c38396f882713d6f6aeede67308`) and `scripts/browser/verify_forge_10f_assignment_dom.mjs` (blob `1cc2c8f973ae9b68f6c0ea13fc1ae1e63384a93f`). The harness mounts the original React component, checks its original blob, and replaces only its service import with a deferred fictional in-memory double. It needs no real database, server, application credentials or network during the test. No production application source or service was changed.
+
+Six cases are authored: four recipient paths (NPC, merchant, explicit player, default player), and recovery after an ordinary save error and a rejected request. Each normal path checks loading, native disabled-button behavior, item metadata and callback completion; recovery checks error display, re-enablement, cleared error and subsequent success. These are client behavior checks, not authority or persisted inventory integration evidence.
+
+**Actual local checks:** all eight prior Node handler cases passed again on Node 22.16.0. New runner passed `node --check`. TypeScript JSX transpilation reported no syntax diagnostics for the unchanged original component or new fixture. Exact authored blobs were verified. Mounted suite startup failed with MODULE_NOT_FOUND for esbuild before any of the six cases executed. React 19 is not installed locally; the normal npm registry lookup returned EAI_AGAIN. Do not count the authored cases as passes. No alternative runtime substituted.
+
+Run in an approved checkout with lockfile dependencies and existing Forge browser tools:
+
+```sh
+FORGE_BROWSER_TOOL_ROOT=/absolute/path/to/forge-browser-tools \
+FORGE_BROWSER_CHROME=/absolute/path/to/chromium \
+node --test scripts/browser/verify_forge_10f_assignment_dom.mjs
+```
+
+The existing tools convention uses esbuild 0.25.12 and playwright-core 1.56.1. No new package, lockfile, workflow, deployment, automation or billing settings were committed. The research branch's own dossier is the continuation record; inherited ACTIVE_WORK and HANDOFF_LOG remain byte-identical to the primary base to preserve custody. Canonical handoff integration remains outstanding rather than risking another pinned-document regression.
+
+**ONE NEXT:** execute all six mounted cases with the normal project dependencies, then review the result and record actual evidence before integrating the test-only contribution. P16–P19 integrated acceptance, original trade compatibility, and production release remain outstanding. No claim of full 10F completion.
