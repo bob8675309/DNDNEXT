@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `f07c3f6ce8208f15c5a6ce10cabbeda0d36d692e` |
+| Exact source commit represented by this archive snapshot | `a2c84d9a5d925ea393705a90dee45ffced67c54a` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | fix(forge): preserve assigned abilities on class changes |
-| Files changed relative to main | 408 (145 non-docs; 263 docs) |
-| Last source commit | 15 files (6 non-docs; 9 authored docs) |
+| Last source commit title | fix(forge): normalize restored dice assignments |
+| Files changed relative to main | 413 (146 non-docs; 267 docs) |
+| Last source commit | 18 files (8 non-docs; 10 authored docs) |
 
 ## Documentation freshness warning
 
@@ -25,13 +25,16 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/forge-class-selection-prior-sources/37255e3c-ACTIVE_WORK.md`
-- `docs/research/forge-class-selection-prior-sources/37255e3c-HANDOFF_LOG.md`
-- `docs/research/forge-class-selection-prior-sources/37255e3c-useNpcForgeController.js.txt`
+- `docs/research/forge-dice-allocation-prior-sources/f07c3f6c-ACTIVE_WORK.md`
+- `docs/research/forge-dice-allocation-prior-sources/f07c3f6c-HANDOFF_LOG.md`
+- `docs/research/forge-dice-allocation-prior-sources/f07c3f6c-characterCreationGuidance.js.txt`
+- `docs/research/forge-dice-allocation-prior-sources/f07c3f6c-useNpcForgeController.js.txt`
 - `scripts/audits/test_forge_tranche10b.mjs`
 - `scripts/audits/verify_forge_tranche10b.mjs`
-- `scripts/browser/forge_ability_scores_dom.jsx`
+- `scripts/audits/verify_forge_tranche6.mjs`
 - `scripts/browser/verify_forge_ability_scores_dom.mjs`
+- `scripts/test_forge_ability_scores.mjs`
+- `utils/characterCreationGuidance.js`
 
 ## Research-branch change inventory versus main
 
@@ -85,7 +88,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_C_OPTION_A_CREATOR_SIGNUP_SIGNED_RESEARCH_2026-11-11.md`
 - `docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json`
 - `docs/I2_D_PRIVATE_V3_STORY_OPTION_A_SIGNED_RESEARCH_2026-11-11.md`
-- … 358 more
+- … 363 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
