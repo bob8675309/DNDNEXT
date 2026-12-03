@@ -605,3 +605,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 61e28ce090b3f407f8fac999afa03d2ce09f1c31. Provenance, tactical and docs checks passed (46988363601, 46988363578, and 46988363445).
 - Added an offline check for blocked-healing output, resource spending and the original Cure Wounds message. Node.js v22.23.5 passed 35 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, reconcile historical healing-block expiry with the public source and Phase 1Q receipt.
+
+## December 2, 2026 Central | Agent C Chill Touch expiry
+
+- Started at verified head 783e0c7f523f9854f7505f22ee755b0fb464746f. Provenance, tactical and docs checks passed (46997634850, 46997634845, and 46997634858).
+- Added an offline regression for the historical initial counter, source turn filter, and delete-before-decrement order. Node.js v22.23.5 passed 36 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace the historical recast refresh and its source assignment.

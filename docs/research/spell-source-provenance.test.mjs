@@ -573,3 +573,14 @@ test('historical Cure Wounds reports blocked healing and still spends the cast r
   const page = readFileSync(new URL('../../pages/encounters/combat.js', import.meta.url), 'utf8');
   assert.match(page, /if \(data\?\.healing\?\.healingPrevented\) \{\s*return .Cure Wounds was cast, but [^\n]+could not regain Hit Points[^\n]+slots remain/);
 });
+
+test('the historical Chill Touch block expires at the source’s next turn end', () => {
+  const migration = readFileSync(new URL('../../sql/20260728_07_tactical_chill_touch.sql', import.meta.url), 'utf8');
+  assert.match(migration, /v_effect:=private\.encounter_apply_source_turn_end_effect_v1\(\s*v_t\.id,v_c\.id,'chill_touch_no_healing',2,/);
+  assert.match(migration, /v_t\.encounter_id,v_t\.id,v_s\.id,v_key,p_source_turn_ends,\s*'source_turn_end'/);
+  const turnEnd = migration.match(
+    /create or replace function public\.encounter_end_turn_v1\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/
+  );
+  assert.ok(turnEnd, 'expected the historical turn-end function');
+  assert.match(turnEnd[1], /expiry_trigger='source_turn_end'\s+and source_participant_id=v_p\.id\s+and remaining_target_turn_starts=1[\s\S]*?delete from public\.encounter_timed_effects where id=v_fx\.id;\s*end loop;\s*update public\.encounter_timed_effects\s+set remaining_target_turn_starts=remaining_target_turn_starts-1[^\n]*\s+where encounter_id=v_e\.id\s+and expiry_trigger='source_turn_end'\s+and source_participant_id=v_p\.id\s+and remaining_target_turn_starts>1;/);
+});

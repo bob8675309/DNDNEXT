@@ -184,3 +184,7 @@ The Phase 1I smoke records restoring a defeated ally from zero HP and clearing t
 ### Cure Wounds when Chill Touch blocks healing
 
 The pinned legacy v1 cast attaches the helper's result under healing and proceeds to spend the selected slot and caster Action. The original combat page reads healing.healingPrevented and reports that Cure Wounds was cast but the target could not regain HP, with the remaining slots when supplied. The offline check ties the returned helper data to the spend and UI message. Phase 1Q records historical prevention and defeated-state preservation, including at 0 HP. The receipt does not independently establish both caster resource deltas for the blocked-heal case at this exact candidate head. Recovered-source equivalence and current runtime remain open.
+
+### Chill Touch healing-block expiry
+
+The pinned Chill Touch migration (dee0539d8f5401af0ed8cdb08891a1db135db1cb) starts the block with two source-turn-end triggers. The end-turn function filters by encounter and source participant, deletes matching effects at one, then decrements matching effects above one. The cast turn end therefore leaves one trigger and the next source turn end removes the effect. The Phase 1Q rollback receipt records decrement, expiry, and restored healing. The offline test pins that order and source selection. Current runtime and recovered-source equivalence remain open.

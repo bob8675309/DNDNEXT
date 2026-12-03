@@ -1,3 +1,5 @@
+> **December 2, 2026 Central | Agent C Chill Touch expiry.** The source test pins expiry to the source’s next turn end, consistent with the Phase 1Q rollback receipt. Next, check how recasting Chill Touch refreshes the block and assigns its source.
+
 > **December 2, 2026 Central | Agent C blocked Cure Wounds.** The offline test ties the blocked healing result to the cast’s slot and Action spend and the original UI message. Next, reconcile the Phase 1Q receipt with source for healing-block expiry at the source’s next turn end.
 
 > **December 2, 2026 Central | Agent C Cure Wounds zero-HP recovery.** The pinned healing helper caps HP and clears defeat on the normal path while an active healing block returns the prior state. Next, trace what Cure Wounds reports and spends when healing is blocked.
