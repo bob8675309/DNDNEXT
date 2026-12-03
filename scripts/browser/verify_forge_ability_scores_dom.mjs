@@ -292,13 +292,17 @@ test("Manual Assign, bonus modes and guide stay consistent with the outgoing she
   expectSheet(await state(page), entered, 17, [14, 6]);
 }));
 
-test("Animated dice settle with authoritative totals and equal results remain independently assignable", async () => withPage(async (page) => {
-  const repeatedTotals = [[1, 2, 3], [2, 2, 2], ...triples.slice(2)];
-  await chooseDice(page, "Standard 3d6", repeatedTotals);
-  await page.waitForFunction(() => {
+function waitForSettledDice(page) {
+  return page.waitForFunction(() => {
     const dice = [...document.querySelectorAll('[aria-label="Ability score result dice"] button[data-settled]')];
     return dice.length === 6 && dice.every((die) => die.dataset.settled === "true");
   }, null, { timeout: 15000 });
+}
+
+test("Animated dice and rerolls settle with authoritative totals and equal results remain independently assignable", async () => withPage(async (page) => {
+  const repeatedTotals = [[1, 2, 3], [2, 2, 2], ...triples.slice(2)];
+  await chooseDice(page, "Standard 3d6", repeatedTotals);
+  await waitForSettledDice(page);
   const equalDice = die(page, 6);
   assert.equal(await equalDice.count(), 2);
   await equalDice.first().click();
@@ -308,6 +312,15 @@ test("Animated dice settle with authoritative totals and equal results remain in
   assert.notEqual(snapshot.allocation.str, snapshot.allocation.dex);
   assert.equal(snapshot.sheet.abilities.str.score, 6);
   assert.equal(snapshot.sheet.abilities.dex.score, 6);
+
+  await page.evaluate((groups) => window.queueForgeAbilityDice(groups), triples);
+  await page.getByRole("button", { name: /Roll Again/ }).click();
+  const rerolled = await state(page);
+  assert.deepEqual(rerolled.allocation, {});
+  assert.ok(rerolled.rolls.every(({ id }) => !snapshot.rolls.some((roll) => roll.id === id)));
+  assert.ok(await page.getByLabel("Ability score result dice").locator('button[data-settled="false"]').count() > 0);
+  await waitForSettledDice(page);
+  assert.equal(await visibleDice(page).count(), 6);
 }, { reducedMotion: "no-preference" }));
 
 test("Draft restoration discards obsolete roll IDs and preserves a separate storage scope", async () => {
@@ -477,6 +490,7 @@ test("Restoring a partial draft keeps valid assignments and clears only stale or
     const persisted = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).controller, storageKey);
     assert.deepEqual(persisted.rolls, rolls);
     assert.deepEqual(persisted.allocation, expected);
+    assert.equal(persisted.diceRevealed, true);
   }, { draft: savedDiceDraft(rolls, saved, rolls[2].id) });
 });
 
@@ -509,15 +523,105 @@ test("Bonus Feat keeps base scores while restoring a valid selected feat", async
   } } } });
 });
 
-test("A just-rolled, unassigned dice pool remains available after reload", async (t) => withPage(async (page) => {
+function visibleDice(page) {
+  return page.getByRole("button", { name: /^Rolled total.* Unassigned\.$/ });
+}
+
+test("A just-rolled, unassigned dice pool remains available after reload and class change", async () => withPage(async (page) => {
   await chooseDice(page, "Standard 3d6", triples);
   const original = await state(page);
-  await die(page, 18).waitFor();
+  assert.deepEqual(original.allocation, {});
+  assert.equal(await visibleDice(page).count(), 6);
+
   await reloadDraft(page);
-  await page.getByRole("button", { name: "Standard 3d6", exact: true }).waitFor();
   assert.deepEqual((await state(page)).rolls, original.rolls);
-  const visible = await page.getByRole("button", { name: /^Rolled total.* Unassigned\.$/ }).count();
-  await t.test("persisted totals are visible without rerolling", { todo: "the reveal state is reconstructed from allocations only" }, () => {
-    assert.equal(visible, 6);
-  });
+  assert.equal(await visibleDice(page).count(), 6);
+  assert.equal(await button(page, "Roll Dice").count(), 0);
+  const persisted = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)).controller, storageKey);
+  assert.equal(persisted.diceRevealed, true);
+
+  await button(page, "Fighter").click();
+  assert.equal((await state(page)).selectedClass, "fighter");
+  assert.deepEqual((await state(page)).rolls, original.rolls);
+  assert.equal(await visibleDice(page).count(), 6);
 }));
+
+test("Returning the last die keeps the same revealed pool when revisiting Abilities", async () => withPage(async (page) => {
+  await chooseDice(page, "Standard 3d6", triples);
+  const original = await state(page);
+  await assign(page, 3, "str");
+  await slot(page, "str").getByRole("button", { name: "Return rolled total 3 from Strength to the dice tray" }).click();
+  assert.deepEqual((await state(page)).allocation, {});
+  assert.equal(await visibleDice(page).count(), 6);
+
+  await button(page, "Back").click();
+  assert.equal((await state(page)).step, "class");
+  assert.equal(await page.getByLabel("Ability dice tray").count(), 0);
+  await button(page, "Abilities").click();
+  assert.equal((await state(page)).step, "abilities");
+  assert.deepEqual((await state(page)).rolls, original.rolls);
+  assert.equal(await visibleDice(page).count(), 6);
+}));
+
+test("Changing the ability method hides prior dice and waits for a new roll", async () => withPage(async (page) => {
+  await chooseDice(page, "Standard 3d6", triples);
+  const original = await state(page);
+  await assign(page, 3, "str");
+  await button(page, "Standard 3d6").click();
+  assert.deepEqual((await state(page)).rolls, original.rolls);
+  assert.equal(await page.locator("[data-forge-assigned-roll]").count(), 1);
+
+  await page.evaluate((groups) => window.queueForgeAbilityDice(groups), quads);
+  await button(page, "4d6 drop lowest").click();
+  await button(page, "Roll Dice").waitFor();
+  assert.deepEqual((await state(page)).allocation, {});
+  assert.equal(await visibleDice(page).count(), 0);
+  await reloadDraft(page);
+  await button(page, "Roll Dice").waitFor();
+  assert.equal(await visibleDice(page).count(), 0);
+  await page.evaluate((groups) => window.queueForgeAbilityDice(groups), quads);
+  await button(page, "Roll Dice").click();
+  assert.deepEqual((await state(page)).rolls.map(({ total }) => total), [11, 15, 3, 18, 7, 12]);
+
+  await button(page, "Manual Assign").click();
+  assert.equal(await page.getByLabel("Ability dice tray").count(), 0);
+  await page.evaluate((groups) => window.queueForgeAbilityDice(groups), triples);
+  await button(page, "Standard 3d6").click();
+  await button(page, "Roll Dice").waitFor();
+  assert.equal(await visibleDice(page).count(), 0);
+}));
+
+test("Reset clears revealed dice, allocations and the selected die", async () => withPage(async (page) => {
+  await chooseDice(page, "4d6 drop lowest", quads);
+  const revealed = await state(page);
+  await assign(page, 11, "str");
+  await die(page, 15).click();
+
+  page.once("dialog", (dialog) => dialog.accept());
+  await button(page, "Reset draft").click();
+  assert.equal((await state(page)).step, "species");
+  await button(page, "Wizard").click();
+  await button(page, "Abilities").click();
+  await button(page, "Roll Dice").waitFor();
+  const reset = await state(page);
+  assert.equal(reset.method, "4d6");
+  assert.deepEqual(reset.allocation, {});
+  assert.equal(reset.selectedRollId, "");
+  assert.ok(reset.rolls.every(({ id }) => !revealed.rolls.some((roll) => roll.id === id)));
+  assert.equal(await visibleDice(page).count(), 0);
+  await reloadDraft(page);
+  await button(page, "Roll Dice").waitFor();
+  assert.equal(await visibleDice(page).count(), 0);
+}));
+
+test("Legacy drafts with no valid assignment keep the Roll Dice prompt", async () => {
+  const rolls = savedRolls();
+  for (const allocation of [{}, { str: "obsolete" }]) {
+    await withPage(async (page) => {
+      await button(page, "Roll Dice").waitFor();
+      assert.deepEqual((await state(page)).rolls, rolls);
+      assert.deepEqual((await state(page)).allocation, {});
+      assert.equal(await visibleDice(page).count(), 0);
+    }, { draft: savedDiceDraft(rolls, allocation) });
+  }
+});

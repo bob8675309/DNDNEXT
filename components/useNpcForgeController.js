@@ -40,8 +40,15 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   const [featQuery, setFeatQuery] = useState("");
   const [featToAdd, setFeatToAdd] = useState("");
   const [tagInput, setTagInput] = useState("");
-  const [rolls, setRolls] = useState(() => Array.isArray(restoredController.rolls) && restoredController.rolls.length ? restoredController.rolls : rollAbilityPoolForMethod("4d6"));
+  const savedRolls = Array.isArray(restoredController.rolls) && restoredController.rolls.length ? restoredController.rolls : null;
+  const [rolls, setRolls] = useState(() => savedRolls ?? rollAbilityPoolForMethod("4d6"));
   const [allocation, setAllocation] = useState(() => normalizeRollAllocation(rolls, restoredController.allocation));
+  const [diceRevealed, setDiceRevealed] = useState(() => {
+    if (!savedRolls) return false;
+    if (typeof restoredController.diceRevealed === "boolean") return restoredController.diceRevealed;
+    // Older drafts only establish that dice were revealed when an assignment still exists.
+    return Object.keys(allocation).length > 0;
+  });
   const [selectedRollId, setSelectedRollId] = useState(() => {
     const restoredId = restoredController.selectedRollId;
     return restoredId && rolls.some((roll) => roll?.id === restoredId) ? restoredId : "";
@@ -61,11 +68,12 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
         step,
         draft,
         rolls,
+        diceRevealed,
         allocation,
         selectedRollId,
       },
     }, draftStorageScope);
-  }, [playerMode, draftStorageScope, step, draft, rolls, allocation, selectedRollId]);
+  }, [playerMode, draftStorageScope, step, draft, rolls, diceRevealed, allocation, selectedRollId]);
   useEffect(() => {
     if (!show) return;
     let active = true;
@@ -138,6 +146,7 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   function patch(values) { setDraft((current) => ({ ...current, ...values })); setError(""); clearForgeValidationGuidance(); }
   function resetForm() {
     if (playerMode) clearPlayerForgeDraft(draftStorageScope);
+    setDiceRevealed(false);
     clearForgeValidationGuidance(); setStep(0); setDraft(initialDraft()); setCreating(false); setCatalogError(""); setError(""); setSpeciesQuery(""); setBackgroundQuery(""); setClassQuery(""); setFeatQuery(""); setFeatToAdd(""); setTagInput(""); setRolls(rollAbilityPoolForMethod("4d6")); setAllocation({}); setSelectedRollId(""); setDetail(null); setPortraitPickerOpen(false); setSpellModel(null); setSpellRows([]); setEquipmentModel(null); onReset?.();
   }
   function handleClose() { if (creating) return; onClose?.(); }
@@ -161,8 +170,25 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
     setEquipmentModel(null);
     setDetail({ type: "class", option });
   }
-  function setAbilityMethod(method) { const values = { abilityMethod: method }; if (method === "standard") values.baseAbilities = standardScoresForClass(selectedClass); if (method === "pointBuy") values.baseAbilities = emptyPointBuyScores(); if (method === "3d6" || method === "4d6") { setRolls(rollAbilityPoolForMethod(method)); setAllocation({}); setSelectedRollId(""); } patch(values); }
-  function rerollScores() { setRolls(rollAbilityPoolForMethod(draft.abilityMethod)); setAllocation({}); setSelectedRollId(""); }
+  function setAbilityMethod(method) {
+    if (method === draft.abilityMethod) return;
+    const values = { abilityMethod: method };
+    if (method === "standard") values.baseAbilities = standardScoresForClass(selectedClass);
+    if (method === "pointBuy") values.baseAbilities = emptyPointBuyScores();
+    if (method === "3d6" || method === "4d6") {
+      setRolls(rollAbilityPoolForMethod(method));
+      setAllocation({});
+      setSelectedRollId("");
+    }
+    setDiceRevealed(false);
+    patch(values);
+  }
+  function rerollScores() {
+    setRolls(rollAbilityPoolForMethod(draft.abilityMethod));
+    setAllocation({});
+    setSelectedRollId("");
+    setDiceRevealed(true);
+  }
   function allocateRoll(ability, rollId) {
     if (!ABILITY_KEYS.includes(ability)) return;
     if (!rollId) {
@@ -283,7 +309,7 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
   return {
     playerMode, STEP_LABELS, step, setStep, draft, setDraft, creating, loadingCatalogs, catalogError, error, setError,
     speciesQuery, setSpeciesQuery, backgroundQuery, setBackgroundQuery, classQuery, setClassQuery, featQuery, setFeatQuery,
-    featToAdd, setFeatToAdd, tagInput, setTagInput, rolls, allocation, selectedRollId, setSelectedRollId, detail, setDetail,
+    featToAdd, setFeatToAdd, tagInput, setTagInput, rolls, diceRevealed, allocation, selectedRollId, setSelectedRollId, detail, setDetail,
     portraitPickerOpen, setPortraitPickerOpen, spellModel, setSpellModel, spellRows, setSpellRows, equipmentModel, toolRows, speciesOptions, backgroundOptions,
     classOptions, featOptions, selectedSpecies, selectedBackground, selectedClass, selectedSubclass, backgroundFeatOptions, selectedBackgroundFeat, speciesBonusFeat,
     backgroundSpellList, backgroundExpandedSpellNames, backgroundSkillChoiceGroups, backgroundSkills, classSkillConfig, skillInfo,

@@ -69,3 +69,13 @@ The expanded suite reproduced one affected utility failure and two affected Chro
 The prior controller and guidance revisions are archived. Tranche 6 verifies the original and both controller revisions plus the guidance successor, tranches 7 and 8 verify the handoff successor chains, and tranche 10B reconstructs the original protected index digest using only the two verified historical runtime entries. The Stage 4 gate still compares its protected roots against the 10C archive and verifies both originals and their successors. The mounted exact-head job runs the full utility and Chromium suites using the existing tool setup.
 
 Manual Assign limits and reloading a revealed pool with zero assignments remain separate outstanding defects and continue to reproduce in their existing TODO assertions. **Next Forge task** · decide and enforce one Manual Assign range across the input, guide and generated sheet.
+
+## Dice tray visibility
+
+Continued from `a2c84d9a5d925ea393705a90dee45ffced67c54a`. The version-1 controller draft stores `diceRevealed` with the existing pool and allocation. The ability step reads the flag from the existing controller context, so it survives unmounting and returning. The storage format and key are unchanged. For an older draft with a saved pool, valid assignments establish reveal state. A legacy pool with no valid assignments displays the Roll Dice prompt. Restoring any saved pool keeps its original die IDs and totals. The tray retains its existing visual settling and Roll Again animation path.
+
+The before-fix Chromium run reproduced the reload and step-revisit failures. The corrected tests verify those cases, returning the last die, switching class and method, resetting, legacy drafts with and without valid assignments, and full-motion reroll. Existing coverage still verifies partially and fully assigned pools, swaps and distinct dice with equal totals. The fictional browser fixture uses the real controller and context provider and unmounts the ability step through its Class and Abilities controls.
+
+The tranche 6 ledger preserves the previous controller and ability step, and tranches 7 and 8 preserve the previous handoffs. Tranche 10B verifies the three approved Forge runtime paths and reconstructs its original index digest. Stage 4 checks the same original application and SQL baseline and the pinned runtime successors. The existing held Story composition and signed NPC Escape-focus assertion are preserved.
+
+**Next Forge task** · decide and enforce one Manual Assign range across the input, guide and generated sheet. The discrepancy between the input maximum of 30 and the guide and sheet maximum of 20 remains the suite's expected failure.

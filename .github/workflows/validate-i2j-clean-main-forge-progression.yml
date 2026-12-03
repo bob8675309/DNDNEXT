@@ -743,13 +743,16 @@ jobs:
           base=aa5e7a36ac7dbe053571a982e2f066756c8b3c30
           git fetch --no-tags --depth=1 origin "$base"
           git diff --exit-code "$base" HEAD -- pages components utils styles public sql package.json package-lock.json docs/research/pr345-original \
-            ':(exclude)components/useNpcForgeController.js' ':(exclude)utils/characterCreationGuidance.js'
+            ':(exclude)components/NpcForgeAbilityStep.js' ':(exclude)components/useNpcForgeController.js' ':(exclude)utils/characterCreationGuidance.js'
+          abilities=components/NpcForgeAbilityStep.js
           controller=components/useNpcForgeController.js
           guidance=utils/characterCreationGuidance.js
+          original_abilities=docs/research/forge-dice-reveal-prior-sources/a2c84d9a-NpcForgeAbilityStep.js.txt
           original_controller=docs/research/forge-class-selection-prior-sources/37255e3c-useNpcForgeController.js.txt
           original_guidance=docs/research/forge-dice-allocation-prior-sources/f07c3f6c-characterCreationGuidance.js.txt
+          test "$(git rev-parse "$base:$abilities")" = "$(git hash-object "$original_abilities")"
           test "$(git rev-parse "$base:$controller")" = "$(git hash-object "$original_controller")"
           test "$(git rev-parse "$base:$guidance")" = "$(git hash-object "$original_guidance")"
-          git diff --exit-code HEAD -- "$controller" "$guidance"
+          git diff --exit-code HEAD -- "$abilities" "$controller" "$guidance"
           node scripts/audits/verify_forge_tranche6.mjs
-          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and application sources match the 10C archive, with two verified Forge source successors.'
+          echo '::notice title=Tranche 10D teardown::No project containers, volumes, temporary SQL source tree or environment export remain. Original SQL and application sources match the 10C archive, with three verified Forge source successors.'

@@ -2117,7 +2117,11 @@
                             "candidateBlob": "e3b54e60e208f01c7cd3a2216fda7ddcb261d53c",
                             "next": {
                               "priorCandidatePath": "docs/research/forge-dice-allocation-prior-sources/f07c3f6c-ACTIVE_WORK.md",
-                              "candidateBlob": "2e52a9184596a529c37e6ad64adb8af95e5528a6"
+                              "candidateBlob": "2e52a9184596a529c37e6ad64adb8af95e5528a6",
+                              "next": {
+                                "priorCandidatePath": "docs/research/forge-dice-reveal-prior-sources/a2c84d9a-ACTIVE_WORK.md",
+                                "candidateBlob": "041f7e716de9ee089cb3ab51c1f73dc5ed041fc4"
+                              }
                             }
                           }
                         }
@@ -2169,7 +2173,11 @@
                             "candidateBlob": "64bb762e07ce6f892227dace7986bf7b6e4f46be",
                             "next": {
                               "priorCandidatePath": "docs/research/forge-dice-allocation-prior-sources/f07c3f6c-HANDOFF_LOG.md",
-                              "candidateBlob": "419a5ff468c09bde79679ef5ead7ba5594ced77f"
+                              "candidateBlob": "419a5ff468c09bde79679ef5ead7ba5594ced77f",
+                              "next": {
+                                "priorCandidatePath": "docs/research/forge-dice-reveal-prior-sources/a2c84d9a-HANDOFF_LOG.md",
+                                "candidateBlob": "4dc81d62f75715e0716eb3cae675880ef132eee9"
+                              }
                             }
                           }
                         }

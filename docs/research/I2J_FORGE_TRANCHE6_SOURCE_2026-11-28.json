@@ -166,7 +166,9 @@
       "path": "components/NpcForgeAbilityStep.js",
       "original": "5aac02f7234591f79f6075fc835957d629286356",
       "candidate": "5aac02f7234591f79f6075fc835957d629286356",
-      "use": "exact inherited"
+      "use": "exact inherited",
+      "priorCandidatePath": "docs/research/forge-dice-reveal-prior-sources/a2c84d9a-NpcForgeAbilityStep.js.txt",
+      "candidateSuccessor": "cafb86d1f37b992dadb225471c9dc85b5a6faf60"
     },
     {
       "path": "components/NpcForgeClassChoiceContext.js",
@@ -273,7 +275,11 @@
       "candidateSuccessor": "50037bec2f1788623e1a15c5e487939d33078a77",
       "next": {
         "priorCandidatePath": "docs/research/forge-dice-allocation-prior-sources/f07c3f6c-useNpcForgeController.js.txt",
-        "candidateBlob": "86450117fe5300f6c59b570e471a6295de48240f"
+        "candidateBlob": "86450117fe5300f6c59b570e471a6295de48240f",
+        "next": {
+          "priorCandidatePath": "docs/research/forge-dice-reveal-prior-sources/a2c84d9a-useNpcForgeController.js.txt",
+          "candidateBlob": "fb0a6cab57dad4416dc0a2a7e7fdbf823b9ee876"
+        }
       }
     },
     {

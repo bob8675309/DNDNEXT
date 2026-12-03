@@ -1,5 +1,6 @@
 import { createRoot } from "react-dom/client";
 import NpcForgeAbilityStep from "../../components/NpcForgeAbilityStep";
+import { NpcForgeControllerProvider } from "../../components/NpcForgeControllerContext";
 import NpcForgeAbilityContextCard from "../../components/NpcForgeAbilityContextCard";
 import NpcForgeSpeciesBonusPanel from "../../components/NpcForgeSpeciesBonusPanel";
 import useNpcForgeController from "../../components/useNpcForgeController";
@@ -51,13 +52,18 @@ function withDice(method, action) {
 function AbilityFixture() {
   const forge = useNpcForgeController({ show: true, mode: "player", draftStorageScope: scope });
   const { draft, rolls, allocation, selectedRollId, finalAbilities, detail, selectedClass, createPayload } = forge;
-  return <main>
+  return <NpcForgeControllerProvider controller={forge}><main>
+    <nav aria-label="Fixture step navigation">
+      <button type="button" onClick={forge.handleBack}>Back</button>
+      <button type="button" onClick={() => forge.editStep("abilities")}>Abilities</button>
+      <button type="button" onClick={forge.handleReset}>Reset draft</button>
+    </nav>
     <div aria-label="Fixture class selection">
       {forge.classOptions.filter((option) => option.id.startsWith("ability-")).map((option) => <button
         key={option.id} onClick={() => forge.chooseClass(option)}>{option.class_name}</button>)}
     </div>
     <div className="unified-player-character-forge">
-      <NpcForgeAbilityStep
+      {forge.stepKey === "abilities" ? <NpcForgeAbilityStep
         {...{ draft, rolls, allocation, selectedRollId, finalAbilities }}
         onMethod={(method) => withDice(method, () => forge.setAbilityMethod(method))}
         onReroll={() => withDice(draft.abilityMethod, forge.rerollScores)}
@@ -65,7 +71,7 @@ function AbilityFixture() {
         onSelectRoll={forge.setSelectedRollId}
         onSetAbility={forge.setAbility}
         onDetail={forge.setDetail}
-      />
+      /> : null}
       <aside className="npc-forge-preview">
         <NpcForgeSpeciesBonusPanel draft={draft} onSetSpeciesBonus={forge.setSpeciesBonus}
           onToggleSpeciesPlusOne={forge.toggleSpeciesPlusOne} />
@@ -73,7 +79,7 @@ function AbilityFixture() {
       </aside>
     </div>
     <script type="application/json" id="forge-ability-state">{JSON.stringify({
-      selectedClass: selectedClass?.class_key, catalogError: forge.catalogError,
+      selectedClass: selectedClass?.class_key, catalogError: forge.catalogError, step: forge.stepKey,
       method: draft.abilityMethod, base: draft.baseAbilities, bonus: draft.speciesBonus,
       classChoices: {
         skills: draft.selectedClassSkills,
@@ -84,7 +90,7 @@ function AbilityFixture() {
       rolls, allocation, selectedRollId, finalAbilities, sheet: createPayload.sheet,
       errors: forge.stepErrors("abilities"),
     })}</script>
-  </main>;
+  </main></NpcForgeControllerProvider>;
 }
 
 createRoot(document.getElementById("forge-fixture")).render(<AbilityFixture />);

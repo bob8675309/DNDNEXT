@@ -40,29 +40,34 @@ test("missing or reordered signed markers fail", () => {
  assert.throws(() => verifyMarkers("PASS TR10B-AUTHORITY:\nPASS TR10B-STORY-REPLAY:\n"));
 });
 
-test("protected application index permits only the two pinned Forge runtime successors", () => {
+test("protected application index permits only the three pinned Forge runtime successors", () => {
  const manifest = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"));
- const controller = manifest.dependencies.find(({ path }) => path === "components/useNpcForgeController.js");
- const [guidance] = manifest.supplementalDependencies;
- const approved = [controller, guidance];
+ const paths = ["components/NpcForgeAbilityStep.js", "components/useNpcForgeController.js", "utils/characterCreationGuidance.js"];
+ const approved = paths.map((path) => [...manifest.dependencies, ...manifest.supplementalDependencies]
+  .find((dependency) => dependency.path === path));
  const style = "100644 " + "1".repeat(40) + " 0\tstyles/forge.css\0";
  const row = (dependency, blob) => `100644 ${blob} 0\t${dependency.path}\0`;
- const original = row(controller, controller.candidate) + style + row(guidance, guidance.candidate);
- const updated = row(controller, controller.next.candidateBlob) + style + row(guidance, guidance.candidateSuccessor);
- const baseline = createHash("sha256").update(original).digest("hex");
+ const originals = approved.map((dependency) => row(dependency, dependency.candidate));
+ const archives = [];
+ const latestBlobs = approved.map((dependency) => {
+  archives.push([dependency.priorCandidatePath, /Original runtime archive differs/]);
+  let latest = dependency.candidateSuccessor;
+  for (let successor = dependency.next; successor; successor = successor.next) {
+   archives.push([successor.priorCandidatePath, /Runtime successor archive differs/]);
+   latest = successor.candidateBlob;
+  }
+  return latest;
+ });
+ const updated = approved.map((dependency, i) => row(dependency, latestBlobs[i])).join("") + style;
+ const baseline = createHash("sha256").update(originals.join("") + style).digest("hex");
  verifyRuntimeIndex(Buffer.from(updated), baseline, approved);
- for (const dependency of approved) {
-  const latest = dependency.next?.candidateBlob ?? dependency.candidateSuccessor;
+ for (const latest of latestBlobs) {
   assert.throws(() => verifyRuntimeIndex(Buffer.from(updated.replace(latest, "2".repeat(40))), baseline, approved),
    /Approved runtime successor is absent/);
  }
  assert.throws(() => verifyRuntimeIndex(Buffer.from(updated.replace(style, "")), baseline, approved),
   /Protected application index differs/);
- for (const [archive, message] of [
-  [controller.priorCandidatePath, /Original runtime archive differs/],
-  [controller.next.priorCandidatePath, /Runtime successor archive differs/],
-  [guidance.priorCandidatePath, /Original runtime archive differs/],
- ]) {
+ for (const [archive, message] of archives) {
   const read = (path) => path === archive ? Buffer.from("changed") : readFileSync(path);
   assert.throws(() => verifyRuntimeIndex(Buffer.from(updated), baseline, approved, read), message);
  }
