@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `73d9ce1f7f82626b8928c030b343eaa05df78747` |
+| Exact source commit represented by this archive snapshot | `11914a4e788c7546781bab0cf59cc4fcbcec6c11` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify multi-file regular raw diffs |
+| Last source commit title | test(ci): reject partial second raw Git record |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
