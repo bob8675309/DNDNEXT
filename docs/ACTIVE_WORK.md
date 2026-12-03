@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, extra raw Git record
+
+The native two-file fixture parsed a third well-formed raw record for a distinct path. Git's independently collected path receipt still identified only the two actual modifications, and receipt agreement rejected the extra evidence. Node 22.23.5 passed the manifest suite and the pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify rejection when a raw record substitutes a different path while preserving the total record count.
+
 ## 2026-12-03 Central — Agent B Cloud, omitted raw Git record
 
 The native two-file receipt fixture retained a well-formed first raw record while omitting the second before parsing. Git's independently collected path list still contained both changes, and receipt agreement rejected the partial evidence. Node 22.23.5 passed the manifest suite and the pinned 2,392-file tree comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
