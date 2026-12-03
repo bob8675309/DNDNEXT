@@ -1,3 +1,9 @@
+## 2026-12-02 Central — Agent B Cloud, workflow-only diff disjointness
+
+At base `e15481b232703931a795f47660053b97a92a32ba`, reused the pinned workflow-only diff from `05580aa8` to `c19f7bd6`. Its sole path had no overlap with the historical census scanner root or its 587 observed dependencies. Node 22.23.5 passed the manifest suite and 2392-file custody check. The path comparison across historical snapshots leaves runtime closure and required-status policy (HTTP 403) unresolved. The full signed fallback and bypass denial remain in effect.
+
+Next bounded task: verify that census traversal evidence is bound to its Git tree and cannot be reused as evidence for a different diff head.
+
 ## 2026-12-02 Central — Agent B Cloud, historical census diff overlap
 
 At base `be1d0ddcde77036d1c6792433348a695ab936a73`, reused the pinned historical census diff from `dbb453a9` to `881b9fb0` and checked it against the scanner root plus all 587 observed dependencies. The sole modified path was the scanner itself, so the diff was not disjoint. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.

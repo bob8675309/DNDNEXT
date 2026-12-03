@@ -330,7 +330,7 @@ function verifyPinnedRepositoryTree() {
 verifyPinnedRepositoryTree();
 
  // Real historical delta oracle: pinned own-branch commits, no event authorization.
-{
+const historicalWorkflowDiff = (() => {
  const baseId='05580aa8e6efcb075e56489000d6375a0d9932e9';
  const headId='c19f7bd63dd8b05abbca2d0cedb156c6210bb719';
  const expected={baseTreeOid:'749d079dc7bd1a5ec87e960b0da3f901c8b8a859',headTreeOid:'2dab87d376f2536cfb79fdeb666d42cc9e2f642c',baseTruncated:false,headTruncated:false};
@@ -351,7 +351,8 @@ verifyPinnedRepositoryTree();
  assert.equal(deriveTreeDelta(a.slice(1),b,expected),null);
  assert.equal(deriveTreeDelta(a,b.slice(1),expected),null);
  console.log('Pinned historical delta oracle passed: one independent workflow modification');
-}
+ return delta;
+})();
 
  // Historical census delta: pinned metadata, not proof of dependency closure.
 const historicalCensusDiff = (() => {
@@ -2147,3 +2148,14 @@ assert.equal(traversalDependencies.closureProven, false);
 assert.equal(traversalDependencies.bypassAuthorized, false);
 assert.equal(traversalDependencies.recommendation, 'full');
 console.log('Pinned historical census diff overlaps the scanner root; full fallback retained');
+
+
+// This is a path comparison across pinned snapshots. It cannot establish
+// runtime closure or authorize a change to required validation.
+assert.equal(historicalWorkflowDiff.length, 1);
+assert.deepEqual(historicalWorkflowDiff.filter(({ path }) => historicalDependencyPaths.has(path)), []);
+assert.equal(traversalDependencies.inventoryValid, true);
+assert.equal(traversalDependencies.closureProven, false);
+assert.equal(traversalDependencies.bypassAuthorized, false);
+assert.equal(traversalDependencies.recommendation, 'full');
+console.log('Pinned workflow-only diff is disjoint from the census inventory; full fallback retained');
