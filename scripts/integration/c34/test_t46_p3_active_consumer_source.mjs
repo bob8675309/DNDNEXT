@@ -336,7 +336,7 @@ for (const {
   });
 }
 
-test("T46-P3-P0: an older Sheet failure cannot change a newer pending selection", { timeout: 2000 }, async () => {
+async function startOverlappingSheetRequests() {
   const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
   const loader = manager.match(/^  const loadSelectedSheet = useCallback\([\s\S]*?^  }, \[\]\);$/m)?.[0];
   const keyHelpers = manager.match(/^const keyOf = [\s\S]*?^};$/m)?.[0];
@@ -385,6 +385,11 @@ test("T46-P3-P0: an older Sheet failure cannot change a newer pending selection"
   selectedKeyRef.current = "npc:newer";
   const newer = loadSheet("npc:newer");
   await newerStarted.promise;
+  return { state, older, newer, olderRead, newerRead };
+}
+
+test("T46-P3-P0: an older Sheet failure cannot change a newer pending selection", { timeout: 2000 }, async () => {
+  const { state, older, newer, olderRead, newerRead } = await startOverlappingSheetRequests();
   const pendingState = { ...state };
   assert.equal(pendingState.loading, true);
   assert.equal(pendingState.error, "");
@@ -398,4 +403,19 @@ test("T46-P3-P0: an older Sheet failure cannot change a newer pending selection"
   assert.deepEqual(state.sheet, syntheticSheet);
   assert.equal(state.loading, false);
   assert.equal(state.error, "");
+});
+
+test("T46-P3-P0: a late successful Sheet response cannot overwrite the newer Sheet", { timeout: 2000 }, async () => {
+  const { state, older, newer, olderRead, newerRead } = await startOverlappingSheetRequests();
+  newerRead.resolve({ data: { sheet: syntheticSheet } });
+  assert.equal(await newer, syntheticSheet);
+  assert.deepEqual(state.sheet, syntheticSheet);
+  assert.deepEqual(state.draft, syntheticSheet);
+  assert.equal(state.loading, false);
+  assert.equal(state.error, "");
+  const newerState = structuredClone(state);
+
+  olderRead.resolve({ data: { sheet: { marker: "older synthetic response" } } });
+  assert.equal(await older, null);
+  assert.deepEqual(state, newerState);
 });
