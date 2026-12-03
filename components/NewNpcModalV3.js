@@ -292,7 +292,7 @@ export default function NewNpcModalV3(props) {
   const createCharacter = useCallback((originalPayload, spellChoices = []) => {
     if (playerMode && !speciesChoiceStateComplete(choiceStateRef.current)) return Promise.resolve({ data: null, error: { message: "Complete every required Species choice before creating the character." } });
     const classState = projectExpertiseForSheet(originalPayload.sheet, choiceStateRef.current, classChoiceStateRef.current, sourceChoiceStateRef.current);
-    if (playerMode && !classChoiceStateComplete(classState)) return Promise.resolve({ data: null, error: { message: "Complete the subclass and every required Class, Training, or spellbook-dependent feature choice before creating the character." } });
+    if (playerMode && (!classChoiceStateComplete(classChoiceStateRef.current) || !classChoiceStateComplete(classState))) return Promise.resolve({ data: null, error: { message: "Complete the subclass and every required Class, Training, or spellbook-dependent feature choice before creating the character." } });
     if (playerMode && !sourceChoiceStateComplete(sourceChoiceStateRef.current)) return Promise.resolve({ data: null, error: { message: "Complete every required Origin, Background, Class, Ability, Advancement, and Training source choice before creating the character." } });
     const subclassPayload = payloadWithSubclass(originalPayload, classChoiceStateRef.current);
     const payload = payloadWithSourceChoices(subclassPayload, choiceStateRef.current, classChoiceStateRef.current, sourceChoiceStateRef.current);
