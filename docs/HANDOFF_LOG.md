@@ -2410,3 +2410,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Identified the exact delete RPC source boundary and the signed denial, rollback and success assertions for P4A. Next, implement the isolated assertion block after the existing browser cases. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Added the P4A signed NPC delete assertions for denial, rollback and cleanup. Next, verify the exact-head SIGNED-DELETE marker and disposable teardown in GitHub Actions. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Fixed the browser assertion timing that blocked the first signed delete run. Next, verify the same-character reload and SIGNED-DELETE markers plus teardown at the new head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

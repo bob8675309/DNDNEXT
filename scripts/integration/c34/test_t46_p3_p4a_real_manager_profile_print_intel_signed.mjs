@@ -512,6 +512,8 @@ try{
   await page.waitForFunction(({ key, firstId }) => window.__p4SheetRequests.some(event =>
    event.key === key && event.event === "settled" && event.requestId === firstId),
    { key: fixtureKey, firstId: first.requestId }, { timeout: 30000 });
+  // The Sheet observer can settle before React commits the enabled Print state.
+  await print.and(page.locator(":enabled")).waitFor({timeout:30000});
   const events = await page.evaluate(getEvents, fixtureKey);
   assert.deepEqual(events.filter(event => event.event === "published").map(event => event.requestId), [newer.requestId]);
   assert.ok(events.some(event => event.event === "settled" && event.requestId === newer.requestId));
