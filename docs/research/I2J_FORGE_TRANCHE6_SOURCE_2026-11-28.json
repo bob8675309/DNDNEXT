@@ -162,7 +162,11 @@
         "candidateBlob": "d6439d8274cd1e5f05d95587fd619fef4b04cee9",
         "next": {
           "priorCandidatePath": "docs/research/forge-expertise-prior-sources/0d038485-NewNpcModalV3.js.txt",
-          "candidateBlob": "1eb049574621f7b685bafe1eca09f0034b5e4e18"
+          "candidateBlob": "1eb049574621f7b685bafe1eca09f0034b5e4e18",
+          "next": {
+            "priorCandidatePath": "docs/research/forge-expertise-prior-sources/b9e1bba7-NewNpcModalV3.js.txt",
+            "candidateBlob": "8ee2f30ed5ad98c33bacab5b6c2f22a422cc48c1"
+          }
         }
       }
     },

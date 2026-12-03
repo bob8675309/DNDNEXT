@@ -161,7 +161,7 @@ function projectExpertiseForSheet(sheet, speciesState, classState, sourceState) 
     expertiseSkillKeys: forgeProficientSkillKeys(sheet?.proficiencies?.skills, speciesState, sourceState),
   }, classState.featureGroups);
 }
-export function payloadWithSourceChoices(payload = {}, speciesChoiceState = EMPTY_SPECIES_CHOICE_STATE, classChoiceState = EMPTY_CLASS_CHOICE_STATE, sourceChoiceState = EMPTY_SOURCE_CHOICE_STATE) {
+export function payloadWithSourceChoices(payload = {}, speciesChoiceState = EMPTY_SPECIES_CHOICE_STATE, savedClassChoiceState = EMPTY_CLASS_CHOICE_STATE, sourceChoiceState = EMPTY_SOURCE_CHOICE_STATE) {
   const sheet = payload.sheet && typeof payload.sheet === "object" ? payload.sheet : {};
   const meta = sheet.meta && typeof sheet.meta === "object" ? sheet.meta : {};
   const proficiencies = sheet.proficiencies && typeof sheet.proficiencies === "object" ? sheet.proficiencies : {};
@@ -169,9 +169,9 @@ export function payloadWithSourceChoices(payload = {}, speciesChoiceState = EMPT
   const speciesSkillChoices = speciesSkillChoicesFromState(speciesChoiceState);
   const speciesChoiceFeats = speciesFeatChoicesFromState(speciesChoiceState);
   const speciesSpells = speciesSpellcastingFromChoiceState(speciesChoiceState);
-  const eligibleClassChoices = projectExpertiseForSheet(sheet, speciesChoiceState, classChoiceState, sourceChoiceState);
-  const classFeatureChoices = serializeClassChoiceState(eligibleClassChoices);
-  const classFeatureChoiceSummary = classChoiceSelectionSummary(eligibleClassChoices);
+  const classChoiceState = projectExpertiseForSheet(sheet, speciesChoiceState, savedClassChoiceState, sourceChoiceState);
+  const classFeatureChoices = serializeClassChoiceState(classChoiceState);
+  const classFeatureChoiceSummary = classChoiceSelectionSummary(classChoiceState);
   const sourceChoices = serializeSourceChoiceState(sourceChoiceState);
   const sourceChoiceSummary = sourceChoiceSelectionSummary(sourceChoiceState);
   const featAuthority = featAuthorityFromState(sourceChoiceState);
@@ -184,8 +184,8 @@ export function payloadWithSourceChoices(payload = {}, speciesChoiceState = EMPT
   const selectedFeatNames = uniqueText([...(Array.isArray(sheet.feats) ? sheet.feats : []), ...speciesChoiceFeats.map((entry) => entry.label), ...classChoiceFeats.map((entry) => entry.name), ...featAuthority.instances.map((entry) => entry.name)]);
   const sourceExpertiseKeys = sourceChoiceSummary.filter((entry) => entry.kind === "expertise").map((entry) => canonicalSkillKey(entry.value));
   const expertiseKeys = uniqueText([...classExpertise.map(canonicalSkillKey), ...sourceExpertiseKeys, ...featAuthority.expertiseKeys.map(canonicalSkillKey)])
-    .filter((key) => eligibleClassChoices.expertiseSkillKeys.includes(key));
-  const proficientSkillKeys = eligibleClassChoices.expertiseSkillKeys;
+    .filter((key) => classChoiceState.expertiseSkillKeys.includes(key));
+  const proficientSkillKeys = classChoiceState.expertiseSkillKeys;
   // Echoing Soul is granted by the database feat-acquisition trigger.
   // Do not pre-seed its extra language: the trigger checks the character's
   // existing languages and then appends it exactly once.

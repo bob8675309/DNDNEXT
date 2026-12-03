@@ -11,3 +11,5 @@ The mounted fictional Rogue test changes the background through the Forge, remov
 Five application preimages and both handoffs are archived under [forge-expertise-prior-sources](forge-expertise-prior-sources/). The tranche 5/6 and 10B source gates verify the original and current blobs through their successor chains. Stage 4 continues to check all unrelated application paths against its source baseline. No changes to the inherited NPC browser assertion.
 
 The first publication stopped at J154's static gate for live class-choice completion. Creation now checks the existing live-state gate and independently checks its outgoing proficiency inputs. J154 and the signed test assertions remain byte-for-byte unchanged. [First Forge run](https://github.com/bob8675309/DNDNEXT/actions/runs/47131528862)
+
+The second publication passed the new unit and Chromium suites in CI and stopped at J169's serialization source check. The class serialization now retains the original call shape with the proficiency-projected state. J169's runner and assertions remain unchanged. [Second Forge run](https://github.com/bob8675309/DNDNEXT/actions/runs/47132415896)
