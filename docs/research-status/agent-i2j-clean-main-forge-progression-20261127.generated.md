@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `a81eae55d69644c10ccf994f0274b92e19efc387` |
+| Exact source commit represented by this archive snapshot | `4a92015451a131ee3d73db3977b3cec8709db6f4` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | fix(forge): normalize starting levels at the draft boundary |
-| Files changed relative to main | 431 (149 non-docs; 282 docs) |
-| Last source commit | 13 files (4 non-docs; 9 authored docs) |
+| Last source commit title | fix(forge): retain class choices across starting levels |
+| Files changed relative to main | 442 (153 non-docs; 289 docs) |
+| Last source commit | 22 files (10 non-docs; 12 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,17 +18,26 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
-- `components/useNpcForgeController.js`
+- `components/NewNpcModalV3.js`
+- `components/NpcForgeClassChoiceContext.js`
+- `components/NpcForgeClassGuide.js`
+- `components/NpcForgeClassGuideModel.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_CLASS_PROGRESSION_REVIEW_2026-12-03.md`
+- `docs/research/I2J_FORGE_CLASS_CHOICE_RETENTION_2026-12-03.md`
 - `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
 - `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
 - `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
-- `docs/research/forge-starting-level-prior-sources/c760b78e-ACTIVE_WORK.md`
-- `docs/research/forge-starting-level-prior-sources/c760b78e-HANDOFF_LOG.md`
-- `docs/research/forge-starting-level-prior-sources/c760b78e-useNpcForgeController.js.txt`
+- `docs/research/forge-class-retention-prior-sources/a81eae55-ACTIVE_WORK.md`
+- `docs/research/forge-class-retention-prior-sources/a81eae55-HANDOFF_LOG.md`
+- `docs/research/forge-class-retention-prior-sources/a81eae55-NewNpcModalV3.js.txt`
+- `docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassChoiceContext.js.txt`
+- `docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassGuide.js.txt`
+- `docs/research/forge-class-retention-prior-sources/a81eae55-NpcForgeClassGuideModel.js.txt`
+- `scripts/audits/verify_forge_tranche10b.mjs`
+- `scripts/audits/verify_forge_tranche6.mjs`
 - `scripts/browser/verify_forge_ability_scores_dom.mjs`
+- `scripts/integration/i2j/clean-main/prepare-mounted-forge.sh`
 - `scripts/test_forge_class_progression.mjs`
 
 ## Research-branch change inventory versus main
@@ -37,7 +46,11 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `.github/workflows/validate-i2j-clean-main-option-a.yml`
 - `AGENTS.md`
+- `components/NewNpcModalV3.js`
 - `components/NpcForgeAbilityStep.js`
+- `components/NpcForgeClassChoiceContext.js`
+- `components/NpcForgeClassGuide.js`
+- `components/NpcForgeClassGuideModel.js`
 - `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md`
@@ -79,11 +92,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I1_O_CROSS_FAMILY_SIGNED_LEGACY_SHEET_RESEARCH_2026-11-11.md`
 - `docs/I1_P_EARNED_V5_REST_LEGACY_SHEET_RESEARCH_2026-11-11.md`
 - `docs/I2_B_OPTION_A_FIRST_SIGNED_FREEZE_SLICE_2026-11-11.md`
-- `docs/I2_B_OPTION_A_SOURCE_WRITER_COVERAGE_2026-11-11.json`
-- `docs/I2_C_OPTION_A_CREATION_SOURCE_WRITER_COVERAGE_2026-11-11.json`
-- `docs/I2_C_OPTION_A_CREATOR_SIGNUP_SIGNED_RESEARCH_2026-11-11.md`
-- `docs/I2_D_OPTION_A_CREATION_SOURCE_COVERAGE_2026-11-11.json`
-- … 381 more
+- … 392 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
