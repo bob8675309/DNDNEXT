@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/forge-10f-item-assignment-client-20261202` |
-| Exact source commit represented by this archive snapshot | `62dde91218aa7777105d579b8fd9c47f5a836240` |
+| Exact source commit represented by this archive snapshot | `7210bcb368b8e28e776c39a7ad5d2d342d849116` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | docs(forge): reconcile 10F historical and successor application evidence |
-| Files changed relative to main | 430 (152 non-docs; 278 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit title | test(forge): verify ordinary assignment with disposable Forge integration |
+| Files changed relative to main | 432 (154 non-docs; 278 docs) |
+| Last source commit | 3 files (2 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,12 +17,14 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/research/I2J_FORGE_TRANCHE10F_ASSIGNMENT_CLIENT_2026-12-02.md`
+- `.github/workflows/validate-forge-10f-assignment-integration.yml`
 - `docs/research/I2J_FORGE_TRANCHE10F_INTEGRATION_CROSSWALK_2026-12-02.md`
+- `scripts/integration/tranche10f/assignment.mjs`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-forge-10f-assignment-client.yml`
+- `.github/workflows/validate-forge-10f-assignment-integration.yml`
 - `.github/workflows/validate-forge-immutable-creation-replay.yml`
 - `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
 - `.github/workflows/validate-i2j-clean-main-option-a.yml`
@@ -71,8 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_B_OPTION_A_FIRST_SIGNED_FREEZE_SLICE_2026-11-11.md`
 - `docs/I2_B_OPTION_A_SOURCE_WRITER_COVERAGE_2026-11-11.json`
 - `docs/I2_C_OPTION_A_CREATION_SOURCE_WRITER_COVERAGE_2026-11-11.json`
-- `docs/I2_C_OPTION_A_CREATOR_SIGNUP_SIGNED_RESEARCH_2026-11-11.md`
-- … 380 more
+- … 382 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
