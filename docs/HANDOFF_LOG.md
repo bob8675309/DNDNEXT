@@ -2412,3 +2412,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Added the P4A signed NPC delete assertions for denial, rollback and cleanup. Next, verify the exact-head SIGNED-DELETE marker and disposable teardown in GitHub Actions. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Fixed the browser assertion timing that blocked the first signed delete run. Next, verify the same-character reload and SIGNED-DELETE markers plus teardown at the new head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Verified the exact-head P4A signed delete and disposable teardown. Next, add a signed protected-name denial control with unchanged fixture snapshots. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

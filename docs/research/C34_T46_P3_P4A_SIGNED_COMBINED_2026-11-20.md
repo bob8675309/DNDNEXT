@@ -219,3 +219,18 @@ Use distinct synthetic targets for rollback and success and read postconditions 
 The runner now registers the pinned public RPC before browser startup so PostgREST can refresh its schema cache. It installs the original helpers and synthetic rows after the browser assertions. The inventory fixture uses only the ID and ownership columns consumed by this RPC. The signed success assertion uses the existing `ADMIN` account, and the rollback and denial assertions compare complete fixture snapshots. Exact-head signed execution is pending.
 
 The [P4A run at `c7d01876`](https://github.com/bob8675309/DNDNEXT/actions/runs/47191680203/job/144558584534) stopped in the same-character reload browser case at the immediate `print.isEnabled()` assertion. It never reached the signed delete block. Disposable teardown succeeded. The browser test now waits for the Print button to become enabled after the older request settles, then checks that only the newer request published and that selection remains singular. This accommodates the render timing while retaining the enabled-state assertion and subsequent PDF check. The cause of the observed disabled state and the signed delete outcome still depend on the next exact-head run.
+
+### Signed delete runtime receipt
+
+The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47203711571/job/144602012427) passed at executable commit `931270a6acbbc8c00b1071983929f46e724a0e89`. The decoded log contains these UTC markers on December 3, 2026.
+
+| Time | Observed result |
+| --- | --- |
+| 21:12:22.7266070 | Same-character reload published only the newer Sheet request. |
+| 21:12:40.2988976 | The stubbed browser delete cleared the stale Sheet and reopened the surviving NPC. |
+| 21:12:40.7055842 | Signed non-admin denial, foreign-key rollback and admin inventory/roster cleanup passed against the pinned original delete RPC. |
+| 21:12:42.2674213 | The disposable stack stopped. The cleanup step concluded successfully. |
+
+The signed success target had no child rows. The rollback target had a Sheet row and retained its original character, Sheet, inventory and roster state. The catalog confirmed the four tracked foreign keys, and the rollback exercise covered the Sheet reference. The inventory assertions exercised NPC, merchant and player owner types. They leave the legacy `character`-owned predicate case open. The signed RPC and stubbed browser results provide evidence for separate paths. A browser delete backed by the original RPC for an NPC with dependent records still needs an approved lifecycle contract. Production and release remain on hold.
+
+The next bounded signed control is the original RPC's protected-name guard. Use a synthetic childless target, call as the existing signed Admin, require SQLSTATE `42501` with the protected-character message, and compare the same pre/post snapshots. Trigger-level protection remains outside the installed RPC source slice. Auxiliary workflow runs 47203719723 and 47203722608 reported startup failure.
