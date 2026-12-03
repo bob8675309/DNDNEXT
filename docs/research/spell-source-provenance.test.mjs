@@ -584,3 +584,13 @@ test('the historical Chill Touch block expires at the source’s next turn end',
   assert.ok(turnEnd, 'expected the historical turn-end function');
   assert.match(turnEnd[1], /expiry_trigger='source_turn_end'\s+and source_participant_id=v_p\.id\s+and remaining_target_turn_starts=1[\s\S]*?delete from public\.encounter_timed_effects where id=v_fx\.id;\s*end loop;\s*update public\.encounter_timed_effects\s+set remaining_target_turn_starts=remaining_target_turn_starts-1[^\n]*\s+where encounter_id=v_e\.id\s+and expiry_trigger='source_turn_end'\s+and source_participant_id=v_p\.id\s+and remaining_target_turn_starts>1;/);
 });
+
+test('Chill Touch refreshes one block and checks for an active source conflict', () => {
+  const migration = readFileSync(new URL('../../sql/20260728_07_tactical_chill_touch.sql', import.meta.url), 'utf8');
+  const refresh = migration.match(/on conflict\(participant_id,effect_key\) do update set([\s\S]*?)returning id into v_id;/);
+  assert.ok(refresh, 'expected one effect row per target and effect key');
+  assert.match(refresh[1], /source_participant_id=excluded\.source_participant_id/);
+  assert.match(refresh[1], /remaining_target_turn_starts=excluded\.remaining_target_turn_starts/);
+  assert.match(refresh[1], /expiry_trigger='source_turn_end'/);
+  assert.match(migration, /fx\.participant_id=p_target_id\s+and fx\.effect_key='chill_touch_no_healing'\s+and fx\.remaining_target_turn_starts>0\s+and fx\.source_participant_id is distinct from p_caster_id\s+\) then\s+raise exception 'Overlapping Chill Touch healing locks from different casters remain GM-assisted'/);
+});

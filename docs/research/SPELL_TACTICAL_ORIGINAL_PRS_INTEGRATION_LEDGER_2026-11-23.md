@@ -188,3 +188,7 @@ The pinned legacy v1 cast attaches the helper's result under healing and proceed
 ### Chill Touch healing-block expiry
 
 The pinned Chill Touch migration (dee0539d8f5401af0ed8cdb08891a1db135db1cb) starts the block with two source-turn-end triggers. The end-turn function filters by encounter and source participant, deletes matching effects at one, then decrements matching effects above one. The cast turn end therefore leaves one trigger and the next source turn end removes the effect. The Phase 1Q rollback receipt records decrement, expiry, and restored healing. The offline test pins that order and source selection. Current runtime and recovered-source equivalence remain open.
+
+### Chill Touch recast and effect ownership
+
+The matching public Chill Touch migration (dee0539d8f5401af0ed8cdb08891a1db135db1cb in the candidate, #309 and #312) keys the upsert by target and effect. A successful same-caster recast refreshes the existing row with the source and a new two-trigger duration. The cast checks for a still-active block from a different caster and rejects that overlap as GM-assisted. The offline test pins the upsert and cast guard. It leaves concurrent recast behavior and current runtime acceptance open.

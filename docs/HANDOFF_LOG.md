@@ -611,3 +611,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 783e0c7f523f9854f7505f22ee755b0fb464746f. Provenance, tactical and docs checks passed (46997634850, 46997634845, and 46997634858).
 - Added an offline regression for the historical initial counter, source turn filter, and delete-before-decrement order. Node.js v22.23.5 passed 36 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, trace the historical recast refresh and its source assignment.
+
+## December 2, 2026 Central | Agent C Chill Touch refresh
+
+- Started at verified head 80d529114f521ebe6e8a5674157f4fd4fa6666c6. Provenance, tactical and docs checks passed (47013752458, 47013752442, and 47013752435).
+- Added an offline check for historical refresh ownership and duration and the different-caster overlap guard. Node.js v22.23.5 passed 37 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, compare the Phase 1Q evidence with the same-caster refresh and different-caster overlap source paths.
