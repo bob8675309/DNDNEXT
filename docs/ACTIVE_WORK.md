@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, census mode-only fallback
+
+At base `53056202c451e308b7fa326677172d0d40697b07`, used a synthetic base with the same scanner input path and blob but executable mode. The regular-file tree verifier rejected that mode and the scoped comparison left overlap unresolved. Node 22.23.5 passed the full manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.
+
+Next bounded task: evaluate the research delta's handling of executable mode using an isolated native Git oracle before extending its supported modes.
+
 ## 2026-12-03 Central — Agent B Cloud, census rename fallback
 
 At base `c2c3d84cb95116a1b37d13b9572a6b1735a6ea52`, used a synthetic base with an unchanged blob at a previous eligible path. The pinned head delta reported a removal and addition. The head-only comparison left overlap unresolved even though the destination was an observed scanner input. Node 22.23.5 passed the manifest suite and 2392-file custody check. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypass disabled.

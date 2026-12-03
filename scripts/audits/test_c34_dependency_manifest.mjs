@@ -424,8 +424,14 @@ const historicalCensusDiff = (() => {
    { path: inputPath, status: 'added' },
    { path: removedPath, status: 'removed' },
  ]);
+ const pinnedInput = b.find(({ path }) => path === inputPath);
+ assert.equal(pinnedInput.mode, '100644');
+ const executableBase = b.map(entry => entry === pinnedInput ? { ...entry, mode: '100755' } : entry);
+ assert.equal(nativeTreeOid(executableBase), null);
+ const modeOnlyChanges = deriveTreeDelta(executableBase, b, expected);
+ assert.equal(modeOnlyChanges, null);
  return { head: headId, tree: expected.headTreeOid, changes: diff, truncatedChanges, omittedChanges,
-   inputChanges, addedInputChanges, removedInputChanges, renameChanges };
+   inputChanges, addedInputChanges, removedInputChanges, renameChanges, modeOnlyChanges };
 })();
 
  // Signed trigger scope is not runtime dependency closure. Pin the observed
@@ -2277,3 +2283,10 @@ assert.deepEqual(assessCensusDiffHead(censusRenameDiff), {
   overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
 });
 console.log('Pinned census rename diff: removal and addition leave overlap unresolved');
+
+
+const censusModeOnlyDiff = { ...historicalCensusDiff, changes: historicalCensusDiff.modeOnlyChanges };
+assert.deepEqual(assessCensusDiffHead(censusModeOnlyDiff), {
+  overlaps: null, closureProven: false, bypassAuthorized: false, recommendation: 'full',
+});
+console.log('Pinned census mode-only change: unsupported mode leaves overlap unresolved');
