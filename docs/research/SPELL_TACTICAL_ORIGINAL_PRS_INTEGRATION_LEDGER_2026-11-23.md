@@ -192,3 +192,7 @@ The pinned Chill Touch migration (dee0539d8f5401af0ed8cdb08891a1db135db1cb) star
 ### Chill Touch recast and effect ownership
 
 The matching public Chill Touch migration (dee0539d8f5401af0ed8cdb08891a1db135db1cb in the candidate, #309 and #312) keys the upsert by target and effect. A successful same-caster recast refreshes the existing row with the source and a new two-trigger duration. The cast checks for a still-active block from a different caster and rejects that overlap as GM-assisted. The offline test pins the upsert and cast guard. It leaves concurrent recast behavior and current runtime acceptance open.
+
+### Phase 1Q coverage of refresh and overlap
+
+The Phase 1Q status (public blob c82e4780887e13ba24cfc4d8df04765d17ef527b) records request idempotency, healing prevention, decrement and expiry, and restored healing. Request idempotency is evidence about a repeated request. Refresh requires a successful new cast while the old effect is active, and the status does not record that case. The historical Node validator (f136b8a1e0a27453bd1d738a614d0b5003105b4f) checks for the different-caster rejection message in the migration text. It does not execute that path. The reviewed evidence leaves both fresh-cast cases open at runtime, including whether rejection preserves the existing effect and caster resources.

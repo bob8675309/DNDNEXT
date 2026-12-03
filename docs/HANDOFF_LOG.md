@@ -617,3 +617,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head 80d529114f521ebe6e8a5674157f4fd4fa6666c6. Provenance, tactical and docs checks passed (47013752458, 47013752442, and 47013752435).
 - Added an offline check for historical refresh ownership and duration and the different-caster overlap guard. Node.js v22.23.5 passed 37 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, compare the Phase 1Q evidence with the same-caster refresh and different-caster overlap source paths.
+
+## December 2, 2026 Central | Agent C Chill Touch evidence
+
+- Started at verified head 96b02320c04a05e56d9ae57f93775b6607e836fc. Provenance, tactical, and docs checks passed (47022946325, 47022946256, and 47022946267).
+- Reconciled the Phase 1Q validation status and historical validator with refresh and overlap. Node.js v22.23.5 passed the original validator and 37 provenance tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, trace the historical Healing Word result and resource use when healing is blocked.
