@@ -647,3 +647,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head e0e745986551ef24b94e79e7cd8a6a05cd9b0bfc. Tactical and docs checks passed (47061023224 and 47061023442).
 - Pinned the historical round and turn advancement and next-actor Action reset used by the slot guard. Node.js v22.23.5 passed 40 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, look for a public fixture that records the same actor spending an eligible slot after the round wraps.
+
+## December 3, 2026 Central | Agent C later-round healing evidence
+
+- Started at verified head a8f52da9afe987150497d099240c68d4f3bb2c32. Provenance, tactical, and docs checks passed (47069561674, 47069561822, and 47069561712).
+- Compared existing public Start/Resume and End Turn fixture assertions with the later-round slotted healing case. Recorded the remaining evidence gap. Node.js v22.23.5 passed 40 offline tests. Exact-head CI was pending at authoring. No SQL or signed fixtures ran.
+- Next, compare the two historical healing formulas and how each applies its casting modifier.

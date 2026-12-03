@@ -212,3 +212,7 @@ The Phase 1V rollback summary (public blob 5a638dfb4c24d902c68e36022fe0a7185d997
 ### Turn advancement and the shared slot guard
 
 The Vicious Mockery turn-writer migration (19dfdcbee1d57d6c8e9c0bde1793e8d1ab8af3b7 in the candidate, #309 and #312) advances the initiative position, increments the round on wrap, writes the zero-based position as turn_index, and resets the next participant's Action and Bonus Action. The healing slot guard compares both round and turn index. A prior-round cast therefore falls outside its lookup even when the same actor and turn index recur. The offline test pins these source assignments. A successful later-turn heal with an otherwise eligible slot remains unverified at runtime.
+
+### Later-round slotted healing coverage
+
+The public Start/Resume fixture (714a8cb0bd1fe806016cfcfb6e175869bb45c92c, cases 19–21) encodes a valid Healing Word cast after encounter activation and another after resume. Neither case spans a round wrap with a prior same-caster slot spend. The v13-to-v12 fixture (0a42b8e8ca49b14298912cdc6435dfaad016c21f, case 35) exercises End Turn with a delegated Vicious Mockery cantrip. Its check addresses cast ordering, without a second slotted heal. These are fixture-source observations. Together with the Phase 1V receipt they leave the later-round cast open. A future disposable fixture needs the same actor and turn index in consecutive rounds, adequate slots for both casts, and assertions for the first spend, same-turn denial, and one further spend after the wrap.
