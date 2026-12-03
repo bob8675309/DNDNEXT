@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/forge-10f-item-assignment-client-20261202` |
-| Exact source commit represented by this archive snapshot | `12bda6d3ab062691c6acde54be2a56b072aaaaa3` |
+| Exact source commit represented by this archive snapshot | `0473a15e921bcbbb96c33b011e4266234d5cf591` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): mount ordinary assignments against disposable game service |
-| Files changed relative to main | 435 (157 non-docs; 278 docs) |
-| Last source commit | 4 files (3 non-docs; 1 authored docs) |
+| Last source commit title | test(forge): compose preserved batch status suite with disposable Forge |
+| Files changed relative to main | 436 (158 non-docs; 278 docs) |
+| Last source commit | 3 files (2 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,8 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `.github/workflows/validate-forge-10f-assignment-integration.yml`
 - `docs/research/I2J_FORGE_TRANCHE10F_INTEGRATION_CROSSWALK_2026-12-02.md`
-- `scripts/browser/forge_10f_assignment_signed_dom.jsx`
-- `scripts/integration/tranche10f/mounted_assignment.mjs`
+- `scripts/integration/tranche10f/original_batch_status.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I2_B_OPTION_A_FIRST_SIGNED_FREEZE_SLICE_2026-11-11.md`
 - `docs/I2_B_OPTION_A_SOURCE_WRITER_COVERAGE_2026-11-11.json`
 - `docs/I2_C_OPTION_A_CREATION_SOURCE_WRITER_COVERAGE_2026-11-11.json`
-- … 385 more
+- … 386 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
