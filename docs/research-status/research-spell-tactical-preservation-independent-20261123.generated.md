@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `99221a75587d975b266a92adc65bfd20f56cf936` |
+| Exact source commit represented by this archive snapshot | `a150ea8267c44bfec3682114c3d6036806d86f2a` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): trace Forge class spell assignments |
+| Last source commit title | test(spell): trace historical level-up spell assignments |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
