@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/i2j-clean-main-forge-progression-20261127` |
-| Exact source commit represented by this archive snapshot | `10592422117f77e0ac5db2eff2ac3bd4c6b6ee32` |
+| Exact source commit represented by this archive snapshot | `0d038485b7e08e423b5515b4e443810a2eb845a5` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | test(forge): verify class choice successors in Option A custody |
-| Files changed relative to main | 442 (153 non-docs; 289 docs) |
-| Last source commit | 2 files (1 non-docs; 1 authored docs) |
+| Last source commit title | fix(forge): require proficiency for retained Expertise |
+| Files changed relative to main | 452 (155 non-docs; 297 docs) |
+| Last source commit | 25 files (12 non-docs; 13 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,8 +17,31 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/research/I2J_FORGE_CLASS_CHOICE_RETENTION_2026-12-03.md`
+- `.github/workflows/validate-i2j-clean-main-forge-progression.yml`
+- `components/NewNpcModalV3.js`
+- `components/NpcForgeClassChoiceContext.js`
+- `components/NpcForgeReviewPanel.js`
+- `components/NpcForgeTrainingStepPlayer.js`
+- `components/useNpcForgeController.js`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/I2J_FORGE_EXPERTISE_DEPENDENCY_2026-12-03.md`
+- `docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json`
+- `docs/research/I2J_FORGE_TRANCHE7_SOURCE_2026-11-29.json`
+- `docs/research/I2J_FORGE_TRANCHE8_SOURCE_2026-11-29.json`
+- `docs/research/forge-expertise-prior-sources/10592422-ACTIVE_WORK.md`
+- `docs/research/forge-expertise-prior-sources/10592422-HANDOFF_LOG.md`
+- `docs/research/forge-expertise-prior-sources/10592422-NewNpcModalV3.js.txt`
+- `docs/research/forge-expertise-prior-sources/10592422-NpcForgeClassChoiceContext.js.txt`
+- `docs/research/forge-expertise-prior-sources/10592422-NpcForgeReviewPanel.js.txt`
+- `docs/research/forge-expertise-prior-sources/10592422-NpcForgeTrainingStepPlayer.js.txt`
+- `docs/research/forge-expertise-prior-sources/10592422-useNpcForgeController.js.txt`
+- `scripts/audits/verify_forge_tranche10b.mjs`
 - `scripts/audits/verify_forge_tranche5.mjs`
+- `scripts/browser/forge_ability_scores_dom.jsx`
+- `scripts/browser/verify_forge_ability_scores_dom.mjs`
+- `scripts/integration/i2j/clean-main/prepare-mounted-forge.sh`
+- `scripts/test_forge_class_progression.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -31,6 +54,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/NpcForgeClassChoiceContext.js`
 - `components/NpcForgeClassGuide.js`
 - `components/NpcForgeClassGuideModel.js`
+- `components/NpcForgeReviewPanel.js`
+- `components/NpcForgeTrainingStepPlayer.js`
 - `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/Admin_Character_Creation_Notice_Candidate_2026-11-04.md`
@@ -70,9 +95,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/I1_N_LEGACY_PLAYER_SHEET_AUTHORITY_REVIEW_2026-11-11.md`
 - `docs/I1_N_LEGACY_SHEET_LIVE_SOURCE_CENSUS_2026-11-11.json`
 - `docs/I1_O_CROSS_FAMILY_SIGNED_LEGACY_SHEET_RESEARCH_2026-11-11.md`
-- `docs/I1_P_EARNED_V5_REST_LEGACY_SHEET_RESEARCH_2026-11-11.md`
-- `docs/I2_B_OPTION_A_FIRST_SIGNED_FREEZE_SLICE_2026-11-11.md`
-- … 392 more
+- … 402 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
