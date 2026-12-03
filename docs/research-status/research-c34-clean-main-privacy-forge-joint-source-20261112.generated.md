@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `584c021949ecbc4fd4f50a4d5b15440ac0072df0` |
+| Exact source commit represented by this archive snapshot | `9e58669586d6478f41fef0c70d638ff3b17b6dda` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): scope isolated post-delete P4A case |
+| Last source commit title | docs(c34): trace delete RPC prerequisites in P4A fixture |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
