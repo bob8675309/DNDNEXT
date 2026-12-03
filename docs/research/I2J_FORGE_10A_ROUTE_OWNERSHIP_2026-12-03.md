@@ -1,0 +1,13 @@
+# Tranche 10A route ownership — isolated candidate, December 3 Central
+
+Parent primary Forge: `beb69e4dcea976551e78491a6edb25d121d823f8`. Main observed `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0`. Independent 10F docs head `25553b88e9e9175d314b1ff6a9c36c951f3ecba6`; signed 10F executable `69c0cb72f6ec72f0a0e7055c102f7fbd00485ac1` [passed](https://github.com/bob8675309/DNDNEXT/actions/runs/47139638772/job/144371265581). No cross-branch integration yet.
+
+## Observed RED
+[Primary exact-head signed job 144347301210](https://github.com/bob8675309/DNDNEXT/actions/runs/47132944891/job/144347301210) passed TR10-FORGE, DESTINATION and EDITOR, then failed `route.continue: Route is already handled!` at browser.mjs:86:75. Teardown passed. Earlier Escape-focus and anonymous-manager failures are distinct. The overlapping context-wide and one-shot page routing handlers are a candidate interaction, not a reproduced root cause in isolation.
+
+## Proposed correction
+A single persistent context route retains the original local-origin allowlist, offsite/PDF denial and errors. A per-session one-shot logical claim matches HTTP method, loopback origin, table, character and original filter shape before holding actual signed response bytes. Unrelated requests continue normally. The hold releases in finally; capture and fulfillment failures propagate to the awaited witness. All original late selection, save, logout, signed roles, database and isolation assertions and 10B/10C marker gates remain unchanged. The original browser runner and handoffs are preserved byte-exact in `docs/research/forge-10a-route-prior-sources/`; tranche 7/8 chains append successor identities. The original primary workflow stays untouched; a branch-specific scratch workflow copies its complete 10A job and adds focused tests and custody checks. No assertion retries or skips added. No application files, policies, SQL, maps, hosted services or agent changes.
+
+Focused tests cover GET/PATCH exact method and target, single claim, release timing, non-success responses, delivery failure, action/during failure and timeout. These are synthetic route-unit tests; they are not signed browser acceptance. Exact-head CI and true reproduction/correction remain pending at authoring. No claim that root cause is proven. Dropbox private schema/export metadata and review notice were checked; no private definitions or backup bytes transferred. No production SQL or deployment.
+
+**ONE NEXT:** inspect actual isolated workflow results and original 10A–C markers and teardown. If green, coordinate primary-branch ownership and reconcile 10F source/custody before combined acceptance; if red, diagnose the exact failed assertion without relaxing gates.

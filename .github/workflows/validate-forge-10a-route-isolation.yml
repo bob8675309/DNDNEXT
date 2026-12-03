@@ -1,0 +1,122 @@
+name: Isolated Forge 10A route ownership regression (no production)
+on:
+  push:
+    branches: [agent/forge-10a-route-isolation-20261203]
+permissions:
+  contents: read
+jobs:
+  tranche10a-npc-editor:
+    if: github.ref == 'refs/heads/agent/forge-10a-route-isolation-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_ADMIN_NOTICE_LOCAL_CONFIRM: EPHEMERAL_LOCAL_GOTRUE_ONLY
+      DNDNEXT_TRANCHE10A_CONFIRM: DISPOSABLE_10A_PG17_ONLY
+      DNDNEXT_TRANCHE10A_ROUTE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Route ownership unit tests and preserved source
+        run: |
+          test "$(git hash-object docs/research/forge-10a-route-prior-sources/beb69e4d-browser.mjs.txt)" = 19d83248682cec8c0b9eb8e67362b00e5a1329b8
+          node --check scripts/integration/tranche10a/browser.mjs
+          node --test scripts/audits/test_forge_10a_held_response.mjs
+          node scripts/audits/verify_forge_tranche7_source.mjs
+          node scripts/audits/verify_forge_tranche8.mjs
+      - name: Read only pinned C34 source checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          path: tr10-c34-input
+          persist-credentials: false
+      - name: Read only exact original #345 source
+        uses: actions/checkout@v4
+        with:
+          ref: 4f5f8ff7587aff1a68f21581ad68a4752789f54a
+          path: tr10-original-input
+          persist-credentials: false
+      - name: Validate pinned dependencies and exact source crosswalk
+        run: |
+          node scripts/audits/verify_forge_tranche10a.mjs held tr10-c34-input
+          node scripts/audits/verify_forge_tranche10b.mjs sources tr10-original-input tr10-c34-input
+          node scripts/audits/verify_forge_tranche10c.mjs held tr10-c34-input
+      - name: Install pinned dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install the established isolated Chromium controller
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pr318-browser-tools" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
+          chrome="$(command -v google-chrome || command -v chromium)"
+          test -x "$chrome"
+          if ! command -v pdftotext; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          printf 'PR318_BROWSER_CHROME=%s\nPR318_BROWSER_TOOL_ROOT=%s\n' "$chrome" "$RUNNER_TEMP/pr318-browser-tools" >> "$GITHUB_ENV"
+      - name: Configure isolated Next tree and PostgreSQL 17
+        run: |
+          scratch=$(mktemp -d "$RUNNER_TEMP/tranche10a-XXXXXX")
+          git -C tr10-c34-input archive HEAD | tar -x -C "$scratch"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$scratch/node_modules"
+          printf 'TR10_NEXT_ROOT=%s\n' "$scratch" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/tr10-stack/supabase"
+          cat > "$RUNNER_TEMP/tr10-stack/supabase/config.toml" <<'TOML'
+          project_id = "tranche10a-npc-editor-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable Auth, PostgREST and PostgreSQL 17
+        run: |
+          cd "$RUNNER_TEMP/tr10-stack"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original Forge and notice/editor followed by Profile, Sheet, Story and inventory
+        shell: bash
+        env:
+          DNDNEXT_TRANCHE10B_CONFIRM: DISPOSABLE_10B_PROFILE_ONLY
+          DNDNEXT_TRANCHE10C_CONFIRM: DISPOSABLE_10C_GLOBAL_PROFILE_ONLY
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/tr10-stack" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/tr10-env"
+          source "$RUNNER_TEMP/tr10-env"
+          export DNDNEXT_ADMIN_NOTICE_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_ADMIN_NOTICE_LOCAL_ANON_KEY="$ANON_KEY"
+          command -v pdftotext
+          node scripts/integration/tranche10a/signed.mjs 2>&1 | tee "$RUNNER_TEMP/tr10.log"
+          status=0
+          node scripts/audits/verify_forge_tranche10a.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          node scripts/audits/verify_forge_tranche10b.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          node scripts/audits/verify_forge_tranche10c.mjs markers "$RUNNER_TEMP/tr10.log" || status=1
+          exit "$status"
+      - name: Remove temporary tree and stop isolated services
+        if: always()
+        run: |
+          if [[ "${TR10_NEXT_ROOT:-}" == "$RUNNER_TEMP"/tranche10a-* ]]; then
+            rm -rf -- "$TR10_NEXT_ROOT"
+          fi
+          if [[ -f "$RUNNER_TEMP/tr10-stack/supabase/config.toml" ]]; then
+            cd "$RUNNER_TEMP/tr10-stack"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
+      - name: Verify tranche 10A teardown and active page preservation
+        if: always()
+        run: |
+          containers=$(docker ps -a --filter name=tranche10a-npc-editor-local --format '{{.Names}}')
+          test -z "$containers"
+          if compgen -G "$RUNNER_TEMP/tranche10a-*" > /dev/null; then exit 1; fi
+          test ! -e pages/__tranche10a_npcs.jsx
+          test ! -e pages/admin/__tranche10a_activity.jsx
+          test ! -e pages/__tranche10c_inventory.jsx
+          git diff --exit-code -- pages components utils styles package.json package-lock.json
+          echo '::notice title=Tranche 10A teardown::No tranche 10A project containers remain. Temporary source tree absent and active application files unchanged.'

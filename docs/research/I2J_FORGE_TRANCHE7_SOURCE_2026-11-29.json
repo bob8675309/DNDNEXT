@@ -2135,7 +2135,11 @@
                                         "candidateBlob": "d4dd3f3824afbe0206c0e40eacaff06b05ef852c",
                                         "next": {
                                           "priorCandidatePath": "docs/research/forge-expertise-prior-sources/10592422-ACTIVE_WORK.md",
-                                          "candidateBlob": "1361c6ad5d319c4dbd0c3c9697497e48f5f16b9a"
+                                          "candidateBlob": "1361c6ad5d319c4dbd0c3c9697497e48f5f16b9a",
+                                          "next": {
+                                            "priorCandidatePath": "docs/research/forge-10a-route-prior-sources/beb69e4d-ACTIVE_WORK.md",
+                                            "candidateBlob": "6129021f510548e7eee4dc8f1aedf115a3f38018"
+                                          }
                                         }
                                       }
                                     }
@@ -2211,7 +2215,11 @@
                                         "candidateBlob": "de678d5556d1b1f1614c758423596b7eaa1f8e55",
                                         "next": {
                                           "priorCandidatePath": "docs/research/forge-expertise-prior-sources/10592422-HANDOFF_LOG.md",
-                                          "candidateBlob": "064d6a972a02f9fb2d7fabe8a12439bef9ea284e"
+                                          "candidateBlob": "064d6a972a02f9fb2d7fabe8a12439bef9ea284e",
+                                          "next": {
+                                            "priorCandidatePath": "docs/research/forge-10a-route-prior-sources/beb69e4d-HANDOFF_LOG.md",
+                                            "candidateBlob": "2989059fb4a6968892ff55e5ef80b805c0d0a69a"
+                                          }
                                         }
                                       }
                                     }

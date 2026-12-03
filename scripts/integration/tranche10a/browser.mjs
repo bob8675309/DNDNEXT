@@ -7,6 +7,7 @@ import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { derivePages, managerPage, noticePage } from "./sources.mjs";
+import { createHeldResponseGate } from "./held-response.mjs";
 
 async function port() {
  const server=createServer();
@@ -81,9 +82,13 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   const errors=[];
   const offsite=[];
   const nativePdfResources = new Set();
+  const heldResponses = createHeldResponseGate({localUrl,character});
   await ctx.route("**/*", route=>{
    const requestUrl=new URL(route.request().url());
-   if([origin,localUrl].includes(requestUrl.origin)) return route.continue();
+   if([origin,localUrl].includes(requestUrl.origin)) {
+    const held = heldResponses.claim(route.request());
+    return held ? held(route) : route.continue();
+   }
    // Chromium's own PDF preview loads bundled CSS and scripts. Continue
    // blocking these as before, separately from actual outbound requests.
    const browserHost = requestUrl.protocol + "//" + requestUrl.host;
@@ -123,7 +128,7 @@ export async function runBrowser({root,users,password,character,name,other,getFl
    assert.deepEqual(errors,[]);
    console.log("::notice title=" + label + " browser isolation::No unexpected browser origins or uncaught errors. Blocked native PDF viewer hosts: " + ([...nativePdfResources].join(", ") || "none observed"));
   }
-  return {page,origin,signed,select,rosterOther,rosterTarget,offsite,errors,verifyIsolation};
+  return {page,origin,signed,select,rosterOther,rosterTarget,offsite,errors,verifyIsolation,heldResponses};
  }
  let profileAcceptance=false;
  try{
@@ -194,31 +199,7 @@ export async function runBrowser({root,users,password,character,name,other,getFl
   console.log("PASS TR10-EDITOR: original editor creates, edits and preserves all-false scoped grants; all three old flags protect the stale update.");
 
   async function hold(method, action, during) {
-   const captured=Promise.withResolvers(), delivered=Promise.withResolvers(), release=Promise.withResolvers();
-   const matches=url=>{
-    if(url.origin!==localUrl || url.pathname!=="/rest/v1/character_permissions" ||
-       url.searchParams.get("character_id")!=="eq."+character) return false;
-    return method==="GET" ? url.searchParams.get("order")?.startsWith("created_at")===true :
-     ["can_edit","can_inventory","can_convert"].every(flag=>url.searchParams.has(flag));
-   };
-   const handler=async route=>{
-    try{
-     assert.equal(route.request().method(),method);
-     const response=await route.fetch();
-     assert.ok(response.ok(),"Delayed response must come from signed PostgREST");
-     captured.resolve();
-     await release.promise;
-     await route.fulfill({response});
-     delivered.resolve();
-    }catch(err){captured.reject(err);delivered.reject(err);}
-   };
-   await page.route(matches,handler,{times:1});
-   try {
-    await action();
-    await Promise.race([captured.promise,sleep(15000).then(()=>assert.fail("Timed out holding "+method))]);
-    await during();
-   } finally { release.resolve(); }
-   await delivered.promise;
+   await session.heldResponses.hold(method,action,during);
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   }
   await rosterOther(); await select(other);
