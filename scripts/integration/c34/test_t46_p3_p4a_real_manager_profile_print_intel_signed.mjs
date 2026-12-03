@@ -608,6 +608,86 @@ try{
  console.log("PASS T46-P3-P4A-SWITCH: two signed viewers see distinct per-user class discovery but same GM-curated published clue; no actor cross-cache");
  console.log("PASS T46-P3-P3B-PLAYER: actual current manager renders player-safe NPC+merchant roster and no raw class/XP/GM Story");
 
+ // This browser-only case models a delete reply without changing database rows.
+ const deleteTarget = { id: randomUUID(), name: "T46 Disposable Delete Target" };
+ seed(deleteTarget.id, deleteTarget.name, "npc", false, 0);
+ const deleteKey = "npc:" + deleteTarget.id;
+ const releaseRoster = Promise.withResolvers();
+ const localEndpoint = pathname => url => url.origin === env.DNDNEXT_C34_LOCAL_URL && url.pathname === pathname;
+ const deleteEndpoint = localEndpoint("/rest/v1/rpc/delete_character_v1");
+ const rosterEndpoint = localEndpoint("/rest/v1/rpc/c34_t46_get_npc_manager_roster_v1");
+ const sheetEndpoint = localEndpoint("/rest/v1/character_sheets");
+ const cors = { "access-control-allow-origin": origin };
+ let deleteAcknowledged = false;
+ const stubDelete = async route => {
+  if (route.request().method() === "OPTIONS") {
+   return route.fulfill({ status: 204, headers: {
+    ...cors,
+    "access-control-allow-methods": "POST",
+    "access-control-allow-headers": route.request().headers()["access-control-request-headers"] || "",
+   } });
+  }
+  assert.equal(route.request().method(), "POST");
+  assert.equal(route.request().postDataJSON()?.p_character_id, deleteTarget.id);
+  deleteAcknowledged = true;
+  await route.fulfill({ json: { ok: true, character_id: deleteTarget.id }, headers: cors });
+ };
+ const gateDeleteRoster = async route => {
+  if (!deleteAcknowledged || route.request().method() !== "POST") return route.fallback();
+  const response = await route.fetch({ maxRedirects: 0, timeout: 20000 });
+  assert.ok(response.ok(), "Disposable roster request failed");
+  const rows = await response.json();
+  assert.ok(Array.isArray(rows) && rows.some(row => row.id === deleteTarget.id));
+  await releaseRoster.promise;
+  await route.fulfill({ json: rows.filter(row => row.id !== deleteTarget.id), headers: cors });
+ };
+ const stubDeletedSheet = async route => {
+  const url = new URL(route.request().url());
+  if (!deleteAcknowledged || route.request().method() !== "GET" ||
+      url.searchParams.get("character_id") !== "eq." + deleteTarget.id) return route.fallback();
+  await route.fulfill({ json: null, headers: cors });
+ };
+ await page.evaluate(key => {
+  const url = new URL(window.location.href);
+  url.searchParams.set("focus", key);
+  history.replaceState(history.state, "", url);
+  window.__p4SheetRequests = [];
+ }, deleteKey);
+ await page.route(deleteEndpoint, stubDelete);
+ await page.route(rosterEndpoint, gateDeleteRoster);
+ await page.route(sheetEndpoint, stubDeletedSheet);
+ try {
+  await login("ADMIN");
+  const targetRow = page.locator("button.list-group-item.active").filter({ hasText: deleteTarget.name });
+  await targetRow.waitFor({ timeout: 30000 });
+  await print.waitFor({ timeout: 30000 });
+  const previous = await page.evaluate(key => window.__p4SheetRequests.filter(event =>
+   event.key === key && event.event === "published").at(-1), deleteKey);
+  assert.ok(previous, "Delete target Sheet did not publish before the case");
+  const sheetPanel = page.locator(".csheet");
+  await sheetPanel.getByRole("button", { name: "Edit", exact: true }).click();
+  page.once("dialog", dialog => dialog.accept());
+  await sheetPanel.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.waitForFunction(({ key, previousId }) => window.__p4SheetRequests.some(event =>
+   event.key === key && event.event === "started" && event.requestId > previousId),
+   { key: deleteKey, previousId: previous.requestId }, { timeout: 20000 });
+  assert.ok(deleteAcknowledged);
+  await targetRow.waitFor({ timeout: 20000 });
+  releaseRoster.resolve();
+  await targetRow.waitFor({ state: "detached", timeout: 20000 });
+  await page.getByText("Select an NPC…", { exact: true }).waitFor({ timeout: 20000 });
+  await print.waitFor({ state: "hidden", timeout: 20000 });
+  await page.locator("button.list-group-item").filter({ hasText: "T46 Arcane Scholar" }).click();
+  await print.waitFor({ timeout: 30000 });
+  console.log("PASS T46-P3-P4A-POST-DELETE-UI-STUB: stale selection left no Sheet and the surviving NPC reopened");
+ } finally {
+  releaseRoster.resolve();
+  await page.unroute(sheetEndpoint, stubDeletedSheet);
+  await page.unroute(rosterEndpoint, gateDeleteRoster);
+  await page.unroute(deleteEndpoint, stubDelete);
+ }
+ await logout();
+
  for(const [name,id] of Object.entries(ids))
   assert.equal(canonical(id),snapshots[name],"Canonical sheet/progression changed "+name);
  assert.equal(sql("SELECT to_regprocedure('public._force_depart_on_route_assign()') IS NULL"),"t");

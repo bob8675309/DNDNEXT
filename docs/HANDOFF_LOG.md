@@ -2394,3 +2394,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Added a read-only delete prerequisite catalog observation to the existing disposable P4A runner. Next: verify the exact-head DELETE-CATALOG output before selecting the post-delete fixture approach. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Exact-head P4A confirmed both helpers present and the original delete RPC absent. Next: exercise the post-delete UI ordering with a synthetic target and scoped stub responses in the disposable browser fixture. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Implemented the disposable post-delete browser case with stubs scoped to a synthetic NPC. Next: inspect exact-head CI for POST-DELETE-UI-STUB and existing teardown. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
