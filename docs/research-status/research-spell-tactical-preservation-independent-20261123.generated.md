@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `759267e6cf51c2c945985812ff8fe32225a34749` |
+| Exact source commit represented by this archive snapshot | `42b256f5e98d86350547cbc561645d047aa2ac5a` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): compare historical healing dice formulas |
+| Last source commit title | test(spell): compare healing casting ability sources |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
