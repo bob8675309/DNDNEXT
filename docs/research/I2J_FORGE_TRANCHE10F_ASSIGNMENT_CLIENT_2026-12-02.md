@@ -50,3 +50,9 @@ node --test scripts/browser/verify_forge_10f_assignment_dom.mjs
 The existing tools convention uses esbuild 0.25.12 and playwright-core 1.56.1. No new package, lockfile, workflow, deployment, automation or billing settings were committed. The research branch's own dossier is the continuation record; inherited ACTIVE_WORK and HANDOFF_LOG remain byte-identical to the primary base to preserve custody. Canonical handoff integration remains outstanding rather than risking another pinned-document regression.
 
 **ONE NEXT:** execute all six mounted cases with the normal project dependencies, then review the result and record actual evidence before integrating the test-only contribution. P16–P19 integrated acceptance, original trade compatibility, and production release remain outstanding. No claim of full 10F completion.
+
+## Owner-approved dedicated client CI
+
+Base `ca89c99df81789f7e7272064ef58230b564807f9`; prior docs-only run [47034918302](https://github.com/bob8675309/DNDNEXT/actions/runs/47034918302) passed but did not execute either suite. The owner approved adding a dedicated branch-only workflow to run the eight handler tests and six mounted React/Chromium cases. Workflow: `.github/workflows/validate-forge-10f-assignment-client.yml`. It uses Node 22, the existing lockfile, esbuild 0.25.12, playwright-core 1.56.1 and the installed runner Chromium. Read-only repository access, a ten-minute job timeout, no deployment, no database service, no application credentials, no existing workflow or required-check change. The workflow runs automatically only on this research branch and relevant file changes. New run results are pending; do not infer a pass from workflow creation.
+
+**ONE NEXT:** inspect actual job results and test counts, and record the exact executable commit and any failures. Keep P16–P19 integrated acceptance and trade compatibility outstanding.
