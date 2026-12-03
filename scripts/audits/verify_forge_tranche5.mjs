@@ -29,8 +29,15 @@ if (mode === "historical") {
   console.log("PASS TRANCHE5-HISTORICAL-PROFILE-SOURCE: exact original guards and Profile inputs verified in separate checkout.");
 } else if (mode === undefined) {
   for (const { candidatePath, blob } of manifest.files) assertBlob(candidatePath, blob);
+  const tranche6 = JSON.parse(readFileSync("docs/research/I2J_FORGE_TRANCHE6_SOURCE_2026-11-28.json", "utf8"));
+  const classRetentionPaths = new Set(["components/NewNpcModalV3.js", "components/NpcForgeClassChoiceContext.js"]);
   for (const { path, candidate } of manifest.dependencies) {
-    if (candidate) assertBlob(path, candidate);
+    if (classRetentionPaths.has(path)) {
+      const successor = tranche6.dependencies.find((dependency) => dependency.path === path);
+      assert.equal(successor.candidate, candidate, path);
+      assertBlob(successor.priorCandidatePath, candidate);
+      assertBlob(path, successor.candidateSuccessor);
+    } else if (candidate) assertBlob(path, candidate);
     else assert.throws(() => readFileSync(path), { code: "ENOENT" });
   }
   console.log("PASS FORGE-TRANCHE5-SOURCE: 35 restored exact blobs, five inert workflow archives and 108 inherited source references checked.");
