@@ -1,3 +1,5 @@
+> The T46 P4A fixture includes define both delete helpers but omit an explicit install of the original delete RPC. Next: add a disposable catalog prerequisite observation without changing the installed schema. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Scoped the disposable post-delete case around a separate synthetic NPC so the signed P4A canonical snapshots remain meaningful. Next: trace the checked-in local fixture includes to determine whether original delete RPC dependencies are already installed. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Confirmed the two auxiliary pull_request_target startup failures produced zero jobs at the signed P4A head and the subsequent docs head. GitHub supplied no cause. Next: scope a separate disposable post-delete roster refresh case against the existing signed P4A fixture. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
