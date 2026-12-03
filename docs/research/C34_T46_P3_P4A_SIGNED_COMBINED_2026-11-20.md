@@ -114,3 +114,5 @@ The actor-switch control uses the same synthetic Sheet and two positive grants a
 A two-request fixture holds both synthetic reads, then releases the older one with an error while the newer selection is loading. The older catch and cleanup leave every tracked field intact. The newer request then succeeds and publishes its Sheet. The test controls the reply order in memory, without exercising React scheduling or signed RPCs.
 
 A second case completes the newer synthetic read first and confirms its Sheet and draft publication. The older read then completes with a different Sheet and positive authority responses. The older loader returns null and the complete tracked state remains equal to the snapshot after the newer publication. The controlled reply order tests the in-memory loader. Signed browser behavior remains open.
+
+The overlap fixture also runs two reads for the same character key and actor. Both receive positive authority responses. After the newer request publishes, the older response cannot replace the Sheet or draft even though the active key still matches. This isolates the request generation check in the in-memory loader.

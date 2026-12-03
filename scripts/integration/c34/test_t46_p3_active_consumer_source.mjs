@@ -336,7 +336,7 @@ for (const {
   });
 }
 
-async function startOverlappingSheetRequests() {
+async function startOverlappingSheetRequests(newerId = "newer") {
   const manager = buildManagerWithGuard(buildSecureManagerCandidate(read("pages/npcs.js")));
   const loader = manager.match(/^  const loadSelectedSheet = useCallback\([\s\S]*?^  }, \[\]\);$/m)?.[0];
   const keyHelpers = manager.match(/^const keyOf = [\s\S]*?^};$/m)?.[0];
@@ -350,10 +350,10 @@ async function startOverlappingSheetRequests() {
   const newerRead = Promise.withResolvers();
   const olderStarted = Promise.withResolvers();
   const newerStarted = Promise.withResolvers();
-  const reads = new Map([
-    ["older", { started: olderStarted, reply: olderRead }],
-    ["newer", { started: newerStarted, reply: newerRead }],
-  ]);
+  const reads = [
+    { id: "older", started: olderStarted, reply: olderRead },
+    { id: newerId, started: newerStarted, reply: newerRead },
+  ];
   const loadSheet = runInNewContext(keyHelpers + "\n" + loader + "\nloadSelectedSheet", {
     ...guard,
     useCallback: callback => callback,
@@ -365,7 +365,9 @@ async function startOverlappingSheetRequests() {
       from: () => ({
         select: () => ({
           eq(_column, id) {
-            const { started, reply } = reads.get(id);
+            const request = reads.shift();
+            assert.equal(id, request.id);
+            const { started, reply } = request;
             return { maybeSingle() { started.resolve(); return reply.promise; } };
           },
         }),
@@ -382,8 +384,8 @@ async function startOverlappingSheetRequests() {
 
   const older = loadSheet("npc:older");
   await olderStarted.promise;
-  selectedKeyRef.current = "npc:newer";
-  const newer = loadSheet("npc:newer");
+  selectedKeyRef.current = "npc:" + newerId;
+  const newer = loadSheet(selectedKeyRef.current);
   await newerStarted.promise;
   return { state, older, newer, olderRead, newerRead };
 }
@@ -416,6 +418,19 @@ test("T46-P3-P0: a late successful Sheet response cannot overwrite the newer She
   const newerState = structuredClone(state);
 
   olderRead.resolve({ data: { sheet: { marker: "older synthetic response" } } });
+  assert.equal(await older, null);
+  assert.deepEqual(state, newerState);
+});
+
+test("T46-P3-P0: only the newer request can publish when the character key stays the same", { timeout: 2000 }, async () => {
+  const { state, older, newer, olderRead, newerRead } = await startOverlappingSheetRequests("older");
+  newerRead.resolve({ data: { sheet: syntheticSheet } });
+  assert.equal(await newer, syntheticSheet);
+  assert.deepEqual(state.sheet, syntheticSheet);
+  assert.deepEqual(state.draft, syntheticSheet);
+  const newerState = structuredClone(state);
+
+  olderRead.resolve({ data: { sheet: { marker: "older generation of the same Sheet" } } });
   assert.equal(await older, null);
   assert.deepEqual(state, newerState);
 });

@@ -1,3 +1,5 @@
+> T46 now verifies request generation independently of character selection by holding the key fixed across overlapping reads. Next: review the existing signed P4A fixture for a bounded real-browser same-character reload case without widening the workflow. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > The T46 overlap fixture now verifies that a late successful read cannot overwrite the newer published Sheet or draft. Next: check overlapping requests for the same character to isolate request generation from key matching. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > A delayed failure for an older T46 Sheet request leaves the newer request loading and error-free. Next: test an older successful response arriving after the newer Sheet is visible. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
