@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `3eef3eb97449cf156f4e0a751c2adc4d1cce9928` |
+| Exact source commit represented by this archive snapshot | `003ea3e503b0ad06771c4a4472eb4d7674fa0d71` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): isolate P4A disposable database port |
+| Last source commit title | docs(c34): record signed character-owned inventory receipt |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 5 files (2 non-docs; 3 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,9 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c34-t46-p3-p4a_combined-npc-profile-print-browser.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md`
-- `scripts/integration/c34/test_t46_p3_p4a_real_manager_profile_print_intel_signed.mjs`
 
 ## Research-branch change inventory versus main
 
