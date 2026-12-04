@@ -13,8 +13,9 @@ BEGIN
  THEN RAISE EXCEPTION 'C3.3 writer requires disposable signed Stage 2 and 3'; END IF;
 END $guard$;
 
--- The existing Sheet RPC path is PostgREST upsert under current edit RLS.
-GRANT INSERT(character_id,sheet,updated_at), UPDATE(sheet,updated_at)
+-- PostgREST's upsert includes the unchanged conflict key in its SET list.
+-- This reduced fixture keeps the same editor RLS as the joined 10B fixture.
+GRANT INSERT(character_id,sheet,updated_at), UPDATE(character_id,sheet,updated_at)
  ON public.character_sheets TO authenticated;
 CREATE POLICY c33_fixture_sheet_insert ON public.character_sheets FOR INSERT TO authenticated
  WITH CHECK (private.can_access_character_v1(character_id,'edit'));

@@ -184,6 +184,6 @@ export async function verifyCanonicalProfile({
   await intel.getByText("No progression details discovered.", { exact: true }).waitFor();
   assert.equal(await intel.getByText("Synthetic Scout", { exact: true }).count(), 0);
   console.log("::notice title=C3.3 mounted reader::PASS C33-READ-05: published clue is distinct from per-viewer class discovery and no level or XP is overexposed.");
-  await verifyManagerAndShop({ page, open, surface, managerPage, appOrigin, sql, idLiteral,
-    cid, created, second, creator, editor, gm, inventory, firstName });
+  await verifyManagerAndShop({ page, open, surface, appOrigin, sql, idLiteral,
+    cid, created, second, creator, gm, inventory, firstName });
 }

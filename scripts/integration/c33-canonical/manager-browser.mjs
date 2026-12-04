@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 
-export async function verifyManagerAndShop({ page, open, surface, managerPage, appOrigin,
-  sql, idLiteral, cid, created, second, creator, editor, gm, inventory, firstName }) {
+export async function verifyManagerAndShop({ page, open, surface, appOrigin,
+  sql, idLiteral, cid, created, second, creator, gm, inventory, firstName }) {
   const otherId = idLiteral(second.data);
   const beforeOther = () => sql(`SELECT jsonb_build_array(to_jsonb(c),to_jsonb(s)) FROM public.characters c
     JOIN public.character_sheets s ON s.character_id=c.id WHERE c.id=${otherId}`);
@@ -24,8 +24,11 @@ export async function verifyManagerAndShop({ page, open, surface, managerPage, a
   const narrative = page.waitForResponse(r => r.url().endsWith("/rpc/c34_npc_narrative_save_research_v1"));
   const sheet = page.waitForResponse(r => r.url().includes("/character_sheets?") && r.request().method() === "POST");
   await done.click();
-  assert.ok((await narrative).ok());
-  assert.ok((await sheet).ok());
+  const narrativeReply = await narrative;
+  assert.ok(narrativeReply.ok(), "Signed narrative status " + narrativeReply.status());
+  const sheetReply = await sheet;
+  assert.ok(sheetReply.ok(), "Signed Sheet status " + sheetReply.status() +
+    (sheetReply.ok() ? "" : " " + JSON.stringify(await sheetReply.json())));
   await surface.getByRole("region", { name: "GM dossier" }).getByText("Synthetic revised GM secret").waitFor();
   assert.equal(sql(`SELECT sheet#>>'{personality,traits}' FROM public.character_sheets WHERE character_id=${cid}`), "Synthetic durable Sheet traits");
   assert.equal(sql(`SELECT motivation FROM public.characters WHERE id=${cid}`), "Synthetic durable motivation");
@@ -56,22 +59,46 @@ export async function verifyManagerAndShop({ page, open, surface, managerPage, a
   sql(`UPDATE public.user_profiles SET role='gm' WHERE id=${idLiteral(gm.id)}`);
   console.log("::notice title=C3.3 manager::PASS C33-WRITE-03 same-session GM demotion blocks a pending draft.");
 
+  await open(gm);
+  await surface.getByRole("button", { name: "Sheet & Rolls", exact: true }).click();
+  const template = "**/forms/5E_CharacterSheet_Fillable.pdf";
+  await page.route(template, async route => {
+    const response = await route.fetch();
+    sql(`UPDATE public.characters SET secret='Changed while the PDF is preparing' WHERE id=${cid}`);
+    await route.fulfill({ response });
+  }, { times: 1 });
+  await surface.getByRole("button", { name: "Print Sheet", exact: true }).click();
+  await surface.getByText("Character Sheet print data changed. Refresh before printing.", { exact: true }).waitFor();
+  assert.equal(await page.evaluate(() => window.__c33ProfilePdf), undefined);
+  sql(`UPDATE public.characters SET secret='Synthetic revised GM secret' WHERE id=${cid}`);
+  console.log("::notice title=C3.3 manager::PASS C33-PRINT-01 changed private narrative during PDF preparation produces no stale download.");
+
   await open(creator);
   await managerSheet.getByRole("button", { name: "Edit", exact: true }).click();
   await field("Motivation / Want").fill("Synthetic bound in-flight edit");
   const writerUrl = "**/rest/v1/rpc/c34_npc_narrative_save_research_v1";
   let release;
   let responseArrived;
-  const held = new Promise(resolve => { responseArrived = resolve; });
+  let requestFailed;
+  const held = new Promise((resolve, reject) => {
+    responseArrived = resolve;
+    requestFailed = reject;
+  });
   await page.route(writerUrl, async route => {
-    const response = await route.fetch();
-    const resume = new Promise(resolve => { release = resolve; });
-    responseArrived(response);
-    await resume;
-    await route.fulfill({ response });
+    try {
+      const response = await route.fetch({ timeout: 10000 });
+      const resume = new Promise(resolve => { release = resolve; });
+      responseArrived(response);
+      await resume;
+      await route.fulfill({ response });
+    } catch (error) {
+      requestFailed(error);
+    }
   }, { times: 1 });
   try {
+    const issued = page.waitForRequest(writerUrl);
     await done.click();
+    await issued;
     const result = await held;
     assert.ok(result.ok());
     await page.getByLabel("Selected NPC").selectOption(second.data);
@@ -117,6 +144,20 @@ export async function verifyManagerAndShop({ page, open, surface, managerPage, a
   await page.getByLabel("Selected NPC").selectOption(second.data);
   await surface.getByRole("heading", { name: "Synthetic alternate Profile" }).waitFor();
   assert.equal(await back.count(), 0);
+  assert.equal(commerce(), baseline);
+  await page.getByLabel("Selected NPC").selectOption(merchant);
+  await browse.click();
+  await back.waitFor();
+  const authTab = await page.context().newPage();
+  try {
+    await authTab.goto(appOrigin + "/__c33_canonical_story?id=" + created.data);
+    await authTab.getByRole("button", { name: "End fixture session" }).click();
+    await page.getByText("Sign in to view character profiles.", { exact: true }).waitFor();
+    assert.equal(await back.count(), 0);
+    assert.equal(page.url(), merchantPage);
+  } finally {
+    await authTab.close();
+  }
   assert.equal(commerce(), baseline);
   console.log("::notice title=C3.3 manager::PASS C33-SHOP-01 explicit Profile-to-Shop round trip, selection eviction and inventory/stock preservation.");
 }

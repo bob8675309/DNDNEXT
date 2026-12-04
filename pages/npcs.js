@@ -226,6 +226,7 @@ function NpcManager({ actorId }) {
 
   const [selectedKey, setSelectedKey] = useState(null); // "npc:id" or "merchant:uuid"
   const selectedKeyRef = useRef("");
+  const selectionEpochRef = useRef(0);
   const sheetRequestRef = useRef(0);
   const equipmentRequestRef = useRef(0);
   const notesRequestRef = useRef(0);
@@ -289,6 +290,7 @@ function NpcManager({ actorId }) {
     if (selectedKeyRef.current === normalized) return;
 
     selectedKeyRef.current = normalized;
+    selectionEpochRef.current += 1;
     sheetRequestRef.current += 1;
     equipmentRequestRef.current += 1;
     notesRequestRef.current += 1;
@@ -1596,6 +1598,9 @@ const details = detailsDraft || {};
     tags: Array.isArray(selected?.tags) ? selected.tags : [],
     portraitUrl: selectedPortrait?.url || "",
   };
+  const selectedEpoch = selectionEpochRef.current;
+  const isCurrentSelectedActor = () => alive.current && selectionEpochRef.current === selectedEpoch &&
+    selectedKeyRef.current === selectedKey;
 
   // NOTE: Use a single root element instead of a top-level Fragment.
   // This avoids a class of build failures where a stale/partially-synced file
@@ -2411,7 +2416,7 @@ const details = detailsDraft || {};
                       actionBusyKey={npcSheetActions.busyKey}
                       authorizePrint={c33ProfileCandidate ? () => verifyC33Print(supabase, {
                         actorId, characterId: selected.id, snapshot: managerSnapshot,
-                        isCurrent: () => alive.current && selectedKeyRef.current === selectedKey,
+                        isCurrent: isCurrentSelectedActor,
                       }) : undefined}
                       printProfile={printableProfile}
                       printNotes={notes}
@@ -2419,14 +2424,13 @@ const details = detailsDraft || {};
                         if (!selected) return;
 
                         if (c33ProfileCandidate) {
-                          const isCurrent = () => alive.current && selectedKeyRef.current === selectedKey;
                           await saveC33Manager(supabase, {
-                            actorId, characterId: selected.id, isCurrent, snapshot: managerSnapshot,
+                            actorId, characterId: selected.id, isCurrent: isCurrentSelectedActor, snapshot: managerSnapshot,
                             base: detailsBase, draft: detailsDraft, sheet: nextSheet || {},
                           });
-                          if (!isCurrent()) return;
+                          if (!isCurrentSelectedActor()) return;
                           await loadSelectedSheet(selectedKey, { force: true });
-                          if (isCurrent()) setProfileRevision(value => value + 1);
+                          if (isCurrentSelectedActor()) setProfileRevision(value => value + 1);
                           return;
                         }
 

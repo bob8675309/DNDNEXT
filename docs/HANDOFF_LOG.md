@@ -583,3 +583,7 @@ Exact executable `d12c47140e326a16290e0eed64f08f86365adb70` passed [47254145943]
 ## 2026-12-04 Central — C3.3 canonical manager and merchant
 
 Existing branch base `d459b2f5a163e0c0f2fff08aaab880f12787a9ba`. Verified live main and PDF draft #394 remain separate. The original full manager now composes with the canonical reader, exact T36 scratch narrative writer, #318 permission panel, separate Stage 3 dossier writer, and existing MerchantPanel. Exact signed CI is pending at this receipt. See the [manager dossier](research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md). No hosted SQL, deployment, main merge, map or Town edits or #379 branch changes. **Next task** is the signed canonical Inventory entry and global Profile overlay.
+
+## 2026-12-04 Central — C3.3 manager first signed execution
+
+[Exact job 144830240272](https://github.com/bob8675309/DNDNEXT/actions/runs/47270074070/job/144830240272) at `c58742dae6ac8f996e12142e03069de809456ad5` passed all 26 original privacy markers, the eight original mounted Story/reader witnesses, the T36 request and teardown. The full manager canonical Sheet POST failed in the reduced fixture. PostgREST includes the conflict key in its UPDATE list, so the disposable grant now allows the same conflict key covered by the original joined editor policy. Selection generations also prevent an A→B→A continuation from resuming an old write. **Next action** is exact-head verification of the manager writer, changed PDF data, stale selections and Shop return.
