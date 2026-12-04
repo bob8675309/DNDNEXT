@@ -821,3 +821,22 @@ test('the historical signed Cure Wounds fixture supplies a fixed five-foot dista
     hasLineOfSight: true, distanceFt: 5, coverLevel: 'none',
   });
 });
+
+test('the #317 fixture preserves the #309/#312 Cure Wounds resolver body', () => {
+  const archived = readFileSync(
+    new URL('../../sql/20260730_01_tactical_legacy_attack_spell_hardening.sql', import.meta.url), 'utf8'
+  );
+  const fixture = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const original = archived.match(
+    /create or replace function public\.encounter_cast_spell_v1\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/i
+  );
+  const preserved = fixture.match(
+    /create or replace function public\.encounter_cast_spell_v1_pre_1v\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/i
+  );
+  assert.ok(original && preserved, 'expected both archived resolver definitions');
+  assert.equal(preserved[1], original[1].replace(
+    '  -- Resolve only enough metadata to redirect the legacy Fire Bolt entry point.\n', ''
+  ));
+});

@@ -737,3 +737,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 4b53b77dec45dd98f70cd2bb1a275169d93ad91b. Provenance and preservation passed. Docs-only was cancelled.
 - Verified original #317 job 127485206279 and pinned source for the fixed five-foot input. Job logs returned HTTP 403. Node.js v22.23.5 passed 49 offline tests. No SQL was executed.
 - Next, trace the legacy fixture resolver to the #309/#312 touch-range check.
+
+## December 3, 2026 Central | Agent C Cure Wounds resolver provenance
+
+- Started at 4ffbc43661b9b914836cfba07462173105191b0d. Source contract, docs, and preservation checks passed.
+- Added an offline body comparison between the #317 fixture and #309/#312 Cure Wounds resolver. Node.js v22.23.5 passed 50 checks.
+- Next, pin the Cure Wounds dispatch chain from v9 to the v1 wrapper.

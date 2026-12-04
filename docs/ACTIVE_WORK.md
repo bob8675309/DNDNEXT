@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C Cure Wounds resolver provenance.** The #317 fixture retains the original resolver body with one comment removed. Next, pin the Cure Wounds dispatch chain from v9 to the v1 wrapper.
+
 > **December 3, 2026 Central | Agent C Cure Wounds signed fixture.** The original signed job passed with a fixed five-foot targeting input. Next, trace the legacy fixture resolver to the #309/#312 touch-range check.
 
 > **December 3, 2026 Central | Agent C Cure Wounds touch range.** The offline check traces sight and the five-foot limit to the historical targeting helper. Next, check historical fixtures for a one-hex success and a two-hex rejection.

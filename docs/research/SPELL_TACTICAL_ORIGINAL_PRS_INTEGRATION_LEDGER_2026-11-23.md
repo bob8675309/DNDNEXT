@@ -272,3 +272,7 @@ The candidate and original #309 and #312 carry the same v1 resolver migration bl
 ### Cure Wounds signed fixture coverage
 
 The original #317 [disposable signed-auth job](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279) succeeded at `69e741d7c7d8874c22467e2d30791e30c009ff6e`. GitHub confirms success for the job. The log download returned HTTP 403, so individual output lines could not be rechecked. At that head, the script blob `70c42b593ff0d248be2debbeec149a11c27ba5a3` asserts that a signed Cure Wounds cast on an ally consumes exactly one Action and slot. The fixture blob `a67f3c44c757dde5b18222bdb2d2087172634b05` supplies clear sight and a constant five feet. This covers the five-foot resolver input under signed auth. The offline check pins the fixture input. Real hex geometry and a signed ten-foot rejection remain open.
+
+### Cure Wounds resolver in the signed fixture
+
+The #317 signed job loads the legacy resolver fixture (blob `47f7053a16a756d054feb6772027e311963001ff`). Its public v1 wrapper calls the slot-cast check and delegates to `encounter_cast_spell_v1_pre_1v`. The delegated body matches the #309/#312 v1 migration body after removing one Fire Bolt routing comment, including the sight check, strict five-foot limit, and healing call in that order. The offline comparison covers the full delegated body. The signed fixture still supplies a fixed five-foot targeting result. A signed ten-foot rejection with real geometry remains open.
