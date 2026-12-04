@@ -563,3 +563,7 @@ PDF-only draft [#394](https://github.com/bob8675309/DNDNEXT/pull/394) is based o
 ## 2026-12-03 Central — first canonical Profile execution
 
 [First reader job](https://github.com/bob8675309/DNDNEXT/actions/runs/47252272266/job/144770740863) at `2c85e4057873913f713bc470d0b5bd77b411cd20` passed the original 26-marker matrix and teardown, then recorded a failure in the mounted browser step. Raw logs returned HTTP 403. The local default production build passed 30 pages and the merged Forge regression closure passed 26 Node checks, 32 Chromium scenarios and J169. The follow-up surfaces browser assertions and their locations while preserving failures. **Next action** is to fix only the reproduced reader or fixture issue and recheck exact-head signed CI.
+
+## 2026-12-03 Central — C3.3 revocation fixture reconciliation
+
+[Diagnostic job](https://github.com/bob8675309/DNDNEXT/actions/runs/47252779778/job/144772449763) at `0788c974be35b3a89bc7298f3df0139775431347` passed all original roles, Story, reader cases 01–03 and stale-print rejection, then timed out waiting for a Sheet-only denial after revoking the hidden NPC editor’s only grant. The original read predicate allows a hidden Profile only while an independent qualifying grant remains. The synthetic editor now retains inventory permission through edit revocation, then loses it separately to test full Profile eviction. Teardown passed in the diagnostic job. **Next action** is exact-head validation of both revocation outcomes and the curated-discovery case.

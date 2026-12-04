@@ -28,6 +28,8 @@ export async function verifyCanonicalProfile({
        (${idLiteral(admin.id)},'admin'),(${idLiteral(gm.id)},'gm'),(${idLiteral(dm.id)},'dm');
        INSERT INTO public.character_permissions(character_id,user_id,can_inventory,can_convert)
        VALUES (${cid},${idLiteral(inventory.id)},true,false),(${cid},${idLiteral(converter.id)},false,true);
+       UPDATE public.character_permissions SET can_inventory=true WHERE character_id=${cid}
+         AND user_id=${idLiteral(editor.id)};
        UPDATE public.characters SET tags=ARRAY['player-character'], background='${editorNarrative}',
          secret='${gmSecret}' WHERE id=${cid};
        UPDATE public.characters SET is_hidden=false WHERE id=${idLiteral(second.data)};
@@ -151,10 +153,16 @@ export async function verifyCanonicalProfile({
   await print.evaluate(button => button.click());
   await surface.getByText("Character Sheet print authorization expired.", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => window.__c33ProfilePdf), undefined);
+  await page.bringToFront();
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await surface.getByText("No character sheet is available to this account.", { exact: true }).waitFor();
   assert.equal(await print.count(), 0);
-  console.log("::notice title=C3.3 mounted reader::PASS C33-READ-04: GM export generates a three-page PDF; revoked editor cannot export the cached Sheet.");
+  sql(`UPDATE public.character_permissions SET can_inventory=false WHERE character_id=${cid}
+        AND user_id=${idLiteral(editor.id)}`);
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await page.getByText("Requested character is unavailable.", { exact: true }).waitFor();
+  assert.equal(await surface.count(), 0);
+  console.log("::notice title=C3.3 mounted reader::PASS C33-READ-04: GM PDF passed, edit revocation blocks stale print while inventory retains Profile, and final grant revocation evicts Profile.");
 
   const discoveryPage = appOrigin + "/npcs?focus=npc:" + second.data;
   const intel = surface.getByRole("region", { name: "Discovered character intel" });
