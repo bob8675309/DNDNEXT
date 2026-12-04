@@ -197,6 +197,32 @@ try {
   for (const id of [bulkOne, bulkTwo]) assert.equal(item(id).user_id, recipient.id);
   console.log("PASS C33-INVENTORY-BATCH atomic account transfer and independently signed destination readback");
 
+  // A visible NPC inventory does not imply independent P7 equipment rights.
+  sql("UPDATE public.character_permissions SET can_inventory=true WHERE character_id=" + lit(npc) +
+    " AND user_id=" + lit(owner.id));
+  const setEquipmentGrant = enabled => gm.api.rpc("c34_b14_p6_set_npc_capability_v1", {
+    p_npc_id: npc, p_user_id: owner.id, p_capability: "manage_equipment", p_enabled: enabled,
+  }).then(success);
+  success(await owner.api.from("inventory_items").select("id").eq("id", dagger.id));
+  await show(playerPage, "npc", npc);
+  const delegated = itemCard(playerPage, dagger.item_name);
+  await delegated.waitFor();
+  assert.equal(await delegated.getByRole("button", { name: "Equipped", exact: true }).count(), 0);
+  await setEquipmentGrant(true);
+  await playerPage.evaluate(() => window.dispatchEvent(new Event("focus")));
+  const staleEquip = delegated.getByRole("button", { name: "Equipped", exact: true });
+  await staleEquip.waitFor();
+  const equippedBeforeRevoke = item(dagger.id);
+  await setEquipmentGrant(false);
+  await staleEquip.click();
+  await playerPage.getByText("Equipment-management permission required", { exact: true }).waitFor();
+  assert.deepEqual(item(dagger.id), equippedBeforeRevoke);
+  await playerPage.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await staleEquip.waitFor({ state: "detached" });
+  sql("UPDATE public.character_permissions SET can_inventory=false WHERE character_id=" + lit(npc) +
+    " AND user_id=" + lit(owner.id));
+  console.log("PASS C33-INVENTORY-REVOCATION same browser and actor denied stale P7 equipment permission");
+
   // Hold a real successful response while changing the browser actor and owner.
   await show(gmPage, "npc", npc);
   let hit, release;
@@ -220,6 +246,9 @@ try {
   await itemCard(gmPage, "Canonical batch sword").waitFor();
   assert.equal(await itemCard(gmPage, dagger.item_name).count(), 0);
   assert.equal(item(dagger.id).is_equipped, false);
+  await gmPage.getByRole("button", { name: "Logout", exact: true }).click();
+  await gmPage.waitForURL(next + "/login");
+  assert.equal(await itemCard(gmPage, "Canonical batch sword").count(), 0);
   assert.deepEqual(protectedState(), baseline);
   assert.equal(policy(), beforePolicies);
   assert.deepEqual(errors, []);

@@ -95,15 +95,26 @@ jobs:
           node scripts/integration/tranche10d/signed.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/10d.out"
           node scripts/audits/verify_forge_tranche10d.mjs markers "$INVENTORY_PROJECT/10d.out"
           node scripts/integration/tranche10e/signed.mjs "$INVENTORY_HELD"
-          node scripts/integration/tranche10f/assignment.mjs
-          node scripts/integration/tranche10f/offer_lifecycle.mjs
-          node scripts/integration/tranche10f/mounted_assignment.mjs
-          node scripts/integration/tranche10f/original_batch_status.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/p14.out"
+          run_original() {
+            local name=$1
+            shift
+            if ! node "$@" 2>&1 | tee "$INVENTORY_PROJECT/$name.out"; then
+              local summary
+              summary=$(awk '/^(AssertionError|Error|TypeError|SyntaxError|ReferenceError|ERROR:|  code:|    at file:)/ { print }' "$INVENTORY_PROJECT/$name.out" | tail -8 | tr '\n' ' ' | cut -c1-850)
+              echo "::error title=Original Inventory step $name::$summary"
+              exit 1
+            fi
+            echo "::notice title=Original Inventory step $name::Passed."
+          }
+          run_original assignment scripts/integration/tranche10f/assignment.mjs
+          run_original offer scripts/integration/tranche10f/offer_lifecycle.mjs
+          run_original mounted-assignment scripts/integration/tranche10f/mounted_assignment.mjs
+          run_original p14 scripts/integration/tranche10f/original_batch_status.mjs "$INVENTORY_HELD"
           for marker in LOCAL BULK-PENDING BULK-TERMINAL SINGLE UNMAPPED-RED PLAYER REVOKE GM-CANCEL-RACE ATOMIC CONCURRENT-PARITY SIGNED; do
             grep -q "^PASS P14-$marker:" "$INVENTORY_PROJECT/p14.out"
           done
           grep -q '^PASS TR10F-P14-PRESERVATION:' "$INVENTORY_PROJECT/p14.out"
-          node scripts/integration/tranche10f/joint_consent_creation.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/10f.out"
+          run_original 10f scripts/integration/tranche10f/joint_consent_creation.mjs "$INVENTORY_HELD"
           for marker in OVERLAYS FORGE GIFT BATCH PRESERVATION; do
             grep -q "^PASS TR10F-JOINT-$marker:" "$INVENTORY_PROJECT/10f.out"
           done
@@ -126,11 +137,15 @@ jobs:
           next_pid=$!
           trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
           curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3175/__c33_inventory_signin
-          node scripts/integration/c33-canonical/inventory-writer-browser.mjs | tee "$INVENTORY_PROJECT/mounted.out"
-          for marker in ORDINARY FORGE CONSENT BATCH ISOLATION; do
+          if ! node scripts/integration/c33-canonical/inventory-writer-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/mounted.out"; then
+            summary=$(awk '/^(PASS |AssertionError|Error|TypeError|SyntaxError|ReferenceError|  code:|    at file:)/ { print }' "$INVENTORY_PROJECT/mounted.out" | tail -8 | tr '\n' ' ' | cut -c1-1200)
+            echo "::error title=Canonical Inventory browser witness::$summary"
+            exit 1
+          fi
+          for marker in ORDINARY FORGE CONSENT BATCH REVOCATION ISOLATION; do
             grep -q "^PASS C33-INVENTORY-$marker" "$INVENTORY_PROJECT/mounted.out"
           done
-          echo '::notice title=Canonical Inventory mounted::Account/NPC/merchant equipment and ownership, Forge offer, manager accept/decline, sender cancel, account batch and actor isolation passed.'
+          echo '::notice title=Canonical Inventory mounted::Account and NPC equipment, account and merchant deletion, Forge offer, manager accept/decline, sender cancel, account batch and actor isolation passed.'
       - name: Verify cleanup and source preservation
         if: always() && env.INVENTORY_PROJECT != ''
         run: |
