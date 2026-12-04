@@ -1,3 +1,5 @@
+> **2026-12-03 Central — C3.3 independent PDF consolidation.** Exact original PDF layout and visual regression, based on merged Forge main. [Source custody and review](research/C33_PDF_CONSOLIDATION_2026-12-03.md). **Next action** is draft review of the PDF-only slice after exact-head visual and production build checks.
+
 > **2026-12-03 Central — PR #393 conditional merge approval.** Independent review confirmed the ten exact accepted Forge blobs and actual signed evidence at `62c189c2`. The owner approved merge after remaining gates. Documentation-only receipt corrects explicit next-action wording. **Next action:** verify revised exact head and trusted continuity/source gates before normal merge. #345 and #379 remain held.
 
 > **2026-12-03 Central — Forge core main-based consolidation.** Exact ten-file Forge corrections and their focused regression closure extracted from canonical research onto current main. [Scope, preimages and release review](research/I2J_FORGE_CORE_MAIN_CONSOLIDATION_2026-12-03.md). **ONE NEXT** · independent owner review of the draft and exact-head checks before any merge.
