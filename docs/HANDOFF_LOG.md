@@ -2430,3 +2430,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Moved the disposable P4A database to port 55462 and added a listener check to the existing job. Next, verify startup, signed inventory deletion and teardown at the executable head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Verified signed character-owned inventory deletion and teardown on the dedicated P4A port. Next, trace the browser outcome for a signed delete rejected by a dependent-record constraint. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Traced the NPC delete error path and identified the observable alert, selection and roster assertions. Next, add the signed browser rejection case using the existing seeded NPC with a Sheet. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
