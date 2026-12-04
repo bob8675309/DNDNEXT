@@ -657,3 +657,7 @@ Prior adapter 2528555: 11/11 Node passed; signed job 145325467075 failed at occu
 ## 2026-12-04 Central — B10 UUID default reconciliation
 
 Prior e90f1d95 job 145350143986 retained all six B8 witnesses and commerce/Inventory, failed before B10 install at omitted UUID default, cleanup passed. Source-pin historical merchant fixture, restore only missing stock ID default in disposable transaction with B10, assert row fingerprint/direct DML unchanged and require UUID marker. Eight manual witnesses pending. No production/agent changes or private transfer.
+
+## 2026-12-04 Central — B10 accepted; mounted manual subset
+
+2db4386 job 145356491351 passed eight B10, six B8 and retained Commerce/Inventory, teardown. Owner narrow private-source approval acknowledged; no safe private executable route established, no transfer. Separate disposable stock flag and actual non-map Shop manager controls with signed role, raw snapshots, serialized/uncertain guards and four mounted witnesses; exact-head CI pending. No reroll/bulk/wallet admin/travel, production or agent changes.

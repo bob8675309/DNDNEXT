@@ -1,0 +1,106 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { createClient } from "@supabase/supabase-js";
+const origin="http://127.0.0.1:54321",next="http://127.0.0.1:3177";
+for(const [k,v] of Object.entries({CI:"true",GITHUB_ACTIONS:"true",PGHOST:"127.0.0.1",PGPORT:"54322",PGUSER:"postgres",PGDATABASE:"postgres",DNDNEXT_TRANCHE10D_URL:origin,DNDNEXT_TRANCHE10D_CONFIRM:"DISPOSABLE_10D_PG17_ONLY",NEXT_PUBLIC_C33_STOCK_WRITER:"disposable"}))assert.equal(process.env[k],v,k);
+assert.ok(!process.env.PGSERVICE&&!process.env.PGHOSTADDR);
+const sql=input=>execFileSync("psql",["-XqAt","-v","ON_ERROR_STOP=1"],{input,encoding:"utf8",timeout:60000}).trim();
+const q=value=>"'"+String(value).replaceAll("'","''")+"'";
+const ok=result=>{assert.ifError(result.error);return result.data;};
+async function actor(label,role){
+ const client=createClient(origin,process.env.DNDNEXT_TRANCHE10D_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const email="stock-mount-"+randomUUID()+"@example.invalid",password=randomUUID()+"-B9!";
+ ok(await client.auth.signUp({email,password}));
+ const {user}=ok(await client.auth.signInWithPassword({email,password}));
+ sql("INSERT INTO public.user_profiles VALUES ("+q(user.id)+","+q(role)+");INSERT INTO public.players(user_id,name) VALUES ("+q(user.id)+","+q(label)+");INSERT INTO public.player_wallets(user_id,gp) VALUES ("+q(user.id)+",30);");
+ return {id:user.id,email,password,client};
+}
+const gm=await actor("Mounted stock GM","gm"),buyer=await actor("Mounted stock Buyer","player");
+const seller=randomUUID(),other=randomUUID(),item=randomUUID(),untouched=randomUUID();
+sql("INSERT INTO public.characters(id,name,kind,state,is_hidden,storefront_enabled) VALUES ("+q(seller)+",'Mounted Stock Seller','merchant','moving',false,true),("+q(other)+",'Mounted Other Seller','merchant','resting',false,true);"+
+ "INSERT INTO public.character_stock(id,character_id,display_name,qty,price_gp,card_payload) VALUES ("+q(item)+","+q(seller)+",'Mounted Test Sword',3,5,'{}'),("+q(untouched)+","+q(other)+",'Untouched Item',2,5,'{}');");
+const preserved=()=>sql("SELECT jsonb_build_array((SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM pg_policies t WHERE tablename='inventory_items'),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.character_sheets t),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.character_backstory_secrets t),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.locations t),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.inventory_items t WHERE owner_type='character'),(SELECT to_jsonb(t) FROM public.character_stock t WHERE id="+q(untouched)+"),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.characters t))");
+const baseline=preserved();
+const qty=id=>sql("SELECT coalesce((SELECT qty::text FROM public.character_stock WHERE id="+q(id)+"),'gone')");
+const {chromium}=createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT,"stock-anchor.cjs"))("playwright-core");
+const browser=await chromium.launch({executablePath:process.env.FORGE_BROWSER_CHROME,args:["--no-sandbox","--disable-dev-shm-usage"]});
+const context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage();
+const posts=[],raw=[],errors=[],offsite=[];
+page.on("pageerror",e=>errors.push(e.message));
+page.on("dialog",dialog=>dialog.accept());
+await context.route("**/*",async route=>{
+ const url=new URL(route.request().url()),method=route.request().method();
+ if(url.origin===origin&&url.pathname==="/rest/v1/rpc/record_site_visit_v1")return route.abort();
+ if(url.origin===origin&&url.pathname.includes("/rpc/c34_t46_manage_")&&method==="POST")posts.push(url.pathname);
+ if(url.origin===origin&&url.pathname==="/rest/v1/character_stock"&&!["GET","HEAD"].includes(method))raw.push(method);
+ if(url.origin===origin||url.origin===next)return route.continue();
+ if(!(url.origin==="https://cdn.jsdelivr.net"&&url.pathname.startsWith("/npm/bootstrap@5.3.2/dist/")))offsite.push(url.origin);
+ return route.abort();
+});
+const dialog=page.getByRole("dialog",{name:"Character profile",exact:true});
+const tools=dialog.getByRole("region",{name:"Canonical stock management"});
+async function signIn(who){
+ await page.goto(next+"/__c33_inventory_signin");
+ await page.getByLabel("Fixture email").fill(who.email);
+ await page.getByLabel("Fixture password").fill(who.password);
+ await page.getByRole("button",{name:"Start fixture session"}).click();
+ await page.waitForFunction(id=>document.querySelector("main output")?.textContent===id,who.id);
+ await page.goto(next+"/inventory?ownerType=player&ownerId="+who.id,{waitUntil:"domcontentloaded"});
+ await page.getByRole("heading",{name:"Inventory List"}).waitFor();
+}
+async function open(id){
+ await page.evaluate(characterId=>window.dispatchEvent(new CustomEvent("dndnext:open-npc-profile",{detail:{characterId}})),id);
+ await dialog.getByRole("button",{name:"Let me browse your wares."}).click();
+}
+const completed=()=>dialog.getByText("Stock change completed.",{exact:true}).waitFor();
+async function ready(name){await page.waitForFunction(text=>[...document.querySelectorAll('[aria-label="Canonical stock management"] button')].some(b=>b.textContent===text&&!b.disabled),name);}
+try{
+ await signIn(gm);await open(seller);
+ await tools.waitFor();
+ assert.equal(await dialog.getByRole("button",{name:"Merchant tools",exact:true}).count(),0);
+ await ready("Increase quantity");
+ await tools.getByRole("button",{name:"Increase quantity"}).click();await completed();await ready("Decrease quantity");assert.equal(qty(item),"4");
+ await tools.getByRole("button",{name:"Decrease quantity"}).click();await completed();await ready("Increase quantity");
+ await tools.getByLabel("Absolute stock quantity").fill("3");
+ await ready("Set quantity");await tools.getByRole("button",{name:"Set quantity"}).click();await completed();await ready("Increase quantity");assert.equal(qty(item),"3");
+ await tools.getByLabel("Stock name").fill("Mounted Manual Potion");
+ await tools.getByLabel("Stock price GP").fill("2");
+ await tools.getByLabel("Stock quantity",{exact:true}).fill("2");
+ await tools.getByLabel("Stock JSON payload").fill('{"item_type":"Potion","name":"Mounted Manual Potion"}');
+ await tools.getByRole("button",{name:"Add manual stock"}).click();await completed();
+ const created=sql("SELECT id FROM public.character_stock WHERE character_id="+q(seller)+" AND display_name='Mounted Manual Potion'");
+ assert.equal(qty(created),"2");
+ await dialog.getByRole("option",{name:/Mounted Manual Potion/i}).click();
+ await ready("Remove stock row");await tools.getByRole("button",{name:"Remove stock row"}).click();await completed();await ready("Increase quantity");assert.equal(qty(created),"gone");
+ assert.equal(posts.length,5);
+ console.log("PASS C33-STOCK-BROWSER-MOUNT actual canonical Shop quantity/add/remove, signed readback and no legacy tools");
+ await dialog.getByRole("option",{name:/Mounted Test Sword/i}).click();
+ await tools.getByLabel("Absolute stock quantity").fill("8");
+ assert.equal(ok(await buyer.client.rpc("buy_from_merchant",{p_merchant_id:seller,p_stock_uuid:item,p_qty:1})),1);
+ await tools.getByRole("button",{name:"Set quantity"}).click();
+ await dialog.getByText(/Stock changed. Refresh shop/).waitFor();
+ assert.equal(posts.length,6);assert.equal(qty(item),"2");
+ assert.equal(await tools.getByRole("button",{name:"Set quantity"}).isDisabled(),true);
+ await dialog.getByRole("button",{name:"Refresh shop"}).click();
+ await ready("Set quantity");await tools.getByRole("button",{name:"Set quantity"}).click();await completed();await ready("Dump complete stock");assert.equal(qty(item),"8");
+ assert.equal(posts.length,7);
+ await tools.getByRole("button",{name:"Dump complete stock"}).click();await completed();await ready("Add manual stock");assert.equal(qty(item),"gone");assert.equal(qty(untouched),"2");assert.equal(posts.length,8);
+ console.log("PASS C33-STOCK-BROWSER-CONFLICT stale SET exactly one POST, explicit refresh/retry, complete shelf dump scoped");
+ sql("UPDATE public.user_profiles SET role='player' WHERE id="+q(gm.id));
+ await tools.getByRole("button",{name:"Add manual stock"}).click();
+ await dialog.getByText(/Stock change rejected \(42501\)/).waitFor();
+ await tools.waitFor({state:"detached"});
+ assert.equal(posts.length,9);
+ assert.equal(sql("SELECT count(*) FROM public.character_stock WHERE character_id="+q(seller)),"0");
+ await signIn(buyer);await open(other);await dialog.getByRole("option",{name:/Untouched Item/i}).waitFor();
+ assert.equal(await tools.count(),0);
+ console.log("PASS C33-STOCK-BROWSER-REVOKE same-session demotion denies write, role projection removes controls, player no controls");
+ assert.equal(sql("SELECT gp FROM public.player_wallets WHERE user_id="+q(buyer.id)),"25");
+ const received=ok(await buyer.client.from("inventory_items").select("id,user_id").eq("user_id",buyer.id).filter("card_payload->>stock_id","eq",item));
+ assert.equal(received.length,1);assert.equal(received[0].user_id,buyer.id);
+ assert.equal(preserved(),baseline);assert.deepEqual(raw,[]);assert.deepEqual(errors,[]);assert.deepEqual(offsite,[]);
+ console.log("PASS C33-STOCK-BROWSER-PRESERVATION exact request count, no raw DML, buyer delivery and protected rows");
+}finally{await browser.close();}

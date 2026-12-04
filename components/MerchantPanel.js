@@ -8,6 +8,7 @@ import {
   useRef,
 } from "react";
 import MerchantStorefrontView from "./MerchantStorefrontView";
+import C33MerchantStockControls from "./C33MerchantStockControls";
 import useWallet from "../utils/useWallet";
 import { useC33MerchantCommerce } from "../utils/useC33MerchantCommerce";
 import { supabase } from "../utils/supabaseClient";
@@ -43,11 +44,12 @@ export default function MerchantPanel({
   presentation = "map",
   readOnly = false,
   commerceActor = null,
+  commerceStockWriter = false,
 }) {
   const { uid, gp: legacyGp, loading: legacyWalletLoading, refresh: refreshWallet } =
     useWallet(undefined, { enabled: !readOnly });
 
-  const commerce = useC33MerchantCommerce(commerceActor, merchant?.id);
+  const commerce = useC33MerchantCommerce(commerceActor, merchant?.id, commerceStockWriter && presentation === "profile");
   const canBuy = !readOnly || Boolean(commerceActor);
   const gp = commerceActor ? commerce.gp : legacyGp;
   const walletLoading = commerceActor ? commerce.loading : legacyWalletLoading;
@@ -932,7 +934,9 @@ export default function MerchantPanel({
       notice={(commerceActor ? commerce.notice : notice)?.message || ""}
       noticeKind={(commerceActor ? commerce.notice : notice)?.kind || "success"}
       onDismissNotice={commerceActor ? commerce.clearNotice : () => setNotice(null)}
-      beforeMain={adminConsole}
+      beforeMain={commerceActor && commerceStockWriter && presentation === "profile" && commerce.canManageStock ? (
+        <C33MerchantStockControls commerce={commerce} row={stock.find(row => row.id === selectedCard?.id)} />
+      ) : adminConsole}
       sceneStyle={hasVideo ? undefined : { "--merchant-bg": "url(" + bgUrl + ")" }}
       sceneMedia={hasVideo ? <div className="merchant-bg-video-wrap"><video ref={videoRef} className="merchant-bg-video" src={videoUrl} playsInline loop={false} /></div> : null}
       theme={theme}
@@ -962,7 +966,7 @@ export default function MerchantPanel({
       ]}
       actionLabel={canBuy && selectedCard ? (commerce.busy || busyId === selectedCard.id ? "Purchasing…" : selectedCard._qty <= 0 ? "Sold out" : "Buy for " + selectedCard._price_gp + " gp") : ""}
       actionDisabled={!selectedCard || busyId === selectedCard?.id || selectedCard?._qty <= 0 ||
-        (Boolean(commerceActor) && (commerce.busy || commerce.loading || commerce.uncertain || Boolean(commerce.err)))}
+        (Boolean(commerceActor) && (commerce.busy || commerce.loading || commerce.uncertain || commerce.transactionHeld || Boolean(commerce.err)))}
       onAction={canBuy ? handleBuy : undefined}
     />
   );

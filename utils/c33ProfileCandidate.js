@@ -33,3 +33,14 @@ function disposableCommerceEnabled() {
 }
 
 export const c33CommerceCandidate = disposableCommerceEnabled();
+
+function disposableStockEnabled() {
+  try {
+    return c33CommerceCandidate && process.env.NEXT_PUBLIC_C33_STOCK_WRITER === "disposable";
+  } catch (error) {
+    if (error instanceof ReferenceError) return false;
+    throw error;
+  }
+}
+
+export const c33StockWriterCandidate = disposableStockEnabled();
