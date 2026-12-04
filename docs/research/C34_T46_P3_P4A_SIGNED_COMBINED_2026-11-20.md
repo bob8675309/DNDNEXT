@@ -254,3 +254,11 @@ This verifies both independent protection conditions in the signed RPC. Direct t
 At this executable head, exact-source integration and tactical spell preservation workflow runs 47242232050 and 47242231999 were cancelled. Handoff continuity and full source inheritance runs 47242235106 and 47242232970 reported startup failure.
 
 The signed success case now seeds a synthetic `character`-owned row for the deletable target. It expects three inventory deletions and compares the remaining rows against the original snapshot, including the same-owner `player` row and other-owner controls. This exercises the delete predicate under the disposable inventory shape. The P1.3 legacy insertion-check result still governs the separate fixture that preserves both ownership checks. Exact-head signed execution is pending.
+
+### Character-owned inventory CI startup failure
+
+The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47264511769/job/144811754050) at executable commit `5b69de25c68d344dc9714ba3b93850e8f38abd9b` failed on December 4, 2026 at `04:10:34.5334436Z`. Docker reported that host port `54322/tcp` was already in use while starting the disposable database container. The cleanup step succeeded. The job stopped before fixture installation and signed assertions, and its log did not identify the port owner.
+
+The last verified signed delete remains executable commit `fdb144dc4bb2907bae9e741c043e4b2185576357`, which covered the two protection guards, rollback and deletion of NPC and merchant inventory. The character-owned row and three-row delete count at `5b69de25` still need signed execution. At that head, exact-source integration, tactical spell preservation, docs and signed Story/inventory passed. Handoff continuity and the full source inheritance audit reported startup failure.
+
+The workflow sets `54322` in the job environment, the generated Supabase config and its shell guard. The signed runner checks the same port independently. Reconcile the CI port conflict before another signed attempt. Any port change must account for all four locations while retaining the disposable loopback checks.

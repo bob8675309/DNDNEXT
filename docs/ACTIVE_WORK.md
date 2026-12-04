@@ -1,3 +1,5 @@
+> Recorded the exact-head P4A startup failure on occupied port 54322. Next, reconcile runner port ownership before verifying the character-owned inventory assertion. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Extended the signed delete success case to cover character-owned inventory under the reduced fixture. Next, verify the SIGNED-DELETE marker and teardown at the executable head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Verified the exact-head signed fixed-ID denial, existing delete controls and teardown. Next, exercise the character-owned inventory predicate under the reduced disposable shape. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
