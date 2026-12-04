@@ -118,7 +118,7 @@ async function signIn(page, who) {
   await page.getByLabel("Fixture email").fill(who.email);
   await page.getByLabel("Fixture password").fill(who.password);
   await page.getByRole("button", { name: "Start fixture session" }).click();
-  await page.locator("output").getByText(who.id, { exact: true }).waitFor();
+  await page.waitForFunction(id => document.querySelector("main output")?.textContent === id, who.id);
 }
 async function show(page, type, id) {
   await page.goto(next + "/inventory?ownerType=" + type + "&ownerId=" + id);

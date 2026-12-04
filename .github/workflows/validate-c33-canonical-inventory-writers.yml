@@ -94,19 +94,20 @@ jobs:
           test -x "$FORGE_BROWSER_CHROME"
           npm install --prefix "$FORGE_BROWSER_TOOL_ROOT" --no-audit --no-fund --no-save --package-lock=false esbuild@0.25.12 playwright-core@1.56.1
           cd "$INVENTORY_FIXTURE"
-          node scripts/integration/tranche10d/signed.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/10d.out"
+          node scripts/integration/tranche10d/signed.mjs "$INVENTORY_HELD" |
+            tee "$INVENTORY_PROJECT/10d.out" | sed 's/^::notice /NOTICE /'
           node scripts/audits/verify_forge_tranche10d.mjs markers "$INVENTORY_PROJECT/10d.out"
-          node scripts/integration/tranche10e/signed.mjs "$INVENTORY_HELD"
+          node scripts/integration/tranche10e/signed.mjs "$INVENTORY_HELD" | sed 's/^::notice /NOTICE /'
           run_original() {
             local name=$1
             shift
-            if ! node "$@" 2>&1 | tee "$INVENTORY_PROJECT/$name.out"; then
+            if ! node "$@" 2>&1 | tee "$INVENTORY_PROJECT/$name.out" | sed 's/^::notice /NOTICE /'; then
               local summary
               summary=$(awk '/^(AssertionError|Error|TypeError|SyntaxError|ReferenceError|ERROR:|  code:|    at file:)/ { print }' "$INVENTORY_PROJECT/$name.out" | tail -8 | tr '\n' ' ' | cut -c1-850)
               echo "::error title=Original Inventory step $name::$summary"
               exit 1
             fi
-            echo "::notice title=Original Inventory step $name::Passed."
+            printf "Original Inventory step %s passed.\n" "$name"
           }
           run_original assignment scripts/integration/tranche10f/assignment.mjs
           run_original offer scripts/integration/tranche10f/offer_lifecycle.mjs
@@ -120,6 +121,7 @@ jobs:
           for marker in OVERLAYS FORGE GIFT BATCH PRESERVATION; do
             grep -q "^PASS TR10F-JOINT-$marker:" "$INVENTORY_PROJECT/10f.out"
           done
+          echo '::notice title=Original Inventory sequence::Existing 10D, 10E, assignments, gifts, P14 and P16/P18 acceptance gates passed on the pinned sources.'
       - name: Exercise the actual Next Inventory page
         run: |
           set -euo pipefail
@@ -131,16 +133,18 @@ jobs:
           export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
           export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
           export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
-          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/inventory-writer-read-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/inventory-writer-read-fixture.sql ||
+            { echo '::error title=Canonical Inventory fixture::Next read-side fixture could not be installed.'; exit 1; }
           route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
           test ! -e "$route"
           cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
           node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3175 > "$INVENTORY_PROJECT/next.log" 2>&1 &
           next_pid=$!
           trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
-          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3175/__c33_inventory_signin
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3175/__c33_inventory_signin ||
+            { echo '::error title=Canonical Inventory Next startup::Fixture route failed its loopback readiness check.'; exit 1; }
           if ! node scripts/integration/c33-canonical/inventory-writer-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/mounted.out"; then
-            summary=$(awk '/^(PASS |AssertionError|Error|TypeError|SyntaxError|ReferenceError|  code:|    at file:)/ { print }' "$INVENTORY_PROJECT/mounted.out" | tail -8 | tr '\n' ' ' | cut -c1-1200)
+            summary=$(awk '/^(PASS |AssertionError|Error|TypeError|SyntaxError|ReferenceError|TimeoutError|  code:|    at file:)/ { print }' "$INVENTORY_PROJECT/mounted.out" | tail -8 | tr '\n' ' ' | cut -c1-1200)
             echo "::error title=Canonical Inventory browser witness::$summary"
             exit 1
           fi
