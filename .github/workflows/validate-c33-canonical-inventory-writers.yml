@@ -200,7 +200,7 @@ jobs:
             exit 1
           fi
           for marker in RED SOURCE; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce-source.out"; done
-          for marker in TRANSACTION MOUNT TRANSPORT; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
+          for marker in TRANSACTION MOUNT READS TRANSPORT SESSION PRESERVATION; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
           echo '::notice title=Canonical Commerce signed::Source RED, T29 wallet, guarded B2 settlement, concurrent buyers, and actual Profile Shop with readback failure and transport uncertainty passed.'
       - name: Verify cleanup and source preservation
         if: always() && env.INVENTORY_PROJECT != ''

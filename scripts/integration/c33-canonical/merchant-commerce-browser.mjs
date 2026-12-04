@@ -97,7 +97,24 @@ const { chromium } = createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT
 const browser = await chromium.launch({ executablePath: process.env.FORGE_BROWSER_CHROME,
   args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const errors = [], offsite = [];
-let purchases = 0, failWallet = false, dropPurchase = false;
+let purchases = 0, failWallet = false, dropPurchase = false, missingOnce = false;
+const holds = new Map();
+function holdOnce(pathname) {
+  const taken = Promise.withResolvers();
+  const released = Promise.withResolvers();
+  holds.set(pathname, { taken, released });
+  return { ready: taken.promise, release: released.resolve };
+}
+async function waitForHolds(...responses) {
+  let timer;
+  try {
+    await Promise.race([Promise.all(responses.map(response => response.ready)), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Error("Expected genuine commerce response was not observed.")), 12000);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 const context = await browser.newContext({ serviceWorkers: "block" });
 const page = await context.newPage();
 page.on("pageerror", error => errors.push(error.message));
@@ -106,6 +123,10 @@ await context.route("**/*", async route => {
   if (url.origin === origin && url.pathname === "/rest/v1/rpc/record_site_visit_v1") return route.abort();
   if (url.origin === origin && url.pathname.endsWith("/buy_from_merchant")) {
     purchases++;
+    if (missingOnce) {
+      missingOnce = false;
+      return route.fulfill({ status: 404, json: { code: "PGRST202", message: "Fixture purchase endpoint missing" } });
+    }
     if (dropPurchase) {
       const outcome = await route.fetch({ maxRetries: 0, maxRedirects: 0 });
       assert.ok(outcome.ok());
@@ -115,6 +136,21 @@ await context.route("**/*", async route => {
   if (url.origin === origin && url.pathname.endsWith("/wallet_get") && failWallet && purchases > 0) {
     failWallet = false;
     return route.fulfill({ status: 503, json: { message: "Controlled failed wallet readback" } });
+  }
+  const held = url.origin === origin ? holds.get(url.pathname) : null;
+  if (held) {
+    holds.delete(url.pathname);
+    try {
+      const response = await route.fetch({ maxRedirects: 0, maxRetries: 0 });
+      assert.ok(response.ok());
+      held.taken.resolve();
+      await held.released.promise;
+      await route.fulfill({ response });
+    } catch (error) {
+      held.taken.reject(error);
+      throw error;
+    }
+    return;
   }
   if (url.origin === next || url.origin === origin) return route.continue();
   if (!(url.origin === "https://cdn.jsdelivr.net" && url.pathname.startsWith("/npm/bootstrap@5.3.2/dist/"))) offsite.push(url.origin);
@@ -127,12 +163,15 @@ async function open(id) {
   })), id);
   await dialog.getByRole("button", { name: "Let me browse your wares." }).click();
 }
+async function signIn(target, who) {
+  await target.goto(next + "/__c33_inventory_signin");
+  await target.getByLabel("Fixture email").fill(who.email);
+  await target.getByLabel("Fixture password").fill(who.password);
+  await target.getByRole("button", { name: "Start fixture session" }).click();
+  await target.waitForFunction(id => document.querySelector("main output")?.textContent === id, who.id);
+}
 try {
-  await page.goto(next + "/__c33_inventory_signin");
-  await page.getByLabel("Fixture email").fill(buyer.email);
-  await page.getByLabel("Fixture password").fill(buyer.password);
-  await page.getByRole("button", { name: "Start fixture session" }).click();
-  await page.waitForFunction(id => document.querySelector("main output")?.textContent === id, buyer.id);
+  await signIn(page, buyer);
   await page.goto(next + "/inventory?ownerType=player&ownerId=" + buyer.id, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Inventory List" }).waitFor();
   await open(seller);
@@ -158,21 +197,104 @@ try {
   await page.getByText("Traveling Test Sword", { exact: true }).first().waitFor();
   console.log("PASS C33-COMMERCE-MOUNT moving Profile seller, actual finite purchase, independent Inventory receipt, one click pair and failed refresh kept success");
 
-  await open(second);
+  // Hold real stock and wallet reads on one merchant; switch to another
+  // while the old responses are still in flight in the same mounted shell.
+  const stockHold = holdOnce("/rest/v1/character_stock");
+  const walletHold = holdOnce("/rest/v1/rpc/wallet_get");
+  try {
+    await open(seller);
+    await waitForHolds(stockHold, walletHold);
+    // A fictional ledger reseed makes the two genuine wallet reads distinguishable.
+    sql("UPDATE public.player_wallets SET gp=26 WHERE user_id=" + q(buyer.id));
+    await open(second);
+    await dialog.getByRole("tab", { name: /Second Test Sword/i }).waitFor();
+    await dialog.getByText("26 gp", { exact: true }).waitFor();
+  } finally {
+    stockHold.release();
+    walletHold.release();
+  }
+  await page.waitForFunction(() => !document.querySelector('[role="dialog"]')?.textContent.includes("Traveling Test Sword"));
+  assert.equal(await dialog.getByText("25 gp", { exact: true }).count(), 0);
+  console.log("PASS C33-COMMERCE-READS genuinely signed late stock and wallet responses cannot replace the current merchant view");
+
   await dialog.getByRole("tab", { name: /Second Test Sword/i }).click();
   const buyThree = dialog.getByRole("button", { name: "Buy for 3 gp", exact: true });
+  missingOnce = true;
+  await buyThree.click();
+  await dialog.getByText("Fixture purchase endpoint missing", { exact: true }).waitFor();
+  assert.equal(purchases, 2);
+  assert.equal(wallet(buyer), 26);
+  assert.equal(qty(secondItem), 2);
+
+  // Revoke the seller's current eligibility after rendering an actionable card.
+  await page.waitForFunction(() => [...document.querySelectorAll('[role="dialog"] button')]
+    .some(button => button.textContent === "Buy for 3 gp" && !button.disabled));
+  sql("UPDATE public.characters SET storefront_enabled=false WHERE id=" + q(second));
+  await buyThree.click();
+  await dialog.getByText("Merchant unavailable", { exact: true }).waitFor();
+  assert.equal(purchases, 3);
+  assert.equal(wallet(buyer), 26);
+  assert.equal(qty(secondItem), 2);
+  sql("UPDATE public.characters SET storefront_enabled=true WHERE id=" + q(second));
+  await dialog.getByRole("button", { name: "Refresh shop" }).click();
+  await dialog.getByRole("tab", { name: /Second Test Sword/i }).click();
   dropPurchase = true;
   await buyThree.click();
   await dialog.getByText(/Purchase outcome is unknown/).waitFor();
-  assert.equal(purchases, 2);
+  dropPurchase = false;
+  assert.equal(purchases, 4);
   assert.equal(await buyThree.isDisabled(), true);
-  assert.equal(wallet(buyer), 22);
+  assert.equal(wallet(buyer), 23);
   assert.equal(qty(secondItem), 1);
   assert.equal((await received(buyer, secondItem)).length, 1);
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  console.log("PASS C33-COMMERCE-TRANSPORT missing and revoked endpoints fail closed; committed response lost with one attempt and explicit uncertainty");
+
+  // The old authenticated request can commit, but a replacement actor must
+  // receive neither its result nor its delivery.
+  await open(second);
+  await dialog.getByRole("tab", { name: /Second Test Sword/i }).click();
+  const purchaseHold = holdOnce("/rest/v1/rpc/buy_from_merchant");
+  const authTab = await context.newPage();
+  try {
+    await buyThree.click();
+    await waitForHolds(purchaseHold);
+    await signIn(authTab, other);
+    await dialog.waitFor({ state: "detached" });
+  } finally {
+    purchaseHold.release();
+  }
+  assert.equal(purchases, 5);
+  assert.equal(wallet(buyer), 20);
+  assert.equal(wallet(other), -1);
+  assert.equal((await received(buyer, secondItem)).length, 2);
+  assert.equal((await received(other, secondItem)).length, 0);
+  await page.goto(next + "/inventory?ownerType=player&ownerId=" + other.id);
+  await page.getByRole("heading", { name: "Inventory List" }).waitFor();
+  await open(seller);
+  await dialog.getByText("∞ gp", { exact: true }).waitFor();
+
+  // A fresh sign-in for the same actor also invalidates an older response.
+  const priorSessionWallet = holdOnce("/rest/v1/rpc/wallet_get");
+  try {
+    await dialog.getByRole("button", { name: "Refresh shop" }).click();
+    await waitForHolds(priorSessionWallet);
+    sql("UPDATE public.player_wallets SET gp=43 WHERE user_id=" + q(other.id));
+    await signIn(authTab, other);
+    await dialog.getByText("43 gp", { exact: true }).waitFor();
+  } finally {
+    priorSessionWallet.release();
+  }
+  assert.equal(await dialog.getByText("∞ gp", { exact: true }).count(), 0);
+  await authTab.close();
+  await page.getByRole("button", { name: "Logout", exact: true }).click();
+  await page.waitForURL(next + "/login");
+  assert.equal(await dialog.count(), 0);
+  console.log("PASS C33-COMMERCE-SESSION old submitted purchase delivered to its original buyer, actor switch, same-actor reauthentication and logout isolated");
   assert.deepEqual(errors, []);
   assert.deepEqual(offsite, []);
   assert.equal(baseline(), preserved);
-  console.log("PASS C33-COMMERCE-TRANSPORT committed response lost, one attempt, explicit uncertainty and protected data unchanged");
+  console.log("PASS C33-COMMERCE-PRESERVATION Stage 4 policies, Forge gear, Sheets, Story and location roster unchanged");
 } catch (error) {
   console.error("Commerce browser at " + page.url() + ": " + error.message + "; browser errors: " + JSON.stringify(errors));
   throw error;
