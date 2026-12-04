@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-04T18:47:31Z | agent/c33-canonical-application-integration-20261203 (17cf87392640892156742150a8717d51584f8e25) | 28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a |
+| 2026-12-04T18:51:10Z | agent/c33-canonical-application-integration-20261203 (01888b5494ee7a322e3b42e16a580f50c29251ea) | 28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a |
 
 ## Exact PR heads and latest captured GitHub Actions
 

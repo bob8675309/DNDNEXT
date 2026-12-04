@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `17cf87392640892156742150a8717d51584f8e25` |
+| Exact source commit represented by this archive snapshot | `01888b5494ee7a322e3b42e16a580f50c29251ea` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Wait for the source class guide and diagnose Inventory view readiness |
+| Last source commit title | Expose the original write controls within the disposable Inventory list |
 | Files changed relative to main | 62 (54 non-docs; 8 docs) |
-| Last source commit | 4 files (4 non-docs; 0 authored docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,8 @@
 
 ## Latest source commit paths
 
-- `components/NpcForgeClassGuide.js`
-- `components/NpcForgeClassGuideModel.js`
+- `pages/inventory.js`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
-- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 
 ## Research-branch change inventory versus main
 
