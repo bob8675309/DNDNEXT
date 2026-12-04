@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `98bf077938f73cc4d0211f225d8aef6f76455cde` |
+| Exact source commit represented by this archive snapshot | `accf7cec962398860b6231cf2d26994e141081ad` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): trace late trigger-audit failure against baseline |
+| Last source commit title | test(ci): compare reduced trigger coverage read trace |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
