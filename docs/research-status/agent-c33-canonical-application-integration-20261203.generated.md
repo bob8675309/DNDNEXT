@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `8ba8144b014a608cc0e62b49b9f30d17b4e98302` |
+| Exact source commit represented by this archive snapshot | `e2246a30539ad40b242e8291c3db330273430c64` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Exercise real merchant responses across seller and session transitions |
+| Last source commit title | Capture original commerce fixture failures and classify timeout uncertainty |
 | Files changed relative to main | 66 (57 non-docs; 9 docs) |
 | Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
@@ -18,7 +18,7 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
+- `utils/useC33MerchantCommerce.js`
 
 ## Research-branch change inventory versus main
 
