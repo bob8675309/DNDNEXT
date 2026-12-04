@@ -2420,3 +2420,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Verified the exact-head signed protected-name denial and teardown. Next, isolate the fixed-ID branch with a neutral synthetic name and the same denial and snapshot assertions. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Added the signed fixed-ID denial control with a neutral synthetic name. Next, verify the SIGNED-DELETE-PROTECTED-ID marker and teardown at the executable head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Verified the exact-head signed fixed-ID denial, existing delete controls and teardown. Next, exercise the character-owned inventory predicate under the reduced disposable shape. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

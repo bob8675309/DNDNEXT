@@ -244,3 +244,11 @@ The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/4722465648
 The synthetic target used a random UUID, so this run exercises the normalized name check independently of the fixed-ID check. A separate fixed-ID control can seed the checked-in protected UUID with a neutral synthetic name, assert absence before insertion, and require the same denial and unchanged snapshots. The table trigger and the browser workflow against dependent records remain outside this receipt.
 
 The signed runner now also exercises the fixed-ID guard with a neutral name. It verifies that the disposable database has no row at the protected UUID before seeding a childless NPC with synthetic inventory and a roster entry. The signed Admin call must return the original protection message and SQLSTATE `42501`, with the fixture snapshots intact. Exact-head signed execution is pending.
+
+### Protected-ID runtime receipt
+
+The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47242232107/job/144735732192) passed at executable commit `fdb144dc4bb2907bae9e741c043e4b2185576357`. On December 4, 2026 UTC, the protected-name marker passed at `01:21:09.9411417` and the fixed-ID marker passed at `01:21:09.9868842`. The latter confirmed signed Admin denial and intact fixture state for the protected ID with a neutral name. The general signed delete marker followed at `01:21:10.0693581`. The local stack stopped at `01:21:12.5703267` and the cleanup step succeeded.
+
+This verifies both independent protection conditions in the signed RPC. Direct table-trigger protection remains outside the installed source slice. The next bounded predicate control is a synthetic `character`-owned inventory row on the deletable target, using the reduced disposable inventory shape and checking the returned delete count and surviving controls. The legacy P1.3 insertion-check evidence remains separate.
+
+At this executable head, exact-source integration and tactical spell preservation workflow runs 47242232050 and 47242231999 were cancelled. Handoff continuity and full source inheritance runs 47242235106 and 47242232970 reported startup failure.
