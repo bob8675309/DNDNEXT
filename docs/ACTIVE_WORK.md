@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C replay evidence.** The ledger distinguishes the legacy unsafe baseline from the guarded fixture's visibility recheck. Next, verify the exact job step for the guarded replay fixture.
+
 > **December 4, 2026 Central | Agent C Cure Wounds hidden-target denial.** The archived resolver checks target visibility after caster control and before targeting or slot spend. Next, assess the signed fixture's replay coverage against the archived request-result return order.
 
 > **December 4, 2026 Central | Agent C Cure Wounds control denial.** The archived resolver denies participant control after request insertion and before targeting. Next, trace the hidden-target rejection and its distinct request-ledger coverage.

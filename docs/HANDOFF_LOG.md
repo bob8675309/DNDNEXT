@@ -773,3 +773,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 9b7d5003daf6bb92f74cc9350694592f8b1d7840 with passing source contract, preservation, and docs CI.
 - Extended the offline ordering check for hidden-target denial and recorded the signed fixture's ledger coverage gap. Node.js v22.23.5 passed 53 tests.
 - Next, assess the signed fixture's replay coverage against the archived request-result return order.
+
+## December 4, 2026 Central | Agent C replay evidence
+
+- Started at e838ed59bc49f5654c3be2862f1711e663f9ac27 with passing source contract, preservation, and docs CI.
+- Reconciled the legacy and guarded fixture assertions in the ledger. The existing 53 offline tests passed on Node.js v22.23.5. No signed fixture was executed.
+- Next, verify the exact job step for the guarded replay fixture.
