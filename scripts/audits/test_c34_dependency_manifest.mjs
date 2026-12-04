@@ -992,6 +992,18 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    assert.equal(cli.status, 0, cli.stderr);
    assert.match(cli.stdout, /^PASS C34-31CENSUS T18: 29\/31 original trigger DDL /);
    console.log('Pinned signed workflow trigger-audit command passed in the isolated 51-input fixture');
+   const sourceContractPath = 'scripts/integration/c34/test_source_contract.mjs';
+   const sourceContract = custodyGit(['show', commit + ':' + sourceContractPath]);
+   assert.equal(sha(sourceContract), '331eb7a997294a1b6761e64b896553bdba7172ec');
+   const sourceWorkflow = custodyGit(['show', commit + ':.github/workflows/validate-c34-joint-source-research.yml']);
+   assert.equal(sha(sourceWorkflow), '2965927e265e27e973b4e9d9e39d189c3bb3a512');
+   const testCommand = 'node --test ' + sourceContractPath;
+   assert.ok(workflow.split(/\r?\n/).some(line => line.trim() === testCommand));
+   assert.ok(sourceWorkflow.split(/\r?\n/).some(line => line.trim() === 'run: ' + testCommand));
+   assert.match(sourceContract, /^import \{ auditTriggerCoverage \} from "\.\/verify_original_trigger_coverage\.mjs";$/m);
+   assert.match(sourceContract, /\bauditTriggerCoverage\(\)/);
+   assert.match(sourceContract, /\bauditTriggerCoverage\(\w+=>\{/);
+   console.log('Pinned signed and source workflows reach trigger audit through the source contract test with alternate readers');
    for (const file of seen) {
      const input = join(dir, file);
      rmSync(input);
