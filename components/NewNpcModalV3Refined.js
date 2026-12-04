@@ -126,6 +126,8 @@ export default function NewNpcModalV3Refined({ show, onClose, onCreated, locatio
     function closeCompletedChoiceOnOutsidePointer(event) {
       const modal = modalRef.current;
       if (!modal) return;
+      // Closing details during pointerdown can move Continue before the click.
+      if (modal.querySelector(".npc-forge-footer")?.contains(event.target)) return;
       modal.querySelectorAll("details.npc-forge-species-fact-choice.is-complete[open]").forEach((details) => {
         if (!details.contains(event.target)) details.open = false;
       });

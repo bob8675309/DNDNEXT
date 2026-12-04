@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
+import { c33ProfileCandidate } from "../utils/c33ProfileCandidate";
 import { activeClassFeatureGroups, classFeatureGroupsComplete, toggleClassFeatureSelection } from "../utils/classFeatureChoices";
 import { clampCharacterLevel } from "../utils/characterCreation";
 import { normalizeSkillKey } from "../utils/npcForgeCatalog";
@@ -304,11 +305,19 @@ export default function NewNpcModalV3(props) {
     if (!playerMode) return supabase.rpc("create_character_v1", { p_payload: payload });
     const magicSelections = Array.isArray(payload?.sheet?.startingMagicSelections) ? payload.sheet.startingMagicSelections : [];
     const proxySpellChoices = playerForgeProxySpellChoices(spellChoices, magicSelections);
-    return supabase.rpc("create_player_character_v3", {
+    const creationArgs = {
       p_payload: playerPayload(payload, proxySpellChoices, magicSelections),
       p_spell_choices: proxySpellChoices,
       p_magic_selections: magicSelections,
-    });
+    };
+    if (c33ProfileCandidate) {
+      return supabase.rpc("create_player_character_with_private_backstory_v1", {
+        ...creationArgs,
+        p_payload: { ...creationArgs.p_payload, secret: null },
+        p_private_backstory: String(originalPayload.secret || ""),
+      });
+    }
+    return supabase.rpc("create_player_character_v3", creationArgs);
   }, [playerMode]);
   useEffect(() => {
     if (!show || typeof document === "undefined") return undefined;
