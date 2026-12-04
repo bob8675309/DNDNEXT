@@ -974,6 +974,23 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      return Buffer.from(available.get(file));
    }), { message: 'Missing observed read: ' + omittedPath });
    console.log('Pinned trigger audit: Git bound ' + seen.size + ' observed reads; removing one stops the audit');
+   for (const file of seen) {
+     const input = join(dir, file);
+     mkdirSync(dirname(input), { recursive: true });
+     writeFileSync(input, bytes.get(file));
+   }
+   assert.deepEqual(auditTriggerCoverage(), result);
+   for (const file of seen) {
+     const input = join(dir, file);
+     rmSync(input);
+     try {
+       assert.throws(() => auditTriggerCoverage(), { code: 'ENOENT', path: input });
+     } finally {
+       writeFileSync(input, bytes.get(file));
+     }
+   }
+   console.log('Pinned trigger audit default reader matched the callback result and required all ' +
+     seen.size + ' observed inputs');
    // Consolidate candidate identities without promoting observed reads to closure.
    const groups=[defaultReaderPins,jointDeclaredPins,pins,observedSourceRoots];
    function consolidate(groups){
