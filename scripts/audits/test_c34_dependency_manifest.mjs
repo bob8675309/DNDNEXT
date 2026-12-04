@@ -933,6 +933,14 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    }
    console.log('Pinned joint validator matched both readers across ' + expectedPaths.length +
      ' paths and rejected first and final input drift at the expected read');
+   const nonBufferPath = expectedPaths[1];
+   reads.length = 0;
+   assert.throws(() => verifyOriginalJointDependencies(file => {
+     const input = read(file);
+     return file === nonBufferPath ? Uint8Array.from(input) : input;
+   }), { code: 'ERR_ASSERTION', message: 'C34 original source reader must retain raw bytes' });
+   assert.deepEqual(reads, expectedPaths.slice(0, 2));
+   console.log('Pinned joint validator rejected a byte-identical Uint8Array on the second read');
    assert.notEqual(run(['unexpected']).status,0);
    const target=join(dir,jointDeclaredPins[0].path);
    writeFileSync(target,'synthetic drift');

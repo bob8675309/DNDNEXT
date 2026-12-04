@@ -2140,3 +2140,9 @@ Next bounded task is to trace the joint validator's injected-reader failure on i
 The injected reader rejected byte drift at the final path after reading all 33 inputs in order. First-input rejection and default-reader parity also passed. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to verify that the joint validator rejects a non-Buffer injected input.
+
+## 2026-12-04 Central — Agent B Cloud, joint reader Buffer contract
+
+The pinned validator rejected a byte-identical Uint8Array on the second injected read and stopped at that path. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the source contract validator's workflow entry point and its reader selection.
