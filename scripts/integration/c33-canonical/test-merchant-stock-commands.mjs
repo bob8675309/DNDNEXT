@@ -56,5 +56,14 @@ test("obsolete scope neither starts a request nor publishes a late response",asy
   let live=false,calls=0;const client={rpc:async()=>{calls++;live=false;return {data:4};}};
   const intent={type:"delta",row:row(),value:1};
   assert.deepEqual(await executeStockCommand(client,merchant,intent,()=>live),{state:"obsolete"});assert.equal(calls,0);
-  live=true;assert.deepEqual(await executeStockCommand(client,merchant,intent,()=>live),{state:"obsolete"});assert.equal(calls,1);
+  live=true;assert.deepEqual(await executeStockCommand(client,merchant,intent,()=>live),{state:"obsolete",confirmed:true});assert.equal(calls,1);
+});
+
+test("late ambiguity cannot establish a committed stock receipt", async () => {
+  const intent = { type: "delta", row: row(), value: 1 };
+  for (const reply of [{ data: null }, { error: { code: "42501" }, status: 403 }]) {
+    let live = true;
+    const client = { rpc: async () => { live = false; return reply; } };
+    assert.deepEqual(await executeStockCommand(client, merchant, intent, () => live), { state: "obsolete" });
+  }
 });

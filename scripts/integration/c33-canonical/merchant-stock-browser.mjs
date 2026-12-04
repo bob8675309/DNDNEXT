@@ -20,11 +20,12 @@ async function actor(label,role){
 }
 const gm=await actor("Mounted stock GM","gm"),buyer=await actor("Mounted stock Buyer","player"),asyncManager=await actor("Mounted async stock GM","gm");
 const seller=randomUUID(),other=randomUUID(),item=randomUUID(),untouched=randomUUID();
+const extraItem=randomUUID();
 const delayedSeller=randomUUID(),lostSeller=randomUUID(),delayedItem=randomUUID(),lostItem=randomUUID();
 sql("INSERT INTO public.characters(id,name,kind,state,is_hidden,storefront_enabled) VALUES ("+q(seller)+",'Mounted Stock Seller','merchant','moving',false,true),("+q(other)+",'Mounted Other Seller','merchant','resting',false,true);"+
  "INSERT INTO public.character_stock(id,character_id,display_name,qty,price_gp,card_payload) VALUES ("+q(item)+","+q(seller)+",'Mounted Test Sword',3,5,'{}'),("+q(untouched)+","+q(other)+",'Untouched Item',2,5,'{}');");
 sql("INSERT INTO public.characters(id,name,kind,state,is_hidden,storefront_enabled) VALUES ("+q(delayedSeller)+",'Delayed Stock Seller','merchant','moving',false,true),("+q(lostSeller)+",'Lost Reply Seller','merchant','moving',false,true);"+
- "INSERT INTO public.character_stock(id,character_id,display_name,qty,price_gp,card_payload) VALUES ("+q(delayedItem)+","+q(delayedSeller)+",'Delayed Test Sword',3,5,'{}'),("+q(lostItem)+","+q(lostSeller)+",'Lost Reply Sword',3,5,'{}');");
+ "INSERT INTO public.character_stock(id,character_id,display_name,qty,price_gp,card_payload) VALUES ("+q(delayedItem)+","+q(delayedSeller)+",'Delayed Test Sword',3,5,'{}'),("+q(lostItem)+","+q(lostSeller)+",'Lost Reply Sword',3,5,'{}'),("+q(extraItem)+","+q(delayedSeller)+",'Z Extra Shelf Row',2,5,'{}');");
 const preserved=()=>sql("SELECT jsonb_build_array((SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM pg_policies t WHERE tablename='inventory_items'),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.character_sheets t),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.character_backstory_secrets t),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.locations t),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.inventory_items t WHERE owner_type='character'),(SELECT to_jsonb(t) FROM public.character_stock t WHERE id="+q(untouched)+"),(SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM public.characters t))");
 const baseline=preserved();
 const qty=id=>sql("SELECT coalesce((SELECT qty::text FROM public.character_stock WHERE id="+q(id)+"),'gone')");
@@ -32,7 +33,7 @@ const {chromium}=createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT,"st
 const browser=await chromium.launch({executablePath:process.env.FORGE_BROWSER_CHROME,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage();
 const posts=[],raw=[],errors=[],offsite=[];
-let holdNext=null,dropNext=false;
+let holdNext=null,dropNext=false,failShelfRead=false,truncateShelf=false;
 function holdStockReply(){
  const arrived=Promise.withResolvers(),release=Promise.withResolvers(),delivered=Promise.withResolvers();
  holdNext={arrived,release,delivered};
@@ -69,19 +70,32 @@ await context.route("**/*",async route=>{
    return route.abort();
   }
  }
- if(url.origin===origin&&url.pathname==="/rest/v1/character_stock"&&!["GET","HEAD"].includes(method))raw.push(method);
+ if(url.origin===origin&&url.pathname==="/rest/v1/character_stock"){
+  if(!["GET","HEAD"].includes(method))raw.push(method);
+  if(method==="GET"&&url.searchParams.get("character_id")==="eq."+delayedSeller){
+   if(failShelfRead){failShelfRead=false;return route.abort();}
+   if(truncateShelf){
+    const response=await route.fetch({headers:{...route.request().headers(),range:"0-0","range-unit":"items"},maxRetries:0,maxRedirects:0});
+    assert.match(response.headers()["content-range"],/^0-0\/2$/);
+    return route.fulfill({response});
+   }
+  }
+ }
  if(url.origin===origin||url.origin===next)return route.continue();
  if(!(url.origin==="https://cdn.jsdelivr.net"&&url.pathname.startsWith("/npm/bootstrap@5.3.2/dist/")))offsite.push(url.origin);
  return route.abort();
 });
 const dialog=page.getByRole("dialog",{name:"Character profile",exact:true});
 const tools=dialog.getByRole("region",{name:"Canonical stock management"});
+async function startSession(tab,who){
+ await tab.goto(next+"/__c33_inventory_signin");
+ await tab.getByLabel("Fixture email").fill(who.email);
+ await tab.getByLabel("Fixture password").fill(who.password);
+ await tab.getByRole("button",{name:"Start fixture session"}).click();
+ await tab.waitForFunction(id=>document.querySelector("main output")?.textContent===id,who.id);
+}
 async function signIn(who){
- await page.goto(next+"/__c33_inventory_signin");
- await page.getByLabel("Fixture email").fill(who.email);
- await page.getByLabel("Fixture password").fill(who.password);
- await page.getByRole("button",{name:"Start fixture session"}).click();
- await page.waitForFunction(id=>document.querySelector("main output")?.textContent===id,who.id);
+ await startSession(page,who);
  await page.goto(next+"/inventory?ownerType=player&ownerId="+who.id,{waitUntil:"domcontentloaded"});
  await page.getByRole("heading",{name:"Inventory List"}).waitFor();
 }
@@ -162,6 +176,122 @@ try{
  assert.equal(await tools.getByRole("button",{name:"Increase quantity"}).isDisabled(),true);
  assert.equal(qty(delayedItem),"4");assert.equal(posts.length,beforeDelayed+1);
  console.log("PASS C33-STOCK-BROWSER-LATE committed old merchant response isolated; returning Shop retains conservative hold");
+
+ await dialog.getByRole("button",{name:"Refresh shop"}).click();
+ await ready("Increase quantity");
+ assert.equal(posts.length,beforeDelayed+1);
+ assert.equal(await dialog.getByText("Stock change completed.",{exact:true}).count(),0);
+ console.log("PASS C33-STOCK-BROWSER-RECONCILE explicit fresh signed shelf/wallet reads release only an old confirmed hold");
+
+ const authTab=await context.newPage();
+ try{
+  async function acrossSession(changeSession,whileHeld,afterReply){
+   const before=Number(qty(delayedItem)),count=posts.length;
+   const held=holdStockReply(),increment=tools.getByRole("button",{name:"Increase quantity"});
+   try{
+    await increment.click();
+    await bounded(held.ready,"Expected genuine signed stock reply before changing auth");
+    assert.equal(qty(delayedItem),String(before+1));
+    assert.equal(await increment.isDisabled(),true);
+    await increment.evaluate(button=>{button.click();button.click();});
+    assert.equal(posts.length,count+1);
+    await changeSession();
+    await whileHeld();
+   }finally{held.release();}
+   assert.equal(await bounded(held.delivered,"Expected delivery after changing auth"),true);
+   await afterReply();
+   assert.equal(posts.length,count+1);
+   assert.equal(qty(delayedItem),String(before+1));
+  }
+  const blocked=()=>tools.getByText(/Stock changes blocked/).waitFor();
+  async function reconcile(){
+   assert.equal(await dialog.getByText("Stock change completed.",{exact:true}).count(),0);
+   await dialog.getByRole("button",{name:"Refresh shop"}).click();
+   await ready("Increase quantity");
+  }
+  await acrossSession(()=>startSession(authTab,asyncManager),blocked,reconcile);
+  console.log("PASS C33-STOCK-BROWSER-REAUTH own new session sees the pending hold, never publishes old success, repeated clicks dispatch once");
+  await acrossSession(()=>startSession(authTab,buyer),()=>dialog.waitFor({state:"detached"}),async()=>{
+   assert.equal(await tools.count(),0);
+   await signIn(asyncManager);await open(delayedSeller);await blocked();await reconcile();
+  });
+  console.log("PASS C33-STOCK-BROWSER-ACTOR different account evicts old Shop and signed reconciliation stays scoped to the submitting actor");
+  await acrossSession(async()=>{
+   await authTab.getByRole("button",{name:"End fixture session"}).click();
+   await authTab.getByText("Signed out",{exact:true}).waitFor();
+  },()=>dialog.waitFor({state:"detached"}),async()=>{
+   assert.equal(await tools.count(),0);
+   await signIn(asyncManager);await open(delayedSeller);await blocked();await reconcile();
+  });
+  console.log("PASS C33-STOCK-BROWSER-LOGOUT signing out removes stock controls before the signed response arrives");
+ }finally{await authTab.close();}
+
+ const beforeReadback=Number(qty(delayedItem)),beforeReadbackPosts=posts.length;
+ failShelfRead=true;
+ await tools.getByRole("button",{name:"Increase quantity"}).click();
+ await completed();
+ await dialog.getByText("Shop readback failed. Refresh shop before purchasing.",{exact:true}).waitFor();
+ assert.equal(qty(delayedItem),String(beforeReadback+1));
+ assert.equal(await tools.getByRole("button",{name:"Increase quantity"}).isDisabled(),true);
+ await dialog.getByRole("button",{name:"Refresh shop"}).click();
+ await ready("Increase quantity");
+ assert.equal(posts.length,beforeReadbackPosts+1);
+ console.log("PASS C33-STOCK-BROWSER-READBACK real commit and failed shelf read are distinct; explicit refresh sends no write");
+
+ truncateShelf=true;
+ await dialog.getByRole("button",{name:"Refresh shop"}).click();
+ await ready("Increase quantity");
+ assert.equal(await dialog.getByRole("option").count(),1);
+ assert.equal(await tools.getByRole("button",{name:"Dump complete stock"}).isDisabled(),true);
+ await tools.getByRole("button",{name:"Dump complete stock"}).evaluate(button=>button.click());
+ assert.equal(posts.length,beforeReadbackPosts+1);
+ truncateShelf=false;
+ await dialog.getByRole("button",{name:"Refresh shop"}).click();
+ await ready("Dump complete stock");
+ assert.equal(await dialog.getByRole("option").count(),2);
+ assert.equal(qty(extraItem),"2");
+ console.log("PASS C33-STOCK-BROWSER-TRUNCATED genuine ranged shelf read cannot trigger complete-shelf destruction");
+
+ const beforeConcurrent=qty(delayedItem),beforeConcurrentPosts=posts.length;
+ const [purchase]=await Promise.all([
+  buyer.client.rpc("buy_from_merchant",{p_merchant_id:delayedSeller,p_stock_uuid:delayedItem,p_qty:1}),
+  tools.getByRole("button",{name:"Increase quantity"}).click(),
+ ]);
+ assert.equal(ok(purchase),1);
+ await completed();await ready("Increase quantity");
+ assert.equal(qty(delayedItem),beforeConcurrent);
+ assert.equal(posts.length,beforeConcurrentPosts+1);
+ assert.equal(sql("SELECT gp FROM public.player_wallets WHERE user_id="+q(buyer.id)),"20");
+ const concurrentDelivery=ok(await buyer.client.from("inventory_items").select("id")
+  .eq("user_id",buyer.id).filter("card_payload->>stock_id","eq",delayedItem));
+ assert.equal(concurrentDelivery.length,1);
+ console.log("PASS C33-STOCK-BROWSER-CONTENTION independent signed buyer and mounted relative addition preserve both transactions and settle exactly one delivery");
+
+ const quantityFunction="public.c34_t46_manage_stock_qty_v1(uuid,text,integer,integer,timestamptz)";
+ const missingProbe={p_stock_id:randomUUID(),p_mode:"delta",p_value:1};
+ async function schemaCode(code){
+  for(let attempt=0;attempt<12;attempt++){
+   const result=await asyncManager.client.rpc("c34_t46_manage_stock_qty_v1",missingProbe);
+   if(result.error?.code===code)return;
+   await new Promise(resolve=>setTimeout(resolve,250));
+  }
+  assert.fail("Expected PostgREST schema state "+code);
+ }
+ const originalProbe=await asyncManager.client.rpc("c34_t46_manage_stock_qty_v1",missingProbe);
+ assert.ok(originalProbe.error);
+ sql("ALTER FUNCTION "+quantityFunction+" RENAME TO c33_temporarily_missing_qty;NOTIFY pgrst,'reload schema';");
+ try{
+  await schemaCode("PGRST202");
+  const count=posts.length,quantity=qty(delayedItem);
+  await tools.getByRole("button",{name:"Increase quantity"}).click();
+  await dialog.getByText("Stock change rejected (PGRST202).",{exact:true}).waitFor();
+  assert.equal(posts.length,count+1);assert.equal(qty(delayedItem),quantity);
+ }finally{
+  sql("ALTER FUNCTION "+quantityFunction.replace("c34_t46_manage_stock_qty_v1","c33_temporarily_missing_qty")+" RENAME TO c34_t46_manage_stock_qty_v1;NOTIFY pgrst,'reload schema';");
+ }
+ await schemaCode(originalProbe.error.code);
+ assert.deepEqual(raw,[]);
+ console.log("PASS C33-STOCK-BROWSER-MISSING missing real PostgREST manager RPC rejects without direct DML or replay");
 
  // Deliberately lose the transport response only after a real signed commit.
  await open(lostSeller);

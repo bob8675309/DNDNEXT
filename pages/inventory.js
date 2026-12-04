@@ -962,6 +962,14 @@ function InventoryView({ actorId }) {
               <button type="button" className="btn btn-sm btn-outline-light ms-auto"
                 onClick={() => openNpcProfile(ownerMeta.profileCharacterId)}>Open Profile</button>
             )}
+            {c33ProfileCandidate && ownerMeta.linkedProfiles?.length > 1 && (
+              <div role="group" aria-label="Linked character profiles" className="d-flex flex-wrap gap-2 ms-auto">
+                {ownerMeta.linkedProfiles.map(({ id, name }) => (
+                  <button key={id} type="button" className="btn btn-sm btn-outline-light"
+                    onClick={() => openNpcProfile(id)}>Open Profile for {name}</button>
+                ))}
+              </div>
+            )}
             {ownerMeta.backHref && (c33ProfileCandidate ? (
               <Link className="btn btn-sm btn-outline-light" href={ownerMeta.backHref}>Manage in NPC page</Link>
             ) : (
@@ -1267,13 +1275,20 @@ async function readStagedInventoryOwner({ actorId, ownerType, ownerId, isCurrent
     if (!own && !admin) return blank;
     const [player, linked] = await Promise.all([
       supabase.from("players").select("name").eq("user_id", ownerId).maybeSingle(),
-      own ? supabase.rpc("get_my_player_characters_v2") : null,
+      own ? inventoryActorClient(supabase, actorId, isCurrent)
+        .then(signed => signed.rpc("get_my_player_characters_v2")).catch(() => null) : null,
     ]);
     if (!await stillSigned()) return blank;
-    const character = !linked?.error && linked?.data?.length === 1 ? linked.data[0] : null;
+    // This RPC lists eligible links, including delegated access. Only keep
+    // navigation metadata. The selected Profile independently authorizes Sheet and Story.
+    const linkedProfiles = !linked?.error && Array.isArray(linked?.data)
+      ? linked.data.filter(row => NPC_UUID_RE.test(row?.id) && typeof row?.name === "string")
+        .map(({ id, name }) => ({ id, name }))
+      : [];
+    const character = linkedProfiles.length === 1 ? linkedProfiles[0] : null;
     return { admin, canView: true, meta: {
       name: player.data?.name || character?.name || "Player inventory",
-      profileCharacterId: character?.id,
+      profileCharacterId: character?.id, linkedProfiles,
     } };
   }
 

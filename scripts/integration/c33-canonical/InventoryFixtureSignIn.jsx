@@ -22,6 +22,10 @@ export default function InventoryFixtureSignIn() {
       <label>Fixture password <input name="password" type="password" /></label>
       <button type="submit">Start fixture session</button>
     </form>
+    <button type="button" onClick={async () => {
+      const { error } = await supabase.auth.signOut();
+      setResult(error ? "Sign-out failed" : "Signed out");
+    }}>End fixture session</button>
     <output>{result}</output>
   </main>;
 }

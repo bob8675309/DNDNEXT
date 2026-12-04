@@ -110,6 +110,41 @@ export async function verifyInventoryOverlay({ page, open, appOrigin, created, s
   assert.equal(await page.getByText("Canonical Scout Gear", { exact: true }).count(), 0);
   console.log("::notice title=C3.3 Inventory::PASS C33-INV-03 account and character inventory use distinct owner filters and the real Equipment and Inventory view.");
 
+  sql(`UPDATE public.characters SET tags=ARRAY['player-character'] WHERE id=${sid}`);
+  const linked = await creator.who.rpc("get_my_player_characters_v2");
+  assert.ifError(linked.error);
+  assert.deepEqual(new Set(linked.data.map(row => row.id)), new Set([created.data, second.data]));
+  await open(creator, url(creator.id, "player"));
+  const profiles = page.getByRole("group", { name: "Linked character profiles" });
+  await profiles.getByRole("button", { name: "Open Profile for Synthetic canonical Story", exact: true }).click();
+  await waitName();
+  await story.waitFor();
+  assert.equal(await story.inputValue(), "Creator updated the synthetic Story");
+  await sheet.click();
+  await print.waitFor();
+  await close.click();
+  await profiles.getByRole("button", { name: "Open Profile for Synthetic alternate Profile", exact: true }).click();
+  await waitName("Synthetic alternate Profile");
+  await story.waitFor();
+  assert.equal(await story.inputValue(), "");
+  await sheet.click();
+  await print.waitFor();
+  await close.click();
+  await page.getByText("Account Gear", { exact: true }).first().waitFor();
+  assert.equal(await page.getByText("Canonical Scout Gear", { exact: true }).count(), 0);
+  console.log("::notice title=C3.3 Account::PASS C33-ACCOUNT-01 signed multiple links select distinct canonical Sheets and Stories without changing inventory scope.");
+
+  await open(gm, url(creator.id, "player"));
+  await page.getByText("Account Gear", { exact: true }).first().waitFor();
+  assert.equal(await profiles.count(), 0);
+  assert.equal(await opener.count(), 0);
+  await show(inventory, url(inventory.id, "player"));
+  assert.equal(await story.count(), 0);
+  await sheet.click();
+  await dialog.getByText("No character sheet is available to this account.", { exact: true }).waitFor();
+  assert.equal(await print.count(), 0);
+  console.log("::notice title=C3.3 Account::PASS C33-ACCOUNT-02 manager viewing another account sees no links; inventory-only link cannot read Sheet, print or Story.");
+
   await show(inventory);
   sql(`UPDATE public.character_permissions SET can_inventory=false WHERE character_id=${cid} AND user_id=${idLiteral(inventory.id)}`);
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));

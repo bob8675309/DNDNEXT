@@ -1,4 +1,4 @@
-// Research-only canonical B8/B9/B10 command adapter. Not mounted.
+// Research-only canonical B8/B9/B10 command adapter.
 // The caller must supply a verified actor-pinned client, complete visible shelf,
 // current actor/merchant generation, and serialize pending commands. Database
 // role/ownership checks remain authoritative. Never automatically retry an
@@ -70,7 +70,10 @@ export async function executeStockCommand(client,merchantId,intent,isCurrent){
   let result;
   try{result=await client.rpc(command.rpc,command.args);}
   catch{ return {state:isCurrent()?"uncertain":"obsolete"}; }
-  if(!isCurrent())return {state:"obsolete"};
+  if(!isCurrent()){
+    return !result?.error && validStockReceipt(command,result?.data)
+      ?{state:"obsolete",confirmed:true}:{state:"obsolete"};
+  }
   if(result?.error){
     const code=result.error.code,status=result.status;
     return DENIALS.has(code)&&Number.isInteger(status)&&status>=400&&status<=500&&status!==408

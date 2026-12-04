@@ -19,7 +19,7 @@ export function useC33MerchantCommerce(actorId, merchantId, stockWriter = false)
   const [uncertain, setUncertain] = useState(false);
   const [stockBlocked, setStockBlocked] = useState(false);
 
-  const load = useCallback(async (ticket, client) => {
+  const load = useCallback(async (ticket, client, reconciliationHold) => {
     const requested = ++ticket.read;
     const current = () => scope.current === ticket && ticket.read === requested;
     try {
@@ -35,6 +35,11 @@ export function useC33MerchantCommerce(actorId, merchantId, stockWriter = false)
       const role = failed(roles) ? null : roles.value.data;
       const canManageStock = stockWriter && role?.canEditMerchantStock === true && ["admin", "gm", "dm"].includes(role.role);
       const completeShelf = !stockFailed && Array.isArray(stock.value.data) && stock.value.count === stock.value.data.length;
+      // An explicit, current signed read can settle an old confirmed receipt.
+      // Never clear a different transaction or an ambiguous network outcome.
+      if (reconciliationHold?.confirmed && stockHolds.get(stockKey) === reconciliationHold && completeShelf && !walletFailed && !failed(roles)) {
+        stockHolds.delete(stockKey);
+      }
       setStockBlocked(Boolean(stockHolds.get(stockKey)) || ticket.stockConflict === true);
       setView(previous => ({
         stock: stockFailed ? previous.stock : stock.value.data || [],
@@ -79,7 +84,7 @@ export function useC33MerchantCommerce(actorId, merchantId, stockWriter = false)
     if (!ticket || ticket.busy) return;
     ticket.stockConflict = false;
     if (stockWriter) setView(previous => ({ ...previous, loading: true, completeShelf: false }));
-    void load(ticket);
+    void load(ticket, undefined, stockHolds.get(stockKey));
   }
 
   async function purchase(stockId) {
@@ -153,7 +158,10 @@ export function useC33MerchantCommerce(actorId, merchantId, stockWriter = false)
       if (!current()) return;
       dispatched = true;
       result = await executeStockCommand(signed, merchantId, intent, current);
-      if (!current()) return;
+      if (!current()) {
+        if (result.confirmed && stockHolds.get(stockKey) === hold) hold.confirmed = true;
+        return;
+      }
       if (result.state === "confirmed") {
         setNotice({ kind: "success", message: "Stock change completed." });
         await load(ticket, signed);
