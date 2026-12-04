@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `0788c974be35b3a89bc7298f3df0139775431347` |
+| Exact source commit represented by this archive snapshot | `a78166708eff94312978bbb91c837d6d2b3f8cb2` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Surface exact signed Profile browser failure diagnostics |
+| Last source commit title | Verify revoke behavior with distinct Profile and Sheet grants |
 | Files changed relative to main | 30 (25 non-docs; 5 docs) |
-| Last source commit | 3 files (2 non-docs; 1 authored docs) |
+| Last source commit | 2 files (1 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/HANDOFF_LOG.md`
 - `scripts/integration/c33-canonical/profile-browser.mjs`
-- `scripts/integration/c33-canonical/story-browser.mjs`
 
 ## Research-branch change inventory versus main
 
