@@ -10,7 +10,7 @@ import { supabase } from "./supabaseClient";
  * - Purchases, trades, and rewards must use their purpose-specific transactional RPCs.
  * - Supports -1 (infinite) semantics everywhere.
  */
-export default function useWallet(userId) {
+export default function useWallet(userId, { enabled = true } = {}) {
   const [uid, setUid] = useState(null);
   const [gp, setGp] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -26,6 +26,7 @@ export default function useWallet(userId) {
   }, [gp]);
 
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     (async () => {
       setErr("");
@@ -45,9 +46,10 @@ export default function useWallet(userId) {
       }
     })();
     return () => { alive = false; };
-  }, [userId]);
+  }, [enabled, userId]);
 
   async function refresh() {
+    if (!enabled) return null;
     const { data, error } = await supabase.rpc("wallet_get", {
       p_user: userId || null,
     });
@@ -57,6 +59,7 @@ export default function useWallet(userId) {
   }
 
   async function set(amount) {
+    if (!enabled) return { data: null, error: new Error("Wallet editing is unavailable in this view.") };
     const { data, error } = await supabase.rpc("wallet_set", {
       p_user: userId || null,
       p_amount: Number(amount),

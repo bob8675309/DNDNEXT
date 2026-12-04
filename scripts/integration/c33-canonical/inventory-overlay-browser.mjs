@@ -25,6 +25,10 @@ export async function verifyInventoryOverlay({ page, open, appOrigin, created, s
     (SELECT jsonb_agg(to_jsonb(w) ORDER BY user_id) FROM public.player_wallets w),
     (SELECT jsonb_agg(to_jsonb(s) ORDER BY id) FROM public.character_stock s))`);
   const baseline = commerce();
+  const walletRequests = [];
+  page.on("request", request => {
+    if (/\/rpc\/wallet_(get|set)$/.test(new URL(request.url()).pathname)) walletRequests.push(request.method());
+  });
   const url = (id, kind = "npc") => appOrigin + "/inventory?ownerType=" + kind + "&ownerId=" + id;
   const hidden = url(created.data);
   const dialog = page.getByRole("dialog", { name: "Character profile", exact: true });
@@ -201,5 +205,6 @@ export async function verifyInventoryOverlay({ page, open, appOrigin, created, s
     await authTab.close();
   }
   assert.equal(commerce(), baseline);
+  assert.deepEqual(walletRequests, [], "Read-only inventory and Shop must never initialize a wallet row.");
   console.log("::notice title=C3.3 Inventory::PASS C33-INV-05 merchant Profile-to-Shop-to-Profile and logout preserve inventory, stock and wallet.");
 }

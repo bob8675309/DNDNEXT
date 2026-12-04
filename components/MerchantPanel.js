@@ -43,7 +43,7 @@ export default function MerchantPanel({
   readOnly = false,
 }) {
   const { uid, gp, loading: walletLoading, refresh: refreshWallet } =
-    useWallet();
+    useWallet(undefined, { enabled: !readOnly });
 
   const [stock, setStock] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -946,7 +946,7 @@ export default function MerchantPanel({
       showPreviewHeader={false}
       previewMetrics={[
         { label: "Available", value: selectedCard?._qty ?? 0 },
-        { label: "Your wallet", value: walletLoading ? "…" : gp === -1 ? "∞ gp" : (gp ?? 0) + " gp" },
+        ...(!readOnly ? [{ label: "Your wallet", value: walletLoading ? "…" : gp === -1 ? "∞ gp" : (gp ?? 0) + " gp" }] : []),
       ]}
       actionLabel={!readOnly && selectedCard ? (busyId === selectedCard.id ? "Purchasing…" : selectedCard._qty <= 0 ? "Sold out" : "Buy for " + selectedCard._price_gp + " gp") : ""}
       actionDisabled={!selectedCard || busyId === selectedCard?.id || selectedCard?._qty <= 0}

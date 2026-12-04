@@ -53,6 +53,7 @@ function InventoryView() {
   const [focusId, setFocusId] = useState(null);
 
   const [ownerMeta, setOwnerMeta] = useState(null);
+  const [ownerResolved, setOwnerResolved] = useState(false);
   const [authorityRevision, setAuthorityRevision] = useState(0);
 
   const [canView, setCanView] = useState(false);
@@ -81,7 +82,7 @@ function InventoryView() {
     err: walletErr,
     set: walletSet,
     refresh: walletRefresh,
-  } = useWallet(walletUserId);
+  } = useWallet(walletUserId, { enabled: !c33ProfileCandidate });
 
   // Admin-only wallet editing controls (for Player inventories)
   const [walletEdit, setWalletEdit] = useState("");
@@ -151,8 +152,6 @@ function InventoryView() {
         router.replace("/login");
         return;
       }
-      if (!mounted) return;
-
       setSession(sess);
 
       let admin = false;
@@ -161,22 +160,22 @@ function InventoryView() {
         if (!mounted || role.actorId !== sess.user.id || role.status !== "ok") return;
         admin = role.capabilities.canManageCharacterInventory;
       } else {
-      // Prefer SECURITY DEFINER RPC (works even if user_profiles is RLS-restricted).
-      try {
-        const { data: isAdmin, error: isAdminErr } = await supabase.rpc("is_admin", { uid: sess.user.id });
-        if (isAdminErr) throw isAdminErr;
-        admin = !!isAdmin;
-      } catch (e) {
-        const { data: prof, error: profErr } = await supabase
-          .from("user_profiles")
-          .select("role")
-          .eq("id", sess.user.id)
-          .maybeSingle();
-        if (profErr) {
-          console.warn("Failed to resolve admin role; defaulting to non-admin", profErr);
+        // Prefer SECURITY DEFINER RPC (works even if user_profiles is RLS-restricted).
+        try {
+          const { data: isAdmin, error: isAdminErr } = await supabase.rpc("is_admin", { uid: sess.user.id });
+          if (isAdminErr) throw isAdminErr;
+          admin = !!isAdmin;
+        } catch (e) {
+          const { data: prof, error: profErr } = await supabase
+            .from("user_profiles")
+            .select("role")
+            .eq("id", sess.user.id)
+            .maybeSingle();
+          if (profErr) {
+            console.warn("Failed to resolve admin role; defaulting to non-admin", profErr);
+          }
+          admin = (prof?.role || "player") !== "player";
         }
-        admin = (prof?.role || "player") !== "player";
-      }
       }
       if (!mounted) return;
       setIsAdmin(admin);
@@ -330,6 +329,7 @@ function InventoryView() {
           setIsAdmin(selected.admin);
           setCanView(selected.canView);
           setCanManage(false);
+          setOwnerResolved(true);
         }
         return;
       }
@@ -449,6 +449,7 @@ function InventoryView() {
       setOwnerMeta(null);
       setCanView(false);
       setCanManage(false);
+      if (c33ProfileCandidate) setOwnerResolved(true);
     });
 
     return () => {
@@ -720,7 +721,7 @@ function InventoryView() {
             <div className="flex-grow-1">
               <div className="d-flex align-items-center gap-2">
                 <h1 className="h5 m-0">{ownerMeta.name || "Inventory"}</h1>
-                {ownerType === "player" && (isOwnInventory || isAdmin) ? (
+                {!c33ProfileCandidate && ownerType === "player" && (isOwnInventory || isAdmin) ? (
                   <span className="badge bg-secondary">{walletLabel}</span>
                 ) : null}
               </div>
@@ -840,7 +841,9 @@ function InventoryView() {
         </div>
       )}
 
-      {!canView && <div className="alert alert-warning">You do not have permission to view this inventory.</div>}
+      {!canView && (c33ProfileCandidate && !ownerResolved
+        ? <p role="status">Loading inventory access…</p>
+        : <div className="alert alert-warning">You do not have permission to view this inventory.</div>)}
 
       {showTradePanel && (
         <>
@@ -1079,6 +1082,11 @@ async function readStagedInventoryOwner({ actorId, ownerType, ownerId, isCurrent
   const role = await readTownGameManagerCapabilitiesCandidate(supabase, { isCurrent });
   if (role.status !== "ok" || role.actorId !== actorId) return blank;
   const admin = role.capabilities.canManageCharacterInventory;
+  async function stillSigned() {
+    if (!isCurrent()) return false;
+    const user = await supabase.auth.getUser();
+    return isCurrent() && !user.error && user.data?.user?.id === actorId;
+  }
 
   if (ownerType === "player") {
     const own = ownerId === actorId;
@@ -1087,7 +1095,7 @@ async function readStagedInventoryOwner({ actorId, ownerType, ownerId, isCurrent
       supabase.from("players").select("name").eq("user_id", ownerId).maybeSingle(),
       own ? supabase.rpc("get_my_player_characters_v2") : null,
     ]);
-    if (!isCurrent()) return blank;
+    if (!await stillSigned()) return blank;
     const character = !linked?.error && linked?.data?.length === 1 ? linked.data[0] : null;
     return { admin, canView: true, meta: {
       name: player.data?.name || character?.name || "Player inventory",
@@ -1101,7 +1109,7 @@ async function readStagedInventoryOwner({ actorId, ownerType, ownerId, isCurrent
     supabase.from("character_permissions").select("can_inventory,can_edit")
       .eq("character_id", ownerId).eq("user_id", actorId).maybeSingle(),
   ]);
-  if (!isCurrent()) return blank;
+  if (!await stillSigned()) return blank;
   const row = profile.data;
   if (profile.error || row?.id !== ownerId || (ownerType !== "character" && row.kind !== ownerType)) {
     return { ...blank, admin };
