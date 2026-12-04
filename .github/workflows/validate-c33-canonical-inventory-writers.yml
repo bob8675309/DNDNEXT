@@ -143,13 +143,30 @@ jobs:
           trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
           curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3175/__c33_inventory_signin ||
             { echo '::error title=Canonical Inventory Next startup::Fixture route failed its loopback readiness check.'; exit 1; }
-          if ! node scripts/integration/c33-canonical/inventory-writer-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/mounted.out"; then
-            summary=$(awk '/^(PASS |AssertionError|Error|TypeError|SyntaxError|ReferenceError|TimeoutError|  code:|    at file:)/ { print }' "$INVENTORY_PROJECT/mounted.out" | tail -8 | tr '\n' ' ' | cut -c1-1200)
+          set +e
+          node scripts/integration/c33-canonical/inventory-writer-browser.mjs > "$INVENTORY_PROJECT/mounted.out" 2>&1
+          result=$?
+          printf '%s\n' "$result" > "$INVENTORY_PROJECT/mounted.exit"
+          cat "$INVENTORY_PROJECT/mounted.out"
+          exit "$result"
+      - name: Verify and publish mounted witnesses
+        if: always() && env.INVENTORY_PROJECT != ''
+        run: |
+          output="$INVENTORY_PROJECT/mounted.out"
+          result="$INVENTORY_PROJECT/mounted.exit"
+          if [[ ! -f "$output" || ! -f "$result" ]]; then
+            echo '::error title=Canonical Inventory mount::Next browser runner did not publish an exit status.'
+            exit 1
+          fi
+          if [[ "$(cat "$result")" != 0 ]]; then
+            summary=$(tail -25 "$output" | tr '\n' ' ' | cut -c1-1700)
+            summary=${summary//%/%25}
             echo "::error title=Canonical Inventory browser witness::$summary"
             exit 1
           fi
           for marker in ORDINARY FORGE CONSENT BATCH REVOCATION ISOLATION; do
-            grep -q "^PASS C33-INVENTORY-$marker" "$INVENTORY_PROJECT/mounted.out"
+            grep -q "^PASS C33-INVENTORY-$marker" "$output" ||
+              { echo "::error title=Canonical Inventory missing witness::$marker"; exit 1; }
           done
           echo '::notice title=Canonical Inventory mounted::Account and NPC equipment, account and merchant deletion, Forge offer, manager accept/decline, sender cancel, account batch and actor isolation passed.'
       - name: Verify cleanup and source preservation

@@ -89,6 +89,12 @@ const { chromium } = createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT
 const browser = await chromium.launch({ executablePath: process.env.FORGE_BROWSER_CHROME, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const errors = [], offsite = [], requests = [];
 let holdResponse;
+let step = "browser login";
+let observedPage;
+process.on("uncaughtExceptionMonitor", error => {
+  console.error("Inventory witness " + step + " at " + (observedPage?.url() || "(before navigation)") + ": " + error.message);
+});
+
 async function context() {
   const context = await browser.newContext({ serviceWorkers: "block" });
   const page = await context.newPage();
@@ -121,6 +127,7 @@ async function signIn(page, who) {
   await page.waitForFunction(id => document.querySelector("main output")?.textContent === id, who.id);
 }
 async function show(page, type, id) {
+  observedPage = page;
   await page.goto(next + "/inventory?ownerType=" + type + "&ownerId=" + id);
   await page.getByRole("heading", { name: "Inventory List", exact: true }).waitFor();
 }
@@ -138,6 +145,7 @@ try {
   await signIn(gmPage, gm);
   await signIn(recipientPage, recipient);
   await show(playerPage, "player", owner.id);
+  step = "account equipment and deletion";
   const accountCard = itemCard(playerPage, "Canonical account sword");
   await accountCard.getByRole("button", { name: "Equip", exact: true }).click();
   await accountCard.getByRole("button", { name: "Equipped", exact: true }).waitFor();
@@ -150,6 +158,7 @@ try {
   await accountCard.waitFor({ state: "detached" });
   assert.equal(item(accountGear), undefined);
 
+  step = "merchant deletion";
   await show(gmPage, "merchant", merchant);
   const merchantCard = itemCard(gmPage, "Canonical merchant sword");
   gmPage.once("dialog", dialog => dialog.accept());
@@ -158,15 +167,18 @@ try {
   assert.equal(item(merchantItem), undefined);
   console.log("PASS C33-INVENTORY-ORDINARY account equipment and account/merchant deletion readback");
 
+  step = "Forge item and Profile";
   await show(playerPage, "character", character);
   await playerPage.getByRole("button", { name: "Open Profile", exact: true }).click();
   const profile = playerPage.getByRole("region", { name: "Canonical character profile" });
   await profile.getByRole("heading", { name: "Canonical Inventory Forge fighter", exact: true }).waitFor();
   await profile.getByRole("button", { name: "Close", exact: true }).click();
+  step = "Forge offer";
   await send(playerPage, dagger.item_name, "npc:" + npc);
   assert.deepEqual(item(dagger.id), dagger);
   await show(gmPage, "npc", npc);
   await gmPage.getByRole("button", { name: "Accept offer" }).click();
+  step = "manager settlement and equipment";
   const npcCard = itemCard(gmPage, dagger.item_name);
   await npcCard.getByRole("button", { name: "Equip", exact: true }).waitFor();
   await playerPage.getByRole("button", { name: "Refresh transfer status" }).click();
@@ -178,6 +190,7 @@ try {
   console.log("PASS C33-INVENTORY-FORGE Story-wrapped starting gear, real Profile, consent acceptance and NPC P7 equipment");
 
   await show(playerPage, "player", owner.id);
+  step = "terminal offers";
   const cancelBefore = item(cancelled), declineBefore = item(declined);
   await send(playerPage, "Canonical cancelled sword", "npc:" + npc);
   await playerPage.getByRole("button", { name: "Cancel offer" }).click();
@@ -192,6 +205,7 @@ try {
   assert.deepEqual(item(declined), declineBefore);
   console.log("PASS C33-INVENTORY-CONSENT terminal cancel/decline leave the original rows unchanged");
 
+  step = "account batch";
   await itemCard(playerPage, "Canonical batch sword").getByRole("checkbox").check();
   await itemCard(playerPage, "Canonical batch shield").getByRole("checkbox").check();
   await playerPage.locator("select").filter({ has: playerPage.getByRole("option", { name: /move selected to/i }) })
@@ -204,6 +218,7 @@ try {
   for (const id of [bulkOne, bulkTwo]) assert.equal(item(id).user_id, recipient.id);
   console.log("PASS C33-INVENTORY-BATCH atomic account transfer and independently signed destination readback");
 
+  step = "equipment revocation";
   // A visible NPC inventory does not imply independent P7 equipment rights.
   sql("UPDATE public.character_permissions SET can_inventory=true WHERE character_id=" + lit(npc) +
     " AND user_id=" + lit(owner.id));
@@ -236,6 +251,7 @@ try {
     " AND user_id=" + lit(owner.id));
   console.log("PASS C33-INVENTORY-REVOCATION same browser and actor denied stale P7 equipment permission");
 
+  step = "delayed actor switch and logout";
   // Hold a real successful response while changing the browser actor and owner.
   await show(gmPage, "npc", npc);
   let hit, release;
