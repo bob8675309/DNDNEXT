@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `194e291ead11f29f334200735fd793575289fb6c` |
+| Exact source commit represented by this archive snapshot | `c067f3e8f67b07e82acdbad5ad5a8e3f7df244b0` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Record mounted browser failures in a separate signed evidence step |
+| Last source commit title | Install the original T31 role projection for the mounted Inventory reader |
 | Files changed relative to main | 60 (52 non-docs; 8 docs) |
 | Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
@@ -17,8 +17,8 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
+- `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
 
 ## Research-branch change inventory versus main
 
