@@ -769,7 +769,7 @@ test('historical Healing Word treats self as distance zero and checks other targ
   assert.ok(body.indexOf('v_healing:=public.encounter_apply_healing_internal_v1') > targeting.index);
 });
 
-test('the historical targeting helper preserves Healing Word range and sight inputs', () => {
+test('the historical targeting helper preserves shared healing spell range and sight inputs', () => {
   const migration = readFileSync(new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url));
   const blob = createHash('sha1').update('blob ' + migration.length + '\0').update(migration).digest('hex');
   assert.equal(blob, '711c3fee3138450b184cd95096138fca31de7e0e');
@@ -781,6 +781,7 @@ test('the historical targeting helper preserves Healing Word range and sight inp
   const distance = body.match(/'distanceHex',v_dist_hex,'distanceFt',v_dist_hex\*(\d+)/);
   assert.ok(distance, 'expected distance in hexes and feet');
   const feetPerHex = Number(distance[1]);
+  assert.equal(feetPerHex, 5);
   assert.equal(12 * feetPerHex, 60);
   assert.equal(13 * feetPerHex, 65);
   assert.match(body, /v_line := public\.encounter_hex_line_internal_v1\(v_a\.q,v_a\.r,v_t\.q,v_t\.r\);/);
@@ -788,4 +789,24 @@ test('the historical targeting helper preserves Healing Word range and sight inp
   assert.match(body, /where map_id=v_e\.map_id and q=v_q and r=v_r/);
   assert.match(body, /if v_obj\.blocks_los or v_obj\.cover_level='total' then\s*v_blocked:=true;/);
   assert.match(body, /'hasLineOfSight',not v_blocked,\s*'coverLevel',case when v_blocked then 'total' else v_cover end/);
+});
+
+test('historical Cure Wounds requires clear sight and at most five feet before healing', () => {
+  const migration = readFileSync(
+    new URL('../../sql/20260730_01_tactical_legacy_attack_spell_hardening.sql', import.meta.url), 'utf8'
+  );
+  const resolver = migration.match(
+    /create or replace function public\.encounter_cast_spell_v1\(([\s\S]*?)revoke all on function public\.encounter_cast_spell_v1\(/
+  );
+  assert.ok(resolver, 'expected the historical Cure Wounds resolver');
+  const body = resolver[1];
+  const targeting = body.match(
+    /v_targeting:=public\.encounter_targeting_context_internal_v1\(v_c\.id,v_t\.id\);\s*if not coalesce\(\(v_targeting->>'hasLineOfSight'\)::boolean,false\) then\s*raise exception[^;]+;\s*end if;\s*v_dist_ft:=coalesce\(\(v_targeting->>'distanceFt'\)::integer,0\);/
+  );
+  assert.ok(targeting, 'expected the sight check and distance from the shared helper');
+  const range = body.match(/if v_dist_ft>5 then raise exception 'Cure Wounds requires a target within 5 feet'; end if;/);
+  assert.ok(range && range.index >= targeting.index + targeting[0].length,
+    'expected the strict five-foot limit after targeting');
+  assert.ok(body.indexOf('v_healing:=public.encounter_apply_healing_internal_v1') > range.index,
+    'expected healing after the range check');
 });

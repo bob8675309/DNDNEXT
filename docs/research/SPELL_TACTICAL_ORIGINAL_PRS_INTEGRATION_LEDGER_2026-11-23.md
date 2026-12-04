@@ -264,3 +264,7 @@ The pinned targeting migration (711c3fee3138450b184cd95096138fca31de7e0e in the 
 ### Healing Word obstruction fixture coverage
 
 The Start/Resume fixture (714a8cb0bd1fe806016cfcfb6e175869bb45c92c) passes the caster as the target in its cast helper and in the explicit race call. Those casts take the self-target shortcut, so the fixture does not exercise the shared line-of-sight helper for an ally. The Phase 1V status describes visible targeting but does not record a paired clear and obstructed ally outcome at equal range. A disposable follow-up can hold caster, target, distance, and slot level fixed across cases and vary only the blocking object. The receipt should record successful healing on the clear path and unchanged HP, slot, and Bonus Action on rejection. No such runtime pair was executed here.
+
+### Cure Wounds touch range
+
+The candidate and original #309 and #312 carry the same v1 resolver migration blob (6bdb8e82d68bc6fea676a2026ca323565bfea5ae). The resolver takes sight and distance from the shared targeting helper, requires clear sight, and rejects distances greater than five feet before applying healing. At five feet per hex, one hex passes the range condition and two hexes fail it. The offline assertions cover the conversion and check ordering. A signed runtime receipt for this boundary remains open.

@@ -725,3 +725,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head e534fce2256fe79673e9627c96d296a679fb1d9d. Provenance, tactical and docs checks passed (47220326381, 47220326838, and 47220326343).
 - Reviewed public Start/Resume calls and Phase 1V targeting evidence. Recorded the missing equal-range ally case. Node.js v22.23.5 passed 47 offline tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, compare Cure Wounds’ touch-range boundary with the shared targeting helper.
+
+## December 3, 2026 Central | Agent C Cure Wounds touch range
+
+- Started at verified head a3af2605d5b92443ca8a0ae98519d563f5642745. Tactical preservation and docs checks passed (47229760354 and 47229759712).
+- Added an offline source assertion for the v1 sight and five-foot checks before healing. Node.js v22.23.5 passed 48 tests. Exact-head CI was pending at authoring. No SQL was executed.
+- Next, check the historical fixture record for one- and two-hex outcomes.
