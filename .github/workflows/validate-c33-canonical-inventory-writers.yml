@@ -225,6 +225,24 @@ jobs:
             grep -q "^PASS C33-STOCK-$marker" "$INVENTORY_PROJECT/stock-quantity.out"
           done
           echo '::notice title=Canonical B8 signed::Exact body and ACL, signed roles, stale CAS with deliberate refresh, buyer contention and preservation passed.'
+      - name: Compose original B10 manual stock subset with canonical B8
+        if: success()
+        env:
+          C33_MANUAL_STOCK_CONFIRM: AFTER_SIGNED_CANONICAL_B8_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          if ! node scripts/integration/c33-canonical/merchant-stock-manual-signed.mjs "$INVENTORY_HELD" 2>&1 | tee "$INVENTORY_PROJECT/stock-manual.out"; then
+            summary=$(tail -24 "$INVENTORY_PROJECT/stock-manual.out" | tr '\n' ' ' | cut -c1-1800)
+            summary=$(printf '%s' "$summary" | sed 's/%/%25/g')
+            echo "::error title=Canonical B10 manual subset::$summary"
+            exit 1
+          fi
+          for marker in SOURCE ACL FULLROW REMOVE DUMP RACE PRESERVATION; do
+            grep -q "^PASS C33-MANUAL-$marker" "$INVENTORY_PROJECT/stock-manual.out"
+          done
+          echo '::notice title=Canonical B10 manual signed::Original add/remove/dump body, roles, full snapshot CAS, concurrent buyer and preservation passed. Reroll and bulk remain held.'
       - name: Verify cleanup and source preservation
         if: always() && env.INVENTORY_PROJECT != ''
         run: |
