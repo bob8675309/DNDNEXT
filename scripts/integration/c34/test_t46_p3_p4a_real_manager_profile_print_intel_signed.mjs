@@ -756,7 +756,8 @@ try{
  INSERT INTO public.character_sheets(character_id,sheet) VALUES (${q(blocked)},'{}');
  INSERT INTO public.locations(id,npcs) VALUES (${location},${lit(JSON.stringify(roster))});
  INSERT INTO public.inventory_items(owner_type,owner_id) VALUES
-   ('npc',${q(deletable)}), ('merchant',${q(deletable)}), ('player',${q(deletable)}),
+   ('npc',${q(deletable)}), ('merchant',${q(deletable)}),
+   ('character',${q(deletable)}), ('player',${q(deletable)}),
    ('npc',${q(blocked)}), ('npc',${q(protectedByName)}), ('npc',${q(protectedById)});`);
  const deleteSnapshot=()=>JSON.parse(sql(`SELECT jsonb_build_object(
    'characters',(SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id) FROM public.characters c
@@ -787,7 +788,7 @@ try{
  assert.ifError(deleted.error);
  assert.deepEqual(deleted.data,{
   ok:true,character_id:deletable,character_name:"T46 disposable delete",
-  inventory_items_deleted:2,location_rosters_cleaned:1
+  inventory_items_deleted:3,location_rosters_cleaned:1
  });
  assert.deepEqual(deleteSnapshot(),{
   characters:beforeDelete.characters.filter(row=>row.id!==deletable),
