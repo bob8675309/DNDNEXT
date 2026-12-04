@@ -815,3 +815,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 712563259ecf7dc92cfd69dd7cc5993629458ed2 with passing source contract, preservation, and docs CI.
 - Pinned the distinct replay intent fields and shared conflict comparison in source. Node.js v22.23.5 passed 59 offline tests.
 - Next, check whether the historical receipt isolates assignment changes from other changed spell fields.
+
+## December 4, 2026 Central | Agent C replay assignment coverage
+
+- Started at 29600738c7f0219fda6552efd69f3b9983d84ca7 with passing source contract, preservation, and docs CI.
+- Recorded why the historical guarded cases do not isolate assignment identity. Node.js v22.23.5 passed 59 offline tests. No signed fixture ran.
+- Next, compare the fixture's successful replay assertions with its effect-count assertions.

@@ -324,3 +324,7 @@ The disposable guarded fixture (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) g
 ### Spell and core-action replay intent
 
 The #317 guarded fixture (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) records family and version for both entries. Spell intent also records legacy handler, assignment, target, slot level, and spell key. Core-action intent records the action and passes no target. The shared guard compares stored family and canonical intent before returning a cached result. The signed script (blob 71219baf286a9fd12cb403dcb93d76defae55432) asserts that exact repeats return the original result and that changed spell target and slot together, a changed core action, and a cross-family request conflict are rejected. The combined spell case leaves the individual field effects unresolved. The new offline check preserves the source field mapping.
+
+### Assignment-only replay coverage
+
+The guarded script at blob 71219baf286a9fd12cb403dcb93d76defae55432 keeps the assignment fixed in its combined target-and-slot mismatch case. The cross-encounter conflict changes assignment alongside actor and encounter, and the core-to-spell conflict changes command family. The seed at blob a67f3c44c757dde5b18222bdb2d2087172634b05 contains two assignments for the same caster and XPHB Cure Wounds catalog entry. The guard records the assignment in canonical intent in source. The historical signed receipt leaves a change to that field alone unverified.

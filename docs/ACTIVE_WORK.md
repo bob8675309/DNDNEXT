@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C replay assignment coverage.** The historical guarded receipt leaves assignment-only mismatch unverified. Next, compare the fixture's successful replay assertions with its effect-count assertions.
+
 > **December 4, 2026 Central | Agent C replay intent.** The offline check pins the spell and core-action fields compared by the guard. Next, check whether the historical receipt isolates assignment changes from other changed spell fields.
 
 > **December 4, 2026 Central | Agent C guarded entry permissions.** The disposable fixture applies parallel grant checks to its spell and core-action entry points. Next, reconcile the distinct spell and core-action replay intent recorded by the fixture.
