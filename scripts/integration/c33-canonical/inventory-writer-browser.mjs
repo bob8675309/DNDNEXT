@@ -118,6 +118,7 @@ async function context() {
       await current.release;
       return route.fulfill({ response });
     }
+    if (url.origin === origin && url.pathname === "/rest/v1/rpc/record_site_visit_v1") return route.abort();
     if (url.origin === next || url.origin === origin) return route.continue();
     if (!(url.origin === "https://cdn.jsdelivr.net" && url.pathname.startsWith("/npm/bootstrap@5.3.2/dist/"))) offsite.push(url.origin);
     return route.abort();
@@ -133,8 +134,15 @@ async function signIn(page, who) {
 }
 async function show(page, type, id) {
   observedPage = page;
-  await page.goto(next + "/inventory?ownerType=" + type + "&ownerId=" + id);
-  await page.getByRole("heading", { name: "Inventory List", exact: true }).waitFor();
+  await page.goto(next + "/inventory?ownerType=" + type + "&ownerId=" + id, { waitUntil: "domcontentloaded" });
+  try {
+    await page.getByRole("heading", { name: "Inventory List", exact: true }).waitFor();
+  } catch {
+    const body = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 370);
+    const recent = JSON.stringify(requests.slice(-12));
+    throw Error("Inventory list unavailable. Page: " + body + ". Browser errors: " +
+      JSON.stringify(errors.slice(-3)) + ". Recent requests: " + recent);
+  }
 }
 const itemCard = (page, name) => page.locator(".row.g-3 > div").filter({
   has: page.getByText(name, { exact: true }),

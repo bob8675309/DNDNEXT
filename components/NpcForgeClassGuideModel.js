@@ -321,7 +321,8 @@ export function useNpcForgeClassGuideModel(selectedClass, level) {
 
   return {
     view, setView, compareAll, setCompareAll, previewKey, setPreviewKey,
-    loading, error, pinned, setPinned, currentLevel, options, preview, selected,
+    loading, error, catalogReady: Boolean(selectedClass?.id) && loadedId === String(selectedClass.id),
+    pinned, setPinned, currentLevel, options, preview, selected,
     unavailableSubclass: selected ? null : saved, hasUnavailableFeatureChoices,
     eligible, entryLevel, previewEligible, rows, intro: subclassIntroduction(preview), selectSubclass, spellCatalog, allSpellCatalog: spells,
     choiceGroups, choiceSelections: state.featureSelections || {}, toggleFeatureOption,

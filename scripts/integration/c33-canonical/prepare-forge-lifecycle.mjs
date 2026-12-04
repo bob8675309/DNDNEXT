@@ -43,6 +43,7 @@ writeFileSync(browser,
   browserText.slice(0, start) +
   "  async start(draft) { return startCanonicalForge.call(this, draft); }\n\n" +
   replaceOnce(browserText.slice(create), '        if(step==="Training"){', `        if (step === "Class") {
+          await modal.locator('.npc-forge-class-guide[data-class-catalog-ready="true"]').waitFor();
           await page.locator('.unified-player-character-forge[data-forge-class-ready="true"]').waitFor({ state: "attached" });
         }
         if(step==="Training"){`));
