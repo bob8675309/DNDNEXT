@@ -111,5 +111,5 @@ sql(`
  NOTIFY pgrst, 'reload schema';
  COMMIT;
 `);
-assert.equal(sql("SELECT has_function_privilege('authenticated','public.character_stock','UPDATE')"), "f");
+assert.equal(sql("SELECT has_table_privilege('authenticated','public.character_stock','UPDATE')"), "f");
 console.log("PASS C33-COMMERCE-SOURCE exact original buyer and wallet hashes, then original eligibility preface and T29 wallet role guard; genuine original RED kept separate from the guarded lane");
