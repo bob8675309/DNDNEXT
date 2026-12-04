@@ -42,7 +42,10 @@ writeFileSync(browser,
   'import { startCanonicalForge } from "./mount-forge-next.mjs";\n' +
   browserText.slice(0, start) +
   "  async start(draft) { return startCanonicalForge.call(this, draft); }\n\n" +
-  browserText.slice(create));
+  replaceOnce(browserText.slice(create), '        if(step==="Training"){', `        if (step === "Class") {
+          await page.locator('.unified-player-character-forge[data-forge-class-ready="true"]').waitFor();
+        }
+        if(step==="Training"){`));
 const lifecycle = path.join(fixture, "scripts/integration/i2j/story_forge_lifecycle.mjs");
 const lifecycleText = readFileSync(lifecycle, "utf8");
 const hook = '  console.log("PASS LIFE-01 ';

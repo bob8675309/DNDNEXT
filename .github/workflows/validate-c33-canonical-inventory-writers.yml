@@ -35,6 +35,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs
       - name: Prepare exact read-only source trees
         run: |
           set -euo pipefail
@@ -50,6 +51,7 @@ jobs:
             test "$(git -C "${pair%:*}" rev-parse HEAD)" = "${pair#*:}"
           done
           ln -s "$GITHUB_WORKSPACE/node_modules" "$fixture/node_modules"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$original/node_modules"
           {
             echo "INVENTORY_PROJECT=$project"
             echo "INVENTORY_FIXTURE=$fixture"

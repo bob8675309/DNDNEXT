@@ -203,20 +203,26 @@ try {
   const setEquipmentGrant = enabled => gm.api.rpc("c34_b14_p6_set_npc_capability_v1", {
     p_npc_id: npc, p_user_id: owner.id, p_capability: "manage_equipment", p_enabled: enabled,
   }).then(success);
-  success(await owner.api.from("inventory_items").select("id").eq("id", dagger.id));
+  const delegatedItem = success(await gm.api.from("inventory_items").insert({
+    owner_type: "npc", owner_id: npc, user_id: owner.id, item_id: randomUUID(),
+    item_name: "Canonical delegated shield", item_type: "Weapon", is_equipped: true, equip_slot: "weapon_2",
+    quantity: 1, card_payload: { name: "Canonical delegated shield", item_type: "Weapon" },
+  }).select("id").single()).id;
+  assert.equal(success(await owner.api.from("inventory_items").select("id").eq("id", delegatedItem).single()).id,
+    delegatedItem);
   await show(playerPage, "npc", npc);
-  const delegated = itemCard(playerPage, dagger.item_name);
+  const delegated = itemCard(playerPage, "Canonical delegated shield");
   await delegated.waitFor();
   assert.equal(await delegated.getByRole("button", { name: "Equipped", exact: true }).count(), 0);
   await setEquipmentGrant(true);
   await playerPage.evaluate(() => window.dispatchEvent(new Event("focus")));
   const staleEquip = delegated.getByRole("button", { name: "Equipped", exact: true });
   await staleEquip.waitFor();
-  const equippedBeforeRevoke = item(dagger.id);
+  const equippedBeforeRevoke = item(delegatedItem);
   await setEquipmentGrant(false);
   await staleEquip.click();
   await playerPage.getByText("Equipment-management permission required", { exact: true }).waitFor();
-  assert.deepEqual(item(dagger.id), equippedBeforeRevoke);
+  assert.deepEqual(item(delegatedItem), equippedBeforeRevoke);
   await playerPage.evaluate(() => window.dispatchEvent(new Event("focus")));
   await staleEquip.waitFor({ state: "detached" });
   sql("UPDATE public.character_permissions SET can_inventory=false WHERE character_id=" + lit(npc) +
