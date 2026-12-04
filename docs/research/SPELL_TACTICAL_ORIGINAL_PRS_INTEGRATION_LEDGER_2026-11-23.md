@@ -292,3 +292,7 @@ The passing #317 signed job's script (blob 70c42b593ff0d248be2debbeec149a11c27ba
 ### Where the historical outsider cast is denied
 
 The #317 fixture's slot-turn guard checks prior slot use. The delegated v1_pre_1v body inserts the command request, then checks participant control before targeting. The signed script verifies the outsider lacks control and expects the resolver's control-denial message. The offline check pins the ordering and message in fixture blob 47f7053a16a756d054feb6772027e311963001ff. Together with the signed script's request-row assertion, this identifies coverage for cleanup after a control denial. Cleanup after a ten-foot range denial remains unverified.
+
+### Where the historical hidden-target cast is denied
+
+In fixture blob 47f7053a16a756d054feb6772027e311963001ff, the delegated v1 body checks hidden-target visibility after reserving the command request and checking caster control, before geometry and slot spend. The signed script at blob 70c42b593ff0d248be2debbeec149a11c27ba5a3 expects the hidden-target error from the direct controller's cast and checks the remaining slot. Its separate visibility query uses the outsider account. The hidden-target cast uses an inline request ID, leaving cleanup of that particular row unverified. The offline test pins the source order without executing a cast.

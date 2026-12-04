@@ -767,3 +767,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at a026b17814d09ff7269f006ef0d7b6f506c011c4 with passing source contract, preservation, and docs CI.
 - Pinned the archived control-denial ordering before targeting. Node.js v22.23.5 passed 53 offline tests.
 - Next, trace the hidden-target rejection and its distinct request-ledger coverage.
+
+## December 4, 2026 Central | Agent C Cure Wounds hidden-target denial
+
+- Started at 9b7d5003daf6bb92f74cc9350694592f8b1d7840 with passing source contract, preservation, and docs CI.
+- Extended the offline ordering check for hidden-target denial and recorded the signed fixture's ledger coverage gap. Node.js v22.23.5 passed 53 tests.
+- Next, assess the signed fixture's replay coverage against the archived request-result return order.

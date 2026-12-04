@@ -901,7 +901,7 @@ test('the historical signed fixture checks request cleanup for an outsider Cure 
   ), 'expected the fixture to check that the slot remains available');
 });
 
-test('the archived Cure Wounds resolver checks control after reserving the request', () => {
+test('the archived Cure Wounds resolver checks control and target visibility before targeting', () => {
   const fixture = readFileSync(
     new URL('../../scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql', import.meta.url), 'utf8'
   );
@@ -915,6 +915,12 @@ test('the archived Cure Wounds resolver checks control after reserving the reque
     /if v_role<>'service_role' and not public\.encounter_can_control_participant_v1\(v_c\.id\) then\s*raise exception 'Not authorized to control this participant';/
   );
   assert.ok(insert >= 0 && denial && denial.index > insert, 'expected the control denial after request insertion');
-  assert.ok(body.indexOf('v_targeting:=public.encounter_targeting_context_internal_v1(') > denial.index,
-    'expected control to be checked before targeting');
+  const hidden = body.match(
+    /if v_t\.is_hidden\s+and v_role<>'service_role'\s+and v_t\.controller_user_id is distinct from v_uid\s+and \(v_uid is null or not public\.is_admin\(v_uid\)\) then\s*raise exception 'Target is hidden from this controller';/
+  );
+  assert.ok(hidden && hidden.index > denial.index, 'expected the hidden-target check after caster control');
+  assert.ok(body.indexOf('v_targeting:=public.encounter_targeting_context_internal_v1(') > hidden.index,
+    'expected visibility to be checked before targeting');
+  assert.ok(body.indexOf('update public.encounter_spell_slots set slots_remaining=slots_remaining-1') > hidden.index,
+    'expected visibility to be checked before spending a slot');
 });
