@@ -4,7 +4,7 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-04T02:02:57Z | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` | `068a82fc3e1e8000d4750735b273170902a6d63e` | 7 |
+| 2026-12-04T02:12:25Z | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` | `d36b92ca856391f256c0f415f610704f9b18f6ea` | 7 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
@@ -12,7 +12,7 @@ Every open PR returned by **all pages** of the GitHub open-pulls API at capture 
 |---|---|---|---|---|
 | [#393 — Consolidate verified Forge ability and class progression corrections](https://github.com/bob8675309/DNDNEXT/pull/393) | `62c189c2d4c361f6e9d1968700ad760964cec143` | `agent/forge-core-consolidation-main-20261203` → `main` | yes | 2026-12-03T23:31:45Z |
 | [#392 — docs: remove Codex daily cap and prioritize PR consolidation](https://github.com/bob8675309/DNDNEXT/pull/392) | `552b438d9357e04f98151356b303420c4ba6a51c` | `docs/codex-unrestricted-included-usage-20261127` → `main` | no | 2026-12-02T06:10:59Z |
-| [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `fdb144dc4bb2907bae9e741c043e4b2185576357` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-04T01:09:32Z |
+| [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `d36b92ca856391f256c0f415f610704f9b18f6ea` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-04T02:12:04Z |
 | [#345 — C3.3 research: unified secure NPC reader/GM secrets/creator backstory and centered Profile-first UI](https://github.com/bob8675309/DNDNEXT/pull/345) | `4f5f8ff7587aff1a68f21581ad68a4752789f54a` | `feature/c3-3-npc-secure-profile-candidate-20261107` → `main` | yes | 2026-11-09T06:21:50Z |
 | [#325 — Draft: supervised research agent + DNDNext agent opportunities audit](https://github.com/bob8675309/DNDNEXT/pull/325) | `449f6871a1d2f630355a1d1f2d8cb9ba46060a3c` | `agent/research-orchestrator-20261105` → `main` | yes | 2026-11-06T21:44:07Z |
 | [#312 — Draft research: P2 spell recipe shadow-parity contracts (non-executing)](https://github.com/bob8675309/DNDNEXT/pull/312) | `26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254` | `work/spell-recipe-p2-shadow-parity-20261031` → `work/eldritch-blast-los-regression-20261030` | yes | 2026-11-01T17:18:05Z |
