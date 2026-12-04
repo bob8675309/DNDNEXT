@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `252855599fb865113ee17e5eba844ade61e2ec03` |
+| Exact source commit represented by this archive snapshot | `72184a942e0458db24cdfa82323d1ad6020ccb2d` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | research(c33): prepare canonical manager stock commands and preserve signed B12 evidence |
-| Files changed relative to main | 70 (59 non-docs; 11 docs) |
-| Last source commit | 6 files (3 non-docs; 3 authored docs) |
+| Last source commit title | test(c33): compose original B8 quantity authority with canonical signed commerce |
+| Files changed relative to main | 71 (60 non-docs; 11 docs) |
+| Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -21,8 +21,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
-- `scripts/integration/c33-canonical/test-merchant-stock-commands.mjs`
-- `utils/c33MerchantStockCommands.mjs`
+- `scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -71,12 +70,12 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
 - `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
+- `scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs`
 - `scripts/integration/c33-canonical/mount-forge-next.mjs`
 - `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 - `scripts/integration/c33-canonical/profile-browser.mjs`
 - `scripts/integration/c33-canonical/profile-role-fixture.sql`
-- `scripts/integration/c33-canonical/story-browser.mjs`
-- … 20 more
+- … 21 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
