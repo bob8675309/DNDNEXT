@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `3547807c73944668518f71502f128cc5c258ddad` |
+| Exact source commit represented by this archive snapshot | `b076ee345c7611f2e4592efe709314f51918c4b8` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | research(c33): mount disposable canonical B8/B10 manual stock controls |
+| Last source commit title | test(c33): reconcile mounted selection and exercise delayed stock outcomes |
 | Files changed relative to main | 74 (63 non-docs; 11 docs) |
-| Last source commit | 10 files (7 non-docs; 3 authored docs) |
+| Last source commit | 6 files (3 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,14 +19,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `components/C33MerchantStockControls.js`
-- `components/C33NpcProfileHost.js`
-- `components/MerchantPanel.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `scripts/integration/c33-canonical/merchant-stock-browser.mjs`
-- `utils/c33ProfileCandidate.js`
-- `utils/useC33MerchantCommerce.js`
 
 ## Research-branch change inventory versus main
 
