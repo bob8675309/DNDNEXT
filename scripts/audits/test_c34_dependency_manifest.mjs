@@ -954,6 +954,20 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    assert.equal(result.originalMissingCount,2);
    assert.equal(result.assurance,'SOURCE_DDL_ONLY_NOT_ALL_BRANCHES_TESTED');
    assert.ok(seen.size>23);
+   const treeRows = custodyGit(['--literal-pathspecs','ls-tree','-r','-z',commit,'--',...seen]);
+   const observedPins = [...seen].map(file => {
+     const pin = pins.find(entry => entry.path === file);
+     return '100644 blob ' + pin.blob + '\t' + file;
+   });
+   assert.deepEqual(treeRows.split('\0').filter(Boolean).sort(), observedPins.sort());
+   const omittedPath = seen.values().next().value;
+   const available = new Map(bytes);
+   available.delete(omittedPath);
+   assert.throws(() => auditTriggerCoverage(file => {
+     assert.ok(available.has(file), 'Missing observed read: ' + file);
+     return Buffer.from(available.get(file));
+   }), { message: 'Missing observed read: ' + omittedPath });
+   console.log('Pinned trigger audit: Git bound ' + seen.size + ' observed reads; removing one stops the audit');
    // Consolidate candidate identities without promoting observed reads to closure.
    const groups=[defaultReaderPins,jointDeclaredPins,pins,observedSourceRoots];
    function consolidate(groups){

@@ -1,3 +1,9 @@
+## 2026-12-03 Central — Agent B Cloud, pinned trigger-audit reads
+
+A literal-path Git tree lookup independently matched the mode and blob IDs for the observed trigger-audit callback inputs. Omitting the first observed input stopped execution at that path. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to compare the observed callback paths with the declared inventory and identify any unexercised paths.
+
 ## 2026-12-03 Central — Agent B Cloud, Issue #389 closure criterion
 
 The existing native receipt tests cover changed paths and their before and after tree identities. The new executable check feeds the unresolved signed source-root manifest into the Issue #389 disposition model. It requires full validation even when every other criterion is assumed satisfied in the fixture. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison.

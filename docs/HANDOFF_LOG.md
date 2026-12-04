@@ -2074,3 +2074,9 @@ The existing native receipt tests cover changed paths and their before and after
 Runtime closure needs a revision-bound inventory of transitive imports, parameterized file reads and directory traversal, generated inputs and subprocess entry points across the signed workflow, fixture generators and path-based build. The required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to enumerate and pin the repository-relative input paths for one parameterized validator and test omission against its independently verified inventory.
+
+## 2026-12-03 Central — Agent B Cloud, pinned trigger-audit reads
+
+A literal-path Git tree lookup independently matched the mode and blob IDs for the observed trigger-audit callback inputs. Omitting the first observed input stopped execution at that path. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to compare the observed callback paths with the declared inventory and identify any unexercised paths.
