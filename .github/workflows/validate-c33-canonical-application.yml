@@ -1,0 +1,129 @@
+name: Validate C3.3 canonical application slice
+
+on:
+  push:
+    branches: [agent/c33-canonical-application-integration-20261203]
+  pull_request:
+    paths:
+      - '.github/workflows/validate-c33-canonical-application.yml'
+      - 'components/CreatorBackstoryPanel.js'
+      - 'scripts/integration/c33-canonical/**'
+      - 'scripts/test_p1_3_npc_profile_safe_local_auth.mjs'
+      - 'scripts/fixtures/p1_3_npc_*'
+      - 'sql/candidates/20261104_*'
+      - 'scripts/browser/verify_c33_npc_pdf_visual.mjs'
+      - 'utils/officialCharacterSheetPdf.js'
+      - 'utils/printableCharacterSheet.js'
+      - 'public/forms/5E_CharacterSheet_Fillable.pdf'
+
+permissions:
+  contents: read
+
+jobs:
+  signed-profile-and-story:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_NPC_PROFILE_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_ONLY
+      DNDNEXT_NPC_PROFILE_LOCAL_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify original source contracts
+        run: node scripts/validate_p1_3_npc_profile_rls_source.mjs
+      - name: Install pinned browser tooling outside the repository
+        run: npm install --prefix "$RUNNER_TEMP/c33-browser" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
+      - name: Configure disposable local Supabase PG17
+        run: |
+          mkdir -p "$RUNNER_TEMP/c33-canonical/supabase"
+          cat > "$RUNNER_TEMP/c33-canonical/supabase/config.toml" <<'TOML'
+          project_id = "c33-canonical-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable GoTrue and PostgREST
+        run: |
+          cd "$RUNNER_TEMP/c33-canonical"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Run original signed V00–V24 and canonical Next Story browser tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/c33-canonical" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/c33-canonical/auth.env"
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_NPC_PROFILE_LOCAL_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql
+          node scripts/test_p1_3_npc_profile_safe_local_auth.mjs
+
+          route=pages/__c33_canonical_story.jsx
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/StoryFixturePage.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3173 > "$RUNNER_TEMP/c33-canonical/next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          for attempt in {1..30}; do
+            if curl --silent --max-time 2 --output /dev/null http://127.0.0.1:3173/__c33_canonical_story; then break; fi
+            kill -0 "$next_pid"
+            sleep 1
+          done
+          curl --silent --max-time 2 --output /dev/null http://127.0.0.1:3173/__c33_canonical_story
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          export C33_PLAYWRIGHT_MODULE="$RUNNER_TEMP/c33-browser/node_modules/playwright-core/index.mjs"
+          node scripts/integration/c33-canonical/story-browser.mjs
+          {
+            echo 'Original signed V00–V24 passed with expected V00 baseline held.'
+            echo 'Canonical Next Creator Story passed C33-CANON-01–03.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop and verify disposable service cleanup
+        if: always()
+        shell: bash
+        run: |
+          test ! -e pages/__c33_canonical_story.jsx
+          project="$RUNNER_TEMP/c33-canonical"
+          if test -d "$project"; then
+            cd "$project"
+            npx --yes supabase@2.120.0 stop --no-backup
+            test -z "$(docker ps -a --filter name=c33-canonical-local --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-canonical-local --format '{{.Name}}')"
+            cd "$RUNNER_TEMP"
+            rm -r "$project"
+          fi
+          echo 'No temporary route, project containers, or volumes remain.' >> "$GITHUB_STEP_SUMMARY"
+
+  official-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify original official PDF visual suite
+        env:
+          DNDNEXT_PDF_VISUAL_OUT: ${{ runner.temp }}/c33-official-pdf
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          node scripts/browser/verify_c33_npc_pdf_visual.mjs
