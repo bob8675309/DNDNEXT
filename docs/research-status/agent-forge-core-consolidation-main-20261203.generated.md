@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/forge-core-consolidation-main-20261203` |
-| Exact source commit represented by this archive snapshot | `62c189c2d4c361f6e9d1968700ad760964cec143` |
+| Exact source commit represented by this archive snapshot | `d52e1b7d58d04245b15ee3d249c13f970d6c4fa3` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | fix(forge): consolidate verified ability and class progression corrections |
+| Last source commit title | docs(forge): append explicit next action and conditional merge receipt |
 | Files changed relative to main | 18 (15 non-docs; 3 docs) |
-| Last source commit | 18 files (15 non-docs; 3 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,24 +17,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-forge-core-regressions.yml`
-- `components/NewNpcModalV3.js`
-- `components/NpcForgeAbilityStep.js`
-- `components/NpcForgeClassChoiceContext.js`
-- `components/NpcForgeClassGuide.js`
-- `components/NpcForgeClassGuideModel.js`
-- `components/NpcForgeReviewPanel.js`
-- `components/NpcForgeTrainingStepPlayer.js`
-- `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/I2J_FORGE_CORE_MAIN_CONSOLIDATION_2026-12-03.md`
-- `scripts/browser/forge_ability_scores_dom.jsx`
-- `scripts/browser/verify_forge_ability_scores_dom.mjs`
-- `scripts/test_forge_ability_scores.mjs`
-- `scripts/test_forge_class_progression.mjs`
-- `utils/characterCreation.js`
-- `utils/characterCreationGuidance.js`
 
 ## Research-branch change inventory versus main
 
