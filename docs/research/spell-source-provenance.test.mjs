@@ -968,3 +968,16 @@ test('the #317 signed direct-v9 denial matches the disposable grant assertion', 
   assert.match(fixture, /IF has_function_privilege\('authenticated','public\.encounter_cast_spell_v9\(uuid,uuid,uuid,integer,uuid\)','EXECUTE'\)[\s\S]*?THEN RAISE EXCEPTION 'P13 invalid public function grants'; END IF;/);
   assert.match(script, /const original=await c\.client\.rpc\("encounter_cast_spell_v9",\{[^}]+\}\);\s*assert\.ok\(original\.error\);assert\.equal\(original\.error\.code,"42501"\);/);
 });
+
+test('the #317 disposable seed installs legacy wrappers before resetting spell RPC grants', () => {
+  const seed = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_legacy_real_jwt_local_pg17.sql', import.meta.url), 'utf8'
+  );
+  const install = seed.indexOf('\\i scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql');
+  const reset = seed.indexOf('REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC,anon,authenticated;');
+  assert.ok(install >= 0 && reset > install, 'expected legacy wrappers to exist before the schema-wide reset');
+  const spellGrants = [...seed.slice(reset).matchAll(
+    /^GRANT EXECUTE ON FUNCTION public\.(encounter_cast_spell_\w+)\([^)]*\)\s+TO authenticated;/gim
+  )].map(([, name]) => name);
+  assert.deepEqual(spellGrants, ['encounter_cast_spell_v9']);
+});

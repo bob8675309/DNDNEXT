@@ -797,3 +797,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 801686c2ba3f17536d82b6dfafc914873b6f89e3 with passing source contract, preservation, and docs CI.
 - Linked the historical signed denial to the disposable v9 privilege assertion. Node.js v22.23.5 passed 56 offline tests.
 - Next, review the historical fixture's evidence for the remaining legacy version wrappers.
+
+## December 4, 2026 Central | Agent C legacy wrapper grants
+
+- Started at 4d3a6425b865204f51bd4538fedc85de4a7849fa with passing source contract, preservation, and docs CI.
+- Checked the archived wrapper loading and grant-reset order in the disposable seed. Node.js v22.23.5 passed 57 offline tests.
+- Next, compare the historical core-action grant boundary with the spell boundary.

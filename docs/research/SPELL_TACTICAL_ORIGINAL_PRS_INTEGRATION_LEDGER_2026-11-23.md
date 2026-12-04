@@ -312,3 +312,7 @@ The guarded script sends its spell cases through p13_candidate_cast_spell_v1. Bo
 ### Direct-v9 grant and signed denial
 
 The #317 disposable guarded fixture (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) revokes direct v9 execution and fails setup if the authenticated role still has that privilege. The signed script (blob 71219baf286a9fd12cb403dcb93d76defae55432) asserts SQLSTATE 42501 for an authenticated direct v9 call. The offline check ties these assertions to the same RPC in the historical source. This evidence covers the disposable v9 boundary. The current deployment and direct calls to other versioned wrappers remain unverified by this check.
+
+### Other legacy wrapper privileges in the disposable seed
+
+The #317 seed (blob a67f3c44c757dde5b18222bdb2d2087172634b05) loads the archived wrapper definitions before revoking function privileges across the public schema for PUBLIC, anon, and authenticated. It explicitly grants authenticated spell execution only on v9. The guarded fixture then revokes direct v9 execution. The offline check preserves that setup order and the single explicit spell grant. The remaining wrappers are covered by the schema-wide reset in source. Individual signed denials for those wrappers and current deployment privileges remain unverified.
