@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `2cf98c72b38de0222718643f61328d419c8eec50` |
+| Exact source commit represented by this archive snapshot | `4260a9a8d8036f87210988ad3a4653b6f58c158c` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Resolve original runner dependencies and wait for Forge class readiness |
+| Last source commit title | Supply the original complete grant fixture and read Forge readiness state |
 | Files changed relative to main | 60 (52 non-docs; 8 docs) |
-| Last source commit | 5 files (5 non-docs; 0 authored docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,8 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `components/NewNpcModalV3.js`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
 - `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
-- `scripts/integration/c33-canonical/test-inventory-commands.mjs`
 
 ## Research-branch change inventory versus main
 
