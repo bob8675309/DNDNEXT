@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-04T02:14:19Z | agent/forge-core-consolidation-main-20261203 (d52e1b7d58d04245b15ee3d249c13f970d6c4fa3) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-12-04T02:15:15Z | agent/forge-393-trusted-closeout-20261203 (be1b20d9cab2ce45205a4cbe8d25ac540fceebf0) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
