@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `d588e53ec6ac4ce7bb3ec860b5c29f5c7ce30731` |
+| Exact source commit represented by this archive snapshot | `f2c27bacb72aa17fe774c785673d46d2a6693bb5` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Isolate site telemetry in the mounted Forge fixture |
+| Last source commit title | Supply the signed account location read shape in the Forge fixture |
 | Files changed relative to main | 53 (46 non-docs; 7 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
@@ -17,7 +17,7 @@
 
 ## Latest source commit paths
 
-- `scripts/integration/c33-canonical/mount-forge-next.mjs`
+- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 
 ## Research-branch change inventory versus main
 
