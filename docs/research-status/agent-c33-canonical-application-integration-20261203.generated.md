@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `4260a9a8d8036f87210988ad3a4653b6f58c158c` |
+| Exact source commit represented by this archive snapshot | `06f271067c5aee6a794e3abe79b415439188127a` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Supply the original complete grant fixture and read Forge readiness state |
+| Last source commit title | Expose mounted Inventory diagnostics and observe the signed fixture session |
 | Files changed relative to main | 60 (52 non-docs; 8 docs) |
 | Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
@@ -17,8 +17,8 @@
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
-- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 
 ## Research-branch change inventory versus main
 
