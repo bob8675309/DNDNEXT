@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-04T05:53:37Z | agent/c33-canonical-application-integration-20261203 (145f51e1e9159863ed2224011d3cc1e81595ed73) | 55429e3dba657120c7662bead6d7f8c117daeae5 |
+| 2026-12-04T09:31:44Z | research/c34-ci-efficiency-independent-20261121 (fe091ac4f3b583f71855b521a1ee1e52abf6e399) | 55429e3dba657120c7662bead6d7f8c117daeae5 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
