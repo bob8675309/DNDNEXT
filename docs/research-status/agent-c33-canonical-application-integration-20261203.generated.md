@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `0c9dc44e401c4490d46ed16e80820802801a873c` |
+| Exact source commit represented by this archive snapshot | `e90f1d950b61a0e7958a480c32b45449020d8c63` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | fix(c33): correct B8 P14 preflight signature and identify guard failures |
-| Files changed relative to main | 71 (60 non-docs; 11 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit title | test(c33): compose original B10 manual stock subset after signed B8 |
+| Files changed relative to main | 72 (61 non-docs; 11 docs) |
+| Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
-- `scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs`
+- `scripts/integration/c33-canonical/merchant-stock-manual-signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -69,12 +70,12 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
 - `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
+- `scripts/integration/c33-canonical/merchant-stock-manual-signed.mjs`
 - `scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs`
 - `scripts/integration/c33-canonical/mount-forge-next.mjs`
 - `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 - `scripts/integration/c33-canonical/profile-browser.mjs`
-- `scripts/integration/c33-canonical/profile-role-fixture.sql`
-- … 21 more
+- … 22 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
