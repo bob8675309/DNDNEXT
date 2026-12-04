@@ -1,3 +1,5 @@
+> Added the signed fixed-ID denial control with a neutral synthetic name. Next, verify the SIGNED-DELETE-PROTECTED-ID marker and teardown at the executable head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Verified the exact-head signed protected-name denial and teardown. Next, isolate the fixed-ID branch with a neutral synthetic name and the same denial and snapshot assertions. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Added the signed Admin protected-name denial and unchanged-state assertions. Next, verify the SIGNED-DELETE-PROTECTED-NAME marker and teardown in exact-head CI. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

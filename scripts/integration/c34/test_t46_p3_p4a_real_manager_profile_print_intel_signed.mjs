@@ -741,22 +741,26 @@ try{
  const deletable=randomUUID();
  const blocked=randomUUID();
  const protectedByName=randomUUID();
+ const protectedById="c0a40081-9bab-402d-8437-62267e596c4f";
+ assert.equal(sql(`SELECT NOT EXISTS (SELECT 1 FROM public.characters WHERE id=${q(protectedById)})`),"t",
+  "Protected UUID already exists in the disposable fixture");
  const location=9746001;
  const survivors=[{id:ids.npc,label:"keeper"},ids.merchant];
  const blockedEntry={id:blocked,label:"blocked"};
- const survivingRoster=[survivors[0],blockedEntry,survivors[1],{id:protectedByName}];
+ const survivingRoster=[survivors[0],blockedEntry,survivors[1],{id:protectedByName},{id:protectedById}];
  const roster=[deletable,...survivingRoster,{id:deletable}];
  sql(`INSERT INTO public.characters(id,name,kind) VALUES
    (${q(deletable)},'T46 disposable delete','npc'), (${q(blocked)},'T46 disposable blocked','npc'),
-   (${q(protectedByName)},'  mOg  ','npc');
+   (${q(protectedByName)},'  mOg  ','npc'),
+   (${q(protectedById)},'T46 disposable protected ID','npc');
  INSERT INTO public.character_sheets(character_id,sheet) VALUES (${q(blocked)},'{}');
  INSERT INTO public.locations(id,npcs) VALUES (${location},${lit(JSON.stringify(roster))});
  INSERT INTO public.inventory_items(owner_type,owner_id) VALUES
    ('npc',${q(deletable)}), ('merchant',${q(deletable)}), ('player',${q(deletable)}),
-   ('npc',${q(blocked)}), ('npc',${q(protectedByName)});`);
+   ('npc',${q(blocked)}), ('npc',${q(protectedByName)}), ('npc',${q(protectedById)});`);
  const deleteSnapshot=()=>JSON.parse(sql(`SELECT jsonb_build_object(
    'characters',(SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id) FROM public.characters c
-     WHERE id IN (${q(deletable)},${q(blocked)},${q(protectedByName)})),
+     WHERE id IN (${q(deletable)},${q(blocked)},${q(protectedByName)},${q(protectedById)})),
    'sheet',(SELECT to_jsonb(s) FROM public.character_sheets s WHERE character_id=${q(blocked)}),
    'inventory',(SELECT jsonb_agg(to_jsonb(i) ORDER BY i.id) FROM public.inventory_items i),
    'roster',(SELECT npcs FROM public.locations WHERE id=${location})
@@ -771,6 +775,11 @@ try{
  assert.equal(protectedDelete.error?.message,"Mog is protected and cannot be deleted");
  assert.deepEqual(deleteSnapshot(),beforeDelete,"Protected-name delete modified fixture state");
  console.log("PASS T46-P3-P4A-SIGNED-DELETE-PROTECTED-NAME: signed Admin denied and fixture unchanged");
+ const protectedIdDelete=await deleteCharacter(actors.ADMIN,protectedById);
+ assert.equal(protectedIdDelete.error?.code,"42501",JSON.stringify(protectedIdDelete.error));
+ assert.equal(protectedIdDelete.error?.message,"Mog is protected and cannot be deleted");
+ assert.deepEqual(deleteSnapshot(),beforeDelete,"Protected-ID delete modified fixture state");
+ console.log("PASS T46-P3-P4A-SIGNED-DELETE-PROTECTED-ID: signed Admin denied and fixture unchanged");
  const rollback=await deleteCharacter(actors.ADMIN,blocked);
  assert.equal(rollback.error?.code,"23503",JSON.stringify(rollback.error));
  assert.deepEqual(deleteSnapshot(),beforeDelete,"Blocked delete modified fixture state");
