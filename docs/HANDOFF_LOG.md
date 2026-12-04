@@ -595,3 +595,7 @@ Existing branch base `d459b2f5a163e0c0f2fff08aaab880f12787a9ba`. Verified live m
 ## 2026-12-04 Central — C3.3 manager browser lifecycle gate
 
 Exact source `fa21170ace7fff4cf447ea78f1f12b5912667069` ran [47270932090](https://github.com/bob8675309/DNDNEXT/actions/runs/47270932090). The original job published the privacy, retained browser, manager save and cleanup annotations. The fail-closed shell additionally requires the complete mounted evidence, including changes during PDF preparation and the merchant round trip, before returning success. The follow-up separates that check into a named CI step and extends the browser case to hold a signed Profile response during reselection and change accounts while the storefront is open. **Next action** is to confirm the exact-head signed result and hand off the global overlay and Inventory entry slice.
+
+## 2026-12-04 Central — delayed Profile reply isolation
+
+[Job 144834754631](https://github.com/bob8675309/DNDNEXT/actions/runs/47271444477/job/144834754631) at `ba736d91bfbdd4cda79cb492abcfe4f7beaaca4f` failed in Playwright while fulfilling the held signed Profile response with “Route is already handled!”. Teardown and retained role, reader and manager save witnesses passed. The browser fixture now lets its single context interceptor own each loopback hold through delivery and surfaces handler errors. It keeps the same request rules and no production code or assertions changed in the repair. **Next action** is to verify the exact-head signed run and the fourteen browser witnesses.

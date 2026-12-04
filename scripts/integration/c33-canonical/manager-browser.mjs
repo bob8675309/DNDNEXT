@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-export async function verifyManagerAndShop({ page, open, surface, appOrigin,
+export async function verifyManagerAndShop({ page, open, surface, appOrigin, interceptLocalResponse,
   sql, idLiteral, cid, created, second, creator, gm, inventory, firstName }) {
   const otherId = idLiteral(second.data);
   const beforeOther = () => sql(`SELECT jsonb_build_array(to_jsonb(c),to_jsonb(s)) FROM public.characters c
@@ -61,12 +61,11 @@ export async function verifyManagerAndShop({ page, open, surface, appOrigin,
 
   await open(gm);
   await surface.getByRole("button", { name: "Sheet & Rolls", exact: true }).click();
-  const template = "**/forms/5E_CharacterSheet_Fillable.pdf";
-  await page.route(template, async route => {
+  interceptLocalResponse((_request, pathname) => pathname === "/forms/5E_CharacterSheet_Fillable.pdf", async route => {
     const response = await route.fetch();
     sql(`UPDATE public.characters SET secret='Changed while the PDF is preparing' WHERE id=${cid}`);
     await route.fulfill({ response });
-  }, { times: 1 });
+  });
   await surface.getByRole("button", { name: "Print Sheet", exact: true }).click();
   await surface.getByText("Character Sheet print data changed. Refresh before printing.", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => window.__c33ProfilePdf), undefined);
@@ -77,65 +76,66 @@ export async function verifyManagerAndShop({ page, open, surface, appOrigin,
   await managerSheet.getByRole("button", { name: "Edit", exact: true }).click();
   await field("Motivation / Want").fill("Synthetic bound in-flight edit");
   const writerUrl = "**/rest/v1/rpc/c34_npc_narrative_save_research_v1";
-  let release;
-  let responseArrived;
-  let requestFailed;
-  const held = new Promise((resolve, reject) => {
-    responseArrived = resolve;
-    requestFailed = reject;
-  });
-  await page.route(writerUrl, async route => {
-    try {
-      const response = await route.fetch({ timeout: 10000 });
-      const resume = new Promise(resolve => { release = resolve; });
-      responseArrived(response);
-      await resume;
-      await route.fulfill({ response });
-    } catch (error) {
-      requestFailed(error);
-    }
-  }, { times: 1 });
+  const writeCaptured = Promise.withResolvers();
+  const resumeWrite = Promise.withResolvers();
+  const writeDelivered = Promise.withResolvers();
+  let writeClaimed = false;
+  const cancelWriteHold = interceptLocalResponse((_request, pathname) =>
+    pathname === "/rest/v1/rpc/c34_npc_narrative_save_research_v1", async route => {
+      writeClaimed = true;
+      try {
+        const response = await route.fetch({ timeout: 10000 });
+        assert.ok(response.ok());
+        writeCaptured.resolve();
+        await resumeWrite.promise;
+        await route.fulfill({ response });
+        writeDelivered.resolve();
+      } catch (error) {
+        writeCaptured.resolve(error);
+        writeDelivered.resolve(error);
+      }
+    });
   try {
     const issued = page.waitForRequest(writerUrl);
     await done.click();
     await issued;
-    const result = await held;
-    assert.ok(result.ok());
+    const error = await writeCaptured.promise;
+    if (error) throw error;
     await page.getByLabel("Selected NPC").selectOption(second.data);
     await surface.getByRole("heading", { name: "Synthetic alternate Profile" }).waitFor();
   } finally {
-    release?.();
-    await page.unroute(writerUrl);
+    resumeWrite.resolve();
+    cancelWriteHold();
+    if (writeClaimed) {
+      const error = await writeDelivered.promise;
+      if (error) throw error;
+    }
   }
   assert.equal(beforeOther(), otherBaseline);
   assert.equal(sql(`SELECT motivation FROM public.characters WHERE id=${cid}`), "Synthetic bound in-flight edit");
 
   // Hold one genuine response for the previous selection while the next
   // character resolves through the normal signed application path.
-  const profileUrl = "**/rest/v1/rpc/get_npc_profile_visible_v1";
   const captured = Promise.withResolvers();
   const resume = Promise.withResolvers();
   const delivered = Promise.withResolvers();
   let claimed = false;
-  const holdPreviousProfile = async route => {
-    if (claimed || route.request().postDataJSON()?.p_character_id !== created.data) {
-      return route.fallback();
-    }
-    claimed = true;
-    try {
-      const response = await route.fetch({ timeout: 10000 });
-      assert.ok(response.ok());
-      captured.resolve();
-      await resume.promise;
-      await route.fulfill({ response });
-      delivered.resolve();
-    } catch (error) {
-      captured.resolve(error);
-      delivered.resolve(error);
-    }
-  };
+  const cancelProfileHold = interceptLocalResponse((request, pathname) =>
+    pathname === "/rest/v1/rpc/get_npc_profile_visible_v1" && request.postDataJSON()?.p_character_id === created.data, async route => {
+      claimed = true;
+      try {
+        const response = await route.fetch({ timeout: 10000 });
+        assert.ok(response.ok());
+        captured.resolve();
+        await resume.promise;
+        await route.fulfill({ response });
+        delivered.resolve();
+      } catch (error) {
+        captured.resolve(error);
+        delivered.resolve(error);
+      }
+    });
   let timer;
-  await page.route(profileUrl, holdPreviousProfile);
   try {
     await page.getByLabel("Selected NPC").selectOption(created.data);
     const error = await Promise.race([
@@ -150,7 +150,7 @@ export async function verifyManagerAndShop({ page, open, surface, appOrigin,
   } finally {
     clearTimeout(timer);
     resume.resolve();
-    await page.unroute(profileUrl, holdPreviousProfile);
+    cancelProfileHold();
     if (claimed) {
       const error = await delivered.promise;
       if (error) throw error;

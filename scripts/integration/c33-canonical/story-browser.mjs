@@ -66,10 +66,26 @@ try {
   const pageErrors = [];
   const unexpectedOrigins = [];
   const blockedPdfResources = new Set();
+  let interceptor;
+  function interceptLocalResponse(matches, handle) {
+    assert.equal(interceptor, undefined, "A disposable response hold is already registered");
+    const registration = { matches, handle };
+    interceptor = registration;
+    return () => {
+      if (interceptor === registration) interceptor = undefined;
+    };
+  }
   page.on("pageerror", error => pageErrors.push(error.message));
   await context.route("**/*", route => {
     const { host, origin, pathname, protocol } = new URL(route.request().url());
-    if (origin === appOrigin || origin === authOrigin) return route.continue();
+    if (origin === appOrigin || origin === authOrigin) {
+      const active = interceptor;
+      if (active && active.matches(route.request(), pathname)) {
+        interceptor = undefined;
+        return active.handle(route);
+      }
+      return route.continue();
+    }
     // Mirror the original 10B/10C browser guard. Native viewer assets stay
     // blocked, but they are not outbound requests.
     const browserHost = protocol + "//" + host;
@@ -131,7 +147,7 @@ try {
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(unexpectedOrigins, []);
   console.log("::notice title=C3.3 mounted Story case::PASS C33-CANON-03: GM reads updated Story, final logout removes it, and no unexpected browser errors or origins");
-  await verifyCanonicalProfile({ page, appOrigin, created, creator, editor, gm, account, sql, idLiteral, signIn });
+  await verifyCanonicalProfile({ page, appOrigin, created, creator, editor, gm, account, sql, idLiteral, signIn, interceptLocalResponse });
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(unexpectedOrigins, []);
   console.log("::notice title=C3.3 browser isolation::No unexpected browser origins or uncaught errors. Blocked native PDF resources: " +

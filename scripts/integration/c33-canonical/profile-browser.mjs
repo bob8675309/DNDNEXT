@@ -12,7 +12,7 @@ const secondName = "Synthetic alternate Profile";
 const publishedClue = "C33 independently published clue";
 
 export async function verifyCanonicalProfile({
-  page, appOrigin, created, creator, editor, gm, account, sql, idLiteral, signIn,
+  page, appOrigin, created, creator, editor, gm, account, sql, idLiteral, signIn, interceptLocalResponse,
 }) {
   execFileSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-f",
     "scripts/integration/c33-canonical/profile-role-fixture.sql"]);
@@ -184,6 +184,6 @@ export async function verifyCanonicalProfile({
   await intel.getByText("No progression details discovered.", { exact: true }).waitFor();
   assert.equal(await intel.getByText("Synthetic Scout", { exact: true }).count(), 0);
   console.log("::notice title=C3.3 mounted reader::PASS C33-READ-05: published clue is distinct from per-viewer class discovery and no level or XP is overexposed.");
-  await verifyManagerAndShop({ page, open, surface, appOrigin, sql, idLiteral,
+  await verifyManagerAndShop({ page, open, surface, appOrigin, sql, idLiteral, interceptLocalResponse,
     cid, created, second, creator, gm, inventory, firstName });
 }
