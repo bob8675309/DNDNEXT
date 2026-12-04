@@ -280,3 +280,7 @@ The #317 signed job loads the legacy resolver fixture (blob `47f7053a16a756d054f
 ### Cure Wounds dispatch from v9
 
 The #317 signed script calls v9. The pinned fixture (blob `47f7053a16a756d054feb6772027e311963001ff`) routes XPHB Cure Wounds through v9 → v8 → v7 → v6 → v6_pre_1v → v5 → v5_pre_1v → v4 → v3 → v2 → v1 → v1_pre_1v. The offline check verifies the relevant spell key branches, wrapper calls, and unchanged forwarding of the five RPC arguments. The signed evidence still covers a fixed five-foot input. A ten-foot rejection using real targeting geometry remains open.
+
+### Cure Wounds write order
+
+The archived v1 body (blob 6bdb8e82d68bc6fea676a2026ca323565bfea5ae in #309 and #312) inserts a command request before targeting. It locks the eligible spell-slot row before rejecting distances greater than five feet. The offline check verifies that healing, slot decrement, Action spend, combat log, encounter version increment, and stored request result follow the range check in that order. The early request insert makes rollback part of the runtime contract. A signed ten-foot rejection with unchanged HP, slot count, Action, combat log, encounter version, and request ledger remains unverified.

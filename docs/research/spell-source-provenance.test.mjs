@@ -807,8 +807,22 @@ test('historical Cure Wounds requires clear sight and at most five feet before h
   const range = body.match(/if v_dist_ft>5 then raise exception 'Cure Wounds requires a target within 5 feet'; end if;/);
   assert.ok(range && range.index >= targeting.index + targeting[0].length,
     'expected the strict five-foot limit after targeting');
-  assert.ok(body.indexOf('v_healing:=public.encounter_apply_healing_internal_v1') > range.index,
-    'expected healing after the range check');
+  const beforeRange = body.slice(0, range.index);
+  assert.match(beforeRange, /insert into public\.encounter_command_requests\(/);
+  const effects = [
+    /v_healing:=public\.encounter_apply_healing_internal_v1\(v_t\.id,v_heal_total\);/,
+    /update public\.encounter_spell_slots set slots_remaining=slots_remaining-1\b/,
+    /update public\.encounter_participants set action_available=false\b/,
+    /insert into public\.encounter_combat_log\(/,
+    /update public\.encounters set version=version\+1\b/,
+    /update public\.encounter_command_requests set result=v_result where request_id=p_request_id;/,
+  ];
+  let previousIndex = range.index;
+  for (const effect of effects) {
+    const index = body.search(effect);
+    assert.ok(index > previousIndex, 'expected ordered effect after range check: ' + effect);
+    previousIndex = index;
+  }
 });
 
 test('the historical signed Cure Wounds fixture supplies a fixed five-foot distance', () => {

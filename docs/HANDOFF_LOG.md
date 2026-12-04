@@ -749,3 +749,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at ab251c18cc8d230d8e5f5144d2bfb273fe1ee82f. Source contract, preservation, and docs checks passed.
 - Added an offline check for the #317 XPHB Cure Wounds route from v9 through the v1 wrapper. Node.js v22.23.5 passed 51 tests.
 - Next, trace which healing or resource writes occur after the range check.
+
+## December 4, 2026 Central | Agent C Cure Wounds writes
+
+- Started at 24a400f3f50c8ca4a7182d5dc564a94ebbb63327 with passing source contract, preservation, and docs CI.
+- Extended the offline source check to cover the early request insert and the ordered effects after range validation. Node.js v22.23.5 passed 51 tests.
+- Next, inspect the historical fixture for request cleanup evidence after a rejected cast.
