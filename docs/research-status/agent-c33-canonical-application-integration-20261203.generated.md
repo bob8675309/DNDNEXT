@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c58742dae6ac8f996e12142e03069de809456ad5` |
+| Exact source commit represented by this archive snapshot | `5a67da33806b965741d6fa0b54e7ea7358ad0cf0` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Integrate canonical NPC manager editing and merchant Profile round trip |
+| Last source commit title | Check staged Sheet upsert and bind writer continuations to selection |
 | Files changed relative to main | 35 (29 non-docs; 6 docs) |
-| Last source commit | 14 files (10 non-docs; 4 authored docs) |
+| Last source commit | 5 files (4 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,20 +17,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `components/C33NpcManagerReader.js`
-- `components/C33NpcProfileHost.js`
-- `components/MerchantPanel.js`
-- `components/character/AdminCharacterPermissionsPanel.js`
-- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
-- `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `pages/npcs.js`
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
 - `scripts/integration/c33-canonical/profile-browser.mjs`
-- `scripts/integration/c33-canonical/story-browser.mjs`
-- `utils/c33ManagerWrite.js`
 
 ## Research-branch change inventory versus main
 
