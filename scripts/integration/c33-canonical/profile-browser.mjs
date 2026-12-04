@@ -131,6 +131,11 @@ export async function verifyCanonicalProfile({
   await unified.getByRole("heading", { name: firstName, exact: true }).waitFor();
   await unified.getByLabel("Personal history or private motivations").waitFor();
   assert.equal(await unified.getByLabel("Personal history or private motivations").inputValue(), storyText);
+  const storyFields = page.getByRole("region", { name: "Private character backstory" }).locator("textarea");
+  await storyFields.nth(1).waitFor({ state: "attached" });
+  const storyIds = await storyFields.evaluateAll(fields => fields.map(field => field.id));
+  assert.equal(storyIds.length, 2, "Unified and manager readers both mount this character");
+  assert.equal(new Set(storyIds).size, storyIds.length, "Story labels must bind to their own reader instance");
   console.log("::notice title=C3.3 mounted reader::PASS C33-READ-03: actual unified Profile uses the same canonical projection and scoped Story.");
 
   await open(gm);

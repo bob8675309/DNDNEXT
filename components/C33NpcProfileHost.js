@@ -122,8 +122,8 @@ function SelectedProfile({ actorId, characterId, onClose }) {
         <Narrative title="Known Lore" rows={profile.lore} />
         {dossier && <Narrative title="GM dossier" rows={{ background, motivation, quirk, mannerism, voice, secret }} />}
         {editorFields && <Narrative title="Editor narrative" rows={editorFields} />}
-        <CreatorBackstoryPanel key={request} characterId={characterId} />
-        <DiscoveredProgressionIntel key={request} client={supabase} characterId={characterId} />
+        <CreatorBackstoryPanel key={"story:" + request} characterId={characterId} />
+        <DiscoveredProgressionIntel key={"discoveries:" + request} client={supabase} characterId={characterId} />
       </> : sheet ? (
         <CharacterSheetPanel characterName={profile.name} sheet={sheet}
           printProfile={printProfile} authorizePrint={authorizePrint} />

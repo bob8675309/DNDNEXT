@@ -1,10 +1,11 @@
 // Private authored backstory is separate from GM Secrets and public lore.
 // This editor uses the server's creator+GM authority, not can_edit alone.
 // All server-side permissions must be installed atomically with the UI.
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
 
 export default function CreatorBackstoryPanel({ characterId }) {
+  const fieldId = useId();
   const [authorized, setAuthorized] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -72,11 +73,11 @@ export default function CreatorBackstoryPanel({ characterId }) {
         Only the original creator (while permitted to edit) and the GM can read or change this.
         This is not a GM Secret, and it is not a published discovery.
       </div>
-      <label htmlFor={`creator-backstory-${characterId}`} className="form-label small">
+      <label htmlFor={fieldId} className="form-label small">
         Personal history or private motivations
       </label>
       <textarea
-        id={`creator-backstory-${characterId}`}
+        id={fieldId}
         className="form-control bg-dark text-light"
         rows={4}
         maxLength={16000}
