@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `ab251c18cc8d230d8e5f5144d2bfb273fe1ee82f` |
+| Exact source commit represented by this archive snapshot | `24a400f3f50c8ca4a7182d5dc564a94ebbb63327` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): compare archived Cure Wounds resolver bodies |
+| Last source commit title | test(spell): trace archived Cure Wounds dispatch |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
