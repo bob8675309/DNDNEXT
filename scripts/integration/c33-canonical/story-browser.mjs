@@ -65,12 +65,20 @@ try {
   const page = await context.newPage();
   const pageErrors = [];
   const unexpectedOrigins = [];
+  const blockedPdfResources = new Set();
   page.on("pageerror", error => pageErrors.push(error.message));
   await context.route("**/*", route => {
-    const { origin, pathname } = new URL(route.request().url());
+    const { host, origin, pathname, protocol } = new URL(route.request().url());
     if (origin === appOrigin || origin === authOrigin) return route.continue();
+    // Mirror the original 10B/10C browser guard. Native viewer assets stay
+    // blocked, but they are not outbound requests.
+    const browserHost = protocol + "//" + host;
+    if (["chrome://resources", "chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai"].includes(browserHost)) {
+      blockedPdfResources.add(browserHost);
+      return route.abort();
+    }
     if (!(origin === "https://cdn.jsdelivr.net" && pathname.startsWith("/npm/bootstrap@5.3.2/dist/"))) {
-      unexpectedOrigins.push(origin);
+      unexpectedOrigins.push(origin === "null" ? browserHost : origin);
     }
     return route.abort();
   });
@@ -126,6 +134,8 @@ try {
   await verifyCanonicalProfile({ page, appOrigin, created, creator, editor, gm, account, sql, idLiteral, signIn });
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(unexpectedOrigins, []);
+  console.log("::notice title=C3.3 browser isolation::No unexpected browser origins or uncaught errors. Blocked native PDF resources: " +
+    ([...blockedPdfResources].join(", ") || "none"));
 } catch (error) {
   const message = [error.message, ...error.stack.split("\n").filter(line =>
     /(?:profile|story)-browser\.mjs:\d+/.test(line),
