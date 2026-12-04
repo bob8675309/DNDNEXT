@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `068a82fc3e1e8000d4750735b273170902a6d63e` |
-| Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Record C3.3 source custody and signed validation receipts |
-| Files changed relative to main | 18 (14 non-docs; 4 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Exact source commit represented by this archive snapshot | `2c85e4057873913f713bc470d0b5bd77b411cd20` |
+| Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
+| Last source commit title | Mount staged C3.3 Profile readers in canonical application paths |
+| Files changed relative to main | 30 (25 non-docs; 5 docs) |
+| Last source commit | 16 files (13 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,29 +18,53 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-application.yml`
+- `components/C33NpcManagerReader.js`
+- `components/C33NpcProfileHost.js`
+- `components/CharacterSheetPanel.js`
+- `components/PlayerCharacterProfilePanelUnified.js`
+- `components/c34/DiscoveredProgressionIntel.jsx`
+- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
+- `pages/npcs.js`
+- `scripts/integration/c33-canonical/profile-browser.mjs`
+- `scripts/integration/c33-canonical/profile-role-fixture.sql`
+- `scripts/integration/c33-canonical/story-browser.mjs`
+- `utils/c33ProfileCandidate.js`
+- `utils/c34/readNonMapNpcProfileCandidate.mjs`
+- `utils/c34/t31GameManagerRoleProfileCandidate.mjs`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-c33-canonical-application.yml`
+- `components/C33NpcManagerReader.js`
+- `components/C33NpcProfileHost.js`
+- `components/CharacterSheetPanel.js`
 - `components/CreatorBackstoryPanel.js`
+- `components/PlayerCharacterProfilePanelUnified.js`
+- `components/c34/DiscoveredProgressionIntel.jsx`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
 - `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
+- `pages/npcs.js`
 - `scripts/browser/verify_c33_npc_pdf_visual.mjs`
 - `scripts/fixtures/p1_3_npc_creator_replay_fixture_pg17.sql`
 - `scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql`
 - `scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
+- `scripts/integration/c33-canonical/profile-browser.mjs`
+- `scripts/integration/c33-canonical/profile-role-fixture.sql`
 - `scripts/integration/c33-canonical/story-browser.mjs`
 - `scripts/test_p1_3_npc_profile_safe_local_auth.mjs`
 - `scripts/validate_p1_3_npc_profile_rls_source.mjs`
 - `sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql`
 - `sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql`
 - `sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql`
+- `utils/c33ProfileCandidate.js`
+- `utils/c34/readNonMapNpcProfileCandidate.mjs`
+- `utils/c34/t31GameManagerRoleProfileCandidate.mjs`
 - `utils/officialCharacterSheetPdf.js`
 
 ## Forge source and authenticated evidence (branch-local only)
