@@ -19,7 +19,7 @@ import {createClient} from "@supabase/supabase-js";
 
 const env=process.env;
 for(const [key,value] of Object.entries({
- CI:"true",GITHUB_ACTIONS:"true",PGHOST:"127.0.0.1",PGPORT:"54322",
+ CI:"true",GITHUB_ACTIONS:"true",PGHOST:"127.0.0.1",PGPORT:"55462",
  PGUSER:"postgres",PGDATABASE:"postgres",
  DNDNEXT_C34_LOCAL_CONFIRM:"DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY",
  DNDNEXT_T46_P2_LOCAL_CONFIRM:"T46_P2_EXACT_PRIVACY_REAL_NEXT_SIGNED_ONLY"

@@ -27,7 +27,7 @@ jobs:
     env:
       CI: 'true'
       PGHOST: '127.0.0.1'
-      PGPORT: '54322'
+      PGPORT: '55462'
       PGUSER: postgres
       PGPASSWORD: postgres
       PGDATABASE: postgres
@@ -63,7 +63,7 @@ jobs:
           cat > "$RUNNER_TEMP/t46-p3-p4a-signed/supabase/config.toml" <<'TOML'
           project_id = "t46-p3-p4a-original-active-red"
           [db]
-          port = 54322
+          port = 55462
           major_version = 17
           [auth.email]
           enable_confirmations = false
@@ -71,13 +71,18 @@ jobs:
       - name: Start disposable local GoTrue/PostgREST/Postgres (no hosted operations)
         run: |
           cd "$RUNNER_TEMP/t46-p3-p4a-signed"
+          listeners=$(ss -H -ltn "sport = :$PGPORT")
+          if [ -n "$listeners" ]; then
+            echo "Disposable P4A database port $PGPORT is already in use" >&2
+            exit 1
+          fi
           npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - name: Install exact original Forge privacy setup and original PR345 Stage 1/2/3
         shell: bash
         run: |
           set -euo pipefail
           test "$PGHOST" = 127.0.0.1
-          test "$PGPORT" = 54322
+          test "$PGPORT" = 55462
           test "$PGDATABASE" = postgres
           test "$GITHUB_ACTIONS" = true
           (cd "$RUNNER_TEMP/t46-p3-p4a-signed" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/t46-p3-p4a-auth-env"
