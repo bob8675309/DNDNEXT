@@ -641,3 +641,7 @@ Authorized base `8df9cff859ff26d65c93e4bc5489246cb49171a5`. The [combined signed
 ## 2026-12-04 Central — interactive manager stock preflight
 
 Owner requested continuation after Codex usage exhaustion. Verified commerce executable 188471c7 and published base 91dd40b4, all eight commerce and six Inventory markers and cleanup; verified Agent A exact-head B12 same-merchant markers in job 145289338459, separate T39 red in job 145289338729. Added unmounted B8/B9/B10 command adapter and seven focused Node tests; existing signed workflow retains all gates. Five direct JS smoke checks passed, exact-head Node/signed CI pending at publication. [Dossier](research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md). Next: inspect CI, then source-authentic disposable stock authority composition and mounted manager acceptance. No hosted SQL, map/Town, agent branch, main, merge, paid or deployment changes.
+
+## 2026-12-04 Central — interactive canonical B8 quantity integration
+
+Prior adapter 2528555: 11/11 Node passed; signed job 145325467075 failed at occupied Docker host port 54322 before database tests; cleanup passed. Other four workflow conclusions success. New B8 source-derived preflight replaces only two old fixture sentinels; pinned original body and ACL, signed local PostgREST quantity tests after existing commerce acceptance; six required markers, no mounted manager or hosted authority. B9/B10 dependency closure held. Agent branches exclusive and untouched. [Dossier](research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md). Exact-head CI pending.

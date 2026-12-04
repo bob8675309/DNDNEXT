@@ -207,6 +207,24 @@ jobs:
           for marker in RED SOURCE; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce-source.out"; done
           for marker in TRANSACTION MOUNT READS TRANSPORT SESSION PRESERVATION; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
           echo '::notice title=Canonical Commerce signed::Source RED, T29 wallet, guarded B2 settlement, concurrent buyers, and actual Profile Shop with readback failure and transport uncertainty passed.'
+      - name: Compose source-pinned B8 quantity authority with canonical commerce
+        if: success()
+        env:
+          C33_STOCK_CONFIRM: AFTER_SIGNED_CANONICAL_COMMERCE_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          if ! node scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs "$INVENTORY_HELD" 2>&1 | tee "$INVENTORY_PROJECT/stock-quantity.out"; then
+            summary=$(tail -24 "$INVENTORY_PROJECT/stock-quantity.out" | tr '\n' ' ' | cut -c1-1800)
+            summary=$(printf '%s' "$summary" | sed 's/%/%25/g')
+            echo "::error title=Canonical B8 stock quantity::$summary"
+            exit 1
+          fi
+          for marker in SOURCE ACL MANAGERS CONFLICT CONTENTION PRESERVATION; do
+            grep -q "^PASS C33-STOCK-$marker" "$INVENTORY_PROJECT/stock-quantity.out"
+          done
+          echo '::notice title=Canonical B8 signed::Exact body and ACL, signed roles, stale CAS with deliberate refresh, buyer contention and preservation passed.'
       - name: Verify cleanup and source preservation
         if: always() && env.INVENTORY_PROJECT != ''
         run: |
