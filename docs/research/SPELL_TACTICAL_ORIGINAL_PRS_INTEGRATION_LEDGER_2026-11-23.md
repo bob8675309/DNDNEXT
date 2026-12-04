@@ -284,3 +284,7 @@ The #317 signed script calls v9. The pinned fixture (blob `47f7053a16a756d054feb
 ### Cure Wounds write order
 
 The archived v1 body (blob 6bdb8e82d68bc6fea676a2026ca323565bfea5ae in #309 and #312) inserts a command request before targeting. It locks the eligible spell-slot row before rejecting distances greater than five feet. The offline check verifies that healing, slot decrement, Action spend, combat log, encounter version increment, and stored request result follow the range check in that order. The early request insert makes rollback part of the runtime contract. A signed ten-foot rejection with unchanged HP, slot count, Action, combat log, encounter version, and request ledger remains unverified.
+
+### Request cleanup after a rejected Cure Wounds cast
+
+The passing #317 signed job's script (blob 70c42b593ff0d248be2debbeec149a11c27ba5a3) checks that an outsider Cure Wounds denial leaves no row for the attempted request ID and leaves one slot available. The same script checks for absent request rows on its GM-assisted cases. Its hidden-target Cure Wounds case checks rejection and slot state and passes an inline request ID without a corresponding ledger assertion. The offline test pins the outsider assertion to its specific request ID. Job logs were unavailable in the earlier review. A signed range rejection and its request cleanup remain unverified.

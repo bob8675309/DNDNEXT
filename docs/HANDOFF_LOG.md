@@ -755,3 +755,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 24a400f3f50c8ca4a7182d5dc564a94ebbb63327 with passing source contract, preservation, and docs CI.
 - Extended the offline source check to cover the early request insert and the ordered effects after range validation. Node.js v22.23.5 passed 51 tests.
 - Next, inspect the historical fixture for request cleanup evidence after a rejected cast.
+
+## December 4, 2026 Central | Agent C Cure Wounds request cleanup
+
+- Started at 08d33ec4249b877e160ef61f4497cc401ce7aa4e with passing source contract, preservation, and docs CI.
+- Recorded the signed fixture's outsider denial assertions and the missing hidden-target ledger assertion. Node.js v22.23.5 passed 52 offline tests.
+- Next, compare the fixture control helper with the archived control check to locate the denial.

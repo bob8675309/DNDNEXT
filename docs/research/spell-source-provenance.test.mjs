@@ -884,3 +884,19 @@ test('the #317 legacy fixture routes XPHB Cure Wounds from v9 to the archived re
     assert.match(body.slice(0, body.indexOf(expectedCall)), condition, from);
   }
 });
+
+test('the historical signed fixture checks request cleanup for an outsider Cure Wounds denial', () => {
+  const script = readFileSync(
+    new URL('../../scripts/test_p1_3_legacy_real_jwt_local.mjs', import.meta.url), 'utf8'
+  );
+  const denial = script.match(
+    /const outsiderRequest = randomUUID\(\);\s*denied\(await cast\(b\.supabase, caster, spell, ally, 1, outsiderRequest\), "Outsider cast"\);([\s\S]*?)console\.log\("PASS 49:/
+  );
+  assert.ok(denial, 'expected the historical signed denial with an explicit request ID');
+  assert.ok(denial[1].includes(
+    "assert.equal(number(\"SELECT count(*) FROM public.encounter_command_requests WHERE request_id='\" + outsiderRequest + \"'\"), 0);"
+  ), 'expected the fixture to check absence of that same request');
+  assert.ok(denial[1].includes(
+    "assert.equal(number(\"SELECT slots_remaining FROM public.encounter_spell_slots WHERE id='\" + id(4011) + \"'\"), 1);"
+  ), 'expected the fixture to check that the slot remains available');
+});

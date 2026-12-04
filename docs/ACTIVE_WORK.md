@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C Cure Wounds request cleanup.** The historical signed script checks ledger and slot state after outsider denial. Next, compare the fixture control helper with the archived control check to locate the denial.
+
 > **December 4, 2026 Central | Agent C Cure Wounds writes.** The offline check distinguishes the early request insert from healing and spending after the range check. Next, inspect the historical fixture for request cleanup evidence after a rejected cast.
 
 > **December 3, 2026 Central | Agent C Cure Wounds dispatch.** The offline check follows the #317 v9 fixture to the preserved v1 body. Next, trace which healing or resource writes occur after the range check.
