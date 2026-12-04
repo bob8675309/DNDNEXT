@@ -1,0 +1,51 @@
+name: PR 393 pinned trusted closeout (read-only)
+on:
+  push:
+    branches: [agent/forge-393-trusted-closeout-20261203]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  trusted-closeout:
+    if: github.ref == 'refs/heads/agent/forge-393-trusted-closeout-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: be1b20d9cab2ce45205a4cbe8d25ac540fceebf0
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch exact PR history as inert data only
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = be1b20d9cab2ce45205a4cbe8d25ac540fceebf0
+          git fetch --no-tags origin refs/pull/393/head:refs/remotes/origin/continuity-pr-head
+          test "$(git rev-parse refs/remotes/origin/continuity-pr-head)" = d52e1b7d58d04245b15ee3d249c13f970d6c4fa3
+      - name: Execute unmodified trusted main continuity checker
+        env:
+          PR_BASE_SHA: be1b20d9cab2ce45205a4cbe8d25ac540fceebf0
+          PR_HEAD_SHA: d52e1b7d58d04245b15ee3d249c13f970d6c4fa3
+          PR_CREATED_AT: '2026-12-03T23:28:32Z'
+        run: node scripts/agents/check_handoff_continuity.mjs
+      - name: Execute unmodified trusted main source inventory audit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          AUDIT_PR_NUMBER: '393'
+          AUDIT_REPORT_FILE: ${{ runner.temp }}/pr-full-scope.json
+        run: |
+          node scripts/audits/review_pr_full_scope.mjs
+      - name: Reconfirm PR head after audit
+        run: |
+          git fetch --no-tags origin refs/pull/393/head:refs/remotes/origin/continuity-pr-head
+          test "$(git rev-parse refs/remotes/origin/continuity-pr-head)" = d52e1b7d58d04245b15ee3d249c13f970d6c4fa3
+          git diff --exit-code
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pr-393-trusted-inventory
+          path: ${{ runner.temp }}/pr-full-scope.json
+          if-no-files-found: error
+          retention-days: 7
