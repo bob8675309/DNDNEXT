@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `1986260542a1155085ce9ecbd9113a666c70795f` |
+| Exact source commit represented by this archive snapshot | `5b07fa3fa2e578b11c3d4d5b4d06831ef385ca8d` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Verify mounted stock settlement boundaries and expose linked Profiles |
+| Last source commit title | Keep the mounted stock auth transition in one browser document |
 | Files changed relative to main | 74 (63 non-docs; 11 docs) |
-| Last source commit | 9 files (9 non-docs; 0 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,15 +17,7 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-application.yml`
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `pages/inventory.js`
-- `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
-- `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
 - `scripts/integration/c33-canonical/merchant-stock-browser.mjs`
-- `scripts/integration/c33-canonical/test-merchant-stock-commands.mjs`
-- `utils/c33MerchantStockCommands.mjs`
-- `utils/useC33MerchantCommerce.js`
 
 ## Research-branch change inventory versus main
 
