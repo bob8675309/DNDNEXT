@@ -810,3 +810,14 @@ test('historical Cure Wounds requires clear sight and at most five feet before h
   assert.ok(body.indexOf('v_healing:=public.encounter_apply_healing_internal_v1') > range.index,
     'expected healing after the range check');
 });
+
+test('the historical signed Cure Wounds fixture supplies a fixed five-foot distance', () => {
+  const fixture = readFileSync(new URL('../../scripts/fixtures/p1_3_legacy_real_jwt_local_pg17.sql', import.meta.url), 'utf8');
+  const targeting = fixture.match(
+    /CREATE FUNCTION public\.encounter_targeting_context_internal_v1\([^)]*\)[^$]*\$target\$\s*SELECT '([^']+)'::jsonb \$target\$/
+  );
+  assert.ok(targeting, 'expected the signed fixture targeting substitute');
+  assert.deepEqual(JSON.parse(targeting[1]), {
+    hasLineOfSight: true, distanceFt: 5, coverLevel: 'none',
+  });
+});

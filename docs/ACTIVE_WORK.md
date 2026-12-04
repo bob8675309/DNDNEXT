@@ -1,3 +1,5 @@
+> **December 3, 2026 Central | Agent C Cure Wounds signed fixture.** The original signed job passed with a fixed five-foot targeting input. Next, trace the legacy fixture resolver to the #309/#312 touch-range check.
+
 > **December 3, 2026 Central | Agent C Cure Wounds touch range.** The offline check traces sight and the five-foot limit to the historical targeting helper. Next, check historical fixtures for a one-hex success and a two-hex rejection.
 
 > **December 3, 2026 Central | Agent C Healing Word sight evidence.** The Start/Resume fixture casts on self and leaves equal-distance ally targeting open. Next, compare Cure Wounds’ historical touch-range boundary with the shared targeting helper.

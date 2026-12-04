@@ -731,3 +731,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at verified head a3af2605d5b92443ca8a0ae98519d563f5642745. Tactical preservation and docs checks passed (47229760354 and 47229759712).
 - Added an offline source assertion for the v1 sight and five-foot checks before healing. Node.js v22.23.5 passed 48 tests. Exact-head CI was pending at authoring. No SQL was executed.
 - Next, check the historical fixture record for one- and two-hex outcomes.
+
+## December 3, 2026 Central | Agent C Cure Wounds signed fixture
+
+- Started at 4b53b77dec45dd98f70cd2bb1a275169d93ad91b. Provenance and preservation passed. Docs-only was cancelled.
+- Verified original #317 job 127485206279 and pinned source for the fixed five-foot input. Job logs returned HTTP 403. Node.js v22.23.5 passed 49 offline tests. No SQL was executed.
+- Next, trace the legacy fixture resolver to the #309/#312 touch-range check.
