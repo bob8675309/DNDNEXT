@@ -840,3 +840,33 @@ test('the #317 fixture preserves the #309/#312 Cure Wounds resolver body', () =>
     '  -- Resolve only enough metadata to redirect the legacy Fire Bolt entry point.\n', ''
   ));
 });
+
+test('the #317 legacy fixture routes XPHB Cure Wounds from v9 to the archived resolver', () => {
+  const fixture = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const definitions = new Map([...fixture.matchAll(
+    /create or replace function public\.encounter_cast_spell_(v\w+)\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/gi
+  )].map(([, version, body]) => [version, body]));
+
+  for (const [from, to, condition] of [
+    ['v9', 'v8', /if v_key='chill-touch\|xphb' then [^;]+; end if;\s*$/],
+    ['v8', 'v7', /if v_key='ray-of-frost\|xphb' then [^;]+; end if;\s*$/],
+    ['v7', 'v6', /if v_key='shocking-grasp\|xphb' then [^;]+; end if;\s*$/],
+    ['v6', 'v6_pre_1v', /perform private\.encounter_enforce_spell_slot_cast_turn_v1\([^;]+\);\s*$/],
+    ['v6_pre_1v', 'v5', /if v_key in \([^)]*'cure-wounds\|xphb'[^)]*\) then\s*$/],
+    ['v5', 'v5_pre_1v', /perform private\.encounter_enforce_spell_slot_cast_turn_v1\([^;]+\);\s*$/],
+    ['v5_pre_1v', 'v4', /if v_key in \([^)]*'cure-wounds\|xphb'[^)]*\) then\s*$/],
+    ['v4', 'v3', /if v_key='poison-spray\|xphb' then [^;]+; end if;\s*$/],
+    ['v3', 'v2', /if v_key in \([^)]*'cure-wounds\|xphb'[^)]*\) then\s*$/],
+    ['v2', 'v1', /if v_key in \([^)]*'cure-wounds\|xphb'[^)]*\) then\s*$/],
+    ['v1', 'v1_pre_1v', /perform private\.encounter_enforce_spell_slot_cast_turn_v1\([^;]+\);\s*$/],
+  ]) {
+    const body = definitions.get(from);
+    assert.ok(body && definitions.has(to), from + ' → ' + to);
+    const call = body.match(/return public\.encounter_cast_spell_(v\w+)\(\s*p_caster_id,\s*p_assignment_id,\s*p_target_id,\s*p_slot_level,\s*p_request_id\s*\);/g);
+    const expectedCall = call?.find(statement => statement.startsWith('return public.encounter_cast_spell_' + to + '('));
+    assert.ok(expectedCall, 'expected argument-preserving dispatch from ' + from + ' to ' + to);
+    assert.match(body.slice(0, body.indexOf(expectedCall)), condition, from);
+  }
+});

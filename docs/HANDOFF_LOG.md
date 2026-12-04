@@ -743,3 +743,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 4ffbc43661b9b914836cfba07462173105191b0d. Source contract, docs, and preservation checks passed.
 - Added an offline body comparison between the #317 fixture and #309/#312 Cure Wounds resolver. Node.js v22.23.5 passed 50 checks.
 - Next, pin the Cure Wounds dispatch chain from v9 to the v1 wrapper.
+
+## December 3, 2026 Central | Agent C Cure Wounds dispatch
+
+- Started at ab251c18cc8d230d8e5f5144d2bfb273fe1ee82f. Source contract, preservation, and docs checks passed.
+- Added an offline check for the #317 XPHB Cure Wounds route from v9 through the v1 wrapper. Node.js v22.23.5 passed 51 tests.
+- Next, trace which healing or resource writes occur after the range check.

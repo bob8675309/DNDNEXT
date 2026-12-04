@@ -276,3 +276,7 @@ The original #317 [disposable signed-auth job](https://github.com/bob8675309/DND
 ### Cure Wounds resolver in the signed fixture
 
 The #317 signed job loads the legacy resolver fixture (blob `47f7053a16a756d054feb6772027e311963001ff`). Its public v1 wrapper calls the slot-cast check and delegates to `encounter_cast_spell_v1_pre_1v`. The delegated body matches the #309/#312 v1 migration body after removing one Fire Bolt routing comment, including the sight check, strict five-foot limit, and healing call in that order. The offline comparison covers the full delegated body. The signed fixture still supplies a fixed five-foot targeting result. A signed ten-foot rejection with real geometry remains open.
+
+### Cure Wounds dispatch from v9
+
+The #317 signed script calls v9. The pinned fixture (blob `47f7053a16a756d054feb6772027e311963001ff`) routes XPHB Cure Wounds through v9 → v8 → v7 → v6 → v6_pre_1v → v5 → v5_pre_1v → v4 → v3 → v2 → v1 → v1_pre_1v. The offline check verifies the relevant spell key branches, wrapper calls, and unchanged forwarding of the five RPC arguments. The signed evidence still covers a fixed five-foot input. A ten-foot rejection using real targeting geometry remains open.
