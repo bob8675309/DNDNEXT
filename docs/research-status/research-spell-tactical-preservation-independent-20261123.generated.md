@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `4d3a6425b865204f51bd4538fedc85de4a7849fa` |
+| Exact source commit represented by this archive snapshot | `679e1a40b359963533f2c5e381d7921c01bf73ed` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): connect signed v9 denial to fixture grants |
+| Last source commit title | test(spell): preserve legacy wrapper grant reset order |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
