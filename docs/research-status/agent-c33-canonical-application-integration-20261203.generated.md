@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `56e28b08f7bd74c7910429ee634f5f2fcc230997` |
+| Exact source commit represented by this archive snapshot | `2cf98c72b38de0222718643f61328d419c8eec50` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Trace signed fixture failures and verify mounted equipment revocation |
-| Files changed relative to main | 59 (51 non-docs; 8 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit title | Resolve original runner dependencies and wait for Forge class readiness |
+| Files changed relative to main | 60 (52 non-docs; 8 docs) |
+| Last source commit | 5 files (5 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,7 +18,10 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `components/NewNpcModalV3.js`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
+- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
+- `scripts/integration/c33-canonical/test-inventory-commands.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -65,14 +68,14 @@
 - `scripts/integration/c33-canonical/profile-browser.mjs`
 - `scripts/integration/c33-canonical/profile-role-fixture.sql`
 - `scripts/integration/c33-canonical/story-browser.mjs`
+- `scripts/integration/c33-canonical/test-inventory-commands.mjs`
 - `scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs`
 - `scripts/integration/c33-canonical/verify-print-model.mjs`
 - `scripts/test_p1_3_npc_profile_safe_local_auth.mjs`
 - `scripts/validate_p1_3_npc_profile_rls_source.mjs`
 - `sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql`
 - `sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql`
-- `sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql`
-- … 9 more
+- … 10 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
