@@ -1,3 +1,5 @@
+> Reused passing T3-05 evidence for the table trigger's name guard and isolated its remaining fixed-ID control. Next, add the neutral-name fixed-ID direct-delete case to the joint fixture. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Verified the exact-head signed browser rejection, retained Sheet and disposable teardown. Next, trace the original table-level protected-character trigger for a separate disposable case. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Added signed browser coverage for an NPC delete blocked by a dependent row. Next, verify the SIGNED-DELETE-BROWSER-REJECTION marker and teardown at the executable head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
