@@ -4,7 +4,7 @@ import MerchantPanel from "./MerchantPanel";
 import CharacterSheetPanel from "./CharacterSheetPanel";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
 import { supabase } from "../utils/supabaseClient";
-import { readC33Profile, verifyC33Print } from "../utils/c33ManagerWrite";
+import { c33PrintProfile, readC33Profile, verifyC33Print } from "../utils/c33ManagerWrite";
 
 export function useC33Actor(enabled = true) {
   const [actorId, setActorId] = useState(null);
@@ -20,9 +20,9 @@ export function useC33Actor(enabled = true) {
 
 // Selection and actor changes unmount the entire protected surface, including
 // the Story editor and any print command bound to the old selection.
-export default function C33NpcProfileHost({ actorId, characterId, onClose, revision }) {
+export default function C33NpcProfileHost({ actorId, characterId, onClose, revision, readOnlyShop }) {
   if (!actorId || !characterId) return null;
-  return <SelectedProfile key={actorId + ":" + characterId} {...{ actorId, characterId, onClose, revision }} />;
+  return <SelectedProfile key={actorId + ":" + characterId} {...{ actorId, characterId, onClose, revision, readOnlyShop }} />;
 }
 
 function Narrative({ title, rows }) {
@@ -40,7 +40,7 @@ function Narrative({ title, rows }) {
   );
 }
 
-function SelectedProfile({ actorId, characterId, onClose, revision }) {
+function SelectedProfile({ actorId, characterId, onClose, revision, readOnlyShop }) {
   const generation = useRef(0);
   const [snapshot, setSnapshot] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -80,15 +80,7 @@ function SelectedProfile({ actorId, characterId, onClose, revision }) {
   const editorFields = editorNarrative && Object.fromEntries(
     Object.entries(editorNarrative).filter(([field]) => field !== "id"),
   );
-  const printProfile = {
-    ...profile,
-    backgroundNarrative: dossier ? background : editorNarrative?.background,
-    motivation: dossier ? motivation : editorNarrative?.motivation,
-    quirk: dossier ? quirk : editorNarrative?.quirk,
-    mannerism: dossier ? mannerism : editorNarrative?.mannerism,
-    voice: dossier ? voice : editorNarrative?.voice,
-    secret: dossier ? secret : "",
-  };
+  const printProfile = c33PrintProfile(snapshot);
 
   const authorizePrint = () => verifyC33Print(supabase, {
     actorId, characterId, snapshot, isCurrent: () => generation.current === request,
@@ -106,7 +98,7 @@ function SelectedProfile({ actorId, characterId, onClose, revision }) {
         <button type="button" className="btn btn-sm btn-outline-light" aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>Sheet &amp; Rolls</button>
       </nav>
       {view === "shop" && hasShop ? (
-        <MerchantPanel merchant={profile} isAdmin={roleCapabilities.canManageCharacterInventory}
+        <MerchantPanel merchant={profile} isAdmin={!readOnlyShop && roleCapabilities.canManageCharacterInventory} readOnly={readOnlyShop}
           presentation="profile" onBackToProfile={() => setView("profile")} onClose={() => setView("profile")} />
       ) : view === "profile" || view === "shop" ? <>
         {hasShop && <button type="button" className="btn btn-sm btn-outline-light mb-2"

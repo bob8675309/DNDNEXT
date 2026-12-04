@@ -214,4 +214,5 @@ export async function verifyManagerAndShop({ page, open, surface, appOrigin, int
   }
   assert.equal(commerce(), baseline);
   console.log("::notice title=C3.3 manager::PASS C33-SHOP-01 explicit Profile-to-Shop round trip, selection eviction and inventory/stock preservation.");
+  return merchant;
 }

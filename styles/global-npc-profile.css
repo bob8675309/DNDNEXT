@@ -1,0 +1,52 @@
+.app-npc-profile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 4760;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 70px 18px 18px;
+  background: rgba(5, 4, 12, 0.67);
+}
+
+.app-npc-profile-shell {
+  width: min(1260px, calc(100vw - 36px));
+  height: min(850px, calc(100dvh - 88px));
+  max-width: 100%;
+  max-height: calc(100dvh - 88px);
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(198, 172, 235, 0.3);
+  border-radius: 18px;
+  background: rgba(7, 6, 15, 0.985);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.76);
+  color: #f6f0ff;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-npc-profile-shell:focus {
+  outline: none;
+}
+
+.app-npc-profile-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 768px) {
+  .app-npc-profile-backdrop {
+    align-items: stretch;
+    padding: 56px 0 0;
+  }
+
+  .app-npc-profile-shell {
+    width: 100vw;
+    height: calc(100dvh - 56px);
+    max-height: calc(100dvh - 56px);
+    border: none;
+    border-radius: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { verifyInventoryOverlay } from "./inventory-overlay-browser.mjs";
 import { verifyManagerAndShop } from "./manager-browser.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -184,6 +185,8 @@ export async function verifyCanonicalProfile({
   await intel.getByText("No progression details discovered.", { exact: true }).waitFor();
   assert.equal(await intel.getByText("Synthetic Scout", { exact: true }).count(), 0);
   console.log("::notice title=C3.3 mounted reader::PASS C33-READ-05: published clue is distinct from per-viewer class discovery and no level or XP is overexposed.");
-  await verifyManagerAndShop({ page, open, surface, appOrigin, sql, idLiteral, interceptLocalResponse,
+  const merchant = await verifyManagerAndShop({ page, open, surface, appOrigin, sql, idLiteral, interceptLocalResponse,
     cid, created, second, creator, gm, inventory, firstName });
+  await verifyInventoryOverlay({ page, open, appOrigin, created, second, merchant, creator, editor, inventory,
+    converter, outsider, admin, gm, dm, account, sql, idLiteral, interceptLocalResponse });
 }

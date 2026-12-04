@@ -48,6 +48,23 @@ export async function saveC33Manager(client, { actorId, characterId, isCurrent, 
   if (result.error) throw result.error;
 }
 
+export function c33PrintProfile({ profile, dossier, editorNarrative }) {
+  const narrative = dossier || editorNarrative;
+  return {
+    ...profile,
+    backgroundNarrative: narrative?.background,
+    motivation: narrative?.motivation,
+    quirk: narrative?.quirk,
+    mannerism: narrative?.mannerism,
+    voice: narrative?.voice,
+    secret: dossier?.secret || "",
+  };
+}
+
+export function c33PrintFingerprint(snapshot) {
+  return JSON.stringify([c33PrintProfile(snapshot), snapshot.sheet, snapshot.editorNarrative]);
+}
+
 export async function verifyC33Print(client, { actorId, characterId, isCurrent, snapshot }) {
   const fresh = await readC33Profile(client, actorId, characterId, isCurrent);
   if (!fresh?.capabilities.canPrint || fresh.roleCapabilities.role !== snapshot.roleCapabilities.role ||
@@ -56,8 +73,7 @@ export async function verifyC33Print(client, { actorId, characterId, isCurrent, 
   }
   // Recheck the export source before rendering and before handing off bytes.
   // Keep already-generated stale content inside this failed print attempt.
-  if (JSON.stringify([fresh.profile, fresh.sheet, fresh.editorNarrative, fresh.dossier?.secret]) !==
-      JSON.stringify([snapshot.profile, snapshot.sheet, snapshot.editorNarrative, snapshot.dossier?.secret])) {
+  if (c33PrintFingerprint(fresh) !== c33PrintFingerprint(snapshot)) {
     throw new Error("Character Sheet print data changed. Refresh before printing.");
   }
 }

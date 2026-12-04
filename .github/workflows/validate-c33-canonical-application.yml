@@ -14,6 +14,11 @@ on:
       - 'components/CharacterSheetPanel.js'
       - 'components/PlayerCharacterProfilePanelUnified.js'
       - 'pages/npcs.js'
+      - 'pages/_app.js'
+      - 'pages/inventory.js'
+      - 'components/GlobalNpcProfileOverlay.js'
+      - 'utils/npcProfileOverlay.js'
+      - 'styles/global-npc-profile.css'
       - 'utils/c33ProfileCandidate.js'
       - 'utils/c33ManagerWrite.js'
       - 'utils/c34/*ProfileCandidate.mjs'
@@ -53,7 +58,9 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify original source contracts
-        run: node scripts/validate_p1_3_npc_profile_rls_source.mjs
+        run: |
+          node scripts/validate_p1_3_npc_profile_rls_source.mjs
+          node --loader ./scripts/node_relative_js_loader.mjs scripts/integration/c33-canonical/verify-print-model.mjs
       - name: Install pinned browser tooling outside the repository
         run: npm install --prefix "$RUNNER_TEMP/c33-browser" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
       - name: Configure disposable local Supabase PG17
@@ -103,16 +110,16 @@ jobs:
           export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
           export C33_PLAYWRIGHT_MODULE="$RUNNER_TEMP/c33-browser/node_modules/playwright-core/index.mjs"
           node scripts/integration/c33-canonical/story-browser.mjs | tee "$RUNNER_TEMP/c33-canonical/mounted.out"
-      - name: Verify all fourteen mounted witnesses and browser isolation
+      - name: Verify all nineteen mounted witnesses and browser isolation
         shell: bash
         run: |
           set -euo pipefail
-          for witness in C33-CANON-{01..03} C33-READ-{01..05} C33-WRITE-{01..04} C33-PRINT-01 C33-SHOP-01; do
+          for witness in C33-CANON-{01..03} C33-READ-{01..05} C33-WRITE-{01..04} C33-PRINT-01 C33-SHOP-01 C33-INV-{01..05}; do
             grep -q "PASS ${witness}[: ]" "$RUNNER_TEMP/c33-canonical/mounted.out" ||
               { echo "::error title=C3.3 missing mounted witness::${witness}"; exit 1; }
           done
           grep -Fq 'C3.3 browser isolation::No unexpected browser origins or uncaught errors.' "$RUNNER_TEMP/c33-canonical/mounted.out"
-          echo '::notice title=C3.3 mounted acceptance::All eight retained and six added mounted browser witnesses passed with genuine GoTrue.'
+          echo '::notice title=C3.3 mounted acceptance::All fourteen retained and five added mounted browser witnesses passed with genuine GoTrue.'
           {
             echo 'Original signed V00–V24 passed with expected V00 baseline held.'
             echo 'Canonical Next Creator Story passed C33-CANON-01–03.'

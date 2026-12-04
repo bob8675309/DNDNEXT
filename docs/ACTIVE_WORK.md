@@ -1,3 +1,5 @@
+> **2026-12-04 UTC — canonical Inventory and global Profile.** The actual Inventory route uses the staged role and ownership reads and original Profile event. [Signed scope and release sequence](research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md). **Next task** is full Forge creator-private Story and immutable intent integration.
+
 > **2026-12-04 UTC — C3.3 canonical manager and merchant validated.** Exact executable `f9c2dc5d3c63ea04d9954c107636c9e3a68fe708` passed 26 signed checks, 14 mounted cases, browser isolation and teardown. [CI and release gates](research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md). **Next task** is the signed canonical Inventory entry and global Profile overlay.
 
 > **2026-12-03 Central — C3.3 canonical Profile reader validated.** Exact executable `d12c47140e326a16290e0eed64f08f86365adb70` passed the original 26 signed checks, all eight mounted cases, browser isolation and teardown. [Readiness and release gates](research/C33_CANONICAL_PROFILE_READER_2026-12-03.md). **Next task** is pairing the guarded reader with the accepted manager narrative writer and Shop return in one disposable signed composition.

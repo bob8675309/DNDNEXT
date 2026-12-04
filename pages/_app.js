@@ -53,6 +53,9 @@ import "../styles/character-sheet-actions.css";
 import "../styles/character-class-workspace.css";
 import "../styles/profile-catalogue-workspace.css";
 import "../styles/character-forge-subclass-tarot-layout.css";
+import "../styles/global-npc-profile.css";
+import GlobalNpcProfileOverlay from "../components/GlobalNpcProfileOverlay";
+import { c33ProfileCandidate } from "../utils/c33ProfileCandidate";
 import AppNavbar from "../components/AppNavbar";
 import SiteVisitTracker from "../components/SiteVisitTracker";
 import AppRouteReloadGuard from "../components/AppRouteReloadGuard";
@@ -82,6 +85,7 @@ export default function App({ Component, pageProps }) {
       <ProfilePanelDragController />
       <AppNavbar />
       <Component {...pageProps} />
+      {c33ProfileCandidate && <GlobalNpcProfileOverlay />}
       <CharacterSheetSpellDetailsBridge />
       <TacticalCharacterResourceBridge />
       <TacticalCoreActionGuide />

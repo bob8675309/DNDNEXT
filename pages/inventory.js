@@ -9,6 +9,12 @@
 // - merchants are admin-only unless you extend permissions.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useC33Actor } from "@/components/C33NpcProfileHost";
+import { c33ProfileCandidate } from "@/utils/c33ProfileCandidate";
+import { openNpcProfile } from "@/utils/npcProfileOverlay";
+import { readTownGameManagerCapabilitiesCandidate } from "@/utils/c34/t31GameManagerRoleProfileCandidate.mjs";
+import { NPC_UUID_RE } from "@/utils/c34/readNonMapNpcProfileCandidate.mjs";
 import { useRouter } from "next/router";
 import { supabase } from "@/utils/supabaseClient";
 import ItemCard from "@/components/ItemCard";
@@ -21,6 +27,13 @@ import useWallet from "@/utils/useWallet";
 const OWNER_TYPES = ["player", "npc", "merchant"];
 
 export default function InventoryPage() {
+  const router = useRouter();
+  const actorId = useC33Actor(c33ProfileCandidate);
+  const key = c33ProfileCandidate ? JSON.stringify([actorId, router.query.ownerType, router.query.ownerId]) : "legacy";
+  return <InventoryView key={key} />;
+}
+
+function InventoryView() {
   const router = useRouter();
   const { isReady, query } = router;
 
@@ -40,6 +53,7 @@ export default function InventoryPage() {
   const [focusId, setFocusId] = useState(null);
 
   const [ownerMeta, setOwnerMeta] = useState(null);
+  const [authorityRevision, setAuthorityRevision] = useState(0);
 
   const [canView, setCanView] = useState(false);
   const [canManage, setCanManage] = useState(false);
@@ -77,12 +91,13 @@ export default function InventoryPage() {
     return ownerType === "player" && session && ownerId === session.user.id;
   }, [ownerType, ownerId, session]);
 
-  const showTradePanel = isOwnInventory;
+  const canWriteInventory = !c33ProfileCandidate && (isOwnInventory || canManage);
+  const showTradePanel = !c33ProfileCandidate && isOwnInventory;
 
   const canTransferOut = useMemo(() => {
     // Admin can transfer from any non-player inventory.
     // Players with NPC inventory permissions can transfer from NPC inventories.
-    return (isAdmin || (ownerType === "npc" && canManage)) && ownerType !== "player";
+    return !c33ProfileCandidate && (isAdmin || (ownerType === "npc" && canManage)) && ownerType !== "player";
   }, [isAdmin, ownerType, canManage]);
 
   const canBulkMove = useMemo(() => {
@@ -131,6 +146,7 @@ export default function InventoryPage() {
       const { data } = await supabase.auth.getSession();
       const sess = data?.session;
 
+      if (!mounted) return;
       if (!sess) {
         router.replace("/login");
         return;
@@ -139,8 +155,13 @@ export default function InventoryPage() {
 
       setSession(sess);
 
-      // Prefer SECURITY DEFINER RPC (works even if user_profiles is RLS-restricted).
       let admin = false;
+      if (c33ProfileCandidate) {
+        const role = await readTownGameManagerCapabilitiesCandidate(supabase, { isCurrent: () => mounted });
+        if (!mounted || role.actorId !== sess.user.id || role.status !== "ok") return;
+        admin = role.capabilities.canManageCharacterInventory;
+      } else {
+      // Prefer SECURITY DEFINER RPC (works even if user_profiles is RLS-restricted).
       try {
         const { data: isAdmin, error: isAdminErr } = await supabase.rpc("is_admin", { uid: sess.user.id });
         if (isAdminErr) throw isAdminErr;
@@ -156,6 +177,8 @@ export default function InventoryPage() {
         }
         admin = (prof?.role || "player") !== "player";
       }
+      }
+      if (!mounted) return;
       setIsAdmin(admin);
 
       // Players/NPCs/Merchants lists are needed for transfer targets.
@@ -196,7 +219,7 @@ export default function InventoryPage() {
       // Normal players can only SELECT their own players row through RLS, so use a
       // SECURITY DEFINER target-list RPC for item sending. This keeps the admin
       // inventory browser unchanged while giving players legal send targets.
-      if (!admin) {
+      if (!c33ProfileCandidate && !admin) {
         try {
           const { data: sendRows, error: sendErr } = await supabase.rpc("list_item_send_targets_v1");
           if (sendErr) throw sendErr;
@@ -210,7 +233,7 @@ export default function InventoryPage() {
       }
 
       // If the dropdowns end up empty because of RLS, try an optional RPC fallback.
-      if ((pErr || cErr) && (pRows.length === 0 || cRows.length === 0)) {
+      if (!c33ProfileCandidate && (pErr || cErr) && (pRows.length === 0 || cRows.length === 0)) {
         console.warn("Inventory target list query failed; attempting RPC fallback.", { pErr, cErr });
         try {
           const { data: rows, error: rpcErr } = await supabase.rpc("list_transfer_targets");
@@ -239,7 +262,7 @@ export default function InventoryPage() {
     const { ownerType: oType, ownerId: oId, focus } = query;
 
     const typeRaw = typeof oType === "string" ? oType : "player";
-    const type = OWNER_TYPES.includes(typeRaw) ? typeRaw : "player";
+    const type = OWNER_TYPES.includes(typeRaw) || (c33ProfileCandidate && typeRaw === "character") ? typeRaw : "player";
     setOwnerType(type);
 
     const id = typeof oId === "string" ? oId : null;
@@ -279,6 +302,19 @@ export default function InventoryPage() {
     setWalletEdit(String(walletGp));
   }, [isAdmin, ownerType, walletGp, walletEdit]);
 
+  useEffect(() => {
+    if (!c33ProfileCandidate) return;
+    function refreshOwnerAuthority() {
+      if (document.visibilityState === "visible") setAuthorityRevision(value => value + 1);
+    }
+    window.addEventListener("focus", refreshOwnerAuthority);
+    document.addEventListener("visibilitychange", refreshOwnerAuthority);
+    return () => {
+      window.removeEventListener("focus", refreshOwnerAuthority);
+      document.removeEventListener("visibilitychange", refreshOwnerAuthority);
+    };
+  }, []);
+
   // Load owner meta + permissions
   useEffect(() => {
     if (!session || !ownerType || ownerId == null) return;
@@ -286,6 +322,17 @@ export default function InventoryPage() {
     let cancelled = false;
 
     async function loadOwnerAndPermissions() {
+      if (c33ProfileCandidate) {
+        const selected = await readStagedInventoryOwner({ actorId: session.user.id, ownerType, ownerId,
+          isCurrent: () => !cancelled });
+        if (!cancelled) {
+          setOwnerMeta(selected.meta);
+          setIsAdmin(selected.admin);
+          setCanView(selected.canView);
+          setCanManage(false);
+        }
+        return;
+      }
       setOwnerMeta(null);
       setCanView(false);
       setCanManage(false);
@@ -397,12 +444,17 @@ export default function InventoryPage() {
       }
     }
 
-    loadOwnerAndPermissions();
+    void loadOwnerAndPermissions().catch(() => {
+      if (cancelled) return;
+      setOwnerMeta(null);
+      setCanView(false);
+      setCanManage(false);
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [session, ownerType, ownerId, isAdmin]);
+  }, [session, ownerType, ownerId, isAdmin, authorityRevision]);
 
   const fetchInventory = useCallback(async () => {
     if (!canView || !ownerType || ownerId == null) {
@@ -472,7 +524,7 @@ export default function InventoryPage() {
   }, [canView, ownerType, ownerId, fetchInventory]);
 
   async function toggleEquipped(rowId, nextVal) {
-    if (!canManage && !(isOwnInventory && ownerType === "player")) return;
+    if (!canWriteInventory) return;
 
     const row = rows.find((r) => r.id === rowId);
     const patch = {
@@ -487,7 +539,7 @@ export default function InventoryPage() {
   }
 
   async function assignEquipSlot(rowId, nextSlot) {
-    if (!canManage && !(isOwnInventory && ownerType === "player")) return;
+    if (!canWriteInventory) return;
     if (!EQUIPMENT_SLOTS.some((slot) => slot.key === nextSlot)) return;
 
     const { error } = await supabase
@@ -509,6 +561,7 @@ export default function InventoryPage() {
   }
 
   async function transferToTarget(rowId, targetKey, options = {}) {
+    if (c33ProfileCandidate) return;
     const target = parseTargetKey(targetKey);
     if (!target) return;
 
@@ -546,6 +599,7 @@ export default function InventoryPage() {
   }
 
   async function transferSelectedToTarget() {
+    if (c33ProfileCandidate) return;
     const target = parseTargetKey(bulkTargetKey);
     if (!target) return;
     if (selectedIds.length === 0) return;
@@ -576,7 +630,7 @@ export default function InventoryPage() {
   }
 
   async function deleteItem(rowId) {
-    if (!canManage && !(isOwnInventory && ownerType === "player")) return;
+    if (!canWriteInventory) return;
     if (!confirm("Delete this item?")) return;
 
     const { error } = await supabase.from("inventory_items").delete().eq("id", rowId);
@@ -618,6 +672,7 @@ export default function InventoryPage() {
               <div className="col-12 col-md-4">
                 <select
                   className="form-select form-select-sm"
+                  aria-label="NPC inventory owner"
                   value={ownerType === "npc" ? ownerId || "" : ""}
                   onChange={(e) => {
                     const id = e.target.value;
@@ -671,7 +726,7 @@ export default function InventoryPage() {
               </div>
               {ownerMeta.subtitle && <div className="text-muted small">{ownerMeta.subtitle}</div>}
 
-              {isAdmin && ownerType === "player" && ownerId ? (
+              {!c33ProfileCandidate && isAdmin && ownerType === "player" && ownerId ? (
                 <div className="mt-2 d-flex align-items-center flex-wrap gap-2">
                   <span className="small text-muted">Wallet GP</span>
 
@@ -770,11 +825,17 @@ export default function InventoryPage() {
               ) : null}
             </div>
 
-            {ownerMeta.backHref && (
+            {c33ProfileCandidate && ownerMeta.profileCharacterId && (
+              <button type="button" className="btn btn-sm btn-outline-light ms-auto"
+                onClick={() => openNpcProfile(ownerMeta.profileCharacterId)}>Open Profile</button>
+            )}
+            {ownerMeta.backHref && (c33ProfileCandidate ? (
+              <Link className="btn btn-sm btn-outline-light" href={ownerMeta.backHref}>Manage in NPC page</Link>
+            ) : (
               <a className="btn btn-sm btn-outline-light ms-auto" href={ownerMeta.backHref}>
                 &larr; Back
               </a>
-            )}
+            ))}
           </div>
         </div>
       )}
@@ -795,8 +856,8 @@ export default function InventoryPage() {
           <EquipmentDiagram
             rows={rows}
             ownerName={ownerMeta?.name || "Character"}
-            canManage={isOwnInventory || canManage}
-            canTransfer={isOwnInventory || canManage || canTransferOut}
+            canManage={canWriteInventory}
+            canTransfer={canWriteInventory || canTransferOut}
             transferTargets={[
               ...players
                 .filter((p) => p.user_id && !(ownerType === "player" && p.user_id === ownerId))
@@ -927,7 +988,7 @@ export default function InventoryPage() {
                       </div>
 
                       <div className="mt-2 d-flex flex-wrap gap-1">
-                        {(isOwnInventory || canManage) && (
+                        {canWriteInventory && (
                           <>
                             <button
                               className={`btn btn-sm ${row.is_equipped ? "btn-success" : "btn-outline-light"}`}
@@ -953,9 +1014,9 @@ export default function InventoryPage() {
                           </>
                         )}
 
-                        {isOwnInventory && <OfferTradeButton row={row} />}
+                        {canWriteInventory && isOwnInventory && <OfferTradeButton row={row} />}
 
-                        {(isOwnInventory || canManage) && (
+                        {canWriteInventory && (
                           <button className="btn btn-sm btn-outline-danger" onClick={() => deleteItem(row.id)}>
                             Delete
                           </button>
@@ -1008,4 +1069,48 @@ export default function InventoryPage() {
       {errorMsg && <div className="alert alert-danger mt-3">{errorMsg}</div>}
     </div>
   );
+}
+
+// Keep ownership semantics on the existing read path. Stage 4 character
+// rows remain filtered by PostgREST RLS, even when a Profile is visible.
+async function readStagedInventoryOwner({ actorId, ownerType, ownerId, isCurrent }) {
+  const blank = { meta: null, admin: false, canView: false };
+  if (!NPC_UUID_RE.test(ownerId)) return blank;
+  const role = await readTownGameManagerCapabilitiesCandidate(supabase, { isCurrent });
+  if (role.status !== "ok" || role.actorId !== actorId) return blank;
+  const admin = role.capabilities.canManageCharacterInventory;
+
+  if (ownerType === "player") {
+    const own = ownerId === actorId;
+    if (!own && !admin) return blank;
+    const [player, linked] = await Promise.all([
+      supabase.from("players").select("name").eq("user_id", ownerId).maybeSingle(),
+      own ? supabase.rpc("get_my_player_characters_v2") : null,
+    ]);
+    if (!isCurrent()) return blank;
+    const character = !linked?.error && linked?.data?.length === 1 ? linked.data[0] : null;
+    return { admin, canView: true, meta: {
+      name: player.data?.name || character?.name || "Player inventory",
+      profileCharacterId: character?.id,
+    } };
+  }
+
+  const args = { p_character_id: ownerId };
+  const [profile, permission] = await Promise.all([
+    supabase.rpc("get_npc_profile_visible_v1", args),
+    supabase.from("character_permissions").select("can_inventory,can_edit")
+      .eq("character_id", ownerId).eq("user_id", actorId).maybeSingle(),
+  ]);
+  if (!isCurrent()) return blank;
+  const row = profile.data;
+  if (profile.error || row?.id !== ownerId || (ownerType !== "character" && row.kind !== ownerType)) {
+    return { ...blank, admin };
+  }
+  const permitted = !permission.error && (permission.data?.can_inventory || permission.data?.can_edit);
+  return { admin, canView: admin || (ownerType !== "merchant" && Boolean(permitted)), meta: {
+    name: row.name,
+    subtitle: [row.race, row.role, row.affiliation, row.status].filter(Boolean).join(" • "),
+    profileCharacterId: row.id,
+    backHref: "/npcs?focus=" + encodeURIComponent(row.kind + ":" + row.id),
+  } };
 }

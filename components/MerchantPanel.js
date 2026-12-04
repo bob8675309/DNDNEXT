@@ -40,6 +40,7 @@ export default function MerchantPanel({
   onBackToProfile,
   onClose,
   presentation = "map",
+  readOnly = false,
 }) {
   const { uid, gp, loading: walletLoading, refresh: refreshWallet } =
     useWallet();
@@ -294,6 +295,7 @@ export default function MerchantPanel({
   const selectedCard = filteredCards.find((card) => String(card.id) === String(selectedId)) || filteredCards[0] || null;
 
   async function handleBuy(card) {
+    if (readOnly) return;
     if (!uid) {
       setNotice({ kind: "error", message: "Please sign in before purchasing an item." });
       return;
@@ -946,9 +948,9 @@ export default function MerchantPanel({
         { label: "Available", value: selectedCard?._qty ?? 0 },
         { label: "Your wallet", value: walletLoading ? "…" : gp === -1 ? "∞ gp" : (gp ?? 0) + " gp" },
       ]}
-      actionLabel={selectedCard ? (busyId === selectedCard.id ? "Purchasing…" : selectedCard._qty <= 0 ? "Sold out" : "Buy for " + selectedCard._price_gp + " gp") : ""}
+      actionLabel={!readOnly && selectedCard ? (busyId === selectedCard.id ? "Purchasing…" : selectedCard._qty <= 0 ? "Sold out" : "Buy for " + selectedCard._price_gp + " gp") : ""}
       actionDisabled={!selectedCard || busyId === selectedCard?.id || selectedCard?._qty <= 0}
-      onAction={handleBuy}
+      onAction={readOnly ? undefined : handleBuy}
     />
   );
 }
