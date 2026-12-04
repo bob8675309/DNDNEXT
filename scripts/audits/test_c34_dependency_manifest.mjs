@@ -944,7 +944,9 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    writeFileSync(target,bytes.get(validator.path));
    const {auditTriggerCoverage}=await import(pathToFileURL(target).href);
    const seen=new Set();
+   const baselineReads = [];
    const read=file=>{
+     baselineReads.push(file);
      assert.ok(pins.some(p=>p.path===file),'Unresolved trigger audit read: '+file);
      seen.add(file);
      return Buffer.from(bytes.get(file));
@@ -978,6 +980,21 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    }), /original 31-trigger census blob drift/);
    assert.deepEqual(failureReads, [censusInput]);
    console.log('Pinned trigger audit rejected census byte drift after exactly one read');
+   const laterInput = 'scripts/integration/c34/sources/14_i1g_original_warlock_functions_pg17.sql';
+   const laterReads = [];
+   assert.throws(() => auditTriggerCoverage(file => {
+     laterReads.push(file);
+     const input = bytes.get(file);
+     assert.ok(input, 'Unpinned failure-path read: ' + file);
+     return file === laterInput
+       ? Buffer.concat([input, Buffer.from('\n-- tampered\n')])
+       : Buffer.from(input);
+   }), /T18 original held Warlock source drift/);
+   const failureIndex = baselineReads.indexOf(laterInput);
+   assert.ok(failureIndex > 0 && failureIndex < baselineReads.length - 1);
+   assert.deepEqual(laterReads, baselineReads.slice(0, failureIndex + 1));
+   console.log('Pinned trigger audit late drift stopped after ' + laterReads.length +
+     ' of ' + baselineReads.length + ' baseline reads');
    const omittedPath = seen.values().next().value;
    const available = new Map(bytes);
    available.delete(omittedPath);

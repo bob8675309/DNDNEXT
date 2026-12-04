@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, late trigger-audit failure trace
+
+The injected T18 fixture changed the bytes returned for a late input. The audit raised the expected blob-drift error, and its ordered reads matched the successful baseline through the failing read. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the existing injected case that returns reduced coverage and compare its completed trace with the baseline.
+
 ## 2026-12-04 Central — Agent B Cloud, injected census failure trace
 
 In the pinned trigger-audit fixture, changing the census bytes through the injected reader caused the expected blob-drift rejection after exactly one repository-relative read. The successful baseline exercised 51 inputs. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
