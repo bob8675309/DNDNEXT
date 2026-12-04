@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `ba736d91bfbdd4cda79cb492abcfe4f7beaaca4f` |
+| Exact source commit represented by this archive snapshot | `f9c2dc5d3c63ea04d9954c107636c9e3a68fe708` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Verify held Profile replies and storefront account changes |
+| Last source commit title | Keep one route owner for delayed signed manager responses |
 | Files changed relative to main | 35 (29 non-docs; 6 docs) |
-| Last source commit | 3 files (2 non-docs; 1 authored docs) |
+| Last source commit | 4 files (3 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,9 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/HANDOFF_LOG.md`
 - `scripts/integration/c33-canonical/manager-browser.mjs`
+- `scripts/integration/c33-canonical/profile-browser.mjs`
+- `scripts/integration/c33-canonical/story-browser.mjs`
 
 ## Research-branch change inventory versus main
 
