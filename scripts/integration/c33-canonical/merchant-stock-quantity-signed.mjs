@@ -24,7 +24,7 @@ assert.equal(git("rev-parse","HEAD"), "ce2e0cee3b33fa2c665db96b24189debe0d1947b"
 assert.equal(git("hash-object",file), "f99b7f0dc3047b554d6c57fed6614fca7ed3feb8");
 const original = readFileSync(file,"utf8");
 const oldGuard = "     OR to_regclass('private.test_admins') IS NULL\n     OR to_regprocedure('public.c34_t46_get_town_presence_v1(bigint)') IS NULL";
-const canonicalGuard = "     OR to_regprocedure('public.c34_b14_p14_dispatch_batch_intent_v1(uuid,uuid[],text,text,text)') IS NULL\n     OR (SELECT count(*) FROM pg_policy WHERE polrelid='public.inventory_items'::regclass) <> 4\n     OR to_regprocedure('public.c34_game_manager_capabilities_research_v1()') IS NULL\n     OR to_regprocedure('public.wallet_get(uuid)') IS NULL";
+const canonicalGuard = "     OR to_regprocedure('public.c34_b14_p14_dispatch_batch_intent_v1(uuid,uuid[],text,text,text,text)') IS NULL\n     OR (SELECT count(*) FROM pg_policy WHERE polrelid='public.inventory_items'::regclass) <> 4\n     OR to_regprocedure('public.c34_game_manager_capabilities_research_v1()') IS NULL\n     OR to_regprocedure('public.wallet_get(uuid)') IS NULL";
 assert.equal(original.split(oldGuard).length, 2);
 const candidate = original.replace(oldGuard, canonicalGuard);
 assert.equal(candidate.replace(canonicalGuard, oldGuard), original);
@@ -42,6 +42,19 @@ const buyerFingerprint = fingerprint(buyerSignature), walletFingerprint = finger
 for (const privilege of ["INSERT","UPDATE","DELETE"]) {
   assert.equal(sql("SELECT has_table_privilege('authenticated','public.character_stock'," + q(privilege) + ")"),"f");
 }
+// Identify each prerequisite before running the original fail-closed SQL guard.
+for (const [label, predicate] of [
+  ["Postgres fixture database", "current_database() = 'postgres'"],
+  ["PG17", "current_setting('server_version_num')::integer BETWEEN 170000 AND 179999"],
+  ["P14 six-argument batch intent", "to_regprocedure('public.c34_b14_p14_dispatch_batch_intent_v1(uuid,uuid[],text,text,text,text)') IS NOT NULL"],
+  ["four Inventory policies", "(SELECT count(*) FROM pg_policy WHERE polrelid='public.inventory_items'::regclass) = 4"],
+  ["T31 role projection", "to_regprocedure('public.c34_game_manager_capabilities_research_v1()') IS NOT NULL"],
+  ["wallet getter", "to_regprocedure('public.wallet_get(uuid)') IS NOT NULL"],
+  ["guarded buyer", "to_regprocedure('public.buy_from_merchant(uuid,uuid,integer)') IS NOT NULL"],
+  ["stock table", "to_regclass('public.character_stock') IS NOT NULL"],
+  ["role table", "to_regclass('public.user_profiles') IS NOT NULL"],
+  ["fresh B8 installation", "to_regprocedure('public.c34_t46_manage_stock_qty_v1(uuid,text,integer,integer,timestamptz)') IS NULL"],
+]) assert.equal(sql("SELECT (" + predicate + ") IS TRUE"), "t", "B8 prerequisite: " + label);
 sql("BEGIN;\n"+candidate+"\nCOMMIT;");
 const body = original.split("AS $b8$")[1].split("\n$b8$;")[0]+"\n";
 assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid="+q(signature)+"::regprocedure"),Buffer.from(body,"utf8").toString("hex"),"B8 function body must be exact");

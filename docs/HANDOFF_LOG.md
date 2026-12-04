@@ -645,3 +645,7 @@ Owner requested continuation after Codex usage exhaustion. Verified commerce exe
 ## 2026-12-04 Central — interactive canonical B8 quantity integration
 
 Prior adapter 2528555: 11/11 Node passed; signed job 145325467075 failed at occupied Docker host port 54322 before database tests; cleanup passed. Other four workflow conclusions success. New B8 source-derived preflight replaces only two old fixture sentinels; pinned original body and ACL, signed local PostgREST quantity tests after existing commerce acceptance; six required markers, no mounted manager or hosted authority. B9/B10 dependency closure held. Agent branches exclusive and untouched. [Dossier](research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md). Exact-head CI pending.
+
+## 2026-12-04 Central — B8 preflight correction
+
+72184a9 signed job 145338982610 passed original and mounted Inventory/Commerce, failed B8 preflight before installation, cleanup passed. Correct P14 six-argument signature and add labeled prerequisite assertions; unchanged original B8 body, ACL and witness gates. New exact-head CI pending; no production or agent changes.
