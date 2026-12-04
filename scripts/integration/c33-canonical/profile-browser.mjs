@@ -1,3 +1,4 @@
+import { verifyManagerAndShop } from "./manager-browser.mjs";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -15,6 +16,8 @@ export async function verifyCanonicalProfile({
 }) {
   execFileSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-f",
     "scripts/integration/c33-canonical/profile-role-fixture.sql"]);
+  execFileSync("psql", ["-X", "-v", "ON_ERROR_STOP=1", "-f",
+    "scripts/integration/c33-canonical/manager-writer-fixture.sql"]);
   const [admin, dm, inventory, converter, outsider] = await Promise.all(
     Array.from({ length: 5 }, () => account()),
   );
@@ -181,4 +184,6 @@ export async function verifyCanonicalProfile({
   await intel.getByText("No progression details discovered.", { exact: true }).waitFor();
   assert.equal(await intel.getByText("Synthetic Scout", { exact: true }).count(), 0);
   console.log("::notice title=C3.3 mounted reader::PASS C33-READ-05: published clue is distinct from per-viewer class discovery and no level or XP is overexposed.");
+  await verifyManagerAndShop({ page, open, surface, managerPage, appOrigin, sql, idLiteral,
+    cid, created, second, creator, editor, gm, inventory, firstName });
 }

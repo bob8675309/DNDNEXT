@@ -1,7 +1,10 @@
 // pages\npcs.js
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
-import C33NpcManagerReader from "../components/C33NpcManagerReader";
+import C33NpcProfileHost, { useC33Actor } from "../components/C33NpcProfileHost";
+import AdminCharacterPermissionsPanel from "../components/character/AdminCharacterPermissionsPanel";
+import { c33Narrative, readC33Profile, saveC33Manager, verifyC33Print } from "../utils/c33ManagerWrite";
+import { readTownGameManagerCapabilitiesCandidate } from "../utils/c34/t31GameManagerRoleProfileCandidate.mjs";
 import { c33ProfileCandidate } from "../utils/c33ProfileCandidate";
 import CharacterSheetPanel from "../components/CharacterSheetPanel";
 import CharacterSheetRollResult from "../components/CharacterSheetRollResult";
@@ -188,10 +191,23 @@ function buildEquipmentBreakdown(rows) {
 }
 
 export default function NpcsPage() {
-  return c33ProfileCandidate ? <C33NpcManagerReader /> : <LegacyNpcManager />;
+  const actorId = useC33Actor(c33ProfileCandidate);
+  if (c33ProfileCandidate && !actorId) {
+    return <main className="npcs-page-root container py-3"><h1>NPCs</h1><p>Sign in to view character profiles.</p></main>;
+  }
+  return <NpcManager key={actorId ?? "default"} actorId={actorId} />;
 }
 
-function LegacyNpcManager() {
+const candidateRosterColumns = "id,name,kind,race,role,affiliation,status,location_id,tags,description,portrait_url,portrait_storage_path,portrait_thumb_url,portrait_shop_url,portrait_source,image_url,storefront_enabled";
+
+function NpcManager({ actorId }) {
+  const [profileRevision, setProfileRevision] = useState(0);
+  const [managerSnapshot, setManagerSnapshot] = useState(null);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; };
+  }, []);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
 
@@ -249,6 +265,7 @@ function LegacyNpcManager() {
   // Control visibility of the new NPC creation modal
   const [showNewNpcModal, setShowNewNpcModal] = useState(false);
   const [profilePanelOpen, setProfilePanelOpen] = useState(false);
+  const closeCandidateProfile = () => setProfilePanelOpen(false);
   const [profilePanelInitialView, setProfilePanelInitialView] = useState("profile");
   const [spritePickerOpen, setSpritePickerOpen] = useState(false);
   const [portraitPickerOpen, setPortraitPickerOpen] = useState(false);
@@ -280,9 +297,16 @@ function LegacyNpcManager() {
     // selection change. The next character must never inherit the prior
     // character's draft, armor, equipment, notes, or roll result.
     const selectedId = parseKey(normalized)?.id;
-    const hasCachedSheet = Boolean(selectedId) && sheetCacheRef.current.has(String(selectedId));
+    const hasCachedSheet = !c33ProfileCandidate && Boolean(selectedId) && sheetCacheRef.current.has(String(selectedId));
     const cachedSheet = hasCachedSheet ? deepClone(sheetCacheRef.current.get(String(selectedId)) || {}) : null;
 
+    if (c33ProfileCandidate) {
+      setManagerSnapshot(null);
+      setDetailsBase(null);
+      setDetailsDraft(null);
+      setCharPerm(null);
+      setProfilePanelOpen(false);
+    }
     setSheet(cachedSheet);
     setSheetDraft(cachedSheet ? deepClone(cachedSheet) : {});
     setSheetEditMode(false);
@@ -301,6 +325,10 @@ function LegacyNpcManager() {
       : "";
 
   useEffect(() => {
+    if (c33ProfileCandidate) {
+      setSheetCacheReady(true);
+      return;
+    }
     let cancelled = false;
     (async () => {
       const { data, error } = await supabase
@@ -364,6 +392,12 @@ function LegacyNpcManager() {
       return;
     }
 
+    if (c33ProfileCandidate) {
+      const result = await readTownGameManagerCapabilitiesCandidate(supabase);
+      if (alive.current && result.actorId === actorId) setIsAdmin(result.capabilities.isGameManager);
+      return;
+    }
+
     // Prefer SECURITY DEFINER RPC (works even if user_profiles is RLS-restricted).
     const { data: adminVal, error: adminErr } = await supabase.rpc("is_admin", { uid: user.id });
     if (!adminErr) {
@@ -375,7 +409,7 @@ function LegacyNpcManager() {
     const { data: prof, error: profErr } = await supabase.from("user_profiles").select("role").eq("id", user.id).maybeSingle();
     if (profErr) return setIsAdmin(false);
     setIsAdmin(prof?.role === "admin");
-  }, []);
+  }, [actorId]);
 
   /* ------------------- load basics ------------------- */
   const loadPlayers = useCallback(async () => {
@@ -421,6 +455,12 @@ function LegacyNpcManager() {
 
 
   const loadNpcs = useCallback(async () => {
+    if (c33ProfileCandidate) {
+      const { data, error } = await supabase.from("characters").select(candidateRosterColumns)
+        .eq("kind", "npc").order("name");
+      if (alive.current) setNpcs(error ? [] : data || []);
+      return;
+    }
     const res = await supabase
       .from("characters")
       .select(
@@ -495,6 +535,12 @@ function LegacyNpcManager() {
   }, []);
 
   const loadMerchants = useCallback(async () => {
+    if (c33ProfileCandidate) {
+      const { data, error } = await supabase.from("characters").select(candidateRosterColumns)
+        .eq("kind", "merchant").order("name");
+      if (alive.current) setMerchants(error ? [] : data || []);
+      return;
+    }
     const res = await supabase
       .from("characters")
       .select(
@@ -555,6 +601,7 @@ function LegacyNpcManager() {
   }, []);
 
   const loadMerchantProfiles = useCallback(async () => {
+    if (c33ProfileCandidate) return;
     const res = await supabase
       .from("characters")
       .select(
@@ -805,7 +852,7 @@ function LegacyNpcManager() {
       activeRequestId: sheetRequestRef.current, requestId,
     });
 
-    if (!force && sheetCacheRef.current.has(cacheKey)) {
+    if (!c33ProfileCandidate && !force && sheetCacheRef.current.has(cacheKey)) {
       const cached = deepClone(sheetCacheRef.current.get(cacheKey) || {});
       if (isCurrentRequest()) {
         setSheetLoadError("");
@@ -818,6 +865,18 @@ function LegacyNpcManager() {
     }
 
     try {
+      if (c33ProfileCandidate) {
+        const snapshot = await readC33Profile(supabase, actorId, id, () => alive.current && isCurrentRequest());
+        if (!alive.current || !isCurrentRequest()) return null;
+        setManagerSnapshot(snapshot);
+        if (snapshot) setIsAdmin(snapshot.roleCapabilities.isGameManager);
+        const narrative = snapshot ? c33Narrative(snapshot) : null;
+        setDetailsBase(narrative);
+        setDetailsDraft(narrative);
+        setSheet(snapshot?.sheet ?? null);
+        setSheetLoadError(snapshot?.sheet ? "" : "No character sheet is available to this account.");
+        return snapshot?.sheet ?? null;
+      }
       const { data, error } = await supabase
         .from("character_sheets")
         .select("sheet")
@@ -850,7 +909,29 @@ function LegacyNpcManager() {
     } finally {
       if (isCurrentRequest()) setSheetLoading(false);
     }
-  }, []);
+  }, [actorId]);
+
+  useEffect(() => {
+    if (!c33ProfileCandidate) return;
+    function refresh() {
+      if (document.visibilityState !== "visible") return;
+      const key = selectedKeyRef.current;
+      if (!key) return;
+      setManagerSnapshot(null);
+      setDetailsBase(null);
+      setDetailsDraft(null);
+      setSheet(null);
+      setSheetLoading(true);
+      void loadAuth();
+      void loadSelectedSheet(key, { force: true });
+    }
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [loadAuth, loadSelectedSheet]);
 
   // Load equipped items for NPC/merchant when selection changes. Clear the
   // previous owner's equipment immediately and reject any late response.
@@ -1018,6 +1099,7 @@ function LegacyNpcManager() {
   );
 
   useEffect(() => {
+    if (c33ProfileCandidate) return;
     if (!selected) {
       setDetailsBase(null);
       setDetailsDraft(null);
@@ -1111,14 +1193,14 @@ function LegacyNpcManager() {
         const { type, id } = parseKey(focusKey);
 
         const exists = roster.find((r) => r.type === type && String(r.id) === String(id));
-        if (exists) {
+        if (exists || c33ProfileCandidate) {
           selectCharacterKey(keyOf(type, id));
           return;
         }
       }
     } catch {}
 
-    selectCharacterKey(keyOf(roster[0].type, roster[0].id));
+    if (!c33ProfileCandidate) selectCharacterKey(keyOf(roster[0].type, roster[0].id));
   }, [roster, selectedKey, selectCharacterKey]);
 
   // Reload NPC list when a new NPC has been created via the builder
@@ -1217,8 +1299,8 @@ function LegacyNpcManager() {
 
   const panelHeight = { height: "calc(100vh - 170px)" };
 
-  const canEditCharacter = !!isAdmin || !!charPerm?.can_edit;
-  const canStoreToggle = !!isAdmin || !!charPerm?.can_inventory || !!charPerm?.can_edit;
+  const canEditCharacter = c33ProfileCandidate ? managerSnapshot?.capabilities.canEdit === true : !!isAdmin || !!charPerm?.can_edit;
+  const canStoreToggle = !!isAdmin || !!charPerm?.can_inventory || (!c33ProfileCandidate && !!charPerm?.can_edit);
   const canConvertKind = !!isAdmin || !!charPerm?.can_convert;
   const canEditNarrative = canEditCharacter && !!sheetEditMode;
 
@@ -1529,6 +1611,15 @@ const details = detailsDraft || {};
         </div>
       </div>
 
+      {c33ProfileCandidate && <label className="form-label">Selected NPC
+        <select className="form-select" value={selected?.id || ""} onChange={event => {
+          const entry = roster.find(row => row.id === event.target.value);
+          selectCharacterKey(entry ? keyOf(entry.type, entry.id) : "");
+        }}>
+          <option value="">Select a character</option>
+          {roster.map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+        </select>
+      </label>}
       <div className="row g-3">
         {/* LEFT: roster */}
         <div className="col-12 col-lg-4">
@@ -1634,7 +1725,7 @@ const details = detailsDraft || {};
         <div className="col-12 col-lg-8">
           <div className="p-3 rounded-3 npc-panel npc-panel-scroll" style={{ ...glassPanelStyle, ...panelHeight, overflowY: "auto" }}>
             {!selected ? (
-              <div style={{ color: MUTED }}>Select an NPC…</div>
+              <div style={{ color: MUTED }}>{c33ProfileCandidate && selectedKey ? "Requested character is unavailable." : "Select an NPC…"}</div>
             ) : (
               <>
                 <div className="d-flex align-items-start gap-3">
@@ -1680,6 +1771,14 @@ const details = detailsDraft || {};
                 </div>
 
                 <hr style={{ borderColor: BORDER }} />
+                {c33ProfileCandidate && (
+                  <>
+                    {!profilePanelOpen && <C33NpcProfileHost actorId={actorId} characterId={selected.id} revision={profileRevision} />}
+                    {managerSnapshot?.roleCapabilities.isGameManager && (
+                      <AdminCharacterPermissionsPanel key={actorId + ":" + selected.id} characterId={selected.id} isAdmin players={players} />
+                    )}
+                  </>
+                )}
 
                 <div className="row g-3">
                   {/* Left */}
@@ -1862,12 +1961,12 @@ const details = detailsDraft || {};
                           </div>
                           <input className="form-control form-control-sm" value={details.voice || ""} onChange={(e) => setDetailsField("voice", e.target.value)} />
                         </div>
-                        <div className="col-12">
+                        {(!c33ProfileCandidate || managerSnapshot?.dossier) && <div className="col-12">
                           <div className="small" style={{ color: MUTED }}>
                             Secret (optional)
                           </div>
                           <input className="form-control form-control-sm" value={details.secret || ""} onChange={(e) => setDetailsField("secret", e.target.value)} />
-                        </div>
+                        </div>}
                       </div>
                     ) : (
                       <>
@@ -1898,7 +1997,7 @@ const details = detailsDraft || {};
                           <div className="small" style={{ color: MUTED }}>
                             Secret (optional)
                           </div>
-                          <div style={{ color: "rgba(255,255,255,0.92)" }}>{selected.secret || <span className="npc-muted">—</span>}</div>
+                          <div style={{ color: "rgba(255,255,255,0.92)" }}>{(c33ProfileCandidate ? managerSnapshot?.dossier?.secret : selected.secret) || <span className="npc-muted">—</span>}</div>
                         </div>
                       </>
                     )}
@@ -2288,7 +2387,7 @@ const details = detailsDraft || {};
                       inventoryText="Inventory"
                       // Merchants have storefronts. (NPCs without a merchant record do not.)
                       storeHref={selected?.type === "merchant" && selected?.id && selected?.storefront_enabled ? `/map?merchant=${selected.id}` : null}
-                       onOpenStore={selected?.type === "merchant" && selected?.id && selected?.storefront_enabled ? () => { setProfilePanelInitialView("shop"); setProfilePanelOpen(true); } : null}
+                       onOpenStore={selected?.type === "merchant" && selected?.id && selected?.storefront_enabled ? () => { setProfilePanelInitialView(c33ProfileCandidate ? "profile" : "shop"); setProfilePanelOpen(true); } : null}
                       itemBonuses={equippedEffects}
                       // Always render equipment from equipped inventory rows.
                       // NOTE: empty string is intentional (prevents falling back to legacy sheet.equipment).
@@ -2310,10 +2409,26 @@ const details = detailsDraft || {};
                       actionsLoading={npcSheetActions.loading}
                       onActionCommand={npcSheetActions.canCommand ? npcSheetActions.handleActionCommand : null}
                       actionBusyKey={npcSheetActions.busyKey}
+                      authorizePrint={c33ProfileCandidate ? () => verifyC33Print(supabase, {
+                        actorId, characterId: selected.id, snapshot: managerSnapshot,
+                        isCurrent: () => alive.current && selectedKeyRef.current === selectedKey,
+                      }) : undefined}
                       printProfile={printableProfile}
                       printNotes={notes}
                       onSave={async (nextSheet) => {
                         if (!selected) return;
+
+                        if (c33ProfileCandidate) {
+                          const isCurrent = () => alive.current && selectedKeyRef.current === selectedKey;
+                          await saveC33Manager(supabase, {
+                            actorId, characterId: selected.id, isCurrent, snapshot: managerSnapshot,
+                            base: detailsBase, draft: detailsDraft, sheet: nextSheet || {},
+                          });
+                          if (!isCurrent()) return;
+                          await loadSelectedSheet(selectedKey, { force: true });
+                          if (isCurrent()) setProfileRevision(value => value + 1);
+                          return;
+                        }
 
                         const updated_at = new Date().toISOString();
 
@@ -2402,7 +2517,10 @@ const details = detailsDraft || {};
     {profilePanelOpen && selected ? (
       <div className="npc-page-profile-panel-backdrop" onMouseDown={(event) => event.target === event.currentTarget ? setProfilePanelOpen(false) : null}>
         <div className="npc-page-profile-panel-shell">
-          <NpcPanel
+          {c33ProfileCandidate ? (
+            <C33NpcProfileHost actorId={actorId} characterId={selected.id} revision={profileRevision}
+              onClose={closeCandidateProfile} />
+          ) : <NpcPanel
             npc={selected}
             isAdmin={isAdmin || canEditCharacter}
             locations={locations}
@@ -2410,7 +2528,7 @@ const details = detailsDraft || {};
             onClose={() => setProfilePanelOpen(false)}
             onOpenDrawer={() => {}}
             onBrowseWares={() => {}}
-          />
+          />}
         </div>
       </div>
     ) : null}

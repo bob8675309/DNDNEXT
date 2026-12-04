@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import DiscoveredProgressionIntel from "./c34/DiscoveredProgressionIntel";
+import MerchantPanel from "./MerchantPanel";
 import CharacterSheetPanel from "./CharacterSheetPanel";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
 import { supabase } from "../utils/supabaseClient";
-import { readTownGameManagerNpcProfileCandidate } from "../utils/c34/t31GameManagerRoleProfileCandidate.mjs";
+import { readC33Profile, verifyC33Print } from "../utils/c33ManagerWrite";
 
 export function useC33Actor(enabled = true) {
   const [actorId, setActorId] = useState(null);
@@ -19,18 +20,9 @@ export function useC33Actor(enabled = true) {
 
 // Selection and actor changes unmount the entire protected surface, including
 // the Story editor and any print command bound to the old selection.
-export default function C33NpcProfileHost({ actorId, characterId, onClose }) {
+export default function C33NpcProfileHost({ actorId, characterId, onClose, revision }) {
   if (!actorId || !characterId) return null;
-  return <SelectedProfile key={actorId + ":" + characterId} {...{ actorId, characterId, onClose }} />;
-}
-
-async function readForActor(actorId, characterId, isCurrent) {
-  const result = await readTownGameManagerNpcProfileCandidate(supabase, characterId, {
-    isCurrent, withDossier: true, withSheet: true,
-  });
-  const auth = await supabase.auth.getUser();
-  if (!isCurrent() || auth.error || auth.data?.user?.id !== actorId) return null;
-  return result.status === "ok" ? result : null;
+  return <SelectedProfile key={actorId + ":" + characterId} {...{ actorId, characterId, onClose, revision }} />;
 }
 
 function Narrative({ title, rows }) {
@@ -48,7 +40,7 @@ function Narrative({ title, rows }) {
   );
 }
 
-function SelectedProfile({ actorId, characterId, onClose }) {
+function SelectedProfile({ actorId, characterId, onClose, revision }) {
   const generation = useRef(0);
   const [snapshot, setSnapshot] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -61,7 +53,7 @@ function SelectedProfile({ actorId, characterId, onClose }) {
       setSnapshot(null);
       setLoading(true);
       try {
-        const next = await readForActor(actorId, characterId, isCurrent);
+        const next = await readC33Profile(supabase, actorId, characterId, isCurrent);
         if (isCurrent()) setSnapshot(next ? { ...next, request } : null);
       } finally {
         if (isCurrent()) setLoading(false);
@@ -78,7 +70,7 @@ function SelectedProfile({ actorId, characterId, onClose }) {
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [actorId, characterId]);
+  }, [actorId, characterId, revision]);
 
   if (loading) return <p role="status">Loading character profile…</p>;
   if (!snapshot) return <p role="status">Requested character is unavailable.</p>;
@@ -98,14 +90,10 @@ function SelectedProfile({ actorId, characterId, onClose }) {
     secret: dossier ? secret : "",
   };
 
-  async function authorizePrint() {
-    const fresh = await readForActor(actorId, characterId, () => generation.current === request);
-    if (!fresh?.capabilities.canPrint || !fresh.sheet ||
-        fresh.roleCapabilities.role !== roleCapabilities.role ||
-        Boolean(fresh.dossier) !== Boolean(dossier)) {
-      throw new Error("Character Sheet print authorization expired.");
-    }
-  }
+  const authorizePrint = () => verifyC33Print(supabase, {
+    actorId, characterId, snapshot, isCurrent: () => generation.current === request,
+  });
+  const hasShop = profile.kind === "merchant" && profile.storefront_enabled === true;
 
   return (
     <section className="npc-card p-3" aria-label="Canonical character profile">
@@ -117,7 +105,12 @@ function SelectedProfile({ actorId, characterId, onClose }) {
         <button type="button" className="btn btn-sm btn-outline-light" aria-pressed={view === "profile"} onClick={() => setView("profile")}>Profile</button>
         <button type="button" className="btn btn-sm btn-outline-light" aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>Sheet &amp; Rolls</button>
       </nav>
-      {view === "profile" ? <>
+      {view === "shop" && hasShop ? (
+        <MerchantPanel merchant={profile} isAdmin={roleCapabilities.canManageCharacterInventory}
+          presentation="profile" onBackToProfile={() => setView("profile")} onClose={() => setView("profile")} />
+      ) : view === "profile" || view === "shop" ? <>
+        {hasShop && <button type="button" className="btn btn-sm btn-outline-light mb-2"
+          onClick={() => setView("shop")}>Let me browse your wares.</button>}
         {profile.description && <p>{profile.description}</p>}
         <Narrative title="Known Lore" rows={profile.lore} />
         {dossier && <Narrative title="GM dossier" rows={{ background, motivation, quirk, mannerism, voice, secret }} />}

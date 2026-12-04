@@ -138,7 +138,7 @@ try {
     ([...blockedPdfResources].join(", ") || "none"));
 } catch (error) {
   const message = [error.message, ...error.stack.split("\n").filter(line =>
-    /(?:profile|story)-browser\.mjs:\d+/.test(line),
+    /(?:profile|story|manager)-browser\.mjs:\d+/.test(line),
   )].join("\n").replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
   console.error("::error title=C3.3 browser assertion::" + message);
   throw error;

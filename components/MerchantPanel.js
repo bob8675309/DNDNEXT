@@ -899,6 +899,9 @@ export default function MerchantPanel({
       titleAddon={<span className="merchant-market-theme-pill">{themeLabel}</span>}
       subline=""
       headerActions={<>
+        {presentation === "profile" && typeof onBackToProfile === "function" ? (
+          <button type="button" className="btn btn-sm btn-outline-light" onClick={onBackToProfile}>Return to Profile</button>
+        ) : null}
         {isAdmin ? (
           <button type="button" className={"btn btn-sm " + (showTravel ? "btn-warning" : "btn-outline-warning")} onClick={() => setShowTravel((value) => !value)}>
             Merchant tools
