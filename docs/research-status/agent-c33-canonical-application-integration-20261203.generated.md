@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `f031612421b775c54b8112a164cb76f37b3eea75` |
+| Exact source commit represented by this archive snapshot | `56e28b08f7bd74c7910429ee634f5f2fcc230997` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Mount accepted inventory equipment and consent commands in the canonical page |
+| Last source commit title | Trace signed fixture failures and verify mounted equipment revocation |
 | Files changed relative to main | 59 (51 non-docs; 8 docs) |
-| Last source commit | 7 files (7 non-docs; 0 authored docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,12 +18,7 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `pages/inventory.js`
-- `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
-- `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
-- `utils/c33InventoryCommands.mjs`
-- `utils/c33ProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
