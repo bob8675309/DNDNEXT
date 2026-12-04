@@ -907,6 +907,29 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    const positive=run();
    assert.equal(positive.status,0,positive.stderr);
    assert.ok(positive.stdout.includes('PASS C34-S02: '+jointDeclaredPins.length+' '));
+   const contract = custodyGit(['show', commit + ':scripts/integration/c34/test_source_contract.mjs']);
+   assert.equal(sha(contract), '331eb7a997294a1b6761e64b896553bdba7172ec');
+   assert.match(contract, /verifyOriginalJointDependencies\(\(file\)=>\{\s*const original=fs\.readFileSync\(path\.join\(root,file\)\)/);
+   const { readFileSync } = await import('node:fs');
+   const { pathToFileURL } = await import('node:url');
+   const { verifyOriginalJointDependencies } = await import(pathToFileURL(join(dir, validator.path)).href);
+   const reads = [];
+   const read = file => {
+     reads.push(file);
+     assert.ok(jointDeclaredPins.some(pin => pin.path === file), 'Unpinned joint fixture read: ' + file);
+     return readFileSync(join(dir, file));
+   };
+   assert.deepEqual(verifyOriginalJointDependencies(read), verifyOriginalJointDependencies());
+   assert.deepEqual(reads, jointDeclaredPins.map(pin => pin.path));
+   reads.length = 0;
+   const first = jointDeclaredPins[0].path;
+   assert.throws(() => verifyOriginalJointDependencies(file => {
+     const input = read(file);
+     return file === first ? Buffer.concat([input, Buffer.from('-- changed\n')]) : input;
+   }), /signed fixture\/source drift/);
+   assert.deepEqual(reads, [first]);
+   console.log('Pinned joint validator matched default and injected readers across ' + jointDeclaredPins.length +
+     ' paths; injected drift stopped after one read');
    assert.notEqual(run(['unexpected']).status,0);
    const target=join(dir,jointDeclaredPins[0].path);
    writeFileSync(target,'synthetic drift');

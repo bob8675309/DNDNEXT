@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, joint validator input sources
+
+The pinned source contract injects a repository-rooted reader. In the isolated fixture, that reader matched the default result across all 33 pinned paths, and drift at the first path stopped the audit after one read. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the joint validator's injected-reader failure on its last declared input.
+
 ## 2026-12-04 Central — Agent B Cloud, reduced trigger coverage trace
 
 The isolated C34-T2-N02 byte fixture returned 28 staged originals and three missing. Its ordered trace matched all 69 reads from the successful baseline. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
