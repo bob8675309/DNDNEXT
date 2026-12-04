@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-04T17:45:34Z | research/spell-tactical-preservation-independent-20261123 (679e1a40b359963533f2c5e381d7921c01bf73ed) | 28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a |
+| 2026-12-04T17:54:06Z | agent/c33-canonical-application-integration-20261203 (2b2e14f12c6fa6601b5e4fcff86048ab8c74638b) | 28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a |
 
 ## Exact PR heads and latest captured GitHub Actions
 

@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a576ee885e576d5af08359de4ed0ff322b702fb8` |
+| Exact source commit represented by this archive snapshot | `2b2e14f12c6fa6601b5e4fcff86048ab8c74638b` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Record signed canonical Inventory and global Profile acceptance |
-| Files changed relative to main | 45 (38 non-docs; 7 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit title | Connect canonical Forge to disposable private Story and signed replay |
+| Files changed relative to main | 53 (46 non-docs; 7 docs) |
+| Last source commit | 9 files (8 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,18 +17,28 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md`
+- `.github/workflows/validate-c33-canonical-forge-story.yml`
+- `components/NewNpcModalV3.js`
+- `components/NewNpcModalV3Refined.js`
+- `components/NpcForgeStepContent.js`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
+- `scripts/integration/c33-canonical/mount-forge-next.mjs`
+- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
+- `scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-c33-canonical-application.yml`
+- `.github/workflows/validate-c33-canonical-forge-story.yml`
 - `components/C33NpcProfileHost.js`
 - `components/CharacterSheetPanel.js`
 - `components/CreatorBackstoryPanel.js`
 - `components/GlobalNpcProfileOverlay.js`
 - `components/MerchantPanel.js`
+- `components/NewNpcModalV3.js`
+- `components/NewNpcModalV3Refined.js`
+- `components/NpcForgeStepContent.js`
 - `components/PlayerCharacterProfilePanelUnified.js`
 - `components/c34/DiscoveredProgressionIntel.jsx`
 - `components/character/AdminCharacterPermissionsPanel.js`
@@ -46,14 +56,18 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/fixtures/p1_3_npc_creator_replay_fixture_pg17.sql`
 - `scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql`
 - `scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql`
+- `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
+- `scripts/integration/c33-canonical/mount-forge-next.mjs`
+- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 - `scripts/integration/c33-canonical/profile-browser.mjs`
 - `scripts/integration/c33-canonical/profile-role-fixture.sql`
 - `scripts/integration/c33-canonical/story-browser.mjs`
+- `scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs`
 - `scripts/integration/c33-canonical/verify-print-model.mjs`
 - `scripts/test_p1_3_npc_profile_safe_local_auth.mjs`
 - `scripts/validate_p1_3_npc_profile_rls_source.mjs`
@@ -65,9 +79,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `utils/c33ProfileCandidate.js`
 - `utils/c34/readNonMapNpcProfileCandidate.mjs`
 - `utils/c34/t31GameManagerRoleProfileCandidate.mjs`
-- `utils/npcProfileOverlay.js`
-- `utils/officialCharacterSheetPdf.js`
-- `utils/useWallet.js`
+- … 3 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
