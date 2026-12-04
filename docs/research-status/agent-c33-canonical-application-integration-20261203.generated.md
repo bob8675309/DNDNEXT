@@ -5,19 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `f2c27bacb72aa17fe774c785673d46d2a6693bb5` |
+| Exact source commit represented by this archive snapshot | `fafb6675bcea2f21d9241d520253e4c528426c2c` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Supply the signed account location read shape in the Forge fixture |
-| Files changed relative to main | 53 (46 non-docs; 7 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit title | Record signed canonical Forge Story acceptance and activation gates |
+| Files changed relative to main | 54 (46 non-docs; 8 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_FORGE_STORY_2026-12-04.md`
 
 ## Research-branch change inventory versus main
 
@@ -38,6 +40,7 @@
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
 - `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_FORGE_STORY_2026-12-04.md`
 - `docs/research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
@@ -70,8 +73,7 @@
 - `utils/c33ManagerWrite.js`
 - `utils/c33ProfileCandidate.js`
 - `utils/c34/readNonMapNpcProfileCandidate.mjs`
-- `utils/c34/t31GameManagerRoleProfileCandidate.mjs`
-- … 3 more
+- … 4 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
