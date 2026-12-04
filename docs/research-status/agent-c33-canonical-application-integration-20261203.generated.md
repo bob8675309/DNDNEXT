@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `2d51e1ca17f2038222897d56216e9d8912e3e81c` |
+| Exact source commit represented by this archive snapshot | `a576ee885e576d5af08359de4ed0ff322b702fb8` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Settle signed Inventory access before denial and keep navigation read-only |
+| Last source commit title | Record signed canonical Inventory and global Profile acceptance |
 | Files changed relative to main | 45 (38 non-docs; 7 docs) |
-| Last source commit | 5 files (4 non-docs; 1 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,9 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `components/MerchantPanel.js`
+- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `pages/inventory.js`
-- `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
-- `utils/useWallet.js`
+- `docs/research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md`
 
 ## Research-branch change inventory versus main
 
