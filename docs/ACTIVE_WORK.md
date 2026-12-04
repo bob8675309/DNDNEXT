@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C guarded spell scope.** The historical guarded spell cases use two Cure Wounds assignments through the candidate RPC. Next, reconcile the signed fixture's direct-v9 denial with the scratch grant assertions.
+
 > **December 4, 2026 Central | Agent C guarded replay receipt.** The historical signed step passed and its pinned workflow runs the guarded replay test. Next, document which spell entry points that guarded fixture covers.
 
 > **December 4, 2026 Central | Agent C replay evidence.** The ledger distinguishes the legacy unsafe baseline from the guarded fixture's visibility recheck. Next, verify the exact job step for the guarded replay fixture.

@@ -785,3 +785,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at d7b1ef5c80bc0cf8d2ef9807873e5f363ee27b7b with passing docs and preservation CI.
 - Verified the historical signed job step and pinned its guarded fixture wiring offline. Node.js v22.23.5 passed 54 tests.
 - Next, document which spell entry points that guarded fixture covers.
+
+## December 4, 2026 Central | Agent C guarded spell scope
+
+- Started at 2af9f335c1fd97c04954aed31d823810dcb31c31 with passing source contract, preservation, and docs CI.
+- Mapped the guarded script's candidate RPC and seed assignments to XPHB Cure Wounds. Node.js v22.23.5 passed 55 offline tests.
+- Next, reconcile the signed fixture's direct-v9 denial with the scratch grant assertions.

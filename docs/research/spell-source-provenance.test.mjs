@@ -936,3 +936,23 @@ test('the original #317 signed workflow loads and runs the guarded replay fixtur
   assert.match(step[1],
     /^\s*psql -X -v ON_ERROR_STOP=1 -f scripts\/fixtures\/p1_3_guarded_replay_candidate_pg17\.sql\r?\n\s*node scripts\/test_p1_3_guarded_candidate_local_jwt\.mjs\s*$/m);
 });
+
+test('the #317 guarded spell fixture exercises Cure Wounds through the candidate entry point', () => {
+  const script = readFileSync(
+    new URL('../../scripts/test_p1_3_guarded_candidate_local_jwt.mjs', import.meta.url), 'utf8'
+  );
+  const seed = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_legacy_real_jwt_local_pg17.sql', import.meta.url), 'utf8'
+  );
+  const fixture = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(script, /const ccast=\([^)]*\)=>who\.rpc\("p13_candidate_cast_spell_v1",/);
+  assert.match(script, /spell1=id\(3011\),spell2=id\(3015\)/);
+  for (const assignment of [3011, 3015]) {
+    const row = new RegExp('p13_auth_uuid\\(' + assignment + '\\),public\\.p13_auth_uuid\\(\\d+\\),public\\.p13_auth_uuid\\(2011\\)');
+    assert.match(seed, row);
+  }
+  assert.match(seed, /p13_auth_uuid\(2011\),'cure-wounds\|xphb'/);
+  assert.match(fixture, /v_result:=public\.encounter_cast_spell_v9\(\s*p_caster_id,p_assignment_id,p_target_id,p_slot_level,p_request_id\);/);
+});
