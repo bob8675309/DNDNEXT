@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `c30df53ca5e914da6d2e550595a44a0968bfc383` |
+| Exact source commit represented by this archive snapshot | `c1bdd0a3a2cf42dbac82adf0b32bb59f96a43147` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): record fixed-ID table guard runtime receipt |
+| Last source commit title | docs(c34): isolate same-merchant conflict coverage gap |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md`
+- `docs/research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md`
 
 ## Research-branch change inventory versus main
 
