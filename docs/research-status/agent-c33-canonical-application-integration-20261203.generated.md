@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `06f271067c5aee6a794e3abe79b415439188127a` |
+| Exact source commit represented by this archive snapshot | `194e291ead11f29f334200735fd793575289fb6c` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Expose mounted Inventory diagnostics and observe the signed fixture session |
+| Last source commit title | Record mounted browser failures in a separate signed evidence step |
 | Files changed relative to main | 60 (52 non-docs; 8 docs) |
 | Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
