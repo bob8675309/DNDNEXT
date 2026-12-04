@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `d459b2f5a163e0c0f2fff08aaab880f12787a9ba` |
+| Exact source commit represented by this archive snapshot | `c58742dae6ac8f996e12142e03069de809456ad5` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Record signed C3.3 canonical reader acceptance |
-| Files changed relative to main | 30 (25 non-docs; 5 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit title | Integrate canonical NPC manager editing and merchant Profile round trip |
+| Files changed relative to main | 35 (29 non-docs; 6 docs) |
+| Last source commit | 14 files (10 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,23 +17,36 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `components/C33NpcManagerReader.js`
+- `components/C33NpcProfileHost.js`
+- `components/MerchantPanel.js`
+- `components/character/AdminCharacterPermissionsPanel.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
+- `pages/npcs.js`
+- `scripts/integration/c33-canonical/manager-browser.mjs`
+- `scripts/integration/c33-canonical/manager-writer-fixture.sql`
+- `scripts/integration/c33-canonical/profile-browser.mjs`
+- `scripts/integration/c33-canonical/story-browser.mjs`
+- `utils/c33ManagerWrite.js`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-c33-canonical-application.yml`
-- `components/C33NpcManagerReader.js`
 - `components/C33NpcProfileHost.js`
 - `components/CharacterSheetPanel.js`
 - `components/CreatorBackstoryPanel.js`
+- `components/MerchantPanel.js`
 - `components/PlayerCharacterProfilePanelUnified.js`
 - `components/c34/DiscoveredProgressionIntel.jsx`
+- `components/character/AdminCharacterPermissionsPanel.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
 - `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `pages/npcs.js`
 - `scripts/browser/verify_c33_npc_pdf_visual.mjs`
@@ -41,6 +54,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql`
 - `scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
+- `scripts/integration/c33-canonical/manager-browser.mjs`
+- `scripts/integration/c33-canonical/manager-writer-fixture.sql`
 - `scripts/integration/c33-canonical/profile-browser.mjs`
 - `scripts/integration/c33-canonical/profile-role-fixture.sql`
 - `scripts/integration/c33-canonical/story-browser.mjs`
@@ -49,6 +64,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql`
 - `sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql`
 - `sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql`
+- `utils/c33ManagerWrite.js`
 - `utils/c33ProfileCandidate.js`
 - `utils/c34/readNonMapNpcProfileCandidate.mjs`
 - `utils/c34/t31GameManagerRoleProfileCandidate.mjs`
