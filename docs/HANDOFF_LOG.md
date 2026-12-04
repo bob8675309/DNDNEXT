@@ -2432,3 +2432,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Verified signed character-owned inventory deletion and teardown on the dedicated P4A port. Next, trace the browser outcome for a signed delete rejected by a dependent-record constraint. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Traced the NPC delete error path and identified the observable alert, selection and roster assertions. Next, add the signed browser rejection case using the existing seeded NPC with a Sheet. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Added signed browser coverage for an NPC delete blocked by a dependent row. Next, verify the SIGNED-DELETE-BROWSER-REJECTION marker and teardown at the executable head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

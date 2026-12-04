@@ -738,6 +738,46 @@ try{
  );
  ALTER TABLE public.inventory_items ENABLE ROW LEVEL SECURITY;
  REVOKE ALL ON public.inventory_items FROM PUBLIC,anon,authenticated;`);
+ // The browser uses the original RPC with the signed Admin session.
+ await login("ADMIN");
+ const blockedBrowserRow=page.locator("button.list-group-item.active").filter({hasText:deleteTarget.name});
+ await blockedBrowserRow.waitFor({timeout:30000});
+ await print.and(page.locator(":enabled")).waitFor({timeout:30000});
+ const blockedSheetPanel=page.locator(".csheet");
+ await blockedSheetPanel.getByRole("button",{name:"Edit",exact:true}).click();
+ const beforeBrowserDelete=canonical(deleteTarget.id);
+ const requestOffset=reqs.length;
+ const responsePromise=page.waitForResponse(response=>
+  deleteEndpoint(new URL(response.url())) && response.request().method()==="POST",
+ {timeout:20000});
+ const dialogPromise=(async()=>{
+  const confirmation=await page.waitForEvent("dialog",{timeout:20000});
+  assert.equal(confirmation.type(),"confirm");
+  assert.match(confirmation.message(),/T46 Disposable Delete Target/);
+  const alertPromise=page.waitForEvent("dialog",{timeout:20000});
+  await confirmation.accept();
+  const alert=await alertPromise;
+  const result={type:alert.type(),message:alert.message()};
+  await alert.accept();
+  return result;
+ })();
+ const [response,alert]=await Promise.all([
+  responsePromise,dialogPromise,
+  blockedSheetPanel.getByRole("button",{name:"Delete",exact:true}).click()
+ ]);
+ assert.deepEqual(response.request().postDataJSON(),{p_character_id:deleteTarget.id});
+ const rejection=await response.json();
+ assert.equal(rejection.code,"23503",JSON.stringify(rejection));
+ assert.deepEqual(alert,{type:"alert",message:rejection.message});
+ assert.equal(await blockedBrowserRow.count(),1);
+ assert.ok(await blockedSheetPanel.isVisible(),"Rejected delete lost the selected Sheet");
+ assert.equal(canonical(deleteTarget.id),beforeBrowserDelete);
+ assert.ok(!reqs.slice(requestOffset).some(request=>rosterEndpoint(new URL(request.url))),
+  "Rejected delete refreshed the NPC roster");
+ assert.deepEqual(errors,[],"Unexpected browser runtime errors after rejected delete");
+ console.log("PASS T46-P3-P4A-SIGNED-DELETE-BROWSER-REJECTION: alert shown and selected Sheet retained");
+ await logout();
+
  const deletable=randomUUID();
  const blocked=randomUUID();
  const protectedByName=randomUUID();
