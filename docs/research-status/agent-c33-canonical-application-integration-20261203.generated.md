@@ -5,20 +5,22 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `01888b5494ee7a322e3b42e16a580f50c29251ea` |
+| Exact source commit represented by this archive snapshot | `8df9cff859ff26d65c93e4bc5489246cb49171a5` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Expose the original write controls within the disposable Inventory list |
-| Files changed relative to main | 62 (54 non-docs; 8 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit title | Record signed canonical Inventory writer acceptance and cutover dependencies |
+| Files changed relative to main | 63 (54 non-docs; 9 docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `pages/inventory.js`
-- `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
 
 ## Research-branch change inventory versus main
 
@@ -44,6 +46,7 @@
 - `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
 - `docs/research/C33_CANONICAL_FORGE_STORY_2026-12-04.md`
 - `docs/research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md`
+- `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `pages/_app.js`
@@ -71,8 +74,7 @@
 - `scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs`
 - `scripts/integration/c33-canonical/verify-print-model.mjs`
 - `scripts/test_p1_3_npc_profile_safe_local_auth.mjs`
-- `scripts/validate_p1_3_npc_profile_rls_source.mjs`
-- … 12 more
+- … 13 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
