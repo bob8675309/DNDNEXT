@@ -5,22 +5,23 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-pdf-394-trusted-closeout-20261204` |
-| Exact source commit represented by this archive snapshot | `55429e3dba657120c7662bead6d7f8c117daeae5` |
+| Exact source commit represented by this archive snapshot | `55e7f93e3e0294d59de143c9dae63074b7f2f453` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Merge PR #393: consolidate verified Forge core corrections |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | research(ci): verify PR 394 exact-head trusted merge gates |
+| Files changed relative to main | 1 (1 non-docs; 0 docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `.github/workflows/verify-c33-pdf-394-trusted-closeout.yml`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/verify-c33-pdf-394-trusted-closeout.yml`
 
 ## Forge source and authenticated evidence (branch-local only)
 

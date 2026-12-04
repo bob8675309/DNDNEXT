@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-04T15:28:18Z | agent/c33-pdf-394-trusted-closeout-20261204 (55429e3dba657120c7662bead6d7f8c117daeae5) | 55429e3dba657120c7662bead6d7f8c117daeae5 |
+| 2026-12-04T15:28:41Z | agent/c33-pdf-394-trusted-closeout-20261204 (55e7f93e3e0294d59de143c9dae63074b7f2f453) | 55429e3dba657120c7662bead6d7f8c117daeae5 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
