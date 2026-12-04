@@ -128,6 +128,8 @@ function ForgeSubclassSelection({ selectedClass, model, onSubclassDetail, level 
   const hasSelectedSubclass = Boolean(model?.selected);
   return <div className={`npc-forge-class-guide__subclass-stack${hasSelectedSubclass ? " has-selection" : ""}${detailed ? " is-detailed" : ""}`}>
     {!detailed && onLevelChange && !hasSelectedSubclass ? <div className="npc-forge-class-guide__subclass-level"><StartingLevelControl level={level} onLevelChange={onLevelChange} /></div> : null}
+    {model?.unavailableSubclass ? <p className="npc-forge-context-note">{model.unavailableSubclass.name} is saved and becomes available at level {model.unavailableSubclass.firstLevel}.</p> : null}
+    {model?.hasUnavailableFeatureChoices ? <p className="npc-forge-context-note">Some saved class choices are unavailable with this level or selection.</p> : null}
     <ClassSubclassSection
       model={model}
       classKey={selectedClass?.class_key || ""}
