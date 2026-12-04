@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `a3af2605d5b92443ca8a0ae98519d563f5642745` |
+| Exact source commit represented by this archive snapshot | `4b53b77dec45dd98f70cd2bb1a275169d93ad91b` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | docs(spell): reconcile Healing Word obstruction coverage |
+| Last source commit title | test(spell): preserve Cure Wounds touch range |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,6 +20,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/SPELL_TACTICAL_ORIGINAL_PRS_INTEGRATION_LEDGER_2026-11-23.md`
+- `docs/research/spell-source-provenance.test.mjs`
 
 ## Research-branch change inventory versus main
 
