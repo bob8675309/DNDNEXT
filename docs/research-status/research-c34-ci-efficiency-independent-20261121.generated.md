@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `63771aa42dc1e4b2f6b050a74573e45d5e71fe3e` |
+| Exact source commit represented by this archive snapshot | `98bf077938f73cc4d0211f225d8aef6f76455cde` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): trace trigger audit census drift failure |
+| Last source commit title | test(ci): trace late trigger-audit failure against baseline |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
