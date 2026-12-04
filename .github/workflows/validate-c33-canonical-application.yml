@@ -71,7 +71,11 @@ jobs:
           export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_NPC_PROFILE_LOCAL_URL"
           export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql
-          node scripts/test_p1_3_npc_profile_safe_local_auth.mjs
+          node scripts/test_p1_3_npc_profile_safe_local_auth.mjs | tee "$RUNNER_TEMP/c33-canonical/signed.out"
+          for case_id in {00..24} 08A; do
+            grep -q "^PASS V${case_id}[: ]" "$RUNNER_TEMP/c33-canonical/signed.out"
+          done
+          echo '::notice title=C3.3 signed role matrix::All 26 original markers, including V08A, passed on local PG17, GoTrue and PostgREST.'
 
           route=pages/__c33_canonical_story.jsx
           test ! -e "$route"
@@ -88,6 +92,7 @@ jobs:
           export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
           export C33_PLAYWRIGHT_MODULE="$RUNNER_TEMP/c33-browser/node_modules/playwright-core/index.mjs"
           node scripts/integration/c33-canonical/story-browser.mjs
+          echo '::notice title=C3.3 mounted Story::Next.js and Chromium passed C33-CANON-01–03 with genuine GoTrue and no unexpected browser errors or origins.'
           {
             echo 'Original signed V00–V24 passed with expected V00 baseline held.'
             echo 'Canonical Next Creator Story passed C33-CANON-01–03.'
@@ -96,7 +101,6 @@ jobs:
         if: always()
         shell: bash
         run: |
-          test ! -e pages/__c33_canonical_story.jsx
           project="$RUNNER_TEMP/c33-canonical"
           if test -d "$project"; then
             cd "$project"
@@ -106,7 +110,9 @@ jobs:
             cd "$RUNNER_TEMP"
             rm -r "$project"
           fi
+          test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_story.jsx"
           echo 'No temporary route, project containers, or volumes remain.' >> "$GITHUB_STEP_SUMMARY"
+          echo '::notice title=C3.3 teardown::No temporary route, project containers, or volumes remain.'
 
   official-pdf:
     runs-on: ubuntu-latest
