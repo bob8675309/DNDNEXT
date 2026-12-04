@@ -239,7 +239,7 @@ jobs:
             echo "::error title=Canonical B10 manual subset::$summary"
             exit 1
           fi
-          for marker in SOURCE ACL FULLROW REMOVE DUMP RACE PRESERVATION; do
+          for marker in UUID SOURCE ACL FULLROW REMOVE DUMP RACE PRESERVATION; do
             grep -q "^PASS C33-MANUAL-$marker" "$INVENTORY_PROJECT/stock-manual.out"
           done
           echo '::notice title=Canonical B10 manual signed::Original add/remove/dump body, roles, full snapshot CAS, concurrent buyer and preservation passed. Reroll and bulk remain held.'

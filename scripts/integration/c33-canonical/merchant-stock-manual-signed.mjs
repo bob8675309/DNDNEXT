@@ -43,11 +43,26 @@ for(const [label,predicate] of [
  ["Stage4","(SELECT count(*) FROM pg_policy WHERE polrelid='public.inventory_items'::regclass)=4"],
  ["fresh B10","to_regprocedure("+q(sig)+") IS NULL"],
  ["reroll explicitly held","to_regprocedure('public.reroll_merchant_inventory_v2(uuid,text,integer)') IS NULL"],
- ["stock ID default","EXISTS(SELECT 1 FROM pg_attrdef d JOIN pg_attribute a ON a.attrelid=d.adrelid AND a.attnum=d.adnum WHERE d.adrelid='public.character_stock'::regclass AND a.attname='id')"],
 ]) assert.equal(sql("SELECT ("+predicate+") IS TRUE"),"t","B10 prerequisite: "+label);
 const initialFingerprints=fingerprints();
 for(const privilege of ["INSERT","UPDATE","DELETE"])assert.equal(sql("SELECT has_table_privilege('authenticated','public.character_stock',"+q(privilege)+")"),"f");
-sql("BEGIN;\n"+candidate+"\nCOMMIT;");
+// Original merchant fixture uses a database-generated UUID; the older
+// Forge-only fixture used explicitly assigned IDs. Restore only the omitted
+// default in scratch, atomically with B10, without changing existing rows.
+const stockFixture=path.join(held,"scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql");
+assert.equal(git("hash-object",stockFixture),"cd2db6a6197fa706c14c42c20ea523daadfb0e73");
+assert.match(readFileSync(stockFixture,"utf8"),/CREATE TABLE public\.character_stock\(\s*id uuid PRIMARY KEY DEFAULT gen_random_uuid\(\),/);
+const defaultExpr="SELECT coalesce((SELECT pg_get_expr(d.adbin,d.adrelid) FROM pg_attrdef d JOIN pg_attribute a ON a.attrelid=d.adrelid AND a.attnum=d.adnum WHERE d.adrelid='public.character_stock'::regclass AND a.attname='id'),'')";
+assert.equal(sql("SELECT count(*) FROM pg_attribute WHERE attrelid='public.character_stock'::regclass AND attname='id' AND atttypid='uuid'::regtype AND attnotnull AND NOT attisdropped"),"1");
+const previousDefault=sql(defaultExpr);
+assert.ok(["","gen_random_uuid()","pg_catalog.gen_random_uuid()"].includes(previousDefault),"Unexpected stock UUID default; refuse replacement");
+const stockBefore=sql("SELECT md5(coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.id),'[]'::jsonb)::text) FROM public.character_stock s");
+const defaultDDL=previousDefault===""?"ALTER TABLE public.character_stock ALTER COLUMN id SET DEFAULT pg_catalog.gen_random_uuid();":"";
+sql("BEGIN;\n"+defaultDDL+"\n"+candidate+"\nCOMMIT;");
+assert.ok(["gen_random_uuid()","pg_catalog.gen_random_uuid()"].includes(sql(defaultExpr)));
+assert.equal(sql("SELECT md5(coalesce(jsonb_agg(to_jsonb(s) ORDER BY s.id),'[]'::jsonb)::text) FROM public.character_stock s"),stockBefore);
+for(const privilege of ["INSERT","UPDATE","DELETE"])assert.equal(sql("SELECT has_table_privilege('authenticated','public.character_stock',"+q(privilege)+")"),"f");
+console.log("PASS C33-MANUAL-UUID source-pinned scratch UUID default, existing stock rows and direct DML denial unchanged");
 const body=original.split("AS $b10$")[1].split("\n$b10$;")[0]+"\n";
 assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid="+q(sig)+"::regprocedure"),Buffer.from(body,"utf8").toString("hex"));
 assert.equal(sql("SELECT has_function_privilege('anon',"+q(sig)+",'EXECUTE')"),"f");

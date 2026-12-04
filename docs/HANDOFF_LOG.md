@@ -653,3 +653,7 @@ Prior adapter 2528555: 11/11 Node passed; signed job 145325467075 failed at occu
 ## 2026-12-04 Central — B8 accepted; independent B10 manual subset
 
 0c9dc44 job 145345824509 successful with six B8 markers, retained 10D–10F, six Inventory and eight Commerce markers and cleanup. Private export contains missing B9 ingredient picker; no private source copied. B10 original manual body/ACL staged with explicit B9-sentinel adaptation and reroll absence check, seven signed markers after B8, exact-head validation pending. No full B9/B10/bulk or mounted manager acceptance. See [dossier](research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md). No other agent or production changes.
+
+## 2026-12-04 Central — B10 UUID default reconciliation
+
+Prior e90f1d95 job 145350143986 retained all six B8 witnesses and commerce/Inventory, failed before B10 install at omitted UUID default, cleanup passed. Source-pin historical merchant fixture, restore only missing stock ID default in disposable transaction with B10, assert row fingerprint/direct DML unchanged and require UUID marker. Eight manual witnesses pending. No production/agent changes or private transfer.
