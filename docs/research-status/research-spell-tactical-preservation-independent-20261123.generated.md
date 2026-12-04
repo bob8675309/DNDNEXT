@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `2af9f335c1fd97c04954aed31d823810dcb31c31` |
+| Exact source commit represented by this archive snapshot | `801686c2ba3f17536d82b6dfafc914873b6f89e3` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): pin guarded replay workflow receipt |
+| Last source commit title | test(spell): pin guarded Cure Wounds fixture scope |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
