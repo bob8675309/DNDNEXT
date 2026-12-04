@@ -236,3 +236,9 @@ The signed success target had no child rows. The rollback target had a Sheet row
 The next bounded signed control is the original RPC's protected-name guard. Use a synthetic childless target, call as the existing signed Admin, require SQLSTATE `42501` with the protected-character message, and compare the same pre/post snapshots. Trigger-level protection remains outside the installed RPC source slice. Auxiliary workflow runs 47203719723 and 47203722608 reported startup failure.
 
 The disposable test now exercises the protected-name guard with a randomly identified, childless NPC named `  mOg  `. A signed Admin call must return SQLSTATE `42501` and the original protected-character message, with character, inventory and roster snapshots unchanged. The mixed-case, space-padded name exercises the original normalization. Exact-head signed execution is pending.
+
+### Protected-name runtime receipt
+
+The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47224656480/job/144675662448) passed at executable commit `873f2b78d0e960e81c81058b7ac17a25301ccee2`. On December 3, 2026 at `23:12:18.9264568Z`, the protected-name marker confirmed denial with unchanged fixture state for the signed Admin. The general signed delete marker followed at `23:12:19.0086625Z`. The local stack stopped at `23:12:22.4224129Z`, and teardown concluded successfully.
+
+The synthetic target used a random UUID, so this run exercises the normalized name check independently of the fixed-ID check. A separate fixed-ID control can seed the checked-in protected UUID with a neutral synthetic name, assert absence before insertion, and require the same denial and unchanged snapshots. The table trigger and the browser workflow against dependent records remain outside this receipt.
