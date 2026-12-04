@@ -5,26 +5,31 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `fafb6675bcea2f21d9241d520253e4c528426c2c` |
+| Exact source commit represented by this archive snapshot | `f031612421b775c54b8112a164cb76f37b3eea75` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Record signed canonical Forge Story acceptance and activation gates |
-| Files changed relative to main | 54 (46 non-docs; 8 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit title | Mount accepted inventory equipment and consent commands in the canonical page |
+| Files changed relative to main | 59 (51 non-docs; 8 docs) |
+| Last source commit | 7 files (7 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_FORGE_STORY_2026-12-04.md`
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `pages/inventory.js`
+- `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
+- `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
+- `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
+- `utils/c33InventoryCommands.mjs`
+- `utils/c33ProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-c33-canonical-application.yml`
 - `.github/workflows/validate-c33-canonical-forge-story.yml`
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `components/C33NpcProfileHost.js`
 - `components/CharacterSheetPanel.js`
 - `components/CreatorBackstoryPanel.js`
@@ -52,9 +57,12 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql`
 - `scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql`
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
+- `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
+- `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
+- `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
 - `scripts/integration/c33-canonical/mount-forge-next.mjs`
@@ -69,11 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql`
 - `sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql`
 - `sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql`
-- `styles/global-npc-profile.css`
-- `utils/c33ManagerWrite.js`
-- `utils/c33ProfileCandidate.js`
-- `utils/c34/readNonMapNpcProfileCandidate.mjs`
-- … 4 more
+- … 9 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
