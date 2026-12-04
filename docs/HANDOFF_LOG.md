@@ -559,3 +559,7 @@ Merged main `55429e3dba657120c7662bead6d7f8c117daeae5` into the existing C3.3 ca
 ## 2026-12-03 Central — C3.3 canonical reader and independent PDF draft
 
 PDF-only draft [#394](https://github.com/bob8675309/DNDNEXT/pull/394) is based on merged main and passed the exact-head visual and build workflow [47251400322](https://github.com/bob8675309/DNDNEXT/actions/runs/47251400322). Canonical C3.3 now has separate signed manager and unified Profile reader mounts with original Stage 1–3 candidates and pinned T31/T46 reader dependencies. Full role and life-cycle CI is pending at commit. See [canonical receipt](research/C33_CANONICAL_PROFILE_READER_2026-12-03.md). No hosted SQL, release, map changes, merge to main or retired source. **Next task** is to pair the accepted manager narrative writer and Shop return with the guarded Profile host in a signed disposable composition.
+
+## 2026-12-03 Central — first canonical Profile execution
+
+[First reader job](https://github.com/bob8675309/DNDNEXT/actions/runs/47252272266/job/144770740863) at `2c85e4057873913f713bc470d0b5bd77b411cd20` passed the original 26-marker matrix and teardown, then recorded a failure in the mounted browser step. Raw logs returned HTTP 403. The local default production build passed 30 pages and the merged Forge regression closure passed 26 Node checks, 32 Chromium scenarios and J169. The follow-up surfaces browser assertions and their locations while preserving failures. **Next action** is to fix only the reproduced reader or fixture issue and recheck exact-head signed CI.

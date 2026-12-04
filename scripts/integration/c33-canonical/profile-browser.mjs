@@ -102,7 +102,7 @@ export async function verifyCanonicalProfile({
   await open(outsider);
   await page.getByText("Requested character is unavailable.", { exact: true }).waitFor();
   assert.equal(await surface.count(), 0);
-  console.log("PASS C33-READ-01: actual manager reader separates Profile, Sheet, editor narrative, Story and GM dossier by signed role.");
+  console.log("::notice title=C3.3 mounted reader::PASS C33-READ-01: actual manager reader separates Profile, Sheet, editor narrative, Story and GM dossier by signed role.");
 
   await open(creator);
   await surface.getByRole("heading", { name: firstName, exact: true }).waitFor();
@@ -121,7 +121,7 @@ export async function verifyCanonicalProfile({
     await authTab.close();
   }
   assert.equal(await surface.count(), 0);
-  console.log("PASS C33-READ-02: selected character changes and same-document logout evict protected content.");
+  console.log("::notice title=C3.3 mounted reader::PASS C33-READ-02: selected character changes and same-document logout evict protected content.");
 
   await open(creator, managerPage + "&characterProfile=1");
   const unified = page.getByRole("region", { name: "Canonical character profile" })
@@ -129,7 +129,7 @@ export async function verifyCanonicalProfile({
   await unified.getByRole("heading", { name: firstName, exact: true }).waitFor();
   await unified.getByLabel("Personal history or private motivations").waitFor();
   assert.equal(await unified.getByLabel("Personal history or private motivations").inputValue(), storyText);
-  console.log("PASS C33-READ-03: actual unified Profile uses the same canonical projection and scoped Story.");
+  console.log("::notice title=C3.3 mounted reader::PASS C33-READ-03: actual unified Profile uses the same canonical projection and scoped Story.");
 
   await open(gm);
   await surface.getByRole("heading", { name: firstName, exact: true }).waitFor();
@@ -154,7 +154,7 @@ export async function verifyCanonicalProfile({
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
   await surface.getByText("No character sheet is available to this account.", { exact: true }).waitFor();
   assert.equal(await print.count(), 0);
-  console.log("PASS C33-READ-04: GM export generates a three-page PDF; revoked editor cannot export the cached Sheet.");
+  console.log("::notice title=C3.3 mounted reader::PASS C33-READ-04: GM export generates a three-page PDF; revoked editor cannot export the cached Sheet.");
 
   const discoveryPage = appOrigin + "/npcs?focus=npc:" + second.data;
   const intel = surface.getByRole("region", { name: "Discovered character intel" });
@@ -167,5 +167,5 @@ export async function verifyCanonicalProfile({
   await intel.getByText(publishedClue, { exact: false }).waitFor();
   await intel.getByText("No progression details discovered.", { exact: true }).waitFor();
   assert.equal(await intel.getByText("Synthetic Scout", { exact: true }).count(), 0);
-  console.log("PASS C33-READ-05: published clue is distinct from per-viewer class discovery and no level or XP is overexposed.");
+  console.log("::notice title=C3.3 mounted reader::PASS C33-READ-05: published clue is distinct from per-viewer class discovery and no level or XP is overexposed.");
 }

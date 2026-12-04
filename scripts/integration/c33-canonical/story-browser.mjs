@@ -99,7 +99,7 @@ try {
   await panel.locator("textarea").fill("Creator updated the synthetic Story");
   await panel.getByRole("button", { name: "Save private backstory" }).click();
   await panel.getByText("Saved", { exact: true }).waitFor();
-  console.log("PASS C33-CANON-01: checked-in CreatorBackstoryPanel mounted by Next reads and writes via genuine local session");
+  console.log("::notice title=C3.3 mounted Story case::PASS C33-CANON-01: checked-in CreatorBackstoryPanel mounted by Next reads and writes via genuine local session");
 
   await signOut();
   const authorization = page.waitForResponse(response =>
@@ -113,7 +113,7 @@ try {
   assert.ifError(editorRows.error);
   assert.deepEqual(editorRows.data, []);
   assert.equal(await panel.count(), 0);
-  console.log("PASS C33-CANON-02: logout evicts the creator editor, and signed co-editor cannot read its Story");
+  console.log("::notice title=C3.3 mounted Story case::PASS C33-CANON-02: logout evicts the creator editor, and signed co-editor cannot read its Story");
 
   await signOut();
   await signIn(gm);
@@ -122,10 +122,16 @@ try {
   await signOut();
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(unexpectedOrigins, []);
-  console.log("PASS C33-CANON-03: GM reads updated Story, final logout removes it, and no unexpected browser errors or origins");
+  console.log("::notice title=C3.3 mounted Story case::PASS C33-CANON-03: GM reads updated Story, final logout removes it, and no unexpected browser errors or origins");
   await verifyCanonicalProfile({ page, appOrigin, created, creator, editor, gm, account, sql, idLiteral, signIn });
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(unexpectedOrigins, []);
+} catch (error) {
+  const message = [error.message, ...error.stack.split("\n").filter(line =>
+    /(?:profile|story)-browser\.mjs:\d+/.test(line),
+  )].join("\n").replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+  console.error("::error title=C3.3 browser assertion::" + message);
+  throw error;
 } finally {
   await browser.close();
 }
