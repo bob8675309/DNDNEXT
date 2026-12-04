@@ -5,22 +5,23 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/forge-393-trusted-closeout-20261203` |
-| Exact source commit represented by this archive snapshot | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` |
+| Exact source commit represented by this archive snapshot | `f63bd686cef0660130c2c5caff867669a4fbfb99` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | docs: integrate verified Codex delegation workflow (#391) |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | research(ci): verify PR 393 exact-head handoff with trusted main checker |
+| Files changed relative to main | 1 (1 non-docs; 0 docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `.github/workflows/verify-forge-393-trusted-closeout.yml`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/verify-forge-393-trusted-closeout.yml`
 
 ## Forge source and authenticated evidence (branch-local only)
 
