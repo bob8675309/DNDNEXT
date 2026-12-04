@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/validate-c33-canonical-inventory-writers.yml'
       - 'pages/inventory.js'
+      - 'components/MerchantPanel.js'
+      - 'components/C33NpcProfileHost.js'
+      - 'utils/useC33MerchantCommerce.js'
       - 'utils/c33*'
       - 'scripts/integration/c33-canonical/**'
   workflow_dispatch:
@@ -169,6 +172,36 @@ jobs:
               { echo "::error title=Canonical Inventory missing witness::$marker"; exit 1; }
           done
           echo '::notice title=Canonical Inventory mounted::Account and NPC equipment, account and merchant deletion, Forge offer, manager accept/decline, sender cancel, account batch and actor isolation passed.'
+      - name: Stage original merchant buyer, wallet source and mounted commerce
+        if: success()
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export NEXT_PUBLIC_C33_COMMERCE=disposable
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          node scripts/integration/c33-canonical/install-merchant-source.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/commerce-source.out"
+          route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3176 > "$INVENTORY_PROJECT/commerce-next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3176/__c33_inventory_signin
+          if ! node scripts/integration/c33-canonical/merchant-commerce-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/commerce.out"; then
+            summary=$(tail -24 "$INVENTORY_PROJECT/commerce.out" | tr '\n' ' ' | cut -c1-1800)
+            summary=${summary//%/%25}
+            echo "::error title=Canonical commerce witness::$summary"
+            exit 1
+          fi
+          for marker in RED SOURCE; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce-source.out"; done
+          for marker in TRANSACTION MOUNT TRANSPORT; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
+          echo '::notice title=Canonical Commerce signed::Source RED, T29 wallet, guarded B2 settlement, concurrent buyers, and actual Profile Shop with readback failure and transport uncertainty passed.'
       - name: Verify cleanup and source preservation
         if: always() && env.INVENTORY_PROJECT != ''
         run: |

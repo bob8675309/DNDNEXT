@@ -3,6 +3,7 @@ import DiscoveredProgressionIntel from "./c34/DiscoveredProgressionIntel";
 import MerchantPanel from "./MerchantPanel";
 import CharacterSheetPanel from "./CharacterSheetPanel";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
+import { c33CommerceCandidate } from "../utils/c33ProfileCandidate";
 import { supabase } from "../utils/supabaseClient";
 import { c33PrintProfile, readC33Profile, verifyC33Print } from "../utils/c33ManagerWrite";
 
@@ -98,7 +99,9 @@ function SelectedProfile({ actorId, characterId, onClose, revision, readOnlyShop
         <button type="button" className="btn btn-sm btn-outline-light" aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>Sheet &amp; Rolls</button>
       </nav>
       {view === "shop" && hasShop ? (
-        <MerchantPanel merchant={profile} isAdmin={!readOnlyShop && roleCapabilities.canManageCharacterInventory} readOnly={readOnlyShop}
+        <MerchantPanel merchant={profile} isAdmin={!c33CommerceCandidate && !readOnlyShop && roleCapabilities.canManageCharacterInventory}
+          readOnly={c33CommerceCandidate || readOnlyShop}
+          commerceActor={c33CommerceCandidate ? actorId : null}
           presentation="profile" onBackToProfile={() => setView("profile")} onClose={() => setView("profile")} />
       ) : view === "profile" || view === "shop" ? <>
         {hasShop && <button type="button" className="btn btn-sm btn-outline-light mb-2"

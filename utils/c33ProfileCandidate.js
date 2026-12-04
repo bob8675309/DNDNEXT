@@ -22,3 +22,14 @@ function disposableInventoryWriterEnabled() {
 }
 
 export const c33InventoryWriterCandidate = disposableInventoryWriterEnabled();
+
+function disposableCommerceEnabled() {
+  try {
+    return c33InventoryWriterCandidate && process.env.NEXT_PUBLIC_C33_COMMERCE === "disposable";
+  } catch (error) {
+    if (error instanceof ReferenceError) return false;
+    throw error;
+  }
+}
+
+export const c33CommerceCandidate = disposableCommerceEnabled();
