@@ -364,9 +364,7 @@ export default function NpcForgeTrainingStepPlayer({
   ])], [backgroundSkills, backgroundSkillChoices, classSkillOptions, sourceGrantedSkillKeys, sourceSkillOptionKeys]);
 
   const selectedSkillKeys = useMemo(() => [...new Set([...effectiveGrantedSkillKeys, ...selectedClassSkills])], [effectiveGrantedSkillKeys, selectedClassSkills]);
-  const eligibleExpertiseNames = selectedSkillKeys.map((key) => titleForSkill(key));
-  const eligibleExpertiseKey = eligibleExpertiseNames.map(normalized).join("|");
-  const eligibleExpertiseSet = useMemo(() => new Set(eligibleExpertiseNames.map(normalized)), [eligibleExpertiseKey]);
+  const eligibleExpertiseNames = (classChoiceState.expertiseSkillKeys ?? selectedSkillKeys).map((key) => titleForSkill(key));
   const expertiseChoiceGroups = useMemo(() => trainingChoiceGroups.filter((group) => group.kind === "expertise"), [trainingChoiceGroups]);
   const otherTrainingChoiceGroups = useMemo(() => trainingChoiceGroups.filter((group) => group.kind !== "expertise"), [trainingChoiceGroups]);
   const classChoicePresentationGroups = useMemo(() => (classChoiceState.featureGroups || []).map((group) => (
@@ -451,16 +449,6 @@ export default function NpcForgeTrainingStepPlayer({
     if (!pendingFightingStyleId || !fightingInitiateFeat) return;
     if (speciesBonus.featId && String(speciesBonus.featId) !== String(fightingInitiateFeat.id)) setPendingFightingStyleId("");
   }, [fightingInitiateFeat, pendingFightingStyleId, speciesBonus.featId]);
-
-  useEffect(() => {
-    for (const group of trainingChoiceGroups) {
-      if (group.kind !== "expertise") continue;
-      for (const key of classChoiceState.featureSelections?.[group.id] || []) {
-        const option = group.options?.find((candidate) => candidate.key === key);
-        if (option && !eligibleExpertiseSet.has(normalized(option.name))) toggleFeatureOption(group.id, key);
-      }
-    }
-  }, [classChoiceState.featureSelections, eligibleExpertiseKey, eligibleExpertiseSet, toggleFeatureOption, trainingChoiceGroups]);
 
   useEffect(() => {
     for (const key of effectiveGrantedSkillKeys) {

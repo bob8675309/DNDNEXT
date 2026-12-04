@@ -215,8 +215,13 @@ export function useNpcForgeClassGuideModel(selectedClass, level) {
   useEffect(() => { setPinned(null); setCompareAll(false); }, [selectedClass?.id]);
 
   const preview = options.find((option) => option.key === previewKey) || options[0] || null;
-  const selected = options.find((option) => option.key === state.selectedKey) || null;
   const eligible = options.filter((option) => Number(option.firstLevel || 1) <= currentLevel);
+  const saved = state.classId === String(selectedClass?.id || "") && state.classSource === (selectedClass?.source || "")
+    ? options.find((option) => option.key === state.selectedKey)
+    : null;
+  const selected = saved && Number(saved.firstLevel || 1) <= currentLevel ? saved : null;
+  const hasUnavailableFeatureChoices = state.featureCatalogReady && Object.entries(state.retainedFeatureSelections || {})
+    .some(([id, keys]) => keys.some((key) => !state.featureSelections?.[id]?.includes(key)));
   const entryLevel = options.length ? Math.min(...options.map((option) => Number(option.firstLevel || 20))) : null;
   const previewEligible = Boolean(preview && Number(preview.firstLevel || 1) <= currentLevel);
   const spellCatalog = useMemo(() => {
@@ -317,6 +322,7 @@ export function useNpcForgeClassGuideModel(selectedClass, level) {
   return {
     view, setView, compareAll, setCompareAll, previewKey, setPreviewKey,
     loading, error, pinned, setPinned, currentLevel, options, preview, selected,
+    unavailableSubclass: selected ? null : saved, hasUnavailableFeatureChoices,
     eligible, entryLevel, previewEligible, rows, intro: subclassIntroduction(preview), selectSubclass, spellCatalog, allSpellCatalog: spells,
     choiceGroups, choiceSelections: state.featureSelections || {}, toggleFeatureOption,
     resolveListedDetail, listedOptionsForFeature,
