@@ -555,3 +555,7 @@ Application commit `db31fcfd63740e578bb0a10fb3f2e444b7a22053` passed [disposable
 ## 2026-12-03 Central — merged Forge baseline in C3.3 candidate
 
 Merged main `55429e3dba657120c7662bead6d7f8c117daeae5` into the existing C3.3 candidate at `068a82fc3e1e8000d4750735b273170902a6d63e`. Both complete parent histories and authored handoff entries are preserved. Main is the byte-for-byte base for all Forge paths. **Next task** is the coordinated signed canonical Profile reader composition.
+
+## 2026-12-03 Central — C3.3 canonical reader and independent PDF draft
+
+PDF-only draft [#394](https://github.com/bob8675309/DNDNEXT/pull/394) is based on merged main and passed the exact-head visual and build workflow [47251400322](https://github.com/bob8675309/DNDNEXT/actions/runs/47251400322). Canonical C3.3 now has separate signed manager and unified Profile reader mounts with original Stage 1–3 candidates and pinned T31/T46 reader dependencies. Full role and life-cycle CI is pending at commit. See [canonical receipt](research/C33_CANONICAL_PROFILE_READER_2026-12-03.md). No hosted SQL, release, map changes, merge to main or retired source. **Next task** is to pair the accepted manager narrative writer and Shop return with the guarded Profile host in a signed disposable composition.

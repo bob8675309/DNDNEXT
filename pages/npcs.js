@@ -1,6 +1,8 @@
 // pages\npcs.js
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
+import C33NpcManagerReader from "../components/C33NpcManagerReader";
+import { c33ProfileCandidate } from "../utils/c33ProfileCandidate";
 import CharacterSheetPanel from "../components/CharacterSheetPanel";
 import CharacterSheetRollResult from "../components/CharacterSheetRollResult";
 import useNpcSheetActionData from "../hooks/useNpcSheetActionData";
@@ -186,6 +188,10 @@ function buildEquipmentBreakdown(rows) {
 }
 
 export default function NpcsPage() {
+  return c33ProfileCandidate ? <C33NpcManagerReader /> : <LegacyNpcManager />;
+}
+
+function LegacyNpcManager() {
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState("");
 

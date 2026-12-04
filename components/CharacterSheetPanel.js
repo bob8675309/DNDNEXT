@@ -80,6 +80,7 @@ export default function CharacterSheetPanel({
   actionBusyKey = "",
 
   // Optional print-only presentation data already authorized and loaded by the owner page.
+  authorizePrint = null,
   printProfile = null,
   printNotes = null,
 
@@ -206,6 +207,7 @@ export default function CharacterSheetPanel({
 
     setPrintBusy(true);
     try {
+      if (authorizePrint) await authorizePrint();
       const model = buildPrintableCharacterSheetModel({
         sheet: runtimeDisplayDraft || {},
         profile: printProfile || {},
@@ -218,13 +220,16 @@ export default function CharacterSheetPanel({
         equipmentBreakdown: equipmentBreakdown || [],
       });
       const pdfBytes = await buildOfficialCharacterSheetPdf({ model });
+      if (authorizePrint) await authorizePrint();
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
       const objectUrl = URL.createObjectURL(blob);
       previewWindow.location.replace(objectUrl);
       previewWindow.document.title = safeOfficialSheetFilename(model.profile?.name);
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5 * 60 * 1000);
     } catch (error) {
-      console.error("Printable official character sheet failed", error);
+      if (error?.message !== "Character Sheet print authorization expired.") {
+        console.error("Printable official character sheet failed", error);
+      }
       try { previewWindow.close(); } catch {}
       setPrintErr(error?.message || "Could not generate the official printable character sheet.");
     } finally {

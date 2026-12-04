@@ -1,3 +1,4 @@
+import { verifyCanonicalProfile } from "./profile-browser.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -122,6 +123,9 @@ try {
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(unexpectedOrigins, []);
   console.log("PASS C33-CANON-03: GM reads updated Story, final logout removes it, and no unexpected browser errors or origins");
+  await verifyCanonicalProfile({ page, appOrigin, created, creator, editor, gm, account, sql, idLiteral, signIn });
+  assert.deepEqual(pageErrors, []);
+  assert.deepEqual(unexpectedOrigins, []);
 } finally {
   await browser.close();
 }
