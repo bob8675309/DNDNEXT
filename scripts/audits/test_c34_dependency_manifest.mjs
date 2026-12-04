@@ -881,6 +881,51 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  console.log('Historical signed tree binds six default-reader sources and validator; runtime closure unresolved');
 }
 
+ // Run the pinned workflow's source contract command without starting the signed suite.
+{
+ const { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } = await import('node:fs');
+ const { tmpdir } = await import('node:os');
+ const { dirname, join } = await import('node:path');
+ const { spawnSync } = await import('node:child_process');
+ const commit = '6e3195708340505aaa85a6b09b6e08e3c88249f0';
+ const validator = observedSourceRoots[0];
+ const workflow = readFileSync(new URL('./fixtures/c34-current-signed-workflow.yml.txt', import.meta.url), 'utf8');
+ assert.equal(sha(workflow), signedBlob);
+ assert.deepEqual(workflow.split(/\r?\n/).map(line => line.trim())
+   .filter(line => line.startsWith('node ' + validator.path)), ['node ' + validator.path + ' --json']);
+ const dir = mkdtempSync(join(tmpdir(), 'c34-source-contract-cli-'));
+ try {
+   for (const pin of [validator, ...defaultReaderPins]) {
+     const object = spawnSync('git', ['show', commit + ':' + pin.path], { timeout: 10000 });
+     assert.ifError(object.error);
+     assert.equal(object.status, 0);
+     assert.equal(sha(object.stdout), pin.blob);
+     const destination = join(dir, pin.path);
+     mkdirSync(dirname(destination), { recursive: true });
+     writeFileSync(destination, object.stdout);
+   }
+   const run = () => spawnSync(process.execPath, [validator.path, '--json'], {
+     cwd: dir, encoding: 'utf8', timeout: 10000,
+   });
+   const complete = run();
+   assert.ifError(complete.error);
+   assert.equal(complete.status, 0, complete.stderr);
+   const report = JSON.parse(complete.stdout);
+   assert.equal(report.sourceIntegrity, 'PASS');
+   assert.equal(report.releaseBlocked, true);
+   assert.deepEqual(report.stages.map(stage => stage.gitBlobSha), defaultReaderPins.map(pin => pin.blob));
+   const missingPath = defaultReaderPins.at(-1).path;
+   rmSync(join(dir, missingPath));
+   const missing = run();
+   assert.ifError(missing.error);
+   assert.equal(missing.status, 1);
+   assert.ok(missing.stderr.includes('ENOENT') && missing.stderr.includes(missingPath));
+   console.log('Pinned source contract workflow command checked six default-reader inputs and rejected a missing input');
+ } finally {
+   rmSync(dir, { recursive: true, force: true });
+ }
+}
+
  // Exercise the actual pinned joint validator in an isolated temporary checkout.
  // No SQL execution: the validator reads raw bytes and hashes them only.
 {

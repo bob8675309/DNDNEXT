@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, source contract workflow command
+
+The pinned signed workflow invokes the source contract validator with --json. In an isolated fixture, that command used the default reader, reported all six expected stage blobs, retained the release block, and failed when the final input was removed. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the source contract validator's injected reader in the pinned source contract test.
+
 ## 2026-12-04 Central — Agent B Cloud, joint reader Buffer contract
 
 The pinned validator rejected a byte-identical Uint8Array on the second injected read and stopped at that path. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
