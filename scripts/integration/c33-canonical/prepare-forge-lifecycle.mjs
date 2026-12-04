@@ -43,7 +43,7 @@ writeFileSync(browser,
   browserText.slice(0, start) +
   "  async start(draft) { return startCanonicalForge.call(this, draft); }\n\n" +
   replaceOnce(browserText.slice(create), '        if(step==="Training"){', `        if (step === "Class") {
-          await page.locator('.unified-player-character-forge[data-forge-class-ready="true"]').waitFor();
+          await page.locator('.unified-player-character-forge[data-forge-class-ready="true"]').waitFor({ state: "attached" });
         }
         if(step==="Training"){`));
 const lifecycle = path.join(fixture, "scripts/integration/i2j/story_forge_lifecycle.mjs");

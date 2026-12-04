@@ -11,7 +11,14 @@ for (const [key, value] of Object.entries({
   GITHUB_ACTIONS: "true", PGHOST: "127.0.0.1", PGPORT: "54322", PGDATABASE: "postgres",
   DNDNEXT_TRANCHE10D_URL: origin, NEXT_PUBLIC_C33_INVENTORY_WRITER: "disposable",
 })) assert.equal(process.env[key], value, key);
-const sql = input => execFileSync("psql", ["-XqAt", "-v", "ON_ERROR_STOP=1"], { input, encoding: "utf8" }).trim();
+function sql(input) {
+  try {
+    return execFileSync("psql", ["-XqAt", "-v", "ON_ERROR_STOP=1"], { input, encoding: "utf8" }).trim();
+  } catch (error) {
+    const description = String(error.stderr || "").split("\n").find(line => line.startsWith("ERROR:"));
+    throw Error(description || "Disposable PostgreSQL query failed");
+  }
+}
 const lit = value => "'" + String(value).replaceAll("'", "''") + "'";
 const success = response => { assert.ifError(response.error); return response.data; };
 const policy = () => sql("SELECT jsonb_agg(to_jsonb(p) ORDER BY policyname) FROM pg_policies p WHERE tablename='inventory_items';");
@@ -44,7 +51,7 @@ const merchant = randomUUID();
 sql("INSERT INTO public.characters(id,name,kind,is_hidden,state) VALUES (" + lit(npc) +
   ",'Canonical consent companion','npc',false,'resting'), (" + lit(merchant) +
   ",'Canonical equipment merchant','merchant',false,'resting');" +
-  "INSERT INTO public.character_permissions(character_id,user_id,can_control) VALUES (" + lit(npc) + "," + lit(owner.id) + ");");
+  "INSERT INTO public.character_permissions(character_id,user_id,can_control,can_inventory,can_edit,can_convert) VALUES (" + lit(npc) + "," + lit(owner.id) + ",true,false,false,false);");
 const intent = {
   p_payload: { name: "Canonical Inventory Forge fighter", creation_request_id: randomUUID(), secret: null,
     sheet: { classKey: "fighter", level: 1, startingEquipmentSelections: { mode: "package", classOption: "A", ruleset: "vanilla" } } },
