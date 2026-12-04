@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c067f3e8f67b07e82acdbad5ad5a8e3f7df244b0` |
+| Exact source commit represented by this archive snapshot | `17cf87392640892156742150a8717d51584f8e25` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Install the original T31 role projection for the mounted Inventory reader |
-| Files changed relative to main | 60 (52 non-docs; 8 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit title | Wait for the source class guide and diagnose Inventory view readiness |
+| Files changed relative to main | 62 (54 non-docs; 8 docs) |
+| Last source commit | 4 files (4 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,8 +17,10 @@
 
 ## Latest source commit paths
 
+- `components/NpcForgeClassGuide.js`
+- `components/NpcForgeClassGuideModel.js`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
-- `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
+- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -32,6 +34,8 @@
 - `components/MerchantPanel.js`
 - `components/NewNpcModalV3.js`
 - `components/NewNpcModalV3Refined.js`
+- `components/NpcForgeClassGuide.js`
+- `components/NpcForgeClassGuideModel.js`
 - `components/NpcForgeStepContent.js`
 - `components/PlayerCharacterProfilePanelUnified.js`
 - `components/c34/DiscoveredProgressionIntel.jsx`
@@ -70,9 +74,7 @@
 - `scripts/integration/c33-canonical/verify-print-model.mjs`
 - `scripts/test_p1_3_npc_profile_safe_local_auth.mjs`
 - `scripts/validate_p1_3_npc_profile_rls_source.mjs`
-- `sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql`
-- `sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql`
-- … 10 more
+- … 12 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
