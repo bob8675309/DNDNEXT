@@ -185,7 +185,12 @@ jobs:
           export NEXT_PUBLIC_C33_COMMERCE=disposable
           export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
           export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
-          node scripts/integration/c33-canonical/install-merchant-source.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/commerce-source.out"
+          if ! node scripts/integration/c33-canonical/install-merchant-source.mjs "$INVENTORY_HELD" 2>&1 | tee "$INVENTORY_PROJECT/commerce-source.out"; then
+            summary=$(grep -E '^(ERROR|AssertionError|Error|TypeError|  actual:|  expected:|    at file:|PASS)' "$INVENTORY_PROJECT/commerce-source.out" | tail -12 | tr '\n' ' ' | cut -c1-1750 || true)
+            summary=${summary//%/%25}
+            echo "::error title=Canonical commerce source install::${summary:-Source installer failed before acceptance.}"
+            exit 1
+          fi
           route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
           test ! -e "$route"
           cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"

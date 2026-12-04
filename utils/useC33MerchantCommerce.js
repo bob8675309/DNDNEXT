@@ -88,7 +88,7 @@ export function useC33MerchantCommerce(actorId, merchantId) {
       });
       if (!current()) return;
       if (result.error) {
-        if (result.status === 0 || (result.status >= 500 && !/^[0-9A-Z]{5}$/.test(result.error.code || ""))) {
+        if (result.status === 0 || result.status === 408 || (result.status >= 500 && !/^[0-9A-Z]{5}$/.test(result.error.code || ""))) {
           markUncertain();
         } else {
           setNotice({ kind: "error", message: result.error.code === "40001"
