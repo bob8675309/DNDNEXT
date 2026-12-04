@@ -57,6 +57,12 @@ const baseline = () => sql(`SELECT jsonb_build_array(
 const buyer = await actor("Finite Merchant Buyer", 30);
 const other = await actor("Infinite Merchant Buyer", -1);
 const poor = await actor("Empty Wallet Buyer", 0);
+const walletReader = await actor("Disposable Wallet Reader", 2, "gm");
+assert.equal(ok(await walletReader.client.rpc("wallet_get", { p_user: buyer.id })), 30);
+assert.equal(ok(await walletReader.client.rpc("wallet_get", { p_user: other.id })), -1);
+sql("UPDATE public.user_profiles SET role='player' WHERE id=" + q(walletReader.id));
+assert.equal((await walletReader.client.rpc("wallet_get", { p_user: other.id })).error?.code, "P0001");
+assert.equal(ok(await walletReader.client.rpc("wallet_get", { p_user: null })), 2);
 const seller = merchant("Traveling Test Merchant", "moving");
 const second = merchant("Second Test Merchant");
 const hidden = merchant("Hidden Test Merchant", "resting", true);
@@ -176,7 +182,7 @@ try {
   await page.getByRole("heading", { name: "Inventory List" }).waitFor();
   await open(seller);
   assert.equal(await dialog.getByRole("button", { name: "Merchant tools" }).count(), 0);
-  await dialog.getByRole("tab", { name: /Traveling Test Sword/i }).click();
+  await dialog.getByRole("option", { name: /Traveling Test Sword/i }).click();
   const buyFive = dialog.getByRole("button", { name: "Buy for 5 gp", exact: true });
   await buyFive.waitFor();
   failWallet = true;
@@ -207,7 +213,7 @@ try {
     // A fictional ledger reseed makes the two genuine wallet reads distinguishable.
     sql("UPDATE public.player_wallets SET gp=26 WHERE user_id=" + q(buyer.id));
     await open(second);
-    await dialog.getByRole("tab", { name: /Second Test Sword/i }).waitFor();
+    await dialog.getByRole("option", { name: /Second Test Sword/i }).waitFor();
     await dialog.getByText("26 gp", { exact: true }).waitFor();
   } finally {
     stockHold.release();
@@ -217,7 +223,7 @@ try {
   assert.equal(await dialog.getByText("25 gp", { exact: true }).count(), 0);
   console.log("PASS C33-COMMERCE-READS genuinely signed late stock and wallet responses cannot replace the current merchant view");
 
-  await dialog.getByRole("tab", { name: /Second Test Sword/i }).click();
+  await dialog.getByRole("option", { name: /Second Test Sword/i }).click();
   const buyThree = dialog.getByRole("button", { name: "Buy for 3 gp", exact: true });
   missingOnce = true;
   await buyThree.click();
@@ -237,7 +243,7 @@ try {
   assert.equal(qty(secondItem), 2);
   sql("UPDATE public.characters SET storefront_enabled=true WHERE id=" + q(second));
   await dialog.getByRole("button", { name: "Refresh shop" }).click();
-  await dialog.getByRole("tab", { name: /Second Test Sword/i }).click();
+  await dialog.getByRole("option", { name: /Second Test Sword/i }).click();
   dropPurchase = true;
   await buyThree.click();
   await dialog.getByText(/Purchase outcome is unknown/).waitFor();
@@ -253,7 +259,7 @@ try {
   // The old authenticated request can commit, but a replacement actor must
   // receive neither its result nor its delivery.
   await open(second);
-  await dialog.getByRole("tab", { name: /Second Test Sword/i }).click();
+  await dialog.getByRole("option", { name: /Second Test Sword/i }).click();
   const purchaseHold = holdOnce("/rest/v1/rpc/buy_from_merchant");
   const authTab = await context.newPage();
   try {
@@ -286,9 +292,17 @@ try {
     priorSessionWallet.release();
   }
   assert.equal(await dialog.getByText("∞ gp", { exact: true }).count(), 0);
+  const logoutWallet = holdOnce("/rest/v1/rpc/wallet_get");
+  try {
+    await dialog.getByRole("button", { name: "Refresh shop" }).click();
+    await waitForHolds(logoutWallet);
+    await authTab.getByRole("button", { name: "Logout", exact: true }).click();
+    await dialog.waitFor({ state: "detached" });
+    await page.waitForURL(next + "/login");
+  } finally {
+    logoutWallet.release();
+  }
   await authTab.close();
-  await page.getByRole("button", { name: "Logout", exact: true }).click();
-  await page.waitForURL(next + "/login");
   assert.equal(await dialog.count(), 0);
   console.log("PASS C33-COMMERCE-SESSION old submitted purchase delivered to its original buyer, actor switch, same-actor reauthentication and logout isolated");
   assert.deepEqual(errors, []);
@@ -296,7 +310,9 @@ try {
   assert.equal(baseline(), preserved);
   console.log("PASS C33-COMMERCE-PRESERVATION Stage 4 policies, Forge gear, Sheets, Story and location roster unchanged");
 } catch (error) {
-  console.error("Commerce browser at " + page.url() + ": " + error.message + "; browser errors: " + JSON.stringify(errors));
+  const body = (await page.locator("body").innerText()).replace(/\s+/g, " ").slice(-440);
+  console.error("Commerce browser at " + page.url() + ": " + error.message + "; browser errors: " +
+    JSON.stringify(errors) + "; page: " + body);
   throw error;
 } finally {
   await browser.close();
