@@ -2060,3 +2060,9 @@ Next bounded task is to verify rejection when a raw record substitutes a differe
 Replaced one path in the native two-file raw diff while retaining both records and their blob IDs. The independent Git path list kept the original paths, and receipt agreement rejected the substituted path. Node 22.23.5 passed the manifest suite and the pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to verify rejection when two valid blob pairs are swapped between existing paths.
+
+## 2026-12-03 Central — Agent B Cloud, swapped raw Git blob pairs
+
+Swapped the two valid before and after blob pairs in the native two-file raw diff. Paths and record count stayed fixed. The independently collected tree entries retained their original blob IDs, and receipt agreement rejected the swap. Node 22.23.5 passed the manifest suite and the pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to review the receipt tests against Issue #389's completion criteria and identify the remaining evidence needed to establish runtime dependency closure.

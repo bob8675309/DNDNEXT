@@ -1396,6 +1396,19 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
       assert.deepEqual(substitutedRawRecord[2], multi[2]);
       assert.equal(agree(...substitutedRawRecord), false);
       console.log('Native receipt agreement rejected a substituted path with unchanged record count');
+      const swappedBlobPairs = collect(multiBase, multiHead, bytes => {
+        const [firstHeader, firstPath, secondHeader, secondPath] = fields(bytes);
+        return Buffer.from([secondHeader, firstPath, firstHeader, secondPath, ''].join('\0'));
+      });
+      const [firstRow, secondRow] = multi[3].rows;
+      assert.deepEqual(swappedBlobPairs[3].rows, [
+        { ...secondRow, path: firstRow.path },
+        { ...firstRow, path: secondRow.path },
+      ]);
+      assert.deepEqual(swappedBlobPairs[2], multi[2]);
+      assert.deepEqual(swappedBlobPairs[4], multi[4]);
+      assert.equal(agree(...swappedBlobPairs), false);
+      console.log('Native receipt agreement rejected blob pairs swapped between valid paths');
       for(const index of [2,3,4]){
         const partial=structuredClone(multi);
         partial[index].rows.pop();
