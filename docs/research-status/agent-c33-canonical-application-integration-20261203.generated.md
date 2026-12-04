@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5a67da33806b965741d6fa0b54e7ea7358ad0cf0` |
+| Exact source commit represented by this archive snapshot | `fa21170ace7fff4cf447ea78f1f12b5912667069` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Check staged Sheet upsert and bind writer continuations to selection |
+| Last source commit title | Require every signed C3.3 manager and merchant browser witness |
 | Files changed relative to main | 35 (29 non-docs; 6 docs) |
-| Last source commit | 5 files (4 non-docs; 1 authored docs) |
+| Last source commit | 2 files (1 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/HANDOFF_LOG.md`
-- `pages/npcs.js`
-- `scripts/integration/c33-canonical/manager-browser.mjs`
-- `scripts/integration/c33-canonical/manager-writer-fixture.sql`
-- `scripts/integration/c33-canonical/profile-browser.mjs`
 
 ## Research-branch change inventory versus main
 
