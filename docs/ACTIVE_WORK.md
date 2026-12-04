@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, pinned trigger-audit invocation
+
+The exact signed workflow fixture contains one direct trigger-audit invocation with no arguments. The same command passed in the isolated historical fixture containing the 51 pinned inputs. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Indirect workflow calls, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check whether other workflow entry points import the trigger audit with an alternate reader.
+
 ## 2026-12-04 Central — Agent B Cloud, trigger-audit default reader
 
 The default reader returned the same result as the callback when the isolated fixture contained all 51 observed inputs. Removing each input individually produced ENOENT at its exact path. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. The result covers this historical fixture. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

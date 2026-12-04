@@ -980,6 +980,18 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      writeFileSync(input, bytes.get(file));
    }
    assert.deepEqual(auditTriggerCoverage(), result);
+   const { readFileSync } = await import('node:fs');
+   const workflow = readFileSync(new URL('./fixtures/c34-current-signed-workflow.yml.txt', import.meta.url), 'utf8');
+   assert.equal(sha(workflow), signedBlob);
+   const references = workflow.split(/\r?\n/).filter(line => line.includes('verify_original_trigger_coverage.mjs'));
+   assert.deepEqual(references.map(line => line.trim()), ['node ' + validator.path]);
+   const cli = spawnSync(process.execPath, [validator.path], {
+     cwd: dir, encoding: 'utf8', timeout: 10000,
+   });
+   assert.ifError(cli.error);
+   assert.equal(cli.status, 0, cli.stderr);
+   assert.match(cli.stdout, /^PASS C34-31CENSUS T18: 29\/31 original trigger DDL /);
+   console.log('Pinned signed workflow trigger-audit command passed in the isolated 51-input fixture');
    for (const file of seen) {
      const input = join(dir, file);
      rmSync(input);
