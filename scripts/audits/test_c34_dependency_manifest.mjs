@@ -1003,6 +1003,17 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    assert.match(sourceContract, /^import \{ auditTriggerCoverage \} from "\.\/verify_original_trigger_coverage\.mjs";$/m);
    assert.match(sourceContract, /\bauditTriggerCoverage\(\)/);
    assert.match(sourceContract, /\bauditTriggerCoverage\(\w+=>\{/);
+   // Source inventory for the exact pinned blob. Callback execution may stop early.
+   const callbackStarts = [...sourceContract.matchAll(/\bauditTriggerCoverage\(\w+=>\{/g)];
+   const callbackBodies = [...sourceContract.matchAll(/\bauditTriggerCoverage\((\w+)=>\{([\s\S]*?)^\s*\}\)/gm)];
+   assert.equal(callbackBodies.length, callbackStarts.length);
+   assert.equal(callbackBodies.length, 57);
+   for (const [, parameter, body] of callbackBodies) {
+     const reads = [...body.matchAll(/\bfs\.readFileSync\(path\.join\(root,\s*(\w+)\)\)/g)];
+     assert.equal([...body.matchAll(/\breadFileSync\b/g)].length, 1);
+     assert.deepEqual(reads.map(read => read[1]), [parameter]);
+   }
+   console.log('Pinned source contract: 57 injected readers each read the audit-supplied path');
    console.log('Pinned signed and source workflows reach trigger audit through the source contract test with alternate readers');
    for (const file of seen) {
      const input = join(dir, file);

@@ -2104,3 +2104,9 @@ Next bounded task is to check whether other workflow entry points import the tri
 Bound the historical source workflow and source contract test to Git blobs. The signed and source workflows both invoke that test, which imports the trigger audit and calls it with default and injected readers. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. This check establishes the pinned source call sites. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to inventory repository paths read by the injected callbacks in the source contract test.
+
+## 2026-12-04 Central — Agent B Cloud, injected trigger-audit reader inventory
+
+The pinned source contract has 57 injected callbacks. Each contains one direct filesystem read rooted at the repository and uses the path supplied by the audit. The existing 51-path trace is the observed baseline. This source inventory leaves actual callback paths on early exits and runtime closure unresolved. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Required-status policy remains unknown after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the paths read by one injected failure case in an isolated fixture.
