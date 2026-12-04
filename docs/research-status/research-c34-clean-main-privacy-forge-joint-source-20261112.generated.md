@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `003ea3e503b0ad06771c4a4472eb4d7674fa0d71` |
+| Exact source commit represented by this archive snapshot | `a47f47958898b96c65d06d5b56152ec9c49c353c` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): record signed character-owned inventory receipt |
+| Last source commit title | docs(c34): trace rejected NPC delete browser behavior |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
