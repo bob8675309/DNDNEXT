@@ -103,6 +103,10 @@ jobs:
           export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
           export C33_PLAYWRIGHT_MODULE="$RUNNER_TEMP/c33-browser/node_modules/playwright-core/index.mjs"
           node scripts/integration/c33-canonical/story-browser.mjs | tee "$RUNNER_TEMP/c33-canonical/mounted.out"
+      - name: Verify all fourteen mounted witnesses and browser isolation
+        shell: bash
+        run: |
+          set -euo pipefail
           for witness in C33-CANON-{01..03} C33-READ-{01..05} C33-WRITE-{01..04} C33-PRINT-01 C33-SHOP-01; do
             grep -q "PASS ${witness}[: ]" "$RUNNER_TEMP/c33-canonical/mounted.out" ||
               { echo "::error title=C3.3 missing mounted witness::${witness}"; exit 1; }

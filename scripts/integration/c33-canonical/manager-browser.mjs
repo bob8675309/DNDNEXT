@@ -109,7 +109,55 @@ export async function verifyManagerAndShop({ page, open, surface, appOrigin,
   }
   assert.equal(beforeOther(), otherBaseline);
   assert.equal(sql(`SELECT motivation FROM public.characters WHERE id=${cid}`), "Synthetic bound in-flight edit");
-  console.log("::notice title=C3.3 manager::PASS C33-WRITE-04 a committed in-flight narrative remains bound to its original selection and cannot replace the new character.");
+
+  // Hold one genuine response for the previous selection while the next
+  // character resolves through the normal signed application path.
+  const profileUrl = "**/rest/v1/rpc/get_npc_profile_visible_v1";
+  const captured = Promise.withResolvers();
+  const resume = Promise.withResolvers();
+  const delivered = Promise.withResolvers();
+  let claimed = false;
+  const holdPreviousProfile = async route => {
+    if (claimed || route.request().postDataJSON()?.p_character_id !== created.data) {
+      return route.fallback();
+    }
+    claimed = true;
+    try {
+      const response = await route.fetch({ timeout: 10000 });
+      assert.ok(response.ok());
+      captured.resolve();
+      await resume.promise;
+      await route.fulfill({ response });
+      delivered.resolve();
+    } catch (error) {
+      captured.resolve(error);
+      delivered.resolve(error);
+    }
+  };
+  let timer;
+  await page.route(profileUrl, holdPreviousProfile);
+  try {
+    await page.getByLabel("Selected NPC").selectOption(created.data);
+    const error = await Promise.race([
+      captured.promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Signed Profile response was not captured.")), 15000);
+      }),
+    ]);
+    if (error) throw error;
+    await page.getByLabel("Selected NPC").selectOption(second.data);
+    await surface.getByRole("heading", { name: "Synthetic alternate Profile" }).waitFor();
+  } finally {
+    clearTimeout(timer);
+    resume.resolve();
+    await page.unroute(profileUrl, holdPreviousProfile);
+    if (claimed) {
+      const error = await delivered.promise;
+      if (error) throw error;
+    }
+  }
+  assert.equal(await surface.getByRole("heading", { name: firstName, exact: true }).count(), 0);
+  console.log("::notice title=C3.3 manager::PASS C33-WRITE-04 delayed signed Profile and narrative replies stay bound to the original selection.");
 
   const merchant = sql(`INSERT INTO public.characters(id,name,kind,is_hidden,storefront_enabled)
     VALUES(gen_random_uuid(),'Synthetic Lantern Store','merchant',false,true) RETURNING id`);
@@ -153,6 +201,12 @@ export async function verifyManagerAndShop({ page, open, surface, appOrigin,
     await authTab.goto(appOrigin + "/__c33_canonical_story?id=" + created.data);
     await authTab.getByRole("button", { name: "End fixture session" }).click();
     await page.getByText("Sign in to view character profiles.", { exact: true }).waitFor();
+    assert.equal(await back.count(), 0);
+    assert.equal(page.url(), merchantPage);
+    await authTab.getByLabel("Fixture email").fill(creator.email);
+    await authTab.getByLabel("Fixture password").fill(creator.password);
+    await authTab.getByRole("button", { name: "Start fixture session" }).click();
+    await browse.waitFor();
     assert.equal(await back.count(), 0);
     assert.equal(page.url(), merchantPage);
   } finally {
