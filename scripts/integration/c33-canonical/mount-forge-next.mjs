@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import path from "node:path";
 
+const isSiteVisit = (request, origin) =>
+  request.method() === "POST" && request.url() === origin + "/rest/v1/rpc/record_site_visit_v1";
+
 export async function startCanonicalForge(draft) {
   const env = process.env;
   const origin = "http://127.0.0.1:54321";
@@ -29,7 +32,7 @@ export async function startCanonicalForge(draft) {
   this.page.on("pageerror", error => this.errors.push(error.message));
   this.page.on("requestfailed", request => {
     const address = new URL(request.url());
-    if (address.origin === origin) this.transportErrors.push(address.pathname + " " + request.failure()?.errorText);
+    if (address.origin === origin && !isSiteVisit(request, origin)) this.transportErrors.push(address.pathname + " " + request.failure()?.errorText);
   });
   this.page.on("request", request => {
     const name = new URL(request.url()).pathname.split("/rpc/")[1];
@@ -45,6 +48,9 @@ export async function startCanonicalForge(draft) {
     }
   });
   await context.route("**/*", route => {
+    // The real Next shell runs site analytics. The Forge database only
+    // contains character contracts, so block telemetry before it is sent.
+    if (isSiteVisit(route.request(), origin)) return route.abort();
     const address = new URL(route.request().url());
     if (address.origin === base || address.origin === origin) return route.continue();
     // The canonical Next shell references these known CSS assets. Block them
@@ -86,7 +92,7 @@ export async function verifyCanonicalForgeReplay({ id, mountedRequest, rpc, crea
   assert.ok(!JSON.stringify(before.mirrors).includes(mountedRequest.p_private_backstory));
 
   const variants = {
-    ability: args => { args.p_payload.sheet.abilities = { ...args.p_payload.sheet.abilities, str: 9 }; },
+    ability: args => { args.p_payload.sheet.abilities.str.score += 1; },
     class: args => { args.p_payload.sheet.classKey = "fighter"; },
     spell: args => { args.p_magic_selections = args.p_magic_selections.slice(1); },
     equipment: args => { args.p_payload.sheet.startingEquipmentSelections.marketPurchases = []; },
