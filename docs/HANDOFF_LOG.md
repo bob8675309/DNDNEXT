@@ -2440,3 +2440,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Reused passing T3-05 evidence for the table trigger's name guard and isolated its remaining fixed-ID control. Next, add the neutral-name fixed-ID direct-delete case to the joint fixture. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Added the table trigger's fixed-ID direct-delete control alongside T3-05. Next, verify the T3-05-FIXED-ID marker and teardown in exact-head joint CI. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Verified the table trigger's fixed-ID denial, ordinary-delete control and disposable teardown. Next, select the highest-priority unverified non-delete contribution from the C34 ledger. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
