@@ -2438,3 +2438,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Verified the exact-head signed browser rejection, retained Sheet and disposable teardown. Next, trace the original table-level protected-character trigger for a separate disposable case. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 - Reused passing T3-05 evidence for the table trigger's name guard and isolated its remaining fixed-ID control. Next, add the neutral-name fixed-ID direct-delete case to the joint fixture. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
+- Added the table trigger's fixed-ID direct-delete control alongside T3-05. Next, verify the T3-05-FIXED-ID marker and teardown in exact-head joint CI. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

@@ -474,6 +474,20 @@ sql("DELETE FROM public.characters WHERE id="+quote(normalNpc));
 assert.equal(one("public.characters","id="+quote(normalNpc)),0,
  "ordinary synthetic NPC deletion still works with original Mog protection");
 console.log("PASS C34-T3-05: protected Mog cannot be deleted; unrelated synthetic NPC deletion unchanged (disposable SQL branch)");
+const fixedProtectedId="c0a40081-9bab-402d-8437-62267e596c4f";
+const fixedProtectedPredicate="id="+quote(fixedProtectedId);
+assert.equal(one("public.characters",fixedProtectedPredicate),0,
+ "Protected UUID must be absent before the synthetic trigger case");
+sql("INSERT INTO public.characters(id,name,kind) VALUES("+
+ quote(fixedProtectedId)+",'C34 synthetic fixed-ID NPC','npc')");
+const fixedProtectedDelete=spawnSync("psql",["-X","-v","ON_ERROR_STOP=1","-v","VERBOSITY=verbose","-qAt","-c",
+ "DELETE FROM public.characters WHERE "+fixedProtectedPredicate],{
+ env,encoding:"utf8",timeout:30000
+});
+assert.notEqual(fixedProtectedDelete.status,0,"fixed-ID direct delete must be refused");
+assert.match(fixedProtectedDelete.stderr,/42501: Mog is protected and cannot be deleted/);
+assert.equal(one("public.characters",fixedProtectedPredicate+" AND name='C34 synthetic fixed-ID NPC'"),1);
+console.log("PASS C34-T3-05-FIXED-ID: direct delete denied and neutral-name NPC retained");
 console.log("C34 T3 PASS: original 12/31 + 2 proposed privacy, original Story/inventory/Forge RED-GREEN retained; 19 originals not yet covered");
 
 
