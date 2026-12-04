@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, trigger-audit input coverage
+
+The historical trigger-audit callback exercised all 51 declared inputs. The executable test now checks that declarations are unique and that each declared path has an observed read. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. This evidence covers the declared callback inventory for one execution. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to compare the historical default file reader with the observed callback path set in an isolated fixture.
+
 ## 2026-12-03 Central — Agent B Cloud, pinned trigger-audit reads
 
 A literal-path Git tree lookup independently matched the mode and blob IDs for the observed trigger-audit callback inputs. Omitting the first observed input stopped execution at that path. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

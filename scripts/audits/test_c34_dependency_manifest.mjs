@@ -954,6 +954,12 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    assert.equal(result.originalMissingCount,2);
    assert.equal(result.assurance,'SOURCE_DDL_ONLY_NOT_ALL_BRANCHES_TESTED');
    assert.ok(seen.size>23);
+   const declaredPaths = pins.map(pin => pin.path);
+   assert.equal(new Set(declaredPaths).size, declaredPaths.length);
+   const unexercised = declaredPaths.filter(file => !seen.has(file)).sort();
+   assert.deepEqual(unexercised, [], 'Declared trigger-audit inputs without an observed read');
+   assert.equal(seen.size, declaredPaths.length);
+   console.log('Pinned trigger audit exercised all ' + declaredPaths.length + ' declared callback inputs');
    const treeRows = custodyGit(['--literal-pathspecs','ls-tree','-r','-z',commit,'--',...seen]);
    const observedPins = [...seen].map(file => {
      const pin = pins.find(entry => entry.path === file);
