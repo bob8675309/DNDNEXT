@@ -265,7 +265,7 @@ jobs:
           trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
           curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3177/__c33_inventory_signin
           node scripts/integration/c33-canonical/merchant-stock-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/stock-browser.out"
-          for marker in MOUNT CONFLICT REVOKE PRESERVATION; do
+          for marker in MOUNT CONFLICT REVOKE PRESERVATION LATE UNCERTAIN; do
             grep -q "^PASS C33-STOCK-BROWSER-$marker" "$INVENTORY_PROJECT/stock-browser.out"
           done
       - name: Verify cleanup and source preservation

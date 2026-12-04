@@ -2,7 +2,8 @@ import { useState } from "react";
 
 // Disposable non-map manager subset. No legacy stock, reroll or travel actions.
 export default function C33MerchantStockControls({ commerce, row }) {
-  const [quantity, setQuantity] = useState("");
+  const [quantityDraft, setQuantityDraft] = useState(null);
+  const quantity = quantityDraft?.id === row?.id ? quantityDraft?.value ?? "" : "";
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [count, setCount] = useState("1");
@@ -35,7 +36,7 @@ export default function C33MerchantStockControls({ commerce, row }) {
       <span>{row.display_name}: {row.qty}</span>
       <button type="button" className="btn btn-sm btn-outline-light" disabled={disabled} onClick={()=>run({type:"delta",row,value:1})}>Increase quantity</button>
       <button type="button" className="btn btn-sm btn-outline-light" disabled={disabled || row.qty===0} onClick={()=>run({type:"delta",row,value:-1})}>Decrease quantity</button>
-      <label>Absolute stock quantity<input type="number" min="0" step="1" className="form-control form-control-sm" value={quantity} onChange={e=>setQuantity(e.target.value)} disabled={disabled}/></label>
+      <label>Absolute stock quantity<input type="number" min="0" step="1" className="form-control form-control-sm" value={quantity} onChange={e=>setQuantityDraft({id:row.id,value:e.target.value})} disabled={disabled}/></label>
       <button type="button" className="btn btn-sm btn-outline-light" disabled={disabled || quantity.trim()===""} onClick={()=>run({type:"set",row,value:Number(quantity)})}>Set quantity</button>
       <button type="button" className="btn btn-sm btn-outline-danger" disabled={disabled} onClick={()=>{if(window.confirm("Remove this stock row?"))run({type:"remove",row});}}>Remove stock row</button>
     </div>}

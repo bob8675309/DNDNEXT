@@ -661,3 +661,7 @@ Prior e90f1d95 job 145350143986 retained all six B8 witnesses and commerce/Inven
 ## 2026-12-04 Central — B10 accepted; mounted manual subset
 
 2db4386 job 145356491351 passed eight B10, six B8 and retained Commerce/Inventory, teardown. Owner narrow private-source approval acknowledged; no safe private executable route established, no transfer. Separate disposable stock flag and actual non-map Shop manager controls with signed role, raw snapshots, serialized/uncertain guards and four mounted witnesses; exact-head CI pending. No reroll/bulk/wallet admin/travel, production or agent changes.
+
+## 2026-12-04 Central — mounted stock correction and async gates
+
+3547807 job 145362266104 retained all prior signed gates and initial MOUNT, then timed out clicking already selected sword; cleanup passed. Explicit selection assertion, row-bound quantity draft and two genuine delayed/lost-response tests added. Existing four mounted markers retained, six required now. No full mounted acceptance, private transfer, production or agent changes.
