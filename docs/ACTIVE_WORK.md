@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, reduced trigger coverage trace
+
+The isolated C34-T2-N02 byte fixture returned 28 staged originals and three missing. Its ordered trace matched all 69 reads from the successful baseline. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check whether the pinned joint fixture validator has indirect callers with different input sources.
+
 ## 2026-12-04 Central — Agent B Cloud, late trigger-audit failure trace
 
 The injected T18 fixture changed the bytes returned for a late input. The audit raised the expected blob-drift error, and its ordered reads matched the successful baseline through the failing read. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

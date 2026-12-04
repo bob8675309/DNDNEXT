@@ -993,6 +993,26 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    const failureIndex = baselineReads.indexOf(laterInput);
    assert.ok(failureIndex > 0 && failureIndex < baselineReads.length - 1);
    assert.deepEqual(laterReads, baselineReads.slice(0, failureIndex + 1));
+   // Mirror the pinned C34-T2-N02 byte-only fixture.
+   const reducedReads = [];
+   const reducedCoverage = auditTriggerCoverage(file => {
+     reducedReads.push(file);
+     const input = bytes.get(file);
+     assert.ok(input, 'Unpinned reduced-coverage read: ' + file);
+     if (file !== 'scripts/integration/c34/c34_five_original_sheet_character_triggers_pg17.sql') {
+       return Buffer.from(input);
+     }
+     const source = input.toString('utf8');
+     const start = source.indexOf('CREATE TRIGGER characters_guard_player_tags_v1\n');
+     const tail = 'EXECUTE FUNCTION private.guard_player_character_tag_update_v1();';
+     const end = source.indexOf(tail, start);
+     assert.ok(start >= 0 && end > start);
+     return Buffer.from(source.slice(0, start) + '\n' + source.slice(end + tail.length));
+   });
+   assert.equal(reducedCoverage.stagedOriginalCount, 28);
+   assert.equal(reducedCoverage.originalMissingCount, 3);
+   assert.deepEqual(reducedReads, baselineReads);
+   console.log('Pinned trigger audit returned reduced coverage with the same ' + reducedReads.length + ' reads');
    console.log('Pinned trigger audit late drift stopped after ' + laterReads.length +
      ' of ' + baselineReads.length + ' baseline reads');
    const omittedPath = seen.values().next().value;
