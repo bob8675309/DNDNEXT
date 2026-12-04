@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `e2246a30539ad40b242e8291c3db330273430c64` |
+| Exact source commit represented by this archive snapshot | `8ff8f6319ddc6d1359f8f960ab0138481c88c13f` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Capture original commerce fixture failures and classify timeout uncertainty |
+| Last source commit title | Check stock ACL with PostgreSQL table privilege introspection |
 | Files changed relative to main | 66 (57 non-docs; 9 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,8 +17,7 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `utils/useC33MerchantCommerce.js`
+- `scripts/integration/c33-canonical/install-merchant-source.mjs`
 
 ## Research-branch change inventory versus main
 
