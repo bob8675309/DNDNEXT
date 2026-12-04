@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `e90f1d950b61a0e7958a480c32b45449020d8c63` |
+| Exact source commit represented by this archive snapshot | `2db4386c49e2c6fc4f2e27fd21a22fa006e25cd6` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): compose original B10 manual stock subset after signed B8 |
+| Last source commit title | fix(c33): reconcile source-pinned stock UUID default in disposable B10 fixture |
 | Files changed relative to main | 72 (61 non-docs; 11 docs) |
 | Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
