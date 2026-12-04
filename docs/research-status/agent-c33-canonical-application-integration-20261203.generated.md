@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `242ee8ddcd1a8e628f89a3967bf1d936487ade38` |
+| Exact source commit represented by this archive snapshot | `d588e53ec6ac4ce7bb3ec860b5c29f5c7ce30731` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Keep standalone Forge bundles flag-safe and preserve signed runner bytes |
+| Last source commit title | Isolate site telemetry in the mounted Forge fixture |
 | Files changed relative to main | 53 (46 non-docs; 7 docs) |
-| Last source commit | 3 files (3 non-docs; 0 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,9 +17,7 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-forge-story.yml`
-- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
-- `utils/c33ProfileCandidate.js`
+- `scripts/integration/c33-canonical/mount-forge-next.mjs`
 
 ## Research-branch change inventory versus main
 
