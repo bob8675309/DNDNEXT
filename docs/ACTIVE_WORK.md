@@ -1,3 +1,5 @@
+> Added the B12 same-merchant conflict and request-count assertions. Next, verify both modes in exact-head signed CI. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
+
 > Identified the same-merchant stale SET outcome as the next B12 coverage gap. Next, trace the current conflict handler and add the pinned-client request-count control. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
 
 > Verified the table trigger's fixed-ID denial, ordinary-delete control and disposable teardown. Next, select the highest-priority unverified non-delete contribution from the C34 ledger. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

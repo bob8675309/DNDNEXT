@@ -341,6 +341,31 @@ export async function runT46C2B12QtyRerollSigned({
     console.log("PASS T46-C2B12-"+prefix+
       "-SET-CAS-RACE: genuine signed buyer 3->2, stale browser SET returns SQLSTATE40001/HTTP500 after merchant switch, 3GP/one inventory item only and no stale UI error");
 
+    await select(0);await waitScope(managerB.id,sellerA);await managerTools();
+    await page.getByTestId("c34-b9-stock-"+oldA)
+      .getByText(labelA+": 2 in stock").waitFor({timeout:35000});
+    const secondPurchase=await buyer.who.rpc("buy_from_merchant",{
+      p_merchant_id:sellerA,p_stock_uuid:oldA,p_qty:1
+    });
+    assert.ifError(secondPurchase.error);
+    const sameMerchantRequests=oldRequests.length;
+    const sameMerchantResponse=await qtyClick(oldA,"set","Set two "+labelA);
+    assert.equal(sameMerchantResponse.status(),500);
+    const sameMerchantConflict=await sameMerchantResponse.json();
+    assert.equal(sameMerchantConflict.code,"40001");
+    await page.waitForFunction(({merchant,message})=>{
+      const state=window.__b11BraceDebug?.();
+      return state?.merchant===merchant&&state.busy===null&&state.error===message;
+    },{merchant:sellerA,message:sameMerchantConflict.message},{timeout:35000});
+    assert.equal(oldRequests.slice(sameMerchantRequests).filter(request=>
+      request.method==="POST"&&new URL(request.url).pathname==="/rest/v1/rpc/c34_t46_manage_stock_qty_v1"
+    ).length,1,"Same-merchant conflict sent more than one quantity POST");
+    assert.equal(stockQty(oldA),"1");
+    assert.equal(Number(walletOf(buyer.id)),gp0-6);
+    assert.equal(Number(invCount(buyer.id)),inv0+2);
+    noRaw(sameMerchantRequests,prefix+" same-merchant stale CAS");
+    console.log("PASS T46-C2B12-"+prefix+"-SET-CAS-SAME-MERCHANT: conflict shown, one POST, buyer effects preserved");
+
     // Reroll inherits original catalog/rarity helpers and seller FIRST lock.
     // It is valid on a MOVING merchant; a delayed postcommit response cannot
     // replace the currently selected CAMPING merchant's visible stock.
