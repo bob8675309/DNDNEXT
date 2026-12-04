@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `67c8595cb0e1dc930891cdada86ab20d6456e597` |
+| Exact source commit represented by this archive snapshot | `8ba8144b014a608cc0e62b49b9f30d17b4e98302` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Integrate disposable canonical merchant settlement with original source and signed fixture |
+| Last source commit title | Exercise real merchant responses across seller and session transitions |
 | Files changed relative to main | 66 (57 non-docs; 9 docs) |
-| Last source commit | 7 files (7 non-docs; 0 authored docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,12 +18,7 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `components/C33NpcProfileHost.js`
-- `components/MerchantPanel.js`
-- `scripts/integration/c33-canonical/install-merchant-source.mjs`
 - `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
-- `utils/c33ProfileCandidate.js`
-- `utils/useC33MerchantCommerce.js`
 
 ## Research-branch change inventory versus main
 
