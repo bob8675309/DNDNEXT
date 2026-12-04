@@ -185,7 +185,8 @@ try {
   await playerPage.getByRole("button", { name: "Open Profile", exact: true }).click();
   const profile = playerPage.getByRole("region", { name: "Canonical character profile" });
   await profile.getByRole("heading", { name: "Canonical Inventory Forge fighter", exact: true }).waitFor();
-  await profile.getByRole("button", { name: "Close", exact: true }).click();
+  await playerPage.getByRole("dialog", { name: "Character profile", exact: true })
+    .getByRole("button", { name: "Close", exact: true }).click();
   step = "Forge offer";
   await send(playerPage, dagger.item_name, "npc:" + npc);
   assert.deepEqual(item(dagger.id), dagger);

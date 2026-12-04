@@ -8,7 +8,7 @@
 // - players with entries in `npc_permissions` may view/manage NPC inventories (inventory permissions)
 // - merchants are admin-only unless you extend permissions.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useC33Actor } from "@/components/C33NpcProfileHost";
 import { c33InventoryWriterCandidate, c33ProfileCandidate } from "@/utils/c33ProfileCandidate";
@@ -111,6 +111,7 @@ function InventoryView({ actorId }) {
     isOwnInventory || writerContext?.canEquip === true));
   const canDelete = canWriteInventory || (c33InventoryWriterCandidate && (isOwnInventory || isAdmin));
   const sendTargets = c33InventoryWriterCandidate ? writerContext?.targets || [] : [];
+  const InventoryList = c33InventoryWriterCandidate ? "section" : Fragment;
   const showTradePanel = !c33ProfileCandidate && isOwnInventory;
 
   const canTransferOut = useMemo(() => {
@@ -1039,6 +1040,7 @@ function InventoryView({ actorId }) {
               ))}
             </section>
           )}
+          <InventoryList>
           <h2 className="h6 mb-3">Inventory List</h2>
 
           {canBulkMove && rows.length > 0 && (
@@ -1237,6 +1239,7 @@ function InventoryView({ actorId }) {
               })}
             </div>
           )}
+          </InventoryList>
         </>
       )}
 
