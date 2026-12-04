@@ -981,3 +981,17 @@ test('the #317 disposable seed installs legacy wrappers before resetting spell R
   )].map(([, name]) => name);
   assert.deepEqual(spellGrants, ['encounter_cast_spell_v9']);
 });
+
+test('the #317 guarded fixture grants the candidate entries and checks direct core-action denial', () => {
+  const fixture = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql', import.meta.url), 'utf8'
+  );
+  const script = readFileSync(
+    new URL('../../scripts/test_p1_3_guarded_candidate_local_jwt.mjs', import.meta.url), 'utf8'
+  );
+  assert.match(fixture, /GRANT EXECUTE ON FUNCTION public\.p13_candidate_cast_spell_v1\(uuid,uuid,uuid,integer,uuid\)\s+TO authenticated;/);
+  assert.match(fixture, /GRANT EXECUTE ON FUNCTION public\.p13_candidate_core_action_v1\(uuid,text,uuid\)\s+TO authenticated;/);
+  assert.match(fixture, /REVOKE ALL ON FUNCTION public\.encounter_use_core_action_v1\(uuid,text,uuid\)\s+FROM PUBLIC,anon,authenticated;/);
+  assert.match(fixture, /has_function_privilege\('authenticated','public\.encounter_use_core_action_v1\(uuid,text,uuid\)','EXECUTE'\)/);
+  assert.match(script, /const bypass=await c\.client\.rpc\("encounter_use_core_action_v1",\{[^}]+\}\);\s*assert\.ok\(bypass\.error\);assert\.equal\(bypass\.error\.code,"42501"\);/);
+});

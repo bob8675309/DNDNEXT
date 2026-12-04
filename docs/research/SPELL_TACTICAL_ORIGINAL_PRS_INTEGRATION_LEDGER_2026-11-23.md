@@ -316,3 +316,7 @@ The #317 disposable guarded fixture (blob 8c4fc561b79910de0c9335e9f09bda999a7fee
 ### Other legacy wrapper privileges in the disposable seed
 
 The #317 seed (blob a67f3c44c757dde5b18222bdb2d2087172634b05) loads the archived wrapper definitions before revoking function privileges across the public schema for PUBLIC, anon, and authenticated. It explicitly grants authenticated spell execution only on v9. The guarded fixture then revokes direct v9 execution. The offline check preserves that setup order and the single explicit spell grant. The remaining wrappers are covered by the schema-wide reset in source. Individual signed denials for those wrappers and current deployment privileges remain unverified.
+
+### Core-action and spell entry permissions
+
+The disposable guarded fixture (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) grants authenticated execution on both candidate RPCs and checks that the authenticated role cannot execute either corresponding legacy RPC directly. The signed script (blob 71219baf286a9fd12cb403dcb93d76defae55432) expects SQLSTATE 42501 for both direct calls and checks success through the guarded core-action entry. The offline check preserves those grant and denial assertions alongside the existing v9 check. The historical receipt remains limited to the disposable fixture.

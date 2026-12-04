@@ -803,3 +803,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 4d3a6425b865204f51bd4538fedc85de4a7849fa with passing source contract, preservation, and docs CI.
 - Checked the archived wrapper loading and grant-reset order in the disposable seed. Node.js v22.23.5 passed 57 offline tests.
 - Next, compare the historical core-action grant boundary with the spell boundary.
+
+## December 4, 2026 Central | Agent C guarded entry permissions
+
+- Started at 679e1a40b359963533f2c5e381d7921c01bf73ed with passing source contract, preservation, and docs CI.
+- Compared the spell and core-action grant checks and added an offline assertion for direct core-action denial. Node.js v22.23.5 passed 58 tests.
+- Next, reconcile the distinct spell and core-action replay intent recorded by the fixture.

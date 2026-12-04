@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C guarded entry permissions.** The disposable fixture applies parallel grant checks to its spell and core-action entry points. Next, reconcile the distinct spell and core-action replay intent recorded by the fixture.
+
 > **December 4, 2026 Central | Agent C legacy wrapper grants.** The disposable seed resets public function privileges after loading legacy wrappers and grants direct spell execution only to v9. Next, compare the historical core-action grant boundary with the spell boundary.
 
 > **December 4, 2026 Central | Agent C direct-v9 denial.** The offline check ties the signed denial assertion to the disposable fixture's privilege check. Next, review the historical fixture's evidence for the remaining legacy version wrappers.
