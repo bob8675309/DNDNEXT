@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C Cure Wounds control denial.** The archived resolver denies participant control after request insertion and before targeting. Next, trace the hidden-target rejection and its distinct request-ledger coverage.
+
 > **December 4, 2026 Central | Agent C Cure Wounds request cleanup.** The historical signed script checks ledger and slot state after outsider denial. Next, compare the fixture control helper with the archived control check to locate the denial.
 
 > **December 4, 2026 Central | Agent C Cure Wounds writes.** The offline check distinguishes the early request insert from healing and spending after the range check. Next, inspect the historical fixture for request cleanup evidence after a rejected cast.

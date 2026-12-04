@@ -288,3 +288,7 @@ The archived v1 body (blob 6bdb8e82d68bc6fea676a2026ca323565bfea5ae in #309 and 
 ### Request cleanup after a rejected Cure Wounds cast
 
 The passing #317 signed job's script (blob 70c42b593ff0d248be2debbeec149a11c27ba5a3) checks that an outsider Cure Wounds denial leaves no row for the attempted request ID and leaves one slot available. The same script checks for absent request rows on its GM-assisted cases. Its hidden-target Cure Wounds case checks rejection and slot state and passes an inline request ID without a corresponding ledger assertion. The offline test pins the outsider assertion to its specific request ID. Job logs were unavailable in the earlier review. A signed range rejection and its request cleanup remain unverified.
+
+### Where the historical outsider cast is denied
+
+The #317 fixture's slot-turn guard checks prior slot use. The delegated v1_pre_1v body inserts the command request, then checks participant control before targeting. The signed script verifies the outsider lacks control and expects the resolver's control-denial message. The offline check pins the ordering and message in fixture blob 47f7053a16a756d054feb6772027e311963001ff. Together with the signed script's request-row assertion, this identifies coverage for cleanup after a control denial. Cleanup after a ten-foot range denial remains unverified.

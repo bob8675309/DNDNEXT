@@ -761,3 +761,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 08d33ec4249b877e160ef61f4497cc401ce7aa4e with passing source contract, preservation, and docs CI.
 - Recorded the signed fixture's outsider denial assertions and the missing hidden-target ledger assertion. Node.js v22.23.5 passed 52 offline tests.
 - Next, compare the fixture control helper with the archived control check to locate the denial.
+
+## December 4, 2026 Central | Agent C Cure Wounds control denial
+
+- Started at a026b17814d09ff7269f006ef0d7b6f506c011c4 with passing source contract, preservation, and docs CI.
+- Pinned the archived control-denial ordering before targeting. Node.js v22.23.5 passed 53 offline tests.
+- Next, trace the hidden-target rejection and its distinct request-ledger coverage.

@@ -900,3 +900,21 @@ test('the historical signed fixture checks request cleanup for an outsider Cure 
     "assert.equal(number(\"SELECT slots_remaining FROM public.encounter_spell_slots WHERE id='\" + id(4011) + \"'\"), 1);"
   ), 'expected the fixture to check that the slot remains available');
 });
+
+test('the archived Cure Wounds resolver checks control after reserving the request', () => {
+  const fixture = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const resolver = fixture.match(
+    /create or replace function public\.encounter_cast_spell_v1_pre_1v\([^)]*\)[^$]*\$function\$([\s\S]*?)\$function\$;/i
+  );
+  assert.ok(resolver, 'expected the archived Cure Wounds body');
+  const body = resolver[1];
+  const insert = body.indexOf('insert into public.encounter_command_requests(');
+  const denial = body.match(
+    /if v_role<>'service_role' and not public\.encounter_can_control_participant_v1\(v_c\.id\) then\s*raise exception 'Not authorized to control this participant';/
+  );
+  assert.ok(insert >= 0 && denial && denial.index > insert, 'expected the control denial after request insertion');
+  assert.ok(body.indexOf('v_targeting:=public.encounter_targeting_context_internal_v1(') > denial.index,
+    'expected control to be checked before targeting');
+});
