@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `145f51e1e9159863ed2224011d3cc1e81595ed73` |
+| Exact source commit represented by this archive snapshot | `2d51e1ca17f2038222897d56216e9d8912e3e81c` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Integrate canonical Inventory and original global Profile overlay |
-| Files changed relative to main | 44 (37 non-docs; 7 docs) |
-| Last source commit | 19 files (15 non-docs; 4 authored docs) |
+| Last source commit title | Settle signed Inventory access before denial and keep navigation read-only |
+| Files changed relative to main | 45 (38 non-docs; 7 docs) |
+| Last source commit | 5 files (4 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,25 +17,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-application.yml`
-- `components/C33NpcProfileHost.js`
-- `components/GlobalNpcProfileOverlay.js`
 - `components/MerchantPanel.js`
-- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
-- `docs/research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md`
-- `pages/_app.js`
 - `pages/inventory.js`
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
-- `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
-- `scripts/integration/c33-canonical/manager-browser.mjs`
-- `scripts/integration/c33-canonical/profile-browser.mjs`
-- `scripts/integration/c33-canonical/story-browser.mjs`
-- `scripts/integration/c33-canonical/verify-print-model.mjs`
-- `styles/global-npc-profile.css`
-- `utils/c33ManagerWrite.js`
-- `utils/npcProfileOverlay.js`
+- `utils/useWallet.js`
 
 ## Research-branch change inventory versus main
 
@@ -83,6 +69,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `utils/c34/t31GameManagerRoleProfileCandidate.mjs`
 - `utils/npcProfileOverlay.js`
 - `utils/officialCharacterSheetPdf.js`
+- `utils/useWallet.js`
 
 ## Forge source and authenticated evidence (branch-local only)
 
