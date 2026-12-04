@@ -184,7 +184,21 @@ try{
  console.log("PASS C33-STOCK-BROWSER-RECONCILE explicit fresh signed shelf/wallet reads release only an old confirmed hold");
 
  const authTab=await context.newPage();
+ const documentId=randomUUID();
+ await page.evaluate(id=>{window.__stockFixtureDocument=id;},documentId);
  try{
+  async function resumeManager(){
+   await startSession(authTab,asyncManager);
+   if(new URL(page.url()).pathname!=="/inventory"){
+    // Use the actual Next router so the same JavaScript context survives
+    // the login redirect. A document reload cannot prove hold persistence.
+    await page.evaluate(url=>window.next.router.push(url),"/inventory?ownerType=player&ownerId="+asyncManager.id);
+   }
+   assert.equal(await page.evaluate(()=>window.__stockFixtureDocument),documentId);
+   await page.getByRole("heading",{name:"Inventory List"}).waitFor();
+   await open(delayedSeller);
+   await tools.getByText(/Stock changes blocked/).waitFor();
+  }
   async function acrossSession(changeSession,whileHeld,afterReply){
    const before=Number(qty(delayedItem)),count=posts.length;
    const held=holdStockReply(),increment=tools.getByRole("button",{name:"Increase quantity"});
@@ -213,15 +227,18 @@ try{
   console.log("PASS C33-STOCK-BROWSER-REAUTH own new session sees the pending hold, never publishes old success, repeated clicks dispatch once");
   await acrossSession(()=>startSession(authTab,buyer),()=>dialog.waitFor({state:"detached"}),async()=>{
    assert.equal(await tools.count(),0);
-   await signIn(asyncManager);await open(delayedSeller);await blocked();await reconcile();
+   await resumeManager();await reconcile();
   });
   console.log("PASS C33-STOCK-BROWSER-ACTOR different account evicts old Shop and signed reconciliation stays scoped to the submitting actor");
   await acrossSession(async()=>{
    await authTab.getByRole("button",{name:"End fixture session"}).click();
    await authTab.getByText("Signed out",{exact:true}).waitFor();
-  },()=>dialog.waitFor({state:"detached"}),async()=>{
+  },async()=>{
+   await dialog.waitFor({state:"detached"});
+   await page.waitForURL("**/login");
+  },async()=>{
    assert.equal(await tools.count(),0);
-   await signIn(asyncManager);await open(delayedSeller);await blocked();await reconcile();
+   await resumeManager();await reconcile();
   });
   console.log("PASS C33-STOCK-BROWSER-LOGOUT signing out removes stock controls before the signed response arrives");
  }finally{await authTab.close();}
@@ -315,6 +332,7 @@ try{
  console.log("PASS C33-STOCK-BROWSER-UNCERTAIN genuine lost committed reply blocked after refresh and same-context Shop remount; no duplicate POST");
  }catch(error){
  const body=(await page.locator("body").innerText()).replace(/\s+/g," ").slice(-600);
- console.error("Stock browser at "+page.url()+": "+error.message+"; browser errors: "+JSON.stringify(errors)+"; page: "+body);
+ const detail=error.stack?.split("\n").map(line=>line.trim()).slice(0,6).join(" | ") || error.message;
+ console.error("Stock browser at "+page.url()+": "+detail+"; browser errors: "+JSON.stringify(errors)+"; page: "+body);
  throw error;
 }finally{await browser.close();}
