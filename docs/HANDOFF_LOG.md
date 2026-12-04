@@ -809,3 +809,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 679e1a40b359963533f2c5e381d7921c01bf73ed with passing source contract, preservation, and docs CI.
 - Compared the spell and core-action grant checks and added an offline assertion for direct core-action denial. Node.js v22.23.5 passed 58 tests.
 - Next, reconcile the distinct spell and core-action replay intent recorded by the fixture.
+
+## December 4, 2026 Central | Agent C replay intent
+
+- Started at 712563259ecf7dc92cfd69dd7cc5993629458ed2 with passing source contract, preservation, and docs CI.
+- Pinned the distinct replay intent fields and shared conflict comparison in source. Node.js v22.23.5 passed 59 offline tests.
+- Next, check whether the historical receipt isolates assignment changes from other changed spell fields.

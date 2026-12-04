@@ -995,3 +995,12 @@ test('the #317 guarded fixture grants the candidate entries and checks direct co
   assert.match(fixture, /has_function_privilege\('authenticated','public\.encounter_use_core_action_v1\(uuid,text,uuid\)','EXECUTE'\)/);
   assert.match(script, /const bypass=await c\.client\.rpc\("encounter_use_core_action_v1",\{[^}]+\}\);\s*assert\.ok\(bypass\.error\);assert\.equal\(bypass\.error\.code,"42501"\);/);
 });
+
+test('the #317 guarded fixture binds distinct spell and core-action replay fields', () => {
+  const fixture = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(fixture, /v_intent:=jsonb_build_object\(\s*'family','spell_single','version','candidate-v1','legacyHandler','v9',\s*'assignmentId',p_assignment_id,'targetId',p_target_id,\s*'slotLevel',p_slot_level,'spellKey',v_spell_key\s*\);\s*v_guard:=private\.p13_guard_enter_v1\(\s*p_request_id,p_caster_id,p_target_id,'spell_single',v_intent\);/);
+  assert.match(fixture, /v_intent:=jsonb_build_object\(\s*'family','core_action','version','candidate-v1','action',p_action\s*\);\s*v_guard:=private\.p13_guard_enter_v1\(\s*p_request_id,p_participant_id,NULL,'core_action',v_intent\);/);
+  assert.match(fixture, /OR v_prev\.family IS DISTINCT FROM p_family\s+OR v_prev\.canonical_intent IS DISTINCT FROM p_intent\s+THEN RAISE EXCEPTION 'P13_REQUEST_CONFLICT'/);
+});

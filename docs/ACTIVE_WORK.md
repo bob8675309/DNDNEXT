@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C replay intent.** The offline check pins the spell and core-action fields compared by the guard. Next, check whether the historical receipt isolates assignment changes from other changed spell fields.
+
 > **December 4, 2026 Central | Agent C guarded entry permissions.** The disposable fixture applies parallel grant checks to its spell and core-action entry points. Next, reconcile the distinct spell and core-action replay intent recorded by the fixture.
 
 > **December 4, 2026 Central | Agent C legacy wrapper grants.** The disposable seed resets public function privileges after loading legacy wrappers and grants direct spell execution only to v9. Next, compare the historical core-action grant boundary with the spell boundary.
