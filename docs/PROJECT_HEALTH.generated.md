@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-04T02:15:39Z | agent/forge-393-trusted-closeout-20261203 (f63bd686cef0660130c2c5caff867669a4fbfb99) | be1b20d9cab2ce45205a4cbe8d25ac540fceebf0 |
+| 2026-12-04T02:23:41Z | research/c34-ci-efficiency-independent-20261121 (e25b2ee84934361cdc1ec7d581810309935f696f) | 55429e3dba657120c7662bead6d7f8c117daeae5 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

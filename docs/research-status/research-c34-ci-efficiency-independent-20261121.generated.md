@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `cd42124d542e0cd95de0511c15c10ecde1ab56f9` |
+| Exact source commit represented by this archive snapshot | `e25b2ee84934361cdc1ec7d581810309935f696f` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): carry unresolved runtime inputs into research disposition |
+| Last source commit title | test(ci): bind observed trigger reads to pinned Git tree |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
