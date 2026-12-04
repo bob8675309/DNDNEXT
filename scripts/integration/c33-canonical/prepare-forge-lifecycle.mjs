@@ -30,7 +30,8 @@ const runner = path.join(fixture, "scripts/test_i1g_warlock_original_guards_join
 const runnerText = readFileSync(runner, "utf8");
 // The checked-in application uses the established 54321 gateway. Keep the
 // original runner's other disposable identity, transport and database checks.
-writeFileSync(runner, replaceOnce(runnerText, "55621", "54321"));
+writeFileSync(path.join(fixture, "scripts/test_c33_canonical_forge_signed.mjs"),
+  replaceOnce(runnerText, "55621", "54321"), { flag: "wx" });
 
 const browser = path.join(fixture, "scripts/browser/verify_i2j_mounted_lifecycle.mjs");
 const browserText = readFileSync(browser, "utf8");

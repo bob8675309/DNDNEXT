@@ -31,9 +31,6 @@ jobs:
       PGPASSWORD: postgres
       PGDATABASE: postgres
       SOURCE_PIN: b05e5af6d4baecc423c787de4c6144019c7e69f7
-      FIXTURE: ${{ runner.temp }}/forge-story-sources
-      PROJECT: ${{ runner.temp }}/forge-story-services
-      C33_BROWSER_TOOL_ROOT: ${{ runner.temp }}/forge-story-browser
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,6 +40,13 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Set independent temporary locations
+        run: |
+          {
+            echo "FIXTURE=$RUNNER_TEMP/forge-story-sources"
+            echo "PROJECT=$RUNNER_TEMP/forge-story-services"
+            echo "C33_BROWSER_TOOL_ROOT=$RUNNER_TEMP/forge-story-browser"
+          } >> "$GITHUB_ENV"
       - name: Check out exact disposable source closure
         run: |
           git fetch --no-tags --depth=1 origin "$SOURCE_PIN"
@@ -129,7 +133,7 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 -f scripts/fixtures/forge_creation_replay_local_auth_pg17.sql
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
           psql -X -v ON_ERROR_STOP=1 -f canonical-read-side.sql
-          node scripts/test_i1g_warlock_original_guards_joint_local_auth.mjs | tee "$PROJECT/canonical-next.out"
+          node scripts/test_c33_canonical_forge_signed.mjs | tee "$PROJECT/canonical-next.out"
           node scripts/audits/verify_forge_tranche2.mjs combined "$PROJECT/canonical-next.out"
           for marker in LIFE-{01..03} C33-FORGE-PROFILE C33-FORGE-REPLAY-{ABILITY,CLASS,SPELL,EQUIPMENT}; do
             grep -q "^PASS $marker" "$PROJECT/canonical-next.out"
@@ -144,11 +148,11 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: forge-story-${{ matrix.suite }}
-          path: ${{ env.PROJECT }}/*-receipt.json
+          path: ${{ runner.temp }}/forge-story-services/*-receipt.json
           if-no-files-found: error
           retention-days: 3
       - name: Verify disposable teardown
-        if: always()
+        if: always() && env.PROJECT != ''
         run: |
           if [[ -f "$PROJECT/supabase/config.toml" ]]; then
             (cd "$PROJECT" && npx --yes supabase@2.120.0 stop --no-backup)
