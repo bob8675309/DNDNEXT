@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `accf7cec962398860b6231cf2d26994e141081ad` |
+| Exact source commit represented by this archive snapshot | `be789c6ae2ba65ec2d2e794c063088c9511d58dc` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): compare reduced trigger coverage read trace |
+| Last source commit title | test(ci): verify joint fixture validator injected reads |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 

@@ -4,13 +4,12 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-04T15:28:41Z | `55429e3dba657120c7662bead6d7f8c117daeae5` | `55e7f93e3e0294d59de143c9dae63074b7f2f453` | 7 |
+| 2026-12-04T15:30:45Z | `28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a` | `be789c6ae2ba65ec2d2e794c063088c9511d58dc` | 6 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
 | PR / title | Exact HEAD | Branch → base | Draft? | GitHub updated UTC |
 |---|---|---|---|---|
-| [#394 — Consolidate original C3.3 official sheet PDF layout](https://github.com/bob8675309/DNDNEXT/pull/394) | `dc5c9cdb59eb1aa673cb163099d791ac5db9f559` | `agent/c33-pdf-consolidation-main-20261203` → `main` | yes | 2026-12-04T02:28:27Z |
 | [#392 — docs: remove Codex daily cap and prioritize PR consolidation](https://github.com/bob8675309/DNDNEXT/pull/392) | `552b438d9357e04f98151356b303420c4ba6a51c` | `docs/codex-unrestricted-included-usage-20261127` → `main` | no | 2026-12-02T06:10:59Z |
 | [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `409a93c5c81ad821259a3ee85cb8f1e6ab16d626` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-04T15:09:03Z |
 | [#345 — C3.3 research: unified secure NPC reader/GM secrets/creator backstory and centered Profile-first UI](https://github.com/bob8675309/DNDNEXT/pull/345) | `4f5f8ff7587aff1a68f21581ad68a4752789f54a` | `feature/c3-3-npc-secure-profile-candidate-20261107` → `main` | yes | 2026-11-09T06:21:50Z |
