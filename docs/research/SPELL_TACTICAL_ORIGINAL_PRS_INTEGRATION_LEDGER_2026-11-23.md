@@ -308,3 +308,7 @@ The archived #317 v1 body returns a stored request result before fresh-cast cont
 ### Guarded fixture spell entry points
 
 The guarded script sends its spell cases through p13_candidate_cast_spell_v1. Both spell assignments resolve to XPHB Cure Wounds in the disposable seed (blob a67f3c44c757dde5b18222bdb2d2087172634b05). The candidate delegates fresh casts to legacy v9. The script separately asserts that an authenticated direct call to v9 receives a permission denial in the scratch configuration. The offline check ties the two assignments to Cure Wounds and verifies the candidate-to-v9 forwarding in source. This receipt covers that fixture's Cure Wounds path. Signed guarded replay coverage for the other spell adapters remains unverified by this job.
+
+### Direct-v9 grant and signed denial
+
+The #317 disposable guarded fixture (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) revokes direct v9 execution and fails setup if the authenticated role still has that privilege. The signed script (blob 71219baf286a9fd12cb403dcb93d76defae55432) asserts SQLSTATE 42501 for an authenticated direct v9 call. The offline check ties these assertions to the same RPC in the historical source. This evidence covers the disposable v9 boundary. The current deployment and direct calls to other versioned wrappers remain unverified by this check.

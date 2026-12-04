@@ -791,3 +791,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 2af9f335c1fd97c04954aed31d823810dcb31c31 with passing source contract, preservation, and docs CI.
 - Mapped the guarded script's candidate RPC and seed assignments to XPHB Cure Wounds. Node.js v22.23.5 passed 55 offline tests.
 - Next, reconcile the signed fixture's direct-v9 denial with the scratch grant assertions.
+
+## December 4, 2026 Central | Agent C direct-v9 denial
+
+- Started at 801686c2ba3f17536d82b6dfafc914873b6f89e3 with passing source contract, preservation, and docs CI.
+- Linked the historical signed denial to the disposable v9 privilege assertion. Node.js v22.23.5 passed 56 offline tests.
+- Next, review the historical fixture's evidence for the remaining legacy version wrappers.

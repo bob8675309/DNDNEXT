@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C direct-v9 denial.** The offline check ties the signed denial assertion to the disposable fixture's privilege check. Next, review the historical fixture's evidence for the remaining legacy version wrappers.
+
 > **December 4, 2026 Central | Agent C guarded spell scope.** The historical guarded spell cases use two Cure Wounds assignments through the candidate RPC. Next, reconcile the signed fixture's direct-v9 denial with the scratch grant assertions.
 
 > **December 4, 2026 Central | Agent C guarded replay receipt.** The historical signed step passed and its pinned workflow runs the guarded replay test. Next, document which spell entry points that guarded fixture covers.

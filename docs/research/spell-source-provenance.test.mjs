@@ -956,3 +956,15 @@ test('the #317 guarded spell fixture exercises Cure Wounds through the candidate
   assert.match(seed, /p13_auth_uuid\(2011\),'cure-wounds\|xphb'/);
   assert.match(fixture, /v_result:=public\.encounter_cast_spell_v9\(\s*p_caster_id,p_assignment_id,p_target_id,p_slot_level,p_request_id\);/);
 });
+
+test('the #317 signed direct-v9 denial matches the disposable grant assertion', () => {
+  const fixture = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql', import.meta.url), 'utf8'
+  );
+  const script = readFileSync(
+    new URL('../../scripts/test_p1_3_guarded_candidate_local_jwt.mjs', import.meta.url), 'utf8'
+  );
+  assert.match(fixture, /REVOKE ALL ON FUNCTION public\.encounter_cast_spell_v9\(uuid,uuid,uuid,integer,uuid\)\s+FROM PUBLIC,anon,authenticated;/);
+  assert.match(fixture, /IF has_function_privilege\('authenticated','public\.encounter_cast_spell_v9\(uuid,uuid,uuid,integer,uuid\)','EXECUTE'\)[\s\S]*?THEN RAISE EXCEPTION 'P13 invalid public function grants'; END IF;/);
+  assert.match(script, /const original=await c\.client\.rpc\("encounter_cast_spell_v9",\{[^}]+\}\);\s*assert\.ok\(original\.error\);assert\.equal\(original\.error\.code,"42501"\);/);
+});
