@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `5b69de25c68d344dc9714ba3b93850e8f38abd9b` |
+| Exact source commit represented by this archive snapshot | `bac9641af4f3ed01c32acff12c01a9a4fd7c97bf` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): cover character-owned inventory deletion |
+| Last source commit title | docs(c34): record signed delete CI port conflict |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md`
-- `scripts/integration/c34/test_t46_p3_p4a_real_manager_profile_print_intel_signed.mjs`
 
 ## Research-branch change inventory versus main
 
