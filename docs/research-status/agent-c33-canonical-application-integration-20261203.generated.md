@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `db31fcfd63740e578bb0a10fb3f2e444b7a22053` |
+| Exact source commit represented by this archive snapshot | `068a82fc3e1e8000d4750735b273170902a6d63e` |
 | Compared with | `be1b20d9cab2ce45205a4cbe8d25ac540fceebf0` (main comparison base) |
-| Last source commit title | Integrate original C3.3 PDF and verify canonical creator Story |
+| Last source commit title | Record C3.3 source custody and signed validation receipts |
 | Files changed relative to main | 18 (14 non-docs; 4 docs) |
-| Last source commit | 18 files (14 non-docs; 4 authored docs) |
+| Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,23 +18,9 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-application.yml`
-- `components/CreatorBackstoryPanel.js`
-- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
 - `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
-- `scripts/browser/verify_c33_npc_pdf_visual.mjs`
-- `scripts/fixtures/p1_3_npc_creator_replay_fixture_pg17.sql`
-- `scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql`
-- `scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql`
-- `scripts/integration/c33-canonical/StoryFixturePage.jsx`
-- `scripts/integration/c33-canonical/story-browser.mjs`
-- `scripts/test_p1_3_npc_profile_safe_local_auth.mjs`
-- `scripts/validate_p1_3_npc_profile_rls_source.mjs`
-- `sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql`
-- `sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql`
-- `sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql`
-- `utils/officialCharacterSheetPdf.js`
 
 ## Research-branch change inventory versus main
 
