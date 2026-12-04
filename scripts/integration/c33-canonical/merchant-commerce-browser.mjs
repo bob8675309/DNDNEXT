@@ -105,11 +105,12 @@ const browser = await chromium.launch({ executablePath: process.env.FORGE_BROWSE
 const errors = [], offsite = [];
 let purchases = 0, failWallet = false, dropPurchase = false, missingOnce = false;
 const holds = new Map();
-function holdOnce(pathname) {
+function holdOnce(pathname, { allowNavigationCancel = false } = {}) {
   const taken = Promise.withResolvers();
   const released = Promise.withResolvers();
-  holds.set(pathname, { taken, released });
-  return { ready: taken.promise, release: released.resolve };
+  const delivered = Promise.withResolvers();
+  holds.set(pathname, { taken, released, delivered, allowNavigationCancel });
+  return { ready: taken.promise, release: released.resolve, delivered: delivered.promise };
 }
 async function waitForHolds(...responses) {
   let timer;
@@ -152,9 +153,11 @@ await context.route("**/*", async route => {
       held.taken.resolve();
       await held.released.promise;
       await route.fulfill({ response });
+      held.delivered.resolve(true);
     } catch (error) {
       held.taken.reject(error);
-      throw error;
+      held.delivered.resolve(false);
+      if (!held.allowNavigationCancel || page.url() !== next + "/login") throw error;
     }
     return;
   }
@@ -168,6 +171,11 @@ async function open(id) {
     detail: { characterId },
   })), id);
   await dialog.getByRole("button", { name: "Let me browse your wares." }).click();
+}
+async function afterDelivery(...held) {
+  await waitForHolds(...held.map(response => ({ ready: response.delivered })));
+  assert.deepEqual(await Promise.all(held.map(response => response.delivered)), held.map(() => true));
+  await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
 }
 async function signIn(target, who) {
   await target.goto(next + "/__c33_inventory_signin");
@@ -219,11 +227,12 @@ try {
     stockHold.release();
     walletHold.release();
   }
+  await afterDelivery(stockHold, walletHold);
   await page.waitForFunction(() => !document.querySelector('[role="dialog"]')?.textContent.includes("Traveling Test Sword"));
   assert.equal(await dialog.getByText("25 gp", { exact: true }).count(), 0);
   console.log("PASS C33-COMMERCE-READS genuinely signed late stock and wallet responses cannot replace the current merchant view");
 
-  await dialog.getByRole("option", { name: /Second Test Sword/i }).click();
+  await dialog.getByRole("option", { name: /Second Test Sword/i, selected: true }).waitFor();
   const buyThree = dialog.getByRole("button", { name: "Buy for 3 gp", exact: true });
   missingOnce = true;
   await buyThree.click();
@@ -243,7 +252,7 @@ try {
   assert.equal(qty(secondItem), 2);
   sql("UPDATE public.characters SET storefront_enabled=true WHERE id=" + q(second));
   await dialog.getByRole("button", { name: "Refresh shop" }).click();
-  await dialog.getByRole("option", { name: /Second Test Sword/i }).click();
+  await dialog.getByRole("option", { name: /Second Test Sword/i, selected: true }).waitFor();
   dropPurchase = true;
   await buyThree.click();
   await dialog.getByText(/Purchase outcome is unknown/).waitFor();
@@ -259,7 +268,7 @@ try {
   // The old authenticated request can commit, but a replacement actor must
   // receive neither its result nor its delivery.
   await open(second);
-  await dialog.getByRole("option", { name: /Second Test Sword/i }).click();
+  await dialog.getByRole("option", { name: /Second Test Sword/i, selected: true }).waitFor();
   const purchaseHold = holdOnce("/rest/v1/rpc/buy_from_merchant");
   const authTab = await context.newPage();
   try {
@@ -270,6 +279,7 @@ try {
   } finally {
     purchaseHold.release();
   }
+  await afterDelivery(purchaseHold);
   assert.equal(purchases, 5);
   assert.equal(wallet(buyer), 20);
   assert.equal(wallet(other), -1);
@@ -291,8 +301,9 @@ try {
   } finally {
     priorSessionWallet.release();
   }
+  await afterDelivery(priorSessionWallet);
   assert.equal(await dialog.getByText("∞ gp", { exact: true }).count(), 0);
-  const logoutWallet = holdOnce("/rest/v1/rpc/wallet_get");
+  const logoutWallet = holdOnce("/rest/v1/rpc/wallet_get", { allowNavigationCancel: true });
   try {
     await dialog.getByRole("button", { name: "Refresh shop" }).click();
     await waitForHolds(logoutWallet);
@@ -302,6 +313,7 @@ try {
   } finally {
     logoutWallet.release();
   }
+  await waitForHolds({ ready: logoutWallet.delivered });
   await authTab.close();
   assert.equal(await dialog.count(), 0);
   console.log("PASS C33-COMMERCE-SESSION old submitted purchase delivered to its original buyer, actor switch, same-actor reauthentication and logout isolated");
