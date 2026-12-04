@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `9a476f6032fd3b26400f70fcb23300fc646ce277` |
+| Exact source commit represented by this archive snapshot | `409a93c5c81ad821259a3ee85cb8f1e6ab16d626` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): record signed browser delete rejection receipt |
+| Last source commit title | docs(c34): cross-reference existing NPC delete trigger coverage |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
