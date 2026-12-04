@@ -21,6 +21,36 @@ GRANT SELECT(id,role) ON public.user_profiles TO authenticated;
 CREATE POLICY canonical_inventory_own_role ON public.user_profiles
  FOR SELECT TO authenticated USING (id = (SELECT auth.uid()));
 
+CREATE OR REPLACE FUNCTION public.c34_game_manager_capabilities_research_v1()
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path TO 'pg_catalog','public','auth'
+AS $t31_role$
+DECLARE v_role text; v_manager boolean;
+BEGIN
+ IF auth.uid() IS NULL THEN
+  RAISE EXCEPTION 'Signed actor required' USING errcode='42501';
+ END IF;
+ SELECT role INTO v_role FROM public.user_profiles WHERE id=auth.uid();
+ v_role := coalesce(v_role,'');
+ v_manager := v_role IN ('admin','gm','dm');
+ RETURN jsonb_build_object(
+  'role',v_role,
+  'canEditMerchantStock',v_manager,
+  'canSetPlayerGold',v_manager,
+  'canEditWorldTravel',v_manager,
+  'canReadNpcDossier',v_manager,
+  'canEditCharacterPrivacy',v_manager,
+  'canManageNpcPlayers',v_manager,
+  'canManageCharacterInventory',v_manager
+ );
+END;
+$t31_role$;
+REVOKE ALL ON FUNCTION public.c34_game_manager_capabilities_research_v1()
+ FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.c34_game_manager_capabilities_research_v1()
+ TO authenticated;
+
+
 CREATE TABLE private.c34_t46_progression_discoveries (
  character_id uuid NOT NULL REFERENCES public.characters(id) ON DELETE CASCADE,
  viewer_user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,

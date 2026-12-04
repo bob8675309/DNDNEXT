@@ -40,6 +40,7 @@ async function actor(role, name) {
   const { user } = success(await api.auth.signInWithPassword({ email, password }));
   sql("INSERT INTO public.user_profiles VALUES (" + lit(user.id) + "," + lit(role) + ");" +
     "INSERT INTO public.players(user_id,name) VALUES (" + lit(user.id) + "," + lit(name) + ");");
+  assert.equal(success(await api.rpc("c34_game_manager_capabilities_research_v1")).role, role);
   return { api, email, password, id: user.id };
 }
 
@@ -87,18 +88,22 @@ const cancelled = await reward("Canonical cancelled sword");
 const merchantItem = await reward("Canonical merchant sword", { id: merchant }, "merchant");
 const { chromium } = createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT, "inventory-anchor.cjs"))("playwright-core");
 const browser = await chromium.launch({ executablePath: process.env.FORGE_BROWSER_CHROME, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-const errors = [], offsite = [], requests = [];
+const errors = [], offsite = [], requests = [], failedReads = [];
 let holdResponse;
 let step = "browser login";
 let observedPage;
 process.on("uncaughtExceptionMonitor", error => {
-  console.error("Inventory witness " + step + " at " + (observedPage?.url() || "(before navigation)") + ": " + error.message);
+  console.error("Inventory witness " + step + " at " + (observedPage?.url() || "(before navigation)") + ": " + error.message + "\nRecent loopback errors: " + JSON.stringify(failedReads.slice(-8)));
 });
 
 async function context() {
   const context = await browser.newContext({ serviceWorkers: "block" });
   const page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
+  page.on("response", response => {
+    const url = new URL(response.url());
+    if (url.origin === origin && response.status() >= 400) failedReads.push([response.status(), url.pathname]);
+  });
   page.on("request", request => {
     const url = new URL(request.url());
     if (url.origin === origin) requests.push([request.method(), url.pathname]);
