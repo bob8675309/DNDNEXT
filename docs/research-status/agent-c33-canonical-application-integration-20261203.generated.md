@@ -5,22 +5,25 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `8df9cff859ff26d65c93e4bc5489246cb49171a5` |
+| Exact source commit represented by this archive snapshot | `67c8595cb0e1dc930891cdada86ab20d6456e597` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Record signed canonical Inventory writer acceptance and cutover dependencies |
-| Files changed relative to main | 63 (54 non-docs; 9 docs) |
-| Last source commit | 4 files (0 non-docs; 4 authored docs) |
+| Last source commit title | Integrate disposable canonical merchant settlement with original source and signed fixture |
+| Files changed relative to main | 66 (57 non-docs; 9 docs) |
+| Last source commit | 7 files (7 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
-- `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `components/C33NpcProfileHost.js`
+- `components/MerchantPanel.js`
+- `scripts/integration/c33-canonical/install-merchant-source.mjs`
+- `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
+- `utils/c33ProfileCandidate.js`
+- `utils/useC33MerchantCommerce.js`
 
 ## Research-branch change inventory versus main
 
@@ -59,12 +62,14 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
+- `scripts/integration/c33-canonical/install-merchant-source.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
 - `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
+- `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
 - `scripts/integration/c33-canonical/mount-forge-next.mjs`
 - `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 - `scripts/integration/c33-canonical/profile-browser.mjs`
@@ -72,9 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/story-browser.mjs`
 - `scripts/integration/c33-canonical/test-inventory-commands.mjs`
 - `scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs`
-- `scripts/integration/c33-canonical/verify-print-model.mjs`
-- `scripts/test_p1_3_npc_profile_safe_local_auth.mjs`
-- … 13 more
+- … 16 more
 
 ## Forge source and authenticated evidence (branch-local only)
 

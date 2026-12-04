@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-04T19:01:55Z | research/c34-clean-main-privacy-forge-joint-source-20261112 (4d6789f14d882ce8efa14a85bbcbf5c9abc9365b) | 28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a |
+| 2026-12-04T19:13:20Z | agent/c33-canonical-application-integration-20261203 (67c8595cb0e1dc930891cdada86ab20d6456e597) | 28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a |
 
 ## Exact PR heads and latest captured GitHub Actions
 
