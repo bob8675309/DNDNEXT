@@ -5,27 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `2b2e14f12c6fa6601b5e4fcff86048ab8c74638b` |
+| Exact source commit represented by this archive snapshot | `242ee8ddcd1a8e628f89a3967bf1d936487ade38` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Connect canonical Forge to disposable private Story and signed replay |
+| Last source commit title | Keep standalone Forge bundles flag-safe and preserve signed runner bytes |
 | Files changed relative to main | 53 (46 non-docs; 7 docs) |
-| Last source commit | 9 files (8 non-docs; 1 authored docs) |
+| Last source commit | 3 files (3 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-forge-story.yml`
-- `components/NewNpcModalV3.js`
-- `components/NewNpcModalV3Refined.js`
-- `components/NpcForgeStepContent.js`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
-- `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
-- `scripts/integration/c33-canonical/mount-forge-next.mjs`
 - `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
-- `scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs`
+- `utils/c33ProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
