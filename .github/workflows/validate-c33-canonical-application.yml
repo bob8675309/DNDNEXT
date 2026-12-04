@@ -7,12 +7,15 @@ on:
     paths:
       - '.github/workflows/validate-c33-canonical-application.yml'
       - 'components/CreatorBackstoryPanel.js'
+      - 'components/MerchantPanel.js'
+      - 'components/character/AdminCharacterPermissionsPanel.js'
       - 'components/C33*.js'
       - 'components/c34/DiscoveredProgressionIntel.jsx'
       - 'components/CharacterSheetPanel.js'
       - 'components/PlayerCharacterProfilePanelUnified.js'
       - 'pages/npcs.js'
       - 'utils/c33ProfileCandidate.js'
+      - 'utils/c33ManagerWrite.js'
       - 'utils/c34/*ProfileCandidate.mjs'
       - 'scripts/integration/c33-canonical/**'
       - 'scripts/test_p1_3_npc_profile_safe_local_auth.mjs'
@@ -99,11 +102,17 @@ jobs:
           curl --silent --max-time 2 --output /dev/null http://127.0.0.1:3173/__c33_canonical_story
           export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
           export C33_PLAYWRIGHT_MODULE="$RUNNER_TEMP/c33-browser/node_modules/playwright-core/index.mjs"
-          node scripts/integration/c33-canonical/story-browser.mjs
-          echo '::notice title=C3.3 mounted Story::Next.js and Chromium passed C33-CANON-01–03 and C33-READ-01–05 with genuine GoTrue and no unexpected browser errors or origins.'
+          node scripts/integration/c33-canonical/story-browser.mjs | tee "$RUNNER_TEMP/c33-canonical/mounted.out"
+          for witness in C33-CANON-{01..03} C33-READ-{01..05} C33-WRITE-{01..04} C33-PRINT-01 C33-SHOP-01; do
+            grep -q "PASS ${witness}[: ]" "$RUNNER_TEMP/c33-canonical/mounted.out" ||
+              { echo "::error title=C3.3 missing mounted witness::${witness}"; exit 1; }
+          done
+          grep -Fq 'C3.3 browser isolation::No unexpected browser origins or uncaught errors.' "$RUNNER_TEMP/c33-canonical/mounted.out"
+          echo '::notice title=C3.3 mounted acceptance::All eight retained and six added mounted browser witnesses passed with genuine GoTrue.'
           {
             echo 'Original signed V00–V24 passed with expected V00 baseline held.'
             echo 'Canonical Next Creator Story passed C33-CANON-01–03.'
+            echo 'Full manager and merchant acceptance passed C33-WRITE-01–04, C33-PRINT-01 and C33-SHOP-01.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Stop and verify disposable service cleanup
         if: always()
