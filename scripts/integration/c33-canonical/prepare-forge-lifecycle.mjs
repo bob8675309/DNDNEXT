@@ -74,7 +74,14 @@ function excerpt(first, last) {
   return source.slice(start, end);
 }
 const reads = [
-  "BEGIN;\n",
+  `BEGIN;
+ALTER TABLE public.locations ADD COLUMN name text;
+ALTER TABLE public.locations ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.locations FROM PUBLIC, anon, authenticated;
+GRANT SELECT(id,name) ON public.locations TO authenticated;
+CREATE POLICY canonical_forge_location_names ON public.locations
+ FOR SELECT TO authenticated USING (true);
+`,
   excerpt("CREATE TABLE public.user_profiles", "CREATE OR REPLACE FUNCTION private.current_user_is_admin"),
   "ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;\n" +
     "GRANT SELECT(id,role) ON public.user_profiles TO authenticated;\n" +
