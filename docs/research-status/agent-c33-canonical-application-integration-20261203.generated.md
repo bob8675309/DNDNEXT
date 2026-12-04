@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5a99776fa3d9d24ebdaa24cab389e2dc3a7605ff` |
+| Exact source commit represented by this archive snapshot | `188471c7e2acfb30eeaa4edad06d6dcc2a175550` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Exercise original shop option controls and in-session wallet revocation |
+| Last source commit title | Verify selected shop stock and wait for released signed responses |
 | Files changed relative to main | 66 (57 non-docs; 9 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
