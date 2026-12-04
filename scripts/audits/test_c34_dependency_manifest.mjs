@@ -919,17 +919,20 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      assert.ok(jointDeclaredPins.some(pin => pin.path === file), 'Unpinned joint fixture read: ' + file);
      return readFileSync(join(dir, file));
    };
+   const expectedPaths = jointDeclaredPins.map(pin => pin.path);
    assert.deepEqual(verifyOriginalJointDependencies(read), verifyOriginalJointDependencies());
-   assert.deepEqual(reads, jointDeclaredPins.map(pin => pin.path));
-   reads.length = 0;
-   const first = jointDeclaredPins[0].path;
-   assert.throws(() => verifyOriginalJointDependencies(file => {
-     const input = read(file);
-     return file === first ? Buffer.concat([input, Buffer.from('-- changed\n')]) : input;
-   }), /signed fixture\/source drift/);
-   assert.deepEqual(reads, [first]);
-   console.log('Pinned joint validator matched default and injected readers across ' + jointDeclaredPins.length +
-     ' paths; injected drift stopped after one read');
+   assert.deepEqual(reads, expectedPaths);
+   for (const expectedTrace of [expectedPaths.slice(0, 1), expectedPaths]) {
+     reads.length = 0;
+     const driftPath = expectedTrace.at(-1);
+     assert.throws(() => verifyOriginalJointDependencies(file => {
+       const input = read(file);
+       return file === driftPath ? Buffer.concat([input, Buffer.from('-- changed\n')]) : input;
+     }), error => error.message.split('\n', 1)[0] === 'C34 signed fixture/source drift: ' + driftPath);
+     assert.deepEqual(reads, expectedTrace);
+   }
+   console.log('Pinned joint validator matched both readers across ' + expectedPaths.length +
+     ' paths and rejected first and final input drift at the expected read');
    assert.notEqual(run(['unexpected']).status,0);
    const target=join(dir,jointDeclaredPins[0].path);
    writeFileSync(target,'synthetic drift');

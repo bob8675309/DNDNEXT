@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, joint validator final input drift
+
+The injected reader rejected byte drift at the final path after reading all 33 inputs in order. First-input rejection and default-reader parity also passed. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify that the joint validator rejects a non-Buffer injected input.
+
 ## 2026-12-04 Central — Agent B Cloud, joint validator input sources
 
 The pinned source contract injects a repository-rooted reader. In the isolated fixture, that reader matched the default result across all 33 pinned paths, and drift at the first path stopped the audit after one read. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
