@@ -765,6 +765,24 @@ function assessResearchCompletion(evidence) {
  }
  assert.equal(assessResearchCompletion(null).missing.length,5);
  assert.equal(assessResearchCompletion(Object.create(complete)).missing.length,5);
+ const boundaryTree = observedSourceRoots.map(({ path, blob }) => ({ path, blob, mode: '100644' }));
+ const boundaryManifest = verifyManifest({
+   ...fixture,
+   tree: [...boundaryTree, fixture.tree.find(entry => entry.path === census)],
+   roots: boundaryTree.map(entry => entry.path),
+   nodes: observedBoundaryNodes(boundaryTree),
+ });
+ assert.deepEqual(assessResearchCompletion({
+   ...complete,
+   candidateDependencyClosure: boundaryManifest.closureProven,
+ }), {
+   missing: ['candidateDependencyClosure'],
+   readyForOwnerReview: false,
+   bypassAuthorized: false,
+   recommendation: 'full',
+   signedAccepted: false,
+ });
+ console.log('Issue #389 disposition: pinned source roots with unresolved inputs require full validation');
  console.log('Finite research disposition model passed; no live bypass authorized');
 }
 

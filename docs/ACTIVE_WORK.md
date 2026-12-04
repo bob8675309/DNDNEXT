@@ -1,3 +1,11 @@
+## 2026-12-03 Central — Agent B Cloud, Issue #389 closure criterion
+
+The existing native receipt tests cover changed paths and their before and after tree identities. The new executable check feeds the unresolved signed source-root manifest into the Issue #389 disposition model. It requires full validation even when every other criterion is assumed satisfied in the fixture. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison.
+
+Runtime closure needs a revision-bound inventory of transitive imports, parameterized file reads and directory traversal, generated inputs and subprocess entry points across the signed workflow, fixture generators and path-based build. The required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to enumerate and pin the repository-relative input paths for one parameterized validator and test omission against its independently verified inventory.
+
 ## 2026-12-03 Central — Agent B Cloud, swapped raw Git blob pairs
 
 Swapped the two valid before and after blob pairs in the native two-file raw diff. Paths and record count stayed fixed. The independently collected tree entries retained their original blob IDs, and receipt agreement rejected the swap. Node 22.23.5 passed the manifest suite and the pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
