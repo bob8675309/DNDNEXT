@@ -11,3 +11,14 @@ function disposableProfileEnabled() {
 }
 
 export const c33ProfileCandidate = disposableProfileEnabled();
+
+function disposableInventoryWriterEnabled() {
+  try {
+    return c33ProfileCandidate && process.env.NEXT_PUBLIC_C33_INVENTORY_WRITER === "disposable";
+  } catch (error) {
+    if (error instanceof ReferenceError) return false;
+    throw error;
+  }
+}
+
+export const c33InventoryWriterCandidate = disposableInventoryWriterEnabled();

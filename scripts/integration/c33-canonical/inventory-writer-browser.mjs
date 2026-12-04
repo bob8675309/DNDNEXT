@@ -1,0 +1,232 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { createClient } from "@supabase/supabase-js";
+
+const origin = "http://127.0.0.1:54321";
+const next = "http://127.0.0.1:3175";
+for (const [key, value] of Object.entries({
+  GITHUB_ACTIONS: "true", PGHOST: "127.0.0.1", PGPORT: "54322", PGDATABASE: "postgres",
+  DNDNEXT_TRANCHE10D_URL: origin, NEXT_PUBLIC_C33_INVENTORY_WRITER: "disposable",
+})) assert.equal(process.env[key], value, key);
+const sql = input => execFileSync("psql", ["-XqAt", "-v", "ON_ERROR_STOP=1"], { input, encoding: "utf8" }).trim();
+const lit = value => "'" + String(value).replaceAll("'", "''") + "'";
+const success = response => { assert.ifError(response.error); return response.data; };
+const policy = () => sql("SELECT jsonb_agg(to_jsonb(p) ORDER BY policyname) FROM pg_policies p WHERE tablename='inventory_items';");
+assert.match(sql("SHOW server_version"), /^17\./);
+assert.equal(JSON.parse(policy()).length, 4);
+assert.equal(sql("SELECT to_regprocedure('public.c34_b14_p14_dispatch_batch_intent_v1(uuid,uuid[],text,text,text,text)') IS NOT NULL"), "t");
+const beforePolicies = policy();
+const rows = (table, filter = "true") => JSON.parse(sql(
+  "SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text), '[]') FROM " + table + " t WHERE " + filter));
+const item = id => rows("public.inventory_items", "id=" + lit(id))[0];
+
+async function actor(role, name) {
+  const api = createClient(origin, process.env.DNDNEXT_TRANCHE10D_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const email = "c33-inventory-" + randomUUID() + "@example.invalid";
+  const password = randomUUID() + "-G7!";
+  success(await api.auth.signUp({ email, password }));
+  const { user } = success(await api.auth.signInWithPassword({ email, password }));
+  sql("INSERT INTO public.user_profiles VALUES (" + lit(user.id) + "," + lit(role) + ");" +
+    "INSERT INTO public.players(user_id,name) VALUES (" + lit(user.id) + "," + lit(name) + ");");
+  return { api, email, password, id: user.id };
+}
+
+const owner = await actor("player", "Canonical Inventory owner");
+const recipient = await actor("player", "Canonical Inventory recipient");
+const gm = await actor("gm", "Canonical Inventory GM");
+const npc = randomUUID();
+const merchant = randomUUID();
+sql("INSERT INTO public.characters(id,name,kind,is_hidden,state) VALUES (" + lit(npc) +
+  ",'Canonical consent companion','npc',false,'resting'), (" + lit(merchant) +
+  ",'Canonical equipment merchant','merchant',false,'resting');" +
+  "INSERT INTO public.character_permissions(character_id,user_id,can_control) VALUES (" + lit(npc) + "," + lit(owner.id) + ");");
+const intent = {
+  p_payload: { name: "Canonical Inventory Forge fighter", creation_request_id: randomUUID(), secret: null,
+    sheet: { classKey: "fighter", level: 1, startingEquipmentSelections: { mode: "package", classOption: "A", ruleset: "vanilla" } } },
+  p_spell_choices: [], p_magic_selections: [], p_private_backstory: "Fictional Inventory runner Story",
+};
+const create = () => owner.api.rpc("create_player_character_with_private_backstory_v1", intent);
+const character = success(await create());
+assert.match(character, /^[0-9a-f-]{36}$/);
+const gear = rows("public.inventory_items", "owner_type='character' AND owner_id=" + lit(character));
+assert.equal(gear.length, 1);
+const [dagger] = gear;
+const untouched = [
+  "characters", "character_sheets", "character_backstory_secrets", "character_permissions", "character_stock",
+  "character_currency", "character_progression", "character_level_events",
+].map(name => "public." + name).concat([
+  "private.character_creator_attribution", "private.player_creation_intent_reservations_v1",
+]);
+const protectedState = () => untouched.map(table => rows(table));
+const baseline = protectedState();
+
+async function reward(name, receiver = owner, kind = "player") {
+  const data = { owner_type: kind, owner_id: receiver.id, item_id: randomUUID(),
+    item_name: name, item_type: "Weapon", is_equipped: false, quantity: 1,
+    card_payload: { name, item_type: "Weapon" } };
+  if (kind === "player") data.user_id = receiver.id;
+  return success(await gm.api.from("inventory_items").insert(data).select("id").single()).id;
+}
+const accountGear = await reward("Canonical account sword");
+const bulkOne = await reward("Canonical batch sword");
+const bulkTwo = await reward("Canonical batch shield");
+const declined = await reward("Canonical declined sword");
+const cancelled = await reward("Canonical cancelled sword");
+const merchantItem = await reward("Canonical merchant sword", { id: merchant }, "merchant");
+const { chromium } = createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT, "inventory-anchor.cjs"))("playwright-core");
+const browser = await chromium.launch({ executablePath: process.env.FORGE_BROWSER_CHROME, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+const errors = [], offsite = [], requests = [];
+let holdResponse;
+async function context() {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => {
+    const url = new URL(request.url());
+    if (url.origin === origin) requests.push([request.method(), url.pathname]);
+  });
+  await context.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (holdResponse && url.origin === origin && url.pathname.endsWith("/" + holdResponse.rpc)) {
+      const current = holdResponse;
+      holdResponse = undefined;
+      const response = await route.fetch({ maxRedirects: 0 });
+      current.onHit();
+      await current.release;
+      return route.fulfill({ response });
+    }
+    if (url.origin === next || url.origin === origin) return route.continue();
+    if (!(url.origin === "https://cdn.jsdelivr.net" && url.pathname.startsWith("/npm/bootstrap@5.3.2/dist/"))) offsite.push(url.origin);
+    return route.abort();
+  });
+  return page;
+}
+async function signIn(page, who) {
+  await page.goto(next + "/__c33_inventory_signin");
+  await page.getByLabel("Fixture email").fill(who.email);
+  await page.getByLabel("Fixture password").fill(who.password);
+  await page.getByRole("button", { name: "Start fixture session" }).click();
+  await page.locator("output").getByText(who.id, { exact: true }).waitFor();
+}
+async function show(page, type, id) {
+  await page.goto(next + "/inventory?ownerType=" + type + "&ownerId=" + id);
+  await page.getByRole("heading", { name: "Inventory List", exact: true }).waitFor();
+}
+const itemCard = (page, name) => page.locator(".row.g-3 > div").filter({
+  has: page.getByText(name, { exact: true }),
+});
+const status = (page, value) => page.getByRole("status").filter({ hasText: "Transfer " + value });
+async function send(page, name, target) {
+  await page.getByRole("combobox", { name: "Send " + name, exact: true }).selectOption(target);
+  await status(page, "pending").waitFor();
+}
+try {
+  const playerPage = await context(), gmPage = await context(), recipientPage = await context();
+  await signIn(playerPage, owner);
+  await signIn(gmPage, gm);
+  await signIn(recipientPage, recipient);
+  await show(playerPage, "player", owner.id);
+  const accountCard = itemCard(playerPage, "Canonical account sword");
+  await accountCard.getByRole("button", { name: "Equip", exact: true }).click();
+  await accountCard.getByRole("button", { name: "Equipped", exact: true }).waitFor();
+  assert.equal(item(accountGear).is_equipped, true);
+  await accountCard.getByRole("button", { name: "Equipped", exact: true }).click();
+  await accountCard.getByRole("button", { name: "Equip", exact: true }).waitFor();
+  assert.equal(item(accountGear).equip_slot, null);
+  playerPage.once("dialog", dialog => dialog.accept());
+  await accountCard.getByRole("button", { name: "Delete" }).click();
+  await accountCard.waitFor({ state: "detached" });
+  assert.equal(item(accountGear), undefined);
+
+  await show(gmPage, "merchant", merchant);
+  const merchantCard = itemCard(gmPage, "Canonical merchant sword");
+  gmPage.once("dialog", dialog => dialog.accept());
+  await merchantCard.getByRole("button", { name: "Delete" }).click();
+  await merchantCard.waitFor({ state: "detached" });
+  assert.equal(item(merchantItem), undefined);
+  console.log("PASS C33-INVENTORY-ORDINARY account equipment and account/merchant deletion readback");
+
+  await show(playerPage, "character", character);
+  await playerPage.getByRole("button", { name: "Open Profile", exact: true }).click();
+  const profile = playerPage.getByRole("region", { name: "Canonical character profile" });
+  await profile.getByRole("heading", { name: "Canonical Inventory Forge fighter", exact: true }).waitFor();
+  await profile.getByRole("button", { name: "Close", exact: true }).click();
+  await send(playerPage, dagger.item_name, "npc:" + npc);
+  assert.deepEqual(item(dagger.id), dagger);
+  await show(gmPage, "npc", npc);
+  await gmPage.getByRole("button", { name: "Accept offer" }).click();
+  const npcCard = itemCard(gmPage, dagger.item_name);
+  await npcCard.getByRole("button", { name: "Equip", exact: true }).waitFor();
+  await playerPage.getByRole("button", { name: "Refresh transfer status" }).click();
+  await status(playerPage, "accepted").waitFor();
+  assert.deepEqual([item(dagger.id).owner_type, item(dagger.id).owner_id], ["npc", npc]);
+  await npcCard.getByRole("button", { name: "Equip", exact: true }).click();
+  await npcCard.getByRole("button", { name: "Equipped", exact: true }).waitFor();
+  assert.equal(item(dagger.id).is_equipped, true);
+  console.log("PASS C33-INVENTORY-FORGE Story-wrapped starting gear, real Profile, consent acceptance and NPC P7 equipment");
+
+  await show(playerPage, "player", owner.id);
+  const cancelBefore = item(cancelled), declineBefore = item(declined);
+  await send(playerPage, "Canonical cancelled sword", "npc:" + npc);
+  await playerPage.getByRole("button", { name: "Cancel offer" }).click();
+  await status(playerPage, "cancelled").waitFor();
+  assert.deepEqual(item(cancelled), cancelBefore);
+  await send(playerPage, "Canonical declined sword", "npc:" + npc);
+  await show(gmPage, "npc", npc);
+  await gmPage.getByRole("button", { name: "Decline offer" }).click();
+  await gmPage.getByRole("button", { name: "Decline offer" }).waitFor({ state: "detached" });
+  await playerPage.getByRole("button", { name: "Refresh transfer status" }).click();
+  await status(playerPage, "declined").waitFor();
+  assert.deepEqual(item(declined), declineBefore);
+  console.log("PASS C33-INVENTORY-CONSENT terminal cancel/decline leave the original rows unchanged");
+
+  await itemCard(playerPage, "Canonical batch sword").getByRole("checkbox").check();
+  await itemCard(playerPage, "Canonical batch shield").getByRole("checkbox").check();
+  await playerPage.locator("select").filter({ has: playerPage.getByRole("option", { name: /move selected to/i }) })
+    .selectOption("player:" + recipient.id);
+  await playerPage.getByRole("button", { name: "Move", exact: true }).click();
+  await status(playerPage, "accepted").waitFor();
+  await show(recipientPage, "player", recipient.id);
+  await itemCard(recipientPage, "Canonical batch sword").waitFor();
+  await itemCard(recipientPage, "Canonical batch shield").waitFor();
+  for (const id of [bulkOne, bulkTwo]) assert.equal(item(id).user_id, recipient.id);
+  console.log("PASS C33-INVENTORY-BATCH atomic account transfer and independently signed destination readback");
+
+  // Hold a real successful response while changing the browser actor and owner.
+  await show(gmPage, "npc", npc);
+  let hit, release;
+  const received = new Promise(resolve => { hit = resolve; });
+  const delay = new Promise(resolve => { release = resolve; });
+  holdResponse = { rpc: "c34_b14_p7_set_npc_equipment_v1", onHit: hit, release: delay };
+  await itemCard(gmPage, dagger.item_name).getByRole("button", { name: "Equipped", exact: true }).click();
+  try {
+    await Promise.race([received, new Promise((_, reject) => {
+      const timeout = setTimeout(() => reject(Error("No original equip response to hold")), 12000);
+      timeout.unref();
+    })]);
+    const otherTab = await gmPage.context().newPage();
+    await signIn(otherTab, recipient);
+    await gmPage.getByText("You do not have permission to view this inventory.", { exact: true }).waitFor();
+    await otherTab.close();
+  } finally {
+    release();
+  }
+  await show(gmPage, "player", recipient.id);
+  await itemCard(gmPage, "Canonical batch sword").waitFor();
+  assert.equal(await itemCard(gmPage, dagger.item_name).count(), 0);
+  assert.equal(item(dagger.id).is_equipped, false);
+  assert.deepEqual(protectedState(), baseline);
+  assert.equal(policy(), beforePolicies);
+  assert.deepEqual(errors, []);
+  assert.deepEqual(offsite, []);
+  assert.ok(!requests.some(([, name]) => /transfer_inventory_item_v1|dispatch_batch_intent_v1$/.test(name) &&
+    !name.endsWith("c34_b14_p14_dispatch_batch_intent_v1")));
+  console.log("PASS C33-INVENTORY-ISOLATION actor/owner switch during delayed P7 response, protected rows, four policies and zero legacy transfers");
+} finally {
+  await browser.close();
+}

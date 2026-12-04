@@ -1,0 +1,149 @@
+name: Validate canonical Inventory writers and consent
+
+on:
+  push:
+    branches: [agent/c33-canonical-application-integration-20261203]
+    paths:
+      - '.github/workflows/validate-c33-canonical-inventory-writers.yml'
+      - 'pages/inventory.js'
+      - 'utils/c33*'
+      - 'scripts/integration/c33-canonical/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage4-and-mounted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_TRANCHE10D_CONFIRM: DISPOSABLE_10D_PG17_ONLY
+      DNDNEXT_TRANCHE10D_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Prepare exact read-only source trees
+        run: |
+          set -euo pipefail
+          research=b05e5af6d4baecc423c787de4c6144019c7e69f7
+          held=ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          project="$RUNNER_TEMP/canonical-inventory"
+          fixture="$project/research"
+          original="$project/held"
+          git fetch --no-tags --depth=1 origin "$research" "$held" 6784dd80ac4d1003af73aff00352f1f2af8cfdbb
+          mkdir -p "$project"
+          for pair in "$fixture:$research" "$original:$held"; do
+            git worktree add --detach "${pair%:*}" "${pair#*:}"
+            test "$(git -C "${pair%:*}" rev-parse HEAD)" = "${pair#*:}"
+          done
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$fixture/node_modules"
+          {
+            echo "INVENTORY_PROJECT=$project"
+            echo "INVENTORY_FIXTURE=$fixture"
+            echo "INVENTORY_HELD=$original"
+          } >> "$GITHUB_ENV"
+          cd "$fixture"
+          node scripts/audits/verify_forge_tranche10d.mjs sources "$original"
+          node scripts/audits/verify_forge_tranche10e_plan.mjs
+      - name: Configure and start disposable PostgreSQL 17 and Auth
+        run: |
+          mkdir -p "$INVENTORY_PROJECT/stack/supabase"
+          cat > "$INVENTORY_PROJECT/stack/supabase/config.toml" <<'TOML'
+          project_id = "c33-canonical-inventory-writers"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+          cd "$INVENTORY_PROJECT/stack"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.120.0 status -o env > "$INVENTORY_PROJECT/auth.env"
+      - name: Run original 10D through 10F signed sequence
+        env:
+          DNDNEXT_TRANCHE10E_CONFIRM: AFTER_VERIFIED_DISPOSABLE_STAGE4_ONLY
+          DNDNEXT_TRANCHE10F_ASSIGNMENT_CONFIRM: DISPOSABLE_AFTER_STAGE4_10E
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C34_LOCAL_URL: http://127.0.0.1:54321
+          C34_P14_SIGNED_CONFIRM: P14_STATUS_LOCAL_SIGNED_ONLY
+          C34_P16_SIGNED_CONFIRM: P16_NO_BYPASS_DISPOSABLE_PG17_ONLY
+          C34_P18_SIGNED_CONFIRM: P18_CHARACTER_INSERT_DISPOSABLE_PG17_ONLY
+          DNDNEXT_TRANCHE10F_JOINT_CONFIRM: AFTER_ORIGINAL_P14_DISPOSABLE_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_C34_LOCAL_ANON_KEY="$ANON_KEY"
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$FORGE_BROWSER_CHROME"
+          npm install --prefix "$FORGE_BROWSER_TOOL_ROOT" --no-audit --no-fund --no-save --package-lock=false esbuild@0.25.12 playwright-core@1.56.1
+          cd "$INVENTORY_FIXTURE"
+          node scripts/integration/tranche10d/signed.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/10d.out"
+          node scripts/audits/verify_forge_tranche10d.mjs markers "$INVENTORY_PROJECT/10d.out"
+          node scripts/integration/tranche10e/signed.mjs "$INVENTORY_HELD"
+          node scripts/integration/tranche10f/assignment.mjs
+          node scripts/integration/tranche10f/offer_lifecycle.mjs
+          node scripts/integration/tranche10f/mounted_assignment.mjs
+          node scripts/integration/tranche10f/original_batch_status.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/p14.out"
+          for marker in LOCAL BULK-PENDING BULK-TERMINAL SINGLE UNMAPPED-RED PLAYER REVOKE GM-CANCEL-RACE ATOMIC CONCURRENT-PARITY SIGNED; do
+            grep -q "^PASS P14-$marker:" "$INVENTORY_PROJECT/p14.out"
+          done
+          grep -q '^PASS TR10F-P14-PRESERVATION:' "$INVENTORY_PROJECT/p14.out"
+          node scripts/integration/tranche10f/joint_consent_creation.mjs "$INVENTORY_HELD" | tee "$INVENTORY_PROJECT/10f.out"
+          for marker in OVERLAYS FORGE GIFT BATCH PRESERVATION; do
+            grep -q "^PASS TR10F-JOINT-$marker:" "$INVENTORY_PROJECT/10f.out"
+          done
+      - name: Exercise the actual Next Inventory page
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/inventory-writer-read-fixture.sql
+          route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3175 > "$INVENTORY_PROJECT/next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3175/__c33_inventory_signin
+          node scripts/integration/c33-canonical/inventory-writer-browser.mjs | tee "$INVENTORY_PROJECT/mounted.out"
+          for marker in ORDINARY FORGE CONSENT BATCH ISOLATION; do
+            grep -q "^PASS C33-INVENTORY-$marker" "$INVENTORY_PROJECT/mounted.out"
+          done
+          echo '::notice title=Canonical Inventory mounted::Account/NPC/merchant equipment and ownership, Forge offer, manager accept/decline, sender cancel, account batch and actor isolation passed.'
+      - name: Verify cleanup and source preservation
+        if: always() && env.INVENTORY_PROJECT != ''
+        run: |
+          set -euo pipefail
+          if [[ -f "$INVENTORY_PROJECT/stack/supabase/config.toml" ]]; then
+            (cd "$INVENTORY_PROJECT/stack" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-canonical-inventory-writers --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-canonical-inventory-writers --format '{{.Name}}')"
+          fi
+          for tree in "$INVENTORY_FIXTURE" "$INVENTORY_HELD"; do
+            git -C "$tree" diff --exit-code HEAD
+            git worktree remove --force "$tree"
+          done
+          rm -r "$INVENTORY_PROJECT"
+          test ! -e "$INVENTORY_PROJECT" && test ! -e "$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          echo '::notice title=Canonical Inventory teardown::Services, volumes, temporary route and source trees removed.'

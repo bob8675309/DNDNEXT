@@ -8,10 +8,10 @@
 // - players with entries in `npc_permissions` may view/manage NPC inventories (inventory permissions)
 // - merchants are admin-only unless you extend permissions.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useC33Actor } from "@/components/C33NpcProfileHost";
-import { c33ProfileCandidate } from "@/utils/c33ProfileCandidate";
+import { c33InventoryWriterCandidate, c33ProfileCandidate } from "@/utils/c33ProfileCandidate";
 import { openNpcProfile } from "@/utils/npcProfileOverlay";
 import { readTownGameManagerCapabilitiesCandidate } from "@/utils/c34/t31GameManagerRoleProfileCandidate.mjs";
 import { NPC_UUID_RE } from "@/utils/c34/readNonMapNpcProfileCandidate.mjs";
@@ -22,6 +22,10 @@ import EquipmentDiagram, { EQUIPMENT_SLOTS, inferEquipmentSlot } from "@/compone
 import OfferTradeButton from "@/components/OfferTradeButton";
 import TradeRequestsPanel from "@/components/TradeRequestsPanel";
 import useWallet from "@/utils/useWallet";
+import {
+  deleteCanonicalInventoryItem, inventoryActorClient, inventoryRpc, safeSendTargets, sendInventoryIntent,
+  setCanonicalEquipment,
+} from "@/utils/c33InventoryCommands.mjs";
 
 
 const OWNER_TYPES = ["player", "npc", "merchant"];
@@ -30,10 +34,10 @@ export default function InventoryPage() {
   const router = useRouter();
   const actorId = useC33Actor(c33ProfileCandidate);
   const key = c33ProfileCandidate ? JSON.stringify([actorId, router.query.ownerType, router.query.ownerId]) : "legacy";
-  return <InventoryView key={key} />;
+  return <InventoryView key={key} actorId={actorId} />;
 }
 
-function InventoryView() {
+function InventoryView({ actorId }) {
   const router = useRouter();
   const { isReady, query } = router;
 
@@ -68,6 +72,16 @@ function InventoryView() {
   const [merchants, setMerchants] = useState([]);
 
   const [errorMsg, setErrorMsg] = useState("");
+  const [writerContext, setWriterContext] = useState(null);
+  const [receipt, setReceipt] = useState(null);
+  const [offers, setOffers] = useState([]);
+  const [writing, setWriting] = useState(false);
+  const writer = useRef({ current: false, busy: false, intents: new Map() });
+  useEffect(() => {
+    writer.current.current = true;
+    return () => { writer.current.current = false; };
+  }, []);
+  const isWriterCurrent = useCallback(() => writer.current.current, []);
 
   // Bulk selection / move (admin OR npc-managers, for non-player inventories)
   const [selectedIds, setSelectedIds] = useState([]);
@@ -93,6 +107,10 @@ function InventoryView() {
   }, [ownerType, ownerId, session]);
 
   const canWriteInventory = !c33ProfileCandidate && (isOwnInventory || canManage);
+  const canEquip = canWriteInventory || (c33InventoryWriterCandidate && (
+    isOwnInventory || writerContext?.canEquip === true));
+  const canDelete = canWriteInventory || (c33InventoryWriterCandidate && (isOwnInventory || isAdmin));
+  const sendTargets = c33InventoryWriterCandidate ? writerContext?.targets || [] : [];
   const showTradePanel = !c33ProfileCandidate && isOwnInventory;
 
   const canTransferOut = useMemo(() => {
@@ -102,8 +120,8 @@ function InventoryView() {
   }, [isAdmin, ownerType, canManage]);
 
   const canBulkMove = useMemo(() => {
-    return canTransferOut;
-  }, [canTransferOut]);
+    return canTransferOut || sendTargets.length > 0;
+  }, [canTransferOut, sendTargets.length]);
 
   const allRowIds = useMemo(() => rows.map((r) => r.id), [rows]);
 
@@ -489,6 +507,94 @@ function InventoryView() {
     setLoadingInv(false);
   }, [canView, ownerType, ownerId]);
 
+  useEffect(() => {
+    if (!c33InventoryWriterCandidate || !actorId || !canView || !ownerId) return;
+    let active = true;
+    const isCurrent = () => active && isWriterCurrent();
+    setWriterContext(null);
+    setOffers([]);
+    async function readCommands() {
+      const client = await inventoryActorClient(supabase, actorId, isCurrent);
+      if (ownerType === "npc") {
+        const context = await inventoryRpc(client, "c34_b14_p6_npc_capability_context_v1", { p_npc_id: ownerId });
+        if (!isCurrent()) return;
+        setWriterContext({ canEquip: context?.npc_id === ownerId && context.can_manage_equipment === true });
+        if (isAdmin) {
+          const next = await inventoryRpc(client, "c34_b14_p8_gm_pending_offers_v1", { p_npc_id: ownerId });
+          if (isCurrent()) setOffers(next);
+        }
+      } else if (isOwnInventory || ownerType === "character") {
+        const context = await inventoryRpc(client, "c34_b14_p3_inventory_context_v1", {
+          p_owner_type: "player", p_owner_id: actorId,
+        });
+        if (isCurrent()) setWriterContext({ targets: safeSendTargets(context, actorId, ownerType) });
+      }
+    }
+    void readCommands().catch(error => {
+      if (isCurrent()) setErrorMsg(error.message);
+    });
+    return () => { active = false; };
+  }, [actorId, authorityRevision, canView, isAdmin, isOwnInventory, isWriterCurrent, ownerId, ownerType]);
+
+  async function runWriter(operation) {
+    if (!c33InventoryWriterCandidate || writer.current.busy || !actorId || !canView) return false;
+    writer.current.busy = true;
+    setWriting(true);
+    setErrorMsg("");
+    try {
+      const client = await inventoryActorClient(supabase, actorId, isWriterCurrent);
+      const update = await operation(client);
+      if (!isWriterCurrent()) return false;
+      await fetchInventory();
+      if (!isWriterCurrent()) return false;
+      if (typeof update === "function") update();
+      return true;
+    } catch (error) {
+      if (isWriterCurrent()) setErrorMsg(error.message || "Inventory operation failed.");
+      return false;
+    } finally {
+      writer.current.busy = false;
+      if (isWriterCurrent()) setWriting(false);
+    }
+  }
+
+  async function dispatchInventory(ids, target) {
+    if (!target || !sendTargets.some(row => row.id === target.id && row.kind === target.type) ||
+        !ids.every(id => rows.some(row => row.id === id))) return false;
+    const key = JSON.stringify([target.type, target.id, [...ids].sort()]);
+    const intents = writer.current.intents;
+    return runWriter(async client => {
+      const requestId = intents.get(key) || crypto.randomUUID();
+      intents.set(key, requestId);
+      const next = await sendInventoryIntent(client, { requestId, ids, ownerType, ownerId, target });
+      intents.delete(key);
+      return () => setReceipt(next);
+    });
+  }
+
+  async function refreshReceipt(cancel = false) {
+    if (!receipt) return;
+    await runWriter(async client => {
+      const args = { p_request_id: receipt.requestId };
+      if (cancel) await inventoryRpc(client, "c34_b14_p6_cancel_item_offer_v1", args);
+      const next = await inventoryRpc(client, "c34_b14_p14_my_intent_status_v1", args);
+      if (next?.request_id !== receipt.requestId ||
+          !["pending", "accepted", "declined", "cancelled", "mixed"].includes(next.status)) {
+        throw Error("Invalid inventory request status.");
+      }
+      return () => setReceipt({ ...receipt, status: next.status });
+    });
+  }
+
+  async function decideOffer(requestId, accept) {
+    if (!isAdmin || ownerType !== "npc" || !offers.some(offer => offer.request_id === requestId)) return;
+    await runWriter(async client => {
+      await inventoryRpc(client, "c34_b14_p8_gm_decide_item_offer_v1", { p_request_id: requestId, p_accept: accept });
+      const next = await inventoryRpc(client, "c34_b14_p8_gm_pending_offers_v1", { p_npc_id: ownerId });
+      return () => setOffers(next);
+    });
+  }
+
   // Load inventory and keep it synchronized with the ownership column used
   // by that owner type. Realtime supports one server-side filter reliably.
   useEffect(() => {
@@ -525,23 +631,34 @@ function InventoryView() {
   }, [canView, ownerType, ownerId, fetchInventory]);
 
   async function toggleEquipped(rowId, nextVal) {
-    if (!canWriteInventory) return;
+    if (!canEquip) return;
 
     const row = rows.find((r) => r.id === rowId);
+    if (!row) return;
     const patch = {
       is_equipped: nextVal,
       equip_slot: nextVal ? (row?.equip_slot || inferEquipmentSlot(row, new Set(rows.filter((r) => r.is_equipped && r.id !== rowId).map((r) => r.equip_slot).filter(Boolean)))) : null,
       updated_at: new Date().toISOString(),
     };
 
+    if (c33InventoryWriterCandidate) {
+      await runWriter(client => setCanonicalEquipment(client, ownerType, ownerId, row, patch.equip_slot).then(() => undefined));
+      return;
+    }
     const { error } = await supabase.from("inventory_items").update(patch).eq("id", rowId);
     if (error) console.error("toggleEquipped", error);
     else await fetchInventory();
   }
 
   async function assignEquipSlot(rowId, nextSlot) {
-    if (!canWriteInventory) return;
+    if (!canEquip) return;
     if (!EQUIPMENT_SLOTS.some((slot) => slot.key === nextSlot)) return;
+
+    if (c33InventoryWriterCandidate) {
+      const row = rows.find(item => item.id === rowId);
+      if (row) await runWriter(client => setCanonicalEquipment(client, ownerType, ownerId, row, nextSlot).then(() => undefined));
+      return;
+    }
 
     const { error } = await supabase
       .from("inventory_items")
@@ -562,8 +679,13 @@ function InventoryView() {
   }
 
   async function transferToTarget(rowId, targetKey, options = {}) {
-    if (c33ProfileCandidate) return;
     const target = parseTargetKey(targetKey);
+    if (c33InventoryWriterCandidate) {
+      const sent = await dispatchInventory([rowId], target);
+      if (!sent && options.rethrow) throw Error("Inventory transfer did not complete.");
+      return;
+    }
+    if (c33ProfileCandidate) return;
     if (!target) return;
 
     setErrorMsg(null);
@@ -600,8 +722,12 @@ function InventoryView() {
   }
 
   async function transferSelectedToTarget() {
-    if (c33ProfileCandidate) return;
     const target = parseTargetKey(bulkTargetKey);
+    if (c33InventoryWriterCandidate) {
+      if (await dispatchInventory(selectedIds, target)) clearSelection();
+      return;
+    }
+    if (c33ProfileCandidate) return;
     if (!target) return;
     if (selectedIds.length === 0) return;
 
@@ -631,8 +757,13 @@ function InventoryView() {
   }
 
   async function deleteItem(rowId) {
-    if (!canWriteInventory) return;
+    if (!canDelete) return;
     if (!confirm("Delete this item?")) return;
+    if (c33InventoryWriterCandidate) {
+      const row = rows.find(item => item.id === rowId);
+      if (row) await runWriter(client => deleteCanonicalInventoryItem(client, row));
+      return;
+    }
 
     const { error } = await supabase.from("inventory_items").delete().eq("id", rowId);
     if (error) console.error("deleteItem", error);
@@ -859,9 +990,11 @@ function InventoryView() {
           <EquipmentDiagram
             rows={rows}
             ownerName={ownerMeta?.name || "Character"}
-            canManage={canWriteInventory}
-            canTransfer={canWriteInventory || canTransferOut}
-            transferTargets={[
+            canManage={canEquip && !writing}
+            canTransfer={!writing && (c33InventoryWriterCandidate ? sendTargets.length > 0 : canWriteInventory || canTransferOut)}
+            transferTargets={c33InventoryWriterCandidate ? sendTargets.map(target => ({
+              key: target.kind + ":" + target.id, label: target.name, group: target.kind === "npc" ? "NPCs" : "Players",
+            })) : [
               ...players
                 .filter((p) => p.user_id && !(ownerType === "player" && p.user_id === ownerId))
                 .map((p) => ({ key: `player:${p.user_id}`, label: p.name || "Player", group: "Players" })),
@@ -880,6 +1013,32 @@ function InventoryView() {
             onAssignEquipSlot={assignEquipSlot}
           />
 
+          {c33InventoryWriterCandidate && receipt && (
+            <section className="card p-3 mb-3" aria-label="Transfer request">
+              <p role="status">Transfer {receipt.status}</p>
+              <div className="d-flex gap-2">
+                <button className="btn btn-sm btn-outline-light" disabled={writing}
+                  onClick={() => refreshReceipt()}>Refresh transfer status</button>
+                {receipt.single && receipt.status === "pending" && (
+                  <button className="btn btn-sm btn-outline-warning" disabled={writing}
+                    onClick={() => refreshReceipt(true)}>Cancel offer</button>
+                )}
+              </div>
+            </section>
+          )}
+          {c33InventoryWriterCandidate && offers.length > 0 && (
+            <section className="card p-3 mb-3" aria-label="Pending item offers">
+              {offers.map(offer => (
+                <div key={offer.request_id} className="d-flex gap-2 align-items-center">
+                  <span>{offer.item_name}</span>
+                  <button className="btn btn-sm btn-outline-success" disabled={writing}
+                    onClick={() => decideOffer(offer.request_id, true)}>Accept offer</button>
+                  <button className="btn btn-sm btn-outline-warning" disabled={writing}
+                    onClick={() => decideOffer(offer.request_id, false)}>Decline offer</button>
+                </div>
+              ))}
+            </section>
+          )}
           <h2 className="h6 mb-3">Inventory List</h2>
 
           {canBulkMove && rows.length > 0 && (
@@ -903,7 +1062,9 @@ function InventoryView() {
                   >
                     <option value="">Move selected to…</option>
 
-                    <optgroup label="Players">
+                    {c33InventoryWriterCandidate ? sendTargets.map(target => (
+                        <option key={target.kind + ":" + target.id} value={target.kind + ":" + target.id}>{target.name}</option>
+                      )) : <><optgroup label="Players">
                       {players.map((p) => (
                         <option key={p.user_id} value={`player:${p.user_id}`}>
                           {p.name}
@@ -925,13 +1086,13 @@ function InventoryView() {
                           {m.name}
                         </option>
                       ))}
-                    </optgroup>
+                    </optgroup></>}
                   </select>
 
                   <button
                     type="button"
                     className="btn btn-sm btn-primary"
-                    disabled={bulkBusy || !bulkTargetKey || selectedIds.length === 0}
+                    disabled={writing || bulkBusy || !bulkTargetKey || selectedIds.length === 0}
                     onClick={transferSelectedToTarget}
                     title="Moves selected gear items to the chosen target (removes from this inventory)"
                   >
@@ -991,10 +1152,11 @@ function InventoryView() {
                       </div>
 
                       <div className="mt-2 d-flex flex-wrap gap-1">
-                        {canWriteInventory && (
+                        {canEquip && (
                           <>
                             <button
                               className={`btn btn-sm ${row.is_equipped ? "btn-success" : "btn-outline-light"}`}
+                              disabled={writing}
                               onClick={() => toggleEquipped(row.id, !row.is_equipped)}
                             >
                               {row.is_equipped ? "Equipped" : "Equip"}
@@ -1003,6 +1165,7 @@ function InventoryView() {
                             {row.is_equipped ? (
                               <select
                                 className="form-select form-select-sm equipment-slot-picker"
+                                disabled={writing}
                                 value={row.equip_slot || inferEquipmentSlot(row)}
                                 onChange={(e) => assignEquipSlot(row.id, e.target.value)}
                                 title="Choose where this item is equipped on the diagram"
@@ -1019,12 +1182,20 @@ function InventoryView() {
 
                         {canWriteInventory && isOwnInventory && <OfferTradeButton row={row} />}
 
-                        {canWriteInventory && (
-                          <button className="btn btn-sm btn-outline-danger" onClick={() => deleteItem(row.id)}>
+                        {canDelete && (
+                          <button className="btn btn-sm btn-outline-danger" disabled={writing} onClick={() => deleteItem(row.id)}>
                             Delete
                           </button>
                         )}
 
+                        {c33InventoryWriterCandidate && sendTargets.length > 0 && (
+                          <select aria-label={"Send " + row.item_name} className="form-select form-select-sm"
+                            disabled={writing} value="" onChange={event => transferToTarget(row.id, event.target.value)}>
+                            <option value="">Send…</option>
+                            {sendTargets.map(target => <option key={target.kind + ":" + target.id}
+                              value={target.kind + ":" + target.id}>{target.name}</option>)}
+                          </select>
+                        )}
                         {canTransferOut ? (
                           <select
                             className="form-select form-select-sm"
