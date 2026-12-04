@@ -1,3 +1,5 @@
+> Verified signed character-owned inventory deletion and teardown on the dedicated P4A port. Next, trace the browser outcome for a signed delete rejected by a dependent-record constraint. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
+
 > Moved the disposable P4A database to port 55462 and added a listener check to the existing job. Next, verify startup, signed inventory deletion and teardown at the executable head. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)
 
 > Recorded the exact-head P4A startup failure on occupied port 54322. Next, reconcile runner port ownership before verifying the character-owned inventory assertion. [P4A receipt](research/C34_T46_P3_P4A_SIGNED_COMBINED_2026-11-20.md)

@@ -264,3 +264,11 @@ The last verified signed delete remains executable commit `fdb144dc4bb2907bae9e7
 The workflow sets `54322` in the job environment, the generated Supabase config and its shell guard. The signed runner checks the same port independently. Reconcile the CI port conflict before another signed attempt. Any port change must account for all four locations while retaining the disposable loopback checks.
 
 The existing P4A job now uses dedicated database port `55462`. No other checked-in workflow or script in the research checkout referenced that port before this change. Its startup step checks for an existing TCP listener before invoking Supabase. The generated database config, shell connection guard and signed runner agree on the port and retain their existing loopback and disposable checks. The port owner in the failed job is still unknown. Exact-head signed verification is pending.
+
+### Character-owned inventory runtime receipt
+
+The [P4A push job](https://github.com/bob8675309/DNDNEXT/actions/runs/47311998415/job/144969409139) passed at executable commit `3eef3eb97449cf156f4e0a751c2adc4d1cce9928`. On December 4, 2026 UTC, the disposable stack started on the revised database configuration at `10:03:08.8873307`, the signed-delete marker passed at `10:04:06.4897310`, and the stack stopped at `10:04:08.6393947`. The cleanup step succeeded.
+
+The marker follows an exact check for three deletions, covering matching NPC, merchant and character inventory, and a full comparison of surviving inventory against the pre-call snapshot. The same-owner player row and other-owner rows survived. The separate signed protection markers also passed. This supplies runtime evidence for the delete predicate under the reduced fixture. The legacy insertion checks remain covered by P1.3's separate fixture.
+
+The remaining T46 delete boundary is the browser flow for an NPC with dependent records. Trace the active browser action and candidate route to identify the first observable behavior when the signed RPC rejects that delete. The existing browser stub receipt covers a successful reply, and the signed rollback receipt covers database effects.
