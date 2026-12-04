@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C guarded replay receipt.** The historical signed step passed and its pinned workflow runs the guarded replay test. Next, document which spell entry points that guarded fixture covers.
+
 > **December 4, 2026 Central | Agent C replay evidence.** The ledger distinguishes the legacy unsafe baseline from the guarded fixture's visibility recheck. Next, verify the exact job step for the guarded replay fixture.
 
 > **December 4, 2026 Central | Agent C Cure Wounds hidden-target denial.** The archived resolver checks target visibility after caster control and before targeting or slot spend. Next, assess the signed fixture's replay coverage against the archived request-result return order.

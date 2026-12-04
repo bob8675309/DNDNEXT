@@ -779,3 +779,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at e838ed59bc49f5654c3be2862f1711e663f9ac27 with passing source contract, preservation, and docs CI.
 - Reconciled the legacy and guarded fixture assertions in the ledger. The existing 53 offline tests passed on Node.js v22.23.5. No signed fixture was executed.
 - Next, verify the exact job step for the guarded replay fixture.
+
+## December 4, 2026 Central | Agent C guarded replay receipt
+
+- Started at d7b1ef5c80bc0cf8d2ef9807873e5f363ee27b7b with passing docs and preservation CI.
+- Verified the historical signed job step and pinned its guarded fixture wiring offline. Node.js v22.23.5 passed 54 tests.
+- Next, document which spell entry points that guarded fixture covers.

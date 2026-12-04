@@ -300,3 +300,7 @@ In fixture blob 47f7053a16a756d054feb6772027e311963001ff, the delegated v1 body 
 ### Legacy and guarded replay evidence
 
 The archived #317 v1 body returns a stored request result before fresh-cast control and visibility checks. The historical signed script (blob 70c42b593ff0d248be2debbeec149a11c27ba5a3) labels its cached-result assertions after authorization changes as expected unsafe baseline behavior. Its slot and log assertions cover repeated writes, while the result assertions record a separate disclosure concern. The guarded candidate script (blob 71219baf286a9fd12cb403dcb93d76defae55432) asserts that an authorized exact replay returns the original result without repeating the cast and that a later loss of target visibility causes rejection. These are separate fixture contracts. This review used source and the historical job receipt. It did not rerun either signed fixture or establish present deployment behavior.
+
+### Guarded replay job-step receipt
+
+[Original #317 job 127485206279, step 7](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279#step:7:1) completed successfully at head 69e741d7c7d8874c22467e2d30791e30c009ff6e. At that head, the workflow blob ccecd4cc41aca9675f5cc98130a1f6181c5cdfd2 loads guarded fixture blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c and runs script blob 71219baf286a9fd12cb403dcb93d76defae55432 in that step. The offline test checks that workflow wiring. GitHub step metadata confirms completion. Individual log lines remain unverified, and the receipt applies to the disposable candidate.

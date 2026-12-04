@@ -924,3 +924,15 @@ test('the archived Cure Wounds resolver checks control and target visibility bef
   assert.ok(body.indexOf('update public.encounter_spell_slots set slots_remaining=slots_remaining-1') > hidden.index,
     'expected visibility to be checked before spending a slot');
 });
+
+test('the original #317 signed workflow loads and runs the guarded replay fixture', () => {
+  const workflow = readFileSync(
+    new URL('../../.github/workflows/validate-p1-3-legacy-real-auth.yml', import.meta.url), 'utf8'
+  );
+  const step = workflow.match(
+    /- name: Load original deployed SQL against local Auth-only database and verify signed-in behavior\r?\n([\s\S]*?)(?=\n\s*- name:|$)/
+  );
+  assert.ok(step, 'expected the historical signed verification step');
+  assert.match(step[1],
+    /^\s*psql -X -v ON_ERROR_STOP=1 -f scripts\/fixtures\/p1_3_guarded_replay_candidate_pg17\.sql\r?\n\s*node scripts\/test_p1_3_guarded_candidate_local_jwt\.mjs\s*$/m);
+});
