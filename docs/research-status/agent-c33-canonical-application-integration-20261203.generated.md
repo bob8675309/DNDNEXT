@@ -5,19 +5,22 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `188471c7e2acfb30eeaa4edad06d6dcc2a175550` |
+| Exact source commit represented by this archive snapshot | `91dd40b40cee610f05de9aa794fd533447e2d9fb` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Verify selected shop stock and wait for released signed responses |
-| Files changed relative to main | 66 (57 non-docs; 9 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit title | Record signed canonical merchant settlement acceptance and held release gates |
+| Files changed relative to main | 67 (57 non-docs; 10 docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 
 ## Research-branch change inventory versus main
 
@@ -45,6 +48,7 @@
 - `docs/research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md`
 - `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
+- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `pages/_app.js`
 - `pages/inventory.js`
@@ -70,8 +74,7 @@
 - `scripts/integration/c33-canonical/profile-role-fixture.sql`
 - `scripts/integration/c33-canonical/story-browser.mjs`
 - `scripts/integration/c33-canonical/test-inventory-commands.mjs`
-- `scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs`
-- … 16 more
+- … 17 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
