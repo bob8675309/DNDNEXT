@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a78166708eff94312978bbb91c837d6d2b3f8cb2` |
+| Exact source commit represented by this archive snapshot | `62bc26c9bba47268981c5b2eb33ba86cc9c369bc` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Verify revoke behavior with distinct Profile and Sheet grants |
+| Last source commit title | Keep simultaneous C3.3 Story mounts independently labelled |
 | Files changed relative to main | 30 (25 non-docs; 5 docs) |
-| Last source commit | 2 files (1 non-docs; 1 authored docs) |
+| Last source commit | 6 files (3 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,7 +17,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `components/C33NpcProfileHost.js`
+- `components/CreatorBackstoryPanel.js`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `scripts/integration/c33-canonical/profile-browser.mjs`
 
 ## Research-branch change inventory versus main
