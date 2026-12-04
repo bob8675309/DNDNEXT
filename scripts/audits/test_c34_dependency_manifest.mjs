@@ -966,6 +966,18 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      return '100644 blob ' + pin.blob + '\t' + file;
    });
    assert.deepEqual(treeRows.split('\0').filter(Boolean).sort(), observedPins.sort());
+   const censusInput = 'docs/research/C34_ORIGINAL_31_TRIGGER_CENSUS_CAPTURE_2026-11-05.md';
+   const failureReads = [];
+   assert.throws(() => auditTriggerCoverage(file => {
+     failureReads.push(file);
+     const input = bytes.get(file);
+     assert.ok(input, 'Unpinned failure-path read: ' + file);
+     return file === censusInput
+       ? Buffer.concat([input, Buffer.from('\n-- tampered\n')])
+       : Buffer.from(input);
+   }), /original 31-trigger census blob drift/);
+   assert.deepEqual(failureReads, [censusInput]);
+   console.log('Pinned trigger audit rejected census byte drift after exactly one read');
    const omittedPath = seen.values().next().value;
    const available = new Map(bytes);
    available.delete(omittedPath);
