@@ -366,6 +366,17 @@ export async function runT46C2B12QtyRerollSigned({
     noRaw(sameMerchantRequests,prefix+" same-merchant stale CAS");
     console.log("PASS T46-C2B12-"+prefix+"-SET-CAS-SAME-MERCHANT: conflict shown, one POST, buyer effects preserved");
 
+    // Reopen the merchant to deliberately reload stock after the conflict.
+    await select(1);await waitScope(managerB.id,sellerB);
+    await select(0);await waitScope(managerB.id,sellerA);await managerTools();
+    await page.getByTestId("c34-b9-stock-"+oldA)
+      .getByText(labelA+": 1 in stock",{exact:true}).waitFor({timeout:35000});
+    assert.equal(oldRequests.slice(sameMerchantRequests).filter(request=>
+      request.method==="POST"&&new URL(request.url).pathname==="/rest/v1/rpc/c34_t46_manage_stock_qty_v1"
+    ).length,1,"Reopening the merchant replayed the rejected quantity update");
+    noRaw(sameMerchantRequests,prefix+" stock reload after stale CAS");
+    console.log("PASS T46-C2B12-"+prefix+"-SET-CAS-REOPEN: committed stock shown without a second quantity POST");
+
     // Reroll inherits original catalog/rarity helpers and seller FIRST lock.
     // It is valid on a MOVING merchant; a delayed postcommit response cannot
     // replace the currently selected CAMPING merchant's visible stock.
