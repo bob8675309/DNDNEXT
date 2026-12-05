@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `3d901060c7ae7bf75f73d783d034b5f89a399296` |
+| Exact source commit represented by this archive snapshot | `089c049bbf3ba3658890eb66d552322b9dfa878b` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | docs(spell): bound concurrent reaction window evidence |
+| Last source commit title | docs(spell): record spent reaction coverage |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
