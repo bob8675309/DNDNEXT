@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import { verifyForgeProgression } from "./forge-progression-witness.mjs";
 import { createClient } from "@supabase/supabase-js";
 
 for (const [name, expected] of Object.entries({
@@ -18,6 +19,7 @@ assert.ok(process.env.DNDNEXT_PROGRESS_READER_LOCAL_ANON_KEY);
 assert.ok(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 assert.ok(process.env.C33_BROWSER_TOOL_ROOT && process.env.C33_BROWSER_CHROME);
 
+const genuineForge = process.argv.includes("--genuine-forge");
 const apiUrl = process.env.DNDNEXT_PROGRESS_READER_LOCAL_URL;
 const appOrigin = "http://127.0.0.1:3176";
 const pg = sql => execFileSync("psql", ["-XqAt", "-v", "ON_ERROR_STOP=1"], { input: sql, encoding: "utf8", timeout: 20000 }).trim();
@@ -35,8 +37,8 @@ const editor = await makeAccount("player", "explicit editor");
 const inventory = await makeAccount("player", "inventory only");
 const outsider = await makeAccount("player", "unrelated player");
 const discoverer = await makeAccount("player", "discovery only");
-const gm = await makeAccount("gm", "GM role");
-const dm = await makeAccount("dm", "DM role");
+const gm = genuineForge ? null : await makeAccount("gm", "GM role");
+const dm = genuineForge ? null : await makeAccount("dm", "DM role");
 
 function makeAccount(role, label) {
   return (async () => {
@@ -63,8 +65,8 @@ const level4Floor = Number(pg("SELECT public.xp_threshold_for_level_v1(4)"));
 assert.ok(Number.isSafeInteger(level3Floor) && Number.isSafeInteger(level4Floor) && level4Floor > level3Floor);
 const xpA = level3Floor + 100;
 const xpB = 100;
-pg(`
-INSERT INTO public.user_profiles(id,role) VALUES ${actorRows};
+pg(`INSERT INTO public.user_profiles(id,role) VALUES ${actorRows};`);
+if (!genuineForge) pg(`
 INSERT INTO public.class_level_progression(class_id,class_level,proficiency_bonus,xp_threshold,features,choices)
 VALUES ('00000000-0000-0000-0000-000000000071',4,2,public.xp_threshold_for_level_v1(4),'["Ability Score Improvement"]'::jsonb,'[]'::jsonb)
 ON CONFLICT (class_id,class_level) DO UPDATE SET features=EXCLUDED.features;
@@ -112,14 +114,16 @@ assert.match(pg("SELECT prosrc FROM pg_proc WHERE oid='public.get_character_prog
 assert.equal(pg("SELECT coalesce(array_to_string(proacl,','),'') FROM pg_proc WHERE oid='public.get_character_progression_v1(uuid)'::regprocedure"), originalAcl, "Guard replacement must preserve execute ACL");
 assert.equal(pg("SELECT has_function_privilege('anon','public.get_character_progression_v1(uuid)','EXECUTE')"), "f");
 assert.equal(pg("SELECT has_function_privilege('authenticated','public.get_character_progression_v1(uuid)','EXECUTE')"), "t");
-for (const account of [gm, dm]) {
+for (const account of [gm, dm].filter(Boolean)) {
   const managed = await account.who.rpc("can_manage_character_progression_v1", { p_character_id: ids[0] });
   assert.ifError(managed.error);
   assert.equal(managed.data, false, `${account.role} must not gain implicit admin progression access`);
   const denied = await account.who.rpc("get_character_progression_v1", { p_character_id: ids[0] });
   assert.equal(denied.error?.code, "42501");
 }
-console.log("PASS C33-CLASS-ROLE-BOUNDARY exact lowercase-admin helper preserved; GM and DM roles cannot call guarded full reader without can_edit");
+if (!genuineForge) console.log("PASS C33-CLASS-ROLE-BOUNDARY exact lowercase-admin helper preserved; GM and DM roles cannot call guarded full reader without can_edit");
+
+const forgeWitness = genuineForge ? await verifyForgeProgression({ pg, uuid, q, owner, editor, inventory, outsider }) : null;
 
 const require = createRequire(`${process.env.C33_BROWSER_TOOL_ROOT}/playwright-anchor.cjs`);
 const { chromium } = require("playwright-core");
@@ -220,96 +224,119 @@ try {
     return progressionPayloads.findLast(row => row.characterId === characterId && row.payload?.progression).payload;
   }
 
-  await signIn(owner);
-  await openCharacter(ids[0], names[0]);
-  await openClass();
-  const a = await waitProgression(3, xpA, "Champion");
-  await a.getByText("Martial Archetype", { exact: true }).waitFor();
-  await a.getByText("Ability Score Improvement", { exact: true }).waitFor();
-  assert.equal((await profile.innerText()).includes(markers[0]), false, "raw event details must never reach the Class surface");
-  assert.equal((await profile.innerText()).includes("Synthetic private Story A"), false, "private Story content remains on the Profile surface, not the Class view");
-  assert.equal(await a.getByRole("progressbar", { name: "Experience progress" }).getAttribute("aria-valuenow"),
-    String((await waitPayload(ids[0])).xp.percent));
-  console.log("PASS C33-CLASS-MOUNT-01 owner opens the actual canonical Profile Class tab with source, subclass, level, server XP/progress, current and upcoming features; event JSON is absent");
+  if (forgeWitness) {
+    const { fighter, snapshot, revokedBaseline } = forgeWitness;
+    await signIn(owner);
+    await openCharacter(fighter.id, fighter.name);
+    await openClass();
+    const view = await waitProgression(fighter.level, fighter.xp, null);
+    await view.getByRole("heading", { name: fighter.className, exact: true }).waitFor();
+    await view.getByText("2024 Player’s Handbook · Level 2", { exact: true }).waitFor();
+    await view.getByText(fighter.feature, { exact: true }).waitFor();
+    await view.getByText(fighter.next, { exact: true }).waitFor();
+    await view.getByText("Next level at 900 XP", { exact: true }).waitFor();
+    assert.deepEqual(await waitPayload(fighter.id), fighter.payload);
+    assert.equal(await view.getByRole("progressbar").getAttribute("aria-valuenow"), String(fighter.payload.xp.percent));
+    const rendered = await view.innerText();
+    for (const marker of [fighter.id, fighter.events[0].id, "player_character_created", "startingSpellSelectionPending"]) {
+      assert.equal(rendered.includes(marker), false, "event internals must stay out of the Class view");
+    }
+    assert.ok(progressReads.some(read => read.actorId === owner.id && read.characterId === fighter.id));
+    assert.deepEqual(snapshot(), revokedBaseline);
+    console.log("PASS C33-FORGE-CLASS-MOUNT real canonical Profile renders signed progression from the Forge-created character");
+  } else {
+    await signIn(owner);
+    await openCharacter(ids[0], names[0]);
+    await openClass();
+    const a = await waitProgression(3, xpA, "Champion");
+    await a.getByText("Martial Archetype", { exact: true }).waitFor();
+    await a.getByText("Ability Score Improvement", { exact: true }).waitFor();
+    assert.equal((await profile.innerText()).includes(markers[0]), false, "raw event details must never reach the Class surface");
+    assert.equal((await profile.innerText()).includes("Synthetic private Story A"), false, "private Story content remains on the Profile surface, not the Class view");
+    assert.equal(await a.getByRole("progressbar", { name: "Experience progress" }).getAttribute("aria-valuenow"),
+      String((await waitPayload(ids[0])).xp.percent));
+    console.log("PASS C33-CLASS-MOUNT-01 owner opens the actual canonical Profile Class tab with source, subclass, level, server XP/progress, current and upcoming features; event JSON is absent");
 
-  await page.evaluate(id => window.c33ProgressionFixture.openCharacter(id), ids[1]);
-  await profile.getByRole("heading", { name: names[1], exact: true }).waitFor();
-  await openClass();
-  const b = await waitProgression(1, xpB, null);
-  await b.getByText("Second Wind", { exact: true }).waitFor();
-  assert.equal((await profile.innerText()).includes("Champion"), false, "second character must not inherit prior subclass state");
-  assert.equal(progressReads.some(read => read.characterId === ids[0] && read.actorId === owner.id), true);
-  assert.equal(progressReads.some(read => read.characterId === ids[1] && read.actorId === owner.id), true);
-  console.log("PASS C33-CLASS-MOUNT-02 two independently linked characters display only their own signed progression identity");
+    await page.evaluate(id => window.c33ProgressionFixture.openCharacter(id), ids[1]);
+    await profile.getByRole("heading", { name: names[1], exact: true }).waitFor();
+    await openClass();
+    const b = await waitProgression(1, xpB, null);
+    await b.getByText("Second Wind", { exact: true }).waitFor();
+    assert.equal((await profile.innerText()).includes("Champion"), false, "second character must not inherit prior subclass state");
+    assert.equal(progressReads.some(read => read.characterId === ids[0] && read.actorId === owner.id), true);
+    assert.equal(progressReads.some(read => read.characterId === ids[1] && read.actorId === owner.id), true);
+    console.log("PASS C33-CLASS-MOUNT-02 two independently linked characters display only their own signed progression identity");
 
-  await signOut();
-  await signIn(editor);
-  await openCharacter(ids[0], names[0]);
-  await openClass();
-  await waitProgression(3, xpA, "Champion");
-  pg(`UPDATE public.character_permissions SET can_edit=false WHERE character_id=${uuid(ids[0])} AND user_id=${uuid(editor.id)}`);
-  await page.evaluate(() => window.c33ProgressionFixture.refreshProfile());
-  await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
-  assert.equal((await profile.innerText()).includes("Martial Archetype"), false);
-  pg(`UPDATE public.character_permissions SET can_edit=true WHERE character_id=${uuid(ids[0])} AND user_id=${uuid(editor.id)}`);
-  console.log("PASS C33-CLASS-MOUNT-03 same-token edit revocation plus Profile refresh clears protected progression");
+    await signOut();
+    await signIn(editor);
+    await openCharacter(ids[0], names[0]);
+    await openClass();
+    await waitProgression(3, xpA, "Champion");
+    pg(`UPDATE public.character_permissions SET can_edit=false WHERE character_id=${uuid(ids[0])} AND user_id=${uuid(editor.id)}`);
+    await page.evaluate(() => window.c33ProgressionFixture.refreshProfile());
+    await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
+    assert.equal((await profile.innerText()).includes("Martial Archetype"), false);
+    pg(`UPDATE public.character_permissions SET can_edit=true WHERE character_id=${uuid(ids[0])} AND user_id=${uuid(editor.id)}`);
+    console.log("PASS C33-CLASS-MOUNT-03 same-token edit revocation plus Profile refresh clears protected progression");
 
-  await signOut();
-  await signIn(inventory);
-  await openCharacter(ids[0], names[0]);
-  await openClass();
-  await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
-  assert.equal((await profile.innerText()).includes(markers[0]), false);
-  await signOut();
-  await signIn(outsider);
-  await openCharacter(ids[0], names[0]);
-  await openClass();
-  await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
-  assert.equal((await profile.innerText()).includes("Martial Archetype"), false);
-  console.log("PASS C33-CLASS-MOUNT-04 inventory-only and unrelated actors cannot obtain full progression through the Profile Class surface");
+    await signOut();
+    await signIn(inventory);
+    await openCharacter(ids[0], names[0]);
+    await openClass();
+    await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
+    assert.equal((await profile.innerText()).includes(markers[0]), false);
+    await signOut();
+    await signIn(outsider);
+    await openCharacter(ids[0], names[0]);
+    await openClass();
+    await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
+    assert.equal((await profile.innerText()).includes("Martial Archetype"), false);
+    console.log("PASS C33-CLASS-MOUNT-04 inventory-only and unrelated actors cannot obtain full progression through the Profile Class surface");
 
-  await signOut();
-  await signIn(discoverer);
-  await openCharacter(ids[0], names[0]);
-  const discovered = profile.getByRole("region", { name: "Discovered character intel" });
-  await discovered.getByText("Fighter", { exact: true }).waitFor();
-  assert.deepEqual(await discovered.locator("dt").allTextContents(), ["Class"]);
-  assert.equal((await discovered.innerText()).includes("XP"), false);
-  await openClass();
-  await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
-  assert.equal((await profile.innerText()).includes("Martial Archetype"), false);
-  console.log("PASS C33-CLASS-MOUNT-05 explicit class discovery remains narrow while the full Class view stays denied");
+    await signOut();
+    await signIn(discoverer);
+    await openCharacter(ids[0], names[0]);
+    const discovered = profile.getByRole("region", { name: "Discovered character intel" });
+    await discovered.getByText("Fighter", { exact: true }).waitFor();
+    assert.deepEqual(await discovered.locator("dt").allTextContents(), ["Class"]);
+    assert.equal((await discovered.innerText()).includes("XP"), false);
+    await openClass();
+    await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
+    assert.equal((await profile.innerText()).includes("Martial Archetype"), false);
+    console.log("PASS C33-CLASS-MOUNT-05 explicit class discovery remains narrow while the full Class view stays denied");
 
-  await signOut();
-  await signIn(owner);
-  await openCharacter(ids[0], names[0]);
-  await openClass();
-  await waitProgression(3, xpA, "Champion");
-  const sameActorCaptures = await holdProgressionResponse(context, ids[0]);
-  await page.evaluate(() => window.c33ProgressionFixture.refreshProfile());
-  await sameActorCaptures.waitFor(1);
-  assert.equal(await page.evaluate(() => window.c33ProgressionFixture.reauthenticate()), owner.id);
-  await sameActorCaptures.waitFor(2);
-  await profile.getByRole("status", { name: "Class progression loading" }).waitFor();
-  assert.equal((await profile.innerText()).includes("Martial Archetype"), false, "same-actor reauthentication must evict the prior request data");
-  sameActorCaptures.release();
-  await waitProgression(3, xpA, "Champion");
-  sameActorCaptures.dispose();
-  console.log("PASS C33-CLASS-MOUNT-06 same-actor reauthentication invalidates old-token progression and reloads with the new session");
+    await signOut();
+    await signIn(owner);
+    await openCharacter(ids[0], names[0]);
+    await openClass();
+    await waitProgression(3, xpA, "Champion");
+    const sameActorCaptures = await holdProgressionResponse(context, ids[0]);
+    await page.evaluate(() => window.c33ProgressionFixture.refreshProfile());
+    await sameActorCaptures.waitFor(1);
+    assert.equal(await page.evaluate(() => window.c33ProgressionFixture.reauthenticate()), owner.id);
+    await sameActorCaptures.waitFor(2);
+    await profile.getByRole("status", { name: "Class progression loading" }).waitFor();
+    assert.equal((await profile.innerText()).includes("Martial Archetype"), false, "same-actor reauthentication must evict the prior request data");
+    sameActorCaptures.release();
+    await waitProgression(3, xpA, "Champion");
+    sameActorCaptures.dispose();
+    console.log("PASS C33-CLASS-MOUNT-06 same-actor reauthentication invalidates old-token progression and reloads with the new session");
 
-  const staleCapture = await holdProgressionResponse(context, ids[0]);
-  await page.evaluate(() => window.c33ProgressionFixture.refreshProfile());
-  await staleCapture.waitFor(1);
-  await page.evaluate(id => window.c33ProgressionFixture.openCharacter(id), ids[1]);
-  await profile.getByRole("heading", { name: names[1], exact: true }).waitFor();
-  await openClass();
-  await waitProgression(1, xpB, null);
-  staleCapture.release();
-  await page.waitForTimeout(100);
-  assert.equal((await profile.innerText()).includes("Martial Archetype"), false);
-  assert.equal((await profile.innerText()).includes("Champion"), false);
-  staleCapture.dispose();
-  console.log("PASS C33-CLASS-MOUNT-07 delayed old-character response cannot populate the newly selected Profile Class view");
+    const staleCapture = await holdProgressionResponse(context, ids[0]);
+    await page.evaluate(() => window.c33ProgressionFixture.refreshProfile());
+    await staleCapture.waitFor(1);
+    await page.evaluate(id => window.c33ProgressionFixture.openCharacter(id), ids[1]);
+    await profile.getByRole("heading", { name: names[1], exact: true }).waitFor();
+    await openClass();
+    await waitProgression(1, xpB, null);
+    staleCapture.release();
+    await page.waitForTimeout(100);
+    assert.equal((await profile.innerText()).includes("Martial Archetype"), false);
+    assert.equal((await profile.innerText()).includes("Champion"), false);
+    staleCapture.dispose();
+    console.log("PASS C33-CLASS-MOUNT-07 delayed old-character response cannot populate the newly selected Profile Class view");
+
+  }
 
   assert.deepEqual(writerReads, [], "read-only Class view must submit no progression mutation");
   assert.deepEqual(unexpectedOrigins, [], "Class Profile browser must not attempt any unrecognized external request");
@@ -318,33 +345,37 @@ try {
     "/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
   ], "only the two known app-shell Bootstrap assets may be attempted, and both must be intercepted before network access");
   assert.deepEqual(errors, [], "Mounted Class Profile must have no uncaught browser errors");
-  const ownerReads = progressReads.filter(read => read.actorId === owner.id);
-  assert.ok(ownerReads.some(read => read.characterId === ids[0]));
-  assert.ok(ownerReads.some(read => read.characterId === ids[1]));
-  assert.ok(progressReads.some(read => read.actorId === editor.id && read.characterId === ids[0]));
-  for (const actor of [inventory, outsider, discoverer]) {
-    assert.ok(progressionErrors.some(row => row.characterId === ids[0] && row.body?.code === "42501" &&
-      progressReads.some(read => read.actorId === actor.id && read.characterId === ids[0])),
-    `${actor.label} must receive a signed permission denial from the original guarded RPC`);
+  if (!genuineForge) {
+    const ownerReads = progressReads.filter(read => read.actorId === owner.id);
+    assert.ok(ownerReads.some(read => read.characterId === ids[0]));
+    assert.ok(ownerReads.some(read => read.characterId === ids[1]));
+    assert.ok(progressReads.some(read => read.actorId === editor.id && read.characterId === ids[0]));
+    for (const actor of [inventory, outsider, discoverer]) {
+      assert.ok(progressionErrors.some(row => row.characterId === ids[0] && row.body?.code === "42501" &&
+        progressReads.some(read => read.actorId === actor.id && read.characterId === ids[0])),
+      `${actor.label} must receive a signed permission denial from the original guarded RPC`);
+    }
   }
   console.log("PASS C33-CLASS-MOUNT-ISOLATION JWT actor binding, zero progression writes, and only the two exact app-shell Bootstrap assets intercepted before network access");
-  console.log("PASS C33-CLASS-MOUNT-CLEANUP signed synthetic profile fixture assertions complete; enclosing job removes auth data, disposable database, service containers, and temporary route");
+  if (!genuineForge) console.log("PASS C33-CLASS-MOUNT-CLEANUP signed synthetic profile fixture assertions complete; enclosing job removes auth data, disposable database, service containers, and temporary route");
 } finally {
   await context.close();
   await browser.close();
-  const cleanup = pg(`DELETE FROM private.c34_t46_progression_discoveries WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      DELETE FROM public.character_level_events WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      DELETE FROM public.character_progression WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      DELETE FROM public.character_backstory_secrets WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      DELETE FROM private.character_creator_attribution WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      DELETE FROM public.character_sheets WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      DELETE FROM public.character_permissions WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      DELETE FROM public.characters WHERE id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      DELETE FROM public.user_profiles WHERE id=ANY(ARRAY[${accounts.map(account => uuid(account.id)).join(",")}]::uuid[]);
-      DELETE FROM auth.users WHERE id=ANY(ARRAY[${accounts.map(account => uuid(account.id)).join(",")}]::uuid[]);
-      SELECT count(*) FROM public.characters WHERE id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
-      SELECT count(*) FROM auth.users WHERE id=ANY(ARRAY[${accounts.map(account => uuid(account.id)).join(",")}]::uuid[]);`);
-  assert.equal(cleanup, "0\n0", "mounted Profile actor and synthetic character rows must be removed");
+  if (!genuineForge) {
+    const cleanup = pg(`DELETE FROM private.c34_t46_progression_discoveries WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        DELETE FROM public.character_level_events WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        DELETE FROM public.character_progression WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        DELETE FROM public.character_backstory_secrets WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        DELETE FROM private.character_creator_attribution WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        DELETE FROM public.character_sheets WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        DELETE FROM public.character_permissions WHERE character_id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        DELETE FROM public.characters WHERE id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        DELETE FROM public.user_profiles WHERE id=ANY(ARRAY[${accounts.map(account => uuid(account.id)).join(",")}]::uuid[]);
+        DELETE FROM auth.users WHERE id=ANY(ARRAY[${accounts.map(account => uuid(account.id)).join(",")}]::uuid[]);
+        SELECT count(*) FROM public.characters WHERE id=ANY(ARRAY[${ids.map(uuid).join(",")}]::uuid[]);
+        SELECT count(*) FROM auth.users WHERE id=ANY(ARRAY[${accounts.map(account => uuid(account.id)).join(",")}]::uuid[]);`);
+    assert.equal(cleanup, "0\n0", "mounted Profile actor and synthetic character rows must be removed");
+  }
 }
 
 async function holdProgressionResponse(context, characterId) {

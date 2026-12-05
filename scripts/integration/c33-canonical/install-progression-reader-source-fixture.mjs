@@ -132,6 +132,15 @@ FROM generate_series(1,3) AS levels(level);
 `;
 const fixtureSql = [privateSchema, ...statements.slice(0, 16), privateSchemaAcl,
   ...statements.slice(16), ...tablePolicies, seed, "NOTIFY pgrst, 'reload schema';", "SELECT pg_sleep(1);"].join("\n\n") + "\n";
+if (process.argv.includes("--print-forge-reader-overlay")) {
+  // The Forge composer installs the exact July tables before any seeds or
+  // functions are installed. The first four statements are its base tables.
+  process.stdout.write([
+    ...statements.slice(4, 5), ...statements.slice(9, 16), privateSchemaAcl,
+    ...statements.slice(16), ...tablePolicies, "NOTIFY pgrst, 'reload schema';",
+  ].join("\n\n") + "\n");
+  process.exit(0);
+}
 if (process.argv.includes("--print-fixture-sql")) {
   process.stdout.write(fixtureSql);
   process.exit(0);

@@ -267,9 +267,14 @@ jobs:
           echo '::notice title=Progression reader teardown::Source-complete disposable GoTrue, PostgreSQL, containers, and volumes removed.'
 
   progression-profile-mounted:
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [synthetic, genuine-forge]
     runs-on: ubuntu-latest
     timeout-minutes: 18
     env:
+      C33_CLASS_FIXTURE: ${{ matrix.fixture }}
       CI: 'true'
       PGHOST: 127.0.0.1
       PGPORT: '55624'
@@ -322,8 +327,17 @@ jobs:
       - name: Install exact source-complete progression and canonical Profile read dependencies
         run: |
           set -euo pipefail
-          node scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs
-          node scripts/integration/c33-canonical/install-progression-reader-profile-fixture.mjs
+          if [[ "$C33_CLASS_FIXTURE" == genuine-forge ]]; then
+            pin=b05e5af6d4baecc423c787de4c6144019c7e69f7
+            git fetch --no-tags --depth=1 origin "$pin"
+            test "$(git rev-parse FETCH_HEAD)" = "$pin"
+            mkdir "$PROJECT/forge-source"
+            git archive "$pin" | tar -x -C "$PROJECT/forge-source"
+            node scripts/integration/c33-canonical/install-forge-progression-reader.mjs "$PROJECT/forge-source"
+          else
+            node scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs
+            node scripts/integration/c33-canonical/install-progression-reader-profile-fixture.mjs
+          fi
       - name: Run read-only progression contract tests
         run: node --test scripts/integration/c33-canonical/test-progression-reader.mjs
       - name: Install isolated browser tooling and mount the actual Profile component
@@ -340,11 +354,20 @@ jobs:
           next_pid=$!
           trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$GITHUB_WORKSPACE/$route"' EXIT
           curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3176/__c33_progression_profile
-          node scripts/integration/c33-canonical/progression-profile-mounted.mjs 2>&1 | tee "$PROJECT/mounted.out"
-          for marker in MOUNT-{01..07} MOUNT-ISOLATION MOUNT-CLEANUP ROLE-BOUNDARY; do
-            grep -q "^PASS C33-CLASS-$marker " "$PROJECT/mounted.out"
-          done
-          echo '::notice title=Mounted canonical Class reader::Owner/editor signed read, character binding, inventory/outsider/discovery denial, revocation, same-actor reauthentication, stale-response rejection, and no-write assertion passed.'
+          if [[ "$C33_CLASS_FIXTURE" == genuine-forge ]]; then
+            node scripts/integration/c33-canonical/progression-profile-mounted.mjs --genuine-forge 2>&1 | tee "$PROJECT/mounted.out"
+            for marker in CREATION READBACK AUTHORITY MOUNT; do
+              grep -q "^PASS C33-FORGE-CLASS-$marker " "$PROJECT/mounted.out"
+            done
+            grep -q '^PASS C33-CLASS-MOUNT-ISOLATION ' "$PROJECT/mounted.out"
+            echo '::notice title=Genuine Forge-to-Class::Both signed creations, guarded persisted readback, editor and denial cases, same-token revocation, read-only mounted Profile and network isolation passed.'
+          else
+            node scripts/integration/c33-canonical/progression-profile-mounted.mjs 2>&1 | tee "$PROJECT/mounted.out"
+            for marker in MOUNT-{01..07} MOUNT-ISOLATION MOUNT-CLEANUP ROLE-BOUNDARY; do
+              grep -q "^PASS C33-CLASS-$marker " "$PROJECT/mounted.out"
+            done
+            echo '::notice title=Mounted canonical Class reader::Owner/editor signed read, character binding, inventory/outsider/discovery denial, revocation, same-actor reauthentication, stale-response rejection, and no-write assertion passed.'
+          fi
       - name: Verify mounted Class disposable teardown
         if: always() && env.PROJECT != ''
         run: |
