@@ -941,3 +941,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 808b0639a1d09ea9c99159a0f2a619995e3ac965 with passing source contract, docs, and preservation CI.
 - Pinned missing weapon-profile rejection before the attack roll, damage and reaction spend. Node.js v22.23.5 passed 69 offline tests. Historical case 119 leaves request rollback and window state open.
 - Next, trace the ranged-weapon denial relative to the attack roll.
+
+## December 5, 2026 Central | Agent C ranged opportunity attack
+
+- Started at fb914fafbe3575aba788ffb95c00c69806dd2258 with passing source contract, docs, and preservation CI.
+- Pinned the ranged-profile denial before reach validation and the attack roll. Node.js v22.23.5 passed 70 offline tests. Case 120 leaves combat-log cardinality, window state, and request rollback open.
+- Next, trace the original melee reach denial and check its fixture coverage.

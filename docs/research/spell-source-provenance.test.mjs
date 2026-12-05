@@ -1101,3 +1101,15 @@ test('the archived equipped attack rejects a missing weapon profile before rolli
     assert.ok(attack.indexOf(operation) > denial, `Expected ${operation} after weapon profile validation`);
   }
 });
+
+test('the archived opportunity attack rejects a ranged profile before reach validation and the attack roll', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const attack = source.slice(source.lastIndexOf('v_profile:=public.encounter_weapon_profile_internal_v1('));
+  const rangedDenial = /if coalesce\(\(v_profile->>'isRanged'\)::boolean,false\) then raise exception 'Opportunity attacks require a melee weapon or Unarmed Strike'; end if;/;
+  const denialPosition = attack.search(rangedDenial);
+  assert.ok(denialPosition >= 0, 'Expected an explicit ranged-profile denial');
+  assert.ok(attack.indexOf("v_reach:=coalesce((v_profile->>'reachFt')::integer,5)") > denialPosition);
+  assert.ok(attack.indexOf('v_attack_roll:=private.encounter_resolve_attack_roll_v1(') > denialPosition);
+});

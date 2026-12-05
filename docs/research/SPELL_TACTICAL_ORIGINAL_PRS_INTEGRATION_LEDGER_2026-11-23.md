@@ -412,3 +412,7 @@ The offline checks pin the shared sequence across Pass, unarmed and equipped wra
 Historical equipped case 119 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) expects the unequipped-item error, an available reaction, target HP of 20, and zero opportunity-attack combat log entries. Its request ID is generated inline. The case leaves both request tables and the reaction window row unverified. The zero combat log count does not measure request cleanup.
 
 The archived attack helper (blob f70585c121d55211945e42034d60d623f610a699) rejects a missing weapon profile before the attack roll, damage application, and reaction spend. The guard and original resolver insert their request rows before the helper runs. The new offline check pins the helper's order. Direct signed rollback assertions for those rows remain open.
+
+### Ranged weapon denial order
+
+Historical equipped case 120 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) expects the melee-or-unarmed error, an available reaction, and target HP of 20. It leaves combat-log cardinality, window state, and request-row cleanup unverified. The archived helper (blob f70585c121d55211945e42034d60d623f610a699) explicitly rejects a ranged profile before checking weapon reach or calling the attack-roll helper. The offline test preserves that order.
