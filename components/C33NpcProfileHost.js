@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import DiscoveredProgressionIntel from "./c34/DiscoveredProgressionIntel";
 import MerchantPanel from "./MerchantPanel";
 import CharacterSheetPanel from "./CharacterSheetPanel";
+import C33ReadOnlyClassView from "./C33ReadOnlyClassView";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
-import { c33CommerceCandidate, c33SheetEquipmentCandidate, c33StockWriterCandidate } from "../utils/c33ProfileCandidate";
+import { c33CommerceCandidate, c33ProgressionReaderCandidate, c33SheetEquipmentCandidate, c33StockWriterCandidate } from "../utils/c33ProfileCandidate";
 import { inventoryActorClient } from "../utils/c33InventoryCommands.mjs";
 import { mergeAuthoritativeEquipmentEffects } from "../utils/authoritativeEquipmentEffects";
 import { supabase } from "../utils/supabaseClient";
@@ -126,8 +127,13 @@ function SelectedProfile({ actorId, characterId, onClose, revision, readOnlyShop
       <nav className="d-flex gap-2 mb-3" aria-label="Character views">
         <button type="button" className="btn btn-sm btn-outline-light" aria-pressed={view === "profile"} onClick={() => setView("profile")}>Profile</button>
         <button type="button" className="btn btn-sm btn-outline-light" aria-pressed={view === "sheet"} onClick={() => setView("sheet")}>Sheet &amp; Rolls</button>
+        {c33ProgressionReaderCandidate ? <button type="button" className="btn btn-sm btn-outline-light"
+          aria-pressed={view === "class"} onClick={() => setView("class")}>Class</button> : null}
       </nav>
-      {view === "shop" && hasShop ? (
+      {view === "class" && c33ProgressionReaderCandidate ? (
+        <C33ReadOnlyClassView key={`class:${request}`} client={supabase} actorId={actorId}
+          characterId={characterId} revision={request} />
+      ) : view === "shop" && hasShop ? (
         <MerchantPanel merchant={profile} isAdmin={!c33CommerceCandidate && !readOnlyShop && roleCapabilities.canManageCharacterInventory}
           readOnly={c33CommerceCandidate || readOnlyShop}
           commerceActor={c33CommerceCandidate ? actorId : null}

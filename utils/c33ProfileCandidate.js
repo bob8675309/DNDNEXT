@@ -12,6 +12,18 @@ function disposableProfileEnabled() {
 
 export const c33ProfileCandidate = disposableProfileEnabled();
 
+function disposableProgressionReaderEnabled() {
+  try {
+    return c33ProfileCandidate &&
+      process.env.NEXT_PUBLIC_C33_PROGRESSION_READER === "disposable";
+  } catch (error) {
+    if (error instanceof ReferenceError) return false;
+    throw error;
+  }
+}
+
+export const c33ProgressionReaderCandidate = disposableProgressionReaderEnabled();
+
 function disposableInventoryWriterEnabled() {
   try {
     return c33ProfileCandidate && process.env.NEXT_PUBLIC_C33_INVENTORY_WRITER === "disposable";
