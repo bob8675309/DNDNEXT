@@ -406,3 +406,9 @@ For a fresh unarmed request, the shared guard (blob 8c4fc561b79910de0c9335e9f09b
 Pass cases 73 and 79 (blob a3cef4efadf826c765c8032497e7953e50dfebe5), unarmed cases 96, 100 and 102 (blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc), and equipped case 124 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) assert the resolved-window error. Each passes the fresh request ID inline and leaves absence of the denied request's guarded row unverified. The separate count of one completed row for an identical successful request establishes only that request's completed state.
 
 The offline checks pin the shared sequence across Pass, unarmed and equipped wrappers. After guard entry and the cached-result branch, the wrapper locks the window and rejects a nonpending window before invoking the resolver or storing a result. This source sequence leaves transaction cleanup for the denied request open as a direct signed assertion.
+
+### Equipped attack denial and request cleanup
+
+Historical equipped case 119 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) expects the unequipped-item error, an available reaction, target HP of 20, and zero opportunity-attack combat log entries. Its request ID is generated inline. The case leaves both request tables and the reaction window row unverified. The zero combat log count does not measure request cleanup.
+
+The archived attack helper (blob f70585c121d55211945e42034d60d623f610a699) rejects a missing weapon profile before the attack roll, damage application, and reaction spend. The guard and original resolver insert their request rows before the helper runs. The new offline check pins the helper's order. Direct signed rollback assertions for those rows remain open.

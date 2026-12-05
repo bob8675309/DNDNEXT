@@ -935,3 +935,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 683a9568bc9fbec564e5c793b4d1ad2cf8454d6f with passing source contract, docs, and preservation CI.
 - Pinned the resolved-window denial before resolution and result storage in three archived wrappers. Node.js v22.23.5 passed 68 offline tests. Signed cleanup for the denied guarded request remains open.
 - Next, check whether the original equipped fixture directly asserts request cleanup on an unequipped-item denial.
+
+## December 5, 2026 Central | Agent C equipped-weapon denial
+
+- Started at 808b0639a1d09ea9c99159a0f2a619995e3ac965 with passing source contract, docs, and preservation CI.
+- Pinned missing weapon-profile rejection before the attack roll, damage and reaction spend. Node.js v22.23.5 passed 69 offline tests. Historical case 119 leaves request rollback and window state open.
+- Next, trace the ranged-weapon denial relative to the attack roll.

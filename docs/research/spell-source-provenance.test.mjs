@@ -1085,3 +1085,19 @@ for (const fixture of [
     assert.match(wrapper, /RAISE EXCEPTION 'P13_WINDOW_RESOLVED'[\s\S]*?v_result:=public\.encounter_resolve_opportunity_reaction_v1\([^;]+;\s*UPDATE private\.p13_guarded_commands\s+SET result=v_result WHERE request_id=p_request_id;/);
   });
 }
+
+test('the archived equipped attack rejects a missing weapon profile before rolling or spending the reaction', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const attack = source.slice(source.lastIndexOf('v_profile:=public.encounter_weapon_profile_internal_v1('));
+  assert.match(attack, /^v_profile:=public\.encounter_weapon_profile_internal_v1\(v_r\.id,p_inventory_item_id\);\s*if v_profile is null then raise exception 'Selected opportunity weapon is not equipped or unsupported'; end if;/);
+  const denial = attack.indexOf("raise exception 'Selected opportunity weapon is not equipped or unsupported'");
+  for (const operation of [
+    'v_attack_roll:=private.encounter_resolve_attack_roll_v1(',
+    'v_damage:=public.encounter_apply_damage_internal_v1(',
+    'update public.encounter_participants set reaction_available=false',
+  ]) {
+    assert.ok(attack.indexOf(operation) > denial, `Expected ${operation} after weapon profile validation`);
+  }
+});
