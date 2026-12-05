@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `5cdfdc1446920b244f3349aef743a6eec85b7819` |
+| Exact source commit represented by this archive snapshot | `1544778b846ce72def4838aa5eeb7c643e94cf16` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): cover lost committed stock delta reply |
+| Last source commit title | docs(c34): record signed lost stock delta reply |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md`
-- `scripts/integration/c34/run_t46_p3_p4b_c2b12_qty_reroll_signed.mjs`
 
 ## Research-branch change inventory versus main
 
