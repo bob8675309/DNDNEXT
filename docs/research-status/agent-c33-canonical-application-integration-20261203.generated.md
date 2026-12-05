@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `d92afa09a7a4be2811dd7e40a1e2f12c72de8bcb` |
+| Exact source commit represented by this archive snapshot | `73be12a31a0f345bd976edc8b6c827cd83568d51` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Submit source-owned Wizard starting magic to Forge v3 |
+| Last source commit title | Install the retained signed Profile capability projection |
 | Files changed relative to main | 99 (86 non-docs; 13 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,6 +18,7 @@
 ## Latest source commit paths
 
 - `scripts/integration/c33-canonical/forge-progression-witness.mjs`
+- `scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs`
 
 ## Research-branch change inventory versus main
 
