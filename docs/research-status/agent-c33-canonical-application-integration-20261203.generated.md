@@ -5,20 +5,25 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `f804d00b033152fa80a49e9c6d66a7aa754fef25` |
+| Exact source commit represented by this archive snapshot | `5712e7bdce3b60e246cf10ecc692ebf6ebdc2cc1` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Bind the signed competing command to its own exact item snapshot |
-| Files changed relative to main | 85 (73 non-docs; 12 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit title | test(c33): distinguish blocked inline resources from unexpected browser requests |
+| Files changed relative to main | 87 (75 non-docs; 12 docs) |
+| Last source commit | 7 files (4 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/integration/c33-canonical/forge-equipment-async.mjs`
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
+- `scripts/integration/c33-canonical/forge-browser-request-policy.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
+- `scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -61,6 +66,7 @@
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
+- `scripts/integration/c33-canonical/forge-browser-request-policy.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-async.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
@@ -71,8 +77,7 @@
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
-- `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
-- … 35 more
+- … 37 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
