@@ -67,9 +67,14 @@ export async function verifyForgeEquipmentAsync({
   await refresh(player);
   console.log("PASS C33-FORGE-EQUIP-BROWSER-PRECOMMIT repeated click single POST, signed precommit read cannot release later confirmation");
 
-  intercept(isShelf, route => route.abort());
-  await equip().click();
-  await message("Equipment change completed; refresh equipment to reconcile readback.").waitFor();
+  await equip().waitFor();
+  const restoreReads=intercept(isShelf, route => route.abort(), {once:false});
+  try {
+    await equip().click();
+    await message("Equipment change completed; refresh equipment to reconcile readback.").waitFor();
+  } finally {
+    restoreReads();
+  }
   assert.equal(row().is_equipped,true);
   intercept(isShelf, async route => {
     const response = await route.fetch({ headers: { ...route.request().headers(), range: "0-0", "range-unit":"items" },

@@ -42,9 +42,10 @@ const {chromium}=createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT,"fo
 const browser=await chromium.launch({executablePath:process.env.FORGE_BROWSER_CHROME,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const requests=[],raw=[],errors=[],offsite=[];
 let held=null,drop=false,interception=null;
-function intercept(matches,handle){
+function intercept(matches,handle,{once=true}={}){
  assert.equal(interception,null,"Previous response interception is still active");
- interception={matches,handle};
+ const current={matches,handle,once};interception=current;
+ return ()=>{if(interception===current)interception=null;};
 }
 function hold(){
  const got=Promise.withResolvers(),release=Promise.withResolvers(),done=Promise.withResolvers();
@@ -60,8 +61,8 @@ async function newPage(){
    requests.push(route.request().postDataJSON());
   }
   if(interception?.matches(url,route.request())){
-   const {handle}=interception;
-   interception=null;
+   const {handle,once}=interception;
+   if(once)interception=null;
    return handle(route);
   }
   if(url.origin===origin&&url.pathname.endsWith("/"+rpc)&&method==="POST"){

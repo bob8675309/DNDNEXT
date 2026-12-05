@@ -698,6 +698,7 @@ function InventoryView({ actorId, authEpoch, epoch }) {
     if (!forgeScope || !actorId || !canView || writer.current.busy || !isWriterCurrent()) return;
     writer.current.busy = true;
     setWriting(true);
+    setForgeNotice("");
     const hold = forgeEquipmentHolds.get(forgeKey);
     // Eligibility is fixed before token verification and any server read.
     const eligibleHold = hold?.state === "confirmed" || hold?.state === "rejected" ? hold : undefined;
