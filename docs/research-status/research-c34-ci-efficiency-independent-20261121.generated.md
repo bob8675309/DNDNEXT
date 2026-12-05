@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `4964b766a884ed4abdd1cb019ca01776b488f141` |
+| Exact source commit represented by this archive snapshot | `d18fc5619e599b4589104bd9ca099db843096c3e` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): bind pinned Forge npm import to lockfile |
+| Last source commit title | test(ci): verify pinned Supabase direct lockfile dependencies |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
