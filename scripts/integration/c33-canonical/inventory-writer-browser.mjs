@@ -1,3 +1,4 @@
+import { verifySheetEquipment } from "./sheet-equipment-browser.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -114,9 +115,11 @@ async function context() {
       const current = holdResponse;
       holdResponse = undefined;
       const response = await route.fetch({ maxRedirects: 0 });
-      current.onHit();
+      await current.onHit(response);
       await current.release;
-      return route.fulfill({ response });
+      await route.fulfill({ response });
+      current.onDelivered?.();
+      return;
     }
     if (url.origin === origin && url.pathname === "/rest/v1/rpc/record_site_visit_v1") return route.abort();
     if (url.origin === next || url.origin === origin) return route.continue();
@@ -299,6 +302,23 @@ try {
   assert.ok(!requests.some(([, name]) => /transfer_inventory_item_v1|dispatch_batch_intent_v1$/.test(name) &&
     !name.endsWith("c34_b14_p14_dispatch_batch_intent_v1")));
   console.log("PASS C33-INVENTORY-ISOLATION actor/owner switch during delayed P7 response, protected rows, four policies and zero legacy transfers");
+  if (process.env.NEXT_PUBLIC_C33_SHEET_EQUIPMENT === "disposable") {
+    step = "canonical Sheet equipment";
+    function holdReply(rpc) {
+      const acquired = Promise.withResolvers(), gate = Promise.withResolvers(), delivered = Promise.withResolvers();
+      holdResponse = { rpc, onHit: async response => acquired.resolve(await response.json()),
+        release: gate.promise, onDelivered: delivered.resolve };
+      const ready = Promise.race([acquired.promise, new Promise((_, reject) => {
+        const timer = setTimeout(() => reject(Error("No signed Sheet response to hold")), 12000);
+        timer.unref();
+      })]);
+      return { ready, release: gate.resolve, delivered: delivered.promise };
+    }
+    await verifySheetEquipment({ owner, recipient, gm, character, intent, sql, lit, success, rows, item, policy,
+      playerPage, recipientPage, show, itemCard, holdReply });
+    assert.deepEqual(errors, []);
+    assert.deepEqual(offsite, []);
+  }
 } finally {
   await browser.close();
 }

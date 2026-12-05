@@ -3,7 +3,9 @@ import DiscoveredProgressionIntel from "./c34/DiscoveredProgressionIntel";
 import MerchantPanel from "./MerchantPanel";
 import CharacterSheetPanel from "./CharacterSheetPanel";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
-import { c33CommerceCandidate, c33StockWriterCandidate } from "../utils/c33ProfileCandidate";
+import { c33CommerceCandidate, c33SheetEquipmentCandidate, c33StockWriterCandidate } from "../utils/c33ProfileCandidate";
+import { inventoryActorClient } from "../utils/c33InventoryCommands.mjs";
+import { mergeAuthoritativeEquipmentEffects } from "../utils/authoritativeEquipmentEffects";
 import { supabase } from "../utils/supabaseClient";
 import { c33PrintProfile, readC33Profile, verifyC33Print } from "../utils/c33ManagerWrite";
 
@@ -41,6 +43,14 @@ function Narrative({ title, rows }) {
   );
 }
 
+async function readEquipment(actorId, characterId, isCurrent) {
+  const client = await inventoryActorClient(supabase, actorId, isCurrent);
+  const { data, error } = await client.rpc("c33_sheet_equipment_effects_research_v1", {
+    p_character_id: characterId,
+  });
+  return !error && data?.schemaVersion === 1 && Array.isArray(data.equippedItemIds) ? data : null;
+}
+
 function SelectedProfile({ actorId, characterId, onClose, revision, readOnlyShop }) {
   const generation = useRef(0);
   const [snapshot, setSnapshot] = useState(null);
@@ -55,7 +65,18 @@ function SelectedProfile({ actorId, characterId, onClose, revision, readOnlyShop
       setLoading(true);
       try {
         const next = await readC33Profile(supabase, actorId, characterId, isCurrent);
-        if (isCurrent()) setSnapshot(next ? { ...next, request } : null);
+        if (!isCurrent() || !next) return;
+        let equipmentEffects = null;
+        if (c33SheetEquipmentCandidate && next.sheet) {
+          equipmentEffects = await readEquipment(actorId, characterId, isCurrent).catch(() => null);
+          if (!isCurrent()) return;
+          const current = await readC33Profile(supabase, actorId, characterId, isCurrent);
+          if (!isCurrent() || !current) return;
+          if (JSON.stringify(current.sheet) !== JSON.stringify(next.sheet)) equipmentEffects = null;
+          setSnapshot({ ...current, equipmentEffects, request });
+        } else {
+          setSnapshot({ ...next, request });
+        }
       } finally {
         if (isCurrent()) setLoading(false);
       }
@@ -83,9 +104,16 @@ function SelectedProfile({ actorId, characterId, onClose, revision, readOnlyShop
   );
   const printProfile = c33PrintProfile(snapshot);
 
-  const authorizePrint = () => verifyC33Print(supabase, {
-    actorId, characterId, snapshot, isCurrent: () => generation.current === request,
-  });
+  const authorizePrint = async () => {
+    const isCurrent = () => generation.current === request;
+    if (c33SheetEquipmentCandidate) {
+      const current = await readEquipment(actorId, characterId, isCurrent);
+      if (!current || JSON.stringify(current) !== JSON.stringify(snapshot.equipmentEffects)) {
+        throw new Error("Character equipment changed or is unavailable. Refresh before printing.");
+      }
+    }
+    await verifyC33Print(supabase, { actorId, characterId, snapshot, isCurrent });
+  };
   const hasShop = profile.kind === "merchant" && profile.storefront_enabled === true;
 
   return (
@@ -114,8 +142,11 @@ function SelectedProfile({ actorId, characterId, onClose, revision, readOnlyShop
         <CreatorBackstoryPanel key={"story:" + request} characterId={characterId} />
         <DiscoveredProgressionIntel key={"discoveries:" + request} client={supabase} characterId={characterId} />
       </> : sheet ? (
-        <CharacterSheetPanel characterName={profile.name} sheet={sheet}
-          printProfile={printProfile} authorizePrint={authorizePrint} />
+        c33SheetEquipmentCandidate && !snapshot.equipmentEffects
+          ? <p role="status">Character equipment effects are unavailable for this Sheet.</p>
+          : <CharacterSheetPanel characterName={profile.name} sheet={sheet}
+              itemBonuses={snapshot.equipmentEffects ? mergeAuthoritativeEquipmentEffects(null, snapshot.equipmentEffects) : null}
+              printProfile={printProfile} authorizePrint={authorizePrint} />
       ) : <p role="status">No character sheet is available to this account.</p>}
     </section>
   );

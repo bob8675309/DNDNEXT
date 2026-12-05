@@ -138,6 +138,13 @@ jobs:
           export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
           psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/inventory-writer-read-fixture.sql ||
             { echo '::error title=Canonical Inventory fixture::Next read-side fixture could not be installed.'; exit 1; }
+          export NEXT_PUBLIC_C33_SHEET_EQUIPMENT=disposable
+          if ! node scripts/integration/c33-canonical/install-sheet-equipment.mjs 2>&1 | tee "$INVENTORY_PROJECT/sheet-install.out"; then
+            details=$(tail -16 "$INVENTORY_PROJECT/sheet-install.out" | tr '\n' ' ' | cut -c1-1600)
+            echo "::error title=Canonical Sheet source install::${details//%/%25}"
+            exit 1
+          fi
+          grep -q "^PASS C33-SHEET-SOURCE " "$INVENTORY_PROJECT/sheet-install.out"
           route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
           test ! -e "$route"
           cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
@@ -170,6 +177,11 @@ jobs:
           for marker in ORDINARY FORGE CONSENT BATCH REVOCATION ISOLATION; do
             grep -q "^PASS C33-INVENTORY-$marker" "$output" ||
               { echo "::error title=Canonical Inventory missing witness::$marker"; exit 1; }
+          done
+          for marker in LINKS P7 DELEGATE STALE LEGACY REVOCATION; do
+            line="$(grep "^PASS C33-SHEET-$marker " "$output")" ||
+              { echo "::error title=Canonical Sheet missing witness::$marker"; exit 1; }
+            echo "::notice title=Canonical mounted Sheet::$line"
           done
           echo '::notice title=Canonical Inventory mounted::Account and NPC equipment, account and merchant deletion, Forge offer, manager accept/decline, sender cancel, account batch and actor isolation passed.'
       - name: Stage original merchant buyer, wallet source and mounted commerce

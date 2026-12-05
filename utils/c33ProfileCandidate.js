@@ -44,3 +44,14 @@ function disposableStockEnabled() {
 }
 
 export const c33StockWriterCandidate = disposableStockEnabled();
+
+function disposableSheetEquipmentEnabled() {
+  try {
+    return c33InventoryWriterCandidate && process.env.NEXT_PUBLIC_C33_SHEET_EQUIPMENT === "disposable";
+  } catch (error) {
+    if (error instanceof ReferenceError) return false;
+    throw error;
+  }
+}
+
+export const c33SheetEquipmentCandidate = disposableSheetEquipmentEnabled();
