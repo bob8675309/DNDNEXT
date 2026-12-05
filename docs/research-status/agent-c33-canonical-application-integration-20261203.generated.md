@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `7404de475fe245fe90c87d44bd71cd9abe892232` |
+| Exact source commit represented by this archive snapshot | `af66509b0c436e38588efb2ad877b3a9e4900c49` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Expose mounted Class failure output |
+| Last source commit title | Match subclass in composed class heading |
 | Files changed relative to main | 97 (84 non-docs; 13 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
@@ -17,7 +17,7 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-forge-story.yml`
+- `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
 
 ## Research-branch change inventory versus main
 
