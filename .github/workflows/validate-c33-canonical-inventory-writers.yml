@@ -265,8 +265,8 @@ jobs:
           trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
           curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3177/__c33_inventory_signin
           if ! node scripts/integration/c33-canonical/merchant-stock-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/stock-browser.out"; then
-            grep -E '^Stock browser at |^PASS C33-STOCK-BROWSER-' "$INVENTORY_PROJECT/stock-browser.out" |
-              while IFS= read -r line; do echo "::notice title=Canonical mounted stock evidence::$line"; done
+            details=$(tail -24 "$INVENTORY_PROJECT/stock-browser.out" | tr '\n' ' ' | cut -c1-2200)
+            echo "::error title=Canonical mounted stock assertion::${details//%/%25}"
             exit 1
           fi
           for marker in MOUNT CONFLICT REVOKE PRESERVATION LATE UNCERTAIN RECONCILE REAUTH ACTOR LOGOUT READBACK TRUNCATED MISSING CONTENTION PRECOMMIT; do

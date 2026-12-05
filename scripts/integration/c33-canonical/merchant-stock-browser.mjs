@@ -212,6 +212,43 @@ try{
  assert.equal(await dialog.getByText("Stock change completed.",{exact:true}).count(),0);
  console.log("PASS C33-STOCK-BROWSER-RECONCILE explicit fresh signed shelf/wallet reads release only an old confirmed hold");
 
+ const originalQty=Number(qty(delayedItem)),originalPosts=posts.length;
+ const pending=gate(),stale=gate();
+ beforeMutation=pending;
+ try{
+  await tools.getByRole("button",{name:"Increase quantity"}).click();
+  await bounded(pending.arrived.promise,"Expected a pending manager POST before it reaches PostgreSQL");
+  assert.equal(qty(delayedItem),String(originalQty));
+  await dialog.getByRole("button",{name:"Return to Profile"}).click();
+  await dialog.getByRole("button",{name:"Let me browse your wares."}).click();
+  await tools.getByText(/Stock changes blocked/).waitFor();
+  await tools.getByText("Delayed Test Sword: "+originalQty,{exact:true}).waitFor();
+  precommitRead=stale;
+  await dialog.getByRole("button",{name:"Refresh shop"}).click();
+  const snapshot=await bounded(stale.arrived.promise,"Expected the signed precommit shelf");
+  assert.equal(snapshot.find(row=>row.id===delayedItem)?.qty,originalQty);
+  assert.equal(qty(delayedItem),String(originalQty));
+  const receipt=page.waitForResponse(response=>response.url().endsWith("/rpc/c34_t46_manage_stock_qty_v1"));
+  pending.release.resolve();
+  await bounded(pending.delivered.promise,"Expected genuine confirmed mutation delivery");
+  assert.equal(await (await receipt).json(),originalQty+1);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(qty(delayedItem),String(originalQty+1));
+  stale.release.resolve();
+  await bounded(stale.delivered.promise,"Expected earlier shelf response delivery");
+  await dialog.getByText("Loading stock…",{exact:true}).waitFor({state:"detached"});
+  assert.equal(await tools.getByRole("button",{name:"Increase quantity"}).isDisabled(),true,
+   "A refresh begun before confirmation cleared the matching transaction hold");
+  await dialog.getByRole("button",{name:"Refresh shop"}).click();
+  await ready("Increase quantity");
+  await tools.getByText("Delayed Test Sword: "+(originalQty+1),{exact:true}).waitFor();
+  assert.equal(posts.length,originalPosts+1);
+ }finally{
+  pending.release.resolve();
+  stale.release.resolve();
+ }
+ console.log("PASS C33-STOCK-BROWSER-PRECOMMIT signed precommit snapshot cannot clear a later confirmation; subsequent complete refresh can");
+
  const authTab=await context.newPage();
  const documentId=randomUUID();
  await page.evaluate(id=>{window.__stockFixtureDocument=id;},documentId);
@@ -338,43 +375,6 @@ try{
  await schemaCode(originalProbe.error.code);
  assert.deepEqual(raw,[]);
  console.log("PASS C33-STOCK-BROWSER-MISSING missing real PostgREST manager RPC rejects without direct DML or replay");
-
- const originalQty=Number(qty(delayedItem)),originalPosts=posts.length;
- const pending=gate(),stale=gate();
- beforeMutation=pending;
- try{
-  await tools.getByRole("button",{name:"Increase quantity"}).click();
-  await bounded(pending.arrived.promise,"Expected a pending manager POST before it reaches PostgreSQL");
-  assert.equal(qty(delayedItem),String(originalQty));
-  await dialog.getByRole("button",{name:"Return to Profile"}).click();
-  await dialog.getByRole("button",{name:"Let me browse your wares."}).click();
-  await tools.getByText(/Stock changes blocked/).waitFor();
-  await tools.getByText("Delayed Test Sword: "+originalQty,{exact:true}).waitFor();
-  precommitRead=stale;
-  await dialog.getByRole("button",{name:"Refresh shop"}).click();
-  const snapshot=await bounded(stale.arrived.promise,"Expected the signed precommit shelf");
-  assert.equal(snapshot.find(row=>row.id===delayedItem)?.qty,originalQty);
-  assert.equal(qty(delayedItem),String(originalQty));
-  const receipt=page.waitForResponse(response=>response.url().endsWith("/rpc/c34_t46_manage_stock_qty_v1"));
-  pending.release.resolve();
-  await bounded(pending.delivered.promise,"Expected genuine confirmed mutation delivery");
-  assert.equal(await (await receipt).json(),originalQty+1);
-  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-  assert.equal(qty(delayedItem),String(originalQty+1));
-  stale.release.resolve();
-  await bounded(stale.delivered.promise,"Expected earlier shelf response delivery");
-  await dialog.getByText("Loading stock…",{exact:true}).waitFor({state:"detached"});
-  assert.equal(await tools.getByRole("button",{name:"Increase quantity"}).isDisabled(),true,
-   "A refresh begun before confirmation cleared the matching transaction hold");
-  await dialog.getByRole("button",{name:"Refresh shop"}).click();
-  await ready("Increase quantity");
-  await tools.getByText("Delayed Test Sword: "+(originalQty+1),{exact:true}).waitFor();
-  assert.equal(posts.length,originalPosts+1);
- }finally{
-  pending.release.resolve();
-  stale.release.resolve();
- }
- console.log("PASS C33-STOCK-BROWSER-PRECOMMIT signed precommit snapshot cannot clear a later confirmation; subsequent complete refresh can");
 
  // Deliberately lose the transport response only after a real signed commit.
  await open(lostSeller);
