@@ -189,7 +189,8 @@ export async function runT46C2B12QtyRerollSigned({
       g.response=response;
       g.start({body,status:response.status()});
       await g.unblocked;
-      await route.fulfill({response});
+      if(g.kind==="lost")await route.abort("connectionreset");
+      else await route.fulfill({response});
      }
     }catch(error){g.reject(error);throw error}
    };
@@ -397,6 +398,26 @@ export async function runT46C2B12QtyRerollSigned({
     assert.equal(Number(invCount(buyer.id)),inv0+2);
     noRaw(explicitSetRequests,prefix+" explicit SET after stock reload");
     console.log("PASS T46-C2B12-"+prefix+"-SET-CAS-EXPLICIT: refreshed revision submitted once and stock updated");
+
+    const lostResponseRequests=oldRequests.length;
+    const lostResponse=gate("qty:"+oldA+":delta","lost");
+    const lostResponseRow=page.getByTestId("c34-b9-stock-"+oldA);
+    await lostResponseRow.getByRole("button",{name:"Add one "+labelA,exact:true})
+      .click({timeout:35000});
+    const committedResponse=await lostResponse.arrived;
+    assert.equal(committedResponse.status,200);
+    assert.equal(stockQty(oldA),"3","Delta must commit before the reply is dropped");
+    lostResponse.release();
+    await page.waitForFunction(merchant=>{
+      const state=window.__b11BraceDebug?.();
+      return state?.merchant===merchant&&state.busy===null&&Boolean(state.error);
+    },sellerA,{timeout:35000});
+    assert.equal(oldRequests.slice(lostResponseRequests).filter(request=>
+      request.method==="POST"&&new URL(request.url).pathname==="/rest/v1/rpc/c34_t46_manage_stock_qty_v1"
+    ).length,1,"Lost delta response caused another quantity POST");
+    assert.equal(stockQty(oldA),"3","Lost response must leave exactly one committed increment");
+    noRaw(lostResponseRequests,prefix+" lost stock delta response");
+    console.log("PASS T46-C2B12-"+prefix+"-DELTA-REPLY-LOST: one POST, one committed increment, browser error");
 
     // Reroll inherits original catalog/rarity helpers and seller FIRST lock.
     // It is valid on a MOVING merchant; a delayed postcommit response cannot

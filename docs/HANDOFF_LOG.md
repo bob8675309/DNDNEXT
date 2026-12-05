@@ -2456,3 +2456,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Added explicit SET coverage after B12 stock reload. Next, verify both SET-CAS-EXPLICIT markers in signed CI. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
 
 - Verified both signed B12 explicit SET modes and teardown. Next, scope the lost-response case using the existing B12 gate. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
+
+- Added the B12 committed-delta lost-response case. Next, verify both DELTA-REPLY-LOST markers and teardown. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
