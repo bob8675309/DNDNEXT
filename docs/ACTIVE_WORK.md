@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, NPC reader bootstrap declaration
+
+The pinned workflow applies the original-policy SQL bootstrap immediately before both Node runners. The regression verifies the bootstrap blob and finds the public is_admin declaration with its uid argument. A synthetic workflow with the bootstrap path replaced is rejected. This verifies source provenance and command order. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace repository-local SQL includes from the workflow bootstrap fixture.
+
 ## 2026-12-05 Central — Agent B Cloud, NPC reader RPC declaration inventory
 
 The pinned runner SQL file arguments and traced includes contain declarations for four of five NPC reader RPC names. The profile RPC appears in two stage files. The scan leaves is_admin unresolved and the regression rejects omission of the stage 2 file. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

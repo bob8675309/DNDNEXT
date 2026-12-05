@@ -2282,3 +2282,11 @@ The pinned runner SQL file arguments and traced includes contain declarations fo
 Next bounded task is to trace is_admin through the pinned signed workflow's bootstrap inputs.
 
 Base 5eda58a5552abbee6579b33afedc6f739251dd0c. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, NPC reader bootstrap declaration
+
+The pinned workflow applies the original-policy SQL bootstrap immediately before both Node runners. The regression verifies the bootstrap blob and finds the public is_admin declaration with its uid argument. A synthetic workflow with the bootstrap path replaced is rejected. This verifies source provenance and command order. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace repository-local SQL includes from the workflow bootstrap fixture.
+
+Base b81022f7d96807c6ee64a5efdd6202abd92c3f8b. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL execution.

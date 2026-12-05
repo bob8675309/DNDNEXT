@@ -1228,6 +1228,22 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => assert.deepEqual(rpcDeclarations(readerSqlInputs.filter(path => path !== stage2)),
    expectedDeclarations), { code: 'ERR_ASSERTION' });
  console.log('Pinned NPC reader: four RPC names matched to SQL declarations; is_admin unresolved in scanned inputs');
+ const bootstrapPath = 'scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql';
+ const bootstrapCommand = 'psql -X -v ON_ERROR_STOP=1 ' + '-f ' + bootstrapPath;
+ const verifyBootstrapOrder = source => {
+   const lines = source.replace(/\\\r?\n[ \t]*/g, '').split(/\r?\n/).map(line => line.trim());
+   const bootstrap = lines.indexOf(bootstrapCommand);
+   assert.ok(bootstrap >= 0, 'Missing pinned SQL bootstrap command');
+   assert.deepEqual(lines.slice(bootstrap + 1, bootstrap + 3), runners.map(([path]) => 'node ' + path));
+ };
+ verifyBootstrapOrder(workflow);
+ assert.throws(() => verifyBootstrapOrder(workflow.replace('-f ' + bootstrapPath, '-f synthetic.sql')),
+   /Missing pinned SQL bootstrap command/);
+ const bootstrapSql = custodyGit(['show', commit + ':' + bootstrapPath]);
+ assert.equal(sha(bootstrapSql), '12612c4acbe861817037e1ab5a79ddb7c40a55e9');
+ assert.deepEqual(rpcDeclarations([bootstrapPath]).is_admin, [bootstrapPath]);
+ assert.match(bootstrapSql, /^[ \t]*create\s+or\s+replace\s+function\s+public\.is_admin\(uid uuid default null\)/im);
+ console.log('Pinned NPC reader: is_admin declaration matched in the preceding workflow bootstrap');
 
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.
