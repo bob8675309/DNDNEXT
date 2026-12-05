@@ -179,6 +179,10 @@ export async function runT46C2B12QtyRerollSigned({
       const response=await route.fetch();
       g.response=response;
       await route.fulfill({response});
+     }else if(g.kind==="interrupt"){
+      g.start({body});
+      await g.unblocked;
+      await route.abort("connectionreset");
      }else if(g.kind==="mock"){
       g.start({body});
       await g.unblocked;
@@ -428,6 +432,29 @@ export async function runT46C2B12QtyRerollSigned({
     assert.equal(stockQty(oldA),"3");
     noRaw(lostResponseRequests,prefix+" merchant reopen after lost delta reply");
     console.log("PASS T46-C2B12-"+prefix+"-DELTA-REPLY-LOST-REOPEN: committed stock shown without replay");
+
+    const beforeInterruptedDelta=JSON.stringify(shelf(sellerA));
+    const interruptedRequests=oldRequests.length;
+    const interruptedDelta=gate("qty:"+oldA+":delta","interrupt");
+    await lostResponseRow.getByRole("button",{name:"Add one "+labelA,exact:true})
+      .click({timeout:35000});
+    const interruptedRequest=await interruptedDelta.arrived;
+    assert.equal(interruptedRequest.body.p_value,1);
+    interruptedDelta.release();
+    await page.waitForFunction(merchant=>{
+      const state=window.__b11BraceDebug?.();
+      return state?.merchant===merchant&&state.busy===null&&Boolean(state.error);
+    },sellerA,{timeout:35000});
+    assert.equal(JSON.stringify(shelf(sellerA)),beforeInterruptedDelta);
+    await select(1);await waitScope(managerB.id,sellerB);
+    await select(0);await waitScope(managerB.id,sellerA);await managerTools();
+    await lostResponseRow.getByText(labelA+": 3 in stock",{exact:true}).waitFor({timeout:35000});
+    assert.equal(oldRequests.slice(interruptedRequests).filter(request=>
+      request.method==="POST"&&new URL(request.url).pathname==="/rest/v1/rpc/c34_t46_manage_stock_qty_v1"
+    ).length,1,"Interrupted delta must have exactly one browser attempt through reopen");
+    assert.equal(JSON.stringify(shelf(sellerA)),beforeInterruptedDelta);
+    noRaw(interruptedRequests,prefix+" pre-dispatch interruption");
+    console.log("PASS T46-C2B12-"+prefix+"-DELTA-PRE-DISPATCH: one browser attempt and unchanged stock through reopen");
 
     // Reroll inherits original catalog/rarity helpers and seller FIRST lock.
     // It is valid on a MOVING merchant; a delayed postcommit response cannot

@@ -2464,3 +2464,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Added merchant reopen coverage after the signed lost delta reply. Next, verify both DELTA-REPLY-LOST-REOPEN markers and teardown. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
 
 - Verified both signed lost-reply reopen modes and teardown. Next, scope pre-dispatch interruption with unchanged stock. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
+
+- Added the B12 pre-dispatch interruption control. Next, verify both DELTA-PRE-DISPATCH markers and teardown. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
