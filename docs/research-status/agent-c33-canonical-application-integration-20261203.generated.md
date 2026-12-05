@@ -5,19 +5,24 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5b07fa3fa2e578b11c3d4d5b4d06831ef385ca8d` |
+| Exact source commit represented by this archive snapshot | `4415ce918d15622b7f443cdaee618fbf5a02a5f2` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Keep the mounted stock auth transition in one browser document |
-| Files changed relative to main | 74 (63 non-docs; 11 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit title | Record signed stock and account Sheet acceptance and private B9 blocker |
+| Files changed relative to main | 75 (63 non-docs; 12 docs) |
+| Last source commit | 6 files (0 non-docs; 6 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/integration/c33-canonical/merchant-stock-browser.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
+- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 
 ## Research-branch change inventory versus main
 
@@ -40,6 +45,7 @@
 - `components/character/AdminCharacterPermissionsPanel.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
 - `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
 - `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
 - `docs/research/C33_CANONICAL_FORGE_STORY_2026-12-04.md`
@@ -70,8 +76,7 @@
 - `scripts/integration/c33-canonical/merchant-stock-browser.mjs`
 - `scripts/integration/c33-canonical/merchant-stock-manual-signed.mjs`
 - `scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs`
-- `scripts/integration/c33-canonical/mount-forge-next.mjs`
-- … 24 more
+- … 25 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
