@@ -4,7 +4,7 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-05T09:25:33Z | `28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a` | `e45a452be79230de1286aaea30dc64ce2ec02372` | 6 |
+| 2026-12-05T09:45:26Z | `28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a` | `39ffe8010036094c4fac87c23b91c9c9caa7e2bd` | 6 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
