@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `9fd3fa3df8fcb5b2df68b53b2ffa8f9919c826f2` |
+| Exact source commit represented by this archive snapshot | `a921cc2d68225d1dae2b0372b12f8b288542a8e8` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): reconcile B14 P2 contribution evidence |
+| Last source commit title | docs(c34): map signed P19 evidence to Forge materialization gap |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
