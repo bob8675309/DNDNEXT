@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, third-level SQL include check
+
+The five pinned nested targets contain no third-level standalone include directives under the existing static check. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to identify file dependencies passed as stdin to the pinned joint runner's subprocesses.
+
 ## 2026-12-05 Central — Agent B Cloud, nested SQL includes
 
 The first-level targets contain five nested literal includes, each bound to a regular blob in the pinned Git tree. The test also rejects a missing target. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Deeper and runtime inputs and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

@@ -1032,7 +1032,11 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  console.log('Pinned joint runner: 20 standalone include edges bound to historical regular blobs');
  const nested = collectIncludes(targets);
  assert.equal(nested.length, 5);
- assert.equal(bindIncludeTargets(nested).length, 5);
+ const nestedTargets = bindIncludeTargets(nested);
+ assert.equal(nestedTargets.length, 5);
+ assert.deepEqual(collectIncludes(nestedTargets), [],
+   'Unexpected additional standalone includes in the pinned nested targets');
+ console.log('Pinned joint runner: no third-level standalone includes in the five nested targets');
  assert.throws(() => bindIncludeTargets(
    [...nested, { target: 'scripts/fixtures/synthetic-absent-c34.sql' }],
  ), { code: 'ERR_ASSERTION' });
