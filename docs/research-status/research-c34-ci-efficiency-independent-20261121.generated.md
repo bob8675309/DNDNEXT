@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `d18fc5619e599b4589104bd9ca099db843096c3e` |
+| Exact source commit represented by this archive snapshot | `7a806424c48205d53a4f5141b88a1b2a5fc091ca` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify pinned Supabase direct lockfile dependencies |
+| Last source commit title | test(ci): verify second-layer Supabase lockfile entries |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
