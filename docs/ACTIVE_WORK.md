@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, Forge nonce file inputs
+
+The pinned Forge nonce runner passes five literal SQL paths to its subprocess file wrapper. The source regression binds all five distinct paths to regular blobs in the pinned Git tree and rejects a synthetic dynamic list entry. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the five Forge SQL inputs for standalone includes.
+
 ## 2026-12-05 Central — Agent B Cloud, joint runner stdin
 
 The pinned joint runner has one explicit subprocess stdin binding. Its two reviewed call sites assemble inline transaction statements from literals and a runtime character ID. The source regression checks both call sites and rejects a synthetic file read. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

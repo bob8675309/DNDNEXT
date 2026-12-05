@@ -1026,6 +1026,27 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    }).sort(), targets);
    return targets;
  };
+ const forgeSource = custodyGit(['show', commit + ':' + runners[0][0]]);
+ assert.match(forgeSource, /^const sqlFile=\(p\)=>psql\(\["-q","-f",p\]\);$/m);
+ const forgeFileArguments = source => {
+   const lists = [...source.matchAll(/^for \(const file of \[\n([\s\S]*?)\n\]\) sqlFile\(file\);$/gm)];
+   const direct = [...source.matchAll(/^sqlFile\("([^"]+)"\);$/gm)];
+   assert.equal(lists.length, 1);
+   assert.equal(direct.length, 1);
+   assert.equal([...source.matchAll(/\bsqlFile\s*\(/g)].length, 2);
+   return [...lists[0][1].split('\n').map(line => {
+     const literal = /^  "([^"]+)",?$/.exec(line);
+     assert.ok(literal, 'Unresolved Forge SQL file argument');
+     return literal[1];
+   }), direct[0][1]];
+ };
+ const forgeFiles = forgeFileArguments(forgeSource);
+ assert.equal(forgeFiles.length, 5);
+ assert.ok(forgeFiles.every(path => safe(path) && path.endsWith('.sql')));
+ assert.equal(bindIncludeTargets(forgeFiles.map(target => ({ target }))).length, 5);
+ assert.throws(() => forgeFileArguments(forgeSource.replace('"' + forgeFiles[0] + '"', 'dynamicPath')),
+   /Unresolved Forge SQL file argument/);
+ console.log('Pinned Forge nonce runner: five literal SQL file arguments bound to regular Git blobs');
  const includes = collectIncludes(fileArguments);
  assert.equal(includes.length, 20);
  const targets = bindIncludeTargets(includes);

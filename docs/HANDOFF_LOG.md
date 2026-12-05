@@ -2202,3 +2202,11 @@ The pinned joint runner has one explicit subprocess stdin binding. Its two revie
 Next bounded task is to inventory file-backed subprocess arguments in the pinned Forge nonce runner.
 
 Base `e45a452be79230de1286aaea30dc64ce2ec02372`. The executable assertion is in `scripts/audits/test_c34_dependency_manifest.mjs`. Node 22.23.5 passed the syntax check and manifest suite, including the pinned 2,392-file comparison. Exact-head CI is pending at commit time. No SQL, merges, deployments or paid calls.
+
+## 2026-12-05 Central — Agent B Cloud, Forge nonce file inputs
+
+The pinned Forge nonce runner passes five literal SQL paths to its subprocess file wrapper. The source regression binds all five distinct paths to regular blobs in the pinned Git tree and rejects a synthetic dynamic list entry. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the five Forge SQL inputs for standalone includes.
+
+Base `63b97b6e65459c0054495940877b32c32b4f8bda`. Node 22.23.5 passed the syntax check and executable manifest suite in `scripts/audits/test_c34_dependency_manifest.mjs`, including the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL executed, merges, deployments or paid calls.
