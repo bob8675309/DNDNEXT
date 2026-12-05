@@ -67,3 +67,5 @@ At `c2568e16524afd6e9337bad18509c528f1c3c362`, the joint Forge/Auth job passed i
 The joint fixture predates P18. Compatibility of that same creator-to-equipment path with the P18 insert guard still needs same-fixture evidence. The P18 trusted writer check and the joint creator check cover different policy configurations.
 
 The current Forge/Town bridge source check passed six of seven tests. Its whole-file pin for the joint runner expects `d36cbb3ae355aa7b7debba8631e2114ffb6675d3`, while the checkout contains `8f8003d66135f66df4ba96912f414fc8166959d8`. Compare the two revisions before changing that pin. The historical signed receipt stays tied to its original commit.
+
+The runner blob comparison found a single additive hunk from `9940b633` that checks the fixed-ID NPC delete guard in the disposable fixture. The signed creator call and deferred gear assertions are byte-identical across the two runner blobs. The bridge test now pins the reviewed current blob and retains the historical signed receipt at its original commit. All seven bridge source checks passed under Node.js 22.

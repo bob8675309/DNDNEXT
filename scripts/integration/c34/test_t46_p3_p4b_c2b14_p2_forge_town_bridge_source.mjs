@@ -15,7 +15,7 @@ const pins={
  "sql/20260614_100_player_inventory_owner_alignment.sql":"bed3061042504eed8fdfb876b5f2898b864ba6e4",
  "sql/20260624_01_inventory_item_send_rpc.sql":"2f1a5818ff0d5a7d87a239e5b1a8f0302b6ff5e6",
  "sql/candidates/20261105_inventory_character_owner_constraint_and_dml_review_v1.sql":"4532ddb8db642d0d0ab14646a3e87c034d4134c6",
- "scripts/integration/c34/test_joint_pg17_local_auth.mjs":"d36cbb3ae355aa7b7debba8631e2114ffb6675d3",
+ "scripts/integration/c34/test_joint_pg17_local_auth.mjs":"8f8003d66135f66df4ba96912f414fc8166959d8",
  "components/AssignItemButton.js":"dc09dc77c66896ed842d240c584225cde26581db",
  "pages/inventory.js":"02d52821d0f22aa82ad92263c5014712906ee385"
 };

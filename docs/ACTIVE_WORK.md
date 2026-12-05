@@ -1,3 +1,5 @@
+> Reconciled the Forge/Town bridge runner pin with the additive fixed-ID NPC test. Next, compare the joint inventory policy and P18 guard for the remaining same-fixture Forge compatibility case. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
 > Verified that the historical C34 joint fixture exercises actual deferred Forge equipment. Next, inspect the joint runner diff behind the failing Forge/Town bridge source pin. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 > Mapped the P19 signed evidence to the P2 Forge materialization gap. Next, inspect the separately signed Forge Stage 4 fixture for an actual deferred creator-to-inventory assertion. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
