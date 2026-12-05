@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `06607f0e217460e4b4bf282a4d4ab60cd7ef00d8` |
+| Exact source commit represented by this archive snapshot | `eca3198d8d3b54ad25d0659d0f0996018aba26ad` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Project original equipment effects onto the disposable canonical Sheet |
+| Last source commit title | Name the Sheet armor instance in the existing Inventory card payload |
 | Files changed relative to main | 78 (66 non-docs; 12 docs) |
-| Last source commit | 7 files (7 non-docs; 0 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,13 +17,7 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `components/C33NpcProfileHost.js`
-- `scripts/integration/c33-canonical/install-sheet-equipment.mjs`
-- `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
 - `scripts/integration/c33-canonical/sheet-equipment-browser.mjs`
-- `scripts/integration/c33-canonical/sheet-equipment-fixture.sql`
-- `utils/c33ProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
