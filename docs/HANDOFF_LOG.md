@@ -2274,3 +2274,11 @@ The pinned local reader has no static imports under the existing scan. Its injec
 Next bounded task is to bind the reader's literal RPC targets to declarations in the pinned SQL inputs where present.
 
 Base 25921eff1228e978ce32b3c7498765adfe6bcdf9. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, NPC reader RPC declaration inventory
+
+The pinned runner SQL file arguments and traced includes contain declarations for four of five NPC reader RPC names. The profile RPC appears in two stage files. The scan leaves is_admin unresolved and the regression rejects omission of the stage 2 file. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace is_admin through the pinned signed workflow's bootstrap inputs.
+
+Base 5eda58a5552abbee6579b33afedc6f739251dd0c. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL execution.

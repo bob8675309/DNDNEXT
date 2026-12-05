@@ -1200,6 +1200,35 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  ), { code: 'ERR_ASSERTION' });
  console.log('Pinned joint runner: 5 nested literal includes bound; missing target rejected');
 
+ // Inventory declaration locations in pinned SQL text without interpreting execution order.
+ const rpcNames = readerTargets(readerSource).filter(([method]) => method === 'rpc').map(([, name]) => name);
+ const rpcDeclarations = paths => {
+   const declarations = Object.fromEntries(rpcNames.map(name => [name, []]));
+   for (const path of [...new Set(paths)].sort()) {
+     const sql = custodyGit(['show', commit + ':' + path]);
+     for (const [, name] of sql.matchAll(/^[ \t]*create\s+(?:or\s+replace\s+)?function\s+public\.([a-z_0-9]+)\s*\(/gim)) {
+       const normalized = name.toLowerCase();
+       if (Object.hasOwn(declarations, normalized)) declarations[normalized].push(path);
+     }
+   }
+   return declarations;
+ };
+ const stage1 = 'sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql';
+ const stage2 = 'sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql';
+ const stage3 = 'sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql';
+ const readerSqlInputs = [...forgeFiles, ...fileArguments, ...targets, ...nestedTargets];
+ const expectedDeclarations = {
+   can_edit_creator_backstory_v1: [stage3],
+   get_character_editor_narrative_v1: [stage2],
+   get_npc_dossier_admin_v1: [stage2],
+   get_npc_profile_visible_v1: [stage3, stage1],
+   is_admin: [],
+ };
+ assert.deepEqual(rpcDeclarations(readerSqlInputs), expectedDeclarations);
+ assert.throws(() => assert.deepEqual(rpcDeclarations(readerSqlInputs.filter(path => path !== stage2)),
+   expectedDeclarations), { code: 'ERR_ASSERTION' });
+ console.log('Pinned NPC reader: four RPC names matched to SQL declarations; is_admin unresolved in scanned inputs');
+
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.
  const inputLines = source => source.split(/\r?\n/).filter(line => /\binput\s*:/.test(line));

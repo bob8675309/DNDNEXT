@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, NPC reader RPC declaration inventory
+
+The pinned runner SQL file arguments and traced includes contain declarations for four of five NPC reader RPC names. The profile RPC appears in two stage files. The scan leaves is_admin unresolved and the regression rejects omission of the stage 2 file. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace is_admin through the pinned signed workflow's bootstrap inputs.
+
 ## 2026-12-05 Central — Agent B Cloud, NPC profile reader dependencies
 
 The pinned local reader has no static imports under the existing scan. Its injected client supplies five literal RPC targets, two relation targets and two auth call sites. The regression rejects a synthetic dynamic RPC target. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
