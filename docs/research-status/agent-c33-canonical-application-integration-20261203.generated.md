@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `eca3198d8d3b54ad25d0659d0f0996018aba26ad` |
+| Exact source commit represented by this archive snapshot | `03c78e01f7248be0dc1ae72124abf5bca7e3020c` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Name the Sheet armor instance in the existing Inventory card payload |
+| Last source commit title | Start a fresh delegated Sheet session after signed Inventory logout |
 | Files changed relative to main | 78 (66 non-docs; 12 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
@@ -17,7 +17,7 @@
 
 ## Latest source commit paths
 
-- `scripts/integration/c33-canonical/sheet-equipment-browser.mjs`
+- `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
 
 ## Research-branch change inventory versus main
 
