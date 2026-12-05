@@ -1042,7 +1042,28 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  const { posix } = await import('node:path');
  const localPath = posix.normalize(posix.join(posix.dirname(runners[1][0]), localImport));
  assert.equal(localPath, 'utils/c34/readNonMapNpcProfileCandidate.mjs');
- assert.equal(sha(custodyGit(['show', commit + ':' + localPath])), '80501d106db9788c466ab39e63a2f6c062a9b0a7');
+ const readerSource = custodyGit(['show', commit + ':' + localPath]);
+ assert.equal(sha(readerSource), '80501d106db9788c466ab39e63a2f6c062a9b0a7');
+ assert.deepEqual(staticImports(readerSource), []);
+ assert.doesNotMatch(readerSource, /\b(?:import|require)\s*\(/);
+ const readerTargets = source => [...source.matchAll(/\bclient\.(rpc|from)\s*\(\s*(?:"([a-z_0-9]+)"(?=\s*[,)]))?/g)]
+   .map(([, method, target]) => {
+     assert.ok(target, 'Unresolved NPC reader client target');
+     return [method, target];
+   });
+ assert.deepEqual(readerTargets(readerSource).sort(), [
+   ['from', 'character_backstory_secrets'],
+   ['from', 'character_sheets'],
+   ['rpc', 'can_edit_creator_backstory_v1'],
+   ['rpc', 'get_character_editor_narrative_v1'],
+   ['rpc', 'get_npc_dossier_admin_v1'],
+   ['rpc', 'get_npc_profile_visible_v1'],
+   ['rpc', 'is_admin'],
+ ]);
+ assert.equal([...readerSource.matchAll(/\bclient\.auth\.getUser\s*\(/g)].length, 2);
+ assert.throws(() => readerTargets(readerSource + '\nclient.rpc(dynamicTarget);\n'),
+   /Unresolved NPC reader client target/);
+ console.log('Pinned NPC reader: five RPC targets, two relation targets and two auth call sites');
  console.log('Pinned joint runner: Forge static imports plus one Git-backed local module');
  const readPinnedJson = (path, blob) => {
    const source = custodyGit(['show', commit + ':' + path]);

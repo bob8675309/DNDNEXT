@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, NPC profile reader dependencies
+
+The pinned local reader has no static imports under the existing scan. Its injected client supplies five literal RPC targets, two relation targets and two auth call sites. The regression rejects a synthetic dynamic RPC target. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to bind the reader's literal RPC targets to declarations in the pinned SQL inputs where present.
+
 ## 2026-12-05 Central — Agent B Cloud, joint runner static imports
 
 The pinned joint runner shares the Forge runner's four static imports and adds one repository-local module. The regression resolves that path to its historical blob and rejects an additional synthetic package import. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

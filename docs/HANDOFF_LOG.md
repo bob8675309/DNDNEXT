@@ -2266,3 +2266,11 @@ The pinned joint runner shares the Forge runner's four static imports and adds o
 Next bounded task is to trace direct dependencies of the pinned local NPC profile reader.
 
 Base ebdd4c7b1a1f6cfd05b63c500ac21e27d8c178f3. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, NPC profile reader dependencies
+
+The pinned local reader has no static imports under the existing scan. Its injected client supplies five literal RPC targets, two relation targets and two auth call sites. The regression rejects a synthetic dynamic RPC target. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to bind the reader's literal RPC targets to declarations in the pinned SQL inputs where present.
+
+Base 25921eff1228e978ce32b3c7498765adfe6bcdf9. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL execution.
