@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C R1 receipt.** Historical #317 case 61 checks rejection of an unverifiable legacy request. Next, review the fixture for explicit state assertions after that denial.
+
 > **December 4, 2026 Central | Agent C cross-family race scope.** The historical Cast versus Dodge race checks one Action spend. Next, locate the historical fixture assertion that directly covers R1.
 
 > **December 4, 2026 Central | Agent C replay state coverage.** The historical fixture checks distinct state for sequential and concurrent replays. Next, trace the historical spell versus core-action race assertions against the R1 ledger.

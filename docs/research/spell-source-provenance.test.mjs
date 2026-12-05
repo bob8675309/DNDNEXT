@@ -1004,3 +1004,11 @@ test('the #317 guarded fixture binds distinct spell and core-action replay field
   assert.match(fixture, /v_intent:=jsonb_build_object\(\s*'family','core_action','version','candidate-v1','action',p_action\s*\);\s*v_guard:=private\.p13_guard_enter_v1\(\s*p_request_id,p_participant_id,NULL,'core_action',v_intent\);/);
   assert.match(fixture, /OR v_prev\.family IS DISTINCT FROM p_family\s+OR v_prev\.canonical_intent IS DISTINCT FROM p_intent\s+THEN RAISE EXCEPTION 'P13_REQUEST_CONFLICT'/);
 });
+
+test('the archived #317 guard rejects an unverifiable legacy request before adoption', () => {
+  const fixture = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(fixture,
+    /IF EXISTS\(SELECT 1 FROM public\.encounter_command_requests WHERE request_id=p_request\)\s+THEN RAISE EXCEPTION 'P13_REQUEST_REJECTED' USING ERRCODE='42501'; END IF;\s+INSERT INTO private\.p13_guarded_commands\(/);
+});

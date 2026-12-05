@@ -833,3 +833,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 15ed6797af6e915663e6c53bd9b7be3fc56a7522 with passing preservation and docs CI.
 - Reconciled case 64 with R1 and recorded the winner-specific slot assertion gap. All 59 offline tests passed on Node.js v22.23.5. No signed fixture ran.
 - Next, locate the historical fixture assertion that directly covers R1.
+
+## December 4, 2026 Central | Agent C R1 receipt
+
+- Started at 789088d3a69297f799e55d3ad5ae6d5e890d6108 with passing preservation and docs CI.
+- Linked historical case 61 to the archived guard's rejection before insertion. Node.js v22.23.5 passed 60 offline tests.
+- Next, review explicit post-denial state coverage for R1.

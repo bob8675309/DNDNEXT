@@ -336,3 +336,7 @@ The guarded script (blob 71219baf286a9fd12cb403dcb93d76defae55432) checks cached
 ### Cast versus Dodge race and R1 scope
 
 Case 64 of the historical guarded script (blob 71219baf286a9fd12cb403dcb93d76defae55432) starts two authorized commands with distinct fresh request IDs against one participant's available Action. It accepts either winner and asserts one success, one Action-already-spent denial, one new combat log entry, and an unavailable Action. The case does not branch on which command won to assert the corresponding slot balance. This is bounded evidence of shared Action serialization in the disposable fixture. R1 concerns fail-closed handling of unverifiable historical requests, which this fresh-command race does not exercise. The case also leaves lock ordering across other command families unverified.
+
+### R1 rejection of an unverifiable legacy request
+
+Case 61 of the guarded script (blob 71219baf286a9fd12cb403dcb93d76defae55432) expects P13_REQUEST_REJECTED for a legacy request without verified intent. The fixture (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) rejects that request before inserting a guarded command. The offline check preserves that source order. The historical signed case checks the rejection message and leaves case-specific post-denial row counts and resource balances unverified. Its evidence applies to the guarded candidate in the previously verified #317 job step.
