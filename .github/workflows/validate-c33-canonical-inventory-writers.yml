@@ -269,7 +269,7 @@ jobs:
               while IFS= read -r line; do echo "::notice title=Canonical mounted stock evidence::$line"; done
             exit 1
           fi
-          for marker in MOUNT CONFLICT REVOKE PRESERVATION LATE UNCERTAIN RECONCILE REAUTH ACTOR LOGOUT READBACK TRUNCATED MISSING CONTENTION; do
+          for marker in MOUNT CONFLICT REVOKE PRESERVATION LATE UNCERTAIN RECONCILE REAUTH ACTOR LOGOUT READBACK TRUNCATED MISSING CONTENTION PRECOMMIT; do
             line="$(grep "^PASS C33-STOCK-BROWSER-$marker " "$INVENTORY_PROJECT/stock-browser.out")"
             echo "::notice title=Canonical mounted stock::$line"
           done

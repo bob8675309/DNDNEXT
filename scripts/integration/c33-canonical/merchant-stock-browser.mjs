@@ -34,6 +34,11 @@ const browser=await chromium.launch({executablePath:process.env.FORGE_BROWSER_CH
 const context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage();
 const posts=[],raw=[],errors=[],offsite=[];
 let holdNext=null,dropNext=false,failShelfRead=false,truncateShelf=false;
+let beforeMutation, precommitRead;
+function gate(){
+ const arrived=Promise.withResolvers(),release=Promise.withResolvers(),delivered=Promise.withResolvers();
+ return {arrived,release,delivered};
+}
 function holdStockReply(){
  const arrived=Promise.withResolvers(),release=Promise.withResolvers(),delivered=Promise.withResolvers();
  holdNext={arrived,release,delivered};
@@ -51,6 +56,18 @@ await context.route("**/*",async route=>{
  if(url.origin===origin&&url.pathname==="/rest/v1/rpc/record_site_visit_v1")return route.abort();
  if(url.origin===origin&&url.pathname.includes("/rpc/c34_t46_manage_")&&method==="POST"){
   posts.push(url.pathname);
+  if(beforeMutation){
+   const held=beforeMutation;beforeMutation=null;
+   try{
+    held.arrived.resolve();
+    await held.release.promise;
+    const response=await route.fetch({maxRetries:0,maxRedirects:0});
+    assert.ok(response.ok(),"Expected genuine signed stock commit after releasing request");
+    await route.fulfill({response});
+    held.delivered.resolve();
+   }catch(error){held.delivered.reject(error);}
+   return;
+  }
   if(holdNext){
    const held=holdNext;holdNext=null;
    try{
@@ -73,6 +90,18 @@ await context.route("**/*",async route=>{
  if(url.origin===origin&&url.pathname==="/rest/v1/character_stock"){
   if(!["GET","HEAD"].includes(method))raw.push(method);
   if(method==="GET"&&url.searchParams.get("character_id")==="eq."+delayedSeller){
+   if(precommitRead){
+    const held=precommitRead;precommitRead=null;
+    try{
+     const response=await route.fetch({maxRetries:0,maxRedirects:0});
+     assert.ok(response.ok());
+     held.arrived.resolve(await response.json());
+     await held.release.promise;
+     await route.fulfill({response});
+     held.delivered.resolve();
+    }catch(error){held.arrived.reject(error);held.delivered.reject(error);}
+    return;
+   }
    if(failShelfRead){failShelfRead=false;return route.abort();}
    if(truncateShelf){
     const response=await route.fetch({headers:{...route.request().headers(),range:"0-0","range-unit":"items"},maxRetries:0,maxRedirects:0});
@@ -309,6 +338,43 @@ try{
  await schemaCode(originalProbe.error.code);
  assert.deepEqual(raw,[]);
  console.log("PASS C33-STOCK-BROWSER-MISSING missing real PostgREST manager RPC rejects without direct DML or replay");
+
+ const originalQty=Number(qty(delayedItem)),originalPosts=posts.length;
+ const pending=gate(),stale=gate();
+ beforeMutation=pending;
+ try{
+  await tools.getByRole("button",{name:"Increase quantity"}).click();
+  await bounded(pending.arrived.promise,"Expected a pending manager POST before it reaches PostgreSQL");
+  assert.equal(qty(delayedItem),String(originalQty));
+  await dialog.getByRole("button",{name:"Return to Profile"}).click();
+  await dialog.getByRole("button",{name:"Let me browse your wares."}).click();
+  await tools.getByText(/Stock changes blocked/).waitFor();
+  await tools.getByText("Delayed Test Sword: "+originalQty,{exact:true}).waitFor();
+  precommitRead=stale;
+  await dialog.getByRole("button",{name:"Refresh shop"}).click();
+  const snapshot=await bounded(stale.arrived.promise,"Expected the signed precommit shelf");
+  assert.equal(snapshot.find(row=>row.id===delayedItem)?.qty,originalQty);
+  assert.equal(qty(delayedItem),String(originalQty));
+  const receipt=page.waitForResponse(response=>response.url().endsWith("/rpc/c34_t46_manage_stock_qty_v1"));
+  pending.release.resolve();
+  await bounded(pending.delivered.promise,"Expected genuine confirmed mutation delivery");
+  assert.equal(await (await receipt).json(),originalQty+1);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  assert.equal(qty(delayedItem),String(originalQty+1));
+  stale.release.resolve();
+  await bounded(stale.delivered.promise,"Expected earlier shelf response delivery");
+  await dialog.getByText("Loading stock…",{exact:true}).waitFor({state:"detached"});
+  assert.equal(await tools.getByRole("button",{name:"Increase quantity"}).isDisabled(),true,
+   "A refresh begun before confirmation cleared the matching transaction hold");
+  await dialog.getByRole("button",{name:"Refresh shop"}).click();
+  await ready("Increase quantity");
+  await tools.getByText("Delayed Test Sword: "+(originalQty+1),{exact:true}).waitFor();
+  assert.equal(posts.length,originalPosts+1);
+ }finally{
+  pending.release.resolve();
+  stale.release.resolve();
+ }
+ console.log("PASS C33-STOCK-BROWSER-PRECOMMIT signed precommit snapshot cannot clear a later confirmation; subsequent complete refresh can");
 
  // Deliberately lose the transport response only after a real signed commit.
  await open(lostSeller);
