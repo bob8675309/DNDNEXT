@@ -15,6 +15,8 @@ export async function verifyForgeXp({ pg, uuid, q, fighter, snapshot, owner, edi
     'acl',proacl, 'anon',has_function_privilege('anon',oid,'EXECUTE'),
     'authenticated',has_function_privilege('authenticated',oid,'EXECUTE'))
     FROM pg_proc WHERE oid=${signature}`));
+  assert.equal(definition.md5, "5f0da6cff0c2ea57cf344edd83a63516");
+  assert.equal(bodyHash, "27ca24e297996172bd69dc2f3cdcdc62c6e787a0d41c202b390384d17b8e610d");
   assert.equal(definition.bodySha, bodyHash);
   assert.equal(definition.securityDefiner, true);
   assert.equal(definition.volatility, "v");
