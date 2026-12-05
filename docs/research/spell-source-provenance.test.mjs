@@ -1072,3 +1072,16 @@ test('the archived unarmed wrapper stores a result only after the original resol
   assert.match(guard, /INSERT INTO private\.p13_guarded_commands\([\s\S]*?\) VALUES\(p_request,v_e\.id,p_actor,v_uid,p_family,p_intent\);\s*RETURN jsonb_build_object\('kind','new'\);/);
   assert.match(wrapper, /v_guard:=private\.p13_guard_enter_v1\(\s*p_request_id,v_actor,v_mover,'reaction',v_intent\);[\s\S]*?v_result:=public\.encounter_resolve_opportunity_reaction_v1\(\s*p_window_id,'attack',NULL,p_request_id\);\s*UPDATE private\.p13_guarded_commands SET result=v_result WHERE request_id=p_request_id;/);
 });
+
+for (const fixture of [
+  'p1_3_turn_move_reaction_guarded_pg17.sql',
+  'p1_3_unarmed_reaction_attack_research_pg17.sql',
+  'p1_3_original_equipped_weapon_research_pg17.sql',
+]) {
+  test(`archived reaction checks the locked window before resolving or storing a result (${fixture})`, () => {
+    const source = readFileSync(new URL(`../../scripts/fixtures/${fixture}`, import.meta.url), 'utf8');
+    const wrapper = source.slice(source.lastIndexOf('v_guard:=private.p13_guard_enter_v1('));
+    assert.match(wrapper, /'reaction',v_intent\);\s*IF v_guard->>'kind'='replay' THEN RETURN v_guard->'result'; END IF;\s*SELECT \* INTO v_window FROM public\.encounter_reaction_windows\s+WHERE id=p_window_id FOR UPDATE;\s*IF NOT FOUND OR v_window\.status<>'pending'\s*THEN RAISE EXCEPTION 'P13_WINDOW_RESOLVED' USING ERRCODE='22023'; END IF;/);
+    assert.match(wrapper, /RAISE EXCEPTION 'P13_WINDOW_RESOLVED'[\s\S]*?v_result:=public\.encounter_resolve_opportunity_reaction_v1\([^;]+;\s*UPDATE private\.p13_guarded_commands\s+SET result=v_result WHERE request_id=p_request_id;/);
+  });
+}

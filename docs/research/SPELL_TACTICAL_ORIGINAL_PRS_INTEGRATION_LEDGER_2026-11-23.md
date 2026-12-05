@@ -400,3 +400,9 @@ The archived resolver (blob a68db51080e97da134b1985fb2a14b03323ad94d) inserts th
 ### Guarded and original reaction request order
 
 For a fresh unarmed request, the shared guard (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) inserts a guarded row before returning to the wrapper. The wrapper (blob bef16ebbf3328119280573b42deecc5f86fa3415) validates the pending window, calls the original resolver with the same request ID, and stores the guarded result only after the resolver returns. The original resolver inserts its own request before checking the attack budget. The offline assertion preserves this source sequence. Historical case 98 checks rollback of the original request row. A direct assertion that the guarded row also rolls back remains open.
+
+### Guarded request cleanup after resolved-window denial
+
+Pass cases 73 and 79 (blob a3cef4efadf826c765c8032497e7953e50dfebe5), unarmed cases 96, 100 and 102 (blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc), and equipped case 124 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) assert the resolved-window error. Each passes the fresh request ID inline and leaves absence of the denied request's guarded row unverified. The separate count of one completed row for an identical successful request establishes only that request's completed state.
+
+The offline checks pin the shared sequence across Pass, unarmed and equipped wrappers. After guard entry and the cached-result branch, the wrapper locks the window and rejects a nonpending window before invoking the resolver or storing a result. This source sequence leaves transaction cleanup for the denied request open as a direct signed assertion.

@@ -929,3 +929,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 1bc331ed387b6b17d831606a8de7fb311b834730 with passing source contract, docs, and preservation CI.
 - Added an offline check for guarded insertion and result storage around the original resolver. Node.js v22.23.5 passed 65 offline tests.
 - Next, check historical resolved-window denials for explicit guarded-row cleanup assertions.
+
+## December 5, 2026 Central | Agent C resolved-window denial
+
+- Started at 683a9568bc9fbec564e5c793b4d1ad2cf8454d6f with passing source contract, docs, and preservation CI.
+- Pinned the resolved-window denial before resolution and result storage in three archived wrappers. Node.js v22.23.5 passed 68 offline tests. Signed cleanup for the denied guarded request remains open.
+- Next, check whether the original equipped fixture directly asserts request cleanup on an unequipped-item denial.

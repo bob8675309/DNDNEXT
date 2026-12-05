@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C resolved-window denial.** Offline checks pin the denial before resolution and result storage. Next, check whether the original equipped fixture directly asserts request cleanup on an unequipped-item denial.
+
 > **December 5, 2026 Central | Agent C guarded reaction write order.** The archived guard inserts its row before the original resolver and stores the result after it returns. Next, check historical resolved-window denials for explicit guarded-row cleanup assertions.
 
 > **December 5, 2026 Central | Agent C reaction write order.** The original resolver inserts its request before the budget check. Next, trace the guarded request write relative to the original request insert.
