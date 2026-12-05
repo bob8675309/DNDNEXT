@@ -2218,3 +2218,11 @@ The five pinned Forge SQL inputs contain no standalone include directives under 
 Next bounded task is to bind the pinned Forge runner's package imports to the historical package manifest and lockfile.
 
 Base `cff23f5c4a7120a699b289ae874fde710144d3ca`. The check is in `scripts/audits/test_c34_dependency_manifest.mjs`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL executed, merges, deployments or paid calls.
+
+## 2026-12-05 Central — Agent B Cloud, Forge package import
+
+The pinned Forge runner imports three Node built-ins and one npm package, @supabase/supabase-js. The regression verifies the historical manifest and lockfile blob identities, the declared range, the locked version and rejection of a missing package entry. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the locked Supabase package's direct dependency entries.
+
+Base `3df8e65892b0a200f8f0606ca80b6ad880c450b1`. Executable regression in `scripts/audits/test_c34_dependency_manifest.mjs`, checked with Node 22.23.5 and the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package install or SQL execution.

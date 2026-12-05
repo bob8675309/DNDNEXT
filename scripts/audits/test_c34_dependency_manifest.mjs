@@ -1027,6 +1027,30 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    return targets;
  };
  const forgeSource = custodyGit(['show', commit + ':' + runners[0][0]]);
+ const forgeImports = forgeSource.split(/\r?\n/).filter(line => line.startsWith('import '));
+ assert.deepEqual(forgeImports.map(line => {
+   const match = / from "([^"]+)";$/.exec(line);
+   assert.ok(match, 'Unresolved static Forge import');
+   return match[1];
+ }), ['node:assert/strict', 'node:crypto', 'node:child_process', '@supabase/supabase-js']);
+ const readPinnedJson = (path, blob) => {
+   const source = custodyGit(['show', commit + ':' + path]);
+   assert.equal(sha(source), blob, path);
+   return JSON.parse(source);
+ };
+ const manifest = readPinnedJson('package.json', '36ece2419cb3647051b9e3fe24ce60e51f0b10c0');
+ const lockfile = readPinnedJson('package-lock.json', '5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a');
+ const dependency = '@supabase/supabase-js';
+ const packagePath = 'node_modules/' + dependency;
+ const matchesForgePackage = lock => lock.lockfileVersion === 3 &&
+   manifest.dependencies?.[dependency] === '^2.84.0' &&
+   lock.packages?.['']?.dependencies?.[dependency] === manifest.dependencies[dependency] &&
+   lock.packages?.[packagePath]?.version === '2.84.0';
+ assert.equal(matchesForgePackage(lockfile), true);
+ const missingPackage = structuredClone(lockfile);
+ delete missingPackage.packages[packagePath];
+ assert.equal(matchesForgePackage(missingPackage), false);
+ console.log('Pinned Forge nonce runner: three built-ins and one direct package bound to historical npm metadata');
  assert.match(forgeSource, /^const sqlFile=\(p\)=>psql\(\["-q","-f",p\]\);$/m);
  const forgeFileArguments = source => {
    const lists = [...source.matchAll(/^for \(const file of \[\n([\s\S]*?)\n\]\) sqlFile\(file\);$/gm)];

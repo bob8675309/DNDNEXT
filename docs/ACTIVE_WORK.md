@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, Forge package import
+
+The pinned Forge runner imports three Node built-ins and one npm package, @supabase/supabase-js. The regression verifies the historical manifest and lockfile blob identities, the declared range, the locked version and rejection of a missing package entry. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the locked Supabase package's direct dependency entries.
+
 ## 2026-12-05 Central — Agent B Cloud, Forge SQL include check
 
 The five pinned Forge SQL inputs contain no standalone include directives under the existing source scan. The executable assertion checks the historical Git blobs. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
