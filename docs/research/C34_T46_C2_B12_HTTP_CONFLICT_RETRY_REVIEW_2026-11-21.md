@@ -63,3 +63,9 @@ The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47497379
 The pinned-client test covers request count through error settlement. The next distinct control is to reopen the merchant after the lost reply and confirm that it displays the committed quantity without sending a second delta. Later retries and upgraded-client behavior remain unverified.
 
 The lost-reply case now switches away and reopens the merchant after browser error settlement. It requires the committed quantity of three to appear, verifies that stock remains at three, and extends the one-POST assertion through the reopen. Exact-head signed verification is pending.
+
+### Lost reply and merchant reopen runtime receipt
+
+The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47507571183/job/145635236155) passed at `7769fe0fac84e5fd8a198decce26a08b8b0feeb6`. On December 5, 2026 UTC, ORIGINAL emitted its reopen marker at `10:12:15.6141518` and GUARDED at `10:12:29.1453409`. Both displayed the committed quantity of three after reopening and still counted one quantity POST. The disposable stack stopped at `10:13:32.1459592`.
+
+This extends the pinned-client evidence through a deliberate reopen. A client upgrade and retry behavior outside the observed interval remain unverified. The next distinct B12 control is a request interrupted before reaching PostgREST. It should distinguish the same browser error from the committed case by verifying unchanged stock and counting requests through reopen.
