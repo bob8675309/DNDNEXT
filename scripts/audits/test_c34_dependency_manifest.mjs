@@ -1244,6 +1244,13 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.deepEqual(rpcDeclarations([bootstrapPath]).is_admin, [bootstrapPath]);
  assert.match(bootstrapSql, /^[ \t]*create\s+or\s+replace\s+function\s+public\.is_admin\(uid uuid default null\)/im);
  console.log('Pinned NPC reader: is_admin declaration matched in the preceding workflow bootstrap');
+ const bootstrapInclude = 'scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql';
+ const bootstrapEdges = collectIncludes([bootstrapPath]);
+ assert.deepEqual(bootstrapEdges, [{ from: bootstrapPath, target: bootstrapInclude }]);
+ const bootstrapTargets = bindIncludeTargets(bootstrapEdges);
+ assert.equal(sha(custodyGit(['show', commit + ':' + bootstrapInclude])), '9c479d3f044268f73da3a5515d229096ce03f94a');
+ assert.deepEqual(collectIncludes(bootstrapTargets), [], 'Unexpected nested bootstrap includes');
+ console.log('Pinned workflow bootstrap: one Git-backed standalone include and no nested includes');
 
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.

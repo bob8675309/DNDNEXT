@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, workflow bootstrap include
+
+The pinned bootstrap fixture has one standalone repository-local include. The regression binds it to its historical regular Git blob and checks that the target has no nested standalone includes. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace standalone includes from the preceding Forge replay bootstrap fixture.
+
 ## 2026-12-05 Central — Agent B Cloud, NPC reader bootstrap declaration
 
 The pinned workflow applies the original-policy SQL bootstrap immediately before both Node runners. The regression verifies the bootstrap blob and finds the public is_admin declaration with its uid argument. A synthetic workflow with the bootstrap path replaced is rejected. This verifies source provenance and command order. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

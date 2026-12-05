@@ -2290,3 +2290,11 @@ The pinned workflow applies the original-policy SQL bootstrap immediately before
 Next bounded task is to trace repository-local SQL includes from the workflow bootstrap fixture.
 
 Base b81022f7d96807c6ee64a5efdd6202abd92c3f8b. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, workflow bootstrap include
+
+The pinned bootstrap fixture has one standalone repository-local include. The regression binds it to its historical regular Git blob and checks that the target has no nested standalone includes. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace standalone includes from the preceding Forge replay bootstrap fixture.
+
+Base 4ddae080b386b57394a7d1372b0b2d262b12307d. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL execution.
