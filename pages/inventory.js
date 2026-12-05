@@ -680,14 +680,17 @@ function InventoryView({ actorId, authEpoch, epoch }) {
     };
   }, [canView, ownerType, ownerId, fetchInventory]);
 
-  async function reconcileForge(client, holdAtStart) {
-    const eligible = holdAtStart?.state === "confirmed" || holdAtStart?.state === "rejected";
+  async function reconcileForge(client, eligibleHold) {
+    const reading = fetchInventory(client);
+    const generation = readGeneration.current;
+    const read = await reading;
+    if (!isWriterCurrent() || readGeneration.current !== generation) return false;
     const allowed = await forgeCapability(client);
-    if (!isWriterCurrent()) return false;
+    if (!isWriterCurrent() || readGeneration.current !== generation) return false;
     setWriterContext(previous => ({ ...previous, canEquip: allowed }));
-    const read = await fetchInventory(client);
-    if (!isWriterCurrent()) return false;
-    if (eligible && allowed && read && forgeEquipmentHolds.get(forgeKey) === holdAtStart) forgeEquipmentHolds.delete(forgeKey);
+    if (eligibleHold && allowed && read && forgeEquipmentHolds.get(forgeKey) === eligibleHold) {
+      forgeEquipmentHolds.delete(forgeKey);
+    }
     setForgeBlocked(forgeEquipmentHolds.has(forgeKey));
     return allowed && read;
   }
@@ -696,9 +699,11 @@ function InventoryView({ actorId, authEpoch, epoch }) {
     writer.current.busy = true;
     setWriting(true);
     const hold = forgeEquipmentHolds.get(forgeKey);
+    // Eligibility is fixed before token verification and any server read.
+    const eligibleHold = hold?.state === "confirmed" || hold?.state === "rejected" ? hold : undefined;
     try {
       const client = await inventoryActorClient(supabase, actorId, isWriterCurrent);
-      if (!await reconcileForge(client, hold)) throw Error("Equipment readback or authorization unavailable.");
+      if (!await reconcileForge(client, eligibleHold)) throw Error("Equipment readback or authorization unavailable.");
       if (isWriterCurrent()) setForgeNotice(forgeEquipmentHolds.has(forgeKey)
         ? "Equipment outcome is unknown or pending. No automatic retry." : "Equipment refreshed.");
     } catch (error) {
