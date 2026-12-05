@@ -2474,3 +2474,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Recorded the passing signed B12 runner step at fa712830. Next, retrieve the job log to confirm both explicit-delta markers and the disposable stop line. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
 
 - Added a second reopen after the successful explicit B12 delta. Next, verify both EXPLICIT-REOPEN markers and the disposable stop line. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
+
+- Verified the signed browser step covering the second B12 reopen. The raw mode markers and stack stop line remain unavailable. Next, compare the B14 P2 inventory assertions with the existing C34 contribution crosswalk. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
