@@ -329,7 +329,7 @@ jobs:
       - name: Install isolated browser tooling and mount the actual Profile component
         run: |
           set -euo pipefail
-          trap 'status=$?; if [[ -f "$PROJECT/mounted.out" ]]; then while IFS= read -r line; do echo "::error title=Mounted Class runner output::$line"; done < "$PROJECT/mounted.out"; fi; { echo "### Mounted Class failure diagnostics"; echo "\`\`\`text"; [[ ! -f "$PROJECT/mounted.out" ]] || cat "$PROJECT/mounted.out"; [[ ! -f "$PROJECT/next.log" ]] || tail -n 100 "$PROJECT/next.log"; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"; exit "$status"' ERR
+          trap 'status=$?; if [[ -f "$PROJECT/mounted.out" ]]; then diagnostic=$(tail -n 40 "$PROJECT/mounted.out" | tr "\n" "|"); echo "::error title=Mounted Class runner tail::$diagnostic"; fi; { echo "### Mounted Class failure diagnostics"; echo "\`\`\`text"; [[ ! -f "$PROJECT/mounted.out" ]] || cat "$PROJECT/mounted.out"; [[ ! -f "$PROJECT/next.log" ]] || tail -n 100 "$PROJECT/next.log"; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"; exit "$status"' ERR
           npm install --prefix "$C33_BROWSER_TOOL_ROOT" --no-audit --no-fund playwright-core@1.56.1
           export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
           test -x "$C33_BROWSER_CHROME"
