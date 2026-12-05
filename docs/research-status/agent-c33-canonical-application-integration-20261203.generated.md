@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `7af6decde575f1de50e74ba7255c778eb8e2dc2f` |
+| Exact source commit represented by this archive snapshot | `ee2547b1b46593e4564bcd7456689f1492e50e6b` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Keep Profile Story outside Class assertion |
+| Last source commit title | Compare discovery projection values by content |
 | Files changed relative to main | 97 (84 non-docs; 13 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
