@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `3aebb035cf3f250196db0f87c05e27acbbc9a1f9` |
+| Exact source commit represented by this archive snapshot | `f347093fa6399d60074ec67af3ef7cdc0faf88a7` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): prepare Forge equipment client and signed consent coexistence |
-| Files changed relative to main | 82 (70 non-docs; 12 docs) |
-| Last source commit | 7 files (4 non-docs; 3 authored docs) |
+| Last source commit title | research(c33): mount disposable Forge character equipment controls |
+| Files changed relative to main | 83 (71 non-docs; 12 docs) |
+| Last source commit | 9 files (6 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -21,9 +21,11 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
+- `pages/inventory.js`
+- `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
+- `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
 - `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
-- `scripts/integration/c33-canonical/test-forge-equipment-commands.mjs`
-- `utils/c33ForgeEquipmentCommands.mjs`
+- `utils/c33ProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
@@ -66,6 +68,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
+- `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
 - `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
 - `scripts/integration/c33-canonical/install-merchant-source.mjs`
@@ -76,8 +79,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
-- `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
-- … 32 more
+- … 33 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
