@@ -2452,3 +2452,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Added a B12 stock reload assertion after the rejected SET. Next, verify both SET-CAS-REOPEN markers in signed CI. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
 
 - Verified both signed B12 stock reopen modes and teardown. Next, test an explicit SET using the refreshed stock revision. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
+
+- Added explicit SET coverage after B12 stock reload. Next, verify both SET-CAS-EXPLICIT markers in signed CI. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)

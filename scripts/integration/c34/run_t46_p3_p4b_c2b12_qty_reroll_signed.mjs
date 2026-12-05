@@ -377,6 +377,27 @@ export async function runT46C2B12QtyRerollSigned({
     noRaw(sameMerchantRequests,prefix+" stock reload after stale CAS");
     console.log("PASS T46-C2B12-"+prefix+"-SET-CAS-REOPEN: committed stock shown without a second quantity POST");
 
+    const refreshedStock=shelf(sellerA).find(row=>row.id===oldA);
+    assert.equal(refreshedStock?.qty,1);
+    assert.ok(refreshedStock.updated_at);
+    const explicitSetRequests=oldRequests.length;
+    const explicitSet=await qtyClick(oldA,"set","Set two "+labelA);
+    assert.equal(explicitSet.status(),200);
+    const submitted=explicitSet.request().postDataJSON();
+    assert.equal(submitted.p_expected_qty,refreshedStock.qty);
+    assert.equal(submitted.p_expected_updated_at,refreshedStock.updated_at);
+    assert.equal(submitted.p_value,2);
+    await page.getByTestId("c34-b9-stock-"+oldA)
+      .getByText(labelA+": 2 in stock",{exact:true}).waitFor({timeout:35000});
+    assert.equal(oldRequests.slice(explicitSetRequests).filter(request=>
+      request.method==="POST"&&new URL(request.url).pathname==="/rest/v1/rpc/c34_t46_manage_stock_qty_v1"
+    ).length,1,"Explicit SET must send exactly one quantity POST");
+    assert.equal(stockQty(oldA),"2");
+    assert.equal(Number(walletOf(buyer.id)),gp0-6);
+    assert.equal(Number(invCount(buyer.id)),inv0+2);
+    noRaw(explicitSetRequests,prefix+" explicit SET after stock reload");
+    console.log("PASS T46-C2B12-"+prefix+"-SET-CAS-EXPLICIT: refreshed revision submitted once and stock updated");
+
     // Reroll inherits original catalog/rarity helpers and seller FIRST lock.
     // It is valid on a MOVING merchant; a delayed postcommit response cannot
     // replace the currently selected CAMPING merchant's visible stock.

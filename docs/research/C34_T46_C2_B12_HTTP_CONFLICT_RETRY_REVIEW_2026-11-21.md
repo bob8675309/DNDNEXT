@@ -45,3 +45,5 @@ The signed runner now switches away and reopens the original merchant after the 
 The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47458490058/job/145477852568) passed at `fa54b573a2d15aeea64138df48b0d33028b181b2`. On December 5, 2026 UTC, the ORIGINAL reopen marker passed at `01:06:57.5157144` and GUARDED at `01:07:08.9022057`. Both rendered the committed quantity of one after the merchant reopened and retained exactly one quantity POST from the original rejected SET. The disposable stack stopped at `01:08:04.8703308`.
 
 The pinned-client evidence now spans conflict settlement and deliberate stock reload. The next distinct positive control is an explicit SET after reopening. Verify that it submits the refreshed quantity and revision, produces one additional POST, and updates stock without changing the buyer's wallet or inventory receipt totals.
+
+The next signed case explicitly submits SET after reopening. It compares the request quantity and revision against the committed stock snapshot, requires one POST and a successful update to two, and checks that the buyer's wallet and inventory totals stay intact. Exact-head execution is pending.
