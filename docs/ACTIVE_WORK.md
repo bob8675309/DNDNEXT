@@ -1,3 +1,5 @@
+> Verified both signed B12 same-merchant modes and teardown. Next, verify deliberate stock refresh without a quantity POST. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
+
 > Added the B12 same-merchant conflict and request-count assertions. Next, verify both modes in exact-head signed CI. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
 
 > Identified the same-merchant stale SET outcome as the next B12 coverage gap. Next, trace the current conflict handler and add the pinned-client request-count control. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
