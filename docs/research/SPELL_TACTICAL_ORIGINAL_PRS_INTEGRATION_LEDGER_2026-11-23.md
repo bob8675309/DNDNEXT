@@ -364,3 +364,7 @@ The archived reaction fixture (blob cf7914e95a1b9b36243689426c86cfb4fc12e7bd) re
 ### Unarmed attack and Pass replay guard
 
 The archived unarmed fixture (blob bef16ebbf3328119280573b42deecc5f86fa3415) uses the same reaction family and reactor/mover arguments as Pass, with an explicit attack intent. It checks the shared guard before returning cached results or entering fresh window resolution. This fixture limits attacks to the unarmed path. The signed script asserts exact replay and rejection after reactor control is revoked in cases 96 and 97. Case 99 checks a fresh hidden-mover rejection. A visibility-only change after a completed unarmed attack remains unverified by those cases.
+
+### State after Pass and unarmed attack replay
+
+Pass case 73 (blob a3cef4efadf826c765c8032497e7953e50dfebe5) checks that the initial result reports no reaction spend and that the window resolves. It checks response equality on exact replay, denies a fresh request for the resolved window, then verifies one Pass log entry. Unarmed cases 95–97 (blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc) check the reaction budget, window status, and attack log after the initial attack. They check response equality on exact replay and unchanged target HP after both the replay plus fresh-request denial and the later revoked-requester denial. The unarmed replay case leaves a direct post-replay attack-log count and reaction-budget check open. Pass leaves a direct post-replay reaction-budget check open.

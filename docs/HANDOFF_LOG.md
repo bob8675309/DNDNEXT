@@ -875,3 +875,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 39ffe8010036094c4fac87c23b91c9c9caa7e2bd with passing source contract, preservation, and docs CI.
 - Extended the offline reaction guard comparison to the unarmed fixture. Node.js v22.23.5 passed 62 tests.
 - Next, compare signed unarmed and Pass replay state assertions.
+
+## December 5, 2026 Central | Agent C reaction replay state
+
+- Started at c6ace5b425d5331702e02a8519c13e67b19146f2 with passing source contract, preservation, and docs CI.
+- Mapped when both historical reaction scripts read state, including the post-replay coverage gaps. Node.js v22.23.5 passed 62 offline tests. No signed fixture ran.
+- Next, confirm the exact signed job wiring for unarmed replay.
