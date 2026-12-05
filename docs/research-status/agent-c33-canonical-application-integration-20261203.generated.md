@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `6a2e56d9758917c15522790934ad0c4a84b6ac48` |
+| Exact source commit represented by this archive snapshot | `425ce887fbf7b6ea6276d03e521a8777895d7323` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Record signed stock timing and scoped canonical Sheet evidence |
-| Files changed relative to main | 78 (66 non-docs; 12 docs) |
-| Last source commit | 6 files (0 non-docs; 6 authored docs) |
+| Last source commit title | research(c33): stage signed Forge character-owned equipment authority |
+| Files changed relative to main | 80 (68 non-docs; 12 docs) |
+| Last source commit | 6 files (3 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,12 +17,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
-- `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
-- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
+- `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
+- `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -65,6 +65,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
+- `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
+- `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
 - `scripts/integration/c33-canonical/install-merchant-source.mjs`
 - `scripts/integration/c33-canonical/install-sheet-equipment.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
@@ -74,9 +76,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
 - `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
-- `scripts/integration/c33-canonical/merchant-stock-browser.mjs`
-- `scripts/integration/c33-canonical/merchant-stock-manual-signed.mjs`
-- … 28 more
+- … 30 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
