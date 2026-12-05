@@ -699,3 +699,7 @@ Exact executable `03c78e01f7248be0dc1ae72124abf5bca7e3020c` passed all five work
 This executor's raw log endpoint still returned 403. New evidence uses recorded assertions, exact marker gates and explicit cleanup. All authenticated changes ran on fictional disposable data. The scope is explicit numeric equipment on original P7-eligible NPCs. The retained Forge-owned equip and inferred-AC dependencies, legacy account mirrors, formal v5 cutover, assignment-only replay, full resource co-residency and production release remain separate. The only private B9 blocker is verified delivery of the named function. No private source was read, staged or executed. No production SQL, deploy, merge, PR closure or paid service occurred.
 
 **Next executable task** is a source-authentic crafted-stock and price-trigger witness after binding the one original B9 picker as a private read-only file outside Git. Preserve the current campaign-wide and production holds.
+
+## 2026-12-04 Central — interactive Forge equipment research
+
+Owner resumed interactive primary writer during Codex usage cap. Base 6a2e56d. New unmounted character-owned equipment candidate, original source pins, explicit edit grant and expected row/slot/revision, item→character lock, no implicit displacement, five genuine signed witnesses required after retained Inventory/Sheet. Exact-head CI pending. Stage 4 manager raw DML and global lock compatibility held, no application activation, private transfer or hosted work. [Dossier](research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md).

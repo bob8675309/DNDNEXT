@@ -184,6 +184,23 @@ jobs:
             echo "::notice title=Canonical mounted Sheet::$line"
           done
           echo '::notice title=Canonical Inventory mounted::Account and NPC equipment, account and merchant deletion, Forge offer, manager accept/decline, sender cancel, account batch and actor isolation passed.'
+      - name: Exercise signed unmounted Forge character equipment candidate
+        if: success()
+        env:
+          C33_FORGE_EQUIPMENT_CONFIRM: AFTER_CANONICAL_SHEET_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          if ! node scripts/integration/c33-canonical/forge-equipment-signed.mjs "$INVENTORY_HELD" 2>&1 | tee "$INVENTORY_PROJECT/forge-equipment.out"; then
+            summary=$(tail -24 "$INVENTORY_PROJECT/forge-equipment.out" | tr '\n' ' ' | cut -c1-1800 | sed 's/%/%25/g')
+            echo "::error title=Canonical Forge equipment::$summary"
+            exit 1
+          fi
+          for marker in SOURCE ACL CAS SLOT PRESERVATION; do
+            line="$(grep "^PASS C33-FORGE-EQUIP-$marker " "$INVENTORY_PROJECT/forge-equipment.out")"
+            echo "::notice title=Canonical Forge equipment::$line"
+          done
       - name: Stage original merchant buyer, wallet source and mounted commerce
         if: success()
         run: |
