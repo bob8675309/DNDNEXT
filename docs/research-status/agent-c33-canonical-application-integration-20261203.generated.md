@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `deb095367936fe18b22a090a8e934f1815c7147d` |
+| Exact source commit represented by this archive snapshot | `d92afa09a7a4be2811dd7e40a1e2f12c72de8bcb` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Compose genuine Forge creation with the original Class reader |
+| Last source commit title | Submit source-owned Wizard starting magic to Forge v3 |
 | Files changed relative to main | 99 (86 non-docs; 13 docs) |
-| Last source commit | 5 files (5 non-docs; 0 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,7 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-forge-story.yml`
 - `scripts/integration/c33-canonical/forge-progression-witness.mjs`
-- `scripts/integration/c33-canonical/install-forge-progression-reader.mjs`
-- `scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs`
-- `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
 
 ## Research-branch change inventory versus main
 
