@@ -16,15 +16,19 @@ export async function verifyForgeProgression({ pg, uuid, q, owner, editor, inven
     const nonce = randomUUID();
     spec.name = "Forge to Class " + className;
     const story = "Fictional private creation Story " + nonce;
+    const spellChoices = key === "wizard" ? ["901", "902"].map(suffix => ({
+      spell_id: "00000000-0000-0000-0000-000000000" + suffix, prepared: true,
+    })) : [];
     const { data: id, error } = await owner.who.rpc("create_player_character_with_private_backstory_v1", {
       p_payload: { name: spec.name, creation_request_id: nonce, secret: null, sheet: {
         classKey: key, rulesetSource: "XPHB", level,
         ...(key === "fighter" ? { startingEquipmentSelections: { mode: "package", classOption: "A", ruleset: "vanilla" } } : {}),
       } },
-      p_spell_choices: key === "wizard" ? ["901", "902"].map(suffix => ({
-        spell_id: "00000000-0000-0000-0000-000000000" + suffix, prepared: true,
-      })) : [],
-      p_magic_selections: [], p_private_backstory: story,
+      p_spell_choices: spellChoices,
+      p_magic_selections: spellChoices.map(choice => ({
+        ...choice, source_type: "class", source_key: key, access_type: "class-list",
+      })),
+      p_private_backstory: story,
     });
     assert.ifError(error);
     spec.id = id;
@@ -54,7 +58,10 @@ export async function verifyForgeProgression({ pg, uuid, q, owner, editor, inven
       assert.equal(rows("public.inventory_items", `owner_type='character' AND owner_id=${q(id)}`).length, 1);
       assert.equal(rows("public.character_currency", binding).length, 1);
     } else {
-      assert.equal(rows("public.character_spells", binding).length, 2);
+      const spells = rows("public.character_spells", binding);
+      assert.deepEqual(spells.map(spell => spell.spell_id).sort(), spellChoices.map(choice => choice.spell_id));
+      assert.ok(spells.every(spell => spell.source_key === "wizard" && spell.source_type === "class" &&
+        spell.casting_stat === "int" && spell.known && spell.prepared));
     }
     spec.progress = progress;
     spec.events = events;
