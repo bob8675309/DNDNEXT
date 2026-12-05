@@ -5,21 +5,22 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `451955e24d4f5957a36682a07aa23bcf9ddb2521` |
+| Exact source commit represented by this archive snapshot | `8ffb92834a249a6f33f44d25c35a37d5c9c74333` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Document progression reader authority boundary |
-| Files changed relative to main | 90 (77 non-docs; 13 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit title | Add source-complete progression reader acceptance |
+| Files changed relative to main | 91 (78 non-docs; 13 docs) |
+| Last source commit | 4 files (4 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
+- `.github/workflows/validate-c33-canonical-forge-story.yml`
+- `scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs`
+- `scripts/integration/c33-canonical/progression-reader-authority.mjs`
+- `scripts/integration/c33-canonical/progression-reader-guard-candidate.sql`
 
 ## Research-branch change inventory versus main
 
@@ -70,10 +71,10 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
 - `scripts/integration/c33-canonical/install-merchant-source.mjs`
+- `scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs`
 - `scripts/integration/c33-canonical/install-sheet-equipment.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
-- `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
-- … 40 more
+- … 41 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
