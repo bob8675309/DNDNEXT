@@ -5,19 +5,24 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `03c78e01f7248be0dc1ae72124abf5bca7e3020c` |
+| Exact source commit represented by this archive snapshot | `6a2e56d9758917c15522790934ad0c4a84b6ac48` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Start a fresh delegated Sheet session after signed Inventory logout |
+| Last source commit title | Record signed stock timing and scoped canonical Sheet evidence |
 | Files changed relative to main | 78 (66 non-docs; 12 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit | 6 files (0 non-docs; 6 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
+- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 
 ## Research-branch change inventory versus main
 
