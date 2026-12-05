@@ -261,7 +261,7 @@ try {
   await openCharacter(ids[0], names[0]);
   const discovered = profile.getByRole("region", { name: "Discovered character intel" });
   await discovered.getByText("Fighter", { exact: true }).waitFor();
-  assert.equal(await discovered.locator("dt").allTextContents().then(rows => rows), ["Class"]);
+  assert.deepEqual(await discovered.locator("dt").allTextContents(), ["Class"]);
   assert.equal((await discovered.innerText()).includes("XP"), false);
   await openClass();
   await profile.getByRole("status", { name: "Class progression unavailable" }).waitFor();
