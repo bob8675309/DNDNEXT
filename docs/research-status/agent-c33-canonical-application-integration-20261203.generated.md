@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `45563d28fd54ca08c82a910ad577eeb58e065c2c` |
+| Exact source commit represented by this archive snapshot | `87d5b7a2ce4902546b1de9aa1fb7e567b2beb62e` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Characterize precommit stock refresh against a genuine signed mutation |
+| Last source commit title | Expose signed race assertion and isolate it from later fault injection |
 | Files changed relative to main | 75 (63 non-docs; 12 docs) |
 | Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
