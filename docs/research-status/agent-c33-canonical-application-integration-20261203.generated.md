@@ -5,22 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `8ffb92834a249a6f33f44d25c35a37d5c9c74333` |
+| Exact source commit represented by this archive snapshot | `3dc9cf62d3252477b72d6dc1ecad19868e3ce12e` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Add source-complete progression reader acceptance |
+| Last source commit title | Document source-complete progression reader acceptance |
 | Files changed relative to main | 91 (78 non-docs; 13 docs) |
-| Last source commit | 4 files (4 non-docs; 0 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-forge-story.yml`
-- `scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs`
-- `scripts/integration/c33-canonical/progression-reader-authority.mjs`
-- `scripts/integration/c33-canonical/progression-reader-guard-candidate.sql`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
 
 ## Research-branch change inventory versus main
 
