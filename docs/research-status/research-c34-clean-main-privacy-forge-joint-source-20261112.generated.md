@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `6795b53729b6796c4ff83f9c998dc6c839319c65` |
+| Exact source commit represented by this archive snapshot | `4cb3d956cdaffe044276f12a6f77d2b44489404a` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): pin signed deferred Forge equipment evidence |
+| Last source commit title | test(c34): reconcile Forge Town bridge runner pin |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,6 +20,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md`
+- `scripts/integration/c34/test_t46_p3_p4b_c2b14_p2_forge_town_bridge_source.mjs`
 
 ## Research-branch change inventory versus main
 
