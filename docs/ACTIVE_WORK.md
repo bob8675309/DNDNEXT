@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, joint SQL first-level includes
+
+Static inspection of the 29 pinned SQL inputs found 20 standalone literal include edges whose targets matched regular blobs in the historical tree. Tests reject dynamic and parent-relative syntax from this bounded inventory. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Nested and runtime inputs and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to inventory nested literal includes from these targets.
+
 ## 2026-12-05 Central — Agent B Cloud, joint runner file arguments
 
 Bound 29 literal sqlFile arguments in the pinned joint runner to regular blob entries in the historical Git tree. The manifest suite rejects missing and duplicate entries. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Transitive subprocess inputs and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

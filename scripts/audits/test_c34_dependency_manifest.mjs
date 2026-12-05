@@ -995,6 +995,34 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.equal(verifyFileRows(fileRows), true);
  assert.equal(verifyFileRows(fileRows.slice(1)), false);
  assert.equal(verifyFileRows([...fileRows.slice(1), fileRows[1]]), false);
+ // Inventory only standalone literal \i directives rooted at the workflow checkout.
+ const includeTarget = line => {
+   const match = /^\s*\\i[ \t]+([^ \t]+)[ \t]*$/.exec(line);
+   return match && safe(match[1]) && match[1].endsWith('.sql') ? match[1] : null;
+ };
+ assert.equal(includeTarget('\\i scripts/fixtures/example.sql'), 'scripts/fixtures/example.sql');
+ assert.equal(includeTarget('\\i :dynamic'), null);
+ assert.equal(includeTarget('\\ir ../outside.sql'), null);
+ const includes = [];
+ for (const path of fileArguments) {
+   for (const line of custodyGit(['show', commit + ':' + path]).split(/\r?\n/)) {
+     if (!/^\s*\\(?:i|ir|include|include_relative)\b/.test(line)) continue;
+     const target = includeTarget(line);
+     assert.ok(target, 'Unresolved standalone include syntax in ' + path);
+     includes.push(target);
+   }
+ }
+ assert.equal(includes.length, 20);
+ const targets = [...new Set(includes)].sort();
+ const includeRows = custodyGit(['--literal-pathspecs', 'ls-tree', '-r', '-z', commit, '--', ...targets])
+   .split('\0').filter(Boolean);
+ assert.deepEqual(includeRows.map(row => {
+   const match = /^100644 blob [0-9a-f]{40}\t(.+)$/.exec(row);
+   assert.ok(match);
+   return match[1];
+ }).sort(), targets);
+ console.log('Pinned joint runner: 20 standalone include edges bound to historical regular blobs');
+
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  const disposition = assessResearchCompletion({ candidateDependencyClosure: false });
  assert.equal(disposition.recommendation, 'full');
