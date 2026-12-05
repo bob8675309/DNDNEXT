@@ -328,3 +328,7 @@ The #317 guarded fixture (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) records
 ### Assignment-only replay coverage
 
 The guarded script at blob 71219baf286a9fd12cb403dcb93d76defae55432 keeps the assignment fixed in its combined target-and-slot mismatch case. The cross-encounter conflict changes assignment alongside actor and encounter, and the core-to-spell conflict changes command family. The seed at blob a67f3c44c757dde5b18222bdb2d2087172634b05 contains two assignments for the same caster and XPHB Cure Wounds catalog entry. The guard records the assignment in canonical intent in source. The historical signed receipt leaves a change to that field alone unverified.
+
+### State assertions after successful replay
+
+The guarded script (blob 71219baf286a9fd12cb403dcb93d76defae55432) checks cached-result equality and one spell-cast log entry after sequential spell replay. It checks the slot balance and completed guard row immediately after the first cast, before that replay. The core-action case checks Action expenditure after the first Dash, cached-result equality after replay, and one core-action log entry after the subsequent rejection cases. The concurrent identical spell case separately checks equal responses, a one-entry log increase, an exhausted slot from a starting balance of one, and exactly one completed guard row. These assertions leave direct before-and-after HP and encounter-version checks open for successful replay. The evidence comes from the pinned script and the previously verified historical job step.

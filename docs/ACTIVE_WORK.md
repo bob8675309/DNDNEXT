@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C replay state coverage.** The historical fixture checks distinct state for sequential and concurrent replays. Next, trace the historical spell versus core-action race assertions against the R1 ledger.
+
 > **December 4, 2026 Central | Agent C replay assignment coverage.** The historical guarded receipt leaves assignment-only mismatch unverified. Next, compare the fixture's successful replay assertions with its effect-count assertions.
 
 > **December 4, 2026 Central | Agent C replay intent.** The offline check pins the spell and core-action fields compared by the guard. Next, check whether the historical receipt isolates assignment changes from other changed spell fields.
