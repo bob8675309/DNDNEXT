@@ -59,3 +59,11 @@ The [P19 receipt](C34_B14_P19_ORIGINAL_ASSIGNMENT_AND_FORGE_STAGE4_COMPATIBILITY
 | `P19-ASSIGN-RESTORE` and `P18-RESTORE` | The historical signed receipt records restoration of the disposable assignment and character-insert policy changes. |
 
 The remaining Forge case needs signed evidence that the original creator reaches deferred starting-equipment materialization under the guard and persists gear for the resulting character. Full Town completion remains a separate open case.
+
+### Signed original creator and deferred equipment
+
+At `c2568e16524afd6e9337bad18509c528f1c3c362`, the joint Forge/Auth job passed its source-original inventory RED/GREEN step. The pinned runner's `C34-GREEN04` block calls the signed original creator and requires at least one persisted `inventory_items` row with `owner_type='character'` and `owner_id` equal to the returned character UUID. It also checks the nonce reservation, the original creator wrapper, and preserved merchant stock. This establishes that the earlier joint fixture exercises actual deferred equipment materialization under its combined inventory candidate. The evidence comes from the pinned assertion source and passing step metadata. [Pinned runner](https://github.com/bob8675309/DNDNEXT/blob/c2568e16524afd6e9337bad18509c528f1c3c362/scripts/integration/c34/test_joint_pg17_local_auth.mjs#L221-L247) · [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/44932279895/job/136931297537)
+
+The joint fixture predates P18. Compatibility of that same creator-to-equipment path with the P18 insert guard still needs same-fixture evidence. The P18 trusted writer check and the joint creator check cover different policy configurations.
+
+The current Forge/Town bridge source check passed six of seven tests. Its whole-file pin for the joint runner expects `d36cbb3ae355aa7b7debba8631e2114ffb6675d3`, while the checkout contains `8f8003d66135f66df4ba96912f414fc8166959d8`. Compare the two revisions before changing that pin. The historical signed receipt stays tied to its original commit.

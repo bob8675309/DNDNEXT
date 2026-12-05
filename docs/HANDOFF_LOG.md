@@ -2480,3 +2480,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Reconciled the B14 P2 pending checkpoint with the signed collision receipt and verified custody of three dependency files. Next, map the B14 P19 signed Forge Stage 4 assertions to the remaining materialization gap. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 - Mapped the P19 signed evidence to the P2 Forge materialization gap. Next, inspect the separately signed Forge Stage 4 fixture for an actual deferred creator-to-inventory assertion. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
+- Verified that the historical C34 joint fixture exercises actual deferred Forge equipment. Next, inspect the joint runner diff behind the failing Forge/Town bridge source pin. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
