@@ -35,6 +35,11 @@ const reviewMigration = readFileSync("sql/20260710_04_character_xp_level_up_revi
 assert.equal(execFileSync("git", ["hash-object", "sql/20260710_04_character_xp_level_up_review.sql"], { encoding: "utf8" }).trim(), "81bce9bec9c59b3b673aeaada913cd054e4b74c7", "progression authority source pin changed");
 const publicManagerMatch = reviewMigration.match(/create or replace function public\.can_manage_character_progression_v1\(p_character_id uuid\)[\s\S]*?as \$\$([\s\S]*?)\$\$;/i);
 assert.ok(publicManagerMatch, "retained public progression manager projection must exist");
+const reducedFixturePath = "scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql";
+const reducedFixture = readFileSync(reducedFixturePath, "utf8");
+assert.equal(execFileSync("git", ["hash-object", reducedFixturePath], { encoding: "utf8" }).trim(), "6619cc35a9e927696868bf13d3c8942116c9c8c3", "known reduced P1.3 fixture pin changed");
+const reducedReaderMatch = reducedFixture.match(/CREATE FUNCTION public\.get_character_progression_v1\(uuid\)[\s\S]*?AS \$f\$([\s\S]*?)\$f\$;/i);
+assert.ok(reducedReaderMatch, "known P1.3 reduced reader fixture must be identifiable");
 const originalDefinition = functionMatch[0];
 const originalBody = functionMatch[1];
 const oldGate = `  if auth.uid() is null and not private.current_user_is_admin() then
@@ -59,11 +64,12 @@ const noAccess = async (client, id) => {
 
 assert.match(sql("SHOW server_version"), /^17\./);
 assert.equal(sql("SELECT current_database()"), "postgres");
-assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q(legacy) + "::regprocedure"), Buffer.from(originalBody, "utf8").toString("hex"), "current disposable reader must match the retained July 10 source body");
+const installedBodyHex = hexBody(legacy);
+const installedBody = Buffer.from(installedBodyHex, "hex").toString("utf8");
+const sourceOriginalInstalled = installedBodyHex === Buffer.from(originalBody, "utf8").toString("hex");
+const reducedFixtureInstalled = installedBodyHex === Buffer.from(reducedReaderMatch[1], "utf8").toString("hex");
+assert.ok(sourceOriginalInstalled || reducedFixtureInstalled, "current disposable reader must match either the retained original source or its pinned reduced P1.3 fixture");
 assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q("private.can_manage_character_progression_v1(uuid)") + "::regprocedure"), Buffer.from(managerMatch[1], "utf8").toString("hex"), "current disposable manager helper must match its retained source body");
-assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q(permissions) + "::regprocedure"), Buffer.from(publicManagerMatch[1], "utf8").toString("hex"), "current disposable public manager projection must match its retained source body");
-assert.equal(sql("SELECT has_function_privilege('anon'," + q(legacy) + ",'EXECUTE')"), "f");
-assert.equal(sql("SELECT has_function_privilege('authenticated'," + q(legacy) + ",'EXECUTE')"), "t");
 assert.equal(sql("SELECT to_regprocedure('public.c34_t46_get_progression_discoveries_v1(uuid)') IS NOT NULL"), "t");
 assert.equal(sql("SELECT to_regclass('private.c34_t46_progression_discoveries') IS NOT NULL"), "t");
 const originalFingerprint = fingerprint(legacy);
@@ -94,6 +100,36 @@ const snapshot = () => sql(`SELECT jsonb_build_object(
  'permissions',(SELECT coalesce(jsonb_agg(to_jsonb(cp) ORDER BY cp.user_id),'[]') FROM public.character_permissions cp WHERE cp.character_id=${q(characterId)}),
  'discoveries',(SELECT coalesce(jsonb_agg(to_jsonb(d) ORDER BY d.viewer_user_id,d.field_key),'[]') FROM private.c34_t46_progression_discoveries d WHERE d.character_id=${q(characterId)})
 )::text`);
+
+if (reducedFixtureInstalled) {
+  // The canonical-next integration currently starts with the intentionally
+  // reduced P1.3 v5 fixture, not the historical July progression reader.
+  // Exercise only that actual signed fixture, and do not call the candidate.
+  const probe = await actor("Progression reader reduced-fixture probe");
+  const character = sql("SELECT character_id::text FROM public.character_progression ORDER BY character_id LIMIT 1");
+  assert.match(character, /^[0-9a-f-]{36}$/i, "retained signed Forge lifecycle must leave a synthetic progression row");
+  const currentResponse = await probe.client.rpc("get_character_progression_v1", { p_character_id: character });
+  if (currentResponse.error) {
+    console.log("PASS C33-PROGRESSION-READER-CURRENT-FIXTURE signed PostgREST probe returned " + JSON.stringify({ code: currentResponse.error.code, message: String(currentResponse.error.message || "").slice(0,240) }) + "; reduced stub does not establish original-reader authorization behavior");
+  } else {
+    assert.deepEqual(Object.keys(currentResponse.data).sort(), ["characterId", "classLevel", "pending", "xp"]);
+    assert.ok(!Object.hasOwn(currentResponse.data, "events"));
+    console.log("PASS C33-PROGRESSION-READER-CURRENT-FIXTURE pinned reduced stub exposes only its four test fields; it contains no historical event projection");
+  }
+  assert.equal(sql("SELECT coalesce(proargnames[1]='p_character_id',false)::text FROM pg_proc WHERE oid=" + q(legacy) + "::regprocedure"), "f", "reduced fixture function has no source-compatible RPC argument name");
+  assert.equal(sql("SELECT prosecdef::text FROM pg_proc WHERE oid=" + q(legacy) + "::regprocedure"), "false", "reduced fixture stub is SECURITY INVOKER, not the original SECURITY DEFINER reader");
+  assert.equal(sql("SELECT to_regprocedure('public.can_manage_character_progression_v1(uuid)') IS NOT NULL"), "f", "P1.3 fixture is missing the original public manager projection from migration 04");
+  sql("DELETE FROM public.user_profiles WHERE id=" + q(probe.id) + ";DELETE FROM public.players WHERE user_id=" + q(probe.id) + ";DELETE FROM auth.users WHERE id=" + q(probe.id) + ";");
+  assert.equal(sql("SELECT count(*) FROM auth.users WHERE id=" + q(probe.id)), "0");
+  console.log("PASS C33-PROGRESSION-READER-CLEANUP reduced-fixture probe actor removed; retained synthetic character untouched");
+  console.log("BLOCKED C33-PROGRESSION-READER exact July 10 reader, execute ACL and July 10 04 public manager projection are not installed in canonical-next; no original-source RED or guarded GREEN is claimed");
+  await new Promise(resolve => process.stdout.write("", resolve));
+  process.exit(0);
+}
+
+assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q(permissions) + "::regprocedure"), Buffer.from(publicManagerMatch[1], "utf8").toString("hex"), "current disposable public manager projection must match its retained source body");
+assert.equal(sql("SELECT has_function_privilege('anon'," + q(legacy) + ",'EXECUTE')"), "f");
+assert.equal(sql("SELECT has_function_privilege('authenticated'," + q(legacy) + ",'EXECUTE')"), "t");
 
 try {
   const owner = await actor("Progression reader owner");

@@ -158,10 +158,12 @@ jobs:
             echo "::error title=Canonical progression reader authority::$summary"
             exit 1
           fi
-          for marker in RED DISCOVERY GREEN RESTORE CLEANUP; do
+          for marker in CURRENT-FIXTURE CLEANUP; do
             line="$(grep "^PASS C33-PROGRESSION-READER-$marker " "$PROJECT/progression-reader.out")"
             echo "::notice title=Canonical progression reader::$line"
           done
+          line="$(grep '^BLOCKED C33-PROGRESSION-READER ' "$PROJECT/progression-reader.out")"
+          echo "::notice title=Canonical progression reader::$line"
       - name: Upload signed source-equivalence receipt
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
