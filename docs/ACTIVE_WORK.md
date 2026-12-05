@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, Supabase direct dependency entries
+
+The pinned npm lockfile records five direct dependencies for @supabase/supabase-js, each declared and locked at 2.84.0. The executable regression verifies the complete direct list and rejects a missing entry or an incompatible nested entry that shadows the root install. Runtime and transitive dependency closure remain unverified. Required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the next layer of lockfile dependencies beneath those five packages.
+
 ## 2026-12-05 Central — Agent B Cloud, Forge package import
 
 The pinned Forge runner imports three Node built-ins and one npm package, @supabase/supabase-js. The regression verifies the historical manifest and lockfile blob identities, the declared range, the locked version and rejection of a missing package entry. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

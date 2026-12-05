@@ -2226,3 +2226,11 @@ The pinned Forge runner imports three Node built-ins and one npm package, @supab
 Next bounded task is to verify the locked Supabase package's direct dependency entries.
 
 Base `3df8e65892b0a200f8f0606ca80b6ad880c450b1`. Executable regression in `scripts/audits/test_c34_dependency_manifest.mjs`, checked with Node 22.23.5 and the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package install or SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, Supabase direct dependency entries
+
+The pinned npm lockfile records five direct dependencies for @supabase/supabase-js, each declared and locked at 2.84.0. The executable regression verifies the complete direct list and rejects a missing entry or an incompatible nested entry that shadows the root install. Runtime and transitive dependency closure remain unverified. Required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the next layer of lockfile dependencies beneath those five packages.
+
+Base `4964b766a884ed4abdd1cb019ca01776b488f141`. Regression in `scripts/audits/test_c34_dependency_manifest.mjs`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No packages installed or SQL executed.

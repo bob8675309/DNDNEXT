@@ -1050,6 +1050,25 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  const missingPackage = structuredClone(lockfile);
  delete missingPackage.packages[packagePath];
  assert.equal(matchesForgePackage(missingPackage), false);
+ const supabaseChildren = ['auth', 'functions', 'postgrest', 'realtime', 'storage']
+   .map(name => '@supabase/' + name + '-js');
+ const directPackageVersions = packages => Object.entries(packages[packagePath].dependencies)
+   .sort(([left], [right]) => left < right ? -1 : Number(left > right))
+   .map(([name, declared]) => {
+     const entry = packages[packagePath + '/node_modules/' + name] ?? packages['node_modules/' + name];
+     return [name, declared, entry?.version];
+   });
+ const expectedChildren = supabaseChildren.map(name => [name, '2.84.0', '2.84.0']);
+ assert.deepEqual(directPackageVersions(lockfile.packages), expectedChildren);
+ const childPath = 'node_modules/' + supabaseChildren[0];
+ const missingChild = { ...lockfile.packages };
+ delete missingChild[childPath];
+ assert.throws(() => assert.deepEqual(directPackageVersions(missingChild), expectedChildren),
+   { code: 'ERR_ASSERTION' });
+ const shadowedChild = { ...lockfile.packages, [packagePath + '/' + childPath]: { version: '0.0.0' } };
+ assert.throws(() => assert.deepEqual(directPackageVersions(shadowedChild), expectedChildren),
+   { code: 'ERR_ASSERTION' });
+ console.log('Pinned Forge npm metadata: five direct Supabase dependencies verified');
  console.log('Pinned Forge nonce runner: three built-ins and one direct package bound to historical npm metadata');
  assert.match(forgeSource, /^const sqlFile=\(p\)=>psql\(\["-q","-f",p\]\);$/m);
  const forgeFileArguments = source => {
