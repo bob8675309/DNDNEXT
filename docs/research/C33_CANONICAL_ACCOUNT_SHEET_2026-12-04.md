@@ -1,0 +1,31 @@
+# Canonical account Inventory and Character Sheet entry
+
+December 4, 2026 Central. This is a disposable canonical application slice based on accepted `b076ee345c7611f2e4592efe709314f51918c4b8`.
+
+Account Inventory previously rendered its existing global Profile button only if the server returned exactly one eligible character. Accounts linked to two or more lost that entry entirely. The replacement preserves the single-character entry and displays a named button per signed link for multiple characters. The list is read through the actor-pinned client and retains only ID and name. An administrative view of another account does not read or present that account's links. The existing selected-character Profile independently rechecks its authority before projecting Sheet and private Story. The Inventory route, selected inventory owner and item filters stay intact.
+
+## Authority and compatibility
+
+| Contract | Existing reader or writer | Disposition |
+|---|---|---|
+| Account links | `public.get_my_player_characters_v2()` from the original multi-character Forge migration and guarded November 4 Stage 1/3 successor. It joins the current authenticated actor's eligible permission rows and player-character tags. | A link may represent delegated editing, inventory or conversion. The account's link list is navigation, never proof of character ownership or access to the Sheet. |
+| Account gear and character gear | `pages/inventory.js`, existing Stage 4 filters and original P7/P8/P14 authorities. Account gear uses a player/account key. Forge equipment uses the character ID. | Opening a character's Profile leaves the selected Inventory and its filters intact. No changes to gear writers, RLS or permissions. |
+| Character ownership and delegated access | Forge creation records creator attribution and existing role grants. `private.can_access_character_v1` and the canonical read adapter distinguish edit, inventory and conversion. T31 roles govern management. | Inventory-only can have a navigation link while Sheet, print and Story remain denied. The manager's right to manage inventory does not reveal another account's link list. |
+| Private Story, narrative and GM dossier | Stage 3 creator-private Story and `get_npc_profile_visible_v1`, with independent creator, editor and manager projections. | Selected character is reauthorized. Story on one character is never used to populate another; legacy account/character secret mirrors remain outside this path. |
+| Sheet and equipment-derived statistics | `readNonMapNpcProfileCandidate` and `C33NpcProfileHost` retain the authorized canonical `character_sheets` read. Original Equipment and Inventory maintains assignment scope. | No new combined writer or arithmetic. Follow up on shared equipment/derived-stat refresh and old account-sheet compatibility before a release. |
+| Earned progression and spell lifecycle | Original signed Forge/I2J v5 and resource/rest stages retain canonical class-level events and assignment-specific resources. The mounted Profile reads its existing projection. | This change adds no progression, tactical, or resource writer. Full deployed consumer and restored-source parity remain release gates. |
+| Print and export | Existing official PDF fill requires an authorized Sheet. The selected Profile retains the original print affordance and existing PDF witness. | Linked access cannot elevate print access. The new test checks the selected reader and presence/absence of Print Sheet; existing PDF test continues verifying the official output. |
+
+On main `28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a`, the unified Profile already calls the account-link RPC and can derive summary level/class from legacy sheet data. The canonical branch has a distinct gated host and direct authorized Sheet projection. `CharacterClassPanel` still has management reads and the `set_character_progression_v2` writer, and `CharacterSheetEnhancements` consumes the assignment-specific resource RPC. Those legacy and earned-progression writers have separate transition and restoration gates. This navigation change cannot establish compatibility with a preexisting linked character whose canonical Sheet has not been restored or any deployed client that still expects the legacy mirror.
+
+## Regression contract
+
+- C33-ACCOUNT-01 signs in the fictional creator, verifies the exact two authorized character IDs from PostgREST, opens both actual Profile/Sheet surfaces from one account inventory, distinguishes private Story and checks Inventory filtering.
+- C33-ACCOUNT-02 exercises a genuine manager on another account's inventory and a genuine inventory-only linked actor. The manager sees the existing authorized gear but no account links. The delegated actor can open Profile but sees no Sheet, print or private Story.
+- The two fictional characters use the original signed replay fixture, which seeds a minimal fighter Sheet. This slice labels the already-existing second fictional character with the player-character tag. Source-backed reads, auth, role and privacy enforcement remain real. The separate Forge workflow retains actual mounted creation and progression. The previous 26 signed, 19 mounted witnesses and PDF assertion are retained.
+
+The exact-head execution receipt is in the branch handoff. The loopback Profile switch is the rollback boundary for this consumer. Release still requires coordinated #345/#379 reader, role and writer compatibility, restored database/Storage parity, and explicit owner approval.
+
+The original account/Sheet function fixture resolves to Git blob `9c479d3f044268f73da3a5515d229096ce03f94a`; the Stage 3 candidate resolves to `01e48823ac3a46aa5880e98200e97c2595501ce7`. Both original custody references remain intact. There is no new SQL definition or fallback route.
+
+Exact executable `5b07fa3fa2e578b11c3d4d5b4d06831ef385ca8d` passed both new account markers, the retained 26 original signed and 19 mounted witnesses, browser isolation and temporary route/container/volume cleanup in [job 145451564394](https://github.com/bob8675309/DNDNEXT/actions/runs/47450744468/job/145451564394). The [separate official PDF visual job](https://github.com/bob8675309/DNDNEXT/actions/runs/47450744468/job/145451563912) passed on the same executable.

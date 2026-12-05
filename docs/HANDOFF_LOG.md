@@ -665,3 +665,20 @@ Prior e90f1d95 job 145350143986 retained all six B8 witnesses and commerce/Inven
 ## 2026-12-04 Central — mounted stock correction and async gates
 
 3547807 job 145362266104 retained all prior signed gates and initial MOUNT, then timed out clicking already selected sword; cleanup passed. Explicit selection assertion, row-bound quantity draft and two genuine delayed/lost-response tests added. Existing four mounted markers retained, six required now. No full mounted acceptance, private transfer, production or agent changes.
+
+## 2026-12-04 Central — canonical account-linked Profiles and stock settlement reconciliation
+
+Owner returned this branch at independently accepted `b076ee345c7611f2e4592efe709314f51918c4b8`. Reviewed the seven intervening primary commits and retained that evidence. Main `28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a` and independent A/B remained at their owner-supplied refs. Agent C's read-only live ref was one commit ahead of the supplied pin at `6ed2d93e629067d203a2d84f8742f9fd532ad196`. No other branch was updated. A's B12 stale SET job and separate joined starting-equipment/background failure remain distinct.
+
+The first implementation `1986260542a1155085ce9ecbd9113a666c70795f` passed both account-to-Sheet witnesses. Its signed stock job passed through same-actor reauthentication and stopped during the actor-switch return. Full-page navigation discarded the browser context the test was meant to preserve. Cleanup passed. The corrected stock harness uses cross-tab GoTrue and the same main document across sign-in and logout and explicitly asserts that document identity.
+
+Exact executable `5b07fa3fa2e578b11c3d4d5b4d06831ef385ca8d` passed all five workflows:
+
+- [Inventory, Commerce and mounted stock job 145451564046](https://github.com/bob8675309/DNDNEXT/actions/runs/47450744527/job/145451564046) passed 12 Node tests, 10 Stage 4 outcomes and retained 10D–10F, six mounted Inventory, eight Commerce, six original B8, eight original B10 and 14 mounted stock witnesses, including eight new markers. Verified container, volume, temporary fixture route and source worktree teardown.
+- [Profile/Sheet signed and browser job 145451564394](https://github.com/bob8675309/DNDNEXT/actions/runs/47450744468/job/145451564394) passed 26 original signed and 21 mounted witnesses, including both account cases, browser isolation and teardown. The same workflow passed the official PDF visual job.
+- [Forge signed and mounted suite](https://github.com/bob8675309/DNDNEXT/actions/runs/47450744504) passed all three jobs, including original J00–J168, J169 successor, 60 I1C–I1H, LIFE and MOUNT, changed-intent controls, same-head J168 and teardown.
+- [Tactical preservation](https://github.com/bob8675309/DNDNEXT/actions/runs/47450801069) and [docs](https://github.com/bob8675309/DNDNEXT/actions/runs/47450744459) passed. Local Node 22.23.5 command suite, tactical mutation, pricing, item-pool and handoff checks passed. All 94 custody rows and 188 immutable references resolved to the recorded blobs.
+
+The account UI uses existing actor-scoped links and canonical Sheet/Story decisions. The stock changes permit explicit signed reconciliation of the matching late-confirmed hold only. Unknown remains blocked within the same browser tab. B9 exact picker intake is still unavailable despite Docker 29.9.2 and a successful isolated PostgreSQL 17.11 probe with teardown. No private source entered the environment or public CI. The original B9 synthetic payload proof remains historical evidence. See the manager, commerce and account dossiers for the precise rollback boundaries, fixtures and deferred release contracts. Raw GitHub log download was denied with HTTP 403. Acceptance uses actual published annotations plus required marker steps and teardown receipts.
+
+**Next executable task** is the private single-function B9 intake and a source-authentic signed crafted-stock/price-trigger witness once private delivery is verified. Preserve the previous switches and the current campaign-wide and production holds.
