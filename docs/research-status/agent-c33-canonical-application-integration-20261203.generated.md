@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `e199e04bc6563ae4e3c83e9368179c761f42fc33` |
+| Exact source commit represented by this archive snapshot | `5e0fa30cb082c064a9dd3aac56ccf48b916ce495` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): bound progression reader to current authority |
+| Last source commit title | test(c33): identify reduced progression reader fixture |
 | Files changed relative to main | 90 (77 non-docs; 13 docs) |
-| Last source commit | 4 files (3 non-docs; 1 authored docs) |
+| Last source commit | 3 files (2 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-forge-story.yml`
 - `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
 - `scripts/integration/c33-canonical/progression-reader-authority.mjs`
-- `scripts/integration/c33-canonical/progression-reader-guard-candidate.sql`
 
 ## Research-branch change inventory versus main
 
