@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `cff23f5c4a7120a699b289ae874fde710144d3ca` |
+| Exact source commit represented by this archive snapshot | `3df8e65892b0a200f8f0606ca80b6ad880c450b1` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): bind pinned Forge nonce subprocess file inputs |
+| Last source commit title | test(ci): check pinned Forge SQL inputs for standalone includes |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
