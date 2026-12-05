@@ -869,3 +869,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 573b3a1c97ec29b8af3f329f020b0d86d315f65e with passing preservation and docs CI.
 - Added an offline source check for mover visibility before cached Pass replay. Node.js v22.23.5 passed 62 tests.
 - Next, compare the guarded unarmed attack path with the Pass path.
+
+## December 5, 2026 Central | Agent C unarmed reaction replay
+
+- Started at 39ffe8010036094c4fac87c23b91c9c9caa7e2bd with passing source contract, preservation, and docs CI.
+- Extended the offline reaction guard comparison to the unarmed fixture. Node.js v22.23.5 passed 62 tests.
+- Next, compare signed unarmed and Pass replay state assertions.

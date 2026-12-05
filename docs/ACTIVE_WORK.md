@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C unarmed reaction replay.** The archived unarmed attack and Pass share the mover visibility guard but record different choices. Next, compare the signed unarmed replay state assertions with the Pass assertions.
+
 > **December 5, 2026 Central | Agent C reaction visibility guard.** The offline check links the mover to the guard's visibility check before cached replay. Next, compare the guarded unarmed attack path with the Pass path.
 
 > **December 5, 2026 Central | Agent C reaction visibility.** The archived reaction Pass supplies the mover to the replay guard. The signed attack fixture checks hidden targets on fresh requests. Next, trace the shared guard's visibility check for the mover.

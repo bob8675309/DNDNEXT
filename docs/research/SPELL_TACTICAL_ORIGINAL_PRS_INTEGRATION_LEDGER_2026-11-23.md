@@ -360,3 +360,7 @@ The archived turn/move/reaction fixture (blob cf7914e95a1b9b36243689426c86cfb4fc
 ### Mover visibility before cached reaction Pass
 
 The archived reaction fixture (blob cf7914e95a1b9b36243689426c86cfb4fc12e7bd) resolves the mover from the reaction window and passes it as the target to the shared guard. The guard (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) checks target visibility before reading the cached command. The offline test checks this source chain. The historical signed cases still leave a visibility-only change after a completed Pass unverified.
+
+### Unarmed attack and Pass replay guard
+
+The archived unarmed fixture (blob bef16ebbf3328119280573b42deecc5f86fa3415) uses the same reaction family and reactor/mover arguments as Pass, with an explicit attack intent. It checks the shared guard before returning cached results or entering fresh window resolution. This fixture limits attacks to the unarmed path. The signed script asserts exact replay and rejection after reactor control is revoked in cases 96 and 97. Case 99 checks a fresh hidden-mover rejection. A visibility-only change after a completed unarmed attack remains unverified by those cases.
