@@ -2470,3 +2470,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Verified both B12 pre-dispatch interruption cases and teardown. Next, check an explicit delta after reopening from the interrupted attempt. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
 
 - Added an explicit delta after B12 pre-dispatch interruption and reopen. Next, verify both DELTA-PRE-DISPATCH-EXPLICIT markers and teardown. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
+
+- Recorded the passing signed B12 runner step at fa712830. Next, retrieve the job log to confirm both explicit-delta markers and the disposable stop line. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)

@@ -79,3 +79,7 @@ The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47517715
 The browser can report a transport error both when a delta commits and when its request never reaches PostgREST. The reopen checks distinguish the two using committed stock. This closes the paired interruption control for the pinned client. A future SDK upgrade still needs independent request-count and commit evidence. The next bounded control is a deliberate delta following pre-dispatch interruption and reopen, with one new POST and one committed increment.
 
 The signed test now clicks Add one after reopening from the pre-dispatch interruption. It requires one new quantity POST with a delta of one, HTTP 200, and a change from three to four in both the browser and persisted stock. It also checks that the buyer wallet and inventory stay unchanged. Signed verification of the explicit action is pending in ORIGINAL and GUARDED modes.
+
+### Explicit delta after interruption CI receipt
+
+At `fa71283057132d2a55487b78ab5f783dc6f5b1ee`, the signed workflow and its browser step both succeeded. The workflow calls the signed guarded-buy entry point, which awaits the B12 runner containing the explicit-delta assertions. The teardown step also succeeded, but its shell command tolerates a failed Supabase stop. The Actions log download returned HTTP 403, so the two individual marker lines and the successful disposable stop line remain to be confirmed. [Signed job and step results](https://github.com/bob8675309/DNDNEXT/actions/runs/47528868280/job/145701390500)
