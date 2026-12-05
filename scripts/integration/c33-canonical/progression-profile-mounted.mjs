@@ -130,6 +130,7 @@ const page = await context.newPage();
 page.setDefaultTimeout(12000);
 const errors = [];
 const unexpectedOrigins = [];
+const blockedBootstrapAssets = [];
 const progressReads = [];
 const progressionPayloads = [];
 const progressionErrors = [];
@@ -163,6 +164,17 @@ page.on("response", async response => {
 await context.route("**/*", route => {
   const address = new URL(route.request().url());
   if (address.origin === apiUrl || address.origin === appOrigin) return route.continue();
+  // The shared Next app shell references Bootstrap on jsDelivr. Match the
+  // established Forge browser policy: abort these exact static assets before
+  // any network access, and account for them separately from unexpected
+  // origins. No other CDN path or external request is permitted.
+  if (address.origin === "https://cdn.jsdelivr.net" && [
+    "/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css",
+    "/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
+  ].includes(address.pathname)) {
+    blockedBootstrapAssets.push(address.pathname);
+    return route.abort();
+  }
   unexpectedOrigins.push(address.origin === "null" ? address.protocol : address.origin);
   return route.abort();
 });
@@ -300,7 +312,11 @@ try {
   console.log("PASS C33-CLASS-MOUNT-07 delayed old-character response cannot populate the newly selected Profile Class view");
 
   assert.deepEqual(writerReads, [], "read-only Class view must submit no progression mutation");
-  assert.deepEqual(unexpectedOrigins, [], "Class Profile browser must remain loopback-only");
+  assert.deepEqual(unexpectedOrigins, [], "Class Profile browser must not attempt any unrecognized external request");
+  assert.deepEqual(blockedBootstrapAssets.slice().sort(), [
+    "/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css",
+    "/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js",
+  ], "only the two known app-shell Bootstrap assets may be attempted, and both must be intercepted before network access");
   assert.deepEqual(errors, [], "Mounted Class Profile must have no uncaught browser errors");
   const ownerReads = progressReads.filter(read => read.actorId === owner.id);
   assert.ok(ownerReads.some(read => read.characterId === ids[0]));
@@ -311,7 +327,7 @@ try {
       progressReads.some(read => read.actorId === actor.id && read.characterId === ids[0])),
     `${actor.label} must receive a signed permission denial from the original guarded RPC`);
   }
-  console.log("PASS C33-CLASS-MOUNT-ISOLATION loopback-only requests, JWT actor binding and zero progression writes");
+  console.log("PASS C33-CLASS-MOUNT-ISOLATION JWT actor binding, zero progression writes, and only the two exact app-shell Bootstrap assets intercepted before network access");
   console.log("PASS C33-CLASS-MOUNT-CLEANUP signed synthetic profile fixture assertions complete; enclosing job removes auth data, disposable database, service containers, and temporary route");
 } finally {
   await context.close();
