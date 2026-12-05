@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `18b392c8bb0a8387b24dcfaf52e10f08d78bb04a` |
+| Exact source commit represented by this archive snapshot | `e199e04bc6563ae4e3c83e9368179c761f42fc33` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): isolate native PDF viewer from signed equipment handoff acceptance |
-| Files changed relative to main | 87 (75 non-docs; 12 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit title | test(c33): bound progression reader to current authority |
+| Files changed relative to main | 90 (77 non-docs; 13 docs) |
+| Last source commit | 4 files (3 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
-- `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
+- `.github/workflows/validate-c33-canonical-forge-story.yml`
+- `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
+- `scripts/integration/c33-canonical/progression-reader-authority.mjs`
+- `scripts/integration/c33-canonical/progression-reader-guard-candidate.sql`
 
 ## Research-branch change inventory versus main
 
@@ -46,6 +46,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
 - `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
 - `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
 - `docs/research/C33_CANONICAL_FORGE_STORY_2026-12-04.md`
 - `docs/research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md`
 - `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
@@ -73,8 +74,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/install-sheet-equipment.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
-- `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
-- … 37 more
+- … 40 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
