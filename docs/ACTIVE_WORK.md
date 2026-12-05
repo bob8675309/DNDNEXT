@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, source contract injected drift
+
+Changing the third source in the isolated injected reader triggered the expected blob-drift error. The trace matched the first three of the six baseline reads. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check which pinned workflow entry points start subprocesses whose file inputs remain unverified.
+
 ## 2026-12-04 Central — Agent B Cloud, source contract injected reader
 
 The pinned source contract test selects a reader rooted in its sources directory. Replaying that reader in the isolated fixture matched the default CLI report and read all six pinned paths in order. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

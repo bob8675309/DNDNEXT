@@ -922,15 +922,28 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    const { auditSources } = await import(pathToFileURL(join(dir, validator.path)).href);
    const sourceDirectory = dirname(validator.path) + '/sources/';
    const reads = [];
-   const injectedReport = auditSources(file => {
+   const read = file => {
      const input = sourceDirectory + file;
      assert.ok(defaultReaderPins.some(pin => pin.path === input), 'Unpinned source contract read: ' + input);
      reads.push(input);
      return readFileSync(join(dir, input));
-   });
+   };
+   const injectedReport = auditSources(read);
    assert.deepEqual(reads, defaultReaderPins.map(pin => pin.path));
    assert.deepEqual(injectedReport, report);
    console.log('Pinned source contract injected reader matched the CLI report and all six ordered input paths');
+   const expectedTrace = reads.slice(0, 3);
+   const driftPath = expectedTrace.at(-1);
+   reads.length = 0;
+   assert.throws(() => auditSources(file => {
+     const original = read(file);
+     return sourceDirectory + file === driftPath
+       ? Buffer.concat([original, Buffer.from('\n-- synthetic drift\n')])
+       : original;
+   }), error => error.code === 'ERR_ASSERTION' &&
+     error.message.split('\n', 1)[0] === driftPath.slice(sourceDirectory.length) + ': original Git blob drift; stop');
+   assert.deepEqual(reads, expectedTrace);
+   console.log('Pinned source contract rejected third-input drift after three of six baseline reads');
    const missingPath = defaultReaderPins.at(-1).path;
    rmSync(join(dir, missingPath));
    const missing = run();
