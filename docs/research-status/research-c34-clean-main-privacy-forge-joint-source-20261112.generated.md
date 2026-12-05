@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `2dee5dd807ae88a993195d3a0897c57e858471b2` |
+| Exact source commit represented by this archive snapshot | `31250ac8b45c270f29d39a4c87484e95488cd7c3` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): cover interrupted stock delta before dispatch |
+| Last source commit title | docs(c34): record signed pre-dispatch stock interruption |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md`
-- `scripts/integration/c34/run_t46_p3_p4b_c2b12_qty_reroll_signed.mjs`
 
 ## Research-branch change inventory versus main
 
