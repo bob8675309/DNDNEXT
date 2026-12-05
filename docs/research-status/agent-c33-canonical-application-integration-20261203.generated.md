@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a67ee41f8fccbc944056e28877c38c0f73769e6f` |
+| Exact source commit represented by this archive snapshot | `4ffe95acc18b948a107960eb768ea9c2e6de8d85` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Trace signed Stage 4 attribution before the retained browser assertion |
-| Files changed relative to main | 83 (71 non-docs; 12 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit title | Respect signed row attribution and exercise mounted Forge equipment and PDF |
+| Files changed relative to main | 85 (73 non-docs; 12 docs) |
+| Last source commit | 4 files (4 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,7 +18,9 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `scripts/integration/c33-canonical/forge-equipment-async.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
+- `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -61,8 +63,10 @@
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
+- `scripts/integration/c33-canonical/forge-equipment-async.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
+- `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
 - `scripts/integration/c33-canonical/install-merchant-source.mjs`
 - `scripts/integration/c33-canonical/install-sheet-equipment.mjs`
@@ -70,9 +74,7 @@
 - `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
 - `scripts/integration/c33-canonical/inventory-writer-read-fixture.sql`
-- `scripts/integration/c33-canonical/manager-browser.mjs`
-- `scripts/integration/c33-canonical/manager-writer-fixture.sql`
-- … 33 more
+- … 35 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
