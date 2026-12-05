@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `25921eff1228e978ce32b3c7498765adfe6bcdf9` |
+| Exact source commit represented by this archive snapshot | `5eda58a5552abbee6579b33afedc6f739251dd0c` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): bind pinned joint runner static imports |
+| Last source commit title | test(ci): inventory pinned NPC reader client dependencies |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
