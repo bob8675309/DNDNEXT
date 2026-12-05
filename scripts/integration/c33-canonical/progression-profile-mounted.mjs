@@ -195,7 +195,8 @@ try {
     const view = profile.getByRole("region", { name: "Class progression" });
     await view.getByText(`Level ${level}`, { exact: false }).first().waitFor();
     await view.getByText(`${xp.toLocaleString("en-US")} XP`, { exact: true }).waitFor();
-    if (subclass) await view.getByText(subclass, { exact: true }).waitFor();
+    // Source, level and subclass share one heading node in the actual Profile view.
+    if (subclass) await view.getByText(subclass, { exact: false }).waitFor();
     return view;
   }
   async function waitPayload(characterId) {
