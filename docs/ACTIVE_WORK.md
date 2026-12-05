@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, Supabase second-layer lockfile entries
+
+The pinned lockfile resolves eight dependency edges beneath the five direct Supabase packages. The regression checks declared ranges and locked versions and rejects a missing ws entry. This covers the dependencies fields for the five pinned packages. Deeper and runtime dependencies and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the four second-layer packages for further dependencies, including optional and peer entries.
+
 ## 2026-12-05 Central — Agent B Cloud, Supabase direct dependency entries
 
 The pinned npm lockfile records five direct dependencies for @supabase/supabase-js, each declared and locked at 2.84.0. The executable regression verifies the complete direct list and rejects a missing entry or an incompatible nested entry that shadows the root install. Runtime and transitive dependency closure remain unverified. Required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.

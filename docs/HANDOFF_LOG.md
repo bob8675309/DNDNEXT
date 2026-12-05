@@ -2234,3 +2234,11 @@ The pinned npm lockfile records five direct dependencies for @supabase/supabase-
 Next bounded task is to verify the next layer of lockfile dependencies beneath those five packages.
 
 Base `4964b766a884ed4abdd1cb019ca01776b488f141`. Regression in `scripts/audits/test_c34_dependency_manifest.mjs`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No packages installed or SQL executed.
+
+## 2026-12-05 Central — Agent B Cloud, Supabase second-layer lockfile entries
+
+The pinned lockfile resolves eight dependency edges beneath the five direct Supabase packages. The regression checks declared ranges and locked versions and rejects a missing ws entry. This covers the dependencies fields for the five pinned packages. Deeper and runtime dependencies and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the four second-layer packages for further dependencies, including optional and peer entries.
+
+Base `d18fc5619e599b4589104bd9ca099db843096c3e`. Regression in `scripts/audits/test_c34_dependency_manifest.mjs`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.

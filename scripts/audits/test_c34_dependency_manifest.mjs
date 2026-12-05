@@ -1052,10 +1052,10 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.equal(matchesForgePackage(missingPackage), false);
  const supabaseChildren = ['auth', 'functions', 'postgrest', 'realtime', 'storage']
    .map(name => '@supabase/' + name + '-js');
- const directPackageVersions = packages => Object.entries(packages[packagePath].dependencies)
+ const directPackageVersions = (packages, parent = packagePath) => Object.entries(packages[parent].dependencies)
    .sort(([left], [right]) => left < right ? -1 : Number(left > right))
    .map(([name, declared]) => {
-     const entry = packages[packagePath + '/node_modules/' + name] ?? packages['node_modules/' + name];
+     const entry = packages[parent + '/node_modules/' + name] ?? packages['node_modules/' + name];
      return [name, declared, entry?.version];
    });
  const expectedChildren = supabaseChildren.map(name => [name, '2.84.0', '2.84.0']);
@@ -1069,6 +1069,23 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => assert.deepEqual(directPackageVersions(shadowedChild), expectedChildren),
    { code: 'ERR_ASSERTION' });
  console.log('Pinned Forge npm metadata: five direct Supabase dependencies verified');
+ const expectedSecondLayer = supabaseChildren.map(name => {
+   const tslib = ['tslib', '2.8.1', '2.8.1'];
+   return name === '@supabase/realtime-js' ? [
+     ['@types/phoenix', '^1.6.6', '1.6.6'],
+     ['@types/ws', '^8.18.1', '8.18.1'],
+     tslib,
+     ['ws', '^8.18.2', '8.18.3'],
+   ] : [tslib];
+ });
+ const secondLayer = packages => supabaseChildren.map(name =>
+   directPackageVersions(packages, 'node_modules/' + name));
+ assert.deepEqual(secondLayer(lockfile.packages), expectedSecondLayer);
+ const missingWs = { ...lockfile.packages };
+ delete missingWs['node_modules/ws'];
+ assert.throws(() => assert.deepEqual(secondLayer(missingWs), expectedSecondLayer),
+   { code: 'ERR_ASSERTION' });
+ console.log('Pinned Forge npm metadata: eight second-layer dependency edges verified');
  console.log('Pinned Forge nonce runner: three built-ins and one direct package bound to historical npm metadata');
  assert.match(forgeSource, /^const sqlFile=\(p\)=>psql\(\["-q","-f",p\]\);$/m);
  const forgeFileArguments = source => {
