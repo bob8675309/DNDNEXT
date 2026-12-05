@@ -827,3 +827,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 6ed2d93e629067d203a2d84f8742f9fd532ad196 with passing preservation and docs CI.
 - Reconciled the sequential and concurrent replay state assertions in the ledger. All 59 offline tests passed on Node.js v22.23.5. No signed fixtures ran.
 - Next, trace the historical spell versus core-action race assertions against the R1 ledger.
+
+## December 4, 2026 Central | Agent C cross-family race scope
+
+- Started at 15ed6797af6e915663e6c53bd9b7be3fc56a7522 with passing preservation and docs CI.
+- Reconciled case 64 with R1 and recorded the winner-specific slot assertion gap. All 59 offline tests passed on Node.js v22.23.5. No signed fixture ran.
+- Next, locate the historical fixture assertion that directly covers R1.

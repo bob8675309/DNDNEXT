@@ -1,3 +1,5 @@
+> **December 4, 2026 Central | Agent C cross-family race scope.** The historical Cast versus Dodge race checks one Action spend. Next, locate the historical fixture assertion that directly covers R1.
+
 > **December 4, 2026 Central | Agent C replay state coverage.** The historical fixture checks distinct state for sequential and concurrent replays. Next, trace the historical spell versus core-action race assertions against the R1 ledger.
 
 > **December 4, 2026 Central | Agent C replay assignment coverage.** The historical guarded receipt leaves assignment-only mismatch unverified. Next, compare the fixture's successful replay assertions with its effect-count assertions.
