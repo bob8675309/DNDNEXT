@@ -2250,3 +2250,11 @@ The four second-layer packages have one further required edge to @types/node. Th
 Next bounded task is to verify the @types/node dependency on undici-types and check whether that branch of the lockfile terminates.
 
 Base `7a806424c48205d53a4f5141b88a1b2a5fc091ca`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, Node types lockfile leaf
+
+The pinned @types/node entry requires undici-types ~7.16.0, resolved at 7.16.0. The regression verifies that undici-types has no declared dependency, optional dependency or peer dependency entries and rejects a synthetic outgoing edge. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the pinned joint runner for direct package imports that fall outside the Forge runner's package inventory.
+
+Base `b333d20d2c0e683681c001872857a07c80113edd`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.

@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, Node types lockfile leaf
+
+The pinned @types/node entry requires undici-types ~7.16.0, resolved at 7.16.0. The regression verifies that undici-types has no declared dependency, optional dependency or peer dependency entries and rejects a synthetic outgoing edge. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the pinned joint runner for direct package imports that fall outside the Forge runner's package inventory.
+
 ## 2026-12-05 Central — Agent B Cloud, Supabase deeper lockfile entries
 
 The four second-layer packages have one further required edge to @types/node. The ws entry declares two optional peers, both absent from its lookup paths in the pinned lockfile. The regression also rejects a synthetic nested peer installation. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

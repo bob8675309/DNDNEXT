@@ -1111,6 +1111,23 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    ...lockfile.packages, 'node_modules/ws/node_modules/bufferutil': { version: '4.0.1' },
  }), { code: 'ERR_ASSERTION' });
  console.log('Pinned Forge npm metadata: one further required edge and two absent optional peers verified');
+ const verifyUndiciTypes = packages => {
+   const parent = 'node_modules/@types/node';
+   const target = 'node_modules/undici-types';
+   assert.deepEqual(directPackageVersions(packages, parent), [['undici-types', '~7.16.0', '7.16.0']]);
+   assert.ok(!Object.hasOwn(packages, parent + '/' + target));
+   for (const field of ['optionalDependencies', 'peerDependencies', 'peerDependenciesMeta']) {
+     assert.deepEqual(packages[parent][field] ?? {}, {}, field);
+     assert.deepEqual(packages[target][field] ?? {}, {}, field);
+   }
+   assert.deepEqual(packages[target].dependencies ?? {}, {});
+ };
+ verifyUndiciTypes(lockfile.packages);
+ assert.throws(() => verifyUndiciTypes({
+   ...lockfile.packages,
+   'node_modules/undici-types': { version: '7.16.0', dependencies: { synthetic: '1.0.0' } },
+ }), { code: 'ERR_ASSERTION' });
+ console.log('Pinned Forge npm metadata: undici-types dependency terminates in the lockfile');
  console.log('Pinned Forge nonce runner: three built-ins and one direct package bound to historical npm metadata');
  assert.match(forgeSource, /^const sqlFile=\(p\)=>psql\(\["-q","-f",p\]\);$/m);
  const forgeFileArguments = source => {
