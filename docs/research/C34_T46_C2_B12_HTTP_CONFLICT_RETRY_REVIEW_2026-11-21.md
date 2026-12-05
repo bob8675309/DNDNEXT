@@ -71,3 +71,9 @@ The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47507571
 This extends the pinned-client evidence through a deliberate reopen. A client upgrade and retry behavior outside the observed interval remain unverified. The next distinct B12 control is a request interrupted before reaching PostgREST. It should distinguish the same browser error from the committed case by verifying unchanged stock and counting requests through reopen.
 
 The B12 gate now also aborts a separate delta attempt before forwarding it to PostgREST. The test checks browser error settlement, compares the persisted shelf before and after reopen, and requires one browser POST attempt through reopen. Exact-head signed verification is pending.
+
+### Pre-dispatch interruption runtime receipt
+
+The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47517715838/job/145666876231) passed at `2dee5dd807ae88a993195d3a0897c57e858471b2`. On December 5, 2026 UTC, ORIGINAL emitted its pre-dispatch marker at `12:09:33.0170880` and GUARDED at `12:09:43.3666003`. Each reported a browser error, counted one browser attempt through reopen, and confirmed the persisted shelf and reopened quantity stayed unchanged. The disposable stack stopped at `12:10:31.9734105`.
+
+The browser can report a transport error both when a delta commits and when its request never reaches PostgREST. The reopen checks distinguish the two using committed stock. This closes the paired interruption control for the pinned client. A future SDK upgrade still needs independent request-count and commit evidence. The next bounded control is a deliberate delta following pre-dispatch interruption and reopen, with one new POST and one committed increment.
