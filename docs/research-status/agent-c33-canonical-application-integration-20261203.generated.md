@@ -5,24 +5,20 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `4415ce918d15622b7f443cdaee618fbf5a02a5f2` |
+| Exact source commit represented by this archive snapshot | `45563d28fd54ca08c82a910ad577eeb58e065c2c` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Record signed stock and account Sheet acceptance and private B9 blocker |
+| Last source commit title | Characterize precommit stock refresh against a genuine signed mutation |
 | Files changed relative to main | 75 (63 non-docs; 12 docs) |
-| Last source commit | 6 files (0 non-docs; 6 authored docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
-- `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
-- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `scripts/integration/c33-canonical/merchant-stock-browser.mjs`
 
 ## Research-branch change inventory versus main
 
