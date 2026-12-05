@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-05T17:41:29Z | research/spell-tactical-preservation-independent-20261123 (3d901060c7ae7bf75f73d783d034b5f89a399296) | 28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a |
+| 2026-12-05T18:05:37Z | research/c34-clean-main-privacy-forge-joint-source-20261112 (9fd3fa3df8fcb5b2df68b53b2ffa8f9919c826f2) | 28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a |
 
 ## Exact PR heads and latest captured GitHub Actions
 
