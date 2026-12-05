@@ -12,7 +12,7 @@ The mutation and review contract is distinct. `private.can_manage_character_prog
 
 [`sql/20260810_85_progression_rpc_acl_cleanup.sql`](../../sql/20260810_85_progression_rpc_acl_cleanup.sql), blob `ce6317939baff6dca5752355a095906fdf2e09fa`, changes grants for `get_character_level_class_choice_options_v2`; it does not redefine `get_character_progression_v1`. Later earned advancement functions call the original reader after their own manager checks. `CharacterClassPanel` and `CharacterClassWorkspace` also call it directly; the panel fetches `can_manage_character_progression_v1` separately to gate controls, after requesting the progression payload.
 
-## Current disposable fixture is not source-complete for this reader
+## Earlier canonical-next fixture probe (superseded for source-complete acceptance below)
 
 The first signed workflow run at executable `e199e04bc6563ae4e3c83e9368179c761f42fc33` completed the original Forge lifecycle, then failed its fail-closed check because the installed `get_character_progression_v1` body did **not** match the July 10 source. It matched the deliberately reduced function in [`scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql`](../../scripts/fixtures/p1_3_levelup_v5_local_auth_pg17.sql), blob `6619cc35a9e927696868bf13d3c8942116c9c8c3`. That local test stub returns only `characterId`, `classLevel`, `xp`, and `pending`, is SQL `SECURITY INVOKER`, and has no named `p_character_id` argument. The fixture also omits the public manager projection from migration 04. The workflow's exact source and auth setup do not install the full original progression reader contract.
 
@@ -39,10 +39,32 @@ The C34 T46 discovery function in the current fixture is source blob `28e45445e1
 
 ## Unmounted correction candidate
 
-[`progression-reader-guard-candidate.sql`](../../scripts/integration/c33-canonical/progression-reader-guard-candidate.sql) is a scratch-only candidate for a source-complete disposable environment. It requires the exact original definition, refuses the known reduced stub, and replaces only the sign-in check with `auth.uid() IS NOT NULL AND private.can_manage_character_progression_v1(p_character_id)`. It preserves the original signature, body, return shape and ACL. The current workflow does not apply this candidate because the exact historical reader is absent; no RED/GREEN pair is claimed. The candidate is not mounted in application code and is not a production migration.
+[`progression-reader-guard-candidate.sql`](../../scripts/integration/c33-canonical/progression-reader-guard-candidate.sql) is a scratch-only candidate for a source-complete disposable environment. It requires the complete original function fingerprint immediately before replacement, refuses the known reduced stub, and replaces only the sign-in check with `auth.uid() IS NOT NULL AND private.can_manage_character_progression_v1(p_character_id) IS TRUE`. The explicit `IS TRUE` fails closed if the manager helper returns NULL. It preserves the original signature, body, return shape and ACL. The candidate remains unmounted and is not a production migration.
 
-## Reader decision and next dependency
+## Earlier reader decision (superseded by the source-complete witness below)
 
 The historical SQL source shows a signed-in-only reader and returns acquisition-event details. The present C33 canonical-next disposable stack uses a different reduced reader stub, so the requested signed historical RED is blocked by fixture composition rather than reproduced. Do not report this as a hosted database state or alter production policy based on source inspection alone.
 
 **One next task:** provide a source-complete disposable PG17/GoTrue composition for the exact July 10 progression reader, ACL and July 10 04 authorization helpers, then repeat this bounded signed owner/editor/inventory-only/unrelated/manager/anonymous/discovery matrix before deciding whether to adopt the unmounted guard. Preserve the current C33 fixture's deliberate reduced-fixture boundary; do not reconstruct missing dependencies inside it.
+
+## 2026-12-05 — source-complete signed RED/GREEN acceptance
+
+The prior request for a full source-complete disposable witness is complete on implementation commit `8ffb92834a249a6f33f44d25c35a37d5c9c74333` (branch `agent/c33-canonical-application-integration-20261203`), without altering the reduced P1.3 fixture. Dedicated job [145745175560](https://github.com/bob8675309/DNDNEXT/actions/runs/47542976059/job/145745175560) in run [47542976059](https://github.com/bob8675309/DNDNEXT/actions/runs/47542976059) passed all steps, including source installation, signed matrix, and teardown. It is a separate PG17/GoTrue/PostgREST service with a unique project and port. Installer [`install-progression-reader-source-fixture.mjs`](../../scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs) extracts only the required definitions from exact pinned originals; test-only character, Sheet, user, permission, and profile/discovery schema dependencies are separately pinned. It does not execute the full historical migration against canonical-next or replace the reduced reader.
+
+Original-source pins checked in the installer and at execution:
+
+- Migration 02 reader, original progression tables, XP helper, and private manager: blob `b1b9781e06e9210a30c520b7f531bce7cbdbd82a`.
+- Migration 03 execute grants: blob `946a105d5894ddadf12fb2aa0e6d42980974d985`.
+- Migration 04 public manager projection and review dependencies: blob `81bce9bec9c59b3b673aeaada913cd054e4b74c7`.
+- Existing character/perms/players test schema: blob `3da82b85babbb37d4aee1744e22ec24716082997`.
+- Existing profile/discovery test schema: blob `de08c69ee8c0f84aa3051900ec6dbb126f63ddc3`.
+- Admin predicate implementation: blob `d60b0ded3f94cd9f7db9aa687e72ee0fc589c416`.
+- Unchanged reduced P1.3 fixture: blob `6619cc35a9e927696868bf13d3c8942116c9c8c3`.
+
+CI reported original reader `pg_get_functiondef` md5 `8df340fa72ee78973e6c6616e32e1ba8` and `prosrc` SHA256 `d1d7be311051efaae2a19b242aa221faf9c6a97259736f4e40008a85bfba5f8e`; arguments `p_character_id`, volatility stable, `SECURITY DEFINER`, search path `pg_catalog, public, private, auth`, ACL `postgres`, `authenticated`, and `service_role` execute only. The runner recomputes the entire function-definition fingerprint, body hash, security metadata, and ACL immediately before candidate replacement.
+
+Signed historical RED reproduced the original authorization gap: owner, inventory-only, and unrelated authenticated identities received the same complete progression projection and synthetic private level-event marker; anonymous was denied by original execute ACL/actor check. Full preservation comparison was captured after deliberate event/discovery fixture setup and before reader execution and passed. Guarded GREEN retained the original return shape and admitted owner, explicit editor, and admin-authorized manager; inventory-only, unrelated, and discovery-only actors were denied with SQLSTATE `42501`; anonymous remained denied. The candidate rejected a synthetic NULL manager-helper result. Revoking `can_edit` caused the same still-valid editor token's next read to be denied; restoring the grant restored access. Explicit per-viewer discovery stayed narrow and unchanged. Original reader body/function metadata/ACL were restored, then synthetic characters, events, discovery, and GoTrue actors were removed; CI verified disposable container and volume removal.
+
+Combat-control-only remains explicitly `UNEXECUTED`: retained character permission source has no combat-only grant and encounter participant authority is a separate contract. No substitute identity was invented. The earlier canonical-next reduced-fixture probe remains valid for that fixture only; its `PGRST202`/BLOCKED result was not overwritten and does not contradict this separate source-complete witness. Local managed GoTrue startup still fails its CLI health gate, so no local signed run is claimed; GitHub Actions was the authoritative signed execution path.
+
+The complete signed matrix demonstrates behavior of this source composition and its scratch-only guarded replacement, not hosted or production state. The candidate remains unmounted. The owner must decide whether full progression read authority should match the existing `can_manage_character_progression_v1` predicate, including how administrator semantics and combat-control-only readers should be treated, before any application integration. No XP writer, level-event writer, UI, spell resource, or production policy was changed.
