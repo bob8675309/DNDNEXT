@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `15ed6797af6e915663e6c53bd9b7be3fc56a7522` |
+| Exact source commit represented by this archive snapshot | `789088d3a69297f799e55d3ad5ae6d5e890d6108` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | docs(spell): reconcile replay state assertions |
+| Last source commit title | docs(spell): bound historical cross-family race evidence |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
