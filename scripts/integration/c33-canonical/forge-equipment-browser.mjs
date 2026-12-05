@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { verifyForgeEquipmentAsync } from "./forge-equipment-async.mjs";
+import { installPdfCapture, verifyEquipmentPdf, verifyPdfEviction } from "./forge-equipment-pdf.mjs";
 import {execFileSync} from "node:child_process";
 import {randomUUID} from "node:crypto";
 import {createRequire} from "node:module";
@@ -39,7 +41,11 @@ const effects=(who,id)=>who.api.rpc("c33_sheet_equipment_effects_research_v1",{p
 const {chromium}=createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT,"forge-equipment-anchor.cjs"))("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.FORGE_BROWSER_CHROME,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const requests=[],raw=[],errors=[],offsite=[];
-let held=null,drop=false;
+let held=null,drop=false,interception=null;
+function intercept(matches,handle){
+ assert.equal(interception,null,"Previous response interception is still active");
+ interception={matches,handle};
+}
 function hold(){
  const got=Promise.withResolvers(),release=Promise.withResolvers(),done=Promise.withResolvers();
  held={got,release,done};return {ready:got.promise,release:release.resolve,done:done.promise};
@@ -52,6 +58,13 @@ async function newPage(){
   const url=new URL(route.request().url()),method=route.request().method();
   if(url.origin===origin&&url.pathname.endsWith("/"+rpc)&&method==="POST"){
    requests.push(route.request().postDataJSON());
+  }
+  if(interception?.matches(url,route.request())){
+   const {handle}=interception;
+   interception=null;
+   return handle(route);
+  }
+  if(url.origin===origin&&url.pathname.endsWith("/"+rpc)&&method==="POST"){
    if(held){const h=held;held=null;try{const response=await route.fetch({maxRetries:0,maxRedirects:0});assert.ok(response.ok());h.got.resolve(await response.json());await h.release.promise;await route.fulfill({response});h.done.resolve();}catch(error){h.got.reject(error);h.done.reject(error);}return;}
    if(drop){drop=false;const response=await route.fetch({maxRetries:0,maxRedirects:0});assert.ok(response.ok());return route.abort();}
   }
@@ -75,16 +88,28 @@ const card=(page,name)=>page.locator(".row.g-3 > div").filter({has:page.getByTex
 const button=(page,name,action)=>card(page,name).getByRole("button",{name:action,exact:true});
 const status=page=>page.getByRole("region",{name:"Forge equipment status"});
 const waitDone=async page=>{await status(page).getByText("Equipment change completed.",{exact:true}).waitFor();await page.waitForFunction(()=>[...document.querySelectorAll('[aria-label="Forge equipment status"] button')].some(button=>!button.disabled));};
-async function sheetAc(page,name,value){
+const refresh=async page=>{
+ await status(page).getByRole("button",{name:"Refresh equipment"}).click();
+ await status(page).getByText("Equipment refreshed.",{exact:true}).waitFor();
+};
+const sheetDialog=page=>page.getByRole("dialog",{name:"Character profile",exact:true});
+const closeSheet=page=>sheetDialog(page).getByRole("button",{name:"Close",exact:true}).click();
+async function openSheet(page,name){
  await page.getByRole("button",{name:"Open Profile",exact:true}).click();
  const dialog=page.getByRole("dialog",{name:"Character profile",exact:true});
  await dialog.getByRole("heading",{name,exact:true}).waitFor();await dialog.getByRole("button",{name:"Sheet & Rolls",exact:true}).click();
+}
+async function sheetAc(page,name,value,{pdf=false,keepOpen=false}={}){
+ await openSheet(page,name);
  await page.waitForFunction(expected=>[...document.querySelectorAll('[role="dialog"] .csheet-mini')].some(box=>box.querySelector(".csheet-mini-lbl")?.textContent?.trim()==="AC"&&box.querySelector(".csheet-mini-val")?.textContent?.trim()===String(expected)),value);
- await dialog.getByRole("button",{name:"Close",exact:true}).click();
+ if(pdf) await verifyEquipmentPdf(page,name,value);
+ if(!keepOpen) await closeSheet(page);
 }
 const player=await newPage(),other=await newPage();
 try{
  await signIn(player,owner);await show(player,first);
+ await installPdfCapture(player);
+ await sheetAc(player,firstName,12,{pdf:true});
  await button(player,dagger.item_name,"Equip").click();await waitDone(player);
  await button(player,dagger.item_name,"Equipped").waitFor();
  await card(player,dagger.item_name).locator(".equipment-slot-picker").selectOption("weapon_2");await waitDone(player);
@@ -92,9 +117,9 @@ try{
  await button(player,dagger.item_name,"Equipped").click();await waitDone(player);await button(player,dagger.item_name,"Equip").waitFor();
  await button(player,"Mounted Forge Mail","Equip").click();await waitDone(player);await button(player,"Mounted Forge Mail","Equipped").waitFor();
  assert.equal(row().equip_slot,"body");assert.equal(ok(await effects(owner,first)).ac.total,20);assert.equal(ok(await effects(owner,second)).ac.total,15);
- await sheetAc(player,firstName,20);
+ await sheetAc(player,firstName,20,{pdf:true});
  await button(player,"Mounted Forge Mail","Equipped").click();await waitDone(player);await button(player,"Mounted Forge Mail","Equip").waitFor();
- assert.equal(ok(await effects(owner,first)).ac.total,12);await sheetAc(player,firstName,12);
+ assert.equal(ok(await effects(owner,first)).ac.total,12);await sheetAc(player,firstName,12,{pdf:true});
  assert.equal(requests.length,5);
  console.log("PASS C33-FORGE-EQUIP-BROWSER-MOUNT actual Forge starting gear equip/move/unequip and explicit armor AC 12-20-12, sibling 15");
 
@@ -105,19 +130,75 @@ try{
  assert.deepEqual(ok(await delegate.api.rpc("c33_forge_equipment_capability_research_v1",{p_character_id:first})),
   {character_id:first,can_equip:false});
  console.log("PASS C33-FORGE-EQUIP-BROWSER-ATTRIBUTION signed owner row visible, inventory delegate excluded by Stage 4");
- await signIn(other,delegate);await show(other,first);await card(other,"Mounted Forge Mail").waitFor();
+ await signIn(other,delegate);await show(other,first);
+ await other.getByText("No items yet.",{exact:true}).waitFor();
+ assert.equal(await card(other,"Mounted Forge Mail").count(),0);
  assert.equal(await button(other,"Mounted Forge Mail","Equip").count(),0);
  assert.equal((await effects(delegate,first)).error?.code,"42501");
- sql("UPDATE public.character_permissions SET can_edit=true WHERE character_id="+q(first)+" AND user_id="+q(delegate.id));
- await other.evaluate(()=>window.dispatchEvent(new Event("focus")));
- await button(other,"Mounted Forge Mail","Equip").waitFor();
- sql("UPDATE public.character_permissions SET can_edit=false WHERE character_id="+q(first)+" AND user_id="+q(delegate.id));
- const before=row();await button(other,"Mounted Forge Mail","Equip").click();
- await status(other).getByText(/Equipment change rejected \(42501\)/).waitFor();
+ await openSheet(other,firstName);
+ await other.getByText("No character sheet is available to this account.",{exact:true}).waitFor();
+ assert.equal(await other.getByRole("button",{name:"Print Sheet",exact:true}).count(),0);
+ await closeSheet(other);
+
+ // The signed writer accepts an explicit editor even though Stage 4 still
+ // does not show a row attributed to a different account.
+ const capability=who=>who.api.rpc("c33_forge_equipment_capability_research_v1",{p_character_id:first});
+ const editGrant=(who,value)=>sql("UPDATE public.character_permissions SET can_edit="+value+
+  " WHERE character_id="+q(first)+" AND user_id="+q(who.id));
+ const command=(who,slot,snapshot=row())=>who.api.rpc(rpc,{
+  p_character_id:first,p_item_id:armor,p_is_equipped:slot!==null,p_equip_slot:slot,
+  p_expected_equipped:snapshot.is_equipped,p_expected_slot:snapshot.equip_slot,
+  p_expected_updated_at:snapshot.updated_at,
+ });
+ assert.equal((await command(delegate,"body")).error?.code,"42501");
+ editGrant(delegate,true);
+ assert.equal(ok(await capability(delegate)).can_equip,true);
+ assert.deepEqual(ok(await readArmor(delegate)),[]);
+ assert.equal(ok(await command(delegate,"body")).id,armor);
+ assert.equal(ok(await effects(delegate,first)).ac.total,20);
+ assert.equal(ok(await command(delegate,null)).is_equipped,false);
+ editGrant(delegate,false);
+ assert.equal((await command(delegate,"body")).error?.code,"42501");
+
+ // Use the row-attributed actor for the mounted stale-button revocation.
+ // Keep its inventory grant so the row remains visible after edit revocation.
+ sql("UPDATE public.character_permissions SET can_inventory=true WHERE character_id="+q(first)+" AND user_id="+q(owner.id));
+ await button(player,"Mounted Forge Mail","Equip").waitFor();
+ editGrant(owner,false);
+ const before=row();await button(player,"Mounted Forge Mail","Equip").click();
+ await status(player).getByText(/Equipment change rejected \(42501\)/).waitFor();
  assert.deepEqual(row(),before);assert.equal(requests.length,6);
- assert.equal((await effects(delegate,first)).error?.code,"42501");
- await button(other,"Mounted Forge Mail","Equip").waitFor({state:"detached"});
- console.log("PASS C33-FORGE-EQUIP-BROWSER-REVOKE inventory-only no controls, stale explicit editor denied with same token, no Sheet");
+ assert.equal((await effects(owner,first)).error?.code,"42501");
+ assert.deepEqual(ok(await readArmor(owner)),[{id:armor,owner_type:"character",owner_id:first,user_id:owner.id}]);
+ await button(player,"Mounted Forge Mail","Equip").waitFor({state:"detached"});
+ editGrant(owner,true);
+ await refresh(player);
+ console.log("PASS C33-FORGE-EQUIP-BROWSER-REVOKE signed editor differs from Stage 4 reader; delegate has no controls/Sheet/print and stale owner control is denied on the same token");
+
+ await sheetAc(player,firstName,12,{keepOpen:true});
+ await verifyPdfEviction(player,async()=>{
+  assert.equal(ok(await command(owner,"body")).id,armor);
+ },bounded);
+ await sheetDialog(player).getByText(/Character equipment changed or is unavailable/).waitFor();
+ await closeSheet(player);
+ await refresh(player);
+ await sheetAc(player,firstName,20,{keepOpen:true});
+ await verifyPdfEviction(player,async()=>{
+  editGrant(owner,false);
+ },bounded);
+ await sheetDialog(player).getByText(/Character equipment changed or is unavailable/).waitFor();
+ await closeSheet(player);
+ editGrant(owner,true);
+ await refresh(player);
+ await sheetAc(player,firstName,20,{keepOpen:true});
+ await verifyPdfEviction(player,async()=>{
+  await player.evaluate(id=>window.dispatchEvent(new CustomEvent("dndnext:open-npc-profile",{detail:{characterId:id}})),second);
+  await sheetDialog(player).getByRole("heading",{name:secondName,exact:true}).waitFor();
+ },bounded);
+ await closeSheet(player);
+ assert.equal(ok(await command(owner,null)).is_equipped,false);
+ await refresh(player);
+ console.log("PASS C33-FORGE-EQUIP-BROWSER-PDF official AC 12-20-12 and no PDF bytes on equipment mutation, edit revocation or selected character change");
 
  const late=hold();
  try{
@@ -136,6 +217,11 @@ try{
  await button(player,"Mounted Forge Mail","Equipped").click();await waitDone(player);await button(player,"Mounted Forge Mail","Equip").waitFor();
  assert.equal(row().is_equipped,false);
  console.log("PASS C33-FORGE-EQUIP-BROWSER-LATE actual committed old-character response isolated; explicit fresh read reconciles matching hold");
+
+ await verifyForgeEquipmentAsync({
+  player,owner,delegate,first,second,next,origin,rpc,armor,dagger,
+  row,command,sql,ok,requests,status,button,refresh,signIn,bounded,hold,intercept,
+ });
 
  drop=true;const count=requests.length;await button(player,"Mounted Forge Mail","Equip").click();
  await status(player).getByText(/Equipment outcome is unknown/).waitFor();
