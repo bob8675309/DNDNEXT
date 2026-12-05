@@ -839,3 +839,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 789088d3a69297f799e55d3ad5ae6d5e890d6108 with passing preservation and docs CI.
 - Linked historical case 61 to the archived guard's rejection before insertion. Node.js v22.23.5 passed 60 offline tests.
 - Next, review explicit post-denial state coverage for R1.
+
+## December 4, 2026 Central | Agent C R1 denial evidence
+
+- Started at 26786eb26360f1a3c1d6d5996d69ddb500af6292 with passing source contract, preservation, and docs CI.
+- Distinguished the post-denial state assertions in the revocation case from the spell and reaction R1 errors. Node.js v22.23.5 passed 60 offline tests. No signed fixture ran.
+- Next, confirm the signed job wiring for the reaction R1 case.
