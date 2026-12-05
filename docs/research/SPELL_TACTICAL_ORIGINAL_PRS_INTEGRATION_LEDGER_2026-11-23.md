@@ -356,3 +356,7 @@ The historical #317 signed script (blob a3cef4efadf826c765c8032497e7953e50dfebe5
 ### Reaction visibility changes and replay
 
 The archived turn/move/reaction fixture (blob cf7914e95a1b9b36243689426c86cfb4fc12e7bd) passes the reaction window's mover as the guarded target before returning a cached Pass result. Its signed script checks exact Pass replay and denial after requester revocation. The separate unarmed attack script (blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc) asserts in case 99 that a fresh request against a hidden mover is rejected and preserves window status and HP. That test uses a fresh request ID. The historical cases reviewed leave replay after a visibility-only change unverified.
+
+### Mover visibility before cached reaction Pass
+
+The archived reaction fixture (blob cf7914e95a1b9b36243689426c86cfb4fc12e7bd) resolves the mover from the reaction window and passes it as the target to the shared guard. The guard (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) checks target visibility before reading the cached command. The offline test checks this source chain. The historical signed cases still leave a visibility-only change after a completed Pass unverified.

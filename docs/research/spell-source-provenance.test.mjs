@@ -1023,3 +1023,15 @@ test('the historical #317 script distinguishes End Turn and reaction replay deni
   assert.match(script, /fail\(await end\(mover\.who,id\(1030\),endId\),\/P13_ACCESS_DENIED\/,\s*"Revoked End Turn original requester"\);/);
   assert.match(script, /fail\(await react\(reactor\.who,windowId,"pass",null,passId\),\/P13_ACCESS_DENIED\/,\s*"Revoked reaction original requester"\);/);
 });
+
+test('the historical reaction Pass routes mover visibility through the shared replay guard', () => {
+  const reaction = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql', import.meta.url), 'utf8'
+  );
+  const guard = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(reaction, /SELECT reactor_participant_id,mover_participant_id INTO v_actor,v_mover\s+FROM public\.encounter_reaction_windows WHERE id=p_window_id;/);
+  assert.match(reaction, /v_guard:=private\.p13_guard_enter_v1\(\s*p_request_id,v_actor,v_mover,'reaction',v_intent\);\s*IF v_guard->>'kind'='replay' THEN RETURN v_guard->'result'; END IF;/);
+  assert.match(guard, /IF p_target IS NOT NULL AND v_target\.is_hidden\s+AND NOT public\.is_admin\(v_uid\) AND v_target\.controller_user_id IS DISTINCT FROM v_uid\s+THEN RAISE EXCEPTION 'P13_REQUEST_REJECTED' USING ERRCODE='42501'; END IF;\s+SELECT \* INTO v_prev FROM private\.p13_guarded_commands/);
+});
