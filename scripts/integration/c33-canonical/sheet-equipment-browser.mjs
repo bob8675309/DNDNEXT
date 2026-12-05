@@ -27,7 +27,7 @@ export async function verifySheetEquipment({
       VALUES(${lit(catalogKey)},'Canonical Sheet Mail','Armor','{"type":"ha","ac":16,"bonusAc":1}');
     INSERT INTO public.inventory_items(id,owner_type,owner_id,user_id,item_id,item_name,item_type,quantity,is_equipped,card_payload)
       VALUES(${lit(armor)},'npc',${lit(npc)},${lit(owner.id)},${lit(catalogKey)},'Canonical Sheet Mail','Armor',1,false,
-      '{"ac":18,"bonusAc":2}');
+      '{"name":"Canonical Sheet Mail","item_type":"Armor","ac":18,"bonusAc":2}');
   `);
   const grantEquipment = enabled => gm.api.rpc("c34_b14_p6_set_npc_capability_v1", {
     p_npc_id: npc, p_user_id: owner.id, p_capability: "manage_equipment", p_enabled: enabled,
@@ -72,6 +72,10 @@ export async function verifySheetEquipment({
   await openSheet(playerPage, "Open Profile", npcName);
   await confirmAc(playerPage, 12);
   await close(playerPage);
+  assert.equal(success(await owner.api.rpc("c34_b14_p6_npc_capability_context_v1", {
+    p_npc_id: npc,
+  })).can_manage_equipment, true);
+  assert.equal(success(await owner.api.from("inventory_items").select("id").eq("id", armor).single()).id, armor);
   const armorCard = itemCard(playerPage, "Canonical Sheet Mail");
   await armorCard.getByRole("button", { name: "Equip", exact: true }).click();
   await armorCard.getByRole("button", { name: "Equipped", exact: true }).waitFor();
