@@ -47,3 +47,15 @@ Next: inspect exact-head GitHub Actions run including push-triggered workflow (o
 The pending concurrency checkpoint above is superseded by the [P2 C1 signed receipt](C34_T46_P3_P4B_C2_B14_P2_C1_REAL_SIGNED_CONCURRENCY_2026-11-21.md). GitHub confirms both the guarded-buy and separate Forge/Auth jobs succeeded at `c2568e16524afd6e9337bad18509c528f1c3c362`. The C1 receipt records the two collision assertions individually, including the unchanged disjoint item in the losing bulk transaction. The Forge/Auth job outcome alone supplies no assertion-level evidence for deferred materialization. [Guarded-buy run](https://github.com/bob8675309/DNDNEXT/actions/runs/44932279525) · [Forge/Auth run](https://github.com/bob8675309/DNDNEXT/actions/runs/44932279895)
 
 Applying the [C34 contribution register](C34_T7_OPEN_PR_NO_LOST_WORK_REGISTER_2026-11-13.md) dispositions to this slice, `components/AssignItemButton.js`, `sql/20260808_51_player_forge_character_scoped_equipment_projection.sql`, and `sql/20261010_01_player_forge_starting_market.sql` are `exact_copy` between the signed C1 checkpoint and #379 base `9dc072ac9a3da875f5604e92ca352fd0daf23411`. Full Town completion and Forge deferred equipment materialization are `deferred_preserved` in this P2 slice. The signed owned-insert assertion covers a source-shaped inventory row. A separate assertion mapping is still needed for full materialization, and production acceptance remains on hold.
+
+### P19 evidence for the Forge materialization gap
+
+The [P19 receipt](C34_B14_P19_ORIGINAL_ASSIGNMENT_AND_FORGE_STAGE4_COMPATIBILITY_2026-11-22.md) records the following assertions in the successful disposable job at `be28d86d02d1141d42be405629a2c7ae708b2eee`. [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/45053692275/job/137304165997)
+
+| Assertion | What it establishes for P2 |
+| --- | --- |
+| `P18-TRUSTED-FORGE-SEAM` | The disposable P18 guard admits a trusted test writer creating a character-owned equipment row. The runner models the materializer’s write shape with the privileged fixture connection. The actual deferred Forge creator call remains untested in this case. |
+| `P19-ASSIGN-TEMP-GREEN` and `P19-MANAGER-READ-HOLD` | Original minimal-return manager assignment can insert under the temporary policy. GM readback of the newly authored NPC row remains blocked under the preserved read policy. |
+| `P19-ASSIGN-RESTORE` and `P18-RESTORE` | The historical signed receipt records restoration of the disposable assignment and character-insert policy changes. |
+
+The remaining Forge case needs signed evidence that the original creator reaches deferred starting-equipment materialization under the guard and persists gear for the resulting character. Full Town completion remains a separate open case.
