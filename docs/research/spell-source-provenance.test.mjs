@@ -1014,3 +1014,12 @@ test('the archived #317 guard rejects an unverifiable legacy request before adop
   assert.match(fixture,
     /IF EXISTS\(SELECT 1 FROM public\.encounter_command_requests WHERE request_id=p_request\)\s+THEN RAISE EXCEPTION 'P13_REQUEST_REJECTED' USING ERRCODE='42501'; END IF;\s+INSERT INTO private\.p13_guarded_commands\(/);
 });
+
+test('the historical #317 script distinguishes End Turn and reaction replay denials', () => {
+  const script = readFileSync(
+    new URL('../../scripts/test_p1_3_turn_move_reaction_local_jwt.mjs', import.meta.url), 'utf8'
+  );
+  assert.match(script, /fail\(await end\(mover\.who,id\(1030\),endId\),\/P13_REQUEST_REJECTED\/,\s*"Formerly visible next participant now hidden"\);/);
+  assert.match(script, /fail\(await end\(mover\.who,id\(1030\),endId\),\/P13_ACCESS_DENIED\/,\s*"Revoked End Turn original requester"\);/);
+  assert.match(script, /fail\(await react\(reactor\.who,windowId,"pass",null,passId\),\/P13_ACCESS_DENIED\/,\s*"Revoked reaction original requester"\);/);
+});

@@ -348,3 +348,7 @@ The guarded spell script (blob 71219baf286a9fd12cb403dcb93d76defae55432) checks 
 ### Reaction R1 signed job receipt
 
 At original #317 head 69e741d7c7d8874c22467e2d30791e30c009ff6e, the successful [job step 7](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279#step:7:1) loads the guarded turn/move/reaction fixture (blob cf7914e95a1b9b36243689426c86cfb4fc12e7bd) and runs the signed script containing case 77 (blob a3cef4efadf826c765c8032497e7953e50dfebe5). The offline workflow check now covers this invocation. Step metadata and pinned workflow source establish the historical receipt. Individual log output and R1-specific post-denial state remain unverified.
+
+### End Turn and reaction R2 coverage
+
+The historical #317 signed script (blob a3cef4efadf826c765c8032497e7953e50dfebe5) accepts exact End Turn replay in case 75. Case 76 checks rejection when the cached next participant becomes hidden and separately checks denial when the original requester loses control. Case 77 checks denial after the original requester loses control for a cached reaction pass. Its legacy reaction request rejection is the separate R1 assertion. The offline test pins those distinct R2 expectations. Reaction result visibility changes and state after the denied replays remain open in these cases.

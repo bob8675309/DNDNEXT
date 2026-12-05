@@ -851,3 +851,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 0342f70bc29357c147fa074664d9f479ebf964d9 with passing docs and preservation CI.
 - Verified the historical signed reaction workflow step and extended the offline wiring assertion. Node.js v22.23.5 passed 60 tests.
 - Next, map historical R2 coverage for End Turn and reaction separately.
+
+## December 5, 2026 Central | Agent C R2 replay coverage
+
+- Started at 92b944726c2acaf683c9ec009827982209a78ba1 with passing source contract, preservation, and docs CI.
+- Preserved the separate End Turn and reaction replay assertions. Node.js v22.23.5 passed 61 offline tests.
+- Next, check for reaction visibility-change evidence independent of requester revocation.

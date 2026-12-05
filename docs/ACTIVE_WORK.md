@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C R2 replay coverage.** Historical cases distinguish End Turn result visibility from requester revocation on End Turn and reaction. Next, check the reaction fixture for visibility-change coverage independent of requester revocation.
+
 > **December 5, 2026 Central | Agent C reaction R1 receipt.** The historical signed step includes the reaction R1 test. Next, map the historical R2 coverage for End Turn and reaction separately.
 
 > **December 4, 2026 Central | Agent C R1 denial evidence.** Historical spell and reaction cases assert the R1 rejection. Next, confirm the signed job wiring for the reaction case.
