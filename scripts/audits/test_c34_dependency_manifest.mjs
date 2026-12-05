@@ -1251,6 +1251,21 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.equal(sha(custodyGit(['show', commit + ':' + bootstrapInclude])), '9c479d3f044268f73da3a5515d229096ce03f94a');
  assert.deepEqual(collectIncludes(bootstrapTargets), [], 'Unexpected nested bootstrap includes');
  console.log('Pinned workflow bootstrap: one Git-backed standalone include and no nested includes');
+ const replayPath = 'scripts/integration/c34/fixtures/forge_creation_replay_local_auth_pr351_pg17.sql';
+ assert.ok(commands.includes('-f ' + replayPath));
+ assert.equal(sha(custodyGit(['show', commit + ':' + replayPath])), 'aa701c679712475cd4f04d4e0a01fedc4616bafa');
+ const replayIncludes = [
+   ['scripts/fixtures/forge_creator_trigger_original_stage3_pg17.sql', 'e31fff4ee3641cbf5388950d486ca5bf50bd2c96'],
+   ['scripts/fixtures/forge_creation_original_functions_pg17.sql', '6c64683e14ee148daf5c874a7e6e3c7ff606138c'],
+ ];
+ const replayEdges = collectIncludes([replayPath]);
+ assert.deepEqual(replayEdges, replayIncludes.map(([target]) => ({ from: replayPath, target })));
+ const replayTargets = bindIncludeTargets(replayEdges);
+ for (const [path, blob] of replayIncludes) {
+   assert.equal(sha(custodyGit(['show', commit + ':' + path])), blob, path);
+ }
+ assert.deepEqual(collectIncludes(replayTargets), [], 'Unexpected nested Forge replay includes');
+ console.log('Pinned Forge replay bootstrap: two Git-backed standalone includes and no nested includes');
 
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.

@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, Forge replay bootstrap includes
+
+The pinned Forge replay bootstrap has two standalone includes. The regression checks their order, regular Git blob identities and absence of nested standalone includes. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to inventory generated file inputs in the pinned workflow's local setup step.
+
 ## 2026-12-05 Central — Agent B Cloud, workflow bootstrap include
 
 The pinned bootstrap fixture has one standalone repository-local include. The regression binds it to its historical regular Git blob and checks that the target has no nested standalone includes. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
