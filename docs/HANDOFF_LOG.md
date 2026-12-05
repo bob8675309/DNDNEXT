@@ -715,3 +715,7 @@ Owner resumed interactive primary writer during Codex usage cap. Base 6a2e56d. N
 ## 2026-12-05 Central — interactive resume; Forge browser network diagnostics
 
 f804d00 job 145705270283 passed ten mounted Forge witnesses including real official PDF and auth/conflict/attribution; failed last offsite assertion on twelve opaque origin strings, later commerce skipped, cleanup passed. Protocols unknown. Add narrow inline classification with unchanged abort, unknown opaque schemes remain failures, safe diagnostics and four tests. Exact-head full signed acceptance pending. No agent or production changes.
+
+## 2026-12-05 Central — isolate native PDF viewer
+
+5712e7b job 145708994481 passed 21 Node, ten mounted Forge witnesses and retained early gates, failed final offsite assertion on chrome:/chrome-extension: stylesheet/script requests, cleanup passed, downstream skipped. Keep request blocking unchanged. Existing PDF capture seam preserves genuine bytes/AC/title/page count and adds exact local popup navigation proof via inert HTML destination; stale attempts allocate neither. Separate original PDF suite unchanged. Exact-head acceptance pending; no production/agent changes.
