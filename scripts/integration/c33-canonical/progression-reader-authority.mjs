@@ -116,7 +116,7 @@ if (reducedFixtureInstalled) {
     assert.ok(!Object.hasOwn(currentResponse.data, "events"));
     console.log("PASS C33-PROGRESSION-READER-CURRENT-FIXTURE pinned reduced stub exposes only its four test fields; it contains no historical event projection");
   }
-  assert.equal(sql("SELECT coalesce(proargnames[1]='p_character_id',false)::text FROM pg_proc WHERE oid=" + q(legacy) + "::regprocedure"), "f", "reduced fixture function has no source-compatible RPC argument name");
+  assert.equal(sql("SELECT coalesce(proargnames[1]='p_character_id',false)::text FROM pg_proc WHERE oid=" + q(legacy) + "::regprocedure"), "false", "reduced fixture function has no source-compatible RPC argument name");
   assert.equal(sql("SELECT prosecdef::text FROM pg_proc WHERE oid=" + q(legacy) + "::regprocedure"), "false", "reduced fixture stub is SECURITY INVOKER, not the original SECURITY DEFINER reader");
   assert.equal(sql("SELECT to_regprocedure('public.can_manage_character_progression_v1(uuid)') IS NOT NULL"), "f", "P1.3 fixture is missing the original public manager projection from migration 04");
   sql("DELETE FROM public.user_profiles WHERE id=" + q(probe.id) + ";DELETE FROM public.players WHERE user_id=" + q(probe.id) + ";DELETE FROM auth.users WHERE id=" + q(probe.id) + ";");
