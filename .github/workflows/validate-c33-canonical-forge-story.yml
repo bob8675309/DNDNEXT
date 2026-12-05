@@ -144,6 +144,24 @@ jobs:
           done
           test -s "$DNDNEXT_MOUNTED_J168_RECEIPT"
           echo '::notice title=Canonical Forge acceptance::I1C–I1H, LIFE-01–04, MOUNT-01–05, STORY-J168-01–04, Profile and four changed-intent rollbacks passed.'
+      - name: Verify progression reader authority on disposable GoTrue and PostgreSQL
+        if: matrix.suite == 'canonical-next'
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_I1G_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
+          cd "$GITHUB_WORKSPACE"
+          if ! node scripts/integration/c33-canonical/progression-reader-authority.mjs 2>&1 | tee "$PROJECT/progression-reader.out"; then
+            summary=$(tail -24 "$PROJECT/progression-reader.out" | tr '\n' ' ' | cut -c1-1800 | sed 's/%/%25/g')
+            echo "::error title=Canonical progression reader authority::$summary"
+            exit 1
+          fi
+          for marker in RED DISCOVERY GREEN RESTORE CLEANUP; do
+            line="$(grep "^PASS C33-PROGRESSION-READER-$marker " "$PROJECT/progression-reader.out")"
+            echo "::notice title=Canonical progression reader::$line"
+          done
       - name: Upload signed source-equivalence receipt
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

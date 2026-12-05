@@ -1,0 +1,219 @@
+// Signed, disposable authority witness for the source-original progression
+// reader and an unmounted one-guard candidate. Uses only local GoTrue/PG17.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { createClient } from "@supabase/supabase-js";
+
+const origin = process.env.DNDNEXT_I1G_LOCAL_URL;
+assert.equal(origin, "http://127.0.0.1:54321");
+for (const [key, value] of Object.entries({
+  CI: "true", GITHUB_ACTIONS: "true", PGHOST: "127.0.0.1",
+  PGUSER: "postgres", PGDATABASE: "postgres",
+  DNDNEXT_I1G_LOCAL_CONFIRM: "DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY",
+})) assert.equal(process.env[key], value, key);
+assert.equal(Number(process.env.PGPORT), 55622, "expected the canonical-next isolated PostgreSQL instance");
+assert.ok(process.env.DNDNEXT_I1G_LOCAL_ANON_KEY);
+assert.ok(!process.env.PGSERVICE && !process.env.PGHOSTADDR);
+
+const sql = input => execFileSync("psql", ["-XqAt", "-v", "ON_ERROR_STOP=1"], {
+  input, encoding: "utf8", timeout: 60000,
+}).trim();
+const q = value => "'" + String(value).replaceAll("'", "''") + "'";
+const ok = response => { assert.ifError(response.error); return response.data; };
+const api = () => createClient(origin, process.env.DNDNEXT_I1G_LOCAL_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
+const migrationPath = "sql/20260710_02_character_progression_foundation.sql";
+const migration = readFileSync(migrationPath, "utf8");
+assert.equal(execFileSync("git", ["hash-object", migrationPath], { encoding: "utf8" }).trim(), "b1b9781e06e9210a30c520b7f531bce7cbdbd82a", "historical authority source pin changed");
+const functionMatch = migration.match(/create or replace function public\.get_character_progression_v1\(p_character_id uuid\)[\s\S]*?as \$\$([\s\S]*?)\$\$;/i);
+const managerMatch = migration.match(/create or replace function private\.can_manage_character_progression_v1\(p_character_id uuid\)[\s\S]*?as \$\$([\s\S]*?)\$\$;/i);
+assert.ok(functionMatch && managerMatch, "pinned original progression reader and manager helper must exist");
+const reviewMigration = readFileSync("sql/20260710_04_character_xp_level_up_review.sql", "utf8");
+assert.equal(execFileSync("git", ["hash-object", "sql/20260710_04_character_xp_level_up_review.sql"], { encoding: "utf8" }).trim(), "81bce9bec9c59b3b673aeaada913cd054e4b74c7", "progression authority source pin changed");
+const publicManagerMatch = reviewMigration.match(/create or replace function public\.can_manage_character_progression_v1\(p_character_id uuid\)[\s\S]*?as \$\$([\s\S]*?)\$\$;/i);
+assert.ok(publicManagerMatch, "retained public progression manager projection must exist");
+const originalDefinition = functionMatch[0];
+const originalBody = functionMatch[1];
+const oldGate = `  if auth.uid() is null and not private.current_user_is_admin() then
+    raise exception 'Sign in is required to view character progression.' using errcode = '42501';
+  end if;`;
+const newGate = `  if auth.uid() is null or not private.can_manage_character_progression_v1(p_character_id) then
+    raise exception 'You do not have permission to view character progression.' using errcode = '42501';
+  end if;`;
+assert.equal(originalBody.split(oldGate).length, 2, "source guard must appear exactly once");
+const candidateBody = originalBody.replace(oldGate, newGate);
+const candidatePath = "scripts/integration/c33-canonical/progression-reader-guard-candidate.sql";
+
+const hexBody = signature => sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q(signature) + "::regprocedure");
+const permissions = "public.can_manage_character_progression_v1(uuid)";
+const legacy = "public.get_character_progression_v1(uuid)";
+const fingerprint = name => sql("SELECT md5(pg_get_functiondef(" + q(name) + "::regprocedure))");
+const noAccess = async (client, id) => {
+  const result = await client.rpc("get_character_progression_v1", { p_character_id: id });
+  assert.ok(result.error, "unauthorized progression reader unexpectedly returned data");
+  assert.equal(result.error.code, "42501", result.error.message);
+};
+
+assert.match(sql("SHOW server_version"), /^17\./);
+assert.equal(sql("SELECT current_database()"), "postgres");
+assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q(legacy) + "::regprocedure"), Buffer.from(originalBody, "utf8").toString("hex"), "current disposable reader must match the retained July 10 source body");
+assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q("private.can_manage_character_progression_v1(uuid)") + "::regprocedure"), Buffer.from(managerMatch[1], "utf8").toString("hex"), "current disposable manager helper must match its retained source body");
+assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q(permissions) + "::regprocedure"), Buffer.from(publicManagerMatch[1], "utf8").toString("hex"), "current disposable public manager projection must match its retained source body");
+assert.equal(sql("SELECT has_function_privilege('anon'," + q(legacy) + ",'EXECUTE')"), "f");
+assert.equal(sql("SELECT has_function_privilege('authenticated'," + q(legacy) + ",'EXECUTE')"), "t");
+assert.equal(sql("SELECT to_regprocedure('public.c34_t46_get_progression_discoveries_v1(uuid)') IS NOT NULL"), "t");
+assert.equal(sql("SELECT to_regclass('private.c34_t46_progression_discoveries') IS NOT NULL"), "t");
+const originalFingerprint = fingerprint(legacy);
+
+const users = [];
+let characterId = null;
+let originalRestored = false;
+let managerAuthorityMechanism = "";
+async function actor(label, role = "player") {
+  const client = api();
+  const email = "c33-progression-reader-" + randomUUID() + "@example.invalid";
+  const password = randomUUID() + "-R8!";
+  const created = ok(await client.auth.signUp({ email, password }));
+  assert.match(created.user.id, /^[0-9a-f-]{36}$/i);
+  users.push({ id: created.user.id, label, client });
+  const { user, session } = ok(await client.auth.signInWithPassword({ email, password }));
+  assert.equal(ok(await client.auth.getUser(session.access_token)).user.id, user.id);
+  sql("INSERT INTO public.user_profiles(id,role) VALUES (" + q(user.id) + "," + q(role) + ");" +
+    "INSERT INTO public.players(user_id,name) VALUES (" + q(user.id) + "," + q(label) + ");");
+  assert.equal(users.at(-1).id, user.id);
+  return users.at(-1);
+}
+const snapshot = () => sql(`SELECT jsonb_build_object(
+ 'character',(SELECT to_jsonb(c) FROM public.characters c WHERE c.id=${q(characterId)}),
+ 'sheet',(SELECT to_jsonb(s) FROM public.character_sheets s WHERE s.character_id=${q(characterId)}),
+ 'progression',(SELECT to_jsonb(p) FROM public.character_progression p WHERE p.character_id=${q(characterId)}),
+ 'events',(SELECT coalesce(jsonb_agg(to_jsonb(e) ORDER BY e.id),'[]') FROM public.character_level_events e WHERE e.character_id=${q(characterId)}),
+ 'permissions',(SELECT coalesce(jsonb_agg(to_jsonb(cp) ORDER BY cp.user_id),'[]') FROM public.character_permissions cp WHERE cp.character_id=${q(characterId)}),
+ 'discoveries',(SELECT coalesce(jsonb_agg(to_jsonb(d) ORDER BY d.viewer_user_id,d.field_key),'[]') FROM private.c34_t46_progression_discoveries d WHERE d.character_id=${q(characterId)})
+)::text`);
+
+try {
+  const owner = await actor("Progression reader owner");
+  const editor = await actor("Progression reader editor");
+  const inventory = await actor("Progression reader inventory delegate");
+  const outsider = await actor("Progression reader unrelated player");
+  const manager = await actor("Progression reader authorized GM", "gm");
+  const discoverer = await actor("Progression reader discovered player");
+
+  characterId = ok(await owner.client.rpc("create_player_character_with_private_backstory_v1", {
+    p_payload: {
+      name: "Synthetic Progression Reader Character",
+      creation_request_id: randomUUID(), secret: null,
+      sheet: { classKey: "fighter", level: 1, startingEquipmentSelections: { mode: "package", classOption: "A", ruleset: "vanilla" } },
+    },
+    p_spell_choices: [], p_magic_selections: [],
+    p_private_backstory: "Synthetic signed progression reader fixture.",
+  }));
+  assert.match(characterId, /^[0-9a-f-]{36}$/i);
+  assert.equal(sql("SELECT created_by::text FROM public.character_progression WHERE character_id=" + q(characterId)), owner.id, "Forge fixture must retain creator attribution");
+  assert.equal(sql("SELECT count(*) FROM public.character_progression WHERE character_id=" + q(characterId)), "1", "Forge fixture must create progression through the signed application entry point");
+
+  const adminDefinition = sql("SELECT pg_get_functiondef('private.current_user_is_admin()'::regprocedure)");
+  if (adminDefinition.includes("private.test_admins") && sql("SELECT to_regclass('private.test_admins') IS NOT NULL") === "t") {
+    sql("INSERT INTO private.test_admins(id) VALUES (" + q(manager.id) + ");");
+    managerAuthorityMechanism = "source-original local test_admins admin identity";
+  } else if (adminDefinition.includes("user_profiles") && /'admin'.*'gm'.*'dm'/s.test(adminDefinition)) {
+    managerAuthorityMechanism = "retained role-backed current_user_is_admin helper";
+  } else {
+    throw new Error("The disposable fixture has no source-backed way to represent an authorized progression manager");
+  }
+
+  // The existing discovery reader intentionally excludes hidden characters.
+  // This test-only fixture is made roster-visible so only its explicit field
+  // adjudication, rather than an unrelated visibility gate, is under test.
+  sql("UPDATE public.characters SET is_hidden=false WHERE id=" + q(characterId) + ";");
+  sql(`INSERT INTO public.character_permissions(character_id,user_id,can_inventory,can_edit,can_convert)
+       VALUES (${q(characterId)},${q(editor.id)},false,true,false),
+              (${q(characterId)},${q(inventory.id)},true,false,false)
+       ON CONFLICT (character_id,user_id) DO UPDATE SET
+         can_inventory=excluded.can_inventory,can_edit=excluded.can_edit,
+         can_convert=excluded.can_convert;`);
+  const canManage = async user => ok(await user.client.rpc("can_manage_character_progression_v1", { p_character_id: characterId }));
+  assert.equal(await canManage(owner), true, "Forge owner must already hold the original manager permission; do not synthesize owner authority");
+
+  const marker = "SYNTHETIC-PRIVATE-LEVEL-EVENT-" + randomUUID();
+  sql(`UPDATE public.character_progression SET class_level=2,experience_points=300 WHERE character_id=${q(characterId)};
+       INSERT INTO public.character_level_events(character_id,event_type,from_level,to_level,xp_before,xp_after,details,created_by)
+       VALUES (${q(characterId)},'level_up_completed',1,2,0,300,jsonb_build_object('syntheticPrivateAcquisitionMarker',${q(marker)}),${q(owner.id)});`);
+  const ownerProjection = ok(await owner.client.rpc("get_character_progression_v1", { p_character_id: characterId }));
+  assert.equal(ownerProjection.progression.class_level, 2);
+  assert.ok(JSON.stringify(ownerProjection.events).includes(marker), "fixture event marker must be present for owner");
+
+  const inventoryProjection = ok(await inventory.client.rpc("get_character_progression_v1", { p_character_id: characterId }));
+  assert.equal(JSON.stringify(inventoryProjection), JSON.stringify(ownerProjection), "inventory-only actor obtained the owner-equivalent progression and event payload");
+  const outsiderProjection = ok(await outsider.client.rpc("get_character_progression_v1", { p_character_id: characterId }));
+  assert.equal(outsiderProjection.character.id, characterId);
+  assert.equal(JSON.stringify(outsiderProjection), JSON.stringify(ownerProjection), "unrelated signed actor obtained the same full progression and event payload");
+  assert.ok(JSON.stringify(outsiderProjection).includes(marker), "unrelated signed actor obtained the synthetic private event marker");
+  console.log("PASS C33-PROGRESSION-READER-RED source-original signed inventory-only and unrelated actors receive owner-equivalent progression and synthetic private level-event details");
+
+  const anonymous = await api().rpc("get_character_progression_v1", { p_character_id: characterId });
+  assert.ok(anonymous.error, "anonymous actor unexpectedly executed the authenticated-only reader");
+  const stateBeforeCandidate = snapshot();
+  const expectedManager = new Map([[owner,true],[editor,true],[inventory,false],[outsider,false],[manager,true],[discoverer,false]]);
+  for (const [user, expected] of expectedManager) assert.equal(await canManage(user), expected, "existing progression mutation/review authority: " + user.label);
+
+  // A player may receive a separately adjudicated, deliberately narrow field
+  // disclosure. This stays on the original C34 projection and never widens.
+  sql(`INSERT INTO private.c34_t46_progression_discoveries
+       (character_id,viewer_user_id,field_key,revealed,discovery_source,adjudication_note,adjudicated_by)
+       VALUES (${q(characterId)},${q(discoverer.id)},'level',true,'gm_direct','Synthetic reader authority witness',${q(manager.id)});`);
+  const discovered = ok(await discoverer.client.rpc("c34_t46_get_progression_discoveries_v1", { p_character_id: characterId }));
+  assert.equal(discovered.characterId, characterId);
+  assert.equal(discovered.level, 2);
+  assert.deepEqual(Object.keys(discovered).sort(), ["characterId", "level"]);
+  assert.equal(ok(await outsider.client.rpc("c34_t46_get_progression_discoveries_v1", { p_character_id: characterId })), null);
+  console.log("PASS C33-PROGRESSION-READER-DISCOVERY per-viewer explicit level discovery returns only the adjudicated field and does not expose XP or event details");
+
+  // Replace only the sign-in check in the exact installed original body.
+  // The candidate is never imported or mounted by application code.
+  execFileSync("psql", ["-Xq", "-v", "ON_ERROR_STOP=1", "-f", candidatePath], { encoding: "utf8", timeout: 60000 });
+  assert.equal(hexBody(legacy), Buffer.from(candidateBody, "utf8").toString("hex"), "candidate body must equal the original source body with only its authorization guard replaced");
+  assert.equal(sql("SELECT has_function_privilege('anon'," + q(legacy) + ",'EXECUTE')"), "f");
+  assert.equal(sql("SELECT has_function_privilege('authenticated'," + q(legacy) + ",'EXECUTE')"), "t");
+
+  for (const user of [owner, editor, manager]) {
+    const response = ok(await user.client.rpc("get_character_progression_v1", { p_character_id: characterId }));
+    assert.ok(JSON.stringify(response).includes(marker));
+  }
+  for (const user of [inventory, outsider, discoverer]) await noAccess(user.client, characterId);
+  const anonymousCandidate = await api().rpc("get_character_progression_v1", { p_character_id: characterId });
+  assert.ok(anonymousCandidate.error);
+  assert.equal(snapshot(), stateBeforeCandidate, "reader and denied calls must not mutate the character, Sheet, progression, events or grants");
+  console.log("PASS C33-PROGRESSION-READER-GREEN source-compatible guard admits owner/editor/authorized manager (" + managerAuthorityMechanism + ") and denies inventory-only/unrelated/discovery-only actors");
+
+  const originalSql = originalDefinition + "\n";
+  execFileSync("psql", ["-Xq", "-v", "ON_ERROR_STOP=1"], { input: originalSql, encoding: "utf8", timeout: 60000 });
+  originalRestored = true;
+  assert.equal(sql("SELECT encode(convert_to(prosrc,'UTF8'),'hex') FROM pg_proc WHERE oid=" + q(legacy) + "::regprocedure"), Buffer.from(originalBody, "utf8").toString("hex"));
+  assert.equal(fingerprint(legacy), originalFingerprint);
+  console.log("PASS C33-PROGRESSION-READER-RESTORE original public reader definition and ACL restored before later disposable workflow stages");
+} finally {
+  if (!originalRestored) {
+    try { execFileSync("psql", ["-Xq", "-v", "ON_ERROR_STOP=1"], { input: originalDefinition + "\n", encoding: "utf8", timeout: 60000 }); }
+    catch (error) { console.error("Failed to restore the original disposable progression reader:", error.message); throw error; }
+  }
+  if (users.length) {
+    const ids = users.map(user => q(user.id)).join(",");
+    if (characterId) {
+      sql("DELETE FROM private.c34_t46_progression_discoveries WHERE character_id=" + q(characterId) + ";" +
+        "DELETE FROM public.characters WHERE id=" + q(characterId) + ";");
+    }
+    if (managerAuthorityMechanism === "source-original local test_admins admin identity")
+      sql("DELETE FROM private.test_admins WHERE id IN (" + ids + ");");
+    sql("DELETE FROM public.user_profiles WHERE id IN (" + ids + ");" +
+        "DELETE FROM public.players WHERE user_id IN (" + ids + ");" +
+        "DELETE FROM auth.users WHERE id IN (" + ids + ");");
+    assert.equal(sql("SELECT count(*) FROM auth.users WHERE id IN (" + ids + ")"), "0", "synthetic GoTrue actors must be removed");
+    if (characterId) assert.equal(sql("SELECT count(*) FROM public.characters WHERE id=" + q(characterId)), "0", "synthetic character must be removed");
+  }
+  console.log("PASS C33-PROGRESSION-READER-CLEANUP synthetic character, event, discovery and GoTrue actors removed");
+}
