@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5712e7bdce3b60e246cf10ecc692ebf6ebdc2cc1` |
+| Exact source commit represented by this archive snapshot | `18b392c8bb0a8387b24dcfaf52e10f08d78bb04a` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): distinguish blocked inline resources from unexpected browser requests |
+| Last source commit title | test(c33): isolate native PDF viewer from signed equipment handoff acceptance |
 | Files changed relative to main | 87 (75 non-docs; 12 docs) |
-| Last source commit | 7 files (4 non-docs; 3 authored docs) |
+| Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,13 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
-- `scripts/integration/c33-canonical/forge-browser-request-policy.mjs`
-- `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
-- `scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs`
+- `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
 
 ## Research-branch change inventory versus main
 
