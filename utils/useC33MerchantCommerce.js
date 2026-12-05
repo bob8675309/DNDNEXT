@@ -1,3 +1,4 @@
+import { validateGameManagementProjection } from "./c34/t31GameManagerRoleProfileCandidate.mjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inventoryActorClient } from "./c33InventoryCommands.mjs";
 import { supabase } from "./supabaseClient";
@@ -32,12 +33,13 @@ export function useC33MerchantCommerce(actorId, merchantId, stockWriter = false)
       if (!current()) return;
       const failed = result => result.status === "rejected" || Boolean(result.value?.error);
       const stockFailed = failed(stock), walletFailed = failed(wallet);
-      const role = failed(roles) ? null : roles.value.data;
-      const canManageStock = stockWriter && role?.canEditMerchantStock === true && ["admin", "gm", "dm"].includes(role.role);
+      const role = failed(roles) ? null : validateGameManagementProjection(roles.value.data);
+      const canManageStock = stockWriter && role?.canEditMerchantStock === true;
       const completeShelf = !stockFailed && Array.isArray(stock.value.data) && stock.value.count === stock.value.data.length;
       // An explicit, current signed read can settle an old confirmed receipt.
       // Never clear a different transaction or an ambiguous network outcome.
-      if (reconciliationHold?.confirmed && stockHolds.get(stockKey) === reconciliationHold && completeShelf && !walletFailed && !failed(roles)) {
+      if (reconciliationHold && stockHolds.get(stockKey) === reconciliationHold &&
+          completeShelf && !walletFailed && Number.isFinite(wallet.value.data) && role?.role) {
         stockHolds.delete(stockKey);
       }
       setStockBlocked(Boolean(stockHolds.get(stockKey)) || ticket.stockConflict === true);
@@ -84,7 +86,9 @@ export function useC33MerchantCommerce(actorId, merchantId, stockWriter = false)
     if (!ticket || ticket.busy) return;
     ticket.stockConflict = false;
     if (stockWriter) setView(previous => ({ ...previous, loading: true, completeShelf: false }));
-    void load(ticket, undefined, stockHolds.get(stockKey));
+    const hold = stockHolds.get(stockKey);
+    // Decide before any read begins. A late commit cannot authorize an older snapshot.
+    void load(ticket, undefined, hold?.confirmed ? hold : undefined);
   }
 
   async function purchase(stockId) {
