@@ -911,3 +911,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 5ca3c6037e4446d57285333ebcdc8b65cae1ee96 with passing preservation and docs CI.
 - Distinguished resolved-window errors, participant reaction availability, and the direct window choice assertion. Node.js v22.23.5 passed 63 offline tests.
 - Next, compare the fixtures' reaction-budget rejection assertions.
+
+## December 5, 2026 Central | Agent C reaction budget
+
+- Started at 3d901060c7ae7bf75f73d783d034b5f89a399296 with passing docs and preservation CI.
+- Recorded the historical spent-reaction negative and its state assertions. Node.js v22.23.5 passed 63 offline tests.
+- Next, trace the original resolver's budget check relative to its writes.
