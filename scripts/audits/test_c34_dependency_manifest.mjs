@@ -956,6 +956,30 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  }
 }
 
+ // Inspect two signed entry points without executing their subprocesses.
+{
+ const { readFileSync } = await import('node:fs');
+ const workflow = readFileSync(new URL('./fixtures/c34-current-signed-workflow.yml.txt', import.meta.url), 'utf8');
+ assert.equal(sha(workflow), signedBlob);
+ const commands = workflow.split(/\r?\n/).map(line => line.trim());
+ const commit = '6e3195708340505aaa85a6b09b6e08e3c88249f0';
+ const runners = [
+   ['scripts/integration/c34/fixtures/original_i1c_forge_private_story_nonce_local_auth.mjs', '90fb3058bc1c93ef72a331bad0747920c3c1202e'],
+   ['scripts/integration/c34/test_joint_pg17_local_auth.mjs', 'd36cbb3ae355aa7b7debba8631e2114ffb6675d3'],
+ ];
+ for (const [path, blob] of runners) {
+   assert.ok(commands.includes('node ' + path), path);
+   const source = custodyGit(['show', commit + ':' + path]);
+   assert.equal(sha(source), blob);
+   assert.match(source, /^import \{ spawnSync \} from "node:child_process";$/m);
+   assert.match(source, /\bspawnSync\(/);
+ }
+ const disposition = assessResearchCompletion({ candidateDependencyClosure: false });
+ assert.equal(disposition.recommendation, 'full');
+ assert.equal(disposition.bypassAuthorized, false);
+ console.log('Pinned signed workflow: two direct Node runners call spawnSync; subprocess inputs remain unresolved');
+}
+
  // Exercise the actual pinned joint validator in an isolated temporary checkout.
  // No SQL execution: the validator reads raw bytes and hashes them only.
 {

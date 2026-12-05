@@ -2164,3 +2164,9 @@ Next bounded task is to compare an injected source contract drift case with the 
 Changing the third source in the isolated injected reader triggered the expected blob-drift error. The trace matched the first three of the six baseline reads. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to check which pinned workflow entry points start subprocesses whose file inputs remain unverified.
+
+## 2026-12-05 Central — Agent B Cloud, pinned signed subprocess entry points
+
+The pinned signed workflow directly invokes the original nonce fixture and joint PG17 runner. Both pinned source files call spawnSync. The manifest test checks these source links without running either entry point. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Subprocess file inputs and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to inventory explicit file arguments at the pinned joint runner's subprocess call sites.
