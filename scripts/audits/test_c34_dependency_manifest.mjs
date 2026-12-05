@@ -914,6 +914,23 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    assert.equal(report.sourceIntegrity, 'PASS');
    assert.equal(report.releaseBlocked, true);
    assert.deepEqual(report.stages.map(stage => stage.gitBlobSha), defaultReaderPins.map(pin => pin.blob));
+   const contract = custodyGit(['show', commit + ':scripts/integration/c34/test_source_contract.mjs']);
+   assert.equal(sha(contract), '331eb7a997294a1b6761e64b896553bdba7172ec');
+   assert.match(contract, /const load = \(file\) => fs\.readFileSync\(path\.join\(dir, "sources", file\)\);/);
+   assert.match(contract, /\bauditSources\(load\)/);
+   const { pathToFileURL } = await import('node:url');
+   const { auditSources } = await import(pathToFileURL(join(dir, validator.path)).href);
+   const sourceDirectory = dirname(validator.path) + '/sources/';
+   const reads = [];
+   const injectedReport = auditSources(file => {
+     const input = sourceDirectory + file;
+     assert.ok(defaultReaderPins.some(pin => pin.path === input), 'Unpinned source contract read: ' + input);
+     reads.push(input);
+     return readFileSync(join(dir, input));
+   });
+   assert.deepEqual(reads, defaultReaderPins.map(pin => pin.path));
+   assert.deepEqual(injectedReport, report);
+   console.log('Pinned source contract injected reader matched the CLI report and all six ordered input paths');
    const missingPath = defaultReaderPins.at(-1).path;
    rmSync(join(dir, missingPath));
    const missing = run();

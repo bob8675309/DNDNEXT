@@ -1,3 +1,9 @@
+## 2026-12-04 Central — Agent B Cloud, source contract injected reader
+
+The pinned source contract test selects a reader rooted in its sources directory. Replaying that reader in the isolated fixture matched the default CLI report and read all six pinned paths in order. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to compare an injected source contract drift case with the six-input baseline trace.
+
 ## 2026-12-04 Central — Agent B Cloud, source contract workflow command
 
 The pinned signed workflow invokes the source contract validator with --json. In an isolated fixture, that command used the default reader, reported all six expected stage blobs, retained the release block, and failed when the final input was removed. Node 22.23.5 passed the manifest suite and pinned 2,392-file comparison. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
