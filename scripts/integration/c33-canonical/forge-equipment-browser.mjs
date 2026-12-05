@@ -98,6 +98,13 @@ try{
  assert.equal(requests.length,5);
  console.log("PASS C33-FORGE-EQUIP-BROWSER-MOUNT actual Forge starting gear equip/move/unequip and explicit armor AC 12-20-12, sibling 15");
 
+ const readArmor=who=>who.api.from("inventory_items").select("id,owner_type,owner_id,user_id")
+  .eq("owner_type","character").eq("owner_id",first).eq("id",armor);
+ assert.deepEqual(ok(await readArmor(owner)),[{id:armor,owner_type:"character",owner_id:first,user_id:owner.id}]);
+ assert.deepEqual(ok(await readArmor(delegate)),[]);
+ assert.deepEqual(ok(await delegate.api.rpc("c33_forge_equipment_capability_research_v1",{p_character_id:first})),
+  {character_id:first,can_equip:false});
+ console.log("PASS C33-FORGE-EQUIP-BROWSER-ATTRIBUTION signed owner row visible, inventory delegate excluded by Stage 4");
  await signIn(other,delegate);await show(other,first);await card(other,"Mounted Forge Mail").waitFor();
  assert.equal(await button(other,"Mounted Forge Mail","Equip").count(),0);
  assert.equal((await effects(delegate,first)).error?.code,"42501");

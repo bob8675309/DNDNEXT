@@ -223,10 +223,11 @@ jobs:
           trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
           curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3178/__c33_inventory_signin
           if ! node scripts/integration/c33-canonical/forge-equipment-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/forge-equipment-browser.out"; then
-            tail -24 "$INVENTORY_PROJECT/forge-equipment-browser.out"
+            details=$(tail -22 "$INVENTORY_PROJECT/forge-equipment-browser.out" | tr '\n' ' ' | cut -c1-2100)
+            echo "::error title=Canonical mounted Forge equipment assertion::${details//%/%25}"
             exit 1
           fi
-          for marker in MOUNT REVOKE LATE UNCERTAIN; do
+          for marker in MOUNT ATTRIBUTION REVOKE LATE UNCERTAIN; do
             line="$(grep "^PASS C33-FORGE-EQUIP-BROWSER-$marker " "$INVENTORY_PROJECT/forge-equipment-browser.out")"
             echo "::notice title=Canonical mounted Forge equipment::$line"
           done
