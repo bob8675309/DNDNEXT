@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `62c735b22ca05f5644e64e551d556a9aa589b58e` |
+| Exact source commit represented by this archive snapshot | `f804d00b033152fa80a49e9c6d66a7aa754fef25` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Clear stale refresh status before the next signed equipment read |
+| Last source commit title | Bind the signed competing command to its own exact item snapshot |
 | Files changed relative to main | 85 (73 non-docs; 12 docs) |
-| Last source commit | 3 files (3 non-docs; 0 authored docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,7 +17,6 @@
 
 ## Latest source commit paths
 
-- `pages/inventory.js`
 - `scripts/integration/c33-canonical/forge-equipment-async.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
 
