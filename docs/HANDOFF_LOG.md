@@ -905,3 +905,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at bf8c0dbf952f0a22324cb0c1e5394eb155414c6d with passing source contract, preservation, and docs CI.
 - Compared equipped cases 122–123 with unarmed case 96 and recorded their distinct post-replay checks. Node.js v22.23.5 passed 63 offline tests.
 - Next, compare the historical reaction-window assertions for concurrent equipped and unarmed requests.
+
+## December 5, 2026 Central | Agent C concurrent reaction windows
+
+- Started at 5ca3c6037e4446d57285333ebcdc8b65cae1ee96 with passing preservation and docs CI.
+- Distinguished resolved-window errors, participant reaction availability, and the direct window choice assertion. Node.js v22.23.5 passed 63 offline tests.
+- Next, compare the fixtures' reaction-budget rejection assertions.
