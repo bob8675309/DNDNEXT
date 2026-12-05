@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `d2d471e7d0e788a1595d098152f572c697cf0739` |
+| Exact source commit represented by this archive snapshot | `704685d58b0aef590cb457b90fef1759659461df` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Constrain Class browser shell asset requests |
+| Last source commit title | Record Class reader signed acceptance |
 | Files changed relative to main | 97 (84 non-docs; 13 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
-- `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
 
 ## Research-branch change inventory versus main
 
