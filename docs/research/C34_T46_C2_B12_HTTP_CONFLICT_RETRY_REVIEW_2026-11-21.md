@@ -55,3 +55,9 @@ The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47487403
 This completes the pinned-client stale SET, reopen and deliberate retry sequence. The next distinct boundary is a successful stock update whose response is lost. Trace the existing B12 response gate to see whether it can model that case and measure request count and committed stock independently.
 
 The B12 gate now supports dropping the browser reply after a genuine signed delta returns HTTP 200 and the stock increment is visible in the disposable database. The test observes browser error settlement, counts quantity POSTs and checks the final quantity for a duplicate increment. Signed runtime verification is pending.
+
+### Lost delta reply runtime receipt
+
+The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47497379286/job/145603421218) passed at `5cdfdc1446920b244f3349aef743a6eec85b7819`. On December 5, 2026 UTC, ORIGINAL passed at `08:10:53.0621515` and GUARDED at `08:11:02.4095195`. Both observed an error in the browser after the signed increment committed and its reply was dropped. Each counted one quantity POST through error settlement and verified exactly one committed increment. The disposable stack stopped at `08:11:46.4425349`.
+
+The pinned-client test covers request count through error settlement. The next distinct control is to reopen the merchant after the lost reply and confirm that it displays the committed quantity without sending a second delta. Later retries and upgraded-client behavior remain unverified.
