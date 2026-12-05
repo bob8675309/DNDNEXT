@@ -140,9 +140,15 @@ if (process.argv.includes("--print-forge-reader-overlay")) {
   const profileCapabilitiesAcl = extractStatement(discoveryFixture,
     /REVOKE ALL ON FUNCTION public\.c34_game_manager_capabilities_research_v1\(\)[\s\S]*?GRANT EXECUTE ON FUNCTION public\.c34_game_manager_capabilities_research_v1\(\)\s+TO authenticated;/i,
     "T31 capability projection ACL");
+  const xpWriter = extractFunction(foundation, "public.add_character_xp_v1", "$$;");
+  const xpWriterAcl = [
+    extractStatement(grants, /revoke execute on function public\.add_character_xp_v1\(uuid,bigint,text\) from public, anon;/i, "XP writer revoke"),
+    extractStatement(grants, /grant execute on function public\.add_character_xp_v1\(uuid,bigint,text\) to authenticated;/i, "XP writer grant"),
+  ];
   process.stdout.write([
     ...statements.slice(4, 5), ...statements.slice(9, 16), privateSchemaAcl,
     ...statements.slice(16), ...tablePolicies, profileCapabilities, profileCapabilitiesAcl,
+    xpWriter, ...xpWriterAcl,
     "NOTIFY pgrst, 'reload schema';",
   ].join("\n\n") + "\n");
   process.exit(0);

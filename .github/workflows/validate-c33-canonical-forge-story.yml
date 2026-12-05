@@ -360,6 +360,12 @@ jobs:
               grep -q "^PASS C33-FORGE-CLASS-$marker " "$PROJECT/mounted.out"
             done
             grep -q '^PASS C33-CLASS-MOUNT-ISOLATION ' "$PROJECT/mounted.out"
+            for marker in DENIAL EDITOR THRESHOLD CONCURRENT REPEAT ADMIN; do
+              grep -q "^PASS C33-FORGE-XP-$marker " "$PROJECT/mounted.out"
+            done
+            xp_source="$(grep '^SOURCE C33-FORGE-XP ' "$PROJECT/mounted.out")"
+            echo "::notice title=Original XP authority::$xp_source"
+            echo '::notice title=Signed XP witnesses::Editor award, threshold, denies, concurrent awards, identical legitimate awards, and admin zero floor passed.'
             echo '::notice title=Genuine Forge-to-Class::Both signed creations, guarded persisted readback, editor and denial cases, same-token revocation, read-only mounted Profile and network isolation passed.'
           else
             node scripts/integration/c33-canonical/progression-profile-mounted.mjs 2>&1 | tee "$PROJECT/mounted.out"

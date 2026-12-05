@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import { verifyForgeXp } from "./forge-xp-witness.mjs";
 import { verifyForgeProgression } from "./forge-progression-witness.mjs";
 import { createClient } from "@supabase/supabase-js";
 
@@ -376,6 +377,13 @@ try {
         SELECT count(*) FROM auth.users WHERE id=ANY(ARRAY[${accounts.map(account => uuid(account.id)).join(",")}]::uuid[]);`);
     assert.equal(cleanup, "0\n0", "mounted Profile actor and synthetic character rows must be removed");
   }
+}
+
+if (genuineForge) {
+  await verifyForgeXp({
+    pg, uuid, q, fighter: forgeWitness.fighter, snapshot: forgeWitness.snapshot,
+    owner, editor, inventory, outsider, makeAccount, api,
+  });
 }
 
 async function holdProgressionResponse(context, characterId) {
