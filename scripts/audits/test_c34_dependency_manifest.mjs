@@ -1047,6 +1047,9 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => forgeFileArguments(forgeSource.replace('"' + forgeFiles[0] + '"', 'dynamicPath')),
    /Unresolved Forge SQL file argument/);
  console.log('Pinned Forge nonce runner: five literal SQL file arguments bound to regular Git blobs');
+ assert.deepEqual(collectIncludes(forgeFiles), [],
+   'Unexpected standalone includes in the five pinned Forge SQL inputs');
+ console.log('Pinned Forge nonce runner: no standalone includes in its five SQL inputs');
  const includes = collectIncludes(fileArguments);
  assert.equal(includes.length, 20);
  const targets = bindIncludeTargets(includes);

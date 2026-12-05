@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, Forge SQL include check
+
+The five pinned Forge SQL inputs contain no standalone include directives under the existing source scan. The executable assertion checks the historical Git blobs. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to bind the pinned Forge runner's package imports to the historical package manifest and lockfile.
+
 ## 2026-12-05 Central — Agent B Cloud, Forge nonce file inputs
 
 The pinned Forge nonce runner passes five literal SQL paths to its subprocess file wrapper. The source regression binds all five distinct paths to regular blobs in the pinned Git tree and rejects a synthetic dynamic list entry. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

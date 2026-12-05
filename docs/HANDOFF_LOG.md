@@ -2210,3 +2210,11 @@ The pinned Forge nonce runner passes five literal SQL paths to its subprocess fi
 Next bounded task is to check the five Forge SQL inputs for standalone includes.
 
 Base `63b97b6e65459c0054495940877b32c32b4f8bda`. Node 22.23.5 passed the syntax check and executable manifest suite in `scripts/audits/test_c34_dependency_manifest.mjs`, including the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL executed, merges, deployments or paid calls.
+
+## 2026-12-05 Central — Agent B Cloud, Forge SQL include check
+
+The five pinned Forge SQL inputs contain no standalone include directives under the existing source scan. The executable assertion checks the historical Git blobs. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to bind the pinned Forge runner's package imports to the historical package manifest and lockfile.
+
+Base `cff23f5c4a7120a699b289ae874fde710144d3ca`. The check is in `scripts/audits/test_c34_dependency_manifest.mjs`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL executed, merges, deployments or paid calls.
