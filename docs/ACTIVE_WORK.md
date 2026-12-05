@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C reaction replay state.** Equipped and unarmed cases verify different effects of replay. Next, compare the historical reaction-window assertions for concurrent equipped and unarmed requests.
+
 > **December 5, 2026 Central | Agent C equipped reaction receipt.** Historical #317 step 7 includes the equipped fixture and signed script. Next, compare the equipped replay state assertions with the unarmed receipt.
 
 > **December 5, 2026 Central | Agent C reaction inventory input.** The archived unarmed and equipped fixtures call the same resolver with distinct inventory inputs. Next, verify the equipped fixture's historical signed job receipt.

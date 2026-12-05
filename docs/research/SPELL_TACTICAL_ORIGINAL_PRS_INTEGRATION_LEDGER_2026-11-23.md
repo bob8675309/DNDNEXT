@@ -380,3 +380,7 @@ The unarmed fixture (blob bef16ebbf3328119280573b42deecc5f86fa3415) rejects an i
 ### Equipped reaction signed job receipt
 
 At #317 head 69e741d7c7d8874c22467e2d30791e30c009ff6e, the pinned workflow (blob ccecd4cc41aca9675f5cc98130a1f6181c5cdfd2) loads the equipped fixture (blob 75e502f09a3e955bbdd93fa0aeaf0b3e27243e77) and runs the signed script (blob 847317348d26baecb9c615c4bcd2367781b63f0c) in successful [job step 7](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279#step:7:1). The offline check now preserves that sequence. The step receipt covers the disposable fixture. Individual case logs and production behavior remain unverified.
+
+### Equipped and unarmed replay state
+
+Equipped case 122 (script blob 847317348d26baecb9c615c4bcd2367781b63f0c) checks identical responses on sequential replay and one attack log entry before the changed-item denial. It leaves direct post-replay HP and reaction-budget checks open. In case 123, concurrent identical requests return equal responses, and the helper verifies target HP against the reported roll, a spent reaction, and one attack log entry. The case also verifies one completed guarded request row. Unarmed case 96 (script blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc) checks identical responses and target HP after both the replay and a fresh-request denial. It leaves the post-replay attack-log count and reaction budget open. These cases describe the historical disposable fixtures.
