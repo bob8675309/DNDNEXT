@@ -47,3 +47,9 @@ The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47458490
 The pinned-client evidence now spans conflict settlement and deliberate stock reload. The next distinct positive control is an explicit SET after reopening. Verify that it submits the refreshed quantity and revision, produces one additional POST, and updates stock without changing the buyer's wallet or inventory receipt totals.
 
 The next signed case explicitly submits SET after reopening. It compares the request quantity and revision against the committed stock snapshot, requires one POST and a successful update to two, and checks that the buyer's wallet and inventory totals stay intact. Exact-head execution is pending.
+
+### Explicit SET runtime receipt
+
+The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47487403117/job/145572124798) passed at `42b986483ce511bc522c399d9423e7c4d4c102ba`. On December 5, 2026 UTC, ORIGINAL passed at `06:14:53.7233445` and GUARDED at `06:15:05.6017348`. Each mode sent one deliberate SET with the refreshed quantity and revision, displayed the resulting quantity of two, and preserved the buyer's wallet and inventory totals. The disposable stack stopped at `06:16:02.6531083`.
+
+This completes the pinned-client stale SET, reopen and deliberate retry sequence. The next distinct boundary is a successful stock update whose response is lost. Trace the existing B12 response gate to see whether it can model that case and measure request count and committed stock independently.
