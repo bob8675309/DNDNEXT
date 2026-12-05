@@ -372,3 +372,7 @@ Pass case 73 (blob a3cef4efadf826c765c8032497e7953e50dfebe5) checks that the ini
 ### Unarmed reaction signed job receipt
 
 The pinned workflow at original #317 head 69e741d7c7d8874c22467e2d30791e30c009ff6e loads fixture blob bef16ebbf3328119280573b42deecc5f86fa3415 and runs signed script blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc in [job step 7](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279#step:7:1). GitHub records that step as successful. The existing offline wiring check now covers these two commands. Individual case log lines remain unverified. The receipt covers the disposable fixture.
+
+### Unarmed and equipped reaction inventory inputs
+
+The unarmed fixture (blob bef16ebbf3328119280573b42deecc5f86fa3415) rejects an inventory item and forwards a null item to the original reaction resolver. The equipped fixture (blob 75e502f09a3e955bbdd93fa0aeaf0b3e27243e77) requires an inventory item, binds it to replay intent, and forwards it to the same resolver. The offline check preserves both input contracts. Equipped script case 122 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) asserts exact replay and rejection of a changed weapon ID. The source comparison leaves concurrent equip or ownership changes unverified.

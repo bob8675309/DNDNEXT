@@ -887,3 +887,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 7c5cd7acd7637ee781caf1ae8bb2900c6fa31cba with passing preservation and docs CI.
 - Matched the unarmed fixture and script blobs to the successful historical signed step and extended the offline wiring assertion. Node.js v22.23.5 passed 62 tests.
 - Next, compare the unarmed-only boundary with the historical equipped-weapon fixture.
+
+## December 5, 2026 Central | Agent C reaction inventory input
+
+- Started at df77a29f26c06d270498855ef58a735ecc0d60fc with passing source contract, preservation, and docs CI.
+- Added an offline comparison of the two inventory input contracts. Node.js v22.23.5 passed 63 tests.
+- Next, verify the equipped fixture's historical signed job receipt.

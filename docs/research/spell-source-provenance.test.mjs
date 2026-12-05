@@ -1041,3 +1041,13 @@ test('the historical reaction Pass and unarmed attack route mover visibility thr
   );
   assert.match(unarmed, /'choice','attack','weaponInstanceId',p_inventory_item_id\);\s*(?:--[^\n]*\n\s*)+v_guard:=private\.p13_guard_enter_v1\(\s*p_request_id,v_actor,v_mover,'reaction',v_intent\);\s*IF v_guard->>'kind'='replay' THEN RETURN v_guard->'result'; END IF;/);
 });
+
+test('archived unarmed and equipped reactions preserve opposite inventory input requirements', () => {
+  const unarmed = readFileSync(new URL('../../scripts/fixtures/p1_3_unarmed_reaction_attack_research_pg17.sql', import.meta.url), 'utf8');
+  const equipped = readFileSync(new URL('../../scripts/fixtures/p1_3_original_equipped_weapon_research_pg17.sql', import.meta.url), 'utf8');
+  assert.match(unarmed, /IF p_inventory_item_id IS NOT NULL\s+THEN RAISE EXCEPTION 'P13_GM_ASSISTED_WEAPON_ATTACK'/);
+  assert.match(unarmed, /v_result:=public\.encounter_resolve_opportunity_reaction_v1\(\s*p_window_id,'attack',NULL,p_request_id\);/);
+  assert.match(equipped, /IF p_window_id IS NULL OR p_inventory_item_id IS NULL OR p_request_id IS NULL\s+THEN RAISE EXCEPTION 'P13_INVALID_WEAPON_REQUEST'/);
+  assert.match(equipped, /'choice','attack','weaponInstanceId',p_inventory_item_id\);\s*v_guard:=private\.p13_guard_enter_v1\(/);
+  assert.match(equipped, /v_result:=public\.encounter_resolve_opportunity_reaction_v1\(\s*p_window_id,'attack',p_inventory_item_id,p_request_id\);/);
+});

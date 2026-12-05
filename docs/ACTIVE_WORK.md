@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C reaction inventory input.** The archived unarmed and equipped fixtures call the same resolver with distinct inventory inputs. Next, verify the equipped fixture's historical signed job receipt.
+
 > **December 5, 2026 Central | Agent C unarmed signed receipt.** Historical #317 step 7 includes the unarmed reaction script. Next, compare its unarmed-only boundary with the historical equipped-weapon fixture.
 
 > **December 5, 2026 Central | Agent C reaction replay state.** Pass and unarmed attack check different state after replay. Next, confirm the exact historical job wiring for the unarmed replay fixture.
