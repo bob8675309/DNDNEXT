@@ -893,3 +893,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at df77a29f26c06d270498855ef58a735ecc0d60fc with passing source contract, preservation, and docs CI.
 - Added an offline comparison of the two inventory input contracts. Node.js v22.23.5 passed 63 tests.
 - Next, verify the equipped fixture's historical signed job receipt.
+
+## December 5, 2026 Central | Agent C equipped reaction receipt
+
+- Started at 8776a227d3b80dc4cb0b95720ead9355dd05869e with passing source contract, preservation, and docs CI.
+- Verified the successful historical step and matched both equipped fixture blobs. Node.js v22.23.5 passed 63 offline tests.
+- Next, compare equipped and unarmed replay state assertions.

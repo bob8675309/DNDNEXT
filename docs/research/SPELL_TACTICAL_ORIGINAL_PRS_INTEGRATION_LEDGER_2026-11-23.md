@@ -376,3 +376,7 @@ The pinned workflow at original #317 head 69e741d7c7d8874c22467e2d30791e30c009ff
 ### Unarmed and equipped reaction inventory inputs
 
 The unarmed fixture (blob bef16ebbf3328119280573b42deecc5f86fa3415) rejects an inventory item and forwards a null item to the original reaction resolver. The equipped fixture (blob 75e502f09a3e955bbdd93fa0aeaf0b3e27243e77) requires an inventory item, binds it to replay intent, and forwards it to the same resolver. The offline check preserves both input contracts. Equipped script case 122 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) asserts exact replay and rejection of a changed weapon ID. The source comparison leaves concurrent equip or ownership changes unverified.
+
+### Equipped reaction signed job receipt
+
+At #317 head 69e741d7c7d8874c22467e2d30791e30c009ff6e, the pinned workflow (blob ccecd4cc41aca9675f5cc98130a1f6181c5cdfd2) loads the equipped fixture (blob 75e502f09a3e955bbdd93fa0aeaf0b3e27243e77) and runs the signed script (blob 847317348d26baecb9c615c4bcd2367781b63f0c) in successful [job step 7](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279#step:7:1). The offline check now preserves that sequence. The step receipt covers the disposable fixture. Individual case logs and production behavior remain unverified.
