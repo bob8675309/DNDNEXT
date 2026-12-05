@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `081bccf90c4b2de1f3fca0888beaf43c4cf5f52f` |
+| Exact source commit represented by this archive snapshot | `62c735b22ca05f5644e64e551d556a9aa589b58e` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Report expected stale PDF refusal without a developer error overlay |
+| Last source commit title | Clear stale refresh status before the next signed equipment read |
 | Files changed relative to main | 85 (73 non-docs; 12 docs) |
-| Last source commit | 4 files (4 non-docs; 0 authored docs) |
+| Last source commit | 3 files (3 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,9 @@
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `components/C33NpcProfileHost.js`
-- `components/CharacterSheetPanel.js`
-- `utils/c33ManagerWrite.js`
+- `pages/inventory.js`
+- `scripts/integration/c33-canonical/forge-equipment-async.mjs`
+- `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
 
 ## Research-branch change inventory versus main
 
