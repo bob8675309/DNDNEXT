@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c55f93e6f4450a242581fd635d1445719fe5cb25` |
+| Exact source commit represented by this archive snapshot | `7404de475fe245fe90c87d44bd71cd9abe892232` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Retain mounted Class failure diagnostics |
+| Last source commit title | Expose mounted Class failure output |
 | Files changed relative to main | 97 (84 non-docs; 13 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
