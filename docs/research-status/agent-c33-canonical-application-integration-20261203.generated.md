@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `425ce887fbf7b6ea6276d03e521a8777895d7323` |
+| Exact source commit represented by this archive snapshot | `3aebb035cf3f250196db0f87c05e27acbbc9a1f9` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | research(c33): stage signed Forge character-owned equipment authority |
-| Files changed relative to main | 80 (68 non-docs; 12 docs) |
-| Last source commit | 6 files (3 non-docs; 3 authored docs) |
+| Last source commit title | test(c33): prepare Forge equipment client and signed consent coexistence |
+| Files changed relative to main | 82 (70 non-docs; 12 docs) |
+| Last source commit | 7 files (4 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -21,8 +21,9 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
-- `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
 - `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
+- `scripts/integration/c33-canonical/test-forge-equipment-commands.mjs`
+- `utils/c33ForgeEquipmentCommands.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -76,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/manager-browser.mjs`
 - `scripts/integration/c33-canonical/manager-writer-fixture.sql`
 - `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
-- … 30 more
+- … 32 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
