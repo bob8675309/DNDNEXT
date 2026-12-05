@@ -937,6 +937,8 @@ test('the original #317 signed workflow loads and runs the guarded replay and re
     /^\s*psql -X -v ON_ERROR_STOP=1 -f scripts\/fixtures\/p1_3_guarded_replay_candidate_pg17\.sql\r?\n\s*node scripts\/test_p1_3_guarded_candidate_local_jwt\.mjs\s*$/m);
   assert.match(step[1],
     /^\s*psql -X -v ON_ERROR_STOP=1 -f scripts\/fixtures\/p1_3_turn_move_reaction_guarded_pg17\.sql\r?\n\s*node scripts\/test_p1_3_turn_move_reaction_local_jwt\.mjs\s*$/m);
+  assert.match(step[1],
+    /^\s*psql -X -v ON_ERROR_STOP=1 -f scripts\/fixtures\/p1_3_unarmed_reaction_attack_research_pg17\.sql\r?\n\s*node scripts\/test_p1_3_unarmed_reaction_attack_local_jwt\.mjs\s*$/m);
 });
 
 test('the #317 guarded spell fixture exercises Cure Wounds through the candidate entry point', () => {

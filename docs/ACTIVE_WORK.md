@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C unarmed signed receipt.** Historical #317 step 7 includes the unarmed reaction script. Next, compare its unarmed-only boundary with the historical equipped-weapon fixture.
+
 > **December 5, 2026 Central | Agent C reaction replay state.** Pass and unarmed attack check different state after replay. Next, confirm the exact historical job wiring for the unarmed replay fixture.
 
 > **December 5, 2026 Central | Agent C unarmed reaction replay.** The archived unarmed attack and Pass share the mover visibility guard but record different choices. Next, compare the signed unarmed replay state assertions with the Pass assertions.
