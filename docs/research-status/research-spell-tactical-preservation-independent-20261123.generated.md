@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `1bc331ed387b6b17d831606a8de7fb311b834730` |
+| Exact source commit represented by this archive snapshot | `683a9568bc9fbec564e5c793b4d1ad2cf8454d6f` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve reaction budget write order |
+| Last source commit title | test(spell): preserve guarded reaction request order |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
