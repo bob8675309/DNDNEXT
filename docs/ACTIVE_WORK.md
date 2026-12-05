@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, joint runner static imports
+
+The pinned joint runner shares the Forge runner's four static imports and adds one repository-local module. The regression resolves that path to its historical blob and rejects an additional synthetic package import. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace direct dependencies of the pinned local NPC profile reader.
+
 ## 2026-12-05 Central — Agent B Cloud, Node types lockfile leaf
 
 The pinned @types/node entry requires undici-types ~7.16.0, resolved at 7.16.0. The regression verifies that undici-types has no declared dependency, optional dependency or peer dependency entries and rejects a synthetic outgoing edge. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

@@ -2258,3 +2258,11 @@ The pinned @types/node entry requires undici-types ~7.16.0, resolved at 7.16.0. 
 Next bounded task is to check the pinned joint runner for direct package imports that fall outside the Forge runner's package inventory.
 
 Base `b333d20d2c0e683681c001872857a07c80113edd`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, joint runner static imports
+
+The pinned joint runner shares the Forge runner's four static imports and adds one repository-local module. The regression resolves that path to its historical blob and rejects an additional synthetic package import. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace direct dependencies of the pinned local NPC profile reader.
+
+Base ebdd4c7b1a1f6cfd05b63c500ac21e27d8c178f3. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.

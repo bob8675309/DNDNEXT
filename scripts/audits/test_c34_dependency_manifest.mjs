@@ -1027,12 +1027,23 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    return targets;
  };
  const forgeSource = custodyGit(['show', commit + ':' + runners[0][0]]);
- const forgeImports = forgeSource.split(/\r?\n/).filter(line => line.startsWith('import '));
- assert.deepEqual(forgeImports.map(line => {
+ const staticImports = source => source.split(/\r?\n/).filter(line => line.startsWith('import ')).map(line => {
    const match = / from "([^"]+)";$/.exec(line);
-   assert.ok(match, 'Unresolved static Forge import');
+   assert.ok(match, 'Unresolved static runner import');
    return match[1];
- }), ['node:assert/strict', 'node:crypto', 'node:child_process', '@supabase/supabase-js']);
+ });
+ const forgeImports = staticImports(forgeSource);
+ assert.deepEqual(forgeImports, ['node:assert/strict', 'node:crypto', 'node:child_process', '@supabase/supabase-js']);
+ const localImport = '../../../utils/c34/readNonMapNpcProfileCandidate.mjs';
+ const verifyJointImports = source => assert.deepEqual(staticImports(source), [...forgeImports, localImport]);
+ verifyJointImports(runnerSource);
+ assert.throws(() => verifyJointImports(runnerSource + '\nimport extra from "synthetic-package";\n'),
+   { code: 'ERR_ASSERTION' });
+ const { posix } = await import('node:path');
+ const localPath = posix.normalize(posix.join(posix.dirname(runners[1][0]), localImport));
+ assert.equal(localPath, 'utils/c34/readNonMapNpcProfileCandidate.mjs');
+ assert.equal(sha(custodyGit(['show', commit + ':' + localPath])), '80501d106db9788c466ab39e63a2f6c062a9b0a7');
+ console.log('Pinned joint runner: Forge static imports plus one Git-backed local module');
  const readPinnedJson = (path, blob) => {
    const source = custodyGit(['show', commit + ':' + path]);
    assert.equal(sha(source), blob, path);
