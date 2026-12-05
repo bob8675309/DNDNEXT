@@ -11,7 +11,8 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useC33Actor } from "@/components/C33NpcProfileHost";
-import { c33InventoryWriterCandidate, c33ProfileCandidate } from "@/utils/c33ProfileCandidate";
+import { c33ForgeEquipmentCandidate, c33InventoryWriterCandidate, c33ProfileCandidate } from "@/utils/c33ProfileCandidate";
+import { executeForgeEquipment, prepareForgeEquipment } from "@/utils/c33ForgeEquipmentCommands.mjs";
 import { openNpcProfile } from "@/utils/npcProfileOverlay";
 import { readTownGameManagerCapabilitiesCandidate } from "@/utils/c34/t31GameManagerRoleProfileCandidate.mjs";
 import { NPC_UUID_RE } from "@/utils/c34/readNonMapNpcProfileCandidate.mjs";
@@ -29,15 +30,31 @@ import {
 
 
 const OWNER_TYPES = ["player", "npc", "merchant"];
+// Same-document holds only; not durable or cross-tab idempotency.
+const forgeEquipmentHolds = new Map();
 
 export default function InventoryPage() {
   const router = useRouter();
   const actorId = useC33Actor(c33ProfileCandidate);
-  const key = c33ProfileCandidate ? JSON.stringify([actorId, router.query.ownerType, router.query.ownerId]) : "legacy";
-  return <InventoryView key={key} actorId={actorId} />;
+  const authEpoch = useRef(0);
+  const lastToken = useRef(undefined);
+  const [epoch, setEpoch] = useState(0);
+  useEffect(() => {
+    if (!c33ForgeEquipmentCandidate) return;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const token = session?.access_token ?? null;
+      if (token !== lastToken.current) {
+        lastToken.current = token;
+        setEpoch(++authEpoch.current);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, []);
+  const key = c33ProfileCandidate ? JSON.stringify([actorId, router.query.ownerType, router.query.ownerId, epoch]) : "legacy";
+  return <InventoryView key={key} actorId={actorId} authEpoch={authEpoch} epoch={epoch} />;
 }
 
-function InventoryView({ actorId }) {
+function InventoryView({ actorId, authEpoch, epoch }) {
   const router = useRouter();
   const { isReady, query } = router;
 
@@ -81,7 +98,18 @@ function InventoryView({ actorId }) {
     writer.current.current = true;
     return () => { writer.current.current = false; };
   }, []);
-  const isWriterCurrent = useCallback(() => writer.current.current, []);
+  const isWriterCurrent = useCallback(() => writer.current.current &&
+    (!c33ForgeEquipmentCandidate || authEpoch.current === epoch), [authEpoch, epoch]);
+  const forgeScope = c33ForgeEquipmentCandidate && ownerType === "character";
+  const forgeKey = actorId + ":" + ownerId;
+  const [forgeBlocked, setForgeBlocked] = useState(false);
+  const [forgeNotice, setForgeNotice] = useState("");
+  const readGeneration = useRef(0);
+  const forgeCapability = useCallback(async (client) => {
+    const data = await inventoryRpc(client, "c33_forge_equipment_capability_research_v1", { p_character_id: ownerId });
+    if (data?.character_id !== ownerId || typeof data.can_equip !== "boolean") throw Error("Invalid equipment capability.");
+    return data.can_equip;
+  }, [ownerId]);
 
   // Bulk selection / move (admin OR npc-managers, for non-player inventories)
   const [selectedIds, setSelectedIds] = useState([]);
@@ -109,6 +137,7 @@ function InventoryView({ actorId }) {
   const canWriteInventory = !c33ProfileCandidate && (isOwnInventory || canManage);
   const canEquip = canWriteInventory || (c33InventoryWriterCandidate && (
     isOwnInventory || writerContext?.canEquip === true));
+  const equipmentDisabled = writing || (forgeScope && (forgeBlocked || forgeEquipmentHolds.has(forgeKey) || loadingInv));
   const canDelete = canWriteInventory || (c33InventoryWriterCandidate && (isOwnInventory || isAdmin));
   const sendTargets = c33InventoryWriterCandidate ? writerContext?.targets || [] : [];
   const InventoryList = c33InventoryWriterCandidate ? "section" : Fragment;
@@ -476,7 +505,7 @@ function InventoryView({ actorId }) {
     };
   }, [session, ownerType, ownerId, isAdmin, authorityRevision]);
 
-  const fetchInventory = useCallback(async () => {
+  const fetchInventory = useCallback(async (pinnedClient = null) => {
     if (!canView || !ownerType || ownerId == null) {
       setRows([]);
       setLoadingInv(false);
@@ -485,7 +514,16 @@ function InventoryView({ actorId }) {
 
     setLoadingInv(true);
 
-    let q = supabase.from("inventory_items").select("*").order("created_at", { ascending: false });
+    const request = ++readGeneration.current;
+    const current = () => isWriterCurrent() && readGeneration.current === request;
+    let client = supabase;
+    try {
+      if (forgeScope) client = pinnedClient || await inventoryActorClient(supabase, actorId, current);
+    } catch (error) {
+      if (current()) { setRows([]); setLoadingInv(false); setErrorMsg(error.message); }
+      return false;
+    }
+    let q = client.from("inventory_items").select("*", forgeScope ? { count: "exact" } : undefined).order("created_at", { ascending: false });
 
     // Player inventory ownership is keyed by the authenticated user UUID.
     // NPC and merchant inventories remain keyed by characters.id.
@@ -495,7 +533,12 @@ function InventoryView({ actorId }) {
       q = q.eq("owner_type", ownerType).eq("owner_id", ownerId);
     }
 
-    const { data, error } = await q;
+    const { data, error, count } = await q;
+    if (forgeScope && !current()) return false;
+    if (forgeScope && (!Array.isArray(data) || count !== data.length)) {
+      setRows([]); setLoadingInv(false); setErrorMsg(error?.message || "Incomplete character inventory read.");
+      return false;
+    }
 
     if (error) {
       setErrorMsg(error.message || "Error loading inventory");
@@ -506,7 +549,8 @@ function InventoryView({ actorId }) {
     }
 
     setLoadingInv(false);
-  }, [canView, ownerType, ownerId]);
+    return !error;
+  }, [actorId, canView, ownerType, ownerId, forgeScope, isWriterCurrent]);
 
   useEffect(() => {
     if (!c33InventoryWriterCandidate || !actorId || !canView || !ownerId) return;
@@ -528,17 +572,22 @@ function InventoryView({ actorId }) {
         const context = await inventoryRpc(client, "c34_b14_p3_inventory_context_v1", {
           p_owner_type: "player", p_owner_id: actorId,
         });
-        if (isCurrent()) setWriterContext({ targets: safeSendTargets(context, actorId, ownerType) });
+        const canEquip = forgeScope ? await forgeCapability(client) : false;
+        if (isCurrent()) {
+          setWriterContext({ targets: safeSendTargets(context, actorId, ownerType), canEquip });
+          if (forgeScope) setForgeBlocked(forgeEquipmentHolds.has(forgeKey));
+        }
       }
     }
     void readCommands().catch(error => {
       if (isCurrent()) setErrorMsg(error.message);
     });
     return () => { active = false; };
-  }, [actorId, authorityRevision, canView, isAdmin, isOwnInventory, isWriterCurrent, ownerId, ownerType]);
+  }, [actorId, authorityRevision, canView, isAdmin, isOwnInventory, isWriterCurrent, ownerId, ownerType, forgeScope, forgeKey, forgeCapability]);
 
   async function runWriter(operation) {
     if (!c33InventoryWriterCandidate || writer.current.busy || !actorId || !canView) return false;
+    if (forgeScope && forgeEquipmentHolds.has(forgeKey)) { setForgeNotice("Reconcile equipment before another inventory change."); return false; }
     writer.current.busy = true;
     setWriting(true);
     setErrorMsg("");
@@ -631,6 +680,70 @@ function InventoryView({ actorId }) {
     };
   }, [canView, ownerType, ownerId, fetchInventory]);
 
+  async function reconcileForge(client, holdAtStart) {
+    const eligible = holdAtStart?.state === "confirmed" || holdAtStart?.state === "rejected";
+    const allowed = await forgeCapability(client);
+    if (!isWriterCurrent()) return false;
+    setWriterContext(previous => ({ ...previous, canEquip: allowed }));
+    const read = await fetchInventory(client);
+    if (!isWriterCurrent()) return false;
+    if (eligible && allowed && read && forgeEquipmentHolds.get(forgeKey) === holdAtStart) forgeEquipmentHolds.delete(forgeKey);
+    setForgeBlocked(forgeEquipmentHolds.has(forgeKey));
+    return allowed && read;
+  }
+  async function refreshForge() {
+    if (!forgeScope || !actorId || !canView || writer.current.busy || !isWriterCurrent()) return;
+    writer.current.busy = true;
+    setWriting(true);
+    const hold = forgeEquipmentHolds.get(forgeKey);
+    try {
+      const client = await inventoryActorClient(supabase, actorId, isWriterCurrent);
+      if (!await reconcileForge(client, hold)) throw Error("Equipment readback or authorization unavailable.");
+      if (isWriterCurrent()) setForgeNotice(forgeEquipmentHolds.has(forgeKey)
+        ? "Equipment outcome is unknown or pending. No automatic retry." : "Equipment refreshed.");
+    } catch (error) {
+      if (isWriterCurrent()) setForgeNotice(error.message);
+    } finally {
+      writer.current.busy = false;
+      if (isWriterCurrent()) setWriting(false);
+    }
+  }
+  async function runForgeEquipment(row, slot) {
+    if (!forgeScope || !canEquip || equipmentDisabled || writer.current.busy ||
+        !isWriterCurrent() || !rows.includes(row) || forgeEquipmentHolds.has(forgeKey)) return;
+    try { prepareForgeEquipment(ownerId, row, slot); }
+    catch (error) { setForgeNotice(error.message); return; }
+    const hold = { state: "pending" };
+    forgeEquipmentHolds.set(forgeKey, hold);
+    writer.current.busy = true;
+    setWriting(true); setForgeBlocked(true); setForgeNotice("");
+    let dispatched = false;
+    try {
+      const client = await inventoryActorClient(supabase, actorId, isWriterCurrent);
+      if (!isWriterCurrent()) return;
+      dispatched = true;
+      const result = await executeForgeEquipment(client, ownerId, row, slot, isWriterCurrent);
+      hold.state = result.state === "obsolete" ? result.outcome || "uncertain" : result.state;
+      if (!isWriterCurrent()) return;
+      if (result.state === "confirmed") {
+        setForgeNotice("Equipment change completed.");
+        try {
+          if (!await reconcileForge(client, hold)) throw Error("Readback unavailable");
+        } catch { if (isWriterCurrent()) setForgeNotice("Equipment change completed; refresh equipment to reconcile readback."); }
+      } else if (result.state === "rejected") {
+        setForgeNotice("Equipment change rejected (" + result.code + "). Refresh equipment.");
+        if (result.code === "42501") setWriterContext(previous => ({ ...previous, canEquip: false }));
+      } else setForgeNotice("Equipment outcome is unknown. No automatic retry.");
+    } catch {
+      if (dispatched && hold.state === "pending") hold.state = "uncertain";
+      if (isWriterCurrent()) setForgeNotice(dispatched ? "Equipment outcome is unknown. No automatic retry." : "Equipment session changed before submission.");
+    } finally {
+      if (!dispatched && forgeEquipmentHolds.get(forgeKey) === hold) forgeEquipmentHolds.delete(forgeKey);
+      writer.current.busy = false;
+      if (isWriterCurrent()) { setWriting(false); setForgeBlocked(forgeEquipmentHolds.has(forgeKey)); }
+    }
+  }
+
   async function toggleEquipped(rowId, nextVal) {
     if (!canEquip) return;
 
@@ -643,7 +756,8 @@ function InventoryView({ actorId }) {
     };
 
     if (c33InventoryWriterCandidate) {
-      await runWriter(client => setCanonicalEquipment(client, ownerType, ownerId, row, patch.equip_slot).then(() => undefined));
+      if (forgeScope) await runForgeEquipment(row, patch.equip_slot);
+      else await runWriter(client => setCanonicalEquipment(client, ownerType, ownerId, row, patch.equip_slot).then(() => undefined));
       return;
     }
     const { error } = await supabase.from("inventory_items").update(patch).eq("id", rowId);
@@ -657,7 +771,8 @@ function InventoryView({ actorId }) {
 
     if (c33InventoryWriterCandidate) {
       const row = rows.find(item => item.id === rowId);
-      if (row) await runWriter(client => setCanonicalEquipment(client, ownerType, ownerId, row, nextSlot).then(() => undefined));
+      if (row && forgeScope) await runForgeEquipment(row, nextSlot);
+      else if (row) await runWriter(client => setCanonicalEquipment(client, ownerType, ownerId, row, nextSlot).then(() => undefined));
       return;
     }
 
@@ -999,7 +1114,7 @@ function InventoryView({ actorId }) {
           <EquipmentDiagram
             rows={rows}
             ownerName={ownerMeta?.name || "Character"}
-            canManage={canEquip && !writing}
+            canManage={canEquip && !equipmentDisabled}
             canTransfer={!writing && (c33InventoryWriterCandidate ? sendTargets.length > 0 : canWriteInventory || canTransferOut)}
             transferTargets={c33InventoryWriterCandidate ? sendTargets.map(target => ({
               key: target.kind + ":" + target.id, label: target.name, group: target.kind === "npc" ? "NPCs" : "Players",
@@ -1022,6 +1137,13 @@ function InventoryView({ actorId }) {
             onAssignEquipSlot={assignEquipSlot}
           />
 
+          {forgeScope && (
+            <section aria-label="Forge equipment status" className="mb-3">
+              <button type="button" className="btn btn-sm btn-outline-light" disabled={writing} onClick={refreshForge}>Refresh equipment</button>
+              {forgeBlocked && <p role="status">Equipment changes blocked until reconciliation.</p>}
+              {forgeNotice && <p role="status">{forgeNotice}</p>}
+            </section>
+          )}
           {c33InventoryWriterCandidate && receipt && (
             <section className="card p-3 mb-3" aria-label="Transfer request">
               <p role="status">Transfer {receipt.status}</p>
@@ -1166,7 +1288,7 @@ function InventoryView({ actorId }) {
                           <>
                             <button
                               className={`btn btn-sm ${row.is_equipped ? "btn-success" : "btn-outline-light"}`}
-                              disabled={writing}
+                              disabled={equipmentDisabled}
                               onClick={() => toggleEquipped(row.id, !row.is_equipped)}
                             >
                               {row.is_equipped ? "Equipped" : "Equip"}
@@ -1175,7 +1297,7 @@ function InventoryView({ actorId }) {
                             {row.is_equipped ? (
                               <select
                                 className="form-select form-select-sm equipment-slot-picker"
-                                disabled={writing}
+                                disabled={equipmentDisabled}
                                 value={row.equip_slot || inferEquipmentSlot(row)}
                                 onChange={(e) => assignEquipSlot(row.id, e.target.value)}
                                 title="Choose where this item is equipped on the diagram"

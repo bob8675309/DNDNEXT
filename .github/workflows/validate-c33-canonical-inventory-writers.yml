@@ -201,6 +201,35 @@ jobs:
             line="$(grep "^PASS C33-FORGE-EQUIP-$marker " "$INVENTORY_PROJECT/forge-equipment.out")"
             echo "::notice title=Canonical Forge equipment::$line"
           done
+      - name: Exercise mounted Forge character equipment controls
+        if: success()
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export NEXT_PUBLIC_C33_SHEET_EQUIPMENT=disposable
+          export NEXT_PUBLIC_C33_FORGE_EQUIPMENT=disposable
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3178 > "$INVENTORY_PROJECT/forge-equipment-next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3178/__c33_inventory_signin
+          if ! node scripts/integration/c33-canonical/forge-equipment-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/forge-equipment-browser.out"; then
+            tail -24 "$INVENTORY_PROJECT/forge-equipment-browser.out"
+            exit 1
+          fi
+          for marker in MOUNT REVOKE LATE UNCERTAIN; do
+            line="$(grep "^PASS C33-FORGE-EQUIP-BROWSER-$marker " "$INVENTORY_PROJECT/forge-equipment-browser.out")"
+            echo "::notice title=Canonical mounted Forge equipment::$line"
+          done
       - name: Stage original merchant buyer, wallet source and mounted commerce
         if: success()
         run: |

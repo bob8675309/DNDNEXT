@@ -707,3 +707,7 @@ Owner resumed interactive primary writer during Codex usage cap. Base 6a2e56d. N
 ## 2026-12-04 Central — Forge equipment accepted; consent coexistence
 
 425ce887 job 145498377707 passed five new Forge equipment witnesses and all retained gates, cleanup passed; five workflow conclusions success. Added unmounted exact-revision/receipt client adapter, five tests and signed equip-versus-P8 acceptance witness (two deliberate orderings and one concurrent), no original authority altered. Exact-head CI pending. No production, private transfer or agent changes.
+
+## 2026-12-04 Central — Forge consent accepted; mounted equipment candidate
+
+3aebb035 job 145500896786 passed all six Forge equipment witnesses including both deliberate and concurrent P8 consent orderings; 17 Node and retained gates, teardown. Added separate disposable flag, signed self capability, scoped Inventory controls, conservative hold and four actual mounted witnesses. Exact-head CI pending; official PDF and remaining async/lock graph held. No agent or production changes.

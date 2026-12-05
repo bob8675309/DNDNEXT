@@ -83,5 +83,19 @@ END;
 $body$;
 REVOKE ALL ON FUNCTION public.c33_set_forge_equipment_research_v1(uuid,uuid,boolean,text,boolean,text,timestamptz) FROM public,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.c33_set_forge_equipment_research_v1(uuid,uuid,boolean,text,boolean,text,timestamptz) TO authenticated;
+-- Read-only self capability; inventory visibility does not imply edit.
+CREATE FUNCTION public.c33_forge_equipment_capability_research_v1(p_character_id uuid)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path=pg_catalog,public,private,auth
+AS $cap$
+ SELECT jsonb_build_object('character_id',p_character_id,'can_equip',
+  auth.uid() IS NOT NULL AND p_character_id IS NOT NULL
+  AND coalesce(private.can_access_character_v1(p_character_id,'edit'),false)
+  AND EXISTS(SELECT 1 FROM public.character_permissions cp WHERE cp.character_id=p_character_id AND cp.user_id=auth.uid() AND cp.can_edit)
+  AND EXISTS(SELECT 1 FROM public.characters c JOIN public.character_progression p ON p.character_id=c.id
+     WHERE c.id=p_character_id AND c.kind='npc' AND 'player-character'=ANY(coalesce(c.tags,'{}'::text[]))));
+$cap$;
+REVOKE ALL ON FUNCTION public.c33_forge_equipment_capability_research_v1(uuid) FROM public,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.c33_forge_equipment_capability_research_v1(uuid) TO authenticated;
 NOTIFY pgrst,'reload schema';
 COMMIT;

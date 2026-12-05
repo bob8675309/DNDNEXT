@@ -91,6 +91,13 @@ for(let i=0;i<25;i++){
  await new Promise(resolve=>setTimeout(resolve,180));
 }
 deny(result,"42501");
+const capability=async(who,id)=>ok(await who.client.rpc("c33_forge_equipment_capability_research_v1",{p_character_id:id}));
+assert.deepEqual(await capability(owner,first),{character_id:first,can_equip:true});
+assert.deepEqual(await capability(delegate,first),{character_id:first,can_equip:false});
+assert.deepEqual(await capability(manager,first),{character_id:first,can_equip:false});
+assert.deepEqual(await capability(owner,foreign),{character_id:foreign,can_equip:false});
+const missingCharacter=randomUUID();
+assert.deepEqual(await capability(owner,missingCharacter),{character_id:missingCharacter,can_equip:false});
 deny(await invoke(manager,first,dagger,"weapon_1"),"42501");
 deny(await invoke(owner,first,siblingGear,"weapon_1"),"42501");
 deny(await invoke(owner,first,foreignGear,"weapon_1"),"42501");
@@ -136,6 +143,7 @@ sql("UPDATE public.character_permissions SET can_edit=false WHERE character_id="
 row=item(loser.id);
 deny(await invoke(delegate,first,row,null),"42501");
 deny(await delegate.client.rpc(effects,{p_character_id:first}),"42501");
+assert.deepEqual(await capability(delegate,first),{character_id:first,can_equip:false});
 assert.deepEqual(item(row.id),row);
 checkReceipt(await invoke(owner,first,row,null),row,null);
 assert.equal((await read(owner,first)).ac.total,12);assert.equal((await read(owner,second)).ac.total,15);

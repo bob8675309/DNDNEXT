@@ -55,3 +55,13 @@ function disposableSheetEquipmentEnabled() {
 }
 
 export const c33SheetEquipmentCandidate = disposableSheetEquipmentEnabled();
+
+function disposableForgeEquipmentEnabled() {
+  try {
+    return c33SheetEquipmentCandidate && process.env.NEXT_PUBLIC_C33_FORGE_EQUIPMENT === "disposable";
+  } catch (error) {
+    if (error instanceof ReferenceError) return false;
+    throw error;
+  }
+}
+export const c33ForgeEquipmentCandidate = disposableForgeEquipmentEnabled();
