@@ -419,6 +419,16 @@ export async function runT46C2B12QtyRerollSigned({
     noRaw(lostResponseRequests,prefix+" lost stock delta response");
     console.log("PASS T46-C2B12-"+prefix+"-DELTA-REPLY-LOST: one POST, one committed increment, browser error");
 
+    await select(1);await waitScope(managerB.id,sellerB);
+    await select(0);await waitScope(managerB.id,sellerA);await managerTools();
+    await lostResponseRow.getByText(labelA+": 3 in stock",{exact:true}).waitFor({timeout:35000});
+    assert.equal(oldRequests.slice(lostResponseRequests).filter(request=>
+      request.method==="POST"&&new URL(request.url).pathname==="/rest/v1/rpc/c34_t46_manage_stock_qty_v1"
+    ).length,1,"Merchant reopen replayed the committed delta");
+    assert.equal(stockQty(oldA),"3");
+    noRaw(lostResponseRequests,prefix+" merchant reopen after lost delta reply");
+    console.log("PASS T46-C2B12-"+prefix+"-DELTA-REPLY-LOST-REOPEN: committed stock shown without replay");
+
     // Reroll inherits original catalog/rarity helpers and seller FIRST lock.
     // It is valid on a MOVING merchant; a delayed postcommit response cannot
     // replace the currently selected CAMPING merchant's visible stock.

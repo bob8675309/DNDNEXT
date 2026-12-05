@@ -61,3 +61,5 @@ The B12 gate now supports dropping the browser reply after a genuine signed delt
 The [signed B12 job](https://github.com/bob8675309/DNDNEXT/actions/runs/47497379286/job/145603421218) passed at `5cdfdc1446920b244f3349aef743a6eec85b7819`. On December 5, 2026 UTC, ORIGINAL passed at `08:10:53.0621515` and GUARDED at `08:11:02.4095195`. Both observed an error in the browser after the signed increment committed and its reply was dropped. Each counted one quantity POST through error settlement and verified exactly one committed increment. The disposable stack stopped at `08:11:46.4425349`.
 
 The pinned-client test covers request count through error settlement. The next distinct control is to reopen the merchant after the lost reply and confirm that it displays the committed quantity without sending a second delta. Later retries and upgraded-client behavior remain unverified.
+
+The lost-reply case now switches away and reopens the merchant after browser error settlement. It requires the committed quantity of three to appear, verifies that stock remains at three, and extends the one-POST assertion through the reopen. Exact-head signed verification is pending.
