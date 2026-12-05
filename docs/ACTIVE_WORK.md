@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, Supabase deeper lockfile entries
+
+The four second-layer packages have one further required edge to @types/node. The ws entry declares two optional peers, both absent from its lookup paths in the pinned lockfile. The regression also rejects a synthetic nested peer installation. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the @types/node dependency on undici-types and check whether that branch of the lockfile terminates.
+
 ## 2026-12-05 Central — Agent B Cloud, Supabase second-layer lockfile entries
 
 The pinned lockfile resolves eight dependency edges beneath the five direct Supabase packages. The regression checks declared ranges and locked versions and rejects a missing ws entry. This covers the dependencies fields for the five pinned packages. Deeper and runtime dependencies and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

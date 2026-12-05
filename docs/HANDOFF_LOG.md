@@ -2242,3 +2242,11 @@ The pinned lockfile resolves eight dependency edges beneath the five direct Supa
 Next bounded task is to check the four second-layer packages for further dependencies, including optional and peer entries.
 
 Base `d18fc5619e599b4589104bd9ca099db843096c3e`. Regression in `scripts/audits/test_c34_dependency_manifest.mjs`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, Supabase deeper lockfile entries
+
+The four second-layer packages have one further required edge to @types/node. The ws entry declares two optional peers, both absent from its lookup paths in the pinned lockfile. The regression also rejects a synthetic nested peer installation. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the @types/node dependency on undici-types and check whether that branch of the lockfile terminates.
+
+Base `7a806424c48205d53a4f5141b88a1b2a5fc091ca`. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.

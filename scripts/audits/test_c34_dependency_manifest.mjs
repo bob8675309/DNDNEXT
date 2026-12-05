@@ -1086,6 +1086,31 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => assert.deepEqual(secondLayer(missingWs), expectedSecondLayer),
    { code: 'ERR_ASSERTION' });
  console.log('Pinned Forge npm metadata: eight second-layer dependency edges verified');
+ const inspectSecondLayer = packages => {
+   for (const name of ['tslib', '@types/phoenix', '@types/ws', 'ws']) {
+     const entry = packages['node_modules/' + name];
+     assert.deepEqual(entry.optionalDependencies ?? {}, {}, name);
+     if (name !== '@types/ws') assert.deepEqual(entry.dependencies ?? {}, {}, name);
+     if (name !== 'ws') {
+       assert.deepEqual(entry.peerDependencies ?? {}, {}, name);
+       assert.deepEqual(entry.peerDependenciesMeta ?? {}, {}, name);
+     }
+   }
+   assert.deepEqual(directPackageVersions(packages, 'node_modules/@types/ws'),
+     [['@types/node', '*', '24.10.1']]);
+   const ws = packages['node_modules/ws'];
+   assert.deepEqual(ws.peerDependencies, { bufferutil: '^4.0.1', 'utf-8-validate': '>=5.0.2' });
+   assert.deepEqual(ws.peerDependenciesMeta, { bufferutil: { optional: true }, 'utf-8-validate': { optional: true } });
+   for (const peer of Object.keys(ws.peerDependencies)) {
+     assert.ok(!Object.hasOwn(packages, 'node_modules/' + peer), peer);
+     assert.ok(!Object.hasOwn(packages, 'node_modules/ws/node_modules/' + peer), peer);
+   }
+ };
+ inspectSecondLayer(lockfile.packages);
+ assert.throws(() => inspectSecondLayer({
+   ...lockfile.packages, 'node_modules/ws/node_modules/bufferutil': { version: '4.0.1' },
+ }), { code: 'ERR_ASSERTION' });
+ console.log('Pinned Forge npm metadata: one further required edge and two absent optional peers verified');
  console.log('Pinned Forge nonce runner: three built-ins and one direct package bound to historical npm metadata');
  assert.match(forgeSource, /^const sqlFile=\(p\)=>psql\(\["-q","-f",p\]\);$/m);
  const forgeFileArguments = source => {
