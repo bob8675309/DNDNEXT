@@ -38,7 +38,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs scripts/integration/c33-canonical/test-merchant-stock-commands.mjs scripts/integration/c33-canonical/test-forge-equipment-commands.mjs
+      - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs scripts/integration/c33-canonical/test-merchant-stock-commands.mjs scripts/integration/c33-canonical/test-forge-equipment-commands.mjs scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs
       - name: Prepare exact read-only source trees
         run: |
           set -euo pipefail

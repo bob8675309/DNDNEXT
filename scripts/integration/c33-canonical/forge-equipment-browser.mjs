@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { verifyForgeEquipmentAsync } from "./forge-equipment-async.mjs";
+import { classifyForgeBrowserRequest } from "./forge-browser-request-policy.mjs";
 import { installPdfCapture, verifyEquipmentPdf, verifyPdfEviction } from "./forge-equipment-pdf.mjs";
 import {execFileSync} from "node:child_process";
 import {randomUUID} from "node:crypto";
@@ -40,7 +41,7 @@ const baseline=protectedState();
 const effects=(who,id)=>who.api.rpc("c33_sheet_equipment_effects_research_v1",{p_character_id:id});
 const {chromium}=createRequire(path.join(process.env.FORGE_BROWSER_TOOL_ROOT,"forge-equipment-anchor.cjs"))("playwright-core");
 const browser=await chromium.launch({executablePath:process.env.FORGE_BROWSER_CHROME,args:["--no-sandbox","--disable-dev-shm-usage"]});
-const requests=[],raw=[],errors=[],offsite=[];
+const requests=[],raw=[],errors=[],offsite=[],inlineBlocked=[];
 let held=null,drop=false,interception=null;
 function intercept(matches,handle,{once=true}={}){
  assert.equal(interception,null,"Previous response interception is still active");
@@ -71,8 +72,10 @@ async function newPage(){
   }
   if(url.origin===origin&&url.pathname==="/rest/v1/inventory_items"&&!["GET","HEAD"].includes(method))raw.push(method);
   if(url.origin===origin&&url.pathname==="/rest/v1/rpc/record_site_visit_v1")return route.abort();
-  if(url.origin===origin||url.origin===next)return route.continue();
-  if(!(url.origin==="https://cdn.jsdelivr.net"&&url.pathname.startsWith("/npm/bootstrap@5.3.2/dist/")))offsite.push(url.origin);
+  const decision=classifyForgeBrowserRequest(url.href,route.request().resourceType(),[origin,next]);
+  if(decision.action==="continue")return route.continue();
+  if(decision.action==="abort-inline")inlineBlocked.push(decision);
+  if(decision.action==="abort-unexpected")offsite.push(decision);
   return route.abort();
  });
  return page;
@@ -231,6 +234,10 @@ try{
  await status(player).getByText(/Equipment outcome is unknown or pending/).waitFor();
  assert.equal(await button(player,"Mounted Forge Mail","Equipped").isDisabled(),true);
  assert.equal(requests.length,count+1);
- assert.deepEqual(protectedState(),baseline);assert.deepEqual(raw,[]);assert.deepEqual(errors,[]);assert.deepEqual(offsite,[]);
+ // Record only safe scheme/type counts, never inline PDF/data bytes or URL paths.
+ const inlineCounts={};
+ for(const entry of inlineBlocked){const key=entry.protocol+" "+entry.resourceType;inlineCounts[key]=(inlineCounts[key]||0)+1;}
+ console.log("C33 Forge browser blocked inline resources: "+JSON.stringify(inlineCounts));
+ assert.deepEqual(protectedState(),baseline);assert.deepEqual(raw,[]);assert.deepEqual(errors,[]);assert.deepEqual(offsite,[],"Unexpected browser request scheme/origin/type (all blocked)");
  console.log("PASS C33-FORGE-EQUIP-BROWSER-UNCERTAIN real lost commit blocks retry after signed refresh; no raw DML, protected rows unchanged");
 }finally{await browser.close();}
