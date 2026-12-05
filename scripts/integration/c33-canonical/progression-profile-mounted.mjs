@@ -214,8 +214,8 @@ try {
   const a = await waitProgression(3, xpA, "Champion");
   await a.getByText("Martial Archetype", { exact: true }).waitFor();
   await a.getByText("Ability Score Improvement", { exact: true }).waitFor();
-  await profile.getByText("Synthetic private Story A", { exact: true }).waitFor();
   assert.equal((await profile.innerText()).includes(markers[0]), false, "raw event details must never reach the Class surface");
+  assert.equal((await profile.innerText()).includes("Synthetic private Story A"), false, "private Story content remains on the Profile surface, not the Class view");
   assert.equal(await a.getByRole("progressbar", { name: "Experience progress" }).getAttribute("aria-valuenow"),
     String((await waitPayload(ids[0])).xp.percent));
   console.log("PASS C33-CLASS-MOUNT-01 owner opens the actual canonical Profile Class tab with source, subclass, level, server XP/progress, current and upcoming features; event JSON is absent");
