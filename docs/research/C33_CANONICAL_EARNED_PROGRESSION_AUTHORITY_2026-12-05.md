@@ -97,3 +97,17 @@ This entry supersedes the preceding pending-status paragraph. Exact-head run [47
 The harness now separately records and aborts only those exact two Bootstrap paths, requiring each once, while continuing to reject every other non-loopback origin/path. This follows the existing canonical Forge browser request policy and does not permit outbound network access. `node --check` and the four progression-reader unit tests pass locally; `git diff --check`, `npm run check:handoff-docs`, and `node scripts/validate_handoff_registry.mjs` pass. Signed workflow for the correction is pending publication. No application component, database source, reader policy, permission, P1.3 fixture, or writer changed.
 
 **Next:** publish the narrow harness correction, confirm exact-head signed workflow acceptance for all seven mounted assertions and cleanup, append the run evidence here, then stop without expanding into progression mutation work.
+
+## 2026-12-05 — exact-head signed Class read-only acceptance
+
+The published executable correction is `d2d471e7d0e788a1595d098152f572c697cf0739` on `agent/c33-canonical-application-integration-20261203`. The exact-head signed run [47557163590](https://github.com/bob8675309/DNDNEXT/actions/runs/47557163590) completed successfully:
+
+- Source-complete progression RED/GREEN job `145789927300` passed and verified teardown.
+- Mounted Profile Class job `145789927423` passed. The runner's required marker loop includes MOUNT-01–07, isolation/no-writer, and cleanup. Its cleanup step removed the temporary route, synthetic Auth/character rows, containers, and volumes. The two exact Bootstrap app-shell paths were intercepted and aborted; unrecognized external requests remained a hard failure.
+- Canonical-next signed Forge job `145789927468` passed, including retained lifecycle and progression-reader current-fixture boundary checks.
+- Same-head creation receipt comparison `145791204685` passed.
+- Original-J job `145789927412` passed its signed source checks and cleanup. Its browser follow-on was skipped by the existing branch-specific condition; canonical-next executed the retained mounted Forge gates.
+
+Other exact-head workflows also passed: Inventory/consent run [47557163613](https://github.com/bob8675309/DNDNEXT/actions/runs/47557163613), canonical application slice [47557163544](https://github.com/bob8675309/DNDNEXT/actions/runs/47557163544), tactical spell preservation [47557163490](https://github.com/bob8675309/DNDNEXT/actions/runs/47557163490), and docs maintainer [47557163584](https://github.com/bob8675309/DNDNEXT/actions/runs/47557163584). Local `node --test scripts/integration/c33-canonical/test-progression-reader.mjs` passed 4/4; syntax, `git diff --check`, `npm run check:handoff-docs`, and `node scripts/validate_handoff_registry.mjs` passed.
+
+This verifies the gated, disposable read-only Class composition only. Synthetic mounted characters/GoTrue actors are not genuine Forge creation; combat-control-only reader authority remains unexecuted; manager/admin semantics remain a product authorization decision before production adoption. The original reader and candidate source pins, ACL, RED/GREEN matrix, narrow discovery projection, reduced P1.3 fixture and all writers are unchanged. No hosted service, production policy, merge, or deployment was involved. Stop at this slice; progression mutation is not authorized by this acceptance.
