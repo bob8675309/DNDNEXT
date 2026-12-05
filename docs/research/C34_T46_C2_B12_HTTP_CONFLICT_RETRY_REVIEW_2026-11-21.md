@@ -83,3 +83,5 @@ The signed test now clicks Add one after reopening from the pre-dispatch interru
 ### Explicit delta after interruption CI receipt
 
 At `fa71283057132d2a55487b78ab5f783dc6f5b1ee`, the signed workflow and its browser step both succeeded. The workflow calls the signed guarded-buy entry point, which awaits the B12 runner containing the explicit-delta assertions. The teardown step also succeeded, but its shell command tolerates a failed Supabase stop. The Actions log download returned HTTP 403, so the two individual marker lines and the successful disposable stop line remain to be confirmed. [Signed job and step results](https://github.com/bob8675309/DNDNEXT/actions/runs/47528868280/job/145701390500)
+
+The regression now reopens the merchant again after the explicit update. It requires the UI and persisted stock to remain at four and counts exactly two browser quantity POST attempts over the full sequence, including the interrupted attempt and the successful click. Signed verification of this second reopen is pending. The earlier marker and teardown log lines remain unavailable through the Actions log API.

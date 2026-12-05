@@ -1,3 +1,5 @@
+> Added a second reopen after the successful explicit B12 delta. Next, verify both EXPLICIT-REOPEN markers and the disposable stop line. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
+
 > Recorded the passing signed B12 runner step at fa712830. Next, retrieve the job log to confirm both explicit-delta markers and the disposable stop line. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
 
 > Added an explicit delta after B12 pre-dispatch interruption and reopen. Next, verify both DELTA-PRE-DISPATCH-EXPLICIT markers and teardown. [B12 review](research/C34_T46_C2_B12_HTTP_CONFLICT_RETRY_REVIEW_2026-11-21.md)
