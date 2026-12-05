@@ -8,9 +8,10 @@ DECLARE
   v_old text := $old$  if auth.uid() is null and not private.current_user_is_admin() then
     raise exception 'Sign in is required to view character progression.' using errcode = '42501';
   end if;$old$;
-  v_new text := $new$  if auth.uid() is null or not private.can_manage_character_progression_v1(p_character_id) then
+  v_new text := $new$  if auth.uid() is null or private.can_manage_character_progression_v1(p_character_id) is not true then
     raise exception 'You do not have permission to view character progression.' using errcode = '42501';
   end if;$new$;
+  v_expected_definition_md5 text := current_setting('c33.progression_reader_original_definition_md5', true);
 BEGIN
   IF current_database() <> 'postgres'
      OR current_setting('server_version_num')::integer NOT BETWEEN 170000 AND 179999
@@ -21,6 +22,9 @@ BEGIN
   END IF;
 
   v_definition := pg_get_functiondef('public.get_character_progression_v1(uuid)'::regprocedure);
+  IF v_expected_definition_md5 IS NULL OR md5(v_definition) <> v_expected_definition_md5 THEN
+    RAISE EXCEPTION 'Original progression reader definition fingerprint changed; refusing guard candidate';
+  END IF;
   IF position(v_old IN v_definition) = 0
      OR position(v_old IN substring(v_definition FROM position(v_old IN v_definition) + length(v_old))) > 0
   THEN

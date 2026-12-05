@@ -184,6 +184,85 @@ jobs:
           test ! -e "$PROJECT" && test ! -e "$FIXTURE"
           echo '::notice title=Canonical Forge teardown::Temporary route, fixture source, test data, containers, and volumes removed.'
 
+  progression-reader-source-complete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '55624'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_PROGRESS_READER_FIXTURE: DISPOSABLE_SOURCE_COMPLETE_LOCAL_PG17_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure isolated source-complete PG17 and GoTrue
+        run: |
+          set -euo pipefail
+          export PROJECT="$RUNNER_TEMP/progression-reader-source-services"
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          mkdir -p "$PROJECT/supabase"
+          cat > "$PROJECT/supabase/config.toml" <<'TOML'
+          project_id = "c33-progression-reader-source"
+          [api]
+          port = 54321
+          [db]
+          port = 55624
+          shadow_port = 55626
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable GoTrue, PostgREST and PostgreSQL 17
+        run: |
+          set -euo pipefail
+          cd "$PROJECT"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.120.0 status -o env > auth.env
+      - name: Install pinned original progression reader sources in isolated fixture
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_I1G_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs | tee "$PROJECT/fixture.out"
+          grep -q '^PASS C33-PROGRESSION-SOURCE-FIXTURE ' "$PROJECT/fixture.out"
+      - name: Execute signed original RED and guarded GREEN reader matrix
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_I1G_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_PROGRESS_READER_MODE=SOURCE_COMPLETE
+          node scripts/integration/c33-canonical/progression-reader-authority.mjs | tee "$PROJECT/reader.out"
+          for marker in RED-OWNER RED-INVENTORY RED-OUTSIDER RED-ANONYMOUS RED-PRESERVATION ORIGINAL-FINGERPRINT GREEN-AUTHORIZED GREEN-DENY GREEN-NULL-DENY GREEN-REVOCATION DISCOVERY-GREEN GREEN-ANONYMOUS RESTORE CLEANUP; do
+            grep -q "^PASS C33-PROGRESSION-READER-$marker " "$PROJECT/reader.out"
+          done
+          source_line="$(grep '^SOURCE C33-PROGRESSION-READER ' "$PROJECT/reader.out")"
+          combat_line="$(grep '^UNEXECUTED C33-PROGRESSION-READER-COMBAT-CONTROL ' "$PROJECT/reader.out")"
+          echo "::notice title=Original progression reader fingerprint::$source_line"
+          echo "::notice title=Combat-only boundary::$combat_line"
+      - name: Verify source-complete Supabase teardown
+        if: always() && env.PROJECT != ''
+        run: |
+          if [[ -f "$PROJECT/supabase/config.toml" ]]; then
+            (cd "$PROJECT" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-progression-reader-source --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-progression-reader-source --format '{{.Name}}')"
+          fi
+          rm -rf "$PROJECT"
+          test ! -e "$PROJECT"
+          echo '::notice title=Progression reader teardown::Source-complete disposable GoTrue, PostgreSQL, containers, and volumes removed.'
+
   compare-creation:
     needs: forge-story
     runs-on: ubuntu-latest
