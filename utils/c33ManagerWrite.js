@@ -65,15 +65,17 @@ export function c33PrintFingerprint(snapshot) {
   return JSON.stringify([c33PrintProfile(snapshot), snapshot.sheet, snapshot.editorNarrative]);
 }
 
+export class CharacterSheetPrintRefusal extends Error {}
+
 export async function verifyC33Print(client, { actorId, characterId, isCurrent, snapshot }) {
   const fresh = await readC33Profile(client, actorId, characterId, isCurrent);
   if (!fresh?.capabilities.canPrint || fresh.roleCapabilities.role !== snapshot.roleCapabilities.role ||
       Boolean(fresh.dossier) !== Boolean(snapshot.dossier)) {
-    throw new Error("Character Sheet print authorization expired.");
+    throw new CharacterSheetPrintRefusal("Character Sheet print authorization expired.");
   }
   // Recheck the export source before rendering and before handing off bytes.
   // Keep already-generated stale content inside this failed print attempt.
   if (c33PrintFingerprint(fresh) !== c33PrintFingerprint(snapshot)) {
-    throw new Error("Character Sheet print data changed. Refresh before printing.");
+    throw new CharacterSheetPrintRefusal("Character Sheet print data changed. Refresh before printing.");
   }
 }

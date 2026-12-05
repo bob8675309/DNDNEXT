@@ -7,7 +7,7 @@ import { c33CommerceCandidate, c33SheetEquipmentCandidate, c33StockWriterCandida
 import { inventoryActorClient } from "../utils/c33InventoryCommands.mjs";
 import { mergeAuthoritativeEquipmentEffects } from "../utils/authoritativeEquipmentEffects";
 import { supabase } from "../utils/supabaseClient";
-import { c33PrintProfile, readC33Profile, verifyC33Print } from "../utils/c33ManagerWrite";
+import { CharacterSheetPrintRefusal, c33PrintProfile, readC33Profile, verifyC33Print } from "../utils/c33ManagerWrite";
 
 export function useC33Actor(enabled = true) {
   const [actorId, setActorId] = useState(null);
@@ -107,9 +107,10 @@ function SelectedProfile({ actorId, characterId, onClose, revision, readOnlyShop
   const authorizePrint = async () => {
     const isCurrent = () => generation.current === request;
     if (c33SheetEquipmentCandidate) {
+      if (!isCurrent()) throw new CharacterSheetPrintRefusal("Character Sheet print authorization expired.");
       const current = await readEquipment(actorId, characterId, isCurrent);
       if (!current || JSON.stringify(current) !== JSON.stringify(snapshot.equipmentEffects)) {
-        throw new Error("Character equipment changed or is unavailable. Refresh before printing.");
+        throw new CharacterSheetPrintRefusal("Character equipment changed or is unavailable. Refresh before printing.");
       }
     }
     await verifyC33Print(supabase, { actorId, characterId, snapshot, isCurrent });

@@ -4,6 +4,7 @@ import CharacterSheetEnhancements from "./CharacterSheetEnhancements";
 import CharacterAstralTrancePanel from "./CharacterAstralTrancePanel";
 import CharacterPrimalCompanionPanel from "./CharacterPrimalCompanionPanel";
 import CharacterSpeciesRestProficiencyPanel from "./CharacterSpeciesRestProficiencyPanel";
+import { CharacterSheetPrintRefusal } from "../utils/c33ManagerWrite";
 import { supabase } from "../utils/supabaseClient";
 import { projectCharacterSheetRuntimeProficiencies } from "../utils/characterRuntimeProficiencies";
 import { buildPrintableCharacterSheetModel } from "../utils/printableCharacterSheet";
@@ -227,7 +228,7 @@ export default function CharacterSheetPanel({
       previewWindow.document.title = safeOfficialSheetFilename(model.profile?.name);
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 5 * 60 * 1000);
     } catch (error) {
-      if (error?.message !== "Character Sheet print authorization expired.") {
+      if (!(error instanceof CharacterSheetPrintRefusal)) {
         console.error("Printable official character sheet failed", error);
       }
       try { previewWindow.close(); } catch {}
