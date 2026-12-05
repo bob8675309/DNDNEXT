@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `b461a9d5192aab20e3ba39f5732db19a759abd6e` |
+| Exact source commit represented by this archive snapshot | `095b10709273ce01e6edb9751553950c44845bcb` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): compare joint inventory policy with P18 guard |
+| Last source commit title | docs(c34): locate P18 Forge fixture boundary |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
