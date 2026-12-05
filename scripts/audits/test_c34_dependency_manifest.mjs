@@ -1003,25 +1003,40 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.equal(includeTarget('\\i scripts/fixtures/example.sql'), 'scripts/fixtures/example.sql');
  assert.equal(includeTarget('\\i :dynamic'), null);
  assert.equal(includeTarget('\\ir ../outside.sql'), null);
- const includes = [];
- for (const path of fileArguments) {
-   for (const line of custodyGit(['show', commit + ':' + path]).split(/\r?\n/)) {
-     if (!/^\s*\\(?:i|ir|include|include_relative)\b/.test(line)) continue;
-     const target = includeTarget(line);
-     assert.ok(target, 'Unresolved standalone include syntax in ' + path);
-     includes.push(target);
+ const collectIncludes = paths => {
+   const edges = [];
+   for (const path of paths) {
+     for (const line of custodyGit(['show', commit + ':' + path]).split(/\r?\n/)) {
+       if (!/^\s*\\(?:i|ir|include|include_relative)\b/.test(line)) continue;
+       const target = includeTarget(line);
+       assert.ok(target, 'Unresolved standalone include syntax in ' + path);
+       edges.push({ from: path, target });
+     }
    }
- }
+   return edges;
+ };
+ const bindIncludeTargets = edges => {
+   const targets = [...new Set(edges.map(edge => edge.target))].sort();
+   const rows = custodyGit(['--literal-pathspecs', 'ls-tree', '-r', '-z', commit, '--', ...targets])
+     .split('\0').filter(Boolean);
+   assert.deepEqual(rows.map(row => {
+     const match = /^100644 blob [0-9a-f]{40}\t(.+)$/.exec(row);
+     assert.ok(match);
+     return match[1];
+   }).sort(), targets);
+   return targets;
+ };
+ const includes = collectIncludes(fileArguments);
  assert.equal(includes.length, 20);
- const targets = [...new Set(includes)].sort();
- const includeRows = custodyGit(['--literal-pathspecs', 'ls-tree', '-r', '-z', commit, '--', ...targets])
-   .split('\0').filter(Boolean);
- assert.deepEqual(includeRows.map(row => {
-   const match = /^100644 blob [0-9a-f]{40}\t(.+)$/.exec(row);
-   assert.ok(match);
-   return match[1];
- }).sort(), targets);
+ const targets = bindIncludeTargets(includes);
  console.log('Pinned joint runner: 20 standalone include edges bound to historical regular blobs');
+ const nested = collectIncludes(targets);
+ assert.equal(nested.length, 5);
+ assert.equal(bindIncludeTargets(nested).length, 5);
+ assert.throws(() => bindIncludeTargets(
+   [...nested, { target: 'scripts/fixtures/synthetic-absent-c34.sql' }],
+ ), { code: 'ERR_ASSERTION' });
+ console.log('Pinned joint runner: 5 nested literal includes bound; missing target rejected');
 
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  const disposition = assessResearchCompletion({ candidateDependencyClosure: false });

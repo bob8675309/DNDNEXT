@@ -2182,3 +2182,9 @@ Next bounded task is to inventory first-level include directives in the pinned S
 Static inspection of the 29 pinned SQL inputs found 20 standalone literal include edges whose targets matched regular blobs in the historical tree. Tests reject dynamic and parent-relative syntax from this bounded inventory. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Nested and runtime inputs and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to inventory nested literal includes from these targets.
+
+## 2026-12-05 Central — Agent B Cloud, nested SQL includes
+
+The first-level targets contain five nested literal includes, each bound to a regular blob in the pinned Git tree. The test also rejects a missing target. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Deeper and runtime inputs and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the five nested targets for additional literal includes.
