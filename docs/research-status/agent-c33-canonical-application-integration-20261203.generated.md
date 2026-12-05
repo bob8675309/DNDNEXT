@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `4ffe95acc18b948a107960eb768ea9c2e6de8d85` |
+| Exact source commit represented by this archive snapshot | `081bccf90c4b2de1f3fca0888beaf43c4cf5f52f` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Respect signed row attribution and exercise mounted Forge equipment and PDF |
+| Last source commit title | Report expected stale PDF refusal without a developer error overlay |
 | Files changed relative to main | 85 (73 non-docs; 12 docs) |
 | Last source commit | 4 files (4 non-docs; 0 authored docs) |
 
@@ -18,9 +18,9 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `scripts/integration/c33-canonical/forge-equipment-async.mjs`
-- `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
-- `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
+- `components/C33NpcProfileHost.js`
+- `components/CharacterSheetPanel.js`
+- `utils/c33ManagerWrite.js`
 
 ## Research-branch change inventory versus main
 
