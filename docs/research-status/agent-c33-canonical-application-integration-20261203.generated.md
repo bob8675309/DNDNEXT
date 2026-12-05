@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `87d5b7a2ce4902546b1de9aa1fb7e567b2beb62e` |
+| Exact source commit represented by this archive snapshot | `06607f0e217460e4b4bf282a4d4ab60cd7ef00d8` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Expose signed race assertion and isolate it from later fault injection |
-| Files changed relative to main | 75 (63 non-docs; 12 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit title | Project original equipment effects onto the disposable canonical Sheet |
+| Files changed relative to main | 78 (66 non-docs; 12 docs) |
+| Last source commit | 7 files (7 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,7 +18,12 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `scripts/integration/c33-canonical/merchant-stock-browser.mjs`
+- `components/C33NpcProfileHost.js`
+- `scripts/integration/c33-canonical/install-sheet-equipment.mjs`
+- `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
+- `scripts/integration/c33-canonical/sheet-equipment-browser.mjs`
+- `scripts/integration/c33-canonical/sheet-equipment-fixture.sql`
+- `utils/c33ProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
@@ -62,6 +67,7 @@
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
 - `scripts/integration/c33-canonical/install-merchant-source.mjs`
+- `scripts/integration/c33-canonical/install-sheet-equipment.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-browser.mjs`
 - `scripts/integration/c33-canonical/inventory-overlay-fixture.sql`
 - `scripts/integration/c33-canonical/inventory-writer-browser.mjs`
@@ -71,8 +77,7 @@
 - `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
 - `scripts/integration/c33-canonical/merchant-stock-browser.mjs`
 - `scripts/integration/c33-canonical/merchant-stock-manual-signed.mjs`
-- `scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs`
-- … 25 more
+- … 28 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
