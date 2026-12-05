@@ -764,3 +764,13 @@ Two signed creations by one account produced an XPHB Fighter (level 2, 300 XP) a
 **Next:** owner review of production compatibility and the outstanding combat-control-only authorization boundary. This checkpoint closes the disposable Class reader composition.
 
 Executable CI completed successfully with all six jobs green, including original-J, canonical-next, the original reader matrix, both mounted Class jobs and receipt equivalence. [Run 47562757944](https://github.com/bob8675309/DNDNEXT/actions/runs/47562757944)
+
+## 2026-12-05 Central — original XP transaction authority
+
+Branch `agent/c33-canonical-application-integration-20261203`, base `1b840e88dd132d7cf879540d55fdff3eca07a110`, executable `91cd0420b01baf54d639ae17728eef7c6763ef50`. The original XP writer and grant statements are installed only in the disposable genuine Forge composition. The original function definition MD5 is `5f0da6cff0c2ea57cf344edd83a63516` with execute for `postgres`, `authenticated` and `service_role`. Anonymous execute is denied. [Signed job 145821913397](https://github.com/bob8675309/DNDNEXT/actions/runs/47567317781/job/145821913397)
+
+The signed witness verified the editor award, pending threshold at 900 XP without level advancement, caller denials, concurrent balance chain, separate identical awards, and lowercase-admin zero floor. A fresh same-token call after edit revocation failed. The blocked-transaction case and transport replay are unexecuted. No race RED or correction is claimed. Guarded readback returned level 2, 0 XP, pending false, seven XP events and the original acquisition event. The sibling Wizard and other protected data were preserved. Existing read-only mounted Class acceptance and teardown passed before handoff. No production SQL, deployment, merge, or paid service was used. [Authority dossier](research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md)
+
+**Next:** owner decision on XP award authority and durable award identity before any application activation. This is the transaction authority stop point.
+
+The final executable workflow passed all six jobs and the relevant teardown gates. [Run 47567317781](https://github.com/bob8675309/DNDNEXT/actions/runs/47567317781)
