@@ -145,6 +145,7 @@ export async function verifyForgeEquipmentAsync({
         }
       }finally{capture.release();}
       await bounded(capture.done);
+      await settle();
       if(transition!=="reauth") await signIn(authTab,owner);
       await navigate(first);
       assert.equal(await player.evaluate(()=>window.c33ForgeDocument),docId);

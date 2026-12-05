@@ -147,7 +147,7 @@ try{
  const editGrant=(who,value)=>sql("UPDATE public.character_permissions SET can_edit="+value+
   " WHERE character_id="+q(first)+" AND user_id="+q(who.id));
  const command=(who,slot,snapshot=row())=>who.api.rpc(rpc,{
-  p_character_id:first,p_item_id:armor,p_is_equipped:slot!==null,p_equip_slot:slot,
+  p_character_id:first,p_item_id:snapshot.id,p_is_equipped:slot!==null,p_equip_slot:slot,
   p_expected_equipped:snapshot.is_equipped,p_expected_slot:snapshot.equip_slot,
   p_expected_updated_at:snapshot.updated_at,
  });
