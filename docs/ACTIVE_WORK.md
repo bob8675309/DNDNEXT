@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C reaction R1 receipt.** The historical signed step includes the reaction R1 test. Next, map the historical R2 coverage for End Turn and reaction separately.
+
 > **December 4, 2026 Central | Agent C R1 denial evidence.** Historical spell and reaction cases assert the R1 rejection. Next, confirm the signed job wiring for the reaction case.
 
 > **December 4, 2026 Central | Agent C R1 receipt.** Historical #317 case 61 checks rejection of an unverifiable legacy request. Next, review the fixture for explicit state assertions after that denial.

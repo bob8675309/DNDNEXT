@@ -925,7 +925,7 @@ test('the archived Cure Wounds resolver checks control and target visibility bef
     'expected visibility to be checked before spending a slot');
 });
 
-test('the original #317 signed workflow loads and runs the guarded replay fixture', () => {
+test('the original #317 signed workflow loads and runs the guarded replay and reaction fixtures', () => {
   const workflow = readFileSync(
     new URL('../../.github/workflows/validate-p1-3-legacy-real-auth.yml', import.meta.url), 'utf8'
   );
@@ -935,6 +935,8 @@ test('the original #317 signed workflow loads and runs the guarded replay fixtur
   assert.ok(step, 'expected the historical signed verification step');
   assert.match(step[1],
     /^\s*psql -X -v ON_ERROR_STOP=1 -f scripts\/fixtures\/p1_3_guarded_replay_candidate_pg17\.sql\r?\n\s*node scripts\/test_p1_3_guarded_candidate_local_jwt\.mjs\s*$/m);
+  assert.match(step[1],
+    /^\s*psql -X -v ON_ERROR_STOP=1 -f scripts\/fixtures\/p1_3_turn_move_reaction_guarded_pg17\.sql\r?\n\s*node scripts\/test_p1_3_turn_move_reaction_local_jwt\.mjs\s*$/m);
 });
 
 test('the #317 guarded spell fixture exercises Cure Wounds through the candidate entry point', () => {

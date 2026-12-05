@@ -344,3 +344,7 @@ Case 61 of the guarded script (blob 71219baf286a9fd12cb403dcb93d76defae55432) ex
 ### Post-denial state coverage for R1
 
 The guarded spell script (blob 71219baf286a9fd12cb403dcb93d76defae55432) checks the R1 error in case 61. Its explicit checks for an absent guarded row, unchanged combat-log count, and unchanged slot balance belong to case 68, a fresh cast denied after overlapping permission revocation. The turn/move/reaction script (blob a3cef4efadf826c765c8032497e7953e50dfebe5) also asserts R1 rejection for a reaction in case 77. Both R1 cases leave the original request row, guarded row count, and applicable resource balances without case-specific before-and-after assertions. The reaction case is source evidence in this review pending confirmation of its signed job wiring.
+
+### Reaction R1 signed job receipt
+
+At original #317 head 69e741d7c7d8874c22467e2d30791e30c009ff6e, the successful [job step 7](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279#step:7:1) loads the guarded turn/move/reaction fixture (blob cf7914e95a1b9b36243689426c86cfb4fc12e7bd) and runs the signed script containing case 77 (blob a3cef4efadf826c765c8032497e7953e50dfebe5). The offline workflow check now covers this invocation. Step metadata and pinned workflow source establish the historical receipt. Individual log output and R1-specific post-denial state remain unverified.
