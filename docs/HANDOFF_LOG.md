@@ -857,3 +857,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 92b944726c2acaf683c9ec009827982209a78ba1 with passing source contract, preservation, and docs CI.
 - Preserved the separate End Turn and reaction replay assertions. Node.js v22.23.5 passed 61 offline tests.
 - Next, check for reaction visibility-change evidence independent of requester revocation.
+
+## December 5, 2026 Central | Agent C reaction visibility
+
+- Started at 403769ebdec37045bb7bdb09d028359423c51c68 with passing source contract, preservation, and docs CI.
+- Recorded the archived reaction guard target and distinguished fresh hidden-mover denial from replay coverage. Node.js v22.23.5 passed 61 offline tests.
+- Next, trace the shared guard's visibility check for the mover.

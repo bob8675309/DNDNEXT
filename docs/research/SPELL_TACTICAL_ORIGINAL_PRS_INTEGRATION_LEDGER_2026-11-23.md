@@ -352,3 +352,7 @@ At original #317 head 69e741d7c7d8874c22467e2d30791e30c009ff6e, the successful [
 ### End Turn and reaction R2 coverage
 
 The historical #317 signed script (blob a3cef4efadf826c765c8032497e7953e50dfebe5) accepts exact End Turn replay in case 75. Case 76 checks rejection when the cached next participant becomes hidden and separately checks denial when the original requester loses control. Case 77 checks denial after the original requester loses control for a cached reaction pass. Its legacy reaction request rejection is the separate R1 assertion. The offline test pins those distinct R2 expectations. Reaction result visibility changes and state after the denied replays remain open in these cases.
+
+### Reaction visibility changes and replay
+
+The archived turn/move/reaction fixture (blob cf7914e95a1b9b36243689426c86cfb4fc12e7bd) passes the reaction window's mover as the guarded target before returning a cached Pass result. Its signed script checks exact Pass replay and denial after requester revocation. The separate unarmed attack script (blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc) asserts in case 99 that a fresh request against a hidden mover is rejected and preserves window status and HP. That test uses a fresh request ID. The historical cases reviewed leave replay after a visibility-only change unverified.

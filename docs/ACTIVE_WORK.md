@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C reaction visibility.** The archived reaction Pass supplies the mover to the replay guard. The signed attack fixture checks hidden targets on fresh requests. Next, trace the shared guard's visibility check for the mover.
+
 > **December 5, 2026 Central | Agent C R2 replay coverage.** Historical cases distinguish End Turn result visibility from requester revocation on End Turn and reaction. Next, check the reaction fixture for visibility-change coverage independent of requester revocation.
 
 > **December 5, 2026 Central | Agent C reaction R1 receipt.** The historical signed step includes the reaction R1 test. Next, map the historical R2 coverage for End Turn and reaction separately.
