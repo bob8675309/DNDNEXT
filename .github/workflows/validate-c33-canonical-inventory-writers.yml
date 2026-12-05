@@ -38,7 +38,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs scripts/integration/c33-canonical/test-merchant-stock-commands.mjs
+      - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs scripts/integration/c33-canonical/test-merchant-stock-commands.mjs scripts/integration/c33-canonical/test-forge-equipment-commands.mjs
       - name: Prepare exact read-only source trees
         run: |
           set -euo pipefail
@@ -197,7 +197,7 @@ jobs:
             echo "::error title=Canonical Forge equipment::$summary"
             exit 1
           fi
-          for marker in SOURCE ACL CAS SLOT PRESERVATION; do
+          for marker in SOURCE ACL CAS SLOT PRESERVATION CONSENT; do
             line="$(grep "^PASS C33-FORGE-EQUIP-$marker " "$INVENTORY_PROJECT/forge-equipment.out")"
             echo "::notice title=Canonical Forge equipment::$line"
           done

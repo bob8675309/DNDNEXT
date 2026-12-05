@@ -6,6 +6,7 @@ import { randomUUID, createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
+import { executeForgeEquipment } from "../../../utils/c33ForgeEquipmentCommands.mjs";
 const origin="http://127.0.0.1:54321";
 for(const [k,v] of Object.entries({CI:"true",GITHUB_ACTIONS:"true",PGHOST:"127.0.0.1",PGPORT:"54322",PGUSER:"postgres",PGDATABASE:"postgres",DNDNEXT_TRANCHE10D_URL:origin,DNDNEXT_TRANCHE10D_CONFIRM:"DISPOSABLE_10D_PG17_ONLY",C33_FORGE_EQUIPMENT_CONFIRM:"AFTER_CANONICAL_SHEET_ONLY"}))assert.equal(process.env[k],v,k);
 assert.ok(!process.env.PGSERVICE&&!process.env.PGHOSTADDR);
@@ -142,3 +143,58 @@ assert.deepEqual(stable(),baseline);
 assert.equal(fingerprint(p7),initialP7);
 assert.equal(fingerprint("private.character_equipment_effects_v1(uuid)"),initialReader);
 console.log("PASS C33-FORGE-EQUIP-PRESERVATION explicit editor grant, same-token revoke, unequip AC, other characters/Story/progression/resource rows and policies unchanged");
+
+// Cross-system coexistence: P8 dispatch and the actual manager settlement
+// retain the original item-first order. Same item must serialize; no new
+// transfer function or altered P6/P8/P14 authority.
+const target=randomUUID();
+sql("INSERT INTO public.characters(id,name,kind,is_hidden,state) VALUES ("+q(target)+",'Forge equipment consent target','npc',false,'resting');"+
+ "INSERT INTO public.character_permissions(character_id,user_id,can_inventory,can_edit,can_convert,can_control) VALUES ("+q(target)+","+q(owner.id)+",false,false,false,true);");
+const raceBaseline=stable();
+const grantBaseline=queryRows("public.character_permissions");
+const managerSig="public.c34_b14_p8_gm_decide_item_offer_v1(uuid,boolean)";
+const dispatchSig="public.c34_b14_p8_dispatch_item_intent_v1(uuid,uuid,text,text,text,text)";
+const managerFingerprint=fingerprint(managerSig),dispatchFingerprint=fingerprint(dispatchSig);
+async function pending(row){
+ const request=randomUUID();
+ const result=ok(await owner.client.rpc("c34_b14_p8_dispatch_item_intent_v1",{
+ p_request_id:request,p_item_id:row.id,p_expected_owner_type:"character",p_expected_owner_id:first,
+ p_target_type:"npc",p_target_id:target}));
+ assert.equal(result.request_id,request);assert.equal(result.status,"pending");assert.equal(result.auto_accepted,false);
+ assert.deepEqual(item(row.id),row);
+ return request;
+}
+const accept=request=>manager.client.rpc("c34_b14_p8_gm_decide_item_offer_v1",{p_request_id:request,p_accept:true});
+function checkTransferred(row,reply,request){
+ const receipt=ok(reply);assert.equal(receipt.request_id,request);assert.equal(receipt.status,"accepted");
+ const actual=item(row.id);
+ assert.equal(actual.owner_type,"npc");assert.equal(actual.owner_id,target);
+ assert.equal(actual.user_id,null);assert.equal(actual.is_equipped,false);assert.equal(actual.equip_slot,null);
+ const mutableFields=new Set(["owner_type","owner_id","user_id","is_equipped","equip_slot","updated_at"]);
+ const immutable=value=>Object.fromEntries(Object.entries(value).filter(([k])=>!mutableFields.has(k)));
+ assert.deepEqual(immutable(actual),immutable(row));
+ assert.equal(queryRows("public.inventory_items","id="+q(row.id)).length,1);
+}
+let original=item(dagger.id),request=await pending(original);
+let attempt=await executeForgeEquipment(owner.client,first,original,"weapon_1",()=>true);
+assert.equal(attempt.state,"confirmed");
+checkTransferred(original,await accept(request),request);
+assert.deepEqual(await executeForgeEquipment(owner.client,first,original,"weapon_1",()=>true),{state:"rejected",code:"42501",dispatched:true});
+original=item(armorA);request=await pending(original);
+checkTransferred(original,await accept(request),request);
+assert.deepEqual(await executeForgeEquipment(owner.client,first,original,"body",()=>true),{state:"rejected",code:"42501",dispatched:true});
+original=item(armorB);request=await pending(original);
+let attempts=0;
+const counted={rpc:(name,args)=>{attempts++;return owner.client.rpc(name,args);}};
+const [equipment,settlement]=await Promise.all([executeForgeEquipment(counted,first,original,"body",()=>true),accept(request)]);
+assert.ok(equipment.state==="confirmed"||(equipment.state==="rejected"&&equipment.code==="42501"),JSON.stringify(equipment));
+assert.equal(attempts,1);checkTransferred(original,settlement,request);
+assert.equal(gear(first).length,0);
+assert.equal((await read(owner,first)).ac.total,12);
+assert.equal((await read(owner,second)).ac.total,15);
+assert.deepEqual(stable(),raceBaseline);
+assert.deepEqual(queryRows("public.character_permissions"),grantBaseline);
+assert.equal(fingerprint(p7),initialP7);
+assert.equal(fingerprint(managerSig),managerFingerprint);
+assert.equal(fingerprint(dispatchSig),dispatchFingerprint);
+console.log("PASS C33-FORGE-EQUIP-CONSENT both deliberate orderings and concurrent signed equip/GM acceptance preserve one item identity, reset NPC equipment and preserve other character/Story/progression rows");

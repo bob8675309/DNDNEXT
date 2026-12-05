@@ -703,3 +703,7 @@ This executor's raw log endpoint still returned 403. New evidence uses recorded 
 ## 2026-12-04 Central — interactive Forge equipment research
 
 Owner resumed interactive primary writer during Codex usage cap. Base 6a2e56d. New unmounted character-owned equipment candidate, original source pins, explicit edit grant and expected row/slot/revision, item→character lock, no implicit displacement, five genuine signed witnesses required after retained Inventory/Sheet. Exact-head CI pending. Stage 4 manager raw DML and global lock compatibility held, no application activation, private transfer or hosted work. [Dossier](research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md).
+
+## 2026-12-04 Central — Forge equipment accepted; consent coexistence
+
+425ce887 job 145498377707 passed five new Forge equipment witnesses and all retained gates, cleanup passed; five workflow conclusions success. Added unmounted exact-revision/receipt client adapter, five tests and signed equip-versus-P8 acceptance witness (two deliberate orderings and one concurrent), no original authority altered. Exact-head CI pending. No production, private transfer or agent changes.
