@@ -2194,3 +2194,11 @@ Next bounded task is to check the five nested targets for additional literal inc
 The five pinned nested targets contain no third-level standalone include directives under the existing static check. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to identify file dependencies passed as stdin to the pinned joint runner's subprocesses.
+
+## 2026-12-05 Central — Agent B Cloud, joint runner stdin
+
+The pinned joint runner has one explicit subprocess stdin binding. Its two reviewed call sites assemble inline transaction statements from literals and a runtime character ID. The source regression checks both call sites and rejects a synthetic file read. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to inventory file-backed subprocess arguments in the pinned Forge nonce runner.
+
+Base `e45a452be79230de1286aaea30dc64ce2ec02372`. The executable assertion is in `scripts/audits/test_c34_dependency_manifest.mjs`. Node 22.23.5 passed the syntax check and manifest suite, including the pinned 2,392-file comparison. Exact-head CI is pending at commit time. No SQL, merges, deployments or paid calls.

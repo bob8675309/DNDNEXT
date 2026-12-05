@@ -1043,6 +1043,21 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  console.log('Pinned joint runner: 5 nested literal includes bound; missing target rejected');
 
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
+ // This is a source assertion about the pinned runner, never a psql invocation.
+ const inputLines = source => source.split(/\r?\n/).filter(line => /\binput\s*:/.test(line));
+ const transactionInput = String.raw`  env,input:"BEGIN;\n"+statement+"\nCOMMIT;\n",encoding:"utf8",timeout:35000`;
+ assert.deepEqual(inputLines(runnerSource), [transactionInput]);
+ assert.match(runnerSource, /function t15RejectedTransaction\(statement,rx\)\{\n const out=spawnSync\("psql",\["-X","-v","ON_ERROR_STOP=1","-qAt"\],\{\n/);
+ const transactionCalls = [...runnerSource.matchAll(/^t15RejectedTransaction\(\n([\s\S]*?)\n \/[^\n]+\/\);$/gm)];
+ assert.equal(transactionCalls.length, 2);
+ // The reviewed call sites build the statement from literals and the runtime character ID.
+ const inlineStatement = line =>
+   /^ "(?:[^"\\]|\\.)*"(?:\+quote\(t15TenMade\.data\)\+";"(?:,)?|\+quote\(t15TenMade\.data\)\+|\+)$/.test(line);
+ for (const [, statement] of transactionCalls) {
+   assert.ok(statement.split('\n').every(inlineStatement));
+ }
+ assert.equal(inlineStatement(' readFileSync("synthetic.sql","utf8"),'), false);
+ console.log('Pinned joint runner: one explicit stdin binding, two inline transaction call sites');
  const disposition = assessResearchCompletion({ candidateDependencyClosure: false });
  assert.equal(disposition.recommendation, 'full');
  assert.equal(disposition.bypassAuthorized, false);

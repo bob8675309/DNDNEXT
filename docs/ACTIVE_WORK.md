@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, joint runner stdin
+
+The pinned joint runner has one explicit subprocess stdin binding. Its two reviewed call sites assemble inline transaction statements from literals and a runtime character ID. The source regression checks both call sites and rejects a synthetic file read. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to inventory file-backed subprocess arguments in the pinned Forge nonce runner.
+
 ## 2026-12-05 Central — Agent B Cloud, third-level SQL include check
 
 The five pinned nested targets contain no third-level standalone include directives under the existing static check. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
