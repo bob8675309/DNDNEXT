@@ -1,3 +1,5 @@
+> Located the disposable Forge creator test boundary and identified P18’s mandatory P16 dependency. Next, compare the P16 bootstrap requirements with the joint fixture before adding a guarded creator case. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
 > Compared the joint Forge inventory policy with the P18 insert guard. Next, identify where a disposable same-fixture check can reuse the original creator and verify that the guard stays active during materialization. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 > Reconciled the Forge/Town bridge runner pin with the additive fixed-ID NPC test. Next, compare the joint inventory policy and P18 guard for the remaining same-fixture Forge compatibility case. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
