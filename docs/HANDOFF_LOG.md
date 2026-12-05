@@ -923,3 +923,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 089c049bbf3ba3658890eb66d552322b9dfa878b with passing docs and preservation CI.
 - Traced original request insertion, budget validation, damage, and window resolution. Node.js v22.23.5 passed 64 offline tests.
 - Next, trace the guarded request write relative to the original request insert.
+
+## December 5, 2026 Central | Agent C guarded reaction write order
+
+- Started at 1bc331ed387b6b17d831606a8de7fb311b834730 with passing source contract, docs, and preservation CI.
+- Added an offline check for guarded insertion and result storage around the original resolver. Node.js v22.23.5 passed 65 offline tests.
+- Next, check historical resolved-window denials for explicit guarded-row cleanup assertions.

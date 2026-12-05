@@ -396,3 +396,7 @@ Historical #317 unarmed case 98 (blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc) 
 ### Reaction budget check and write order
 
 The archived resolver (blob a68db51080e97da134b1985fb2a14b03323ad94d) inserts the original request before calling the attack helper. The helper (blob f70585c121d55211945e42034d60d623f610a699) rejects a spent reaction before applying damage or updating reaction availability. Window resolution and combat logging follow the helper call. The offline test pins this order. Historical case 98 checks that the early original request insert does not survive the denial. The guarded request row remains outside that case's assertions.
+
+### Guarded and original reaction request order
+
+For a fresh unarmed request, the shared guard (blob 8c4fc561b79910de0c9335e9f09bda999a7fee3c) inserts a guarded row before returning to the wrapper. The wrapper (blob bef16ebbf3328119280573b42deecc5f86fa3415) validates the pending window, calls the original resolver with the same request ID, and stores the guarded result only after the resolver returns. The original resolver inserts its own request before checking the attack budget. The offline assertion preserves this source sequence. Historical case 98 checks rollback of the original request row. A direct assertion that the guarded row also rolls back remains open.

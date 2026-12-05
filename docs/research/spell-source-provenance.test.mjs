@@ -1061,3 +1061,14 @@ test('archived reaction budget rejection precedes damage and window resolution',
   assert.match(body, /insert into public\.encounter_command_requests\([\s\S]*?if p_choice='attack' then\s*v_attack:=public\.encounter_opportunity_attack_internal_v1\([^;]+;\s*end if;[\s\S]*?update public\.encounter_reaction_windows set status='resolved'/);
   assert.match(attack, /if not v_r\.reaction_available then raise exception 'Reaction already spent'; end if;[\s\S]*?v_damage:=public\.encounter_apply_damage_internal_v1\([^;]+;\s*update public\.encounter_participants set reaction_available=false/);
 });
+
+test('the archived unarmed wrapper stores a result only after the original resolver returns', () => {
+  const wrapper = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_unarmed_reaction_attack_research_pg17.sql', import.meta.url), 'utf8'
+  );
+  const guard = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(guard, /INSERT INTO private\.p13_guarded_commands\([\s\S]*?\) VALUES\(p_request,v_e\.id,p_actor,v_uid,p_family,p_intent\);\s*RETURN jsonb_build_object\('kind','new'\);/);
+  assert.match(wrapper, /v_guard:=private\.p13_guard_enter_v1\(\s*p_request_id,v_actor,v_mover,'reaction',v_intent\);[\s\S]*?v_result:=public\.encounter_resolve_opportunity_reaction_v1\(\s*p_window_id,'attack',NULL,p_request_id\);\s*UPDATE private\.p13_guarded_commands SET result=v_result WHERE request_id=p_request_id;/);
+});
