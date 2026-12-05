@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `39ffe8010036094c4fac87c23b91c9c9caa7e2bd` |
+| Exact source commit represented by this archive snapshot | `c6ace5b425d5331702e02a8519c13e67b19146f2` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): trace reaction replay visibility guard |
+| Last source commit title | test(spell): trace unarmed reaction replay guard |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
