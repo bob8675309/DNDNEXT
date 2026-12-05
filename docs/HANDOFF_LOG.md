@@ -2170,3 +2170,9 @@ Next bounded task is to check which pinned workflow entry points start subproces
 The pinned signed workflow directly invokes the original nonce fixture and joint PG17 runner. Both pinned source files call spawnSync. The manifest test checks these source links without running either entry point. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Subprocess file inputs and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
 
 Next bounded task is to inventory explicit file arguments at the pinned joint runner's subprocess call sites.
+
+## 2026-12-05 Central — Agent B Cloud, joint runner file arguments
+
+Bound 29 literal sqlFile arguments in the pinned joint runner to regular blob entries in the historical Git tree. The manifest suite rejects missing and duplicate entries. Node 22.23.5 passed the syntax check, manifest suite and pinned 2,392-file comparison. Transitive subprocess inputs and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to inventory first-level include directives in the pinned SQL inputs through static source inspection.

@@ -974,6 +974,28 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    assert.match(source, /^import \{ spawnSync \} from "node:child_process";$/m);
    assert.match(source, /\bspawnSync\(/);
  }
+ const runnerSource = custodyGit(['show', commit + ':' + runners[1][0]]);
+ assert.match(runnerSource, /^const sqlFile=\(p\)=>psql\(\["-q","-f",p\]\);$/m);
+ const fileArguments = [...runnerSource.matchAll(/^sqlFile\("([^"]+)"\);$/gm)].map(match => match[1]);
+ assert.equal(fileArguments.length, 29);
+ assert.ok(fileArguments.every(path => safe(path) && path.endsWith('.sql')));
+ assert.equal(new Set(fileArguments).size, fileArguments.length);
+ const fileRows = custodyGit(['--literal-pathspecs', 'ls-tree', '-r', '-z', commit, '--', ...fileArguments])
+   .split('\0').filter(Boolean);
+ const verifyFileRows = rows => {
+   if (rows.length !== fileArguments.length) return false;
+   const files = new Set();
+   for (const row of rows) {
+     const match = /^100644 blob ([0-9a-f]{40})\t(.+)$/.exec(row);
+     if (!match || !fileArguments.includes(match[2]) || files.has(match[2])) return false;
+     files.add(match[2]);
+   }
+   return true;
+ };
+ assert.equal(verifyFileRows(fileRows), true);
+ assert.equal(verifyFileRows(fileRows.slice(1)), false);
+ assert.equal(verifyFileRows([...fileRows.slice(1), fileRows[1]]), false);
+ console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  const disposition = assessResearchCompletion({ candidateDependencyClosure: false });
  assert.equal(disposition.recommendation, 'full');
  assert.equal(disposition.bypassAuthorized, false);
