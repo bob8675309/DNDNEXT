@@ -115,5 +115,13 @@ export async function verifyForgeProgression({ pg, uuid, q, owner, editor, inven
   assert.equal((await editor.who.auth.getSession()).data.session.access_token, token);
   assert.deepEqual(snapshot(), revokedBaseline);
   console.log("PASS C33-FORGE-CLASS-AUTHORITY signed editor, cross-character denial, inventory/unrelated denial, same-token revocation and protected-state preservation");
+  const profileRole = await owner.who.rpc("c34_game_manager_capabilities_research_v1");
+  assert.ifError(profileRole.error);
+  assert.equal(profileRole.data.role, "player");
+  assert.equal(profileRole.data.canReadNpcDossier, false);
+  const profile = await owner.who.rpc("get_npc_profile_visible_v1", { p_character_id: fighter.id });
+  assert.ifError(profile.error);
+  assert.equal(profile.data.id, fighter.id);
+  assert.deepEqual(snapshot(), revokedBaseline);
   return { fighter, snapshot, revokedBaseline };
 }

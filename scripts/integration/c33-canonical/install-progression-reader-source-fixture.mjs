@@ -135,9 +135,15 @@ const fixtureSql = [privateSchema, ...statements.slice(0, 16), privateSchemaAcl,
 if (process.argv.includes("--print-forge-reader-overlay")) {
   // The Forge composer installs the exact July tables before any seeds or
   // functions are installed. The first four statements are its base tables.
+  const profileCapabilities = extractFunction(discoveryFixture,
+    "public.c34_game_manager_capabilities_research_v1", "$t31_role$;");
+  const profileCapabilitiesAcl = extractStatement(discoveryFixture,
+    /REVOKE ALL ON FUNCTION public\.c34_game_manager_capabilities_research_v1\(\)[\s\S]*?GRANT EXECUTE ON FUNCTION public\.c34_game_manager_capabilities_research_v1\(\)\s+TO authenticated;/i,
+    "T31 capability projection ACL");
   process.stdout.write([
     ...statements.slice(4, 5), ...statements.slice(9, 16), privateSchemaAcl,
-    ...statements.slice(16), ...tablePolicies, "NOTIFY pgrst, 'reload schema';",
+    ...statements.slice(16), ...tablePolicies, profileCapabilities, profileCapabilitiesAcl,
+    "NOTIFY pgrst, 'reload schema';",
   ].join("\n\n") + "\n");
   process.exit(0);
 }
