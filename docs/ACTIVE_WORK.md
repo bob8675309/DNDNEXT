@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C reaction write order.** The original resolver inserts its request before the budget check. Next, trace the guarded request write relative to the original request insert.
+
 > **December 5, 2026 Central | Agent C reaction budget.** Historical unarmed case 98 checks rollback when the reaction is already spent. Next, trace where that budget check sits relative to the original resolver's writes.
 
 > **December 5, 2026 Central | Agent C concurrent reaction windows.** The archived tests distinguish a resolved-window denial from a direct read of the stored choice. Next, compare the fixtures' reaction-budget rejection assertions.

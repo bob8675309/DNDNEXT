@@ -917,3 +917,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 3d901060c7ae7bf75f73d783d034b5f89a399296 with passing docs and preservation CI.
 - Recorded the historical spent-reaction negative and its state assertions. Node.js v22.23.5 passed 63 offline tests.
 - Next, trace the original resolver's budget check relative to its writes.
+
+## December 5, 2026 Central | Agent C reaction write order
+
+- Started at 089c049bbf3ba3658890eb66d552322b9dfa878b with passing docs and preservation CI.
+- Traced original request insertion, budget validation, damage, and window resolution. Node.js v22.23.5 passed 64 offline tests.
+- Next, trace the guarded request write relative to the original request insert.

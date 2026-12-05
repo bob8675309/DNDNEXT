@@ -1053,3 +1053,11 @@ test('archived unarmed and equipped reactions preserve opposite inventory input 
   assert.match(equipped, /'choice','attack','weaponInstanceId',p_inventory_item_id\);\s*v_guard:=private\.p13_guard_enter_v1\(/);
   assert.match(equipped, /v_result:=public\.encounter_resolve_opportunity_reaction_v1\(\s*p_window_id,'attack',p_inventory_item_id,p_request_id\);/);
 });
+
+test('archived reaction budget rejection precedes damage and window resolution', () => {
+  const resolver = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
+  const attack = readFileSync(new URL('../../scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql', import.meta.url), 'utf8');
+  const body = resolver.slice(resolver.indexOf('CREATE OR REPLACE FUNCTION public.encounter_resolve_opportunity_reaction_v1('));
+  assert.match(body, /insert into public\.encounter_command_requests\([\s\S]*?if p_choice='attack' then\s*v_attack:=public\.encounter_opportunity_attack_internal_v1\([^;]+;\s*end if;[\s\S]*?update public\.encounter_reaction_windows set status='resolved'/);
+  assert.match(attack, /if not v_r\.reaction_available then raise exception 'Reaction already spent'; end if;[\s\S]*?v_damage:=public\.encounter_apply_damage_internal_v1\([^;]+;\s*update public\.encounter_participants set reaction_available=false/);
+});

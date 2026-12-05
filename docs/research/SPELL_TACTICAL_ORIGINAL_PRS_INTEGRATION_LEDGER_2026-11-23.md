@@ -392,3 +392,7 @@ Equipped case 124 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) and unarmed ca
 ### Already-spent reaction coverage
 
 Historical #317 unarmed case 98 (blob 563ab0bf9dc9bd82e3ceed316b2544035326ebcc) sets the reaction unavailable before a fresh attack. It expects the spent-reaction error, a pending window, unchanged target HP, and zero original request rows for the encounter. The equipped script (blob 847317348d26baecb9c615c4bcd2367781b63f0c) checks reaction consumption on success and preservation on an unequipped-item denial, leaving a dedicated spent-reaction negative open. Pass case 73 (blob a3cef4efadf826c765c8032497e7953e50dfebe5) checks that Pass reports no reaction spend. It does not establish Pass behavior when the reaction is already unavailable. Case 98 also leaves a direct count of guarded request rows open.
+
+### Reaction budget check and write order
+
+The archived resolver (blob a68db51080e97da134b1985fb2a14b03323ad94d) inserts the original request before calling the attack helper. The helper (blob f70585c121d55211945e42034d60d623f610a699) rejects a spent reaction before applying damage or updating reaction availability. Window resolution and combat logging follow the helper call. The offline test pins this order. Historical case 98 checks that the early original request insert does not survive the denial. The guarded request row remains outside that case's assertions.
