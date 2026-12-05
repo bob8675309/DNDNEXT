@@ -304,6 +304,9 @@ try {
   console.log("PASS C33-INVENTORY-ISOLATION actor/owner switch during delayed P7 response, protected rows, four policies and zero legacy transfers");
   if (process.env.NEXT_PUBLIC_C33_SHEET_EQUIPMENT === "disposable") {
     step = "canonical Sheet equipment";
+    // The original isolation case signs out this account from a second context.
+    // Start a fresh GoTrue session before testing its independent Sheet rights.
+    await signIn(recipientPage, recipient);
     function holdReply(rpc) {
       const acquired = Promise.withResolvers(), gate = Promise.withResolvers(), delivered = Promise.withResolvers();
       holdResponse = { rpc, onHit: async response => acquired.resolve(await response.json()),
