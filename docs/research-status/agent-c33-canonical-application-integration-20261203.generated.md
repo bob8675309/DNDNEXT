@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `6f438eaa908b30c5a3e083cdfe3407dfcb779f6b` |
+| Exact source commit represented by this archive snapshot | `0d19f90ca434d44d99d577738f6a22a419dd83a1` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(integration): record corrected exact-head atomic rehearsal acceptance |
-| Files changed relative to main | 117 (102 non-docs; 15 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit title | docs(c33): crosswalk original Story intent and Forge timeout recovery |
+| Files changed relative to main | 118 (102 non-docs; 16 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
@@ -54,6 +55,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
+- `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
 - `pages/_app.js`
 - `pages/inventory.js`
@@ -71,8 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/forge-equipment-async.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
-- `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
-- … 67 more
+- … 68 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
