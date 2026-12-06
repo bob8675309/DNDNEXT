@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `e80df0820562f16f0a1638e6332bc43118368fe7` |
+| Exact source commit represented by this archive snapshot | `dec18fa93e45d1dee5b8b258136146177542080f` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(c33): historical Profile review and later G2/role source boundaries |
+| Last source commit title | docs(c33): record isolated G2 candidate and recovered print/manager evidence |
 | Files changed relative to main | 125 (107 non-docs; 18 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
