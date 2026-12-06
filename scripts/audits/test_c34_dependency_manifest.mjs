@@ -1124,6 +1124,27 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => verifyHeldInstall(workflow.replace('(cd held345 && npm ci', '(cd . && npm ci')),
    { code: 'ERR_ASSERTION' });
  console.log('Pinned workflow: held browser checkout identity and separate npm ci verified');
+ const verifyBrowserToolInstall = source => {
+   const lines = source.replace(/\\\r?\n[ \t]*/g, '').split(/\r?\n/);
+   const step = lines.indexOf('      - name: Install held app and local-only Chromium tooling separately');
+   assert.ok(step >= 0);
+   const end = lines.findIndex((line, index) => index > step && line.startsWith('      - name: '));
+   assert.ok(end > step);
+   const installs = lines.slice(step, end).map(line => line.trim()).filter(line => line.startsWith('npm install '));
+   assert.deepEqual(installs, [
+     'npm install --prefix "$RUNNER_TEMP/c34-t20-browser-tools" ' +
+     '--no-save --package-lock=false --no-audit --no-fund --no-progress esbuild@0.25.12 playwright-core@1.56.1',
+   ]);
+ };
+ verifyBrowserToolInstall(workflow);
+ for (const [original, substitute] of [
+   ['esbuild@0.25.12', 'esbuild@latest'],
+   ['--package-lock=false', '--package-lock=true'],
+ ]) {
+   assert.throws(() => verifyBrowserToolInstall(workflow.replace(original, substitute)),
+     { code: 'ERR_ASSERTION' });
+ }
+ console.log('Pinned Chromium tooling: two direct versions and separate install without an npm lockfile verified');
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&

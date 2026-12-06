@@ -1,3 +1,9 @@
+## 2026-12-06 Central — Agent B Cloud, Chromium tooling install inputs
+
+The pinned workflow installs esbuild 0.25.12 and playwright-core 1.56.1 in a separate runner-temporary prefix with npm lockfile use disabled. The source regression rejects a floating direct version and a changed lockfile flag. Transitive resolution and downloaded bytes remain unverified, as does required-status policy (HTTP 403). Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace how the pinned workflow selects the Chromium executable for the held browser checks.
+
 ## 2026-12-06 Central — Agent B Cloud, held browser npm provenance
 
 The regression verifies the pinned held browser ref, its HEAD check, and npm ci in the separate checkout. It rejects a changed ref or install directory. A read-only GitHub tree lookup for 4f5f8ff7587aff1a68f21581ad68a4752789f54a independently confirmed that its root package.json and package-lock.json blob IDs match the historical root npm pins already checked by the suite. The held commit is absent locally, so that lookup is separate from the offline regression. Runtime installation and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.

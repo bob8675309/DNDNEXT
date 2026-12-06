@@ -2362,3 +2362,11 @@ The regression verifies the pinned held browser ref, its HEAD check, and npm ci 
 Next bounded task is to check the pinned workflow's separate Chromium tooling install for non-lockfile inputs.
 
 Base 78a2a7fa7c34c524b53844e6a3d54e8be22b20b4. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.
+
+## 2026-12-06 Central — Agent B Cloud, Chromium tooling install inputs
+
+The pinned workflow installs esbuild 0.25.12 and playwright-core 1.56.1 in a separate runner-temporary prefix with npm lockfile use disabled. The source regression rejects a floating direct version and a changed lockfile flag. Transitive resolution and downloaded bytes remain unverified, as does required-status policy (HTTP 403). Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace how the pinned workflow selects the Chromium executable for the held browser checks.
+
+Base bc80888db60237a16cd97ec71edf9124c7d73036. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation, browser launch or SQL execution.
