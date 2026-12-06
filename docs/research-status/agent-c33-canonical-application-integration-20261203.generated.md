@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `dec18fa93e45d1dee5b8b258136146177542080f` |
+| Exact source commit represented by this archive snapshot | `78bdf4e022a6e6202bfa5f5150d699ca914591dc` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(c33): record isolated G2 candidate and recovered print/manager evidence |
+| Last source commit title | docs(c33): signed shared NPC and official Print acceptance, remaining presentation gates |
 | Files changed relative to main | 125 (107 non-docs; 18 docs) |
 | Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
