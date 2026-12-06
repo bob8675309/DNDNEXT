@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `a3444ab729807ebf48422de0fc3ad83d75c5ab78` |
+| Exact source commit represented by this archive snapshot | `3ff449839818699c09d10a288cd1a0c5bcc1a529` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve archived timed effect selection |
+| Last source commit title | test(spell): preserve target-turn effect expiry order |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
