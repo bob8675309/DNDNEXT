@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `095b10709273ce01e6edb9751553950c44845bcb` |
+| Exact source commit represented by this archive snapshot | `ad93ea3798719659fec67158dbd4987d1f4ea04a` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): locate P18 Forge fixture boundary |
+| Last source commit title | docs(c34): trace P16 prerequisites for signed Forge coverage |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
