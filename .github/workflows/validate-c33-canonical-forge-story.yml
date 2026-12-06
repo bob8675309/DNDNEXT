@@ -149,7 +149,7 @@ jobs:
             grep -q "^PASS $marker" "$PROJECT/canonical-next.out"
           done
           grep -q 'LIFE-01 through LIFE-04 passed' "$PROJECT/canonical-next.out"
-          for marker in CONTROL CHANGED-STORY BOUNDED; do
+          for marker in CONTROL CHANGED-STORY FRESH-EDIT REVOKED BOUNDED; do
             grep -q "^PASS C33-FORGE-ACK-$marker:" "$PROJECT/canonical-next.out"
           done
           echo '::notice title=Forge acknowledgement successor::Historical RED source retained. Exact signed timeout replay and genuine conflict recovery passed in disposable mounted subset.'

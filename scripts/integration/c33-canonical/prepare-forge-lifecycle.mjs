@@ -58,7 +58,7 @@ const hook = '  console.log("PASS LIFE-01 ';
 writeFileSync(lifecycle,
   'import { verifyCanonicalForgeProfile, verifyCanonicalForgeReplay } from "../../browser/mount-forge-next.mjs";\n' +
   'import { characterizeCanonicalForgeTimeout } from "../../browser/forge-timeout-acknowledgement.mjs";\n' +
-  replaceOnce(replaceOnce(lifecycleText, '  mounted?.verify();', '  mounted?.verify();\n  if (mounted) await characterizeCanonicalForgeTimeout({ mounted, sql, payload });'), hook, `  if (mounted) {
+  replaceOnce(replaceOnce(lifecycleText, '  mounted?.verify();', '  mounted?.verify();\n  if (mounted) await characterizeCanonicalForgeTimeout({ mounted, sql, creator, payload });'), hook, `  if (mounted) {
     await verifyCanonicalForgeReplay({ id, mountedRequest, rpc, creator, snapshot: () =>
       ({ counts: globalCounts(), character: canonical(id), creation: snapshotCreation(id), mirrors: mirrors() }) });
     await verifyCanonicalForgeProfile.call(mounted, { id, payload, story });
