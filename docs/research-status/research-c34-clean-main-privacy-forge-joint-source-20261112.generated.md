@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `2eea27db8ab987df8e3e7aacaaeb5fa2c583a39f` |
+| Exact source commit represented by this archive snapshot | `3b76e3e66baf6676457b0b2b0f09bd6f56c12442` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(c34): publish P18 schema receipt in Actions summary |
+| Last source commit title | test(c34): preserve the P18 schema diagnostic contract |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
@@ -20,7 +20,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md`
-- `scripts/integration/c34/run_t46_p3_p4b_c2b14_p18_character_insert_guard_signed.mjs`
+- `scripts/integration/c34/test_t46_p3_p4b_c2b14_p18_character_insert_gate_source.mjs`
 
 ## Research-branch change inventory versus main
 
