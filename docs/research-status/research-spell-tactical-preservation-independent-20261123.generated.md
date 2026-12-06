@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `43eaf4e5ca370e4c40bf9cebfb287429ec4e4c92` |
+| Exact source commit represented by this archive snapshot | `0c58ef4f100b5b4cde95d5bc9c3e29a4b981e6d3` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve ranged reaction denial order |
+| Last source commit title | test(spell): preserve equipped reaction reach boundary |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
