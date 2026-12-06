@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `d86d9357561c1d3d5470d0f40a98da54086abc32` |
+| Exact source commit represented by this archive snapshot | `51c223e62b5204222f8a66253f8db925e6b88b09` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): trace Chromium path into pinned held browser scripts |
+| Last source commit title | test(ci): trace pinned held PDF executable inputs |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
