@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `69926144de508b609a4ca741e6bc890c696ebe39` |
+| Exact source commit represented by this archive snapshot | `f1c65558eb050ef7e05704b7085d9b8aced9916c` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(progression): add signed atomic XP reward writer research |
-| Files changed relative to main | 116 (102 non-docs; 14 docs) |
-| Last source commit | 8 files (4 non-docs; 4 authored docs) |
+| Last source commit title | test(progression): preserve surplus milestones and pin integration-first release boundary |
+| Files changed relative to main | 117 (102 non-docs; 15 docs) |
+| Last source commit | 7 files (2 non-docs; 5 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,14 +17,13 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-forge-story.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
 - `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
-- `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
-- `scripts/integration/c33-canonical/xp-reward-writer-research-witness.mjs`
-- `scripts/integration/c33-canonical/xp-reward-writer-research.sql`
+- `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
+- `scripts/research/c33-milestone-entitlement-candidate.mjs`
+- `scripts/research/test-c33-milestone-entitlement-candidate.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -60,6 +59,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
+- `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
 - `pages/_app.js`
 - `pages/inventory.js`
 - `pages/npcs.js`
@@ -77,8 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
 - `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
-- `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
-- … 66 more
+- … 67 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
