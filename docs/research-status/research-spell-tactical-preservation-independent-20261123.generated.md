@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `c0ef121fa1a2a97787a43ed25ab6736a77842779` |
+| Exact source commit represented by this archive snapshot | `575353da931a45dc26aa2c5faeaeb2b1368fadff` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve original weapon profile reach mapping |
+| Last source commit title | test(spell): preserve archived thrown weapon range |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
