@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9822bef6ec558e41fc5029f0006f2de678ae08e5` |
+| Exact source commit represented by this archive snapshot | `69926144de508b609a4ca741e6bc890c696ebe39` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(progression): prototype rollback-only reward receipt and milestone storage |
-| Files changed relative to main | 114 (100 non-docs; 14 docs) |
+| Last source commit title | test(progression): add signed atomic XP reward writer research |
+| Files changed relative to main | 116 (102 non-docs; 14 docs) |
 | Last source commit | 8 files (4 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
@@ -23,8 +23,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
 - `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
 - `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
-- `scripts/integration/c33-canonical/reward-persistence-research-witness.mjs`
-- `scripts/integration/c33-canonical/reward-persistence-research.sql`
+- `scripts/integration/c33-canonical/xp-reward-writer-research-witness.mjs`
+- `scripts/integration/c33-canonical/xp-reward-writer-research.sql`
 
 ## Research-branch change inventory versus main
 
@@ -78,7 +78,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
 - `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
-- … 64 more
+- … 66 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
