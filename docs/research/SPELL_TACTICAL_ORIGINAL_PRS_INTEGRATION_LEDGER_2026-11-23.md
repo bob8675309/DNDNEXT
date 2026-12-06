@@ -438,3 +438,7 @@ The archived opportunity-attack helper (blob f70585c121d55211945e42034d60d623f61
 ### Ordinary weapon attack disadvantage input
 
 The archived ordinary weapon attack (blob 184387647eb2cd0391fac90afe1d119b946aa25c) combines Dodge and long range with boolean OR, treating null Dodge as false. It passes one base disadvantage flag to the shared attack-roll helper and reads the final disadvantage flag from the helper result. The offline test pins this handoff. A signed case exercising both causes together remains unverified in this review.
+
+### Guiding Bolt cancellation against base disadvantage
+
+The archived shared roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) combines base disadvantage and Vicious Mockery with boolean OR. When Guiding Bolt advantage coincides with either cause, both effective flags are false and the helper uses the first d20 without a second roll. The offline check pins the source logic. Historical signed case 109 (blob ae9551a67adc98004cfee594ffe0d86e28202651) checks Guiding Bolt and Vicious Mockery cancellation. Cancellation driven solely by the ordinary attack's Dodge or long-range input remains unverified in signed testing.

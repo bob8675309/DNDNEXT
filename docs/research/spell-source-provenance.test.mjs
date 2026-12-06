@@ -1165,3 +1165,14 @@ test('the archived ordinary weapon attack sends Dodge and long range as one disa
   assert.match(source, /v_base_disadvantage:=coalesce\(v_t\.dodging,false\) or v_long_disadvantage;\s*v_attack_roll:=private\.encounter_resolve_attack_roll_v1\(v_a\.id,v_t\.id,v_base_disadvantage\);/);
   assert.match(source, /v_disadvantage:=coalesce\(\(v_attack_roll->>'disadvantage'\)::boolean,false\);/);
 });
+
+test('the archived attack-roll helper cancels Guiding Bolt advantage against base disadvantage', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /fx\.effect_key='guiding_bolt_next_attack_advantage'[\s\S]*?if found then\s*v_advantage:=true;/);
+  assert.match(source, /v_any_disadvantage:=v_base_disadvantage or v_vicious_disadvantage;\s*v_canceled:=v_advantage and v_any_disadvantage;\s*v_effective_advantage:=v_advantage and not v_any_disadvantage;\s*v_effective_disadvantage:=v_any_disadvantage and not v_advantage;/);
+  assert.match(source, /v_roll2 integer:=null;/);
+  assert.match(source, /if v_effective_advantage or v_effective_disadvantage then v_roll2:=floor\(random\(\)\*20\)::integer\+1; end if;/);
+  assert.match(source, /when v_effective_disadvantage then least\(v_roll1,v_roll2\)\s*else v_roll1/);
+});

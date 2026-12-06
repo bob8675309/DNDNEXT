@@ -977,3 +977,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 558f11b43ce2da1fac38b4abcc1cbb07976f3120 with passing source contract, docs, and preservation CI.
 - Pinned the combined Dodge and long-range input to the roll helper and the read of its final disadvantage flag. Node.js v22.23.5 passed 75 offline tests.
 - Next, trace cancellation by Guiding Bolt advantage in the shared roll helper.
+
+## December 5, 2026 Central | Agent C Guiding Bolt cancellation
+
+- Started at b44f33b7e1829466814ff2111052f24a9f255267 with passing source contract, docs, and preservation CI.
+- Pinned the archived base-disadvantage cancellation and single-roll path. Node.js v22.23.5 passed 76 offline tests. Case 109 covers the Vicious Mockery path.
+- Next, trace whether cancellation changes when the timed effect is consumed.

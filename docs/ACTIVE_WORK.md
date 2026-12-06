@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C Guiding Bolt cancellation.** Archived source cancels Guiding Bolt against base disadvantage. Next, trace whether cancellation changes when the timed effect is consumed.
+
 > **December 5, 2026 Central | Agent C weapon attack disadvantage.** The archived ordinary attack sends one base disadvantage flag for Dodge or long range. Next, trace cancellation of that flag by Guiding Bolt advantage in the shared roll helper.
 
 > **December 5, 2026 Central | Agent C thrown melee distance.** Archived opportunity attacks enforce reach and ordinary attacks can use thrown range. Next, check how the ordinary attack combines long-range disadvantage with other roll modifiers.
