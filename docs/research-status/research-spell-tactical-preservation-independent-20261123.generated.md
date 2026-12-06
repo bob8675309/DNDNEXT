@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `edc2daa9c5b596b287254f461468a3184e0a5c87` |
+| Exact source commit represented by this archive snapshot | `307664ead0e3fd376c60a0884ac95b56a6a6b58b` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve Guiding Bolt consumption order |
+| Last source commit title | test(spell): preserve effect consumption replay assertions |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
