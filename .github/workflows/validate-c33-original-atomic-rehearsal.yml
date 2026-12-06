@@ -1,0 +1,130 @@
+name: C33 original four-stage atomic disposable rehearsal
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-c33-original-atomic-rehearsal.yml'
+      - 'sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql'
+      - 'sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql'
+      - 'sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql'
+      - 'sql/candidates/20261105_inventory_character_owner_constraint_and_dml_review_v1.sql'
+      - 'scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql'
+      - 'scripts/fixtures/forge_creator_trigger_original_stage3_pg17.sql'
+      - 'scripts/fixtures/forge_creation_original_functions_pg17.sql'
+      - 'scripts/fixtures/forge_materializer_local_auth_extension_pg17.sql'
+      - 'scripts/fixtures/forge_materializer_original_functions_pg17.sql'
+      - 'scripts/fixtures/forge_owner_constraint_original_inventory_handlers_pg17.sql'
+      - 'scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql'
+      - 'scripts/fixtures/c33_atomic_preprivacy_inventory_pg17.sql'
+      - 'scripts/release/c33_compose_disposable_joint_sql.mjs'
+      - 'scripts/release/test_c33_compose_disposable_joint_sql.mjs'
+      - 'scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  original-atomic-pg17:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_C33_FORGE_PRIVACY_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify all original source pins and disposable composition
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql')" = '9dfe44eee49df6ead8c8ccfc7a0454a996b8bee3'
+          test "$(git hash-object 'sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql')" = 'afdd2849c3ae2be5929fd8c11c9b4e19f4f6a7ac'
+          test "$(git hash-object 'sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql')" = '01e48823ac3a46aa5880e98200e97c2595501ce7'
+          test "$(git hash-object 'sql/candidates/20261105_inventory_character_owner_constraint_and_dml_review_v1.sql')" = '4532ddb8db642d0d0ab14646a3e87c034d4134c6'
+          test "$(git hash-object 'scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql')" = '9c479d3f044268f73da3a5515d229096ce03f94a'
+          test "$(git hash-object 'scripts/fixtures/forge_creator_trigger_original_stage3_pg17.sql')" = 'e31fff4ee3641cbf5388950d486ca5bf50bd2c96'
+          test "$(git hash-object 'scripts/fixtures/forge_creation_original_functions_pg17.sql')" = '6c64683e14ee148daf5c874a7e6e3c7ff606138c'
+          test "$(git hash-object 'scripts/fixtures/forge_materializer_local_auth_extension_pg17.sql')" = 'dad4f97a1a9ba8a2ed99b8ba8b6ac6cdd534103e'
+          test "$(git hash-object 'scripts/fixtures/forge_materializer_original_functions_pg17.sql')" = 'd6f5ac4f0cfd571edaa926b4168847eb85e18640'
+          test "$(git hash-object 'scripts/fixtures/forge_owner_constraint_original_inventory_handlers_pg17.sql')" = 'aafbfea03d565dfaa1599875ab49c3c485611c51'
+          test "$(git hash-object 'scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql')" = '12612c4acbe861817037e1ab5a79ddb7c40a55e9'
+          test "$(git hash-object 'scripts/fixtures/c33_atomic_preprivacy_inventory_pg17.sql')" = 'bab4b9f1ae5f923fcbebbe23d7ebd5df87b8387d'
+          test "$(git hash-object 'scripts/release/c33_compose_disposable_joint_sql.mjs')" = '1c677929faebf9fb31fbdacdde790ab2b63ee26c'
+          test "$(git hash-object 'scripts/release/test_c33_compose_disposable_joint_sql.mjs')" = 'd97b31e3f05bbbe13124626d3bc9f02ac7756f62'
+          test "$(git hash-object 'scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql')" = 'aa701c679712475cd4f04d4e0a01fedc4616bafa'
+          node --check scripts/release/c33_compose_disposable_joint_sql.mjs
+          node scripts/release/test_c33_compose_disposable_joint_sql.mjs
+          node scripts/release/c33_compose_disposable_joint_sql.mjs --check
+      - name: Configure isolated Supabase PG17
+        run: |
+          mkdir -p "$RUNNER_TEMP/c33-atomic-db/supabase"
+          cat > "$RUNNER_TEMP/c33-atomic-db/supabase/config.toml" <<'TOML'
+          project_id = "c33-atomic-four-stage-test"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable database and local Auth
+        run: |
+          cd "$RUNNER_TEMP/c33-atomic-db"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Apply all four unchanged source candidates inside ONE local transaction
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = '127.0.0.1'
+          test "$PGPORT" = '54322'
+          test "$PGDATABASE" = 'postgres'
+          test "$DNDNEXT_C33_FORGE_PRIVACY_LOCAL_CONFIRM" = DISPOSABLE_LOCAL_GOTRUE_ONLY
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 \
+            -f scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/c33_atomic_preprivacy_inventory_pg17.sql
+          node scripts/release/c33_compose_disposable_joint_sql.mjs \
+            --out "$RUNNER_TEMP/c33-atomic-disposable.sql"
+          psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/c33-atomic-disposable.sql"
+          psql -X -v ON_ERROR_STOP=1 -c \
+            "DO \$c33proof\$ BEGIN
+            IF to_regclass('public.character_backstory_secrets') IS NULL
+             OR to_regclass('public.character_public_secret_revelations') IS NULL
+             OR to_regclass('private.character_creator_attribution') IS NULL
+             OR (SELECT count(*) FROM pg_constraint WHERE conrelid='public.inventory_items'::regclass
+                 AND conname='inventory_items_owner_type_chk')<>0
+             OR (SELECT count(*) FROM public.inventory_items WHERE id='00000000-0000-0000-0000-000000009872')<>1
+             OR (SELECT count(*) FROM public.character_stock WHERE id='00000000-0000-0000-0000-000000009871')<>1
+             OR (SELECT secret FROM public.characters WHERE id='00000000-0000-0000-0000-000000009870')
+                 IS DISTINCT FROM 'TEST-GM-SECRET-UNCHANGED'
+            THEN RAISE EXCEPTION 'C3ATOMIC02 post-commit catalog/secret/RPC state drift'; END IF;
+            END \$c33proof\$;"
+          echo 'PASS C3ATOMIC02: original four candidates committed as ONE disposable transaction; existing merchant stock, character item and GM secret retained'
+      - name: Remove and verify disposable database
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          project="$RUNNER_TEMP/c33-atomic-db"
+          if test -d "$project"; then
+            cd "$project"
+            npx --yes supabase@2.120.0 stop --no-backup
+            test -z "$(docker ps -a --filter name=c33-atomic-four-stage-test --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-atomic-four-stage-test --format '{{.Name}}')"
+            cd "$RUNNER_TEMP"
+            rm -r "$project"
+          fi
+          rm -f "$RUNNER_TEMP/c33-atomic-disposable.sql"
+          echo 'PASS C3ATOMIC-CLEANUP: disposable services, volumes and generated bundle removed'
