@@ -2378,3 +2378,11 @@ The pinned T20 workflow searches PATH for google-chrome, chromium and chromium-b
 Next bounded task is to trace how the held browser scripts consume the exported Chromium path.
 
 Base ab746b02f1d26140eb6424c90eb91be1f511287d. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No browser launch or SQL execution.
+
+## 2026-12-06 Central — Agent B Cloud, held Chromium path consumers
+
+Both pinned T20 browser scripts read the exported Chromium path, require an absolute path and pass it to Playwright's executablePath option. The regression verifies the script blob IDs against the workflow pins and rejects a substituted launch argument. Runtime executable identity and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the held PDF browser script's executable selection.
+
+Base 0f6fe0013970f5a698a85f1e3cd4ce7134045786. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No browser launch or SQL execution.

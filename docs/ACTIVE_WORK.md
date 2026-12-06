@@ -1,3 +1,9 @@
+## 2026-12-06 Central — Agent B Cloud, held Chromium path consumers
+
+Both pinned T20 browser scripts read the exported Chromium path, require an absolute path and pass it to Playwright's executablePath option. The regression verifies the script blob IDs against the workflow pins and rejects a substituted launch argument. Runtime executable identity and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the held PDF browser script's executable selection.
+
 ## 2026-12-06 Central — Agent B Cloud, held Chromium executable selection
 
 The pinned T20 workflow searches PATH for google-chrome, chromium and chromium-browser in that order. It requires a nonempty result before running the held browser scripts. The regression rejects reordered lookup and a weakened missing-browser guard. The executable bytes and runtime browser behavior remain unverified. Required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.

@@ -1166,6 +1166,31 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => verifyHeldChromium(workflow.replace("exit 1; }\n          # C34-only", "true; }\n          # C34-only")),
    { code: 'ERR_ASSERTION' });
  console.log('Pinned held browser checks: ordered local Chromium lookup and missing-browser failure verified');
+ const heldBrowserScripts = [
+   ['verify_c33_creator_backstory_dom.mjs', '7b3a813d11d4b9e0fcd1ba8aef9d4e8463f58aa4', 'chrome'],
+   ['verify_c33_next_town_route.mjs', 'd19b134fdb4e4b58833fe339f918c027959eae02', 'e.C33_BROWSER_CHROME'],
+ ];
+ for (const [name, blob, executable] of heldBrowserScripts) {
+   assert.ok(commands.includes('scripts/browser/' + name + ' ' + blob));
+   const source = custodyGit(['show', commit + ':scripts/integration/c34/preserved/held345/scripts/browser/' + name]);
+   assert.equal(sha(source), blob, name);
+   if (executable === 'chrome') {
+     assert.match(source, /^const env=process\.env;$/m);
+     assert.match(source, /\bchrome=env\.C33_BROWSER_CHROME;/);
+     assert.match(source, /assert\.ok\(chrome&&path\.isAbsolute\(chrome\)/);
+   } else {
+     assert.match(source, /^const e=process\.env;$/m);
+     assert.match(source, /assert\.ok\(path\.isAbsolute\(e\.C33_BROWSER_CHROME\|\|""\)\)/);
+   }
+   const verifyLaunch = text => assert.deepEqual(
+     [...text.matchAll(/\bchromium\.launch\(\{executablePath:([^,]+),/g)].map(match => match[1]),
+     [executable],
+   );
+   verifyLaunch(source);
+   assert.throws(() => verifyLaunch(source.replace('executablePath:' + executable, 'executablePath:other')),
+     { code: 'ERR_ASSERTION' });
+ }
+ console.log('Pinned held scripts: exported Chromium path reaches both executablePath options');
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&
