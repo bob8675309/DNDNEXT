@@ -1267,6 +1267,31 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.deepEqual(collectIncludes(replayTargets), [], 'Unexpected nested Forge replay includes');
  console.log('Pinned Forge replay bootstrap: two Git-backed standalone includes and no nested includes');
 
+ const projectDir = '$RUNNER_TEMP/c34-original-joint';
+ const generatedEnv = '$RUNNER_TEMP/c34-local-env';
+ const envProducer = '(cd "' + projectDir + '" && npx --yes supabase@2.120.0 status -o env) > "' + generatedEnv + '"';
+ const envConsumer = 'source "' + generatedEnv + '"';
+ const verifyGeneratedSetup = lines => {
+   const config = lines.indexOf('cat > "' + projectDir + '/supabase/config.toml" <<\'TOML\'');
+   assert.ok(config >= 0, 'Missing generated config writer');
+   const start = lines.indexOf('cd "' + projectDir + '"', config + 1);
+   assert.ok(start > config && lines[start + 1]?.startsWith('npx --yes supabase@2.120.0 start '),
+     'Missing CLI startup in the generated config project');
+   const replay = lines.indexOf('-f ' + replayPath, start + 1);
+   assert.ok(replay > start, 'Missing Forge replay bootstrap');
+   assert.deepEqual(lines.slice(start + 1, replay).filter(line => line.includes(generatedEnv)),
+     [envProducer, envConsumer]);
+ };
+ verifyGeneratedSetup(commands);
+ assert.throws(() => verifyGeneratedSetup(commands.map(line => line === envConsumer ? 'source "$RUNNER_TEMP/other"' : line)),
+   { code: 'ERR_ASSERTION' });
+ assert.throws(() => verifyGeneratedSetup(commands.map(line => {
+   if (line === envProducer) return envConsumer;
+   if (line === envConsumer) return envProducer;
+   return line;
+ })), { code: 'ERR_ASSERTION' });
+ console.log('Pinned local setup: generated config and environment file relationships verified');
+
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.
  const inputLines = source => source.split(/\r?\n/).filter(line => /\binput\s*:/.test(line));

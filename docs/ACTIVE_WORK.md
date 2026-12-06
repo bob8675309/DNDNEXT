@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, generated setup inputs
+
+The pinned workflow writes a temporary Supabase configuration before starting the CLI from that project directory. It writes a separate environment file from CLI status and sources it before the Forge replay bootstrap. The regression rejects a changed source path and reversed producer and consumer commands. Generated runtime contents and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace which generated environment variable names the pinned Node runners consume.
+
 ## 2026-12-05 Central — Agent B Cloud, Forge replay bootstrap includes
 
 The pinned Forge replay bootstrap has two standalone includes. The regression checks their order, regular Git blob identities and absence of nested standalone includes. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

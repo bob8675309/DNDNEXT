@@ -2306,3 +2306,11 @@ The pinned Forge replay bootstrap has two standalone includes. The regression ch
 Next bounded task is to inventory generated file inputs in the pinned workflow's local setup step.
 
 Base dc6b78287065e0bc0c8c0d203d0106ad25305ec4. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, generated setup inputs
+
+The pinned workflow writes a temporary Supabase configuration before starting the CLI from that project directory. It writes a separate environment file from CLI status and sources it before the Forge replay bootstrap. The regression rejects a changed source path and reversed producer and consumer commands. Generated runtime contents and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace which generated environment variable names the pinned Node runners consume.
+
+Base 19d337c298200c226250393b089f392d576e55ec. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No CLI startup or SQL execution.
