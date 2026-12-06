@@ -4,13 +4,13 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-06T15:48:13Z | `aa8aa093cbc49bfd5c2cf2236a0d6019c1f05cbd` | `40abd4c5d33793c086e8a25ce617b2e2207eed65` | 7 |
+| 2026-12-06T17:14:25Z | `aa8aa093cbc49bfd5c2cf2236a0d6019c1f05cbd` | `ab9d725294ea98ed2fe879b59f6768a4c857e2d9` | 7 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
 | PR / title | Exact HEAD | Branch → base | Draft? | GitHub updated UTC |
 |---|---|---|---|---|
-| [#396 — C33/I2: preserve original four-stage atomic disposable rehearsal](https://github.com/bob8675309/DNDNEXT/pull/396) | `9ee2938bbc5173d4994ecaab2f8e3fda2e4694fe` | `integration/c33-original-atomic-rehearsal-20261206` → `main` | yes | 2026-12-06T15:46:48Z |
+| [#396 — C33/I2: preserve original four-stage atomic disposable rehearsal](https://github.com/bob8675309/DNDNEXT/pull/396) | `ab0aa6d6bd5177d4b1aa1a0e7aefbb046e8d91e0` | `integration/c33-original-atomic-rehearsal-20261206` → `main` | yes | 2026-12-06T17:13:05Z |
 | [#392 — docs: remove Codex daily cap and prioritize PR consolidation](https://github.com/bob8675309/DNDNEXT/pull/392) | `552b438d9357e04f98151356b303420c4ba6a51c` | `docs/codex-unrestricted-included-usage-20261127` → `main` | no | 2026-12-02T06:10:59Z |
 | [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `80ddea260c2857d1714d66776d4c3847113dd023` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-06T12:06:29Z |
 | [#345 — C3.3 research: unified secure NPC reader/GM secrets/creator backstory and centered Profile-first UI](https://github.com/bob8675309/DNDNEXT/pull/345) | `4f5f8ff7587aff1a68f21581ad68a4752789f54a` | `feature/c3-3-npc-secure-profile-candidate-20261107` → `main` | yes | 2026-11-09T06:21:50Z |

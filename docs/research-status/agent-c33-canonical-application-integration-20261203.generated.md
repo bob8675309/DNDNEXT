@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `40abd4c5d33793c086e8a25ce617b2e2207eed65` |
+| Exact source commit represented by this archive snapshot | `ab9d725294ea98ed2fe879b59f6768a4c857e2d9` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(integration): record authorized source merge 395 and retarget atomic rehearsal |
+| Last source commit title | docs(integration): record atomic rehearsal handoff repair and trusted CI hold |
 | Files changed relative to main | 117 (102 non-docs; 15 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
