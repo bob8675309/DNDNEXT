@@ -23,6 +23,9 @@ on:
       - 'utils/c33ManagerWrite.js'
       - 'utils/c34/*ProfileCandidate.mjs'
       - 'scripts/integration/c33-canonical/**'
+      - 'scripts/lib/5etoolsSpellMetadata.mjs'
+      - 'scripts/research/c33-class-feature-reference-candidate.mjs'
+      - 'scripts/research/test-c33-class-feature-reference-candidate.mjs'
       - 'scripts/test_p1_3_npc_profile_safe_local_auth.mjs'
       - 'scripts/fixtures/p1_3_npc_*'
       - 'sql/candidates/20261104_*'
@@ -60,6 +63,7 @@ jobs:
       - name: Verify original source contracts
         run: |
           node scripts/validate_p1_3_npc_profile_rls_source.mjs
+          node --test scripts/research/test-c33-class-feature-reference-candidate.mjs
           node --loader ./scripts/node_relative_js_loader.mjs scripts/integration/c33-canonical/verify-print-model.mjs
       - name: Install pinned browser tooling outside the repository
         run: npm install --prefix "$RUNNER_TEMP/c33-browser" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1

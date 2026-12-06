@@ -790,3 +790,9 @@ Branch `agent/c33-canonical-application-integration-20261203`, base `48ba7ffc14c
 **Next:** establish provenance for one authentic reviewed XPHB next-level row in the isolated review fixture. Blocked XP revocation, ambiguous replay, durable request identity and final award authority remain held.
 
 All six executable workflow jobs passed, including the original source reader matrix, both mounted Class jobs and the creation receipt comparison. [Executable run](https://github.com/bob8675309/DNDNEXT/actions/runs/47588196022)
+
+## 2026-12-05 Central — interactive takeover, Fighter source normalization candidate
+
+Primary branch base `d509e84591d7caf0311e7aefaf0a5586cba23c10`. Independently accepted the last original July review lifecycle using [signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/47588196022/job/145888106598). The two pinned public 5etools versions agree on the wrapped XPHB Fighter level-3 subclass reference. The original normalizer drops this wrapper in the bounded projection; a non-mounted research candidate preserves its source identity and subclass flag and adds name/level. Node 22 local 11/11 passed against the exact original Git blob. New source regression wired into the existing canonical application CI; exact-head CI pending at authoring. No importer, signed review fixture, production, map, agents or paid services changed. [Authority dossier](research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md)
+
+**Next:** verify exact-head CI, reconcile later August review and dependency source, establish reviewed catalogue provenance and then test positive readiness in isolation. Do not promote July history or the bounded public projection to current production authority. Existing XP and release holds remain.
