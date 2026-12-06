@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `22b657027c4bddc1ca52358b116e2793017dc4b1` |
+| Exact source commit represented by this archive snapshot | `c3b4097932005ecbe5736c326c5b664f790a0b6d` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): preserve privacy ACL in Forge timeout characterization |
-| Files changed relative to main | 119 (103 non-docs; 16 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit title | fix(c33): bound disposable player Forge acknowledgement to original signed intent |
+| Files changed relative to main | 123 (107 non-docs; 16 docs) |
+| Last source commit | 9 files (7 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,9 +18,14 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-forge-story.yml`
+- `components/NewNpcModalV3.js`
+- `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33-canonical/forge-timeout-characterization.mjs`
+- `scripts/integration/c33-canonical/forge-timeout-acknowledgement.mjs`
+- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
+- `scripts/integration/c33-canonical/test-forge-acknowledgement.mjs`
+- `utils/c33ForgeAcknowledgement.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -42,6 +47,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/PlayerCharacterProfilePanelUnified.js`
 - `components/c34/DiscoveredProgressionIntel.jsx`
 - `components/character/AdminCharacterPermissionsPanel.js`
+- `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
@@ -73,8 +79,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/forge-catalogue-import-witness.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-async.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
-- `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
-- … 69 more
+- … 73 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
