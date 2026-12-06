@@ -166,3 +166,36 @@ Executable `ae3e6065644fc059931fbfc6d256f095f727ff74` passed the new required `C
 CI confirmed definition MD5 `5f0da6cff0c2ea57cf344edd83a63516`, body SHA256 `27ca24e297996172bd69dc2f3cdcdc62c6e787a0d41c202b390384d17b8e610d`, volatile security definer, and search path `pg_catalog, public, private, auth`. Execute ACL remained `postgres=X/postgres`, `authenticated=X/postgres`, and `service_role=X/postgres`. Local reader tests passed 4/4 and syntax, whitespace, and handoff checks passed.
 
 All six executable workflow jobs passed, including original-J, canonical-next, the original reader RED/GREEN matrix, both mounted Class cases and creation receipt equivalence. [Executable run](https://github.com/bob8675309/DNDNEXT/actions/runs/47585073334)
+
+## 2026-12-05 Central — original earned level-up review and session lifecycle
+
+The genuine Forge composer now installs the exact `20260710_04_character_xp_level_up_review.sql` source (blob `81bce9bec9c59b3b673aeaada913cd054e4b74c7`) in place of the I1D reduced trigger-only session fixture. The retained I1D trigger fingerprint check still runs. The original session table, checked constraints, one-open partial unique index, RLS and table grants, public review RPCs and grants, and the invalid-session cancellation trigger come from that pinned source. The original manager predicate, XP writer and guarded reader stay in place. The separate reduced P1.3 and original-J fixtures retain their existing composition.
+
+The original `20260710_07_transactional_level_up_completion.sql` source (blob `4a39927c667fab9a2dd87ef1785aadb785e47d38`) is relevant follow-on evidence because it changes the readiness and completion contract. This witness uses the review-only July 04 `canComplete: false` contract. The mounted canonical Class view retains its read-only behavior. The earlier accepted I2J v5 completion evidence comes from a different composition.
+
+The Fighter's next-level row uses synthetic XPHB catalog data without reviewed import provenance. July 04 requires both XPHB class source and the `5etools_class_progression` provenance field on the next-level row. This test exercises the unreviewed result and the original required `hp_method` choice for the d10 Fighter, with fixed or roll options. It does not establish positive reviewed-catalog readiness.
+
+The first executable run stopped during genuine fixture installation and verified teardown. Source inspection identified an ordering dependency: PostgreSQL validates the public SQL manager wrapper when it is defined, while the prior genuine composer supplied its private predicate through a later overlay. The corrected composer installs the pinned private definition first and retains installation error annotations. The initial job's accessible check record reports the failed step and exit code, with no signed lifecycle test executed. [Initial fixture job](https://github.com/bob8675309/DNDNEXT/actions/runs/47587693960/job/145886505324)
+
+The second run installed the fixture and reached the session source preflight after the retained Class and XP checks. PostgreSQL reported the cross-column next-level check as `character_level_up_sessions_check`. The witness now expects that name and still checks the original `to_level = from_level + 1` expression. The assertion failure preceded the new signed lifecycle calls, and teardown passed. [Constraint assertion receipt](https://github.com/bob8675309/DNDNEXT/actions/runs/47587940757/job/145887312711)
+
+Executable `9d74a0edfbbaf805f64b63e370d4c42a3a902642` passed all nine signed review markers on the genuine Forge job, after all seven XP markers and the read-only Class checks. CI verified teardown of the temporary route, disposable database and Auth, source tree, containers and volumes. [Signed job 145888106598](https://github.com/bob8675309/DNDNEXT/actions/runs/47588196022/job/145888106598)
+
+| Installed original function | Definition MD5 |
+| --- | --- |
+| `public.can_manage_character_progression_v1(uuid)` | `6e2897d50654bf95333216113cfabc39` |
+| `public.get_character_level_up_review_v1(uuid)` | `98e6bc964a12807084563c62a32d314c` |
+| `public.begin_character_level_up_v1(uuid)` | `b9ab749b2d1b3cdcd6715c5b3f2bc970` |
+| `public.cancel_character_level_up_v1(uuid)` | `479ac867e1199409ae1390c3ca03070a` |
+| `private.cancel_invalid_level_up_session_v1()` | `f6dcf56f72091961d0e9958e86367dd1` |
+
+- `SOURCE` verified the pinned bodies, arguments, result types, volatility, definer settings, search paths, public execute grants, session constraints, RLS, one-open index, and original trigger timing. The XP writer retained definition MD5 `5f0da6cff0c2ea57cf344edd83a63516`.
+- `BELOW-THRESHOLD` proved there was no open session at 23 XP and begin returned `P0001` without writes.
+- `BEGIN` and `METADATA` checked the signed admin's +877 XP award and the owner's persisted level 2-to-3 review at the 900 XP threshold. The actor, XPHB/2024 source, current and next levels, catalog preview, original hit-point choice and unreviewed readiness status matched the source and database.
+- `REOPEN` kept the same open session and event count. Owner and editor received the persisted review. `ACL` verified inventory-only, unrelated and anonymous denial on read, begin and cancel, with unchanged state.
+- `CANCEL` verified explicit cancellation of the first session and its one event. `AUTO-CANCEL` verified a distinct second session closed after the signed admin corrected XP from 900 to 899. The trigger changed session status without adding a second cancellation event.
+- `PRESERVATION` verified five total events added across this stage: two XP changes, two starts and one explicit cancel. The Fighter remained level 2, pending became false, and both sessions remained cancelled. Original events, Sheet, Story, inventory, currency, spells, accounts, permissions and the Wizard matched their baselines.
+
+Local Node syntax, reader contract tests (4/4), whitespace and handoff validation passed. Positive reviewed metadata readiness and combat-control-only authority remain outside this fixture's evidence. Blocked XP revocation, ambiguous replay, permanent request identity, and final XP award authority remain held. Next engineering task is to establish custody and provenance for an authentic reviewed XPHB next-level row in a disposable review fixture.
+
+All six jobs passed on the executable commit: original-J, canonical-next, the source-complete reader matrix, both mounted Class jobs and the creation receipt comparison. [Executable workflow](https://github.com/bob8675309/DNDNEXT/actions/runs/47588196022)
