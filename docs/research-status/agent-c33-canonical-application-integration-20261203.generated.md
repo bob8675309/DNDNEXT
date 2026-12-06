@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `215f41eda29cb5f29eff085fc15efe906ac1e653` |
+| Exact source commit represented by this archive snapshot | `5c1e03ad560372e4556d04acfa8770fd081c91ab` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(c33): record exact-main I1C acceptance and merge review gate |
+| Last source commit title | docs(c33): record owner-approved I1C integration and documentation review |
 | Files changed relative to main | 124 (107 non-docs; 17 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_COORDINATED_CLIENT_DATABASE_CUTOVER_BOUNDARY_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
