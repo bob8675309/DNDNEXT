@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { verifyForgeLevelUpReview } from "./forge-level-up-review-witness.mjs";
 import { verifyForgeCatalogueImport } from "./forge-catalogue-import-witness.mjs";
 import { verifyHistoricalForgeReview } from "./forge-historical-review-witness.mjs";
+import { verifyRewardPersistenceResearch } from "./reward-persistence-research-witness.mjs";
 import { verifyForgeXpLostResponse } from "./forge-xp-lost-response.mjs";
 import { verifyForgeXp } from "./forge-xp-witness.mjs";
 import { verifyForgeProgression } from "./forge-progression-witness.mjs";
@@ -400,6 +401,7 @@ if (genuineForge) {
   await verifyHistoricalForgeReview({
     pg, uuid, fighter: forgeWitness.fighter, snapshot: forgeWitness.snapshot, owner, editor, admin,
   });
+  verifyRewardPersistenceResearch({pg, snapshot: forgeWitness.snapshot});
 }
 
 async function holdProgressionResponse(context, characterId) {

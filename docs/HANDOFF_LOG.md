@@ -832,3 +832,9 @@ Owner selected both per-character and divided XP pools, milestone authority equa
 Accepted `ddcf6b955b954d310cc6cf543a40aaa35777ca90`: [actual allocation job](https://github.com/bob8675309/DNDNEXT/actions/runs/47612156886/job/145964031915) 24/24 plus 14/14 metadata; three workflows green. Owner chooses separate modes, multiple queued milestones, real and campaign time, ordered split remainder. New isolated pure projection and 32 tests pin XP schedule, separate eligibility, pending queue capacity/order and nonmutating grant preview. Original review and completion require mode-aware transaction reconciliation. World clock hook distinguishes authoritative world_state from browser interpolation. No writer, application activation, production or world-map changes. CI pending. [Decisions](PROGRESSION_REWARD_AUTHORITY_DECISIONS.md)
 
 **Next:** inspect CI; settle switching/correction/clock failure behavior and design durable server authority. Existing release holds remain.
+
+## 2026-12-05 Central — campaign settings decisions and reward persistence research
+
+Accepted `3242532539298945e9bbabf5c49a20ac525dbafc`: [actual source tests](https://github.com/bob8675309/DNDNEXT/actions/runs/47612813970/job/145966096550) 32 milestone + 24 allocation + 14 metadata, three workflows green. Owner approves authorized managers changing mode, preservation of inactive balances/queue with open reviews resolved, unused milestone revocation, explicit missing world time. Added rollback-only private PG17 research schema and witness with request/recipient/entitlement/resolution constraints. No signed writer or actual mode switch, no production data or clock changes. [Decisions](PROGRESSION_REWARD_AUTHORITY_DECISIONS.md). CI pending.
+
+**Next:** verify actual storage witness, resolve dormant surplus/manager grants and design authoritative transaction. Existing release holds remain.
