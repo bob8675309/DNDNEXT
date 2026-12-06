@@ -42,7 +42,12 @@ writeFileSync(browser,
   'import { startCanonicalForge } from "./mount-forge-next.mjs";\n' +
   browserText.slice(0, start) +
   "  async start(draft) { return startCanonicalForge.call(this, draft); }\n\n" +
-  replaceOnce(browserText.slice(create), '        if(step==="Training"){', `        if (step === "Class") {
+  replaceOnce(replaceOnce(replaceOnce(browserText.slice(create),
+    '    if(!startingWarlock) installMountedLifecycleReads(this.sql);',
+    '    if(!startingWarlock && !this.characterizeTimeout) installMountedLifecycleReads(this.sql);'),
+    '    let response;\n    try{',
+    '    if(this.characterizeTimeout) return this.characterizeTimeout({modal,payload,story,stock});\n    let response;\n    try{'),
+    '        if(step==="Training"){', `        if (step === "Class") {
           await modal.locator('.npc-forge-class-guide[data-class-catalog-ready="true"]').waitFor();
           await page.locator('.unified-player-character-forge[data-forge-class-ready="true"]').waitFor({ state: "attached" });
         }
@@ -52,7 +57,8 @@ const lifecycleText = readFileSync(lifecycle, "utf8");
 const hook = '  console.log("PASS LIFE-01 ';
 writeFileSync(lifecycle,
   'import { verifyCanonicalForgeProfile, verifyCanonicalForgeReplay } from "../../browser/mount-forge-next.mjs";\n' +
-  replaceOnce(lifecycleText, hook, `  if (mounted) {
+  'import { characterizeCanonicalForgeTimeout } from "../../browser/forge-timeout-characterization.mjs";\n' +
+  replaceOnce(replaceOnce(lifecycleText, '  mounted?.verify();', '  mounted?.verify();\n  if (mounted) await characterizeCanonicalForgeTimeout({ mounted, sql, payload });'), hook, `  if (mounted) {
     await verifyCanonicalForgeReplay({ id, mountedRequest, rpc, creator, snapshot: () =>
       ({ counts: globalCounts(), character: canonical(id), creation: snapshotCreation(id), mirrors: mirrors() }) });
     await verifyCanonicalForgeProfile.call(mounted, { id, payload, story });
@@ -61,6 +67,7 @@ writeFileSync(lifecycle,
 
 for (const [name, destination] of [
   ["mount-forge-next.mjs", path.join(fixture, "scripts/browser/mount-forge-next.mjs")],
+  ["forge-timeout-characterization.mjs", path.join(fixture, "scripts/browser/forge-timeout-characterization.mjs")],
   ["ForgeFixturePage.jsx", path.join(application, "pages/__c33_canonical_forge.jsx")],
 ]) {
   copyFileSync(new URL(name, import.meta.url), destination, constants.COPYFILE_EXCL);

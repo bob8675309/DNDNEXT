@@ -126,7 +126,11 @@ jobs:
           export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_I1G_LOCAL_URL"
           export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
           export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          node --check scripts/integration/c33-canonical/forge-timeout-characterization.mjs
+          node --check scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs
           node scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs "$FIXTURE" "$GITHUB_WORKSPACE"
+          node --check "$FIXTURE/scripts/browser/verify_i2j_mounted_lifecycle.mjs"
+          node --check "$FIXTURE/scripts/integration/i2j/story_forge_lifecycle.mjs"
           route=pages/__c33_canonical_forge.jsx
           node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3174 > "$PROJECT/next.log" 2>&1 &
           next_pid=$!
@@ -142,6 +146,10 @@ jobs:
             grep -q "^PASS $marker" "$PROJECT/canonical-next.out"
           done
           grep -q 'LIFE-01 through LIFE-04 passed' "$PROJECT/canonical-next.out"
+          grep -q '^PASS C33-FORGE-TIMEOUT-CONTROL:' "$PROJECT/canonical-next.out"
+          grep -q '^RED C33-FORGE-TIMEOUT-CHANGED-STORY:' "$PROJECT/canonical-next.out"
+          grep -q '^OBSERVED C33-FORGE-TIMEOUT-CHARACTERIZATION:' "$PROJECT/canonical-next.out"
+          echo '::warning title=Forge timeout characterization::Expected RED recorded. Genuine changed Story rejection can be masked by current client timeout lookup. NOT runtime acceptance.'
           for marker in MOUNT-{01..05} STORY-J168-{01..03}; do
             grep -q "$marker passed" "$PROJECT/canonical-next.out"
           done
