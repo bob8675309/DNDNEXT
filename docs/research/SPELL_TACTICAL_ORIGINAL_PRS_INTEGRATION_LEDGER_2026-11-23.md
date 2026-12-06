@@ -416,3 +416,9 @@ The archived attack helper (blob f70585c121d55211945e42034d60d623f610a699) rejec
 ### Ranged weapon denial order
 
 Historical equipped case 120 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) expects the melee-or-unarmed error, an available reaction, and target HP of 20. It leaves combat-log cardinality, window state, and request-row cleanup unverified. The archived helper (blob f70585c121d55211945e42034d60d623f610a699) explicitly rejects a ranged profile before checking weapon reach or calling the attack-roll helper. The offline test preserves that order.
+
+### Equipped melee reach boundary
+
+The archived attack helper (blob f70585c121d55211945e42034d60d623f610a699) uses the equipped profile's reach, defaults to five feet when that field is null, and rejects distances strictly greater than the selected reach before rolling. The offline test preserves the comparison and its position.
+
+Historical equipped case 124 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) uses the reach-tagged weapon and asserts a successful attack at five feet. Its competing request exercises the resolved-window denial. Acceptance at the extended reach boundary and denial beyond it remain open in this signed fixture.

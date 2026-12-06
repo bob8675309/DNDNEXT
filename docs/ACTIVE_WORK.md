@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C equipped melee reach.** The archived helper checks profile reach before rolling. Case 124 exercises a five-foot attack. Next, trace how the original profile derives reach from the weapon property.
+
 > **December 5, 2026 Central | Agent C ranged opportunity attack.** The archived helper rejects ranged profiles before checking reach or rolling. Next, trace the original melee reach denial and check its fixture coverage.
 
 > **December 5, 2026 Central | Agent C equipped-weapon denial.** Case 119 checks reaction availability, HP and combat logging. Request cleanup remains open. Next, trace the ranged-weapon denial relative to the attack roll.

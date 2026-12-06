@@ -947,3 +947,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at fb914fafbe3575aba788ffb95c00c69806dd2258 with passing source contract, docs, and preservation CI.
 - Pinned the ranged-profile denial before reach validation and the attack roll. Node.js v22.23.5 passed 70 offline tests. Case 120 leaves combat-log cardinality, window state, and request rollback open.
 - Next, trace the original melee reach denial and check its fixture coverage.
+
+## December 5, 2026 Central | Agent C equipped melee reach
+
+- Started at 43eaf4e5ca370e4c40bf9cebfb287429ec4e4c92 with passing source contract, docs, and preservation CI.
+- Pinned the strict distance comparison and five-foot fallback before the attack roll. Node.js v22.23.5 passed 71 offline tests. Case 124 leaves extended-reach boundary behavior open.
+- Next, trace how the original profile derives reach from the weapon property.

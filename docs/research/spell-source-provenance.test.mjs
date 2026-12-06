@@ -1113,3 +1113,14 @@ test('the archived opportunity attack rejects a ranged profile before reach vali
   assert.ok(attack.indexOf("v_reach:=coalesce((v_profile->>'reachFt')::integer,5)") > denialPosition);
   assert.ok(attack.indexOf('v_attack_roll:=private.encounter_resolve_attack_roll_v1(') > denialPosition);
 });
+
+test('the archived equipped attack uses profile reach and rejects distances above it before rolling', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const attack = source.slice(source.lastIndexOf('v_profile:=public.encounter_weapon_profile_internal_v1('));
+  const reachGuard = /v_reach:=coalesce\(\(v_profile->>'reachFt'\)::integer,5\);\s*if v_dist_ft>v_reach then raise exception 'Target is beyond the selected weapon reach'; end if;/;
+  const guardPosition = attack.search(reachGuard);
+  assert.ok(guardPosition >= 0, 'Expected the profile reach, five-foot fallback, and strict distance comparison');
+  assert.ok(attack.indexOf('v_attack_roll:=private.encounter_resolve_attack_roll_v1(') > guardPosition);
+});
