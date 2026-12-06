@@ -1,3 +1,9 @@
+## 2026-12-06 Central — Agent B Cloud, held PDF executable inputs
+
+The held PDF script uses pdftotext and pdftoppm, supplied by the pinned workflow's Poppler install and PATH checks. The source regression verifies the held script blob and rejects a dynamic executable substitution. Installed Poppler bytes and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to bind the held PDF script's direct JavaScript imports to historical Git and lockfile entries.
+
 ## 2026-12-06 Central — Agent B Cloud, held Chromium path consumers
 
 Both pinned T20 browser scripts read the exported Chromium path, require an absolute path and pass it to Playwright's executablePath option. The regression verifies the script blob IDs against the workflow pins and rejects a substituted launch argument. Runtime executable identity and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

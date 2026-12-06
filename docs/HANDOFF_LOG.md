@@ -2386,3 +2386,11 @@ Both pinned T20 browser scripts read the exported Chromium path, require an abso
 Next bounded task is to trace the held PDF browser script's executable selection.
 
 Base 0f6fe0013970f5a698a85f1e3cd4ce7134045786. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No browser launch or SQL execution.
+
+## 2026-12-06 Central — Agent B Cloud, held PDF executable inputs
+
+The held PDF script uses pdftotext and pdftoppm, supplied by the pinned workflow's Poppler install and PATH checks. The source regression verifies the held script blob and rejects a dynamic executable substitution. Installed Poppler bytes and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to bind the held PDF script's direct JavaScript imports to historical Git and lockfile entries.
+
+Base d86d9357561c1d3d5470d0f40a98da54086abc32. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation, PDF rendering or SQL execution.

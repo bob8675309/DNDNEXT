@@ -1191,6 +1191,30 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      { code: 'ERR_ASSERTION' });
  }
  console.log('Pinned held scripts: exported Chromium path reaches both executablePath options');
+ const pdfScript = 'scripts/browser/verify_c33_npc_pdf_visual.mjs';
+ const pdfBlob = '1ee0f29a5c017906f2029eff25a9b1c1b88c5760';
+ assert.ok(commands.includes(pdfScript + ' ' + pdfBlob));
+ const pdfSource = custodyGit(['show', commit + ':scripts/integration/c34/preserved/held345/' + pdfScript]);
+ assert.equal(sha(pdfSource), pdfBlob, pdfScript);
+ const verifyPdfTools = source => {
+   assert.deepEqual([...source.matchAll(/\bexecFileSync\(\s*(?:"([^"]+)"\s*,)?/g)].map(match => match[1]),
+     ['pdftotext', 'pdftoppm']);
+   assert.doesNotMatch(source, /\b(?:C33_BROWSER_CHROME|chromium\.launch)\b/);
+ };
+ verifyPdfTools(pdfSource);
+ assert.throws(() => verifyPdfTools(pdfSource.replace('execFileSync("pdftoppm",', 'execFileSync(tool,')),
+   { code: 'ERR_ASSERTION' });
+ const pdfStep = commands.indexOf('- name: T20 render original #345 public, GM and dense official PDF pages (synthetic data only)');
+ assert.ok(pdfStep >= 0);
+ const pdfEnd = commands.findIndex((line, index) => index > pdfStep && line.startsWith('- name: '));
+ assert.ok(pdfEnd > pdfStep);
+ const pdfCommands = commands.slice(pdfStep, pdfEnd);
+ const pdfInvocation = pdfCommands.indexOf('node ' + pdfScript + ')');
+ const popplerInstall = pdfCommands.indexOf('sudo apt-get install -y -qq poppler-utils');
+ assert.ok(popplerInstall >= 0 && pdfInvocation > popplerInstall);
+ assert.deepEqual(pdfCommands.slice(popplerInstall + 1, popplerInstall + 3),
+   ['command -v pdftotext', 'command -v pdftoppm']);
+ console.log('Pinned held PDF check: Poppler executable names traced from workflow to script');
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&
