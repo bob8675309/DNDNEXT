@@ -466,3 +466,7 @@ The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) selects
 ### Target-turn start and roll eligibility
 
 The archived turn-start trigger (blob 0ba767d67b2ff08e1e0046cdd7b803471ba2a419) skips a null or unchanged active participant. For target-turn start effects on the incoming participant, it logs expiry and deletes rows with one tick left, then decrements rows with more than one tick. This removes final-tick effects from the archived roll helper's positive-counter selection while leaving decremented effects eligible. The offline check pins the trigger order. The archived turn-expiry race fixture seeds source-turn start effects. It leaves the target-turn start boundary unverified at runtime.
+
+### Source-turn expiry and speed refresh
+
+The archived turn-start trigger (blob 0ba767d67b2ff08e1e0046cdd7b803471ba2a419) selects final-tick effects by the incoming source participant, deletes the effect, and recomputes the affected participant's speed from canonical speed and remaining timed penalties, with a floor of zero. The offline check pins deletion before recalculation and the affected participant as the update target. The positive control in the archived race script (blob 374f59ebcdb186aa1bb2b6591557013a62127c69) asserts effect removal, one expiry log entry, and the incoming active participant. It leaves the resulting speed unverified.

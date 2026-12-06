@@ -1019,3 +1019,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at a3444ab729807ebf48422de0fc3ad83d75c5ab78 with passing source contract, docs, and preservation CI.
 - Pinned incoming-target scoping and final-tick deletion before decrement. Node.js v22.23.5 passed 82 offline tests.
 - Next, compare source-turn expiry and movement speed refresh.
+
+## December 6, 2026 Central | Agent C source-turn speed refresh
+
+- Started at 3ff449839818699c09d10a288cd1a0c5bcc1a529 with passing source contract, docs, and preservation CI.
+- Pinned effect deletion before the affected participant's speed refresh. Node.js v22.23.5 passed 83 offline tests. The archived race assertion leaves the resulting speed open.
+- Next, trace how the speed helper combines remaining timed penalties.

@@ -1239,3 +1239,10 @@ test('the archived target-turn trigger expires the final tick before decrementin
   const decrement = /update public\.encounter_timed_effects set remaining_target_turn_starts=remaining_target_turn_starts-1,[^;]+where encounter_id=new\.id and expiry_trigger='target_turn_start' and participant_id=new\.active_participant_id and remaining_target_turn_starts>1;/;
   assert.ok(source.search(decrement) > expiry.index, 'Expected longer effects to decrement after expiry');
 });
+
+test('the archived source-turn trigger refreshes the affected participant speed after deleting the effect', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /expiry_trigger='source_turn_start' and source_participant_id=new\.active_participant_id and remaining_target_turn_starts=1 for update loop\s*delete from public\.encounter_timed_effects where id=v_fx\.id;\s*select greatest\(0,public\.encounter_canonical_speed_ft_v1\(p\.character_id\)-private\.encounter_timed_speed_penalty_ft_v1\(p\.id\)\) into v_speed from public\.encounter_participants p where p\.id=v_fx\.participant_id;\s*update public\.encounter_participants set speed_ft=v_speed,[^;]+where id=v_fx\.participant_id;/);
+});
