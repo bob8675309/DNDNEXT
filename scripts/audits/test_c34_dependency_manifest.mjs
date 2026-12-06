@@ -1313,18 +1313,24 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  console.log('Pinned local setup: both runner key aliases trace to ANON_KEY; URLs are literal loopback values');
 
  const postgresGuards = { PGHOST: '127.0.0.1', PGPORT: '54322', PGDATABASE: 'postgres', PGUSER: 'postgres' };
- const verifyPostgresDeclarations = source => {
+ const confirmationValue = 'DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY';
+ const confirmationKeys = ['DNDNEXT_I1C_LOCAL_CONFIRM', 'DNDNEXT_C34_LOCAL_CONFIRM'];
+ const jobGuards = { ...postgresGuards, ...Object.fromEntries(confirmationKeys.map(key => [key, confirmationValue])) };
+ const verifyJobDeclarations = source => {
    const jobEnv = /^  signed-real-original-research:\r?\n[\s\S]*?^    env:\r?\n([\s\S]*?)^    steps:/m.exec(source);
    assert.ok(jobEnv, 'Missing signed job environment');
-   for (const [key, value] of Object.entries(postgresGuards)) {
+   for (const [key, value] of Object.entries(jobGuards)) {
      const declarations = jobEnv[1].split(/\r?\n/).filter(line => line.startsWith('      ' + key + ':'));
      assert.deepEqual(declarations, ['      ' + key + ': ' + (/^\d/.test(value) ? "'" + value + "'" : value)]);
    }
  };
- verifyPostgresDeclarations(workflow);
- assert.throws(() => verifyPostgresDeclarations(workflow.replace("PGPORT: '54322'", "PGPORT: '54323'")),
+ verifyJobDeclarations(workflow);
+ assert.throws(() => verifyJobDeclarations(workflow.replace("PGPORT: '54322'", "PGPORT: '54323'")),
    { code: 'ERR_ASSERTION' });
- for (const source of [forgeSource, runnerSource]) {
+ assert.throws(() => verifyJobDeclarations(workflow.replace(
+   confirmationKeys[0] + ': ' + confirmationValue, confirmationKeys[0] + ': OTHER_VALUE')),
+ { code: 'ERR_ASSERTION' });
+ for (const [index, source] of [forgeSource, runnerSource].entries()) {
    const guard = /Object\.entries\(\{([\s\S]*?)\}\)\) assert\.equal\(env\[key\],value,/.exec(source);
    assert.ok(guard, 'Missing runner environment assertion');
    const entries = Object.fromEntries([...guard[1].matchAll(/\b(PG[A-Z]+):"([^"]+)"/g)]
@@ -1334,8 +1340,11 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      entries.PGUSER = 'postgres';
    }
    assert.deepEqual(entries, postgresGuards);
+   const confirmations = [...guard[1].matchAll(/\b(DNDNEXT_[A-Z0-9_]+_LOCAL_CONFIRM):"([^"]+)"/g)]
+     .map(([, key, value]) => [key, value]);
+   assert.deepEqual(confirmations, [[confirmationKeys[index], confirmationValue]]);
  }
- console.log('Pinned runners: four PostgreSQL guards agree with signed job declarations');
+ console.log('Pinned runners: four PostgreSQL guards and both disposable confirmations agree with signed job declarations');
 
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.

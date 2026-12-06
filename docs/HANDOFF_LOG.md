@@ -2330,3 +2330,11 @@ The pinned signed job declares the same PostgreSQL host, port, database and user
 Next bounded task is to trace the disposable confirmation variables to the signed workflow declarations.
 
 Base a0a58d45db56b8768ea02444f368805cbfdff87f. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL or generated environment file execution.
+
+## 2026-12-06 Central — Agent B Cloud, disposable runner confirmations
+
+The pinned signed job supplies each Node runner's disposable confirmation name and value. The source regression verifies both runner assertions and rejects a changed job declaration. Effective runtime environment and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check whether the pinned workflow ties its disposable PostgreSQL port and major version to the generated Supabase configuration.
+
+Base 9b54fd3c2cb77572afc5a16d5615716e31f11e48. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL or generated environment file execution.

@@ -1,3 +1,9 @@
+## 2026-12-06 Central — Agent B Cloud, disposable runner confirmations
+
+The pinned signed job supplies each Node runner's disposable confirmation name and value. The source regression verifies both runner assertions and rejects a changed job declaration. Effective runtime environment and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check whether the pinned workflow ties its disposable PostgreSQL port and major version to the generated Supabase configuration.
+
 ## 2026-12-05 Central — Agent B Cloud, PostgreSQL environment guards
 
 The pinned signed job declares the same PostgreSQL host, port, database and user required by both Node runners. The source regression rejects a substituted job port. Effective runtime environment and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
