@@ -1096,6 +1096,34 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => verifyRootInstall(workflow.replace('run: npm ci --ignore-scripts', 'run: npm install --ignore-scripts')),
    { code: 'ERR_ASSERTION' });
  console.log('Pinned workflow: root npm ci tied to historical checkout and lockfile blobs');
+ const heldCommit = '4f5f8ff7587aff1a68f21581ad68a4752789f54a';
+ const verifyHeldInstall = source => {
+   const lines = source.split(/\r?\n/);
+   const checkout = lines.indexOf('      - name: Checkout original #345 browser app at pinned historical commit');
+   const install = lines.indexOf('      - name: Install held app and local-only Chromium tooling separately');
+   assert.ok(checkout >= 0 && install > checkout);
+   assert.deepEqual(lines.slice(checkout + 1, checkout + 6), [
+     '        uses: actions/checkout@v4',
+     '        with:',
+     '          ref: ' + heldCommit,
+     '          path: held345',
+     '          persist-credentials: false',
+   ]);
+   assert.ok(lines.slice(checkout, install).includes(
+     '          test "$(git -C held345 rev-parse HEAD)" = ' + heldCommit));
+   assert.deepEqual(lines.slice(install + 1, install + 5), [
+     '        shell: bash',
+     '        run: |',
+     '          set -euo pipefail',
+     '          (cd held345 && npm ci --ignore-scripts --no-audit --no-fund)',
+   ]);
+ };
+ verifyHeldInstall(workflow);
+ assert.throws(() => verifyHeldInstall(workflow.replace('ref: ' + heldCommit, 'ref: main')),
+   { code: 'ERR_ASSERTION' });
+ assert.throws(() => verifyHeldInstall(workflow.replace('(cd held345 && npm ci', '(cd . && npm ci')),
+   { code: 'ERR_ASSERTION' });
+ console.log('Pinned workflow: held browser checkout identity and separate npm ci verified');
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&

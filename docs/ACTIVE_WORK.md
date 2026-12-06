@@ -1,3 +1,9 @@
+## 2026-12-06 Central — Agent B Cloud, held browser npm provenance
+
+The regression verifies the pinned held browser ref, its HEAD check, and npm ci in the separate checkout. It rejects a changed ref or install directory. A read-only GitHub tree lookup for 4f5f8ff7587aff1a68f21581ad68a4752789f54a independently confirmed that its root package.json and package-lock.json blob IDs match the historical root npm pins already checked by the suite. The held commit is absent locally, so that lookup is separate from the offline regression. Runtime installation and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the pinned workflow's separate Chromium tooling install for non-lockfile inputs.
+
 ## 2026-12-06 Central — Agent B Cloud, npm install provenance
 
 The pinned workflow and npm inputs resolve at the same historical commit. The source regression verifies that the first npm ci uses the default checkout root and disables lifecycle scripts. It rejects a relocated checkout or npm install substitution. Runtime installation and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.

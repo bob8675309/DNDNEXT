@@ -2354,3 +2354,11 @@ The pinned workflow and npm inputs resolve at the same historical commit. The so
 Next bounded task is to verify the separate held browser checkout and its npm lockfile provenance.
 
 Base 18c840f3a8fffbb3e83d30fdcf9b67bd86a42abd. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.
+
+## 2026-12-06 Central — Agent B Cloud, held browser npm provenance
+
+The regression verifies the pinned held browser ref, its HEAD check, and npm ci in the separate checkout. It rejects a changed ref or install directory. A read-only GitHub tree lookup for 4f5f8ff7587aff1a68f21581ad68a4752789f54a independently confirmed that its root package.json and package-lock.json blob IDs match the historical root npm pins already checked by the suite. The held commit is absent locally, so that lookup is separate from the offline regression. Runtime installation and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to check the pinned workflow's separate Chromium tooling install for non-lockfile inputs.
+
+Base 78a2a7fa7c34c524b53844e6a3d54e8be22b20b4. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.
