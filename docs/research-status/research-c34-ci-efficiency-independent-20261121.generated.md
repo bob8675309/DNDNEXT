@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `78a2a7fa7c34c524b53844e6a3d54e8be22b20b4` |
+| Exact source commit represented by this archive snapshot | `bc80888db60237a16cd97ec71edf9124c7d73036` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): trace pinned root npm install provenance |
+| Last source commit title | test(ci): verify pinned held browser install provenance |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
