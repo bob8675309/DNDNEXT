@@ -124,3 +124,5 @@ The successful signed check at `d6ef1ed5d504102447acc12c0548d7f0f84c84fe` publis
 - `items_catalog`: `description` and `weight_lb`.
 
 The diagnostic did not report `inventory_items.equip_slot`, `inventory_items.updated_at`, or `class_catalog.raw_payload` as missing. The column query cannot distinguish a missing relation from a relation missing each queried column. Verify relation presence before choosing additive DDL, and preserve the existing commerce catalog rows and constraints. The check did not invoke the original creator with the guard active. [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/47621399619/job/145993070588)
+
+The read-only diagnostic now publishes sorted `missingRelations` and `missingColumns` lists. The column list covers existing relations only, so an absent table is reported once. The signed result for this revised diagnostic is pending.

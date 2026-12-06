@@ -1,3 +1,5 @@
+> Split the P18 schema notice into absent relations and missing columns on existing relations. Next, read both lists from the exact-head signed annotation before choosing fixture DDL. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
 > Verified nine missing Forge fixture columns in the signed P18 annotation. Next, add a disposable schema preflight that distinguishes absent relations from present relations with missing columns before any setup changes. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 > Published the schema receipt as a GitHub check annotation for API access. Next, read the exact-head signed check annotation before selecting fixture changes. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)

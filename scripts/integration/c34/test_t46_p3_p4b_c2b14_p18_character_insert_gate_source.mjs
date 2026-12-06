@@ -103,13 +103,15 @@ test("P18 signed original RED precedes separately verified guarded GREEN and P16
  console.log("PASS P18-SIGNED-SOURCE: genuine JWT user-vs-manager deny, original P16+P17 order, own in-fixture restoration and local opt-in");
 });
 
-test("P18 schema diagnostic reports missing fixture columns after the guard installs",()=>{
- const start=signed.indexOf("const missingForgeColumns=");
+test("P18 schema diagnostic distinguishes missing relations and columns after the guard installs",()=>{
+ const start=signed.indexOf("const forgeSchemaGaps=");
  const end=signed.indexOf("const forgeSchemaReceipt=",start);
  assert.ok(start>signed.indexOf("PASS P18-GUARD-LOCAL") && end>start);
  const diagnostic=signed.slice(start,end);
  assert.match(diagnostic,/LEFT JOIN information_schema.columns/);
  assert.match(diagnostic,/WHERE c.column_name IS NULL/);
+ assert.ok(diagnostic.includes("to_regclass('public.'||r.table_name) IS NULL"));
+ assert.ok(diagnostic.includes("r.table_name NOT IN (SELECT table_name FROM missing_relations)"));
  for(const column of [
   "('inventory_items','quantity')","('items_catalog','description')",
   "('items_catalog','weight_lb')","('character_currency','copper_value')"

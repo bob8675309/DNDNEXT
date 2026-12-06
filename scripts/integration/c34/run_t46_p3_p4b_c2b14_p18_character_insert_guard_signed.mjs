@@ -84,7 +84,7 @@ export async function runC34B14P18CharacterInsertGuardSigned({env,sql,q,lit,role
   console.log("PASS P18-GUARD-LOCAL: P18 signed guard added only after original P16, original RLS/grants untouched");
 
   // Record the known schema dependencies before attempting a separate creator case.
-  const missingForgeColumns=JSON.parse(sql(`
+  const forgeSchemaGaps=JSON.parse(sql(`
    WITH required(table_name,column_name) AS (VALUES
     ('inventory_items','quantity'),('inventory_items','equip_slot'),
     ('inventory_items','updated_at'),('class_catalog','raw_payload'),
@@ -93,16 +93,26 @@ export async function runC34B14P18CharacterInsertGuardSigned({env,sql,q,lit,role
     ('character_currency','character_id'),('character_currency','copper_value'),
     ('character_currency','source_breakdown'),('character_currency','updated_at'),
     ('character_currency','updated_by')
+   ), missing_relations AS (
+    SELECT DISTINCT r.table_name
+    FROM required r
+    WHERE to_regclass('public.'||r.table_name) IS NULL
    )
-   SELECT coalesce(json_agg(r.table_name||'.'||r.column_name
-     ORDER BY r.table_name,r.column_name),'[]'::json)::text
-   FROM required r
-   LEFT JOIN information_schema.columns c
-     ON c.table_schema='public' AND c.table_name=r.table_name
-     AND c.column_name=r.column_name
-   WHERE c.column_name IS NULL
+   SELECT json_build_object(
+    'missingRelations',ARRAY(SELECT table_name FROM missing_relations ORDER BY table_name),
+    'missingColumns',ARRAY(
+     SELECT r.table_name||'.'||r.column_name
+     FROM required r
+     LEFT JOIN information_schema.columns c
+       ON c.table_schema='public' AND c.table_name=r.table_name
+       AND c.column_name=r.column_name
+     WHERE c.column_name IS NULL
+       AND r.table_name NOT IN (SELECT table_name FROM missing_relations)
+     ORDER BY r.table_name,r.column_name
+    )
+   )::text
   `));
-  const forgeSchemaReceipt="P18-FORGE-SCHEMA: missing="+JSON.stringify(missingForgeColumns);
+  const forgeSchemaReceipt="P18-FORGE-SCHEMA: "+JSON.stringify(forgeSchemaGaps);
   console.log("::notice title=P18 disposable Forge schema::"+forgeSchemaReceipt);
   if(env.GITHUB_STEP_SUMMARY){
    fs.appendFileSync(env.GITHUB_STEP_SUMMARY,"## P18 disposable Forge schema\n\n"+
