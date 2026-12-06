@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `bff9565b616bbcb1048d4a1651a048a2db677396` |
+| Exact source commit represented by this archive snapshot | `8e0e0270e68a7bb0b46a5de9527c27e0bf6090b6` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(c33): route to authorized shared Profile compatibility draft |
+| Last source commit title | docs(c33): record exact signed Story actor-switch RED and GREEN |
 | Files changed relative to main | 124 (107 non-docs; 17 docs) |
 | Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
