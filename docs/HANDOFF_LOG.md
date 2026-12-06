@@ -953,3 +953,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 43eaf4e5ca370e4c40bf9cebfb287429ec4e4c92 with passing source contract, docs, and preservation CI.
 - Pinned the strict distance comparison and five-foot fallback before the attack roll. Node.js v22.23.5 passed 71 offline tests. Case 124 leaves extended-reach boundary behavior open.
 - Next, trace how the original profile derives reach from the weapon property.
+
+## December 5, 2026 Central | Agent C weapon profile reach
+
+- Started at 0c58ef4f100b5b4cde95d5bc9c3e29a4b981e6d3 with passing source contract, docs, and preservation CI.
+- Pinned the archived five-foot default, Reach property mapping, and reachFt output. Node.js v22.23.5 passed 72 offline tests. Signed extended-reach coverage remains open.
+- Next, trace how the profile distinguishes thrown weapon range from melee reach.

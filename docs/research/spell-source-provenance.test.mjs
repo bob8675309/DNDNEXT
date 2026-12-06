@@ -1124,3 +1124,12 @@ test('the archived equipped attack uses profile reach and rejects distances abov
   assert.ok(guardPosition >= 0, 'Expected the profile reach, five-foot fallback, and strict distance comparison');
   assert.ok(attack.indexOf('v_attack_roll:=private.encounter_resolve_attack_roll_v1(') > guardPosition);
 });
+
+test('the archived weapon profile derives reach from the property array', () => {
+  const profile = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_weapon_profile_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(profile, /v_reach integer := 5;/);
+  assert.match(profile, /if exists\(select 1 from jsonb_array_elements_text\(case when jsonb_typeof\(v_payload->'property'\)='array' then v_payload->'property' else '\[\]'::jsonb end\) p\(value\) where split_part\(value,'\|',1\)='R'\) then v_reach:=10; end if;/);
+  assert.match(profile, /return jsonb_build_object\([^;]*'reachFt',v_reach,/);
+});

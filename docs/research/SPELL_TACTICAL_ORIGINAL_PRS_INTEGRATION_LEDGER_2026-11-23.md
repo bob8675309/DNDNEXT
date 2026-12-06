@@ -422,3 +422,7 @@ Historical equipped case 120 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) exp
 The archived attack helper (blob f70585c121d55211945e42034d60d623f610a699) uses the equipped profile's reach, defaults to five feet when that field is null, and rejects distances strictly greater than the selected reach before rolling. The offline test preserves the comparison and its position.
 
 Historical equipped case 124 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) uses the reach-tagged weapon and asserts a successful attack at five feet. Its competing request exercises the resolved-window denial. Acceptance at the extended reach boundary and denial beyond it remain open in this signed fixture.
+
+### Weapon profile Reach property
+
+The archived profile (blob 3ecea17f0ed8cad43554a1c416f2adb48a048888) initializes reach to five feet and treats a missing or non-array property field as an empty array. An array element whose first pipe-delimited field is exactly `R` sets reach to ten feet. The profile exposes that value as `reachFt`, which the archived opportunity-attack helper consumes. The offline test pins that mapping. Historical case 124 records a successful attack at five feet and leaves the derived ten-foot value and the extended boundary unverified at runtime.

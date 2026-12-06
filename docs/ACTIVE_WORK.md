@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C weapon profile reach.** The archived profile maps the R property to ten feet. Next, trace how the profile distinguishes thrown weapon range from melee reach.
+
 > **December 5, 2026 Central | Agent C equipped melee reach.** The archived helper checks profile reach before rolling. Case 124 exercises a five-foot attack. Next, trace how the original profile derives reach from the weapon property.
 
 > **December 5, 2026 Central | Agent C ranged opportunity attack.** The archived helper rejects ranged profiles before checking reach or rolling. Next, trace the original melee reach denial and check its fixture coverage.
