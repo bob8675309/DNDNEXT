@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `6e295339c80aa047e004df02622773be28ac925f` |
+| Exact source commit represented by this archive snapshot | `4d653e9e81ffc1bb7e3b985e3f824f7af3c8d38a` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(c33): record signed I1C acceptance and coordinated client cutover boundary |
+| Last source commit title | docs(c33): record restored trusted CI and exact source merge gates |
 | Files changed relative to main | 124 (107 non-docs; 17 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
