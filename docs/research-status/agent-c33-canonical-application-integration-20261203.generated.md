@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a21d6852717f2b0fb7c6d84cd0a2ef8e9b07f81e` |
+| Exact source commit represented by this archive snapshot | `608b76dafe91c99c9d42bcfaa67b0cb00be71a8e` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Verify original earned level-up review on disposable Forge characters |
+| Last source commit title | Install the original review manager before its SQL wrapper |
 | Files changed relative to main | 102 (89 non-docs; 13 docs) |
-| Last source commit | 5 files (5 non-docs; 0 authored docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,10 +18,7 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-forge-story.yml`
-- `scripts/integration/c33-canonical/forge-level-up-review-witness.mjs`
-- `scripts/integration/c33-canonical/forge-xp-witness.mjs`
 - `scripts/integration/c33-canonical/install-forge-progression-reader.mjs`
-- `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
 
 ## Research-branch change inventory versus main
 
