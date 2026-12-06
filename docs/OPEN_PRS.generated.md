@@ -4,12 +4,13 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-06T08:43:48Z | `28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a` | `4420def25775d86cffbe98a7ceb3fef5fd5da19e` | 7 |
+| 2026-12-06T08:47:21Z | `28b11e4dc13b5fb7a1a257f350b70e87cbb0c73a` | `5d2f27b8926e4bb39ec3f4240b5feca9b6c05410` | 8 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
 | PR / title | Exact HEAD | Branch → base | Draft? | GitHub updated UTC |
 |---|---|---|---|---|
+| [#396 — C33/I2: preserve original four-stage atomic rehearsal (stacked on #395)](https://github.com/bob8675309/DNDNEXT/pull/396) | `9ee2938bbc5173d4994ecaab2f8e3fda2e4694fe` | `integration/c33-original-atomic-rehearsal-20261206` → `integration/c33-original-privacy-source-20261206` | yes | 2026-12-06T08:46:05Z |
 | [#395 — C33/I2: extract original privacy source and signed acceptance on clean main (research only)](https://github.com/bob8675309/DNDNEXT/pull/395) | `bde2e44021e3fdddff7caaa620d43e447bb478ff` | `integration/c33-original-privacy-source-20261206` → `main` | yes | 2026-12-06T08:18:56Z |
 | [#392 — docs: remove Codex daily cap and prioritize PR consolidation](https://github.com/bob8675309/DNDNEXT/pull/392) | `552b438d9357e04f98151356b303420c4ba6a51c` | `docs/codex-unrestricted-included-usage-20261127` → `main` | no | 2026-12-02T06:10:59Z |
 | [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `eb9e7c27817a8862e6c1f979761999984ad2a863` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-06T08:02:10Z |
