@@ -2504,3 +2504,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Verified the signed P18 summary-producing job passed and pinned the diagnostic source contract. Next, read the signed run summary through an authorized GitHub session before selecting fixture changes. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 - Published the schema receipt as a GitHub check annotation for API access. Next, read the exact-head signed check annotation before selecting fixture changes. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
+- Verified nine missing Forge fixture columns in the signed P18 annotation. Next, add a disposable schema preflight that distinguishes absent relations from present relations with missing columns before any setup changes. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)

@@ -113,3 +113,14 @@ The signed browser step containing the diagnostic passed at `8d2c8073edc8cf87d53
 The summary-producing signed job succeeded at `2eea27db8ab987df8e3e7aacaaeb5fa2c583a39f`. The raw log endpoint still returned HTTP 403 and the unsigned page did not expose the schema receipt. The new source assertion checks that the diagnostic runs after guard installation, retains key dependencies, and uses the same receipt for the log and summary. The actual missing-column list remains unverified. [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/47611468865/job/145961886996)
 
 The signed runner now emits the same schema receipt as a GitHub notice annotation, in addition to the job summary. This makes the fixed list of missing fixture columns available through the check-run annotations API if GitHub retains the notice. The exact-head annotation is pending. No creator or fixture schema changes are included.
+
+### Signed P18 schema diagnostic result
+
+The successful signed check at `d6ef1ed5d504102447acc12c0548d7f0f84c84fe` published nine missing columns after P18 guard installation.
+
+- `character_currency`: `character_id`, `copper_value`, `source_breakdown`, `updated_at`, and `updated_by`.
+- `character_option_catalog`: `metadata`.
+- `inventory_items`: `quantity`.
+- `items_catalog`: `description` and `weight_lb`.
+
+The diagnostic did not report `inventory_items.equip_slot`, `inventory_items.updated_at`, or `class_catalog.raw_payload` as missing. The column query cannot distinguish a missing relation from a relation missing each queried column. Verify relation presence before choosing additive DDL, and preserve the existing commerce catalog rows and constraints. The check did not invoke the original creator with the guard active. [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/47621399619/job/145993070588)
