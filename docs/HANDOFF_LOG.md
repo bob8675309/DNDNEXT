@@ -1001,3 +1001,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 307664ead0e3fd376c60a0884ac95b56a6a6b58b with passing source contract, docs, and preservation CI.
 - Pinned the consumed effect ID and distinct source, attacker, and target fields. Node.js v22.23.5 passed 79 offline tests.
 - Next, trace the equivalent Vicious Mockery participant mapping.
+
+## December 6, 2026 Central | Agent C Vicious Mockery log identity
+
+- Started at 4420def25775d86cffbe98a7ceb3fef5fd5da19e with passing source contract, docs, and preservation CI.
+- Pinned the effect source, affected attacker, and attack target mapping. Node.js v22.23.5 passed 80 offline tests.
+- Next, trace how the helper selects one effect when several are eligible.

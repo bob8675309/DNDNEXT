@@ -454,3 +454,7 @@ The historical roll script (blob ae9551a67adc98004cfee594ffe0d86e28202651) check
 ### Guiding Bolt consumption log identity
 
 The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) records the consumed effect ID and separates the effect's source participant from the attacker and target in the log detail. The event's actor column uses the effect source. The offline test preserves this mapping. The historical signed roll script (blob ae9551a67adc98004cfee594ffe0d86e28202651) counts consumption events, leaving those field values unverified.
+
+### Vicious Mockery consumption log identity
+
+The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) reads Vicious Mockery from the attacker. The consumption event uses the effect source as its actor and the affected attacker as its event target. Its JSON detail includes the consumed effect ID and separately records the target of the attack. The offline test preserves the mapping. Historical signed case 108 (blob ae9551a67adc98004cfee594ffe0d86e28202651) checks one consumed event and the resulting disadvantage. The values stored in the log fields remain unverified in that case.

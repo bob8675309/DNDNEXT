@@ -1204,3 +1204,15 @@ test('the archived Guiding Bolt consumption log preserves effect and participant
   assert.match(event[0], /v_e\.turn_index,v_adv_effect_source,v_t\.id,'effect_consumed'/);
   assert.match(event[0], /'effectId',v_adv_effect_id,'effectKey','guiding_bolt_next_attack_advantage',\s*'sourceParticipantId',v_adv_effect_source,'attackerParticipantId',v_a\.id,\s*'targetParticipantId',v_t\.id/);
 });
+
+test('the archived Vicious Mockery consumption event targets the affected attacker', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /where fx\.participant_id=v_a\.id\s+and fx\.effect_key='vicious_mockery_next_attack_disadvantage'/);
+  assert.match(source, /v_dis_effect_id:=v_dis_fx\.id;\s*v_dis_effect_source:=v_dis_fx\.source_participant_id;/);
+  const event = source.match(/if found and v_dis_effect_id is not null then\s*insert into public\.encounter_combat_log\([\s\S]*?\);\s*end if;/);
+  assert.ok(event, 'Expected a Vicious Mockery consumption log insert');
+  assert.match(event[0], /v_e\.turn_index,v_dis_effect_source,v_a\.id,'effect_consumed'/);
+  assert.match(event[0], /'effectId',v_dis_effect_id,'effectKey','vicious_mockery_next_attack_disadvantage',\s*'sourceParticipantId',v_dis_effect_source,'attackerParticipantId',v_a\.id,\s*'targetParticipantId',v_t\.id/);
+});
