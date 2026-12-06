@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `306b3256d976b09c5373c23812e880372d41d557` |
+| Exact source commit represented by this archive snapshot | `22b657027c4bddc1ca52358b116e2793017dc4b1` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): characterize genuine Forge timeout recovery and changed Story RED |
+| Last source commit title | test(c33): preserve privacy ACL in Forge timeout characterization |
 | Files changed relative to main | 119 (103 non-docs; 16 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -21,7 +21,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `scripts/integration/c33-canonical/forge-timeout-characterization.mjs`
-- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 
 ## Research-branch change inventory versus main
 
