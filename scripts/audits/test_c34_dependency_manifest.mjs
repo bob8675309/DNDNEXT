@@ -1345,6 +1345,21 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    assert.deepEqual(confirmations, [[confirmationKeys[index], confirmationValue]]);
  }
  console.log('Pinned runners: four PostgreSQL guards and both disposable confirmations agree with signed job declarations');
+ const verifyGeneratedDbConfig = lines => {
+   const writer = lines.indexOf('cat > "' + projectDir + '/supabase/config.toml" <<\'TOML\'');
+   const end = lines.indexOf('TOML', writer + 1);
+   assert.ok(writer >= 0 && end > writer, 'Missing generated TOML block');
+   const toml = lines.slice(writer + 1, end);
+   assert.equal(toml.filter(line => line === '[db]').length, 1);
+   const db = toml.slice(toml.indexOf('[db]') + 1).join('\n').split(/^\[/m)[0].trim().split('\n');
+   assert.deepEqual(db, ['port = ' + postgresGuards.PGPORT, 'major_version = 17']);
+ };
+ verifyGeneratedDbConfig(commands);
+ for (const [original, changed] of [['port = 54322', 'port = 54323'], ['major_version = 17', 'major_version = 16']]) {
+   assert.throws(() => verifyGeneratedDbConfig(commands.map(line => line === original ? changed : line)),
+     { code: 'ERR_ASSERTION' });
+ }
+ console.log('Pinned generated Supabase database config: guarded PostgreSQL port and major version 17 verified');
 
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.

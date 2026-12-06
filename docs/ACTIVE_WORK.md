@@ -1,3 +1,9 @@
+## 2026-12-06 Central — Agent B Cloud, generated database configuration
+
+The pinned workflow generates a Supabase database configuration with the same port as both runner guards and requests PostgreSQL major version 17. The regression rejects a changed port or major version. Effective runtime configuration and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the signed workflow's npm install command to the pinned lockfile and checkout.
+
 ## 2026-12-06 Central — Agent B Cloud, disposable runner confirmations
 
 The pinned signed job supplies each Node runner's disposable confirmation name and value. The source regression verifies both runner assertions and rejects a changed job declaration. Effective runtime environment and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.

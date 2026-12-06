@@ -2338,3 +2338,11 @@ The pinned signed job supplies each Node runner's disposable confirmation name a
 Next bounded task is to check whether the pinned workflow ties its disposable PostgreSQL port and major version to the generated Supabase configuration.
 
 Base 9b54fd3c2cb77572afc5a16d5615716e31f11e48. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL or generated environment file execution.
+
+## 2026-12-06 Central — Agent B Cloud, generated database configuration
+
+The pinned workflow generates a Supabase database configuration with the same port as both runner guards and requests PostgreSQL major version 17. The regression rejects a changed port or major version. Effective runtime configuration and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the signed workflow's npm install command to the pinned lockfile and checkout.
+
+Base 200b15a6201f859d6a16d310bd3d1ee31adbae71. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No service startup or SQL execution.
