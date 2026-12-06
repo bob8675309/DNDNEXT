@@ -4,14 +4,13 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-06T20:05:59Z | `aa8aa093cbc49bfd5c2cf2236a0d6019c1f05cbd` | `4d653e9e81ffc1bb7e3b985e3f824f7af3c8d38a` | 8 |
+| 2026-12-06T20:13:19Z | `555218ea421b4dd4cc1eb544a3dd6f01e7d745af` | `2835d874e7611cecff01789e25ab62e580859764` | 7 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
 | PR / title | Exact HEAD | Branch → base | Draft? | GitHub updated UTC |
 |---|---|---|---|---|
-| [#397 — C33: preserve original I1C complete Story intent and signed rehearsal (held)](https://github.com/bob8675309/DNDNEXT/pull/397) | `98bc91c4e72405eaebbeb3ed9dd9d465d152e6db` | `integration/c33-original-i1c-story-intent-20261206` → `integration/c33-original-atomic-rehearsal-20261206` | yes | 2026-12-06T19:44:18Z |
-| [#396 — C33/I2: preserve original four-stage atomic disposable rehearsal](https://github.com/bob8675309/DNDNEXT/pull/396) | `ab0aa6d6bd5177d4b1aa1a0e7aefbb046e8d91e0` | `integration/c33-original-atomic-rehearsal-20261206` → `main` | yes | 2026-12-06T19:44:16Z |
+| [#397 — C33: preserve original I1C complete Story intent and signed rehearsal (held)](https://github.com/bob8675309/DNDNEXT/pull/397) | `4e52e97cdc89ffb5f5cb276f535a4c0ec9c976fc` | `integration/c33-original-i1c-story-intent-20261206` → `main` | yes | 2026-12-06T20:11:55Z |
 | [#392 — docs: remove Codex daily cap and prioritize PR consolidation](https://github.com/bob8675309/DNDNEXT/pull/392) | `552b438d9357e04f98151356b303420c4ba6a51c` | `docs/codex-unrestricted-included-usage-20261127` → `main` | no | 2026-12-02T06:10:59Z |
 | [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `80ddea260c2857d1714d66776d4c3847113dd023` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-06T12:06:29Z |
 | [#345 — C3.3 research: unified secure NPC reader/GM secrets/creator backstory and centered Profile-first UI](https://github.com/bob8675309/DNDNEXT/pull/345) | `4f5f8ff7587aff1a68f21581ad68a4752789f54a` | `feature/c3-3-npc-secure-profile-candidate-20261107` → `main` | yes | 2026-11-09T06:21:50Z |
