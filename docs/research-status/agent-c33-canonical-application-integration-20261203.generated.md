@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `531bb5b04a794ad28aef3774b3d5db2c0bf21d92` |
+| Exact source commit represented by this archive snapshot | `0301122b5daa214aa530a15526ba165d57910293` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(progression): cover complete Fighter reference sequence and pin review dependencies |
-| Files changed relative to main | 104 (91 non-docs; 13 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit title | test(progression): exercise original controlled catalogue import on genuine Forge fixture |
+| Files changed relative to main | 106 (93 non-docs; 13 docs) |
+| Last source commit | 9 files (6 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,9 +17,14 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-c33-canonical-application.yml`
+- `.github/workflows/validate-c33-canonical-forge-story.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
+- `scripts/integration/c33-canonical/forge-catalogue-import-witness.mjs`
+- `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
+- `scripts/research/c33-fighter-source-projection.mjs`
 - `scripts/research/test-c33-class-feature-reference-candidate.mjs`
 
 ## Research-branch change inventory versus main
@@ -67,14 +72,14 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
 - `scripts/integration/c33-canonical/forge-browser-request-policy.mjs`
+- `scripts/integration/c33-canonical/forge-catalogue-import-witness.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-async.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-browser.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
 - `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
 - `scripts/integration/c33-canonical/forge-level-up-review-witness.mjs`
-- `scripts/integration/c33-canonical/forge-progression-witness.mjs`
-- … 54 more
+- … 56 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
