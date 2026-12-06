@@ -106,10 +106,17 @@ async function observeTimeout({ browser, sql, mode, modal, payload, story, stock
       error: document.querySelector(".npc-forge-error")?.textContent || "",
     }));
     assert.ok(Date.now() - submittedAt >= 12000, "UI result was not observed on timeout path");
-    assert.equal(reads.length, 1, "Expected exactly one actual nonce-only recovery read");
-    assert.equal(reads[0].status(), 200);
-    const row = await reads[0].json();
-    assert.equal(Array.isArray(row) ? row[0]?.id : row?.id, id);
+    // The original privacy fixture intentionally grants a limited column
+    // projection, excluding the nonce used in the recovery filter. Do not
+    // expand ACLs to make the old lookup succeed.
+    assert.equal(sql("SELECT has_column_privilege('authenticated','public.characters','creation_request_id','SELECT')"), "f");
+    assert.equal(reads.length, 2, "Both existing recovery attempts must be observed");
+    for (const read of reads) {
+      assert.equal(read.status(), 403, "Expected actual PostgREST column privilege denial");
+      assert.equal((await read.json()).code, "42501");
+    }
+    assert.equal(outcome.created, null, "A denied lookup cannot confirm creation");
+    assert.match(outcome.error, /taking longer than expected.*safely retry/i);
     assert.equal(snapshot(sql), before, "Recovery changed durable state");
     const browserResponse = page.waitForResponse(response =>
       response.url() === endpoint && response.request().method() === "POST", { timeout: 10000 });
@@ -120,12 +127,15 @@ async function observeTimeout({ browser, sql, mode, modal, payload, story, stock
     assert.deepEqual(browser.errors, []);
     assert.deepEqual(browser.offsite, []);
     assert.deepEqual(browser.transportErrors, []);
-    assert.deepEqual(browser.failedReads, mode === "identical" ? [] : ["400 /rest/v1/rpc/" + rpcName]);
-    assert.equal(outcome.created?.id, id, "Nonce-only recovery did not report the expected current behavior: " + outcome.error);
-    assert.equal(outcome.error, "");
+    assert.deepEqual(browser.failedReads, [
+      "403 /rest/v1/characters", "403 /rest/v1/characters",
+      ...(mode === "identical" ? [] : ["400 /rest/v1/rpc/" + rpcName]),
+    ]);
+    assert.equal(snapshot(sql), before, "Late genuine response changed durable state");
+    assert.equal(await page.evaluate(() => window.i2jMounted.created ?? null), null);
     console.log(mode === "identical"
-      ? "PASS C33-FORGE-TIMEOUT-CONTROL: genuine identical replay withheld, original ID recovered, durable state unchanged"
-      : "RED C33-FORGE-TIMEOUT-CHANGED-STORY: genuine server 22023 withheld, nonce-only lookup reported success; durable state unchanged");
+      ? "RED C33-FORGE-TIMEOUT-CONTROL: genuine identical replay committed, two denied nonce reads, UI cannot recover; durable state unchanged"
+      : "RED C33-FORGE-TIMEOUT-CHANGED-STORY: genuine server 22023 withheld, two denied nonce reads, UI reports generic retry instead of actual conflict; durable state unchanged");
     return { data: id, request: actual, error: null };
   } finally {
     resume();
@@ -163,5 +173,5 @@ export async function characterizeCanonicalForgeTimeout({ mounted, sql, payload 
       await browser.close();
     }
   }
-  console.log("OBSERVED C33-FORGE-TIMEOUT-CHARACTERIZATION: control and expected RED reproduced; NOT runtime acceptance");
+  console.log("OBSERVED C33-FORGE-TIMEOUT-CHARACTERIZATION: both privacy-compatible recovery RED cases reproduced; NOT runtime acceptance");
 }

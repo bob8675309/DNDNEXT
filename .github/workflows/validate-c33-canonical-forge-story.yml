@@ -146,10 +146,10 @@ jobs:
             grep -q "^PASS $marker" "$PROJECT/canonical-next.out"
           done
           grep -q 'LIFE-01 through LIFE-04 passed' "$PROJECT/canonical-next.out"
-          grep -q '^PASS C33-FORGE-TIMEOUT-CONTROL:' "$PROJECT/canonical-next.out"
+          grep -q '^RED C33-FORGE-TIMEOUT-CONTROL:' "$PROJECT/canonical-next.out"
           grep -q '^RED C33-FORGE-TIMEOUT-CHANGED-STORY:' "$PROJECT/canonical-next.out"
           grep -q '^OBSERVED C33-FORGE-TIMEOUT-CHARACTERIZATION:' "$PROJECT/canonical-next.out"
-          echo '::warning title=Forge timeout characterization::Expected RED recorded. Genuine changed Story rejection can be masked by current client timeout lookup. NOT runtime acceptance.'
+          echo '::warning title=Forge timeout characterization::Expected RED recorded. Current nonce lookup is denied under source-shaped privacy ACL; committed replay and changed intent both produce generic retry. NOT runtime acceptance.'
           for marker in MOUNT-{01..05} STORY-J168-{01..03}; do
             grep -q "$marker passed" "$PROJECT/canonical-next.out"
           done
