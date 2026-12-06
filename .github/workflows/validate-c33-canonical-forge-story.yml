@@ -333,7 +333,11 @@ jobs:
             test "$(git rev-parse FETCH_HEAD)" = "$pin"
             mkdir "$PROJECT/forge-source"
             git archive "$pin" | tar -x -C "$PROJECT/forge-source"
-            node scripts/integration/c33-canonical/install-forge-progression-reader.mjs "$PROJECT/forge-source"
+            if ! node scripts/integration/c33-canonical/install-forge-progression-reader.mjs "$PROJECT/forge-source" 2>&1 | tee "$PROJECT/install.out"; then
+              diagnostic="$(awk '/ERROR:|AssertionError|Error:/{ print }' "$PROJECT/install.out" | tail -8 | tr '\n' '|' | cut -c1-1200)"
+              echo "::error title=Genuine Forge fixture installation::$diagnostic"
+              exit 1
+            fi
           else
             node scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs
             node scripts/integration/c33-canonical/install-progression-reader-profile-fixture.mjs

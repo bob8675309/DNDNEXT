@@ -55,6 +55,11 @@ const equipment = readPinned("scripts/fixtures/i1d_forge_story_inventory_setup_p
   "fff1f4e507ec7446ff760d3cde3eba80eace0153");
 const review = readPinned("sql/20260710_04_character_xp_level_up_review.sql",
   "81bce9bec9c59b3b673aeaada913cd054e4b74c7", process.cwd());
+const manager = foundation.match(/create or replace function private\.can_manage_character_progression_v1\([^]*?\$\$;/i);
+assert.ok(manager, "Original review manager predicate missing");
+// PostgreSQL validates the SQL-language public manager wrapper at creation.
+// Install its original private dependency before loading the review source.
+pg(manager[0]);
 const equipmentWithOriginalTables = replaceOnce(equipment,
   "\\i scripts/fixtures/forge_materializer_local_auth_extension_pg17.sql",
   replaceOnce(extension, "ALTER TABLE public.class_catalog\n  ADD COLUMN raw_payload jsonb NOT NULL DEFAULT '{}'::jsonb;\n", ""));
