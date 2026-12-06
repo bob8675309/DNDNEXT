@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `38571b1f255c3f28388b549a962166dfe21e4b16` |
+| Exact source commit represented by this archive snapshot | `8d2c8073edc8cf87d535f1e9233f43f08ad55e7a` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): trace inventory schema at P18 entry |
+| Last source commit title | test(c34): report Forge schema gaps in disposable P18 run |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,6 +20,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md`
+- `scripts/integration/c34/run_t46_p3_p4b_c2b14_p18_character_insert_guard_signed.mjs`
 
 ## Research-branch change inventory versus main
 
