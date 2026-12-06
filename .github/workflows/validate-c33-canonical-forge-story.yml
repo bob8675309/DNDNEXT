@@ -363,6 +363,13 @@ jobs:
             for marker in DENIAL EDITOR THRESHOLD CONCURRENT REPEAT ADMIN LOST-RESPONSE; do
               grep -q "^PASS C33-FORGE-XP-$marker " "$PROJECT/mounted.out"
             done
+            for marker in SOURCE BELOW-THRESHOLD BEGIN METADATA REOPEN ACL CANCEL AUTO-CANCEL PRESERVATION; do
+              grep -q "^PASS C33-FORGE-REVIEW-$marker " "$PROJECT/mounted.out"
+            done
+            review_source="$(grep '^SOURCE C33-FORGE-REVIEW ' "$PROJECT/mounted.out")"
+            echo "::notice title=Original level-up review authority::$review_source"
+            grep '^PASS C33-FORGE-REVIEW-' "$PROJECT/mounted.out" |
+              sed 's/^/::notice title=Signed level-up review::/'
             xp_source="$(grep '^SOURCE C33-FORGE-XP ' "$PROJECT/mounted.out")"
             echo "::notice title=Original XP authority::$xp_source"
             echo '::notice title=Signed XP witnesses::Editor award, threshold, denies, concurrent awards, identical legitimate awards, and admin zero floor passed.'

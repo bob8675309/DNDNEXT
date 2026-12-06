@@ -53,8 +53,15 @@ const extension = readPinned("scripts/fixtures/forge_materializer_local_auth_ext
   "dad4f97a1a9ba8a2ed99b8ba8b6ac6cdd534103e");
 const equipment = readPinned("scripts/fixtures/i1d_forge_story_inventory_setup_pg17.sql",
   "fff1f4e507ec7446ff760d3cde3eba80eace0153");
-pg(replaceOnce(equipment, "\\i scripts/fixtures/forge_materializer_local_auth_extension_pg17.sql",
-  replaceOnce(extension, "ALTER TABLE public.class_catalog\n  ADD COLUMN raw_payload jsonb NOT NULL DEFAULT '{}'::jsonb;\n", "")));
+const review = readPinned("sql/20260710_04_character_xp_level_up_review.sql",
+  "81bce9bec9c59b3b673aeaada913cd054e4b74c7", process.cwd());
+const equipmentWithOriginalTables = replaceOnce(equipment,
+  "\\i scripts/fixtures/forge_materializer_local_auth_extension_pg17.sql",
+  replaceOnce(extension, "ALTER TABLE public.class_catalog\n  ADD COLUMN raw_payload jsonb NOT NULL DEFAULT '{}'::jsonb;\n", ""));
+// Install the full July session table and its review authority in place of
+// the reduced trigger-only fixture. The retained I1D trigger check still runs.
+pg(replaceOnce(equipmentWithOriginalTables,
+  "\\i scripts/fixtures/c33_forge_original_levelup_cancel_local_pg17.sql", review + "\n"));
 
 const overlay = execFileSync(process.execPath, [
   "scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs", "--print-forge-reader-overlay",

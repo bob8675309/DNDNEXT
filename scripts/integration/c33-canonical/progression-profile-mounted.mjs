@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
+import { verifyForgeLevelUpReview } from "./forge-level-up-review-witness.mjs";
 import { verifyForgeXpLostResponse } from "./forge-xp-lost-response.mjs";
 import { verifyForgeXp } from "./forge-xp-witness.mjs";
 import { verifyForgeProgression } from "./forge-progression-witness.mjs";
@@ -381,12 +382,15 @@ try {
 }
 
 if (genuineForge) {
-  await verifyForgeXp({
+  const admin = await verifyForgeXp({
     pg, uuid, q, fighter: forgeWitness.fighter, snapshot: forgeWitness.snapshot,
     owner, editor, inventory, outsider, makeAccount, api,
   });
   await verifyForgeXpLostResponse({
     pg, uuid, fighter: forgeWitness.fighter, snapshot: forgeWitness.snapshot, editor, owner,
+  });
+  await verifyForgeLevelUpReview({
+    pg, uuid, fighter: forgeWitness.fighter, snapshot: forgeWitness.snapshot, owner, editor, admin, inventory, outsider, api,
   });
 }
 

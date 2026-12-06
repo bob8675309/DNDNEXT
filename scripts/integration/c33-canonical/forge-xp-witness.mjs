@@ -136,4 +136,5 @@ export async function verifyForgeXp({ pg, uuid, q, fighter, snapshot, owner, edi
   assert.equal(data.events.filter(event => event.event_type === "xp_changed").length, 7);
   assert.equal(data.events.find(event => event.event_type === "player_character_created").id, fighter.events[0].id);
   console.log("PASS C33-FORGE-XP-ADMIN lowercase admin floored XP to zero, cleared pending, preserved level and all protected data");
+  return admin;
 }
