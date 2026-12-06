@@ -215,3 +215,24 @@ The isolated `scripts/research/c33-class-feature-reference-candidate.mjs` enrich
 The July review acceptance cannot establish positive current readiness: public August 12 and 15 migrations explicitly add source preference, spell metadata, unsupported and persistent-choice delta checks. Reconciliation of the applicable later original definition and helper dependencies remains held; do not install July as a substitute for that authority. The raw source projections above do not identify which historical import batch was reviewed or establish production catalogue parity. No private source/fingerprints transferred; no hosted SQL, protected gameplay edits, merge, deployment or paid invocation.
 
 **Next:** independently inspect exact-head CI and establish source-authentic later review/helper composition and a complete reviewed disposable next-level row before testing positive readiness. Do not apply the isolated candidate to the catalogue importer or stamp a synthetic row as reviewed. XP award authority, durable request identity, blocked revocation, ambiguous replay and restoration remain explicit release holds.
+
+## 2026-12-05 Central — full Fighter reference regression and later review source custody
+
+Prior executable `24a6e342cad5a5b1c1927538c641b169b849e1e9` is accepted: [canonical application run](https://github.com/bob8675309/DNDNEXT/actions/runs/47589801975) both jobs succeeded; [actual signed-profile job](https://github.com/bob8675309/DNDNEXT/actions/runs/47589801975/job/145893255693) records 11 tests, 11 pass, 0 fail. Tactical preservation and docs runs also succeeded. This is source candidate acceptance, not an importer cutover.
+
+Both pinned upstream public Fighter projections now compared through level 20; the six fields (name, source, edition, hit die, proficiencies, feature references) match. There are 27 references: 22 ordinary strings and five object-wrapped subclass references at levels 3, 7, 10, 15 and 18. The original normalizer's omission is therefore not confined to initial subclass selection. The additive tests assert all 20 groups, exact per-level counts, original reference ordering and preservation of all five subclass-acquisition flags; the existing 11 tests remain. A third test pins public review and dependency sources, and checks the review's direct call inventory and the preferred-class view/base-gap dependencies. No SQL is emitted or installed by these tests. The complete mechanical reference projection is not a complete reviewed class import, and carries no import provenance stamp.
+
+Read-only recovered-source comparison (no private definitions or private fingerprints transferred): the August 15 public review body matches the recovered body under token comparison ignoring formatting/comments and normalizing unquoted identifier case, with quoted tokens retained. Exact byte identity and installed definition/ACL parity are not claimed.
+
+| Direct dependency | Public historical source | Body comparison |
+| --- | --- | --- |
+| `private.can_manage_character_progression_v1` | July 02 foundation | Exact |
+| `private.highest_spell_level_from_slots_v1` | July 07 completion | Exact |
+| `private.level_has_feature_v1` | July 07 completion | Exact |
+| `private.unsupported_level_choice_features_v1` | August 19 spell access | Exact |
+| `public.is_preferred_class_version_v1` | July 11 canonical catalogues | Exact |
+| `private.level_up_persistent_choice_gaps_v1` | August 27 and earlier variants | **Unresolved; token mismatch** |
+
+The recovered persistent-choice wrapper depends on the base helper. Its recovered base helper body matches the August 27 public base modulo whitespace (not exact-byte proof). Reviewed public definitions in August 13, 17, 18, 19, 26 and 27 and a reduced historical fixture did not establish wrapper parity. The reduced Fighter-only stub must not be substituted for the original authority. Preferred-class authority further depends on the security-invoker view and source priority function; verify transitive sources and ACL before composition. No positive readiness, authentic prior import batch, current production schema or completion acceptance is claimed.
+
+**Next:** exact-head CI for the three additional tests; then resolve the outstanding wrapper and transitive dependencies with approved source custody and establish a reviewed disposable import. Preserve all existing XP, review, restoration and production holds. No hosted SQL, gameplay modifications, paid services, agent changes, merge or deployment.
