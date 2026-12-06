@@ -2492,3 +2492,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Verified that the joint fixture lacks the P16 consent prerequisites. Next, check which original creator dependencies are already available in the P18 fixture. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 - Traced the P18 fixture to the original creator bootstrap and isolated the equipment setup dependency. Next, compare the original materializer fixture’s schema requirements with the P18 inventory fixture. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
+- Mapped the equipment extension table collisions and original write columns. Next, trace the final B14 inventory schema at P18 entry to verify the remaining dependency set. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
