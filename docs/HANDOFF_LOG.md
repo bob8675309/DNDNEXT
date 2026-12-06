@@ -983,3 +983,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at b44f33b7e1829466814ff2111052f24a9f255267 with passing source contract, docs, and preservation CI.
 - Pinned the archived base-disadvantage cancellation and single-roll path. Node.js v22.23.5 passed 76 offline tests. Case 109 covers the Vicious Mockery path.
 - Next, trace whether cancellation changes when the timed effect is consumed.
+
+## December 6, 2026 Central | Agent C Guiding Bolt consumption
+
+- Started at f5e2c5c39b275e7d0536acc80ef8ade8e9205d8b with passing source contract, docs, and preservation CI.
+- Pinned effect deletion before cancellation and the response's independent consumption flag. Node.js v22.23.5 passed 77 offline tests.
+- Next, check the historical replay case for explicit effect-log cardinality.

@@ -442,3 +442,7 @@ The archived ordinary weapon attack (blob 184387647eb2cd0391fac90afe1d119b946aa2
 ### Guiding Bolt cancellation against base disadvantage
 
 The archived shared roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) combines base disadvantage and Vicious Mockery with boolean OR. When Guiding Bolt advantage coincides with either cause, both effective flags are false and the helper uses the first d20 without a second roll. The offline check pins the source logic. Historical signed case 109 (blob ae9551a67adc98004cfee594ffe0d86e28202651) checks Guiding Bolt and Vicious Mockery cancellation. Cancellation driven solely by the ordinary attack's Dodge or long-range input remains unverified in signed testing.
+
+### Guiding Bolt effect consumption before cancellation
+
+The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) deletes the selected Guiding Bolt effect when found, before calculating cancellation. The response derives consumption from the captured effect ID and reports cancellation independently. The offline test pins this order. Signed case 109 (blob ae9551a67adc98004cfee594ffe0d86e28202651) verifies consumption with Vicious Mockery cancellation. Consumption when only Dodge or long range cancels the advantage remains unverified in signed testing.

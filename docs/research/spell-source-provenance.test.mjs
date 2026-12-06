@@ -1176,3 +1176,11 @@ test('the archived attack-roll helper cancels Guiding Bolt advantage against bas
   assert.match(source, /if v_effective_advantage or v_effective_disadvantage then v_roll2:=floor\(random\(\)\*20\)::integer\+1; end if;/);
   assert.match(source, /when v_effective_disadvantage then least\(v_roll1,v_roll2\)\s*else v_roll1/);
 });
+
+test('the archived roll helper consumes Guiding Bolt before computing cancellation', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /if found then\s*v_advantage:=true;\s*v_adv_effect_id:=v_adv_fx\.id;\s*v_adv_effect_source:=v_adv_fx\.source_participant_id;\s*delete from public\.encounter_timed_effects where id=v_adv_fx\.id;\s*end if;[\s\S]*?v_canceled:=v_advantage and v_any_disadvantage;/);
+  assert.match(source, /'advantageCanceledByDisadvantage',v_canceled,\s*'guidingBoltEffectConsumed',v_adv_effect_id is not null,'guidingBoltEffectId',v_adv_effect_id/);
+});
