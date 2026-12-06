@@ -15,8 +15,10 @@ function parseSnapshot({mode,level,xp,pendingMilestones}) {
   if (typeof xp!=="string"||!/^(?:0|[1-9][0-9]{0,18})$/.test(xp)||BigInt(xp)>MAX_BIGINT) {
     throw new TypeError("XP must be a nonnegative bigint decimal string");
   }
-  if (!Array.isArray(pendingMilestones)||pendingMilestones.length>MAX_LEVEL-level) {
-    throw new RangeError("Pending milestones exceed available levels");
+  // Existing entitlements may outlast available levels after XP-mode
+  // advancement. Retain them; only NEW grants are capacity-limited.
+  if (!Array.isArray(pendingMilestones)) {
+    throw new TypeError("Pending milestones must be an array");
   }
   const ids=new Set(), sequences=new Set();
   const queue=Array.from(pendingMilestones, row=>{
@@ -38,7 +40,8 @@ export function projectAdvancement(snapshot) {
   return {
     mode,level,xp,nextLevel,nextXpThreshold,
     pendingMilestoneCount:queue.length,
-    milestoneCapacity:MAX_LEVEL-level-queue.length,
+    milestoneCapacity:Math.max(0,MAX_LEVEL-level-queue.length),
+    surplusMilestoneCount:Math.max(0,queue.length-(MAX_LEVEL-level)),
     eligible,
     // Binding for a future transactional review, not a completion token.
     nextEntitlementId:eligible&&mode==="milestone"?queue[0].id:null,

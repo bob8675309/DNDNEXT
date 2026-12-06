@@ -79,7 +79,6 @@ test("milestone grant rejected in XP mode",()=>{
 for(const [label,overrides] of [
   ["unknown mode",{mode:"both"}],["level zero",{level:0}],["level 21",{level:21}],["fractional level",{level:2.5}],
   ["negative XP",{xp:"-1"}],["numeric XP",{xp:900}],["noncanonical XP",{xp:"000"}],["XP overflow",{xp:"9223372036854775808"}],
-  ["too many queued",{level:19,pendingMilestones:[record(1),record(2)]}],
   ["duplicate IDs",{pendingMilestones:[record(1),record(1,2)]}],
   ["case duplicate IDs",{pendingMilestones:[{id:"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",sequence:1},{id:"AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE",sequence:2}]}],
   ["duplicate sequence",{pendingMilestones:[record(1),record(2,1)]}],
@@ -91,3 +90,40 @@ for(const [label,overrides] of [
 for(const count of [0,-1,1.5,"1",Infinity]){
   test("rejects invalid grant count "+String(count),()=>assert.throws(()=>planMilestoneGrant(state(),count)));
 }
+
+// Owner decision supersedes the old surplus-snapshot denial. Capacity for
+// new grants remains bounded; persisted entitlements must never disappear.
+test("surplus milestones remain visible in either mode and do not create new grant capacity",()=>{
+  const queue=[record(1),record(2),record(3),record(4),record(5)];
+  const original=structuredClone(queue);
+  for(const mode of ["xp","milestone"]){
+    const result=projectAdvancement(state({mode,level:18,xp:"0",pendingMilestones:queue}));
+    assert.deepEqual([result.pendingMilestoneCount,result.surplusMilestoneCount,result.milestoneCapacity],[5,3,0]);
+    assert.equal(result.eligible,mode==="milestone");
+    assert.equal(result.nextEntitlementId,mode==="milestone"?id(1):null);
+  }
+  assert.deepEqual(queue,original);
+  assert.throws(()=>planMilestoneGrant(state({level:18,pendingMilestones:queue}),1),/remaining levels/);
+});
+test("level 20 retains unused milestones without an eligible next level or consumption binding",()=>{
+  for(const mode of ["xp","milestone"]){
+    const result=projectAdvancement(state({mode,level:20,xp:"355000",pendingMilestones:[record(3),record(2)]}));
+    assert.deepEqual([result.pendingMilestoneCount,result.surplusMilestoneCount,result.milestoneCapacity,result.eligible,result.nextLevel,result.nextEntitlementId,result.nextEntitlementSequence],[2,2,0,false,null,null,null]);
+  }
+});
+test("surplus drops only when the provided snapshot changes; repeated projections preserve grant records",()=>{
+  const queue=[record(3),record(1),record(2)];
+  const snapshot=state({level:19,pendingMilestones:queue});
+  const before=structuredClone(snapshot);
+  for(let i=0;i<3;i++){
+    const result=projectAdvancement(snapshot);
+    assert.equal(result.pendingMilestoneCount,3);
+    assert.equal(result.surplusMilestoneCount,2);
+    assert.equal(result.nextEntitlementId,id(1));
+  }
+  assert.deepEqual(snapshot,before);
+  const corrected=projectAdvancement(state({level:19,pendingMilestones:[record(2)]}));
+  assert.equal(corrected.pendingMilestoneCount,1);
+  assert.equal(corrected.surplusMilestoneCount,0);
+  assert.equal(corrected.milestoneCapacity,0);
+});
