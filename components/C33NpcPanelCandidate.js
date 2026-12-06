@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 // C33 isolated successor: original #345 view with server-authorized scope.
 import { resolveCharacterPortrait } from "../utils/characterPortraits";
-import CharacterSheetPanel from "./CharacterSheetPanel";
+import CharacterSheetPanel from "./C33CharacterSheetPrintCandidate";
 import CharacterSheetRollResult from "./CharacterSheetRollResult";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
 import PortraitPickerModal from "./PortraitPickerModal";
@@ -735,6 +735,8 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
                   characterName={view.name || "Character"}
                   metaLine={sheetMetaLine}
                   printProfile={printableProfile}
+                  printScope={scope}
+                  printSourceProfile={view}
                   inventoryHref=""
                   inventoryText="Inventory"
                   storeText="Shop"

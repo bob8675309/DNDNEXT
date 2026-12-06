@@ -3,6 +3,13 @@ on:
   pull_request:
     paths:
       - 'components/C33NpcPanelCandidate.js'
+      - 'components/C33CharacterSheetPrintCandidate.js'
+      - 'utils/c33ScopedPrint.mjs'
+      - 'components/CharacterSheetPanel.js'
+      - 'utils/officialCharacterSheetPdf.js'
+      - 'utils/printableCharacterSheet.js'
+      - 'scripts/integration/c34/test_t46_p3_p2a_actual_print_revoke_red_signed.mjs'
+      - 'scripts/integration/c34/test_t46_p3_p2b_print_gate_candidate_signed.mjs'
       - 'components/character/C33CharacterInteractionCandidate.js'
       - 'utils/c33InteractionScope.mjs'
       - 'scripts/integration/c34/test_c33_shared_scope_signed.mjs'
@@ -46,6 +53,10 @@ jobs:
           test "$(git hash-object 'utils/c34/readNonMapNpcProfileCandidate.mjs')" = 80501d106db9788c466ab39e63a2f6c062a9b0a7
           node --check scripts/integration/c34/test_c33_shared_scope_signed.mjs
           node --check utils/c33InteractionScope.mjs
+          node --check utils/c33ScopedPrint.mjs
+          test "$(git hash-object 'components/CharacterSheetPanel.js')" = cb3511bf25a97be3a07c6e5d93ee62bb16570327
+          test "$(git hash-object 'utils/officialCharacterSheetPdf.js')" = c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0
+          test "$(git hash-object 'utils/printableCharacterSheet.js')" = adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae
       - name: Install current lockfile Next and local Chromium controller
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
@@ -92,6 +103,9 @@ jobs:
           node scripts/integration/c34/test_c33_shared_scope_signed.mjs | tee "$RUNNER_TEMP/c33-shared.out"
           for marker in 01 02 03 04 05 06 07; do
             grep -q "^PASS C33NPC-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02 03 04 05 06 07 08 09 10; do
+            grep -q "^PASS C33PRINT-$marker:" "$RUNNER_TEMP/c33-shared.out"
           done
           test ! -e pages/__c33_shared_scope_probe.jsx
       - name: Stop disposable local signed database and remove temporary identity data

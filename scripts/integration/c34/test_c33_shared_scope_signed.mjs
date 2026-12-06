@@ -13,6 +13,7 @@ import {spawn,spawnSync} from "node:child_process";
 import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 import {createClient} from "@supabase/supabase-js";
+import {PDFDocument} from "pdf-lib";
 
 const env=process.env;
 for(const [key,value] of Object.entries({
@@ -45,6 +46,11 @@ const immutable={
  "sql/20260710_04_character_xp_level_up_review.sql":"81bce9bec9c59b3b673aeaada913cd054e4b74c7",
  "scripts/integration/c34/sources/05_original_pr345_NpcPanel.js":"606db96649dcdf6646afbd4d24f67a6fc54426eb",
  "components/NpcPanel.js":"e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db",
+ "components/CharacterSheetPanel.js":"cb3511bf25a97be3a07c6e5d93ee62bb16570327",
+ "utils/officialCharacterSheetPdf.js":"c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0",
+ "utils/printableCharacterSheet.js":"adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae",
+ "scripts/integration/c34/test_t46_p3_p2a_actual_print_revoke_red_signed.mjs":"13e23370e210d146680e28c47ae387ab88de9825",
+ "scripts/integration/c34/test_t46_p3_p2b_print_gate_candidate_signed.mjs":"a1ac8274d8971d108f58eb9c15084b98c3f5110b",
  "components/character/CharacterInteractionPanel.js":"28a2dde5696376ee39c01a498b76a146f30aaffa",
  "components/CreatorBackstoryPanel.js":"17a3dc048bbf3ff697b0a986f8fc15851c7c731f",
  "components/MapPageClient.js":"61f8738da2ca3d8635b5a413bfdc18c094228a0a",
@@ -175,6 +181,15 @@ try{
  assert.ok(ready,log);
  browser=await chromium.launch({headless:true,executablePath:env.C33_BROWSER_CHROME,args:["--no-sandbox","--disable-dev-shm-usage"]});
  const page=await browser.newPage({viewport:{width:1440,height:980}});
+ // Observe real Blob handoff, without mocking the renderer or PDF template.
+ await page.addInitScript(()=>{
+  const create=URL.createObjectURL.bind(URL);
+  window.__c33ActualPrintBlobs=[];
+  URL.createObjectURL=function(blob){
+   if(blob instanceof Blob&&blob.type==="application/pdf")window.__c33ActualPrintBlobs.push(blob);
+   return create(blob);
+  };
+ });
  const requests=[],errors=[];
  page.on("pageerror",e=>errors.push(e.message));
  page.on("request",r=>{if(r.url().includes("/rest/v1/"))requests.push({url:r.url(),method:r.method()})});
@@ -237,6 +252,125 @@ try{
  await op("logout");await selected.locator(".npc-panel-inner").waitFor({state:"detached",timeout:30000});
  assert.equal(fingerprint(),before);assert.deepEqual(errors,[],log.slice(-4000));
  console.log("PASS C33NPC-07: delayed genuine prior-selection response rejected, merchant Profile-first browse preserved, logout clears and canonical sheets unchanged");
+ // Fresh Print extends the accepted same-mounted Profile tests. The exact
+ // historical P2A revoked-print RED and P2B recheck GREEN remain preserved.
+ const blobCount=()=>page.evaluate(()=>window.__c33ActualPrintBlobs.length);
+ const printButton=selected.getByRole("button",{name:"Print Sheet",exact:true});
+ const grantEditor=value=>sql("UPDATE public.character_permissions SET can_edit="+value+" WHERE character_id="+q(ids.npc)+" AND user_id="+q(actors.EDITOR.id));
+ const gmRole=value=>sql("UPDATE public.user_profiles SET role="+lit(value)+" WHERE id="+q(actors.GM.id));
+ const reopenSheet=async(name)=>{
+  await login(name);await choose("npc");
+  // Explicit focus revalidation is appropriate for the positive fresh baseline,
+  // never dispatch it between the server revocation and the stale Print click.
+  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await heading("npc");await selected.getByRole("button",{name:"Sheet & Rolls"}).click();
+  await printButton.waitFor({timeout:45000});
+  await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="c33-selected"] button')].some(b=>b.textContent.trim()==="Print Sheet"&&!b.disabled),null,{timeout:45000});
+  await sleep(300);
+ };
+ const clickPrint=async()=>{
+  const pending=page.context().waitForEvent("page",{timeout:25000});
+  await printButton.click();
+  return pending;
+ };
+ const awaitClose=async popup=>{if(!popup.isClosed())await popup.waitForEvent("close",{timeout:45000});};
+ const actualPdf=async(label)=>{
+  const n=await blobCount();
+  const popup=await clickPrint();
+  await page.waitForFunction(count=>window.__c33ActualPrintBlobs.length===count+1,n,{timeout:75000});
+  const bytes=await page.evaluate(async index=>Array.from(new Uint8Array(await window.__c33ActualPrintBlobs[index].arrayBuffer())),n);
+  assert.ok(bytes.length>15000,label+" too small");
+  assert.equal(String.fromCharCode(...bytes.slice(0,5)),"%PDF-");
+  const pdf=await PDFDocument.load(Uint8Array.from(bytes),{ignoreEncryption:true});
+  assert.equal(pdf.getPageCount(),3);
+  assert.match(pdf.getTitle()||"",/C33 Scope Scholar.*DNDNext Character Sheet/i);
+  assert.equal(await blobCount(),n+1);
+  await popup.close().catch(()=>{});
+  console.log("PASS "+label+": real current official three-page PDF, expected character title, popup and Blob bytes");
+ };
+ const refused=async(label,message)=>{
+  const n=await blobCount();
+  assert.equal(await printButton.count(),1,"Expected stale mounted Print control before authorization");
+  const popup=await clickPrint();
+  await selected.getByText(message,{exact:true}).waitFor({timeout:45000});
+  await awaitClose(popup);
+  assert.equal(await blobCount(),n,"Refused attempt emitted a new private PDF Blob");
+  console.log("PASS "+label+": fresh server check refused existing mounted Print, no new PDF object URL");
+ };
+ const expired="Character Sheet print authorization expired.";
+ const changed="Character Sheet print data changed. Refresh before printing.";
+
+ gmRole("gm");grantEditor(true);
+ await reopenSheet("GM");await actualPdf("C33PRINT-01");
+ await reopenSheet("EDITOR");await actualPdf("C33PRINT-02");
+ await reopenSheet("EDITOR");grantEditor(false);
+ await refused("C33PRINT-03",expired);
+ grantEditor(true);
+ await reopenSheet("GM");gmRole("player");
+ await refused("C33PRINT-04",expired);
+ gmRole("gm");
+
+ // Test independently changed canonical data, without refreshing the parent.
+ await reopenSheet("EDITOR");
+ const originalSheet=sql("SELECT sheet::text FROM public.character_sheets WHERE character_id="+q(ids.npc));
+ try {
+  sql("UPDATE public.character_sheets SET sheet=jsonb_set(sheet,'{level}','2'::jsonb) WHERE character_id="+q(ids.npc));
+  await refused("C33PRINT-05",changed);
+ }finally{sql("UPDATE public.character_sheets SET sheet="+lit(originalSheet)+"::jsonb WHERE character_id="+q(ids.npc));}
+ await reopenSheet("EDITOR");
+ const originalDescription=sql("SELECT description FROM public.characters WHERE id="+q(ids.npc));
+ try{
+  sql("UPDATE public.characters SET description='New approved description during existing stale Sheet' WHERE id="+q(ids.npc));
+  await refused("C33PRINT-06",changed);
+ }finally{sql("UPDATE public.characters SET description="+lit(originalDescription)+" WHERE id="+q(ids.npc));}
+
+ // Hold a REAL local PDF template response. Capture proves the first scope
+ // authorization completed, then revoke/switch before the second check.
+ async function holdTemplate(){
+  let captured,release;
+  const signal=new Promise(r=>captured=r),held=new Promise(r=>release=r);
+  let once=false;
+  const pattern="**/forms/5E_CharacterSheet_Fillable.pdf";
+  await page.route(pattern,async route=>{
+   if(once){await route.continue();return;}
+   once=true;
+   const response=await route.fetch();
+   assert.equal(response.status(),200,"Official template must be served locally");
+   captured();
+   await held;
+   await route.fulfill({response}).catch(()=>{});
+  });
+  return {signal,release,remove:()=>page.unroute(pattern)};
+ }
+ async function duringPrint(label,action,{expectError=false}={}){
+  const n=await blobCount(),hold=await holdTemplate();
+  let popup;
+  try{
+   popup=await clickPrint();
+   await Promise.race([hold.signal,sleep(35000).then(()=>{throw Error("Genuine PDF template response was not held")})]);
+   await action();
+   hold.release();
+   if(expectError)await selected.getByText(expired,{exact:true}).waitFor({timeout:45000});
+   await awaitClose(popup);
+   await sleep(1000);
+   assert.equal(await blobCount(),n,"Late generation exposed stale PDF bytes");
+   console.log("PASS "+label+": real template fetch held after preauthorization; scope revoked/changed before exposure, no PDF object URL");
+  }finally{hold.release();await hold.remove();if(popup&&!popup.isClosed())await popup.close().catch(()=>{});}
+ }
+ await reopenSheet("EDITOR");
+ await duringPrint("C33PRINT-07",async()=>grantEditor(false),{expectError:true});
+ grantEditor(true);
+ await reopenSheet("ADMIN");
+ await duringPrint("C33PRINT-08",async()=>{await choose("merchant");await heading("merchant");});
+ await reopenSheet("GM");
+ await duringPrint("C33PRINT-09",async()=>{await login("OUTSIDER");await heading("npc");await waitText("C33_CURATED_PUBLIC_CLUE");});
+ await absent(secrets.npc,"NPC Dossier");
+ assert.equal(await printButton.count(),0);
+ await op("logout");await selected.locator(".npc-panel-inner").waitFor({state:"detached",timeout:30000});
+ assert.equal(fingerprint(),before,"Print and test restoration changed canonical Sheets");
+ assert.deepEqual(errors,[],log.slice(-4000));
+ console.log("PASS C33PRINT-10: signed scope/Print integration preserved canonical Sheet fingerprints and original mounted actor tests");
+
 }finally{
  if(browser)await browser.close().catch(()=>{});
  if(server){try{process.kill(-server.pid,"SIGTERM")}catch{}await sleep(500);try{process.kill(-server.pid,"SIGKILL")}catch{}}
