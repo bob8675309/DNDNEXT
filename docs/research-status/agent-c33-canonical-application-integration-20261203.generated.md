@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c3b4097932005ecbe5736c326c5b664f790a0b6d` |
+| Exact source commit represented by this archive snapshot | `196b15c0d89b7a4c8a17b2fd5d6cd4b8fa8d05a9` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | fix(c33): bound disposable player Forge acknowledgement to original signed intent |
+| Last source commit title | test(c33): cover first Forge commit recovery, later Story edit and revoked authority |
 | Files changed relative to main | 123 (107 non-docs; 16 docs) |
-| Last source commit | 9 files (7 non-docs; 2 authored docs) |
+| Last source commit | 5 files (3 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,14 +18,10 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-forge-story.yml`
-- `components/NewNpcModalV3.js`
-- `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `scripts/integration/c33-canonical/forge-timeout-acknowledgement.mjs`
 - `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
-- `scripts/integration/c33-canonical/test-forge-acknowledgement.mjs`
-- `utils/c33ForgeAcknowledgement.mjs`
 
 ## Research-branch change inventory versus main
 
