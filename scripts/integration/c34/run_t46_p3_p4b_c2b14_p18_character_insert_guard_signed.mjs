@@ -84,7 +84,7 @@ export async function runC34B14P18CharacterInsertGuardSigned({env,sql,q,lit,role
   console.log("PASS P18-GUARD-LOCAL: P18 signed guard added only after original P16, original RLS/grants untouched");
 
   // Record the known schema dependencies before attempting a separate creator case.
-  const forgeSchemaGaps=JSON.parse(sql(`
+  const forgeSchemaQuery=`
    WITH required(table_name,column_name) AS (VALUES
     ('inventory_items','quantity'),('inventory_items','equip_slot'),
     ('inventory_items','updated_at'),('class_catalog','raw_payload'),
@@ -111,13 +111,35 @@ export async function runC34B14P18CharacterInsertGuardSigned({env,sql,q,lit,role
      ORDER BY r.table_name,r.column_name
     )
    )::text
-  `));
+  `;
+  const forgeSchemaGaps=JSON.parse(sql(forgeSchemaQuery));
   const forgeSchemaReceipt="P18-FORGE-SCHEMA: "+JSON.stringify(forgeSchemaGaps);
   console.log("::notice title=P18 disposable Forge schema::"+forgeSchemaReceipt);
   if(env.GITHUB_STEP_SUMMARY){
    fs.appendFileSync(env.GITHUB_STEP_SUMMARY,"## P18 disposable Forge schema\n\n"+
     "    "+forgeSchemaReceipt+"\n\n");
   }
+
+  // Keep the schema exercise in one connection so rollback completes before
+  // the existing signed assertions resume.
+  const preparedForgeSchema=JSON.parse(sql(`
+   BEGIN;
+   CREATE TABLE public.character_option_catalog (
+    id uuid PRIMARY KEY,option_type text,name text,source text,metadata jsonb
+   );
+   CREATE TABLE public.character_currency (
+    character_id uuid PRIMARY KEY REFERENCES public.characters(id),
+    copper_value bigint NOT NULL,source_breakdown jsonb NOT NULL,
+    updated_at timestamptz NOT NULL,updated_by uuid
+   );
+   ALTER TABLE public.inventory_items ADD COLUMN quantity integer;
+   ALTER TABLE public.items_catalog ADD COLUMN description text, ADD COLUMN weight_lb numeric;
+   ${forgeSchemaQuery};
+   ROLLBACK;
+  `));
+  assert.deepEqual(preparedForgeSchema,{missingRelations:[],missingColumns:[]});
+  assert.deepEqual(JSON.parse(sql(forgeSchemaQuery)),forgeSchemaGaps);
+  console.log("::notice title=P18 Forge schema rollback::PASS P18-FORGE-SCHEMA-ROLLBACK: fixture gaps resolved in transaction and restored");
 
   // The real player-created character in original P8 was provisioned with
   // can_inventory but not can_edit. P18 rejects direct mint anyway.

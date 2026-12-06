@@ -104,7 +104,7 @@ test("P18 signed original RED precedes separately verified guarded GREEN and P16
 });
 
 test("P18 schema diagnostic distinguishes missing relations and columns after the guard installs",()=>{
- const start=signed.indexOf("const forgeSchemaGaps=");
+ const start=signed.indexOf("const forgeSchemaQuery=");
  const end=signed.indexOf("const forgeSchemaReceipt=",start);
  assert.ok(start>signed.indexOf("PASS P18-GUARD-LOCAL") && end>start);
  const diagnostic=signed.slice(start,end);
