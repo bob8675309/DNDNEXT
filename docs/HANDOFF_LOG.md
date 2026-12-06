@@ -1007,3 +1007,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 4420def25775d86cffbe98a7ceb3fef5fd5da19e with passing source contract, docs, and preservation CI.
 - Pinned the effect source, affected attacker, and attack target mapping. Node.js v22.23.5 passed 80 offline tests.
 - Next, trace how the helper selects one effect when several are eligible.
+
+## December 6, 2026 Central | Agent C timed effect selection
+
+- Started at defc69bdf97984ea8e1b928a9d19f12b73c2bc32 with passing source contract, docs, and preservation CI.
+- Pinned eligibility, ordering, row locking, and deletion by selected ID for both effects. Node.js v22.23.5 passed 81 offline tests.
+- Next, trace how target-turn expiry changes eligibility.

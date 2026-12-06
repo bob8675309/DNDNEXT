@@ -1216,3 +1216,14 @@ test('the archived Vicious Mockery consumption event targets the affected attack
   assert.match(event[0], /v_e\.turn_index,v_dis_effect_source,v_a\.id,'effect_consumed'/);
   assert.match(event[0], /'effectId',v_dis_effect_id,'effectKey','vicious_mockery_next_attack_disadvantage',\s*'sourceParticipantId',v_dis_effect_source,'attackerParticipantId',v_a\.id,\s*'targetParticipantId',v_t\.id/);
 });
+
+test('the archived roll helper selects one active effect of each kind in timestamp and ID order', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const selection = /select \* into (v_adv_fx|v_dis_fx)\s+from public\.encounter_timed_effects fx\s+where fx\.participant_id=(v_t|v_a)\.id\s+and fx\.effect_key='([^']+)'\s+and fx\.remaining_target_turn_starts>0\s+order by fx\.created_at,fx\.id\s+limit 1 for update;\s*if found then[\s\S]*?delete from public\.encounter_timed_effects where id=\1\.id;\s*end if;/g;
+  assert.deepEqual(Array.from(source.matchAll(selection), match => match.slice(1)), [
+    ['v_adv_fx', 'v_t', 'guiding_bolt_next_attack_advantage'],
+    ['v_dis_fx', 'v_a', 'vicious_mockery_next_attack_disadvantage'],
+  ]);
+});

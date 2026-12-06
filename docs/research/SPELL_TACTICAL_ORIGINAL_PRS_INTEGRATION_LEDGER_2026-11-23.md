@@ -458,3 +458,7 @@ The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) records
 ### Vicious Mockery consumption log identity
 
 The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) reads Vicious Mockery from the attacker. The consumption event uses the effect source as its actor and the affected attacker as its event target. Its JSON detail includes the consumed effect ID and separately records the target of the attack. The offline test preserves the mapping. Historical signed case 108 (blob ae9551a67adc98004cfee594ffe0d86e28202651) checks one consumed event and the resulting disadvantage. The values stored in the log fields remain unverified in that case.
+
+### Selection among eligible timed effects
+
+The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) selects Guiding Bolt on the target and Vicious Mockery on the attacker. Each query requires positive remaining target turn starts, sorts by creation time and then effect ID, and locks one row. Each deletion uses the ID of the selected row. The offline check preserves these source rules. The historical signed roll script (blob ae9551a67adc98004cfee594ffe0d86e28202651) checks simultaneous consumption of the two different kinds in case 109. Selection priority between multiple eligible effects of the same kind remains unverified in that script.
