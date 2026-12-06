@@ -1133,3 +1133,13 @@ test('the archived weapon profile derives reach from the property array', () => 
   assert.match(profile, /if exists\(select 1 from jsonb_array_elements_text\(case when jsonb_typeof\(v_payload->'property'\)='array' then v_payload->'property' else '\[\]'::jsonb end\) p\(value\) where split_part\(value,'\|',1\)='R'\) then v_reach:=10; end if;/);
   assert.match(profile, /return jsonb_build_object\([^;]*'reachFt',v_reach,/);
 });
+
+test('the archived profile preserves explicit thrown range separately from melee reach', () => {
+  const profile = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_weapon_profile_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(profile, /v_is_thrown:=exists\([^;]+where split_part\(value,'\|',1\)='T'\);/);
+  assert.match(profile, /if v_range ~ '\^\[0-9\]\+\/\[0-9\]\+\$' then v_normal_range:=split_part\(v_range,'\/',1\)::integer; v_long_range:=split_part\(v_range,'\/',2\)::integer;/);
+  assert.match(profile, /if not v_is_ranged and not v_is_thrown then v_normal_range:=v_reach; v_long_range:=v_reach; end if;/);
+  assert.match(profile, /'reachFt',v_reach,'normalRangeFt',v_normal_range,'longRangeFt',v_long_range,'isRanged',v_is_ranged,'isThrown',v_is_thrown/);
+});

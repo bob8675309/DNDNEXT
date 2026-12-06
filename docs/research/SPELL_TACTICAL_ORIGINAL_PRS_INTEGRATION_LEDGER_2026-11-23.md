@@ -426,3 +426,7 @@ Historical equipped case 124 (blob 847317348d26baecb9c615c4bcd2367781b63f0c) use
 ### Weapon profile Reach property
 
 The archived profile (blob 3ecea17f0ed8cad43554a1c416f2adb48a048888) initializes reach to five feet and treats a missing or non-array property field as an empty array. An array element whose first pipe-delimited field is exactly `R` sets reach to ten feet. The profile exposes that value as `reachFt`, which the archived opportunity-attack helper consumes. The offline test pins that mapping. Historical case 124 records a successful attack at five feet and leaves the derived ten-foot value and the extended boundary unverified at runtime.
+
+### Thrown weapon range and melee reach
+
+The archived weapon profile (blob 3ecea17f0ed8cad43554a1c416f2adb48a048888) detects the `T` property and parses a numeric normal/long range pair. It preserves that pair for a thrown profile and resets both values to melee reach for a profile that is neither ranged nor thrown. It exposes reach and both range values as distinct fields. The offline check pins these source rules. The archived equipped reaction script (blob 847317348d26baecb9c615c4bcd2367781b63f0c) leaves this thrown-range behavior unverified in signed testing.

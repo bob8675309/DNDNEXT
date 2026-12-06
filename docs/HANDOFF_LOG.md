@@ -959,3 +959,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 0c58ef4f100b5b4cde95d5bc9c3e29a4b981e6d3 with passing source contract, docs, and preservation CI.
 - Pinned the archived five-foot default, Reach property mapping, and reachFt output. Node.js v22.23.5 passed 72 offline tests. Signed extended-reach coverage remains open.
 - Next, trace how the profile distinguishes thrown weapon range from melee reach.
+
+## December 5, 2026 Central | Agent C thrown weapon profile
+
+- Started at c0ef121fa1a2a97787a43ed25ab6736a77842779 with passing source contract, docs, and preservation CI.
+- Pinned thrown range parsing and its separation from melee reach. Node.js v22.23.5 passed 73 offline tests. Signed thrown-range coverage remains open.
+- Next, trace which distance limit the opportunity-attack helper uses for a thrown melee weapon.
