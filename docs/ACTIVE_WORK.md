@@ -1,3 +1,5 @@
+> Verified the signed P18 notice identifies two absent relations and three missing columns. Next, add a disposable-only additive fixture setup for those gaps, with cleanup and checks that preserve existing commerce rows. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
 > Split the P18 schema notice into absent relations and missing columns on existing relations. Next, read both lists from the exact-head signed annotation before choosing fixture DDL. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 > Verified nine missing Forge fixture columns in the signed P18 annotation. Next, add a disposable schema preflight that distinguishes absent relations from present relations with missing columns before any setup changes. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
