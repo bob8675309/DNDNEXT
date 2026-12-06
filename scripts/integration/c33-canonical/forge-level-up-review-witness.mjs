@@ -48,13 +48,13 @@ function verifyReviewSources(pg) {
   const constraints = JSON.parse(pg(`SELECT jsonb_object_agg(conname,pg_get_constraintdef(oid))
     FROM pg_constraint WHERE conrelid=${table} AND convalidated`));
   assert.deepEqual(Object.keys(constraints).sort(), [
-    "character_level_up_sessions_character_id_fkey", "character_level_up_sessions_created_by_fkey",
+    "character_level_up_sessions_character_id_fkey", "character_level_up_sessions_check", "character_level_up_sessions_created_by_fkey",
     "character_level_up_sessions_from_level_check", "character_level_up_sessions_pkey",
-    "character_level_up_sessions_status_check", "character_level_up_sessions_to_level_check",
+    "character_level_up_sessions_status_check",
   ]);
   assert.match(constraints.character_level_up_sessions_character_id_fkey, /ON DELETE CASCADE$/);
   assert.match(constraints.character_level_up_sessions_created_by_fkey, /ON DELETE SET NULL$/);
-  assert.match(constraints.character_level_up_sessions_to_level_check, /to_level = \(from_level \+ 1\)/);
+  assert.match(constraints.character_level_up_sessions_check, /to_level = \(from_level \+ 1\)/);
   const index = pg(`SELECT pg_get_indexdef(indexrelid) FROM pg_index
     WHERE indrelid=${table} AND indisunique AND indisvalid
       AND indexrelid='public.character_level_up_sessions_one_open_idx'::regclass`);
