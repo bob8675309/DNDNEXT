@@ -25,6 +25,7 @@ on:
       - 'scripts/integration/c33-canonical/**'
       - 'scripts/lib/5etoolsSpellMetadata.mjs'
       - 'scripts/research/c33-class-feature-reference-candidate.mjs'
+      - 'scripts/research/c33-fighter-source-projection.mjs'
       - 'scripts/research/test-c33-class-feature-reference-candidate.mjs'
       - 'scripts/test_p1_3_npc_profile_safe_local_auth.mjs'
       - 'scripts/fixtures/p1_3_npc_*'

@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { verifyForgeLevelUpReview } from "./forge-level-up-review-witness.mjs";
+import { verifyForgeCatalogueImport } from "./forge-catalogue-import-witness.mjs";
 import { verifyForgeXpLostResponse } from "./forge-xp-lost-response.mjs";
 import { verifyForgeXp } from "./forge-xp-witness.mjs";
 import { verifyForgeProgression } from "./forge-progression-witness.mjs";
@@ -391,6 +392,9 @@ if (genuineForge) {
   });
   await verifyForgeLevelUpReview({
     pg, uuid, fighter: forgeWitness.fighter, snapshot: forgeWitness.snapshot, owner, editor, admin, inventory, outsider, api,
+  });
+  await verifyForgeCatalogueImport({
+    pg, uuid, fighter: forgeWitness.fighter, snapshot: forgeWitness.snapshot, owner, admin, outsider,
   });
 }
 
