@@ -1196,6 +1196,23 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.ok(commands.includes(pdfScript + ' ' + pdfBlob));
  const pdfSource = custodyGit(['show', commit + ':scripts/integration/c34/preserved/held345/' + pdfScript]);
  assert.equal(sha(pdfSource), pdfBlob, pdfScript);
+ const verifyPdfImports = source => {
+   const imports = staticImports(source);
+   assert.deepEqual(imports.filter(name => name.startsWith('node:')),
+     ['node:assert/strict', 'node:fs', 'node:os', 'node:path', 'node:child_process']);
+   assert.deepEqual(imports.filter(name => !name.startsWith('node:') && !name.startsWith('.')), ['pdf-lib']);
+   assert.deepEqual(imports.filter(name => name.startsWith('.')).map(name => posix.join(posix.dirname(pdfScript), name)),
+     ['utils/printableCharacterSheet.js', 'utils/officialCharacterSheetPdf.js']);
+ };
+ verifyPdfImports(pdfSource);
+ assert.throws(() => verifyPdfImports(pdfSource.replace('../../utils/officialCharacterSheetPdf.js', '../../utils/other.js')),
+   { code: 'ERR_ASSERTION' });
+ assert.equal(manifest.dependencies['pdf-lib'], '^1.17.1');
+ assert.equal(lockfile.packages[''].dependencies['pdf-lib'], manifest.dependencies['pdf-lib']);
+ assert.equal(lockfile.packages['node_modules/pdf-lib'].version, '1.17.1');
+ assert.equal(sha(custodyGit(['show', commit + ':utils/printableCharacterSheet.js'])),
+   'adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae');
+ console.log('Pinned held PDF imports: five built-ins, pdf-lib and two local paths verified');
  const verifyPdfTools = source => {
    assert.deepEqual([...source.matchAll(/\bexecFileSync\(\s*(?:"([^"]+)"\s*,)?/g)].map(match => match[1]),
      ['pdftotext', 'pdftoppm']);

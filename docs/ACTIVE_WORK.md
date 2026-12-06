@@ -1,3 +1,9 @@
+## 2026-12-06 Central — Agent B Cloud, held PDF JavaScript imports
+
+The regression inventories five built-ins, pdf-lib and two relative Git paths. It verifies the historical pdf-lib lock entry at 1.17.1 and rejects an altered local import. GitHub metadata for the held checkout confirms printableCharacterSheet.js at adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae and officialCharacterSheetPdf.js at c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0. The first matches the local historical blob. The second differs from the joint checkout and is absent locally, so its bytes remain unverified by offline CI. Required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the held official PDF module's blob bytes and inventory its direct imports.
+
 ## 2026-12-06 Central — Agent B Cloud, held PDF executable inputs
 
 The held PDF script uses pdftotext and pdftoppm, supplied by the pinned workflow's Poppler install and PATH checks. The source regression verifies the held script blob and rejects a dynamic executable substitution. Installed Poppler bytes and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.

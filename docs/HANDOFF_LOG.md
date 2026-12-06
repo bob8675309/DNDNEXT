@@ -2394,3 +2394,11 @@ The held PDF script uses pdftotext and pdftoppm, supplied by the pinned workflow
 Next bounded task is to bind the held PDF script's direct JavaScript imports to historical Git and lockfile entries.
 
 Base d86d9357561c1d3d5470d0f40a98da54086abc32. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation, PDF rendering or SQL execution.
+
+## 2026-12-06 Central — Agent B Cloud, held PDF JavaScript imports
+
+The regression inventories five built-ins, pdf-lib and two relative Git paths. It verifies the historical pdf-lib lock entry at 1.17.1 and rejects an altered local import. GitHub metadata for the held checkout confirms printableCharacterSheet.js at adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae and officialCharacterSheetPdf.js at c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0. The first matches the local historical blob. The second differs from the joint checkout and is absent locally, so its bytes remain unverified by offline CI. Required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the held official PDF module's blob bytes and inventory its direct imports.
+
+Base 51c223e62b5204222f8a66253f8db925e6b88b09. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation, PDF rendering or SQL execution.
