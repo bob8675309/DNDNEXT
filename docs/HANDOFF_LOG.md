@@ -1013,3 +1013,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at defc69bdf97984ea8e1b928a9d19f12b73c2bc32 with passing source contract, docs, and preservation CI.
 - Pinned eligibility, ordering, row locking, and deletion by selected ID for both effects. Node.js v22.23.5 passed 81 offline tests.
 - Next, trace how target-turn expiry changes eligibility.
+
+## December 6, 2026 Central | Agent C target-turn expiry
+
+- Started at a3444ab729807ebf48422de0fc3ad83d75c5ab78 with passing source contract, docs, and preservation CI.
+- Pinned incoming-target scoping and final-tick deletion before decrement. Node.js v22.23.5 passed 82 offline tests.
+- Next, compare source-turn expiry and movement speed refresh.

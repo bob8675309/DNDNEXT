@@ -1227,3 +1227,15 @@ test('the archived roll helper selects one active effect of each kind in timesta
     ['v_dis_fx', 'v_a', 'vicious_mockery_next_attack_disadvantage'],
   ]);
 });
+
+test('the archived target-turn trigger expires the final tick before decrementing longer effects', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /if new\.active_participant_id is null or new\.active_participant_id is not distinct from old\.active_participant_id then return new; end if;/);
+  const targetExpiry = /for v_fx in select \* from public\.encounter_timed_effects where encounter_id=new\.id and expiry_trigger='target_turn_start' and participant_id=new\.active_participant_id and remaining_target_turn_starts=1 for update loop[\s\S]*?'effect_expired'[\s\S]*?delete from public\.encounter_timed_effects where id=v_fx\.id;\s*end loop;/;
+  const expiry = source.match(targetExpiry);
+  assert.ok(expiry, 'Expected target-scoped expiry and deletion at one remaining tick');
+  const decrement = /update public\.encounter_timed_effects set remaining_target_turn_starts=remaining_target_turn_starts-1,[^;]+where encounter_id=new\.id and expiry_trigger='target_turn_start' and participant_id=new\.active_participant_id and remaining_target_turn_starts>1;/;
+  assert.ok(source.search(decrement) > expiry.index, 'Expected longer effects to decrement after expiry');
+});

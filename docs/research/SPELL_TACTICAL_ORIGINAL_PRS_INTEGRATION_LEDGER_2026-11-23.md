@@ -462,3 +462,7 @@ The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) reads V
 ### Selection among eligible timed effects
 
 The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) selects Guiding Bolt on the target and Vicious Mockery on the attacker. Each query requires positive remaining target turn starts, sorts by creation time and then effect ID, and locks one row. Each deletion uses the ID of the selected row. The offline check preserves these source rules. The historical signed roll script (blob ae9551a67adc98004cfee594ffe0d86e28202651) checks simultaneous consumption of the two different kinds in case 109. Selection priority between multiple eligible effects of the same kind remains unverified in that script.
+
+### Target-turn start and roll eligibility
+
+The archived turn-start trigger (blob 0ba767d67b2ff08e1e0046cdd7b803471ba2a419) skips a null or unchanged active participant. For target-turn start effects on the incoming participant, it logs expiry and deletes rows with one tick left, then decrements rows with more than one tick. This removes final-tick effects from the archived roll helper's positive-counter selection while leaving decremented effects eligible. The offline check pins the trigger order. The archived turn-expiry race fixture seeds source-turn start effects. It leaves the target-turn start boundary unverified at runtime.

@@ -1,3 +1,5 @@
+> **December 6, 2026 Central | Agent C target-turn expiry.** The archived trigger removes final-tick effects before decrementing longer effects. Next, compare source-turn expiry and movement speed refresh.
+
 > **December 6, 2026 Central | Agent C timed effect selection.** The archived helper selects by timestamp and effect ID. Next, trace how target-turn expiry changes eligibility.
 
 > **December 6, 2026 Central | Agent C Vicious Mockery log identity.** The archived event targets the affected attacker. Next, trace how the helper selects one effect when several are eligible.
