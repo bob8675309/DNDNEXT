@@ -373,6 +373,9 @@ jobs:
             for marker in SOURCE ACL IMPORT READBACK; do
               grep -q "^PASS C33-FORGE-CATALOGUE-$marker " "$PROJECT/mounted.out"
             done
+            for marker in SOURCE IMPORT READY REOPEN PRESERVATION; do
+              grep -q "^PASS C33-FORGE-HISTORICAL-REVIEW-$marker " "$PROJECT/mounted.out"
+            done
             review_source="$(grep '^SOURCE C33-FORGE-REVIEW ' "$PROJECT/mounted.out")"
             echo "::notice title=Original level-up review authority::$review_source"
             grep '^PASS C33-FORGE-REVIEW-' "$PROJECT/mounted.out" |
