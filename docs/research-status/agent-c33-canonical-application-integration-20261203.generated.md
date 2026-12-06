@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `f1c65558eb050ef7e05704b7085d9b8aced9916c` |
+| Exact source commit represented by this archive snapshot | `3f8aa9328cc74405ee05a1bfa158bec6db2d74ab` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(progression): preserve surplus milestones and pin integration-first release boundary |
+| Last source commit title | docs(integration): record clean-main original privacy extraction PR 395 |
 | Files changed relative to main | 117 (102 non-docs; 15 docs) |
-| Last source commit | 7 files (2 non-docs; 5 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,11 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
-- `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
-- `scripts/research/c33-milestone-entitlement-candidate.mjs`
-- `scripts/research/test-c33-milestone-entitlement-candidate.mjs`
 
 ## Research-branch change inventory versus main
 
