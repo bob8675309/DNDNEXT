@@ -102,7 +102,12 @@ export async function runC34B14P18CharacterInsertGuardSigned({env,sql,q,lit,role
      AND c.column_name=r.column_name
    WHERE c.column_name IS NULL
   `));
-  console.log("P18-FORGE-SCHEMA: missing="+JSON.stringify(missingForgeColumns));
+  const forgeSchemaReceipt="P18-FORGE-SCHEMA: missing="+JSON.stringify(missingForgeColumns);
+  console.log(forgeSchemaReceipt);
+  if(env.GITHUB_STEP_SUMMARY){
+   fs.appendFileSync(env.GITHUB_STEP_SUMMARY,"## P18 disposable Forge schema\n\n"+
+    "    "+forgeSchemaReceipt+"\n\n");
+  }
 
   // The real player-created character in original P8 was provisioned with
   // can_inventory but not can_edit. P18 rejects direct mint anyway.
