@@ -2402,3 +2402,11 @@ The regression inventories five built-ins, pdf-lib and two relative Git paths. I
 Next bounded task is to verify the held official PDF module's blob bytes and inventory its direct imports.
 
 Base 51c223e62b5204222f8a66253f8db925e6b88b09. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation, PDF rendering or SQL execution.
+
+## 2026-12-06 Central — Agent B Cloud, held official PDF module bytes
+
+The opt-in executable check hashes exact bytes for the held official PDF module and inventories its two direct static imports, pdf-lib and ./playerFacingText.js. The local run supplied bytes from the pinned GitHub commit. Offline CI exercises the synthetic byte-mismatch case and reports when the held bytes are unavailable. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to bind the held playerFacingText.js import to its Git blob.
+
+Base a33d9518bfb842066ab44f560275506bb817bf45. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation, PDF rendering or SQL execution.

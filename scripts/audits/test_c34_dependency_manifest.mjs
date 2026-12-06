@@ -1213,6 +1213,21 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.equal(sha(custodyGit(['show', commit + ':utils/printableCharacterSheet.js'])),
    'adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae');
  console.log('Pinned held PDF imports: five built-ins, pdf-lib and two local paths verified');
+ const heldPdfModuleBlob = 'c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0';
+ const verifyHeldPdfModule = bytes => {
+   assert.equal(sha(bytes), heldPdfModuleBlob, 'Held official PDF module blob mismatch');
+   assert.deepEqual(staticImports(bytes.toString('utf8')), ['pdf-lib', './playerFacingText.js']);
+ };
+ assert.throws(() => verifyHeldPdfModule(Buffer.from('import { PDFDocument } from "pdf-lib";\n')),
+   /Held official PDF module blob mismatch/);
+ // The held commit is outside the offline checkout. Check explicitly supplied bytes without executing them.
+ const heldPdfModulePath = process.env.C34_HELD_OFFICIAL_PDF_BYTES;
+ if (heldPdfModulePath) {
+   verifyHeldPdfModule(readFileSync(heldPdfModulePath));
+   console.log('Held official PDF module bytes verified: pdf-lib and playerFacingText.js');
+ } else {
+   console.log('Held official PDF module bytes unavailable to offline check; runtime closure unresolved');
+ }
  const verifyPdfTools = source => {
    assert.deepEqual([...source.matchAll(/\bexecFileSync\(\s*(?:"([^"]+)"\s*,)?/g)].map(match => match[1]),
      ['pdftotext', 'pdftoppm']);
