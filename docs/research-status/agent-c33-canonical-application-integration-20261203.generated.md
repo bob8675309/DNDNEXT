@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `196b15c0d89b7a4c8a17b2fd5d6cd4b8fa8d05a9` |
+| Exact source commit represented by this archive snapshot | `7fca5889bf952d05340aa1506eb41370e148dd30` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): cover first Forge commit recovery, later Story edit and revoked authority |
+| Last source commit title | docs(c33): close signed Forge recovery and record held I1C extraction |
 | Files changed relative to main | 123 (107 non-docs; 16 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-forge-story.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33-canonical/forge-timeout-acknowledgement.mjs`
-- `scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs`
 
 ## Research-branch change inventory versus main
 
