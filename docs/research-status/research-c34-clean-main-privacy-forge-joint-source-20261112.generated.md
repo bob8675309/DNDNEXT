@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `eb9e7c27817a8862e6c1f979761999984ad2a863` |
+| Exact source commit represented by this archive snapshot | `e225669830c3a649985ba46d4fa7cd16b9b24f50` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): record signed P18 Forge schema gaps |
+| Last source commit title | test(c34): distinguish missing P18 relations and columns |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,6 +20,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md`
+- `scripts/integration/c34/run_t46_p3_p4b_c2b14_p18_character_insert_guard_signed.mjs`
+- `scripts/integration/c34/test_t46_p3_p4b_c2b14_p18_character_insert_gate_source.mjs`
 
 ## Research-branch change inventory versus main
 
