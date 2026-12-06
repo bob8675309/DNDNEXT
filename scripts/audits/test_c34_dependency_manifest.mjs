@@ -1072,6 +1072,30 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  };
  const manifest = readPinnedJson('package.json', '36ece2419cb3647051b9e3fe24ce60e51f0b10c0');
  const lockfile = readPinnedJson('package-lock.json', '5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a');
+ assert.equal(sha(custodyGit(['show', commit + ':.github/workflows/validate-c34-joint-local-auth.yml'])), signedBlob);
+ const verifyRootInstall = source => {
+   const lines = source.split(/\r?\n/);
+   const checkout = lines.indexOf('      - name: Checkout current research head');
+   const install = lines.indexOf('      - name: Install lockfile-pinned application dependencies');
+   assert.ok(checkout >= 0 && install > checkout);
+   assert.deepEqual(lines.slice(checkout + 1, checkout + 5), [
+     '        uses: actions/checkout@v4',
+     '        with:',
+     '          persist-credentials: false',
+     '      - name: Pin Node 22',
+   ]);
+   assert.doesNotMatch(lines.slice(0, install).join('\n'), /^\s*(?:defaults|working-directory):/m);
+   assert.deepEqual(lines.slice(install + 1, install + 3), [
+     '        run: npm ci --ignore-scripts --no-audit --no-fund',
+     '      - name: Prepare disposable Supabase PostgreSQL 17 and GoTrue project',
+   ]);
+ };
+ verifyRootInstall(workflow);
+ assert.throws(() => verifyRootInstall(workflow.replace('          persist-credentials: false',
+   '          persist-credentials: false\n          path: synthetic')), { code: 'ERR_ASSERTION' });
+ assert.throws(() => verifyRootInstall(workflow.replace('run: npm ci --ignore-scripts', 'run: npm install --ignore-scripts')),
+   { code: 'ERR_ASSERTION' });
+ console.log('Pinned workflow: root npm ci tied to historical checkout and lockfile blobs');
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&

@@ -1,3 +1,9 @@
+## 2026-12-06 Central — Agent B Cloud, npm install provenance
+
+The pinned workflow and npm inputs resolve at the same historical commit. The source regression verifies that the first npm ci uses the default checkout root and disables lifecycle scripts. It rejects a relocated checkout or npm install substitution. Runtime installation and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the separate held browser checkout and its npm lockfile provenance.
+
 ## 2026-12-06 Central — Agent B Cloud, generated database configuration
 
 The pinned workflow generates a Supabase database configuration with the same port as both runner guards and requests PostgreSQL major version 17. The regression rejects a changed port or major version. Effective runtime configuration and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.

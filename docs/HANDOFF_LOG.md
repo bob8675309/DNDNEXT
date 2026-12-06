@@ -2346,3 +2346,11 @@ The pinned workflow generates a Supabase database configuration with the same po
 Next bounded task is to trace the signed workflow's npm install command to the pinned lockfile and checkout.
 
 Base 200b15a6201f859d6a16d310bd3d1ee31adbae71. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No service startup or SQL execution.
+
+## 2026-12-06 Central — Agent B Cloud, npm install provenance
+
+The pinned workflow and npm inputs resolve at the same historical commit. The source regression verifies that the first npm ci uses the default checkout root and disables lifecycle scripts. It rejects a relocated checkout or npm install substitution. Runtime installation and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to verify the separate held browser checkout and its npm lockfile provenance.
+
+Base 18c840f3a8fffbb3e83d30fdcf9b67bd86a42abd. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation or SQL execution.
