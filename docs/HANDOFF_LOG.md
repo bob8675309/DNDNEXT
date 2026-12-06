@@ -2314,3 +2314,11 @@ The pinned workflow writes a temporary Supabase configuration before starting th
 Next bounded task is to trace which generated environment variable names the pinned Node runners consume.
 
 Base 19d337c298200c226250393b089f392d576e55ec. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No CLI startup or SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, generated environment aliases
+
+Both pinned Node runners reference their own anonymous-key and URL environment variables. The source regression verifies that setup maps both key aliases to ANON_KEY after sourcing the generated environment and assigns literal loopback URLs. It rejects a substituted upstream variable name. Generated runtime contents and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the pinned runners' PostgreSQL environment guards to workflow declarations.
+
+Base cd5ae8bc9adf0d9460752277e1f02f696f7910aa. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No CLI startup, environment file execution or SQL execution.

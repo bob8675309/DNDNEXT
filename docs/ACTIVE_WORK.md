@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, generated environment aliases
+
+Both pinned Node runners reference their own anonymous-key and URL environment variables. The source regression verifies that setup maps both key aliases to ANON_KEY after sourcing the generated environment and assigns literal loopback URLs. It rejects a substituted upstream variable name. Generated runtime contents and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the pinned runners' PostgreSQL environment guards to workflow declarations.
+
 ## 2026-12-05 Central — Agent B Cloud, generated setup inputs
 
 The pinned workflow writes a temporary Supabase configuration before starting the CLI from that project directory. It writes a separate environment file from CLI status and sources it before the Forge replay bootstrap. The regression rejects a changed source path and reversed producer and consumer commands. Generated runtime contents and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.

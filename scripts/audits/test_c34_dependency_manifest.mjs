@@ -1291,6 +1291,26 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    return line;
  })), { code: 'ERR_ASSERTION' });
  console.log('Pinned local setup: generated config and environment file relationships verified');
+ const verifyRunnerExports = lines => {
+   const sourced = lines.indexOf(envConsumer);
+   const replay = lines.indexOf('-f ' + replayPath);
+   assert.ok(sourced >= 0 && replay > sourced);
+   const setup = lines.slice(sourced + 1, replay);
+   for (const [source, prefix] of [[forgeSource, 'DNDNEXT_I1C'], [runnerSource, 'DNDNEXT_C34']]) {
+     assert.match(source, /^const env = process\.env;$/m);
+     const names = [...new Set([...source.matchAll(/\benv\.(DNDNEXT_[A-Z0-9_]+)/g)].map(match => match[1]))].sort();
+     assert.deepEqual(names, [prefix + '_LOCAL_ANON_KEY', prefix + '_LOCAL_URL']);
+     assert.deepEqual(setup.filter(line => line.startsWith('export ' + prefix + '_')), [
+       "export " + prefix + "_LOCAL_URL='http://127.0.0.1:54321'",
+       'export ' + prefix + '_LOCAL_ANON_KEY="$ANON_KEY"',
+     ]);
+   }
+ };
+ verifyRunnerExports(commands);
+ assert.throws(() => verifyRunnerExports(commands.map(line =>
+   line.startsWith('export DNDNEXT_C34_LOCAL_ANON_KEY=') ? line.replace('$ANON_KEY', '$OTHER_KEY') : line)),
+ { code: 'ERR_ASSERTION' });
+ console.log('Pinned local setup: both runner key aliases trace to ANON_KEY; URLs are literal loopback values');
 
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.
