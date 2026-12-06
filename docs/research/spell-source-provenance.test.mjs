@@ -1157,3 +1157,11 @@ test('archived opportunity and ordinary attacks apply different distance limits 
   assert.doesNotMatch(equipped[0], /isThrown|normalRangeFt|longRangeFt/);
   assert.match(ordinary, /elsif v_dist_ft<=v_reach then v_long_disadvantage:=false; elsif v_is_thrown then if v_dist_ft>v_long then raise exception 'Target is beyond the thrown weapon''s long range'; end if; v_long_disadvantage:=v_dist_ft>v_normal;/);
 });
+
+test('the archived ordinary weapon attack sends Dodge and long range as one disadvantage flag', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /v_base_disadvantage:=coalesce\(v_t\.dodging,false\) or v_long_disadvantage;\s*v_attack_roll:=private\.encounter_resolve_attack_roll_v1\(v_a\.id,v_t\.id,v_base_disadvantage\);/);
+  assert.match(source, /v_disadvantage:=coalesce\(\(v_attack_roll->>'disadvantage'\)::boolean,false\);/);
+});

@@ -1,3 +1,5 @@
+> **December 5, 2026 Central | Agent C weapon attack disadvantage.** The archived ordinary attack sends one base disadvantage flag for Dodge or long range. Next, trace cancellation of that flag by Guiding Bolt advantage in the shared roll helper.
+
 > **December 5, 2026 Central | Agent C thrown melee distance.** Archived opportunity attacks enforce reach and ordinary attacks can use thrown range. Next, check how the ordinary attack combines long-range disadvantage with other roll modifiers.
 
 > **December 5, 2026 Central | Agent C thrown weapon profile.** The archived profile preserves thrown range separately from melee reach. Next, trace which distance limit the opportunity-attack helper uses for a thrown melee weapon.

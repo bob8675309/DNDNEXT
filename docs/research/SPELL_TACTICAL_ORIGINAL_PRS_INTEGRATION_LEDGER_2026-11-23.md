@@ -434,3 +434,7 @@ The archived weapon profile (blob 3ecea17f0ed8cad43554a1c416f2adb48a048888) dete
 ### Thrown melee weapon distance by attack type
 
 The archived opportunity-attack helper (blob f70585c121d55211945e42034d60d623f610a699) caps an equipped melee attack at profile reach even if the profile carries a thrown range. The archived ordinary weapon attack (blob 184387647eb2cd0391fac90afe1d119b946aa25c) can use the thrown range beyond melee reach. It rejects distances above long range and applies the long-range disadvantage condition above normal range. An offline source check preserves the two paths. The historical equipped reaction fixture leaves the thrown melee case beyond reach unverified in signed testing.
+
+### Ordinary weapon attack disadvantage input
+
+The archived ordinary weapon attack (blob 184387647eb2cd0391fac90afe1d119b946aa25c) combines Dodge and long range with boolean OR, treating null Dodge as false. It passes one base disadvantage flag to the shared attack-roll helper and reads the final disadvantage flag from the helper result. The offline test pins this handoff. A signed case exercising both causes together remains unverified in this review.

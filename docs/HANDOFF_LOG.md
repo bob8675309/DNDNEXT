@@ -971,3 +971,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 575353da931a45dc26aa2c5faeaeb2b1368fadff with passing source contract, docs, and preservation CI.
 - Cross-checked reach in the archived opportunity attack and thrown range in the ordinary attack. Node.js v22.23.5 passed 74 offline tests. Signed thrown opportunity-attack coverage remains open.
 - Next, check how the ordinary attack combines long-range disadvantage with other roll modifiers.
+
+## December 5, 2026 Central | Agent C weapon attack disadvantage
+
+- Started at 558f11b43ce2da1fac38b4abcc1cbb07976f3120 with passing source contract, docs, and preservation CI.
+- Pinned the combined Dodge and long-range input to the roll helper and the read of its final disadvantage flag. Node.js v22.23.5 passed 75 offline tests.
+- Next, trace cancellation by Guiding Bolt advantage in the shared roll helper.
