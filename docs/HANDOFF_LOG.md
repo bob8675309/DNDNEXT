@@ -2500,3 +2500,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Added a read-only P18 fixture schema diagnostic. Next, check the exact-head P18-FORGE-SCHEMA log before choosing what to add to the disposable creator fixture. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 - Verified the P18 diagnostic job passed and added the schema receipt to the Actions summary. Next, inspect the new exact-head summary for the reported missing columns. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
+- Verified the signed P18 summary-producing job passed and pinned the diagnostic source contract. Next, read the signed run summary through an authorized GitHub session before selecting fixture changes. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)

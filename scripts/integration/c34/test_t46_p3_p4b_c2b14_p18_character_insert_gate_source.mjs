@@ -103,6 +103,21 @@ test("P18 signed original RED precedes separately verified guarded GREEN and P16
  console.log("PASS P18-SIGNED-SOURCE: genuine JWT user-vs-manager deny, original P16+P17 order, own in-fixture restoration and local opt-in");
 });
 
+test("P18 schema diagnostic reports missing fixture columns after the guard installs",()=>{
+ const start=signed.indexOf("const missingForgeColumns=");
+ const end=signed.indexOf("const forgeSchemaReceipt=",start);
+ assert.ok(start>signed.indexOf("PASS P18-GUARD-LOCAL") && end>start);
+ const diagnostic=signed.slice(start,end);
+ assert.match(diagnostic,/LEFT JOIN information_schema.columns/);
+ assert.match(diagnostic,/WHERE c.column_name IS NULL/);
+ for(const column of [
+  "('inventory_items','quantity')","('items_catalog','description')",
+  "('items_catalog','weight_lb')","('character_currency','copper_value')"
+ ]) assert.ok(diagnostic.includes(column),"Missing Forge schema dependency: "+column);
+ assert.match(signed,/console.log\(forgeSchemaReceipt\)/);
+ assert.match(signed,/fs.appendFileSync\(env.GITHUB_STEP_SUMMARY,[\s\S]*?\+forgeSchemaReceipt\+/);
+});
+
 test("P18 explicit release HOLD and independent original source writers preserved",()=>{
  const rootWorkflow=read(".github/workflows/validate-c34-joint-local-auth.yml");
  const buyerWorkflow=read(".github/workflows/validate-c34-t46-p3-p4b-c2b-guarded-buy.yml");
