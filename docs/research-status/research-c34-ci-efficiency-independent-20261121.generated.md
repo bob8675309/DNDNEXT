@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `bc80888db60237a16cd97ec71edf9124c7d73036` |
+| Exact source commit represented by this archive snapshot | `ab746b02f1d26140eb6424c90eb91be1f511287d` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify pinned held browser install provenance |
+| Last source commit title | test(ci): inventory pinned Chromium tooling install inputs |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
