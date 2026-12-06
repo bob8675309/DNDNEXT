@@ -826,3 +826,9 @@ Base `23c1452bd1f7d0c3ac54406808b55edf0f39c582` independently accepted with all 
 Owner selected both per-character and divided XP pools, milestone authority equal to XP, unified gameplay tracker with categories. Existing character permission flags and craft plan/attempt attribution inspected; no confirmed party membership model from repository searches. Added isolated arithmetic candidate plus 24 tests for exact integer conservation, explicit recipient order, duplicate/invalid inputs and bigint precision; no writes or authentication behavior. Existing account/visitor tracker retained. CI pending. [Decisions](PROGRESSION_REWARD_AUTHORITY_DECISIONS.md)
 
 **Next:** verify tests and settle milestone entitlement semantics before authoritative reward design. Existing release holds remain.
+
+## 2026-12-05 Central — owner mode decisions and queued milestone research
+
+Accepted `ddcf6b955b954d310cc6cf543a40aaa35777ca90`: [actual allocation job](https://github.com/bob8675309/DNDNEXT/actions/runs/47612156886/job/145964031915) 24/24 plus 14/14 metadata; three workflows green. Owner chooses separate modes, multiple queued milestones, real and campaign time, ordered split remainder. New isolated pure projection and 32 tests pin XP schedule, separate eligibility, pending queue capacity/order and nonmutating grant preview. Original review and completion require mode-aware transaction reconciliation. World clock hook distinguishes authoritative world_state from browser interpolation. No writer, application activation, production or world-map changes. CI pending. [Decisions](PROGRESSION_REWARD_AUTHORITY_DECISIONS.md)
+
+**Next:** inspect CI; settle switching/correction/clock failure behavior and design durable server authority. Existing release holds remain.
