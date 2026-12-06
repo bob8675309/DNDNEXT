@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `ddcf6b955b954d310cc6cf543a40aaa35777ca90` |
+| Exact source commit represented by this archive snapshot | `3242532539298945e9bbabf5c49a20ac525dbafc` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(progression): record reward decisions and validate exact party XP allocation |
-| Files changed relative to main | 110 (96 non-docs; 14 docs) |
+| Last source commit title | test(progression): model separate advancement modes and queued milestones |
+| Files changed relative to main | 112 (98 non-docs; 14 docs) |
 | Last source commit | 7 files (3 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
@@ -22,8 +22,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/HANDOFF_LOG.md`
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
 - `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
-- `scripts/research/c33-xp-reward-allocation-candidate.mjs`
-- `scripts/research/test-c33-xp-reward-allocation-candidate.mjs`
+- `scripts/research/c33-milestone-entitlement-candidate.mjs`
+- `scripts/research/test-c33-milestone-entitlement-candidate.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -77,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/forge-equipment-candidate.sql`
 - `scripts/integration/c33-canonical/forge-equipment-pdf.mjs`
 - `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
-- … 60 more
+- … 62 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
