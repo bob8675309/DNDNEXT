@@ -33,3 +33,19 @@ Use the existing canonical progression and event history as the balance and acqu
 4. Resolve durable request identity, concurrency/revocation and failure handling through approved defensive design and ordinary authorized tests; do not repeat declined reproduction.
 5. Clarify party distribution (per-recipient amount or divided pool), whether owners/editors may award milestones as well as XP, and intended admin gameplay tracker surface. Until confirmed, these are held policy choices.
 6. Signed disposable acceptance for each final authority, individual and party accounting, immutable actor/time audit, denied normal unauthorized requests, protected sibling state and canonical level-up parity before any release decision.
+
+## Additional owner selections — 2026-12-05 Central
+
+Confirmed in the follow-up (both distribution methods selected; same milestone authority selected; unified tracker selected):
+
+- Party rewards support per-character awards and split XP pools.
+- Milestone grants use the same authority as XP awards: administrators, authorized GMs/DMs, and character owners/editors within their authorized scope.
+- Unified administrative gameplay tracking with separate categories for XP, crafting, item grants, currency and other gameplay transactions. Preserve the existing privacy-minimized account/visitor activity view.
+
+These choices supersede the earlier open questions about distribution mode, milestone grant authority and tracker organization. They do not approve deployment or imply global character control.
+
+Source investigation: existing AdminCharacterPermissionsPanel and July 21 RLS distinguish can_edit, can_inventory and can_convert. The June crafting hardening source records craft_plans creator/completion attribution and crafting_attempts; these are source records for a future audit projection, not yet proof of a shared gameplay ledger. The account activity page is not that ledger. Repository filename and code searches did not establish canonical party_id, party_members, campaign_id or campaign_members tables. This is a search result, not proof of hosted schema absence. Use explicit recipient selection in the research candidate, never infer party membership from active accounts.
+
+New pure allocation research candidate: exact signed integer requested deltas, canonical UUID recipients, duplicate rejection, per-character and split conservation, JSON-safe bigint strings. Proposed bounded batch cap 100; reject pools smaller than recipient count; distribute remainder one XP at a time in explicit previewed recipient order. These are provisional engineering defaults, not additional owner decisions. A deduction's requested delta is not its actual committed delta after the zero floor. No authorization, database, request ledger or milestone completion behavior is implemented by the arithmetic helper.
+
+Remaining decisions: how a milestone interacts with XP already earned or pending at the same threshold (including whether multiple milestone entitlements may queue); remainder/recipient ordering and selection UX; whether to capture a campaign-world timestamp as well as the real server timestamp. Existing request identity, recovered helper discrepancy and release gates remain.

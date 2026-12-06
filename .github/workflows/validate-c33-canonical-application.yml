@@ -27,6 +27,8 @@ on:
       - 'scripts/research/c33-class-feature-reference-candidate.mjs'
       - 'scripts/research/c33-fighter-source-projection.mjs'
       - 'scripts/research/test-c33-class-feature-reference-candidate.mjs'
+      - 'scripts/research/c33-xp-reward-allocation-candidate.mjs'
+      - 'scripts/research/test-c33-xp-reward-allocation-candidate.mjs'
       - 'scripts/test_p1_3_npc_profile_safe_local_auth.mjs'
       - 'scripts/fixtures/p1_3_npc_*'
       - 'sql/candidates/20261104_*'
@@ -65,6 +67,7 @@ jobs:
         run: |
           node scripts/validate_p1_3_npc_profile_rls_source.mjs
           node --test scripts/research/test-c33-class-feature-reference-candidate.mjs
+          node --test scripts/research/test-c33-xp-reward-allocation-candidate.mjs
           node --loader ./scripts/node_relative_js_loader.mjs scripts/integration/c33-canonical/verify-print-model.mjs
       - name: Install pinned browser tooling outside the repository
         run: npm install --prefix "$RUNNER_TEMP/c33-browser" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1

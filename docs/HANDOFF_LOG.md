@@ -820,3 +820,9 @@ Accepted `0301122b5daa214aa530a15526ba165d57910293` with five green workflows, a
 Base `23c1452bd1f7d0c3ac54406808b55edf0f39c582` independently accepted with all five workflows, six Forge jobs and five new historical review markers ([signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/47609628762/job/145956090195)). Owner authorizes XP award/removal by administrators, authorized GMs/DMs and character owners/editors, completion by owners/editors, XP and milestone modes, party/individual rewards and timestamped actor-attributed admin tracking. [Binding decisions and proposed implementation constraints](PROGRESSION_REWARD_AUTHORITY_DECISIONS.md). Historical tests retained; no writer activation. Current recovered wrapper parity remains held.
 
 **Next:** inspect existing campaign/party authorization and gameplay/crafting audit surface; settle recipient allocation, milestone and tracker details, then design durable reward identity. No hosted SQL, gameplay edits or deployment.
+
+## 2026-12-05 Central — owner follow-up decisions and allocation research
+
+Owner selected both per-character and divided XP pools, milestone authority equal to XP, unified gameplay tracker with categories. Existing character permission flags and craft plan/attempt attribution inspected; no confirmed party membership model from repository searches. Added isolated arithmetic candidate plus 24 tests for exact integer conservation, explicit recipient order, duplicate/invalid inputs and bigint precision; no writes or authentication behavior. Existing account/visitor tracker retained. CI pending. [Decisions](PROGRESSION_REWARD_AUTHORITY_DECISIONS.md)
+
+**Next:** verify tests and settle milestone entitlement semantics before authoritative reward design. Existing release holds remain.
