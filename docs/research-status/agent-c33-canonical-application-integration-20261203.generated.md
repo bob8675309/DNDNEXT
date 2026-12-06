@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `8e0e0270e68a7bb0b46a5de9527c27e0bf6090b6` |
+| Exact source commit represented by this archive snapshot | `e80df0820562f16f0a1638e6332bc43118368fe7` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(c33): record exact signed Story actor-switch RED and GREEN |
-| Files changed relative to main | 124 (107 non-docs; 17 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit title | docs(c33): historical Profile review and later G2/role source boundaries |
+| Files changed relative to main | 125 (107 non-docs; 18 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
@@ -57,6 +58,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_COORDINATED_CLIENT_DATABASE_CUTOVER_BOUNDARY_2026-12-06.md`
 - `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
+- `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
 - `pages/_app.js`
 - `pages/inventory.js`
@@ -71,8 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
 - `scripts/integration/c33-canonical/forge-browser-request-policy.mjs`
 - `scripts/integration/c33-canonical/forge-catalogue-import-witness.mjs`
-- `scripts/integration/c33-canonical/forge-equipment-async.mjs`
-- … 74 more
+- … 75 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
