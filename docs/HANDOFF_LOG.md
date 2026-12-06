@@ -838,3 +838,9 @@ Accepted `ddcf6b955b954d310cc6cf543a40aaa35777ca90`: [actual allocation job](htt
 Accepted `3242532539298945e9bbabf5c49a20ac525dbafc`: [actual source tests](https://github.com/bob8675309/DNDNEXT/actions/runs/47612813970/job/145966096550) 32 milestone + 24 allocation + 14 metadata, three workflows green. Owner approves authorized managers changing mode, preservation of inactive balances/queue with open reviews resolved, unused milestone revocation, explicit missing world time. Added rollback-only private PG17 research schema and witness with request/recipient/entitlement/resolution constraints. No signed writer or actual mode switch, no production data or clock changes. [Decisions](PROGRESSION_REWARD_AUTHORITY_DECISIONS.md). CI pending.
 
 **Next:** verify actual storage witness, resolve dormant surplus/manager grants and design authoritative transaction. Existing release holds remain.
+
+## 2026-12-06 Central — signed XP reward writer research
+
+Prior `9822bef6ec558e41fc5029f0006f2de678ae08e5`: [storage witness](https://github.com/bob8675309/DNDNEXT/actions/runs/47613425847/job/145968055167) passed; all six Forge jobs, four of five workflows passed. [Application signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/47613425812/job/145968055217) failed before signed execution on port 54322 bind, source tests green. Owner confirms explicit admin manager grants, retained surplus milestone records, cancel/notify on revocation, atomic party batch. Added disposable fixed-XP-mode signed research writer and five required markers; original XP RPC untouched, no production SQL. [Decisions](PROGRESSION_REWARD_AUTHORITY_DECISIONS.md). CI pending.
+
+**Next:** inspect actual signed writer and application CI; no claim of explicit GM grants, replay reconciliation, milestone consumption or notification until tested. Correct surplus projection and resolve current source authority separately.
