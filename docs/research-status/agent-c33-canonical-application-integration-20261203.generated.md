@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `ab9d725294ea98ed2fe879b59f6768a4c857e2d9` |
+| Exact source commit represented by this archive snapshot | `6f438eaa908b30c5a3e083cdfe3407dfcb779f6b` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(integration): record atomic rehearsal handoff repair and trusted CI hold |
+| Last source commit title | docs(integration): record corrected exact-head atomic rehearsal acceptance |
 | Files changed relative to main | 117 (102 non-docs; 15 docs) |
 | Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
