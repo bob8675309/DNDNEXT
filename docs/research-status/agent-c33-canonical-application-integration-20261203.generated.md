@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5c1e03ad560372e4556d04acfa8770fd081c91ab` |
+| Exact source commit represented by this archive snapshot | `bff9565b616bbcb1048d4a1651a048a2db677396` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(c33): record owner-approved I1C integration and documentation review |
+| Last source commit title | docs(c33): route to authorized shared Profile compatibility draft |
 | Files changed relative to main | 124 (107 non-docs; 17 docs) |
 | Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
