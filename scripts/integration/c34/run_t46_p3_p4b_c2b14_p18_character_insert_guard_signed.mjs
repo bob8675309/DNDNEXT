@@ -83,6 +83,27 @@ export async function runC34B14P18CharacterInsertGuardSigned({env,sql,q,lit,role
    lit("private.c34_b14_p18_guard_character_item_creation_v1()")+",'EXECUTE')"),"f");
   console.log("PASS P18-GUARD-LOCAL: P18 signed guard added only after original P16, original RLS/grants untouched");
 
+  // Record the known schema dependencies before attempting a separate creator case.
+  const missingForgeColumns=JSON.parse(sql(`
+   WITH required(table_name,column_name) AS (VALUES
+    ('inventory_items','quantity'),('inventory_items','equip_slot'),
+    ('inventory_items','updated_at'),('class_catalog','raw_payload'),
+    ('items_catalog','description'),('items_catalog','weight_lb'),
+    ('character_option_catalog','metadata'),
+    ('character_currency','character_id'),('character_currency','copper_value'),
+    ('character_currency','source_breakdown'),('character_currency','updated_at'),
+    ('character_currency','updated_by')
+   )
+   SELECT coalesce(json_agg(r.table_name||'.'||r.column_name
+     ORDER BY r.table_name,r.column_name),'[]'::json)::text
+   FROM required r
+   LEFT JOIN information_schema.columns c
+     ON c.table_schema='public' AND c.table_name=r.table_name
+     AND c.column_name=r.column_name
+   WHERE c.column_name IS NULL
+  `));
+  console.log("P18-FORGE-SCHEMA: missing="+JSON.stringify(missingForgeColumns));
+
   // The real player-created character in original P8 was provisioned with
   // can_inventory but not can_edit. P18 rejects direct mint anyway.
   assert.equal(sql("SELECT count(*) FROM public.character_permissions WHERE character_id="+

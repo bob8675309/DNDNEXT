@@ -2496,3 +2496,5 @@ Ledger checkpoint `fcd2fd43aa89fd07b06793297e8624c446b50632`, independently read
 - Mapped the equipment extension table collisions and original write columns. Next, trace the final B14 inventory schema at P18 entry to verify the remaining dependency set. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 - Traced the B14 inventory and catalog setup through P18 entry. Next, turn the documented schema differences into a disposable fixture preflight before attempting the original creator call. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
+
+- Added a read-only P18 fixture schema diagnostic. Next, check the exact-head P18-FORGE-SCHEMA log before choosing what to add to the disposable creator fixture. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
