@@ -1,3 +1,9 @@
+## 2026-12-05 Central — Agent B Cloud, PostgreSQL environment guards
+
+The pinned signed job declares the same PostgreSQL host, port, database and user required by both Node runners. The source regression rejects a substituted job port. Effective runtime environment and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the disposable confirmation variables to the signed workflow declarations.
+
 ## 2026-12-05 Central — Agent B Cloud, generated environment aliases
 
 Both pinned Node runners reference their own anonymous-key and URL environment variables. The source regression verifies that setup maps both key aliases to ANON_KEY after sourcing the generated environment and assigns literal loopback URLs. It rejects a substituted upstream variable name. Generated runtime contents and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.

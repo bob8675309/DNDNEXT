@@ -1312,6 +1312,31 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  { code: 'ERR_ASSERTION' });
  console.log('Pinned local setup: both runner key aliases trace to ANON_KEY; URLs are literal loopback values');
 
+ const postgresGuards = { PGHOST: '127.0.0.1', PGPORT: '54322', PGDATABASE: 'postgres', PGUSER: 'postgres' };
+ const verifyPostgresDeclarations = source => {
+   const jobEnv = /^  signed-real-original-research:\r?\n[\s\S]*?^    env:\r?\n([\s\S]*?)^    steps:/m.exec(source);
+   assert.ok(jobEnv, 'Missing signed job environment');
+   for (const [key, value] of Object.entries(postgresGuards)) {
+     const declarations = jobEnv[1].split(/\r?\n/).filter(line => line.startsWith('      ' + key + ':'));
+     assert.deepEqual(declarations, ['      ' + key + ': ' + (/^\d/.test(value) ? "'" + value + "'" : value)]);
+   }
+ };
+ verifyPostgresDeclarations(workflow);
+ assert.throws(() => verifyPostgresDeclarations(workflow.replace("PGPORT: '54322'", "PGPORT: '54323'")),
+   { code: 'ERR_ASSERTION' });
+ for (const source of [forgeSource, runnerSource]) {
+   const guard = /Object\.entries\(\{([\s\S]*?)\}\)\) assert\.equal\(env\[key\],value,/.exec(source);
+   assert.ok(guard, 'Missing runner environment assertion');
+   const entries = Object.fromEntries([...guard[1].matchAll(/\b(PG[A-Z]+):"([^"]+)"/g)]
+     .map(([, key, value]) => [key, value]));
+   if (source === forgeSource) {
+     assert.match(source, /^assert\.equal\(env\.PGUSER,"postgres"\);$/m);
+     entries.PGUSER = 'postgres';
+   }
+   assert.deepEqual(entries, postgresGuards);
+ }
+ console.log('Pinned runners: four PostgreSQL guards agree with signed job declarations');
+
  console.log('Pinned joint runner: 29 literal SQL file arguments bound to Git tree entries; transitive inputs unresolved');
  // This is a source assertion about the pinned runner, never a psql invocation.
  const inputLines = source => source.split(/\r?\n/).filter(line => /\binput\s*:/.test(line));

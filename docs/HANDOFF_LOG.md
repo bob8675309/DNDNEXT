@@ -2322,3 +2322,11 @@ Both pinned Node runners reference their own anonymous-key and URL environment v
 Next bounded task is to trace the pinned runners' PostgreSQL environment guards to workflow declarations.
 
 Base cd5ae8bc9adf0d9460752277e1f02f696f7910aa. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No CLI startup, environment file execution or SQL execution.
+
+## 2026-12-05 Central — Agent B Cloud, PostgreSQL environment guards
+
+The pinned signed job declares the same PostgreSQL host, port, database and user required by both Node runners. The source regression rejects a substituted job port. Effective runtime environment and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace the disposable confirmation variables to the signed workflow declarations.
+
+Base a0a58d45db56b8768ea02444f368805cbfdff87f. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No SQL or generated environment file execution.
