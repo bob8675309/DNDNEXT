@@ -1184,3 +1184,12 @@ test('the archived roll helper consumes Guiding Bolt before computing cancellati
   assert.match(source, /if found then\s*v_advantage:=true;\s*v_adv_effect_id:=v_adv_fx\.id;\s*v_adv_effect_source:=v_adv_fx\.source_participant_id;\s*delete from public\.encounter_timed_effects where id=v_adv_fx\.id;\s*end if;[\s\S]*?v_canceled:=v_advantage and v_any_disadvantage;/);
   assert.match(source, /'advantageCanceledByDisadvantage',v_canceled,\s*'guidingBoltEffectConsumed',v_adv_effect_id is not null,'guidingBoltEffectId',v_adv_effect_id/);
 });
+
+test('historical Guiding Bolt replay checks preserve the effect-consumption count', () => {
+  const source = readFileSync(
+    new URL('../../scripts/test_p1_3_original_roll_timed_effect_local_jwt.mjs', import.meta.url), 'utf8'
+  );
+  assert.match(source, /const logs=n=>num\("[^\n]+event_type='effect_consumed'"\);/);
+  assert.match(source, /const retry=await attack\(reactor\.who,20,advId\);\s*assert\.ifError\(retry\.error\);assert\.deepEqual\(retry\.data,adv\.data\);\s*assert\.equal\(fx\(20\),0\);assert\.equal\(logs\(20\),1\);/);
+  assert.match(source, /assert\.ifError\(a\.error\);assert\.ifError\(b\.error\);assert\.deepEqual\(a\.data,b\.data\);\s*inspect\(a,23\);assert\.equal\(fx\(23\),0\);assert\.equal\(logs\(23\),1\);/);
+});

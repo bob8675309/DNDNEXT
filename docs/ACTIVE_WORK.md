@@ -1,3 +1,5 @@
+> **December 6, 2026 Central | Agent C effect-consumption replay.** Cases 110 and 111 assert one consumption log entry. Next, check the historical witness for logged effect identity.
+
 > **December 6, 2026 Central | Agent C Guiding Bolt consumption.** The archived helper consumes the effect before calculating cancellation. Next, check the historical replay case for explicit effect-log cardinality.
 
 > **December 5, 2026 Central | Agent C Guiding Bolt cancellation.** Archived source cancels Guiding Bolt against base disadvantage. Next, trace whether cancellation changes when the timed effect is consumed.

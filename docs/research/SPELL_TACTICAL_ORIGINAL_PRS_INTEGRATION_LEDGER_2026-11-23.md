@@ -446,3 +446,7 @@ The archived shared roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) 
 ### Guiding Bolt effect consumption before cancellation
 
 The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) deletes the selected Guiding Bolt effect when found, before calculating cancellation. The response derives consumption from the captured effect ID and reports cancellation independently. The offline test pins this order. Signed case 109 (blob ae9551a67adc98004cfee594ffe0d86e28202651) verifies consumption with Vicious Mockery cancellation. Consumption when only Dodge or long range cancels the advantage remains unverified in signed testing.
+
+### Effect-consumption log count after replay
+
+The historical roll script (blob ae9551a67adc98004cfee594ffe0d86e28202651) checks identical results, zero remaining effects, and exactly one encounter-wide `effect_consumed` entry after sequential Guiding Bolt replay in case 110 and concurrent identical requests in case 111. The offline test preserves both sets of assertions and the log filter. The historical count does not inspect the logged effect ID or its source participant.
