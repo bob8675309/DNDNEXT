@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `19d337c298200c226250393b089f392d576e55ec` |
+| Exact source commit represented by this archive snapshot | `cd5ae8bc9adf0d9460752277e1f02f696f7910aa` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): bind pinned Forge replay bootstrap includes |
+| Last source commit title | test(ci): trace pinned workflow generated setup files |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
