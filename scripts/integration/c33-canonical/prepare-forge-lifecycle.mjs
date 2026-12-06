@@ -57,7 +57,7 @@ const lifecycleText = readFileSync(lifecycle, "utf8");
 const hook = '  console.log("PASS LIFE-01 ';
 writeFileSync(lifecycle,
   'import { verifyCanonicalForgeProfile, verifyCanonicalForgeReplay } from "../../browser/mount-forge-next.mjs";\n' +
-  'import { characterizeCanonicalForgeTimeout } from "../../browser/forge-timeout-characterization.mjs";\n' +
+  'import { characterizeCanonicalForgeTimeout } from "../../browser/forge-timeout-acknowledgement.mjs";\n' +
   replaceOnce(replaceOnce(lifecycleText, '  mounted?.verify();', '  mounted?.verify();\n  if (mounted) await characterizeCanonicalForgeTimeout({ mounted, sql, payload });'), hook, `  if (mounted) {
     await verifyCanonicalForgeReplay({ id, mountedRequest, rpc, creator, snapshot: () =>
       ({ counts: globalCounts(), character: canonical(id), creation: snapshotCreation(id), mirrors: mirrors() }) });
@@ -67,7 +67,7 @@ writeFileSync(lifecycle,
 
 for (const [name, destination] of [
   ["mount-forge-next.mjs", path.join(fixture, "scripts/browser/mount-forge-next.mjs")],
-  ["forge-timeout-characterization.mjs", path.join(fixture, "scripts/browser/forge-timeout-characterization.mjs")],
+  ["forge-timeout-acknowledgement.mjs", path.join(fixture, "scripts/browser/forge-timeout-acknowledgement.mjs")],
   ["ForgeFixturePage.jsx", path.join(application, "pages/__c33_canonical_forge.jsx")],
 ]) {
   copyFileSync(new URL(name, import.meta.url), destination, constants.COPYFILE_EXCL);

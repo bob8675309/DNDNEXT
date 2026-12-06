@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
 import { c33ProfileCandidate } from "../utils/c33ProfileCandidate";
+import { acknowledgeC33ForgeCreation } from "../utils/c33ForgeAcknowledgement.mjs";
 import { activeClassFeatureGroups, classFeatureGroupsComplete, toggleClassFeatureSelection } from "../utils/classFeatureChoices";
 import { clampCharacterLevel } from "../utils/characterCreation";
 import { normalizeSkillKey } from "../utils/npcForgeCatalog";
@@ -311,10 +312,16 @@ export default function NewNpcModalV3(props) {
       p_magic_selections: magicSelections,
     };
     if (c33ProfileCandidate) {
-      return supabase.rpc("create_player_character_with_private_backstory_v1", {
-        ...creationArgs,
-        p_payload: { ...creationArgs.p_payload, secret: null },
-        p_private_backstory: String(originalPayload.secret || ""),
+      return acknowledgeC33ForgeCreation({
+        auth: supabase.auth,
+        args: {
+          ...creationArgs,
+          p_payload: { ...creationArgs.p_payload, secret: null },
+          p_private_backstory: String(originalPayload.secret || ""),
+        },
+        send: (args, accessToken, signal) =>
+          supabase.rpc("create_player_character_with_private_backstory_v1", args)
+            .setHeader("Authorization", "Bearer " + accessToken).abortSignal(signal),
       });
     }
     return supabase.rpc("create_player_character_v3", creationArgs);

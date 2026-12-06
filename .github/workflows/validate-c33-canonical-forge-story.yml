@@ -12,6 +12,7 @@ on:
       - 'components/NpcForge*.js'
       - 'components/useNpcForge*.js'
       - 'utils/c33ProfileCandidate.js'
+      - 'utils/c33ForgeAcknowledgement.mjs'
       - 'utils/c33ProgressionReader.mjs'
       - 'utils/characterCreation*.js'
   workflow_dispatch:
@@ -126,7 +127,9 @@ jobs:
           export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_I1G_LOCAL_URL"
           export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
           export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
-          node --check scripts/integration/c33-canonical/forge-timeout-characterization.mjs
+          test "$(git hash-object scripts/integration/c33-canonical/forge-timeout-characterization.mjs)" = 75e44549982dfc20fd5675b39c967c76aae5f6df
+          node --test scripts/integration/c33-canonical/test-forge-acknowledgement.mjs
+          node --check scripts/integration/c33-canonical/forge-timeout-acknowledgement.mjs
           node --check scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs
           node scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs "$FIXTURE" "$GITHUB_WORKSPACE"
           node --check "$FIXTURE/scripts/browser/verify_i2j_mounted_lifecycle.mjs"
@@ -146,10 +149,10 @@ jobs:
             grep -q "^PASS $marker" "$PROJECT/canonical-next.out"
           done
           grep -q 'LIFE-01 through LIFE-04 passed' "$PROJECT/canonical-next.out"
-          grep -q '^RED C33-FORGE-TIMEOUT-CONTROL:' "$PROJECT/canonical-next.out"
-          grep -q '^RED C33-FORGE-TIMEOUT-CHANGED-STORY:' "$PROJECT/canonical-next.out"
-          grep -q '^OBSERVED C33-FORGE-TIMEOUT-CHARACTERIZATION:' "$PROJECT/canonical-next.out"
-          echo '::warning title=Forge timeout characterization::Expected RED recorded. Current nonce lookup is denied under source-shaped privacy ACL; committed replay and changed intent both produce generic retry. NOT runtime acceptance.'
+          for marker in CONTROL CHANGED-STORY BOUNDED; do
+            grep -q "^PASS C33-FORGE-ACK-$marker:" "$PROJECT/canonical-next.out"
+          done
+          echo '::notice title=Forge acknowledgement successor::Historical RED source retained. Exact signed timeout replay and genuine conflict recovery passed in disposable mounted subset.'
           for marker in MOUNT-{01..05} STORY-J168-{01..03}; do
             grep -q "$marker passed" "$PROJECT/canonical-next.out"
           done
