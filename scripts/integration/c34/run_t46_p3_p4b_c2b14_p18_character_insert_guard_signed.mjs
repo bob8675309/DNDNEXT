@@ -103,7 +103,7 @@ export async function runC34B14P18CharacterInsertGuardSigned({env,sql,q,lit,role
    WHERE c.column_name IS NULL
   `));
   const forgeSchemaReceipt="P18-FORGE-SCHEMA: missing="+JSON.stringify(missingForgeColumns);
-  console.log(forgeSchemaReceipt);
+  console.log("::notice title=P18 disposable Forge schema::"+forgeSchemaReceipt);
   if(env.GITHUB_STEP_SUMMARY){
    fs.appendFileSync(env.GITHUB_STEP_SUMMARY,"## P18 disposable Forge schema\n\n"+
     "    "+forgeSchemaReceipt+"\n\n");

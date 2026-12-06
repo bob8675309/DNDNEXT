@@ -114,7 +114,7 @@ test("P18 schema diagnostic reports missing fixture columns after the guard inst
   "('inventory_items','quantity')","('items_catalog','description')",
   "('items_catalog','weight_lb')","('character_currency','copper_value')"
  ]) assert.ok(diagnostic.includes(column),"Missing Forge schema dependency: "+column);
- assert.match(signed,/console.log\(forgeSchemaReceipt\)/);
+ assert.match(signed,/console\.log\("::notice title=P18 disposable Forge schema::"\+forgeSchemaReceipt\)/);
  assert.match(signed,/fs.appendFileSync\(env.GITHUB_STEP_SUMMARY,[\s\S]*?\+forgeSchemaReceipt\+/);
 });
 
