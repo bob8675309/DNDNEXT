@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-clean-main-privacy-forge-joint-source-20261112` |
-| Exact source commit represented by this archive snapshot | `d3bc9811ac252e58dc3a51596b796601366f150f` |
+| Exact source commit represented by this archive snapshot | `38571b1f255c3f28388b549a962166dfe21e4b16` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | docs(c34): map Forge equipment fixture schema collisions |
+| Last source commit title | docs(c34): trace inventory schema at P18 entry |
 | Files changed relative to main | 445 (324 non-docs; 121 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
