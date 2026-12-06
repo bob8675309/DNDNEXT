@@ -774,3 +774,11 @@ The signed witness verified the editor award, pending threshold at 900 XP withou
 **Next:** owner decision on XP award authority and durable award identity before any application activation. This is the transaction authority stop point.
 
 The final executable workflow passed all six jobs and the relevant teardown gates. [Run 47567317781](https://github.com/bob8675309/DNDNEXT/actions/runs/47567317781)
+
+## 2026-12-05 Central — lost XP acknowledgement reconciliation
+
+Branch `agent/c33-canonical-application-integration-20261203`, base `18d46691f2fcab109db70c5bbfb501728bc65546`, executable `ae3e6065644fc059931fbfc6d256f095f727ff74`. The additive disposable transport witness submits one signed editor award, discards its acknowledgement, then checks committed PostgreSQL state and reads through the guarded RPC. Required marker `C33-FORGE-XP-LOST-RESPONSE` passed with a 0-to-23 XP change, level 2, pending false, one uniquely identified event with matching actor and reason, and unchanged sibling and protected data. Exact original function fingerprints, ACL, the six accepted XP groups and teardown passed. [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/47585073334/job/145878084053)
+
+Blocked-transaction revocation, the dedicated lock control and a repeated POST after acknowledgement loss did not run. There is no new authorization race outcome. Prior concurrent eligible awards and fresh same-token revocation denial remain valid at their documented scope. No hosted SQL, deployment, production migration, merge or paid services. **Next:** document the owner decision on XP award authority and durable request identity before release design. [Authority dossier](research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md)
+
+All six executable workflow jobs passed, including same-head creation receipt equivalence. [Run 47585073334](https://github.com/bob8675309/DNDNEXT/actions/runs/47585073334)
