@@ -2370,3 +2370,11 @@ The pinned workflow installs esbuild 0.25.12 and playwright-core 1.56.1 in a sep
 Next bounded task is to trace how the pinned workflow selects the Chromium executable for the held browser checks.
 
 Base bc80888db60237a16cd97ec71edf9124c7d73036. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation, browser launch or SQL execution.
+
+## 2026-12-06 Central — Agent B Cloud, held Chromium executable selection
+
+The pinned T20 workflow searches PATH for google-chrome, chromium and chromium-browser in that order. It requires a nonempty result before running the held browser scripts. The regression rejects reordered lookup and a weakened missing-browser guard. The executable bytes and runtime browser behavior remain unverified. Required-status policy remains unresolved after HTTP 403. Full signed validation remains the fallback with bypassAuthorized=false.
+
+Next bounded task is to trace how the held browser scripts consume the exported Chromium path.
+
+Base ab746b02f1d26140eb6424c90eb91be1f511287d. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No browser launch or SQL execution.

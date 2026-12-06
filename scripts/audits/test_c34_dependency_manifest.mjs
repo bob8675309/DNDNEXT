@@ -1145,6 +1145,27 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      { code: 'ERR_ASSERTION' });
  }
  console.log('Pinned Chromium tooling: two direct versions and separate install without an npm lockfile verified');
+ const verifyHeldChromium = source => {
+   const lines = source.split(/\r?\n/);
+   const start = lines.indexOf('      - name: T20 original #345 Chromium creator/Profile/PDF and real Next town/inventory');
+   const end = lines.findIndex((line, index) => index > start && line.startsWith('      - name: '));
+   assert.ok(start >= 0 && end > start);
+   const step = lines.slice(start, end).map(line => line.trim());
+   const selection = 'export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium || ' +
+     'command -v chromium-browser || true)"';
+   const index = step.indexOf(selection);
+   assert.ok(index >= 0, 'Missing ordered local Chromium lookup');
+   assert.match(step[index + 1], /^test -n "\$C33_BROWSER_CHROME" \|\| \{ .*; exit 1; \}$/);
+   for (const script of ['verify_c33_creator_backstory_dom.mjs', 'verify_c33_next_town_route.mjs']) {
+     assert.ok(step.indexOf('(cd held345 && node scripts/browser/' + script + ')') > index + 1);
+   }
+ };
+ verifyHeldChromium(workflow);
+ assert.throws(() => verifyHeldChromium(workflow.replace('command -v google-chrome || command -v chromium',
+   'command -v chromium || command -v google-chrome')), /Missing ordered local Chromium lookup/);
+ assert.throws(() => verifyHeldChromium(workflow.replace("exit 1; }\n          # C34-only", "true; }\n          # C34-only")),
+   { code: 'ERR_ASSERTION' });
+ console.log('Pinned held browser checks: ordered local Chromium lookup and missing-browser failure verified');
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&
