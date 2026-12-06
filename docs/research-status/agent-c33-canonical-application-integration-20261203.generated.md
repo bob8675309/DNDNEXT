@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5d2f27b8926e4bb39ec3f4240b5feca9b6c05410` |
+| Exact source commit represented by this archive snapshot | `40abd4c5d33793c086e8a25ce617b2e2207eed65` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(integration): record signed privacy acceptance and atomic rehearsal child |
+| Last source commit title | docs(integration): record authorized source merge 395 and retarget atomic rehearsal |
 | Files changed relative to main | 117 (102 non-docs; 15 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
