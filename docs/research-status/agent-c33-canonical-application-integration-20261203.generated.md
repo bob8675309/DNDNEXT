@@ -5,19 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9d74a0edfbbaf805f64b63e370d4c42a3a902642` |
+| Exact source commit represented by this archive snapshot | `d509e84591d7caf0311e7aefaf0a5586cba23c10` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | Match the original PostgreSQL session check name |
+| Last source commit title | Record signed earned level-up review lifecycle evidence |
 | Files changed relative to main | 102 (89 non-docs; 13 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/integration/c33-canonical/forge-level-up-review-witness.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md`
 
 ## Research-branch change inventory versus main
 
