@@ -430,3 +430,7 @@ The archived profile (blob 3ecea17f0ed8cad43554a1c416f2adb48a048888) initializes
 ### Thrown weapon range and melee reach
 
 The archived weapon profile (blob 3ecea17f0ed8cad43554a1c416f2adb48a048888) detects the `T` property and parses a numeric normal/long range pair. It preserves that pair for a thrown profile and resets both values to melee reach for a profile that is neither ranged nor thrown. It exposes reach and both range values as distinct fields. The offline check pins these source rules. The archived equipped reaction script (blob 847317348d26baecb9c615c4bcd2367781b63f0c) leaves this thrown-range behavior unverified in signed testing.
+
+### Thrown melee weapon distance by attack type
+
+The archived opportunity-attack helper (blob f70585c121d55211945e42034d60d623f610a699) caps an equipped melee attack at profile reach even if the profile carries a thrown range. The archived ordinary weapon attack (blob 184387647eb2cd0391fac90afe1d119b946aa25c) can use the thrown range beyond melee reach. It rejects distances above long range and applies the long-range disadvantage condition above normal range. An offline source check preserves the two paths. The historical equipped reaction fixture leaves the thrown melee case beyond reach unverified in signed testing.

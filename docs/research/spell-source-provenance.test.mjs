@@ -1143,3 +1143,17 @@ test('the archived profile preserves explicit thrown range separately from melee
   assert.match(profile, /if not v_is_ranged and not v_is_thrown then v_normal_range:=v_reach; v_long_range:=v_reach; end if;/);
   assert.match(profile, /'reachFt',v_reach,'normalRangeFt',v_normal_range,'longRangeFt',v_long_range,'isRanged',v_is_ranged,'isThrown',v_is_thrown/);
 });
+
+test('archived opportunity and ordinary attacks apply different distance limits to thrown melee weapons', () => {
+  const opportunity = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_reaction_attack_damage_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const ordinary = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const equipped = opportunity.match(/if p_inventory_item_id is not null then v_profile:=[^\n]+/);
+  assert.ok(equipped, 'Expected an equipped opportunity attack branch');
+  assert.match(equipped[0], /v_reach:=coalesce\(\(v_profile->>'reachFt'\)::integer,5\); if v_dist_ft>v_reach then raise exception 'Target is beyond the selected weapon reach';/);
+  assert.doesNotMatch(equipped[0], /isThrown|normalRangeFt|longRangeFt/);
+  assert.match(ordinary, /elsif v_dist_ft<=v_reach then v_long_disadvantage:=false; elsif v_is_thrown then if v_dist_ft>v_long then raise exception 'Target is beyond the thrown weapon''s long range'; end if; v_long_disadvantage:=v_dist_ft>v_normal;/);
+});

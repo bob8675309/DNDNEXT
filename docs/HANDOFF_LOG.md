@@ -965,3 +965,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at c0ef121fa1a2a97787a43ed25ab6736a77842779 with passing source contract, docs, and preservation CI.
 - Pinned thrown range parsing and its separation from melee reach. Node.js v22.23.5 passed 73 offline tests. Signed thrown-range coverage remains open.
 - Next, trace which distance limit the opportunity-attack helper uses for a thrown melee weapon.
+
+## December 5, 2026 Central | Agent C thrown melee distance
+
+- Started at 575353da931a45dc26aa2c5faeaeb2b1368fadff with passing source contract, docs, and preservation CI.
+- Cross-checked reach in the archived opportunity attack and thrown range in the ordinary attack. Node.js v22.23.5 passed 74 offline tests. Signed thrown opportunity-attack coverage remains open.
+- Next, check how the ordinary attack combines long-range disadvantage with other roll modifiers.
