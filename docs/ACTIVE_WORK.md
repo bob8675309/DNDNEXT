@@ -1,3 +1,5 @@
+> **December 6, 2026 Central | Agent C Guiding Bolt log identity.** The archived event attributes consumption to the effect source and records the attacker separately. Next, trace the equivalent Vicious Mockery participant mapping.
+
 > **December 6, 2026 Central | Agent C effect-consumption replay.** Cases 110 and 111 assert one consumption log entry. Next, check the historical witness for logged effect identity.
 
 > **December 6, 2026 Central | Agent C Guiding Bolt consumption.** The archived helper consumes the effect before calculating cancellation. Next, check the historical replay case for explicit effect-log cardinality.

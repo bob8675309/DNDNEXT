@@ -450,3 +450,7 @@ The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) deletes
 ### Effect-consumption log count after replay
 
 The historical roll script (blob ae9551a67adc98004cfee594ffe0d86e28202651) checks identical results, zero remaining effects, and exactly one encounter-wide `effect_consumed` entry after sequential Guiding Bolt replay in case 110 and concurrent identical requests in case 111. The offline test preserves both sets of assertions and the log filter. The historical count does not inspect the logged effect ID or its source participant.
+
+### Guiding Bolt consumption log identity
+
+The archived roll helper (blob b2c5a074068257bcc879c9156aa199d81a97c593) records the consumed effect ID and separates the effect's source participant from the attacker and target in the log detail. The event's actor column uses the effect source. The offline test preserves this mapping. The historical signed roll script (blob ae9551a67adc98004cfee594ffe0d86e28202651) counts consumption events, leaving those field values unverified.

@@ -995,3 +995,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at edc2daa9c5b596b287254f461468a3184e0a5c87 with passing source contract, docs, and preservation CI.
 - Preserved the historical sequential and concurrent replay assertions for one consumption log entry. Node.js v22.23.5 passed 78 offline tests.
 - Next, check the historical witness for logged effect identity.
+
+## December 6, 2026 Central | Agent C Guiding Bolt log identity
+
+- Started at 307664ead0e3fd376c60a0884ac95b56a6a6b58b with passing source contract, docs, and preservation CI.
+- Pinned the consumed effect ID and distinct source, attacker, and target fields. Node.js v22.23.5 passed 79 offline tests.
+- Next, trace the equivalent Vicious Mockery participant mapping.

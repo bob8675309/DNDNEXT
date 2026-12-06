@@ -1193,3 +1193,14 @@ test('historical Guiding Bolt replay checks preserve the effect-consumption coun
   assert.match(source, /const retry=await attack\(reactor\.who,20,advId\);\s*assert\.ifError\(retry\.error\);assert\.deepEqual\(retry\.data,adv\.data\);\s*assert\.equal\(fx\(20\),0\);assert\.equal\(logs\(20\),1\);/);
   assert.match(source, /assert\.ifError\(a\.error\);assert\.ifError\(b\.error\);assert\.deepEqual\(a\.data,b\.data\);\s*inspect\(a,23\);assert\.equal\(fx\(23\),0\);assert\.equal\(logs\(23\),1\);/);
 });
+
+test('the archived Guiding Bolt consumption log preserves effect and participant identity', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /v_adv_effect_id:=v_adv_fx\.id;\s*v_adv_effect_source:=v_adv_fx\.source_participant_id;/);
+  const event = source.match(/if found and v_adv_effect_id is not null then\s*insert into public\.encounter_combat_log\([\s\S]*?\);\s*end if;/);
+  assert.ok(event, 'Expected a Guiding Bolt consumption log insert');
+  assert.match(event[0], /v_e\.turn_index,v_adv_effect_source,v_t\.id,'effect_consumed'/);
+  assert.match(event[0], /'effectId',v_adv_effect_id,'effectKey','guiding_bolt_next_attack_advantage',\s*'sourceParticipantId',v_adv_effect_source,'attackerParticipantId',v_a\.id,\s*'targetParticipantId',v_t\.id/);
+});
