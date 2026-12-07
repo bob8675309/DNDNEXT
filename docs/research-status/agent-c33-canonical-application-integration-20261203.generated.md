@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `15855b1d2e76f60ebd92be51ef52bb55095af697` |
+| Exact source commit represented by this archive snapshot | `2018eba49c55aa8b814b6027e42432c78b48c99d` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs: record private local C33 crafting characterization |
+| Last source commit title | docs: record local crafting completion checkpoint and next input validation |
 | Files changed relative to main | 128 (107 non-docs; 21 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_PRIVATE_LOCAL_CRAFT_TRANSACTION_CHARACTERIZATION_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
