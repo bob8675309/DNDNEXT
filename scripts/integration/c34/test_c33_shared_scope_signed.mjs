@@ -14,6 +14,7 @@ import {createRequire} from "node:module";
 import {fileURLToPath} from "node:url";
 import {createClient} from "@supabase/supabase-js";
 import {PDFDocument} from "pdf-lib";
+import {buildMerchantReturnToProfile} from "./candidates/t46_p3_p4a_composed_overlays.mjs";
 
 const env=process.env;
 for(const [key,value] of Object.entries({
@@ -46,6 +47,9 @@ const immutable={
  "sql/20260710_04_character_xp_level_up_review.sql":"81bce9bec9c59b3b673aeaada913cd054e4b74c7",
  "scripts/integration/c34/sources/05_original_pr345_NpcPanel.js":"606db96649dcdf6646afbd4d24f67a6fc54426eb",
  "components/NpcPanel.js":"e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db",
+ "components/MerchantPanel.js":"22e4d0810603bc0322904573cb5fe0c14bad1f88",
+ "scripts/integration/c34/candidates/t46_p3_p4a_composed_overlays.mjs":"c7d56259e89be5759ecb6db31de71dfd1be2ea76",
+ "scripts/integration/c34/candidates/t46_p3_p4b_town_presence_pg17.sql":"679012f8af6eb0ba79f76b9cbe6d3257747d17d5",
  "components/CharacterSheetPanel.js":"cb3511bf25a97be3a07c6e5d93ee62bb16570327",
  "utils/officialCharacterSheetPdf.js":"c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0",
  "utils/printableCharacterSheet.js":"adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae",
@@ -62,6 +66,9 @@ for(const [p,sha] of Object.entries(immutable)){
  const bytes=fs.readFileSync(path.join(root,p));
  assert.equal(gitBlob(bytes),sha,"Source drift "+p);original[p]=bytes.toString();
 }
+assert.ok(!original["components/MerchantPanel.js"].includes(">Return to Profile</button>"));
+assert.equal(fs.readFileSync(path.join(root,"components/C33MerchantReturnCandidate.js"),"utf8"),buildMerchantReturnToProfile(original["components/MerchantPanel.js"])), "Only the exact historical navigation addition is allowed");
+console.log("PASS C33SHOP-01: original MerchantPanel preserved and candidate exactly equals historical P4A navigation transformation");
 const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k);
 const q=id=>{assert.match(id,/^[0-9a-f-]{36}$/i);return "'"+id+"'";};
 const lit=v=>"'"+String(v).replaceAll("'","''")+"'";
@@ -249,6 +256,17 @@ try{
  await page.unroute("**/rest/v1/rpc/get_npc_dossier_admin_v1");
  await login("OUTSIDER");await heading("merchant");await absent(secrets.merchant);
  assert.equal(await selected.getByRole("button",{name:"Let me browse your wares."}).count(),1);
+ // Actual signed navigation only; no stock/purchase fixture or commerce acceptance.
+ const returnToProfile=selected.getByRole("button",{name:"Return to Profile",exact:true});
+ assert.equal(await returnToProfile.count(),0);
+ await selected.getByRole("button",{name:"Let me browse your wares."}).click();
+ await returnToProfile.waitFor({timeout:60000});
+ await absent(secrets.merchant,"C33_UNTRUSTED");
+ await returnToProfile.click();
+ await heading("merchant");
+ await selected.getByRole("button",{name:"Let me browse your wares."}).waitFor({timeout:45000});
+ assert.equal(await returnToProfile.count(),0);
+ console.log("PASS C33SHOP-02: actual signed outsider Profile to Shop and explicit Return to Profile, no commerce action");
  await op("logout");await selected.locator(".npc-panel-inner").waitFor({state:"detached",timeout:30000});
  assert.equal(fingerprint(),before);assert.deepEqual(errors,[],log.slice(-4000));
  console.log("PASS C33NPC-07: delayed genuine prior-selection response rejected, merchant Profile-first browse preserved, logout clears and canonical sheets unchanged");

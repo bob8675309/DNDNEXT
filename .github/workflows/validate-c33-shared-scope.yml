@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'components/C33NpcPanelCandidate.js'
+      - 'components/C33MerchantReturnCandidate.js'
+      - 'components/MerchantPanel.js'
+      - 'scripts/integration/c34/candidates/t46_p3_p4a_composed_overlays.mjs'
+      - 'scripts/integration/c34/candidates/t46_p3_p4b_town_presence_pg17.sql'
       - 'components/C33CharacterSheetPrintCandidate.js'
       - 'utils/c33ScopedPrint.mjs'
       - 'components/CharacterSheetPanel.js'
@@ -106,6 +110,9 @@ jobs:
           done
           for marker in 01 02 03 04 05 06 07 08 09 10; do
             grep -q "^PASS C33PRINT-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02; do
+            grep -q "^PASS C33SHOP-$marker:" "$RUNNER_TEMP/c33-shared.out"
           done
           test ! -e pages/__c33_shared_scope_probe.jsx
       - name: Stop disposable local signed database and remove temporary identity data

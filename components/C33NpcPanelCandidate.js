@@ -14,7 +14,7 @@ import { deriveEquippedItemEffects, hashEquippedRowsForKey } from "../utils/equi
 import { formatInventoryEquipmentText } from "../utils/characterSheetActions";
 import { buildCharacterSheetFeatures } from "../utils/characterSheetFeatures";
 
-const MerchantPanel = dynamic(() => import("./MerchantPanel"), { ssr: false });
+const MerchantPanel = dynamic(() => import("./C33MerchantReturnCandidate"), { ssr: false });
 
 const PROFILE_REVEAL_KEYS = [
   { key: "description", label: "Description", group: "Overview", hint: "Player-facing first impression and short profile summary.", alwaysPublic: true },
