@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `7986febe24debade73de81ef0fcfb27f3b1358d2` |
+| Exact source commit represented by this archive snapshot | `ed2333ce02f4cce73c8b5bfaea3da875d4bf6b03` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test: isolate canonical recipe knowledge and provider scope candidate |
-| Files changed relative to main | 131 (110 non-docs; 21 docs) |
-| Last source commit | 3 files (1 non-docs; 2 authored docs) |
+| Last source commit title | test(c33): census original recipe identities and run standalone crafting source gates |
+| Files changed relative to main | 132 (111 non-docs; 21 docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,9 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/test_canonical_recipe_knowledge_candidate.mjs`
+- `scripts/integration/c33/test_source_backed_recipe_census.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +74,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 81 more
+- … 82 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
