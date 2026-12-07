@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `78bdf4e022a6e6202bfa5f5150d699ca914591dc` |
+| Exact source commit represented by this archive snapshot | `9abb97012a95955e183b48c92e4fb4a2a713c4dd` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs(c33): signed shared NPC and official Print acceptance, remaining presentation gates |
-| Files changed relative to main | 125 (107 non-docs; 18 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit title | docs: record live seven-PR review and signed C33 merchant navigation acceptance |
+| Files changed relative to main | 126 (107 non-docs; 19 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_REPOSITORY_DOCUMENTATION_AND_OPEN_PR_REVIEW_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
@@ -59,6 +60,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 - `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
+- `docs/research/C33_REPOSITORY_DOCUMENTATION_AND_OPEN_PR_REVIEW_2026-12-06.md`
 - `pages/_app.js`
 - `pages/inventory.js`
 - `pages/npcs.js`
@@ -71,8 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
 - `scripts/integration/c33-canonical/forge-browser-request-policy.mjs`
-- `scripts/integration/c33-canonical/forge-catalogue-import-witness.mjs`
-- … 75 more
+- … 76 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
