@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `b55b0fb5d28a293b999333d7250939a25762fb1d` |
+| Exact source commit represented by this archive snapshot | `5191c12f761f6d14e7f931ba6b06210c1ae93552` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test: preserve original crafting calculations and local profession acceptance |
-| Files changed relative to main | 129 (108 non-docs; 21 docs) |
+| Last source commit title | test: characterize original crafting recipe and attempt authority |
+| Files changed relative to main | 130 (109 non-docs; 21 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/test_original_crafting_calculations.mjs`
+- `scripts/integration/c33/test_original_crafting_authority_characterization.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 79 more
+- … 80 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
