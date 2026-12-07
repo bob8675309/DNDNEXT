@@ -1,0 +1,116 @@
+name: Validate C33 original I1C complete Story intent (disposable SQL only)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-c33-original-i1c-story-intent.yml'
+      - 'scripts/test_i1c_forge_private_story_nonce_local_auth.mjs'
+      - 'sql/candidates/20261109_player_story_complete_intent_i1c_research.sql'
+      - 'scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql'
+      - 'scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql'
+      - 'scripts/fixtures/forge_creation_original_functions_pg17.sql'
+      - 'scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql'
+      - 'sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql'
+      - 'sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql'
+      - 'sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql'
+      - 'sql/candidates/20261105_player_creation_immutable_intent_v1.sql'
+      - 'scripts/validate_forge_immutable_creation_replay.mjs'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  story-complete-intent-signed:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_I1C_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify original signed source and inherited inputs
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'sql/candidates/20261109_player_story_complete_intent_i1c_research.sql')" = '91f5fb918bf205f2d4462e2ff0089f656601328e'
+          test "$(git hash-object 'scripts/test_i1c_forge_private_story_nonce_local_auth.mjs')" = '90fb3058bc1c93ef72a331bad0747920c3c1202e'
+          test "$(git hash-object 'docs/I1_C_FORGE_STORY_COMPLETE_INTENT_RESEARCH_2026-11-09.md')" = '32afa948f8f456efca998cd9a7b18267937748a2'
+          test "$(git hash-object 'scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql')" = 'aa701c679712475cd4f04d4e0a01fedc4616bafa'
+          test "$(git hash-object 'scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql')" = '12612c4acbe861817037e1ab5a79ddb7c40a55e9'
+          test "$(git hash-object 'scripts/fixtures/forge_creation_original_functions_pg17.sql')" = '6c64683e14ee148daf5c874a7e6e3c7ff606138c'
+          test "$(git hash-object 'scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql')" = '9c479d3f044268f73da3a5515d229096ce03f94a'
+          test "$(git hash-object 'scripts/fixtures/forge_creator_trigger_original_stage3_pg17.sql')" = 'e31fff4ee3641cbf5388950d486ca5bf50bd2c96'
+          test "$(git hash-object 'sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql')" = '9dfe44eee49df6ead8c8ccfc7a0454a996b8bee3'
+          test "$(git hash-object 'sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql')" = 'afdd2849c3ae2be5929fd8c11c9b4e19f4f6a7ac'
+          test "$(git hash-object 'sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql')" = '01e48823ac3a46aa5880e98200e97c2595501ce7'
+          test "$(git hash-object 'sql/candidates/20261105_player_creation_immutable_intent_v1.sql')" = '99bceee24c1718570237e70a65fe3172f4c9fbc9'
+          test "$(git hash-object 'package-lock.json')" = '5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a'
+          test "$(git hash-object 'package.json')" = '36ece2419cb3647051b9e3fe24ce60e51f0b10c0'
+          test "$(git hash-object 'scripts/validate_forge_immutable_creation_replay.mjs')" = '00d85baf34bac0813036724dfe57d29c32b712ad'
+          node --check scripts/test_i1c_forge_private_story_nonce_local_auth.mjs
+          node scripts/validate_forge_immutable_creation_replay.mjs
+          echo '::notice title=Scope boundary::Original I1C UI cutover guard remains held with its original client sources. This is only the signed database rehearsal, NOT client or release acceptance.'
+      - name: Install existing pinned application dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure isolated PostgreSQL 17 + GoTrue
+        run: |
+          mkdir -p "$RUNNER_TEMP/i1c-local/supabase"
+          cat > "$RUNNER_TEMP/i1c-local/supabase/config.toml" <<'TOML'
+          project_id = "i1c-forge-story-nonce-local-only"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable local Supabase services
+        run: |
+          cd "$RUNNER_TEMP/i1c-local"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Signed original Forge v2/v3 plus private Story and #324 nonce research
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = '127.0.0.1'
+          test "$PGPORT" = '54322'
+          test "$PGDATABASE" = 'postgres'
+          test "$DNDNEXT_I1C_LOCAL_CONFIRM" = DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          (cd "$RUNNER_TEMP/i1c-local" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/i1c-local-env"
+          set -a
+          source "$RUNNER_TEMP/i1c-local-env"
+          set +a
+          export DNDNEXT_I1C_LOCAL_URL='http://127.0.0.1:54321'
+          export DNDNEXT_I1C_LOCAL_ANON_KEY="$ANON_KEY"
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 \
+            -f scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          node scripts/test_i1c_forge_private_story_nonce_local_auth.mjs | tee "$RUNNER_TEMP/i1c-local.out"
+          for marker in {01..11}; do
+            grep -q "^PASS I1C-$marker:" "$RUNNER_TEMP/i1c-local.out"
+          done
+          grep -q '^I1C RESULT: COMPLETE-STORY NONCE RED-TO-GREEN;' "$RUNNER_TEMP/i1c-local.out"
+          echo '::notice title=Original I1C::All eleven original signed markers passed in disposable PG17; no runtime acceptance.'
+      - name: Stop and verify discard of local test services and data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ -f "$RUNNER_TEMP/i1c-local/supabase/config.toml" ]]; then
+            (cd "$RUNNER_TEMP/i1c-local" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=i1c-forge-story-nonce-local-only --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=i1c-forge-story-nonce-local-only --format '{{.Name}}')"
+          fi
+          rm -rf "$RUNNER_TEMP/i1c-local" "$RUNNER_TEMP/i1c-local-env" "$RUNNER_TEMP/i1c-local.out"
+          test ! -e "$RUNNER_TEMP/i1c-local" && test ! -e "$RUNNER_TEMP/i1c-local-env" && test ! -e "$RUNNER_TEMP/i1c-local.out"
+          echo '::notice title=I1C teardown::Disposable service containers, volumes and local files removed.'

@@ -1,0 +1,48 @@
+name: Validate Forge ability and progression regressions
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'components/NewNpcModalV3.js'
+      - 'components/NpcForge*.js'
+      - 'components/useNpcForge*.js'
+      - 'utils/characterCreation*.js'
+      - 'scripts/test_forge_ability_scores.mjs'
+      - 'scripts/test_forge_class_progression.mjs'
+      - 'scripts/browser/forge_ability_scores_dom.jsx'
+      - 'scripts/browser/verify_forge_ability_scores_dom.mjs'
+      - '.github/workflows/validate-forge-core-regressions.yml'
+  push:
+    branches: [agent/forge-core-consolidation-main-20261203]
+
+permissions:
+  contents: read
+
+jobs:
+  forge-core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify Forge models and creation contracts
+        run: |
+          node --loader ./scripts/node_relative_js_loader.mjs --test scripts/test_forge_ability_scores.mjs scripts/test_forge_class_progression.mjs scripts/test_character_creation.mjs scripts/test_npc_forge_character_creation.mjs scripts/validate_forge_review_draft_runtime.mjs scripts/validate_character_forge_nested_choices.mjs
+          node scripts/validate_forge_immutable_creation_replay.mjs
+      - name: Install isolated browser tools
+        run: npm install --prefix "$RUNNER_TEMP/forge-core-tools" --no-audit --no-fund esbuild@0.25.12 playwright-core@1.56.1
+      - name: Verify mounted Forge and original Warlock choice contract
+        run: |
+          export FORGE_BROWSER_TOOL_ROOT="$RUNNER_TEMP/forge-core-tools"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$FORGE_BROWSER_CHROME"
+          node --test scripts/browser/verify_forge_ability_scores_dom.mjs
+          CI=true DNDNEXT_FORGE_BROWSER_FIXTURE_ONLY=1 node scripts/browser/verify_forge_warlock_choice_dom.mjs
