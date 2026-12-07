@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a74009e61eb72c71dc29a3a105e2df7e480ce552` |
+| Exact source commit represented by this archive snapshot | `42b1cd42204e9c2db0ee30b02225e70de8f8649b` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs: record held C33 selected presentation candidate and nested crafting reader scope |
+| Last source commit title | docs: record accepted C33 metadata and held canonical crafting recipient read boundary |
 | Files changed relative to main | 126 (107 non-docs; 19 docs) |
 | Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
