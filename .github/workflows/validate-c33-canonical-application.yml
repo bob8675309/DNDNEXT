@@ -172,3 +172,30 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils
           node scripts/browser/verify_c33_npc_pdf_visual.mjs
+
+  crafting-source-research:
+    # Primary-branch T0 receipt only. Keep all existing signed and PDF gates intact.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute original crafting characterization and isolated recipe research
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            node scripts/integration/c33/test_original_crafting_calculations.mjs
+            node scripts/integration/c33/test_original_crafting_authority_characterization.mjs
+            node scripts/integration/c33/test_canonical_recipe_knowledge_candidate.mjs
+            node scripts/integration/c33/test_source_backed_recipe_census.mjs
+          } | tee "$RUNNER_TEMP/c33-crafting-source.out"
+          for case_id in {78..169}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-crafting-source.out")" -eq 1
+          done
+          echo '::notice title=C33 crafting source research::92 distinct T0 witnesses emitted; no signed writer acceptance.'
