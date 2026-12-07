@@ -4,14 +4,13 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-07T01:54:06Z | `73bccd166d0b602de15e683be350527552d24710` | `f64f5c45ff8336e4d12025d797532c5a0e7628db` | 7 |
+| 2026-12-07T04:37:09Z | `03fe687acbdbcc6e5ba5f905c9a4f9ba830428d9` | `15855b1d2e76f60ebd92be51ef52bb55095af697` | 6 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
 | PR / title | Exact HEAD | Branch → base | Draft? | GitHub updated UTC |
 |---|---|---|---|---|
 | [#398 — C33: isolated shared-Profile compatibility — creator Story actor scope (held)](https://github.com/bob8675309/DNDNEXT/pull/398) | `77e0393ee09762df3caef635c2c1d073c22fc24c` | `integration/c33-shared-profile-compatibility-20261206` → `main` | yes | 2026-12-07T01:37:19Z |
-| [#392 — docs: remove Codex daily cap and prioritize PR consolidation](https://github.com/bob8675309/DNDNEXT/pull/392) | `552b438d9357e04f98151356b303420c4ba6a51c` | `docs/codex-unrestricted-included-usage-20261127` → `main` | no | 2026-12-02T06:10:59Z |
 | [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `80ddea260c2857d1714d66776d4c3847113dd023` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-06T12:06:29Z |
 | [#345 — C3.3 research: unified secure NPC reader/GM secrets/creator backstory and centered Profile-first UI](https://github.com/bob8675309/DNDNEXT/pull/345) | `4f5f8ff7587aff1a68f21581ad68a4752789f54a` | `feature/c3-3-npc-secure-profile-candidate-20261107` → `main` | yes | 2026-11-09T06:21:50Z |
 | [#325 — Draft: supervised research agent + DNDNext agent opportunities audit](https://github.com/bob8675309/DNDNEXT/pull/325) | `449f6871a1d2f630355a1d1f2d8cb9ba46060a3c` | `agent/research-orchestrator-20261105` → `main` | yes | 2026-11-06T21:44:07Z |

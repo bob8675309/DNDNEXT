@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `f64f5c45ff8336e4d12025d797532c5a0e7628db` |
+| Exact source commit represented by this archive snapshot | `15855b1d2e76f60ebd92be51ef52bb55095af697` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs: record 30 signed crafting recipient cases and private source recovery HOLD |
-| Files changed relative to main | 127 (107 non-docs; 20 docs) |
+| Last source commit title | docs: record private local C33 crafting characterization |
+| Files changed relative to main | 128 (107 non-docs; 21 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CRAFT_RECIPIENT_ACCEPTANCE_AND_PRIVATE_SOURCE_RECOVERY_2026-12-06.md`
+- `docs/research/C33_PRIVATE_LOCAL_CRAFT_TRANSACTION_CHARACTERIZATION_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
@@ -61,6 +61,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 - `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
+- `docs/research/C33_PRIVATE_LOCAL_CRAFT_TRANSACTION_CHARACTERIZATION_2026-12-06.md`
 - `docs/research/C33_REPOSITORY_DOCUMENTATION_AND_OPEN_PR_REVIEW_2026-12-06.md`
 - `pages/_app.js`
 - `pages/inventory.js`
@@ -72,8 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- `scripts/integration/c33-canonical/StoryFixturePage.jsx`
-- … 77 more
+- … 78 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
