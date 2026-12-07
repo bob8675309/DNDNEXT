@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5191c12f761f6d14e7f931ba6b06210c1ae93552` |
+| Exact source commit represented by this archive snapshot | `7986febe24debade73de81ef0fcfb27f3b1358d2` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test: characterize original crafting recipe and attempt authority |
-| Files changed relative to main | 130 (109 non-docs; 21 docs) |
+| Last source commit title | test: isolate canonical recipe knowledge and provider scope candidate |
+| Files changed relative to main | 131 (110 non-docs; 21 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/test_original_crafting_authority_characterization.mjs`
+- `scripts/integration/c33/test_canonical_recipe_knowledge_candidate.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 80 more
+- … 81 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
