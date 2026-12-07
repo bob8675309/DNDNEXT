@@ -15,6 +15,7 @@ import {fileURLToPath} from "node:url";
 import {createClient} from "@supabase/supabase-js";
 import {PDFDocument} from "pdf-lib";
 import {buildMerchantReturnToProfile} from "./candidates/t46_p3_p4a_composed_overlays.mjs";
+import {buildC33CraftRecipientOverlay} from "./candidates/c33_craft_recipient_overlay.mjs";
 
 const env=process.env;
 for(const [key,value] of Object.entries({
@@ -53,6 +54,11 @@ const immutable={
  "components/MerchantStorefrontView.js":"9460eb1ea15994b9b0ed2abefba660e9b4c9370c",
  "utils/craftProfession.js":"4194353fab1be71078ed7ca4d12bb5a7adbc81eb",
  "components/CraftingWorkspace.js":"e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba",
+ "sql/20260612_90_patch0_crafting_authorization_hardening.sql":"d60b0ded3f94cd9f7db9aa687e72ee0fc589c416",
+ "sql/20260613_99_crafting_workflow_v6.sql":"570b2733d3aad5ed02bbe12d288ea52a7e6e352e",
+ "sql/20260614_100_player_inventory_owner_alignment.sql":"bed3061042504eed8fdfb876b5f2898b864ba6e4",
+ "sql/20260802_01_player_character_inventory_and_sheet_actions.sql":"e5117b7fda6b42d92fcbef850e65eeaeb92389f8",
+ "scripts/integration/c34/candidates/c33_selected_presentation_pg17.sql":"b98a49024863dc09b00cf9002104ea5fb7b07324",
  "scripts/integration/c34/candidates/t46_p3_p4a_composed_overlays.mjs":"c7d56259e89be5759ecb6db31de71dfd1be2ea76",
  "scripts/integration/c34/candidates/t46_p3_p4b_town_presence_pg17.sql":"679012f8af6eb0ba79f76b9cbe6d3257747d17d5",
  "components/CharacterSheetPanel.js":"cb3511bf25a97be3a07c6e5d93ee62bb16570327",
@@ -74,6 +80,10 @@ for(const [p,sha] of Object.entries(immutable)){
 assert.ok(!original["components/MerchantPanel.js"].includes(">Return to Profile</button>"));
 assert.equal(fs.readFileSync(path.join(root,"components/C33MerchantReturnCandidate.js"),"utf8"),buildMerchantReturnToProfile(original["components/MerchantPanel.js"]), "Only the exact historical navigation addition is allowed");
 console.log("PASS C33SHOP-01: original MerchantPanel preserved and candidate exactly equals historical P4A navigation transformation");
+const craftOverlay=buildC33CraftRecipientOverlay(original["components/CraftingWorkspace.js"]);
+assert.ok(craftOverlay.includes("export const C33_RECIPIENT_RESEARCH_VERSION = 1"));
+for(const forbidden of ['import { supabase } from "../utils/supabaseClient";','selectSafe("characters", "*"','selectSafe("players", "*"','LETHO_TEST_TARGET','setCharacters(mergeCraftTargetOptions(characterRows, playerRows))'])assert.ok(!craftOverlay.includes(forbidden),forbidden);
+console.log("PASS C33CRAFT-01: source-locked original workspace transform removes global client, bulk recipient reads and fake test recipient; original retained");
 const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k);
 const q=id=>{assert.match(id,/^[0-9a-f-]{36}$/i);return "'"+id+"'";};
 const lit=v=>"'"+String(v).replaceAll("'","''")+"'";
@@ -142,6 +152,7 @@ sql("GRANT EXECUTE ON FUNCTION public.can_manage_character_progression_v1(uuid) 
 // Fixture-only columns, sourced from historical characters/locations contracts.
 sql("ALTER TABLE public.characters ADD COLUMN storefront_bg_url text, ADD COLUMN storefront_bg_video_url text, ADD COLUMN storefront_bg_image_url text; ALTER TABLE public.locations ADD COLUMN is_hidden boolean NOT NULL DEFAULT false");
 sql(fs.readFileSync(path.join(root,"scripts/integration/c34/candidates/c33_selected_presentation_pg17.sql"),"utf8"));
+sql(fs.readFileSync(path.join(root,"scripts/integration/c34/candidates/c33_craft_recipient_scope_pg17.sql"),"utf8"));
 sql("NOTIFY pgrst,'reload schema'");
 const actors={};
 for(const [name,role] of [["GM","gm"],["ADMIN","admin"],["DM","dm"],["EDITOR","player"],["INVENTORY","player"],["CONVERT","player"],["OUTSIDER","player"],["UNKNOWN","unknown"]])actors[name]=await actor(name,role);
@@ -216,10 +227,43 @@ const anon=client();assert.ok((await meta(anon,ids.merchant)).error);
 const guest=client();assert.ifError((await guest.auth.signInAnonymously()).error);
 const guestUser=await guest.auth.getUser();assert.ifError(guestUser.error);assert.equal(guestUser.data.user.is_anonymous,true);
 assert.equal(await readMeta(guest,ids.merchant),null);
+const recipientRpc=(who,provider=ids.merchant,profession="smithing")=>who.rpc("c33_get_craft_recipients_research_v1",{p_provider_id:provider,p_profession:profession});
+const readRecipients=async(who,provider=ids.merchant,profession="smithing")=>{const r=await recipientRpc(who,provider,profession);assert.ifError(r.error);return r.data;};
+assert.equal(await readRecipients(guest),null);
+assert.ok((await recipientRpc(anon)).error);
 await guest.auth.signOut();
 const rawSheet=await outsider.from("character_sheets").select("sheet").eq("character_id",ids.merchant);
 assert.ok(rawSheet.error||!rawSheet.data?.length);
 console.log("PASS C33META-03: missing/hidden outsider, unsigned and genuine anonymous JWT denied; Admin hidden scope retained, raw Sheet still denied");
+// Two canonical PC identities, distinct from legacy account snapshot rows.
+const pcA=randomUUID(),pcB=randomUUID(),otherPc=randomUUID(),legacyId=randomUUID();
+const pcNames={a:"C33 Authorized First Hero",b:"C33 Authorized Second Hero",other:"C33 Other Hidden Hero"};
+for(const [id,name] of [[pcA,pcNames.a],[pcB,pcNames.b],[otherPc,pcNames.other]]){
+ sql("INSERT INTO public.characters(id,name,kind,is_hidden,tags,secret) VALUES("+q(id)+","+lit(name)+",'npc',true,ARRAY['player-character'],'C33_RECIPIENT_PRIVATE')");
+}
+for(const [id,actorName,edit,inventory,convert] of [[pcA,"OUTSIDER",true,false,false],[pcB,"OUTSIDER",false,true,false],[otherPc,"CONVERT",false,false,true]]){
+ sql("INSERT INTO public.character_permissions(character_id,user_id,can_edit,can_inventory,can_convert) VALUES("+q(id)+","+q(actors[actorName].id)+","+edit+","+inventory+","+convert+")");
+}
+sql("INSERT INTO public.players(id,user_id,name,sheet) VALUES("+q(legacyId)+","+q(actors.OUTSIDER.id)+",'C33 Legacy Account Snapshot','{}'::jsonb)");
+const recipientIds=data=>data.recipients.map(row=>row.id).sort();
+const ownRecipients=await readRecipients(outsider);
+assert.deepEqual(ownRecipients,{provider_id:ids.merchant,profession:"smithing",recipients:[{id:pcA,name:pcNames.a,target_type:"character"},{id:pcB,name:pcNames.b,target_type:"character"}]});
+assert.deepEqual(recipientIds(await readRecipients(actors.EDITOR.who)),[ids.npc]);
+assert.deepEqual(recipientIds(await readRecipients(actors.INVENTORY.who)),[ids.npc]);
+assert.deepEqual(recipientIds(await readRecipients(actors.CONVERT.who)),[]);
+assert.deepEqual(recipientIds(await readRecipients(actors.UNKNOWN.who)),[]);
+for(const name of ["GM","ADMIN","DM"])assert.deepEqual(recipientIds(await readRecipients(actors[name].who)),[...Object.values(ids),pcA,pcB,otherPc].sort());
+const broad=await outsider.from("characters").select("*");assert.equal(broad.error?.code,"42501","Original bulk SELECT must remain denied");
+console.log("PASS C33CRAFT-02: signed role matrix, two independent hidden canonical PC recipients, inventory/edit only, no legacy snapshot or raw private fields");
+assert.equal(await readRecipients(outsider,ids.hidden),null);
+assert.equal(await readRecipients(outsider,ids.merchant,"alchemy"),null);
+assert.equal(await readRecipients(outsider,ids.merchant,"scribe"),null);
+assert.equal(await readRecipients(outsider,randomUUID()),null);
+const revokeRecipient=value=>sql("UPDATE public.character_permissions SET can_inventory="+value+" WHERE character_id="+q(pcB)+" AND user_id="+q(actors.OUTSIDER.id));
+revokeRecipient(false);
+assert.deepEqual(recipientIds(await readRecipients(outsider)),[pcA]);
+revokeRecipient(true);
+console.log("PASS C33CRAFT-03: unsigned/anonymous, hidden or unknown provider, wrong discipline denied and current inventory revoke reflected");
 const before=fingerprint();
 for(const name of Object.keys(actors)){
  const r=await actors[name].who.rpc("c34_game_manager_capabilities_research_v1");
@@ -229,6 +273,7 @@ console.log("PASS C33NPC-01: exact historical signed server role aliases, origin
 const routePath=path.join(root,"pages/__c33_shared_scope_probe.jsx");
 assert.ok(!fs.existsSync(routePath));
 const activeNpc=path.join(root,"components/NpcPanel.js");
+const activeCraft=path.join(root,"components/CraftingWorkspace.js");
 const pageSource=`import {useEffect,useState} from "react";
 import dynamic from "next/dynamic";
 import {supabase} from "../utils/supabaseClient";
@@ -253,6 +298,7 @@ const freePort=()=>new Promise((resolve,reject)=>{const s=net.createServer();s.o
 try{
  fs.writeFileSync(routePath,pageSource,{flag:"wx"});
  fs.copyFileSync(path.join(root,"scripts/integration/c34/sources/05_original_pr345_NpcPanel.js"),activeNpc);
+ fs.writeFileSync(activeCraft,craftOverlay);
  const port=await freePort(),origin="http://127.0.0.1:"+port;
  server=spawn(process.execPath,[nextBin,"dev","--webpack","-H","127.0.0.1","-p",String(port)],{cwd:root,detached:true,stdio:["ignore","pipe","pipe"],env:{...env,NEXT_PUBLIC_SUPABASE_URL:env.DNDNEXT_C34_LOCAL_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY:env.DNDNEXT_C34_LOCAL_ANON_KEY,NODE_ENV:"development",NEXT_TELEMETRY_DISABLED:"1"}});
  for(const stream of [server.stdout,server.stderr])stream.on("data",x=>{log=(log+x.toString()).slice(-25000)});
@@ -500,11 +546,76 @@ try{
  assert.equal(fingerprint(),before,"Print and test restoration changed canonical Sheets");
  assert.deepEqual(errors,[],log.slice(-4000));
  console.log("PASS C33PRINT-10: signed scope/Print integration preserved canonical Sheet fingerprints and original mounted actor tests");
+ // Actual source-derived read-only workspace; no plan writer or delivery is exercised.
+ const recipientSelect=selected.getByRole("combobox",{name:"Authorized craft recipient",exact:true});
+ const craftBoundary=selected.locator(".c33-craft-recipient-boundary");
+ const craftTab=selected.getByRole("button",{name:"Craft",exact:true});
+ const openCraft=async()=>{await heading("merchant");await craftTab.click();await craftBoundary.waitFor({timeout:45000});};
+ const assertOptions=async(locator,expected)=>{
+  await locator.waitFor({timeout:90000});
+  assert.deepEqual((await locator.locator("option").evaluateAll(nodes=>nodes.map(n=>n.value).filter(Boolean))).sort(),[...expected].sort());
+ };
+ await login("OUTSIDER");await choose("merchant");await heading("merchant");
+ const startCraftRequests=requests.length;
+ await openCraft();await assertOptions(recipientSelect,[pcA,pcB]);
+ await recipientSelect.selectOption(pcB);
+ await selected.getByText("Recipes Spreadsheet",{exact:true}).waitFor({timeout:120000});
+ await selected.locator(".craft-row-craft-button").first().click({timeout:45000});
+ const actualTarget=selected.locator(".craft-inline-plan-box select").first();
+ await assertOptions(actualTarget,[pcA,pcB]);
+ await actualTarget.selectOption(pcA);
+ const heldSubmit=selected.getByRole("button",{name:"Submit Craft Attempt",exact:true});
+ assert.ok(await heldSubmit.isDisabled());
+ const newRequests=requests.slice(startCraftRequests);
+ assert.ok(!newRequests.some(r=>/\/rest\/v1\/(characters|players)\?/.test(r.url)&&new URL(r.url).searchParams.get("select")==="*"),"Unexpected broad recipient SELECT");
+ assert.ok(!newRequests.some(r=>/\/rest\/v1\/(craft_plans|crafting_attempts|rpc\/(submit_craft_plan|submit_crafting_attempt_report|complete_craft_plan_v1))/.test(r.url)&&r.method!=="GET"),"Unexpected craft mutation");
+ console.log("PASS C33CRAFT-04: actual signed Craft tab and original recipe ingredient selector use only authorized recipient IDs; submit held and no broad recipient fetch");
+ revokeRecipient(false);
+ try{
+  await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+  await craftBoundary.waitFor({state:"detached",timeout:35000});
+  await openCraft();await assertOptions(recipientSelect,[pcA]);
+  assert.equal(await recipientSelect.inputValue(),"");
+ }finally{revokeRecipient(true);}
+ // Fresh server denial before entering an old mounted workshop; retry distinct from empty.
+ await selected.getByRole("button",{name:"Profile",exact:true}).click();await heading("merchant");
+ try{
+  sql("UPDATE public.character_sheets SET sheet=jsonb_set(sheet,'{professions}',"+lit(JSON.stringify({smithing:{rank:2,offersService:false}}))+"::jsonb) WHERE character_id="+q(ids.merchant));
+  await openCraft();await craftBoundary.getByText("Craft recipient data unavailable.",{exact:true}).waitFor({timeout:45000});
+  assert.equal(await recipientSelect.count(),0);
+  assert.equal(await selected.locator(".craft-page").count(),0);
+ }finally{sql("UPDATE public.character_sheets SET sheet="+lit(savedMerchantSheet)+"::jsonb WHERE character_id="+q(ids.merchant));}
+ await craftBoundary.getByRole("button",{name:"Retry recipients",exact:true}).click();
+ await assertOptions(recipientSelect,[pcA,pcB]);
+ console.log("PASS C33CRAFT-05: current recipient revoke clears selection on re-entry; stale provider denial yields explicit retry, no unsafe workspace");
+ await selected.getByRole("button",{name:"Profile",exact:true}).click();await heading("merchant");
+ let craftSignal,craftRelease,craftOnce=false;
+ const craftCaptured=new Promise(r=>craftSignal=r),craftHeld=new Promise(r=>craftRelease=r);
+ const craftPattern="**/rest/v1/rpc/c33_get_craft_recipients_research_v1";
+ await page.route(craftPattern,async r=>{
+   if(craftOnce){await r.continue();return;}
+   craftOnce=true;const response=await r.fetch();assert.equal(response.status(),200);
+   assert.deepEqual(recipientIds(await response.json()),[pcA,pcB].sort());
+   craftSignal();await craftHeld;await r.fulfill({response}).catch(()=>{});
+ });
+ try{
+   await openCraft();await Promise.race([craftCaptured,sleep(35000).then(()=>{throw Error("Old recipient response not captured")})]);
+   await login("CONVERT");await heading("merchant");
+   await openCraft();await craftBoundary.getByText("No authorized craft recipients.",{exact:true}).waitFor({timeout:45000});
+   craftRelease();await sleep(1000);
+   assert.equal(await recipientSelect.count(),0);await absent(pcNames.a,pcNames.b,"C33_RECIPIENT_PRIVATE");
+ }finally{craftRelease();await page.unroute(craftPattern);}
+ await choose("npc");await heading("npc");
+ assert.equal(await craftBoundary.count(),0);
+ await op("logout");await selected.locator(".npc-panel-inner").waitFor({state:"detached",timeout:30000});
+ assert.equal(fingerprint(),before);assert.deepEqual(errors,[],log.slice(-4000));
+ console.log("PASS C33CRAFT-06: delayed real old-actor recipient response rejected; selection and logout clear scope, empty is authoritative, canonical Sheets unchanged");
 
 }finally{
  if(browser)await browser.close().catch(()=>{});
  if(server){try{process.kill(-server.pid,"SIGTERM")}catch{}await sleep(500);try{process.kill(-server.pid,"SIGKILL")}catch{}}
- fs.writeFileSync(activeNpc,original["components/NpcPanel.js"]);fs.rmSync(routePath,{force:true});
+ fs.writeFileSync(activeNpc,original["components/NpcPanel.js"]);fs.writeFileSync(activeCraft,original["components/CraftingWorkspace.js"]);fs.rmSync(routePath,{force:true});
+ assert.equal(gitBlob(fs.readFileSync(activeCraft)),immutable["components/CraftingWorkspace.js"]);
  assert.equal(gitBlob(fs.readFileSync(activeNpc)),immutable["components/NpcPanel.js"]);
  console.log("PASS C33NPC teardown: original NPC source restored, temporary route removed");
 }

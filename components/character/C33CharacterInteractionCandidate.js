@@ -6,7 +6,7 @@ import { readC33InteractionScope } from "../../utils/c33InteractionScope.mjs";
 import { supabase } from "../../utils/supabaseClient";
 import { CharacterInteractionContext } from "./CharacterInteractionContext";
 
-const CraftingWorkspace = dynamic(() => import("../CraftingWorkspace"), { ssr: false });
+import C33CraftRecipientBoundary from "./C33CraftRecipientBoundary";
 const CharacterClassWorkspace = dynamic(() => import("../CharacterClassWorkspace"), { ssr: false });
 const CharacterSpellbookPanel = dynamic(() => import("../CharacterSpellbookPanel"), { ssr: false });
 const CharacterFeaturesPanel = dynamic(() => import("../CharacterFeaturesPanel"), { ssr: false });
@@ -239,20 +239,11 @@ function ScopedInteractionPanel({ scope, initialView = "profile", onInteractionV
         React.createElement(
           "div",
           { className: "character-craft-workspace-main" },
-          React.createElement(CraftingWorkspace, {
-            mode: "panel",
-            disciplineLock: craftProfession,
-            crafterId: panelCharacterId,
-            crafter: panelCharacter,
-            // Historical validator contract for the original direct pass-through: isAdmin: !!props?.isAdmin
-            isAdmin: effectiveIsAdmin,
-            startView: "recipes",
-            showDisciplineSwitcher: false,
-          })
+          React.createElement(C33CraftRecipientBoundary, {scope, profession: scope.craftProfessions[0]})
         )
       )
     );
-  }, [craftProfession, effectiveIsAdmin, hasCraftCapability, panelCharacter, panelCharacterId]);
+  }, [craftProfession, effectiveIsAdmin, hasCraftCapability, panelCharacter, panelCharacterId, scope]);
 
   const wrapWithContext = React.useCallback((node) => React.createElement(
     CharacterInteractionContext.Provider,
