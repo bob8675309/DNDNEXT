@@ -67,7 +67,7 @@ for(const [p,sha] of Object.entries(immutable)){
  assert.equal(gitBlob(bytes),sha,"Source drift "+p);original[p]=bytes.toString();
 }
 assert.ok(!original["components/MerchantPanel.js"].includes(">Return to Profile</button>"));
-assert.equal(fs.readFileSync(path.join(root,"components/C33MerchantReturnCandidate.js"),"utf8"),buildMerchantReturnToProfile(original["components/MerchantPanel.js"])), "Only the exact historical navigation addition is allowed");
+assert.equal(fs.readFileSync(path.join(root,"components/C33MerchantReturnCandidate.js"),"utf8"),buildMerchantReturnToProfile(original["components/MerchantPanel.js"]), "Only the exact historical navigation addition is allowed");
 console.log("PASS C33SHOP-01: original MerchantPanel preserved and candidate exactly equals historical P4A navigation transformation");
 const own=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k);
 const q=id=>{assert.match(id,/^[0-9a-f-]{36}$/i);return "'"+id+"'";};
