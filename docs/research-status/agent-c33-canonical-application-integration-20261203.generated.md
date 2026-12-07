@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `b8ef1a330d424a2f00cdda9f2de22f9f2761e181` |
+| Exact source commit represented by this archive snapshot | `f915a48855ee1b60d186a4669c35eaf4e12d9b45` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs: accept crafting input checks and record consolidated integration rehearsal |
+| Last source commit title | docs: accept local integrated crafting batch and queue profession regression |
 | Files changed relative to main | 128 (107 non-docs; 21 docs) |
 | Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
