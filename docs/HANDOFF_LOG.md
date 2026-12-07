@@ -592,3 +592,8 @@ Parent 86087adb7b4cb990cde8ab07503fe72398384880; main 73bccd166d0b602de15e683be3
 ## 2026-12-06 Central — C33SHOP syntax RED correction
 
 Exact-head 4f215d9faaa9c7e15cc8e38f2154d6f5438b1999 failed actual job [146317530114](https://github.com/bob8675309/DNDNEXT/actions/runs/47723872540/job/146317530114) during Node22 syntax validation: extra closing parenthesis in new C33SHOP-01 assert.equal call at line 70. Database/browser steps skipped; teardown passed. Correct only the extra parenthesis, preserve all assertions/markers, original source and candidate blobs. Fresh signed execution required; no runtime or release acceptance. **Next:** fresh exact-head signed browser and inherited regression checks. No application, production, agent or protected-system changes.
+
+
+## 2026-12-06 Central — selected presentation and craft scope prepared
+
+2026-12-06 Central — isolated selected metadata/craft capability prepared. Parent 4d8a3edc20c3b9cdba408f29b3806d0a5cb93dbf actual signed 19 markers and teardown accepted. New guarded research-only selected RPC and current scope/wrapper use server allowlist + canonical explicit service precedence; disabled merchant metadata, visible last-seen, no raw tags/Sheet. Extend existing signed test C33META-01–05, 13 parity specimens, anonymous guest, focus revoke and delayed response. Original CraftingWorkspace broad characters SELECT still present and pinned; no actual craft entry or commerce acceptance. [Dossier](research/C33_SELECTED_PRESENTATION_AND_CRAFT_SCOPE_2026-12-06.md). New CI pending; no active application, hosted SQL, map/town, deployment, main merge or agent changes. **Next:** inspect actual signed markers and inherited gates, then scoped nested crafting reader.

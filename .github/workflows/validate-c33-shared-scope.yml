@@ -16,6 +16,9 @@ on:
       - 'scripts/integration/c34/test_t46_p3_p2b_print_gate_candidate_signed.mjs'
       - 'components/character/C33CharacterInteractionCandidate.js'
       - 'utils/c33InteractionScope.mjs'
+      - 'utils/craftingProfessions.js'
+      - 'components/CraftingWorkspace.js'
+      - 'scripts/integration/c34/candidates/c33_selected_presentation_pg17.sql'
       - 'scripts/integration/c34/test_c33_shared_scope_signed.mjs'
       - '.github/workflows/validate-c33-shared-scope.yml'
       - 'components/CreatorBackstoryPanel.js'
@@ -74,6 +77,8 @@ jobs:
           [db]
           port = 54322
           major_version = 17
+          [auth]
+          enable_anonymous_sign_ins = true
           [auth.email]
           enable_confirmations = false
           TOML
@@ -113,6 +118,9 @@ jobs:
           done
           for marker in 01 02; do
             grep -q "^PASS C33SHOP-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02 03 04 05; do
+            grep -q "^PASS C33META-$marker:" "$RUNNER_TEMP/c33-shared.out"
           done
           test ! -e pages/__c33_shared_scope_probe.jsx
       - name: Stop disposable local signed database and remove temporary identity data

@@ -48,6 +48,11 @@ const immutable={
  "scripts/integration/c34/sources/05_original_pr345_NpcPanel.js":"606db96649dcdf6646afbd4d24f67a6fc54426eb",
  "components/NpcPanel.js":"e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db",
  "components/MerchantPanel.js":"22e4d0810603bc0322904573cb5fe0c14bad1f88",
+ "utils/craftingProfessions.js":"0b69defb7683b84a5b8d15ecfeb5f215107a18a1",
+ "docs/characters_TableInfo_2.txt":"0d34030cee32ce5f01d3fbefa6d9760d756f3851",
+ "components/MerchantStorefrontView.js":"9460eb1ea15994b9b0ed2abefba660e9b4c9370c",
+ "utils/craftProfession.js":"4194353fab1be71078ed7ca4d12bb5a7adbc81eb",
+ "components/CraftingWorkspace.js":"e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba",
  "scripts/integration/c34/candidates/t46_p3_p4a_composed_overlays.mjs":"c7d56259e89be5759ecb6db31de71dfd1be2ea76",
  "scripts/integration/c34/candidates/t46_p3_p4b_town_presence_pg17.sql":"679012f8af6eb0ba79f76b9cbe6d3257747d17d5",
  "components/CharacterSheetPanel.js":"cb3511bf25a97be3a07c6e5d93ee62bb16570327",
@@ -134,6 +139,9 @@ sql(fn(original["sql/20260710_02_character_progression_foundation.sql"],"private
 sql(fn(original["sql/20260710_04_character_xp_level_up_review.sql"],"public.can_manage_character_progression_v1"));
 sql("REVOKE ALL ON FUNCTION public.can_manage_character_progression_v1(uuid) FROM PUBLIC,anon");
 sql("GRANT EXECUTE ON FUNCTION public.can_manage_character_progression_v1(uuid) TO authenticated");
+// Fixture-only columns, sourced from historical characters/locations contracts.
+sql("ALTER TABLE public.characters ADD COLUMN storefront_bg_url text, ADD COLUMN storefront_bg_video_url text, ADD COLUMN storefront_bg_image_url text; ALTER TABLE public.locations ADD COLUMN is_hidden boolean NOT NULL DEFAULT false");
+sql(fs.readFileSync(path.join(root,"scripts/integration/c34/candidates/c33_selected_presentation_pg17.sql"),"utf8"));
 sql("NOTIFY pgrst,'reload schema'");
 const actors={};
 for(const [name,role] of [["GM","gm"],["ADMIN","admin"],["DM","dm"],["EDITOR","player"],["INVENTORY","player"],["CONVERT","player"],["OUTSIDER","player"],["UNKNOWN","unknown"]])actors[name]=await actor(name,role);
@@ -147,6 +155,71 @@ for(const [k,id] of Object.entries(ids)){
 for(const [name,edit,inventory,convert] of [["EDITOR",true,false,false],["INVENTORY",false,true,false],["CONVERT",false,false,true]])sql("INSERT INTO public.character_permissions(character_id,user_id,can_edit,can_inventory,can_convert) VALUES("+q(ids.npc)+","+q(actors[name].id)+","+edit+","+inventory+","+convert+")");
 assert.ifError((await actors.GM.who.from("character_public_secret_revelations").insert({character_id:ids.npc,public_text:"C33_CURATED_PUBLIC_CLUE",is_revealed:true})).error);
 const fingerprint=()=>sql("SELECT string_agg(character_id::text||':'||md5(sheet::text),'|' ORDER BY character_id) FROM public.character_sheets WHERE character_id IN ("+Object.values(ids).map(q).join(",")+")");
+// Compare the signed server capability to the byte-pinned canonical JS resolver.
+const jsModule=source=>import("data:text/javascript;base64,"+Buffer.from(source).toString("base64"));
+const {availableProfessionsForCharacter}=await jsModule(original["utils/craftingProfessions.js"]);
+const {resolveCraftProfession}=await jsModule(original["utils/craftProfession.js"]);
+const meta=(who,id)=>invoke(who,"c33_get_selected_presentation_research_v1",{p_character_id:id});
+const readMeta=async(who,id)=>{const r=await meta(who,id);assert.ifError(r.error);return r.data;};
+const tagsSql=tags=>"ARRAY["+tags.map(lit).join(",")+"]::text[]";
+const sourceSheet=sql("SELECT sheet::text FROM public.character_sheets WHERE character_id="+q(ids.npc));
+const baseSheet=JSON.parse(sourceSheet);
+const resetSheet=()=>sql("UPDATE public.character_sheets SET sheet="+lit(sourceSheet)+"::jsonb WHERE character_id="+q(ids.npc));
+sql("INSERT INTO public.locations(id,is_hidden) VALUES(901,false),(902,true)");
+sql("UPDATE public.characters SET role='Alchemist',last_known_location_id=902 WHERE id="+q(ids.npc));
+sql("UPDATE public.characters SET storefront_enabled=true,storefront_title='C33 Approved Wares',storefront_tagline='C33 Approved Tagline',storefront_bg_image_url='/parchment2.jpg',last_known_location_id=901 WHERE id="+q(ids.merchant));
+sql("UPDATE public.characters SET tags=ARRAY['profession:smithing','C33_PRIVATE_TAG'] WHERE id="+q(ids.merchant));
+const outsider=actors.OUTSIDER.who;
+const m=await readMeta(outsider,ids.merchant);
+assert.deepEqual(m,{id:ids.merchant,storefront_enabled:true,storefront_title:"C33 Approved Wares",storefront_tagline:"C33 Approved Tagline",storefront_bg_image_url:"/parchment2.jpg",last_known_location_id:901,craft_professions:["smithing"]});
+assert.ok(!JSON.stringify(m).includes("C33_PRIVATE_TAG"));
+const originalPublic=await outsider.rpc("get_npc_profile_visible_v1",{p_character_id:ids.merchant});
+assert.ifError(originalPublic.error);assert.equal(originalPublic.data.storefront_title,undefined);
+sql("UPDATE public.characters SET storefront_enabled=false WHERE id="+q(ids.merchant));
+const disabled=await readMeta(outsider,ids.merchant);
+assert.deepEqual(disabled,{id:ids.merchant,storefront_enabled:false,last_known_location_id:901,craft_professions:["smithing"]});
+sql("UPDATE public.characters SET storefront_enabled=true WHERE id="+q(ids.merchant));
+assert.equal((await readMeta(outsider,ids.npc)).last_known_location_id,undefined);
+assert.equal((await readMeta(actors.GM.who,ids.npc)).last_known_location_id,902);
+console.log("PASS C33META-01: signed selected metadata, enabled merchant fields only, visible last-seen and no raw tags/Sheet");
+const specimens=[
+ [[],{}],
+ [["profession:alchemy"],{}],
+ [["smithing","enchanter","alchemy"],{}],
+ [["alchemy"],{alchemy:{rank:2,offersService:false}}],
+ [["alchemy"],{smithing:{rank:1,offers_service:true}}],
+ [["alchemy"],{alchemy:{rank:0,offersService:true}}],
+ [["alchemy"],{scribe:{rank:2,offersService:true}}],
+ [[],{cooking:{rank:2,offersService:true}}],
+ [[],{smithing:{proficiency_rank:"trained",workshop_service:"yes"},enchanting:{tier:"master",provider:1}}],
+ [[],{alchemy:{proficient:true,offers:true}}],
+ [[],{alchemy:{rank:"0.49",offersService:true},smithing:{rank:"0.5",offersService:true}}],
+ [["alchemy"],{alchemy:{rank:2,offersService:false,offers:true}}],
+ [[],{alchemy:{rank:"bad",offersService:true}}]
+];
+try{
+ for(const [tags,professions] of specimens){
+   const specimen={...baseSheet,professions};
+   sql("UPDATE public.characters SET tags="+tagsSql(tags)+" WHERE id="+q(ids.npc));
+   sql("UPDATE public.character_sheets SET sheet="+lit(JSON.stringify(specimen))+"::jsonb WHERE character_id="+q(ids.npc));
+   const expected=availableProfessionsForCharacter({role:"Alchemist",tags},specimen).filter(k=>k!=="scribe").sort();
+   const actual=await readMeta(outsider,ids.npc);
+   assert.deepEqual([...actual.craft_professions].sort(),expected,JSON.stringify({tags,professions}));
+ }
+ assert.equal(resolveCraftProfession({role:"Alchemist"},{professions:{alchemy:{rank:2,offersService:false}}}),"Alchemy");
+}finally{resetSheet();sql("UPDATE public.characters SET tags='{}'::text[] WHERE id="+q(ids.npc));}
+console.log("PASS C33META-02: actual signed server profession results match original JS for explicit false, aliases, ranks, legacy tags, unsupported and Scribe");
+assert.equal(await readMeta(outsider,ids.hidden),null);
+assert.equal(await readMeta(outsider,randomUUID()),null);
+assert.equal((await readMeta(actors.ADMIN.who,ids.hidden)).id,ids.hidden);
+const anon=client();assert.ok((await meta(anon,ids.merchant)).error);
+const guest=client();assert.ifError((await guest.auth.signInAnonymously()).error);
+const guestUser=await guest.auth.getUser();assert.ifError(guestUser.error);assert.equal(guestUser.data.user.is_anonymous,true);
+assert.equal(await readMeta(guest,ids.merchant),null);
+await guest.auth.signOut();
+const rawSheet=await outsider.from("character_sheets").select("sheet").eq("character_id",ids.merchant);
+assert.ok(rawSheet.error||!rawSheet.data?.length);
+console.log("PASS C33META-03: missing/hidden outsider, unsigned and genuine anonymous JWT denied; Admin hidden scope retained, raw Sheet still denied");
 const before=fingerprint();
 for(const name of Object.keys(actors)){
  const r=await actors[name].who.rpc("c34_game_manager_capabilities_research_v1");
@@ -167,7 +240,7 @@ export default function Probe(){
   window.__c33scope={
    login:async(email,password)=>{const r=await supabase.auth.signInWithPassword({email,password});if(r.error)throw Error(r.error.message);return r.data.user.id;},
    logout:async()=>{const r=await supabase.auth.signOut();if(r.error)throw Error(r.error.message);return true;},
-   choose:(id,kind,admin)=>{setSelection({npc:{id,kind,name:"C33_UNTRUSTED_NAME",description:"C33_UNTRUSTED_DESCRIPTION",secret:"C33_UNTRUSTED_SECRET"},isAdmin:admin});},
+   choose:(id,kind,admin)=>{setSelection({npc:{id,kind,name:"C33_UNTRUSTED_NAME",description:"C33_UNTRUSTED_DESCRIPTION",secret:"C33_UNTRUSTED_SECRET",tags:["alchemy"],storefront_title:"C33_UNTRUSTED_STORE"},locations:[{id:901,name:"C33 Visible Inn"},{id:902,name:"C33 Hidden Inn"}],isAdmin:admin});},
    candidate:()=>setCandidate(true)
   };return()=>{delete window.__c33scope};
  },[]);
@@ -218,7 +291,8 @@ try{
  await op("candidate");await waitText("Character Profile unavailable.");
  await absent("C33_UNTRUSTED","C33_GM_SECRET");
  await choose("npc",true);await heading("npc");await waitText("C33_CURATED_PUBLIC_CLUE");
- await absent("C33_UNTRUSTED","C33_GM_SECRET","NPC Dossier");
+ await absent("C33_UNTRUSTED","C33_GM_SECRET","NPC Dossier","C33 Hidden Inn");
+ assert.equal(await selected.getByRole("button",{name:"Craft",exact:true}).count(),0);
  assert.equal(await selected.getByRole("button",{name:"Open NPC page"}).count(),0);
  console.log("PASS C33NPC-03: same hostile raw props fail closed; signed outsider sees approved public clue, never GM controls");
  for(const name of ["GM","ADMIN","DM"]){
@@ -255,13 +329,19 @@ try{
  release();await sleep(1200);await absent(secrets.npc,"C33_UNTRUSTED");
  await page.unroute("**/rest/v1/rpc/get_npc_dossier_admin_v1");
  await login("OUTSIDER");await heading("merchant");await absent(secrets.merchant);
+ await waitText("Last seen: C33 Visible Inn");
+ assert.equal(await selected.getByRole("button",{name:"Craft",exact:true}).count(),1);
  assert.equal(await selected.getByRole("button",{name:"Let me browse your wares."}).count(),1);
  // Actual signed navigation only; no stock/purchase fixture or commerce acceptance.
  const returnToProfile=selected.getByRole("button",{name:"Return to Profile",exact:true});
  assert.equal(await returnToProfile.count(),0);
  await selected.getByRole("button",{name:"Let me browse your wares."}).click();
  await returnToProfile.waitFor({timeout:60000});
+ // Original storefront explicitly hides its scene copy; preserve that design.
+ assert.equal(await selected.locator(".merchant-scene-copy").count(),0);
+ assert.ok(await selected.locator('[style*="parchment2.jpg"]').count(),"Original merchant renderer must receive the selected background alias");
  await absent(secrets.merchant,"C33_UNTRUSTED");
+ console.log("PASS C33META-04: mounted signed Profile last-seen, canonical Craft tab and original Shop background and unchanged hidden scene copy, no raw props");
  await returnToProfile.click();
  await heading("merchant");
  await selected.getByRole("button",{name:"Let me browse your wares."}).waitFor({timeout:45000});
@@ -270,6 +350,38 @@ try{
  await op("logout");await selected.locator(".npc-panel-inner").waitFor({state:"detached",timeout:30000});
  assert.equal(fingerprint(),before);assert.deepEqual(errors,[],log.slice(-4000));
  console.log("PASS C33NPC-07: delayed genuine prior-selection response rejected, merchant Profile-first browse preserved, logout clears and canonical sheets unchanged");
+ // Exercise actual selected RPC lifetime separately from the inherited dossier hold.
+ await login("OUTSIDER");await choose("merchant");await heading("merchant");
+ assert.equal(await selected.getByRole("button",{name:"Craft",exact:true}).count(),1);
+ const savedMerchantSheet=sql("SELECT sheet::text FROM public.character_sheets WHERE character_id="+q(ids.merchant));
+ try{
+   sql("UPDATE public.character_sheets SET sheet=jsonb_set(sheet,'{professions}',"+lit(JSON.stringify({smithing:{rank:2,offersService:false}}))+"::jsonb) WHERE character_id="+q(ids.merchant));
+   const freshMetadata=page.waitForResponse(r=>r.url().includes("/rpc/c33_get_selected_presentation_research_v1")&&r.status()===200,{timeout:35000});
+   await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+   assert.deepEqual((await (await freshMetadata).json()).craft_professions,[]);
+   await heading("merchant");
+   assert.equal(await selected.getByRole("button",{name:"Craft",exact:true}).count(),0);
+ }finally{sql("UPDATE public.character_sheets SET sheet="+lit(savedMerchantSheet)+"::jsonb WHERE character_id="+q(ids.merchant));}
+ await page.evaluate(()=>window.dispatchEvent(new Event("focus")));await heading("merchant");
+ await selected.getByRole("button",{name:"Craft",exact:true}).waitFor({timeout:30000});
+ let metaSignal,metaRelease,metaOnce=false;
+ const metaCaptured=new Promise(r=>metaSignal=r),metaHeld=new Promise(r=>metaRelease=r);
+ const metaPattern="**/rest/v1/rpc/c33_get_selected_presentation_research_v1";
+ await page.route(metaPattern,async r=>{
+   if(metaOnce){await r.continue();return;}
+   metaOnce=true;const response=await r.fetch();assert.equal(response.status(),200);
+   metaSignal();await metaHeld;await r.fulfill({response}).catch(()=>{});
+ });
+ try{
+   await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+   await Promise.race([metaCaptured,sleep(35000).then(()=>{throw Error("Old metadata response not captured")})]);
+   await choose("npc");await heading("npc");metaRelease();await sleep(1000);
+   assert.equal(await selected.getByRole("button",{name:"Craft",exact:true}).count(),0);
+   await absent("C33 Visible Inn","C33 Approved Wares","C33_UNTRUSTED");
+ }finally{metaRelease();await page.unroute(metaPattern);}
+ await op("logout");await selected.locator(".npc-panel-inner").waitFor({state:"detached",timeout:30000});
+ assert.equal(fingerprint(),before);
+ console.log("PASS C33META-05: explicit service revocation on focus and delayed real prior-selection metadata cannot restore Craft or storefront presentation");
  // Fresh Print extends the accepted same-mounted Profile tests. The exact
  // historical P2A revoked-print RED and P2B recheck GREEN remain preserved.
  const blobCount=()=>page.evaluate(()=>window.__c33ActualPrintBlobs.length);

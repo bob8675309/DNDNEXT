@@ -3,7 +3,6 @@ import dynamic from "next/dynamic";
 import NpcPanel from "../C33NpcPanelCandidate";
 import { createClient } from "@supabase/supabase-js";
 import { readC33InteractionScope } from "../../utils/c33InteractionScope.mjs";
-import { resolveCraftProfession } from "../../utils/craftProfession";
 import { supabase } from "../../utils/supabaseClient";
 import { CharacterInteractionContext } from "./CharacterInteractionContext";
 
@@ -29,9 +28,7 @@ export function normalizeCharacterInteractionView(value) {
   return CHARACTER_INTERACTION_VIEWS.includes(view) ? view : "profile";
 }
 
-function sheetForCraftResolution(character) {
-  return character?.character_sheet || character?.sheet || character?.sheet_json || {};
-}
+const craftLabels=Object.freeze({alchemy:"Alchemy",smithing:"Smithing",enchanting:"Enchanting"});
 
 function isMerchantCharacter(character) {
   return String(character?.kind || character?.type || "").toLowerCase() === "merchant";
@@ -193,8 +190,9 @@ function ScopedInteractionPanel({ scope, initialView = "profile", onInteractionV
   const panelCharacterId = panelCharacter.id;
   const effectiveIsAdmin = scope.isAdmin;
   const canManageCharacter = scope.canManageCharacter;
-  const craftProfession = resolveCraftProfession(panelCharacter || {}, sheetForCraftResolution(panelCharacter));
-  const hasCraftCapability = !!craftProfession && craftProfession !== "Scribe";
+  // Only the selected server projection can advertise an NPC workshop.
+  const craftProfession = craftLabels[scope.craftProfessions?.[0]] || null;
+  const hasCraftCapability = !!craftProfession;
   const hasShopCapability = isMerchantCharacter(panelCharacter);
   const hasAccountCapability = Boolean(accountContent);
   const interactionTabs = React.useMemo(
