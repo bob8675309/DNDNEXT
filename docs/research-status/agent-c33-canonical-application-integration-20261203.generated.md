@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `42b1cd42204e9c2db0ee30b02225e70de8f8649b` |
+| Exact source commit represented by this archive snapshot | `f64f5c45ff8336e4d12025d797532c5a0e7628db` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs: record accepted C33 metadata and held canonical crafting recipient read boundary |
-| Files changed relative to main | 126 (107 non-docs; 19 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit title | docs: record 30 signed crafting recipient cases and private source recovery HOLD |
+| Files changed relative to main | 127 (107 non-docs; 20 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CRAFT_RECIPIENT_ACCEPTANCE_AND_PRIVATE_SOURCE_RECOVERY_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
@@ -56,6 +57,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_COORDINATED_CLIENT_DATABASE_CUTOVER_BOUNDARY_2026-12-06.md`
+- `docs/research/C33_CRAFT_RECIPIENT_ACCEPTANCE_AND_PRIVATE_SOURCE_RECOVERY_2026-12-06.md`
 - `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 - `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
@@ -71,8 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
 - `scripts/integration/c33-canonical/StoryFixturePage.jsx`
-- `scripts/integration/c33-canonical/forge-browser-request-policy.mjs`
-- … 76 more
+- … 77 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
