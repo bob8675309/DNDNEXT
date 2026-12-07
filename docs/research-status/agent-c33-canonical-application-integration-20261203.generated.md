@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9abb97012a95955e183b48c92e4fb4a2a713c4dd` |
+| Exact source commit represented by this archive snapshot | `a74009e61eb72c71dc29a3a105e2df7e480ce552` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | docs: record live seven-PR review and signed C33 merchant navigation acceptance |
+| Last source commit title | docs: record held C33 selected presentation candidate and nested crafting reader scope |
 | Files changed relative to main | 126 (107 non-docs; 19 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_REPOSITORY_DOCUMENTATION_AND_OPEN_PR_REVIEW_2026-12-06.md`
 
 ## Research-branch change inventory versus main
 
