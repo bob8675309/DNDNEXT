@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9a94cd447afaf8dd41bf7a29504ab8c7a807907d` |
+| Exact source commit represented by this archive snapshot | `2572e673f72a585ebeed0f5ef44fa3a71234d0bb` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test: reconstruct pinned historical Alchemy recipe replay |
-| Files changed relative to main | 148 (127 non-docs; 21 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit title | test: bind immutable self-craft intent to canonical recipe revision |
+| Files changed relative to main | 150 (129 non-docs; 21 docs) |
+| Last source commit | 5 files (3 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/test_historical_database_recipe_replay.mjs`
+- `scripts/integration/c33/c33_craft_intent_pg17.sql`
+- `scripts/integration/c33/test_signed_craft_intent.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 98 more
+- … 100 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
