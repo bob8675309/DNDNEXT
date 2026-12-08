@@ -148,6 +148,18 @@ jobs:
             test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-canonical/recipe-reference.out")" -eq 1
           done
           echo '::notice title=C33 recipe reference research::14 genuine signed reference-only witnesses; catalog and writers held.'
+      - name: Genuine signed canonical PC knowledge reference research
+        if: github.event_name == 'push' && github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_pc_recipe_knowledge.mjs | tee "$RUNNER_TEMP/c33-canonical/pc-recipe-knowledge.out"
+          for case_id in {230..245}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-canonical/pc-recipe-knowledge.out")" -eq 1
+          done
+          echo '::notice title=C33 PC recipe knowledge research::16 signed explicit-character reference witnesses; migration and writers held.'
       - name: Stop and verify disposable service cleanup
         if: always()
         shell: bash
