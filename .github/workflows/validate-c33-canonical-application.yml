@@ -136,6 +136,18 @@ jobs:
             echo 'Canonical Next Creator Story passed C33-CANON-01–03.'
             echo 'Full manager and merchant acceptance passed C33-WRITE-01–04, C33-PRINT-01 and C33-SHOP-01.'
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Genuine signed read-only recipe reference research
+        if: github.event_name == 'push' && github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_recipe_reference_projection.mjs | tee "$RUNNER_TEMP/c33-canonical/recipe-reference.out"
+          for case_id in {196..209}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-canonical/recipe-reference.out")" -eq 1
+          done
+          echo '::notice title=C33 recipe reference research::14 genuine signed reference-only witnesses; catalog and writers held.'
       - name: Stop and verify disposable service cleanup
         if: always()
         shell: bash
@@ -194,8 +206,9 @@ jobs:
             node scripts/integration/c33/test_original_crafting_authority_characterization.mjs
             node scripts/integration/c33/test_canonical_recipe_knowledge_candidate.mjs
             node scripts/integration/c33/test_source_backed_recipe_census.mjs
+            node scripts/integration/c33/test_alchemy_recipe_collision_dispositions.mjs
           } | tee "$RUNNER_TEMP/c33-crafting-source.out"
-          for case_id in {78..169}; do
+          for case_id in {78..195}; do
             test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-crafting-source.out")" -eq 1
           done
-          echo '::notice title=C33 crafting source research::92 distinct T0 witnesses emitted; no signed writer acceptance.'
+          echo '::notice title=C33 crafting source research::118 distinct T0 witnesses emitted; no signed writer acceptance.'
