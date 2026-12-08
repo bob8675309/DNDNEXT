@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `8ef23ea53fe585c1229b99e90594071ccb46f6a2` |
+| Exact source commit represented by this archive snapshot | `24bf6385ae8806494102d8a7aabb0cb4e8f29ee5` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): signed explicit-character recipe knowledge reference boundary |
-| Files changed relative to main | 141 (120 non-docs; 21 docs) |
+| Last source commit title | test(c33): persist immutable recipe revisions in signed disposable fixture |
+| Files changed relative to main | 143 (122 non-docs; 21 docs) |
 | Last source commit | 5 files (3 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
@@ -20,8 +20,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/c33_pc_recipe_knowledge_pg17.sql`
-- `scripts/integration/c33/test_signed_pc_recipe_knowledge.mjs`
+- `scripts/integration/c33/c33_recipe_revision_store_pg17.sql`
+- `scripts/integration/c33/test_signed_recipe_revision_store.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -75,7 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 91 more
+- … 93 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
