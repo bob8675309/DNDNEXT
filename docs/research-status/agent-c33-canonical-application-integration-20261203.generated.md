@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a147eda9594c6d7a4378128f695edf15cb4f0b08` |
+| Exact source commit represented by this archive snapshot | `f28b28635dc66d5228b32ca1d0ab1721579c8484` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | fix(c33): separate recipe census rows and count; preflight signed fixture |
-| Files changed relative to main | 138 (117 non-docs; 21 docs) |
-| Last source commit | 6 files (4 non-docs; 2 authored docs) |
+| Last source commit title | test(c33): characterize independent versioned recipe definition contract |
+| Files changed relative to main | 139 (118 non-docs; 21 docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,9 +20,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/prepare_recipe_reference_catalog.mjs`
-- `scripts/integration/c33/test_recipe_reference_catalog_preflight.mjs`
-- `scripts/integration/c33/test_signed_recipe_reference_projection.mjs`
+- `scripts/integration/c33/test_recipe_revision_contract_candidate.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -76,7 +74,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 88 more
+- … 89 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
