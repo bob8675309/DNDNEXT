@@ -184,6 +184,16 @@ jobs:
             test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-canonical/generated-source-archive.out")" -eq 1
           done
           echo '::notice title=C33 generated source archive::12 local persistence and signed reference witnesses; all historical definitions inactive.'
+      - name: Historical public recipe SQL replay in separate disposable database
+        if: github.event_name == 'push' && github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/integration/c33/test_historical_database_recipe_replay.mjs --replay | tee "$RUNNER_TEMP/c33-historical-replay.out"
+          for case_id in {304..315}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-historical-replay.out")" -eq 1
+          done
+          grep -q '^PASS C33-HISTORICAL-REPLAY-CLEANUP:' "$RUNNER_TEMP/c33-historical-replay.out"
       - name: Stop and verify disposable service cleanup
         if: always()
         shell: bash
@@ -268,6 +278,11 @@ jobs:
             test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-source-definitions.out")" -eq 1
           done
           echo '::notice title=C33 full source definitions::16 isolated source-backed witnesses; no catalogue closure or balance approval.'
-
-
-
+      - name: Verify pinned historical database recipe definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/integration/c33/test_historical_database_recipe_replay.mjs | tee "$RUNNER_TEMP/c33-historical-source.out"
+          for case_id in {292..303}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-historical-source.out")" -eq 1
+          done
