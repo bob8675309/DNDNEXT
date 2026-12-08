@@ -214,4 +214,14 @@ jobs:
           echo '::notice title=C33 crafting source research::118 distinct T0 witnesses emitted; no signed writer acceptance.'
       - name: Verify exact signed recipe catalog fixture preparation
         run: node scripts/integration/c33/test_recipe_reference_catalog_preflight.mjs
+      - name: Verify isolated recipe revision research
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/integration/c33/test_recipe_revision_contract_candidate.mjs | tee "$RUNNER_TEMP/c33-recipe-revisions.out"
+          for case_id in {210..229}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-recipe-revisions.out")" -eq 1
+          done
+          echo '::notice title=C33 revision research::20 isolated candidate witnesses; no signed authority or balance approval.'
+
 
