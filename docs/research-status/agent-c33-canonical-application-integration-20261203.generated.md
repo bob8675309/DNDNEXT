@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `ed2333ce02f4cce73c8b5bfaea3da875d4bf6b03` |
+| Exact source commit represented by this archive snapshot | `351ed28430352c8a840809afad9e6c06262d58d0` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): census original recipe identities and run standalone crafting source gates |
-| Files changed relative to main | 132 (111 non-docs; 21 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit title | test(c33): preserve Alchemy alias dispositions and signed recipe reference boundary |
+| Files changed relative to main | 136 (115 non-docs; 21 docs) |
+| Last source commit | 7 files (5 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,10 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/test_source_backed_recipe_census.mjs`
+- `scripts/integration/c33/c33_recipe_reference_projection_pg17.sql`
+- `scripts/integration/c33/source_c33_selected_presentation_pg17.sql`
+- `scripts/integration/c33/test_alchemy_recipe_collision_dispositions.mjs`
+- `scripts/integration/c33/test_signed_recipe_reference_projection.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 82 more
+- … 86 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
