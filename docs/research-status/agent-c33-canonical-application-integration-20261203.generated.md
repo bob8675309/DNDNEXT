@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `351ed28430352c8a840809afad9e6c06262d58d0` |
+| Exact source commit represented by this archive snapshot | `19721a881a95f32ebe1547c7f4a5afc171dc93cd` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): preserve Alchemy alias dispositions and signed recipe reference boundary |
+| Last source commit title | docs(c33): retain owner requirement for three tradeskill design and balance passes |
 | Files changed relative to main | 136 (115 non-docs; 21 docs) |
-| Last source commit | 7 files (5 non-docs; 2 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,13 +17,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/c33_recipe_reference_projection_pg17.sql`
-- `scripts/integration/c33/source_c33_selected_presentation_pg17.sql`
-- `scripts/integration/c33/test_alchemy_recipe_collision_dispositions.mjs`
-- `scripts/integration/c33/test_signed_recipe_reference_projection.mjs`
 
 ## Research-branch change inventory versus main
 
