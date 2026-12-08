@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `24bf6385ae8806494102d8a7aabb0cb4e8f29ee5` |
+| Exact source commit represented by this archive snapshot | `60f2cca3af488f75c555f664cd567953096af902` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test(c33): persist immutable recipe revisions in signed disposable fixture |
-| Files changed relative to main | 143 (122 non-docs; 21 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit title | test(c33): archive full original generated recipe definitions without publication |
+| Files changed relative to main | 147 (126 non-docs; 21 docs) |
+| Last source commit | 7 files (5 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,8 +20,10 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/c33_recipe_revision_store_pg17.sql`
-- `scripts/integration/c33/test_signed_recipe_revision_store.mjs`
+- `scripts/integration/c33/c33_generated_source_archive_pg17.sql`
+- `scripts/integration/c33/prepare_source_recipe_definitions.mjs`
+- `scripts/integration/c33/test_generated_source_definitions.mjs`
+- `scripts/integration/c33/test_signed_generated_source_archive.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -75,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 93 more
+- … 97 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
