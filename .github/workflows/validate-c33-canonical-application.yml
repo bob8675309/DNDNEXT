@@ -206,6 +206,18 @@ jobs:
             test "$(grep -c "^PASS C33TX-$case_id:" "$RUNNER_TEMP/c33-canonical/craft-intent.out")" -eq 1
           done
           echo '::notice title=C33 immutable intent research::16 signed/local witnesses; no public writer, material validation or attempt authority.'
+      - name: Genuine signed exact-plan attempt receipt and original outcome parity
+        if: github.event_name == 'push' && github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_craft_attempt.mjs | tee "$RUNNER_TEMP/c33-canonical/craft-attempt.out"
+          for case_id in {332..347}; do
+            test "$(grep -c "^PASS C33TX-$case_id:" "$RUNNER_TEMP/c33-canonical/craft-attempt.out")" -eq 1
+          done
+          echo '::notice title=C33 attempt receipt research::16 signed/local witnesses; original band parity, synthetic inputs only; no craft writer.'
       - name: Stop and verify disposable service cleanup
         if: always()
         shell: bash
