@@ -212,3 +212,6 @@ jobs:
             test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-crafting-source.out")" -eq 1
           done
           echo '::notice title=C33 crafting source research::118 distinct T0 witnesses emitted; no signed writer acceptance.'
+      - name: Verify exact signed recipe catalog fixture preparation
+        run: node scripts/integration/c33/test_recipe_reference_catalog_preflight.mjs
+

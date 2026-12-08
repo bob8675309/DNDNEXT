@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 import {createHash,randomUUID} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import {createClient} from "@supabase/supabase-js";
+import {prepareC33RecipeReferenceCatalog} from "./prepare_recipe_reference_catalog.mjs";
 const env=process.env;
 for(const [k,v] of Object.entries({CI:"true",GITHUB_ACTIONS:"true",PGHOST:"127.0.0.1",PGPORT:"54322",PGDATABASE:"postgres",PGUSER:"postgres",DNDNEXT_NPC_PROFILE_LOCAL_CONFIRM:"DISPOSABLE_LOCAL_GOTRUE_ONLY",DNDNEXT_NPC_PROFILE_LOCAL_URL:"http://127.0.0.1:54321"}))assert.equal(env[k],v,k);
 assert.notEqual(env.VERCEL,"1");assert.ok(env.DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY);
@@ -38,25 +39,7 @@ sql("CREATE FUNCTION public.is_admin(p_user_id uuid) RETURNS boolean LANGUAGE sq
 file(old1);file(old2);
 sql("GRANT SELECT ON public.npc_known_recipes TO anon,authenticated; GRANT INSERT,UPDATE,DELETE ON public.npc_known_recipes TO authenticated;");
 file("scripts/integration/c33/c33_recipe_reference_projection_pg17.sql");
-// Execute exact previous source census function with one in-memory output extension.
-// No edits to the original harness; its 20 assertions still run independently.
-const prev=pinned("scripts/integration/c33/test_source_backed_recipe_census.mjs","c204a747ccddbc4db6a7512ab65ed3f8eacaebe6");
-const pa=prev.indexOf("const pins="),pb=prev.indexOf("function examine(inputs)"),pe=prev.indexOf("\nconst inputs={};",pb);
-assert.ok(pa>0&&pb>pa&&pe>pb);
-const pins=new Function(prev.slice(pa,pb)+"return pins;")();
-const inputs=Object.fromEntries(Object.entries(pins).map(([p,h])=>[p,pinned(p,h)]));
-const oldReturn="return {results,counts,rawCounts:",replacement="return {candidates,results,counts,rawCounts:";
-const examineSource=prev.slice(pb,pe);assert.equal(examineSource.split(oldReturn).length,2);
-const census=new Function(examineSource.replace(oldReturn,replacement)+"\nreturn examine;")()(inputs);
-assert.equal(census.results.length,20);assert.ok(census.results.every(x=>x.pass));assert.equal(census.candidates.length,267);
-const groups=new Map();
-for(const r of census.candidates){if(!groups.has(r.key))groups.set(r.key,[]);groups.get(r.key).push(r)}
-assert.equal(groups.size,249);
-const catalog=[...groups].map(([key,rows])=>{
- const professions=[...new Set(rows.map(r=>r.discipline.toLowerCase()))];assert.equal(professions.length,1);
- return {legacy_key:key,profession:professions[0],canonical_key:key,db_id:null,classification:rows.length===1?"generated-reference":"legacy-collision-held"};
-});
-assert.equal(catalog.filter(r=>r.classification==="legacy-collision-held").length,18);
+const catalog=prepareC33RecipeReferenceCatalog();
 const dbA=randomUUID(),dbB=randomUUID(),dbC=randomUUID();
 for(const [db,profession] of [[dbA,"alchemy"],[dbB,"alchemy"],[dbC,"smithing"]]){
  sql("INSERT INTO public.recipes VALUES("+id(db)+","+lit(profession)+")");
