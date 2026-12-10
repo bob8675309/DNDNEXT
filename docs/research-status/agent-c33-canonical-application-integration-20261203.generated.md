@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `704edd17cd12b5abdc361285c1e3d1bc6034fb78` |
+| Exact source commit represented by this archive snapshot | `2d60499149d64c04189ba68944859f89a6539976` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test: connect immutable crafting intent to signed physical inventory availability |
-| Files changed relative to main | 154 (133 non-docs; 21 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit title | test: join accepted NPC manager with reconciled shared Profile source |
+| Files changed relative to main | 164 (143 non-docs; 21 docs) |
+| Last source commit | 13 files (11 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,8 +20,16 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/c33_craft_material_availability_pg17.sql`
-- `scripts/integration/c33/test_signed_craft_material_availability.mjs`
+- `scripts/integration/c33/shared-profile-sources/components/C33CharacterSheetPrintCandidate.js`
+- `scripts/integration/c33/shared-profile-sources/components/C33MerchantReturnCandidate.js`
+- `scripts/integration/c33/shared-profile-sources/components/C33NpcPanelCandidate.js`
+- `scripts/integration/c33/shared-profile-sources/components/CreatorBackstoryPanel.js`
+- `scripts/integration/c33/shared-profile-sources/components/character/C33CharacterInteractionCandidate.js`
+- `scripts/integration/c33/shared-profile-sources/components/character/C33CraftRecipientBoundary.js`
+- `scripts/integration/c33/shared-profile-sources/utils/c33CraftRecipientScope.mjs`
+- `scripts/integration/c33/shared-profile-sources/utils/c33InteractionScope.mjs`
+- `scripts/integration/c33/shared-profile-sources/utils/c33ScopedPrint.mjs`
+- `scripts/integration/c33/test_joined_manager_profile.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -75,7 +83,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 104 more
+- … 114 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
