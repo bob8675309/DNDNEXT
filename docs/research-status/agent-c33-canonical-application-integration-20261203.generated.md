@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `2d60499149d64c04189ba68944859f89a6539976` |
+| Exact source commit represented by this archive snapshot | `61c759dd5225e877ecba66350b1182cdc8b2bc57` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test: join accepted NPC manager with reconciled shared Profile source |
+| Last source commit title | test: scope joined Profile browser assertions to manager modal |
 | Files changed relative to main | 164 (143 non-docs; 21 docs) |
-| Last source commit | 13 files (11 non-docs; 2 authored docs) |
+| Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,18 +17,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-application.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/shared-profile-sources/components/C33CharacterSheetPrintCandidate.js`
-- `scripts/integration/c33/shared-profile-sources/components/C33MerchantReturnCandidate.js`
-- `scripts/integration/c33/shared-profile-sources/components/C33NpcPanelCandidate.js`
-- `scripts/integration/c33/shared-profile-sources/components/CreatorBackstoryPanel.js`
-- `scripts/integration/c33/shared-profile-sources/components/character/C33CharacterInteractionCandidate.js`
-- `scripts/integration/c33/shared-profile-sources/components/character/C33CraftRecipientBoundary.js`
-- `scripts/integration/c33/shared-profile-sources/utils/c33CraftRecipientScope.mjs`
-- `scripts/integration/c33/shared-profile-sources/utils/c33InteractionScope.mjs`
-- `scripts/integration/c33/shared-profile-sources/utils/c33ScopedPrint.mjs`
 - `scripts/integration/c33/test_joined_manager_profile.mjs`
 
 ## Research-branch change inventory versus main
