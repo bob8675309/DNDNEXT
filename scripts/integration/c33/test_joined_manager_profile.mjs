@@ -91,10 +91,13 @@ try{
   await page.goto(app+"/npcs?focus=npc:"+first,{waitUntil:"domcontentloaded"});
   await page.getByRole("region",{name:"Canonical character profile"}).getByRole("heading",{name:"Joined fixture first",exact:true}).waitFor();
  }
- const modal=page.locator(".npc-page-profile-panel-shell");
- const sheet=page.locator(".npcs-page-root .csheet");
+ // The globally persistent (suspended) Forge uses the same shell class.
+ // Bind the test to the actual manager-owned modal, not the shared CSS name.
+ const managerRoot=page.locator(".npcs-page-root");
+ const modal=managerRoot.locator(":scope > .npc-page-profile-panel-backdrop > .npc-page-profile-panel-shell");
+ const sheet=managerRoot.locator(".csheet");
  const profile=()=>sheet.getByRole("button",{name:"Profile",exact:true}).first();
- const field=()=>page.locator(".npc-panel-scroll .small").filter({hasText:/^Motivation \/ Want$/}).locator("xpath=..").locator("input,textarea").filter({visible:true});
+ const field=()=>managerRoot.locator(".npc-panel-scroll .small").filter({hasText:/^Motivation \/ Want$/}).locator("xpath=..").locator("input,textarea").filter({visible:true});
  await open(editor);
  await sheet.getByRole("button",{name:"Edit",exact:true}).first().click();
  await field().fill("Unsaved joined manager draft");
@@ -105,7 +108,9 @@ try{
  assert.equal(await field().inputValue(),"Unsaved joined manager draft");assert.equal(fingerprint(),baseline);
  console.log("PASS C33JOIN-02: actual manager editor opens/closes shared Profile without GM escalation or losing same-selection unsaved draft; no writes");
  await profile().click();await modal.getByRole("heading",{name:"Joined fixture first",exact:true}).waitFor();
- await page.getByLabel("Selected NPC").evaluate((node,value)=>{node.value=value;node.dispatchEvent(new Event("change",{bubbles:true}))},second);
+ // Exercise a selection change while the modal is still mounted; force is
+ // intentional for the underlying select behind the modal backdrop.
+ await managerRoot.getByLabel("Selected NPC").selectOption(second,{force:true});
  await modal.waitFor({state:"detached"});
  await page.getByRole("region",{name:"Canonical character profile"}).getByRole("heading",{name:"Joined fixture second",exact:true}).waitFor();
  assert.equal(await field().count(),0);assert.ok(!(await page.locator(".npcs-page-root").innerText()).includes("Unsaved joined manager draft"));assert.equal(fingerprint(),baseline);
