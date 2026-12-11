@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `722b32c62fb6b55ef33309dc5d4fc3d0460bc564` |
+| Exact source commit represented by this archive snapshot | `70afcc868ac7d5adffd5db857cf6234c2109cbe5` |
 | Compared with | `45892492da7ffde91ef573a5c04defaa56e34043` (main comparison base) |
-| Last source commit title | Validate signed commerce through combined shared Profile |
+| Last source commit title | Stabilize shared commerce browser using existing reduced-motion Profile layout |
 | Files changed relative to main | 167 (140 non-docs; 27 docs) |
 | Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
