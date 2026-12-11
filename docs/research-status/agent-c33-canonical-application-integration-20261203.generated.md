@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `1baa8456ffce4c09aa93565cf823fc3014294a0e` |
+| Exact source commit represented by this archive snapshot | `f661f488fc957fee2913fc425bed0a11ebe912ab` |
 | Compared with | `45892492da7ffde91ef573a5c04defaa56e34043` (main comparison base) |
-| Last source commit title | Preserve exact C33 historical baselines and derive combined G2 signed regression |
-| Files changed relative to main | 158 (134 non-docs; 24 docs) |
+| Last source commit title | Exercise combined G2 with canonical Profile host enabled |
+| Files changed relative to main | 161 (136 non-docs; 25 docs) |
 | Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -17,11 +17,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-reconciliation-baselines.yml`
+- `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_RECONCILIATION_BASELINE_AND_G2_SUCCESSOR_2026-12-10.md`
-- `scripts/integration/c33/prepare_combined_g2_signed.mjs`
+- `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
+- `scripts/integration/c33/prepare_combined_g2_host_on.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -29,6 +29,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-forge-story.yml`
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `.github/workflows/validate-c33-reconciliation-baselines.yml`
+- `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `components/C33MerchantStockControls.js`
 - `components/C33NpcProfileHost.js`
 - `components/C33ReadOnlyClassView.js`
@@ -60,6 +61,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
+- `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COORDINATED_CLIENT_DATABASE_CUTOVER_BOUNDARY_2026-12-06.md`
 - `docs/research/C33_CRAFT_RECIPIENT_ACCEPTANCE_AND_PRIVATE_SOURCE_RECOVERY_2026-12-06.md`
 - `docs/research/C33_CURRENT_MAIN_ANCESTRY_RECONCILIATION_2026-12-10.md`
@@ -73,9 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `pages/inventory.js`
 - `pages/npcs.js`
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
-- `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
-- `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 108 more
+- … 111 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
