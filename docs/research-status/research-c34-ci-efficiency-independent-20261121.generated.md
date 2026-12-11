@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `fea0e7be139b0d0c48dbc17ddce7fa656d69e825` |
+| Exact source commit represented by this archive snapshot | `adf7a93e972d498c08d7f7f74f7669b5c9d68e41` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify held printable sheet direct dependencies |
+| Last source commit title | test(ci): audit held character sheet rules module references |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
