@@ -1037,3 +1037,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `fb14f86a8e5b6b97dab902f35fa9c910c0bcbe45`. Prior docs, source contract, and preservation checks passed in runs 48861357140, 48861357255, and 48861357284.
 - Pinned the archived hit and miss branches in the source test and ledger. Node.js v22.23.5 passed 85 offline tests. Signed runtime comparison remains open. Exact-head CI for this change is pending at commit time.
 - Next, trace how the original source-turn effect writer handles reapplication.
+
+## December 11, 2026 Central | Agent C source-turn effect reapplication
+
+- Started at `df6829b056737239b9a5c19029ce781d9978fc57`. Prior docs, source contract, and preservation checks passed in runs 48872845649, 48872845735, and 48872845676.
+- Pinned the original migration's conflict identity and refresh assignments. Node.js v22.23.5 passed 86 offline tests. Two-caster reapplication remains unverified in signed runtime. Exact-head CI for this change is pending at commit time.
+- Next, trace which turn the trigger uses after a source replacement.

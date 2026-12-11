@@ -1270,3 +1270,23 @@ test('archived Ray of Frost writes the timed speed penalty on a hit and preserve
   assert.match(miss[1], /if v_key='ray-of-frost\|xphb' then v_speed_after:=v_speed_before; end if;/);
   assert.doesNotMatch(miss[1], /encounter_apply_source_turn_start_effect_v1|update public\.encounter_participants/);
 });
+
+test('the archived source-turn writer refreshes one effect per target and key', () => {
+  const source = readFileSync(
+    new URL('../../sql/20260728_06_tactical_ray_of_frost.sql', import.meta.url), 'utf8'
+  );
+  const writer = source.match(/create or replace function private\.encounter_apply_source_turn_start_effect_v1\([^$]+\$function\$([\s\S]*?)\$function\$/);
+  assert.ok(writer, 'Expected the archived source-turn effect writer');
+  const refresh = writer[1].match(/on conflict\(participant_id,effect_key\) do update set([\s\S]*?)returning id into v_id;/);
+  assert.ok(refresh, 'Expected reapplication to return the existing target and effect key row ID');
+  assert.deepEqual(refresh[1].trim().split(/,\s*\n\s*/), [
+    'source_participant_id=excluded.source_participant_id',
+    'remaining_target_turn_starts=excluded.remaining_target_turn_starts',
+    "expiry_trigger='source_turn_start'",
+    'metadata=excluded.metadata',
+    'applied_round=excluded.applied_round',
+    'applied_turn_index=excluded.applied_turn_index',
+    "updated_at=timezone('utc',now())",
+  ]);
+  assert.match(writer[1], /'effectId',v_id,'targetId',v_t\.id,'sourceId',v_s\.id,'effectKey',v_key/);
+});
