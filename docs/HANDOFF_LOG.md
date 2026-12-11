@@ -2426,3 +2426,11 @@ The source audit inventories the printable sheet module's three static imports a
 Next bounded task is to inventory the held character sheet rules module's direct dependencies.
 
 Base 67d4cfcbe4c58353b7aa02385b714f674f644eda.
+
+## 2026-12-11 Central — Agent B Cloud, held character sheet rules
+
+The pinned rules module has no direct module references in the source audit. The executable check verifies the historical blob and rejects synthetic static imports, dynamic imports, require calls and re-exports. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to audit the held character sheet actions module's direct dependencies.
+
+Base fea0e7be139b0d0c48dbc17ddce7fa656d69e825.

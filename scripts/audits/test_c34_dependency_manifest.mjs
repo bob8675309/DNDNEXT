@@ -1249,6 +1249,25 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    assert.equal(sha(custodyGit(['show', history + ':' + path])), blob, path);
  }
  console.log('Held printable sheet: three direct imports match held path pins; transitive dependencies unresolved');
+ // Source-only review of the exact rules blob found no module-loading edges.
+ const [rulesPath, rulesHistory, rulesBlob] = printableSheetTargets[0];
+ const rulesSource = custodyGit(['show', rulesHistory + ':' + rulesPath]);
+ assert.equal(sha(rulesSource), rulesBlob, rulesPath);
+ const verifyRulesModuleReferences = source => {
+   assert.doesNotMatch(source, /\b(?:import|require)\b|^\s*export\s*(?:\*|\{)/m,
+     'Unresolved character sheet rules module reference');
+ };
+ verifyRulesModuleReferences(rulesSource);
+ for (const reference of [
+   'import "./other.js";',
+   'import(target);',
+   'require(target);',
+   'export { rule } from "./other.js";',
+ ]) {
+   assert.throws(() => verifyRulesModuleReferences(rulesSource + '\n' + reference),
+     /Unresolved character sheet rules module reference/);
+ }
+ console.log('Held character sheet rules: pinned source has no direct module references');
  const verifyHeldPdfModule = bytes => {
    assert.equal(sha(bytes), heldPdfModuleBlob, 'Held official PDF module blob mismatch');
    const imports = staticImports(bytes.toString('utf8'));
