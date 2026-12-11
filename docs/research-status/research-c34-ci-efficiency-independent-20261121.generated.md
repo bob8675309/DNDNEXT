@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `67d4cfcbe4c58353b7aa02385b714f674f644eda` |
+| Exact source commit represented by this archive snapshot | `fea0e7be139b0d0c48dbc17ddce7fa656d69e825` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): bind held player-facing text dependency to Git blob |
+| Last source commit title | test(ci): verify held printable sheet direct dependencies |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
