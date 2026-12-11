@@ -1031,3 +1031,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `9ce3f58f40556dd6d5645d3c98dbb504958fa05a` on the independent research branch. Prior docs, synthetic source contract, and preservation checks passed in runs 47650992256, 47650992269, and 47650992280.
 - Added the offline check for maximum active penalty, participant scoping, and metadata fallback. Node.js v22.23.5 passed 84 tests. The guarded movement fixture uses a constant-zero helper, so overlapping penalties remain unverified in that fixture. Exact-head CI for this change is pending at commit time.
 - Next, trace how the archived Ray of Frost adapter writes the penalty consumed by this helper.
+
+## December 11, 2026 Central | Agent C Ray of Frost speed penalty
+
+- Started at `fb14f86a8e5b6b97dab902f35fa9c910c0bcbe45`. Prior docs, source contract, and preservation checks passed in runs 48861357140, 48861357255, and 48861357284.
+- Pinned the archived hit and miss branches in the source test and ledger. Node.js v22.23.5 passed 85 offline tests. Signed runtime comparison remains open. Exact-head CI for this change is pending at commit time.
+- Next, trace how the original source-turn effect writer handles reapplication.

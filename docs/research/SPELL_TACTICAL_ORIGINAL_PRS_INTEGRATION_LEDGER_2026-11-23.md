@@ -474,3 +474,7 @@ The archived turn-start trigger (blob 0ba767d67b2ff08e1e0046cdd7b803471ba2a419) 
 ### Timed speed penalty aggregation
 
 The archived helper (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) takes the maximum penalty among rows for the affected participant with positive remaining ticks. It reads digit-only `speedPenaltyFt` metadata, treats missing or nonmatching values as zero, and returns zero for an empty set. The offline test pins the aggregate, metadata rule, and row filters. The guarded movement fixture (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) substitutes a constant zero for this helper. Movement with overlapping live penalties remains unverified by that fixture.
+
+### Ray of Frost timed speed penalty
+
+The archived spell dispatcher (blob `987671230ed760eeb01a336c4499eb237fb41006`) applies a one-tick source-turn-start effect to the target, using the caster as the source, and stores `speedPenaltyFt` as 10 on a Ray of Frost hit. It then recalculates the target's speed through the timed penalty helper. On a miss the result retains the prior speed and the miss branch contains no effect or speed write. The offline check covers both paths. A signed runtime comparison of these paths remains open in this review.

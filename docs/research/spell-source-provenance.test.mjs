@@ -1255,3 +1255,18 @@ test('the archived speed helper uses the largest active penalty on the affected 
   assert.ok(helper, 'Expected the original timed speed penalty helper');
   assert.match(helper[1], /^\s*select greatest\(0,coalesce\(max\(case when coalesce\(e\.metadata->>'speedPenaltyFt',''\) ~ '\^\[0-9\]\+\$' then \(e\.metadata->>'speedPenaltyFt'\)::integer else 0 end\),0\)\)::integer\s+from public\.encounter_timed_effects e where e\.participant_id=p_participant_id and e\.remaining_target_turn_starts>0;\s*$/);
 });
+
+test('archived Ray of Frost writes the timed speed penalty on a hit and preserves speed on a miss', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const hit = source.match(/if v_hit then\s+for v_i in 1\.\.v_dice_count loop[\s\S]*?elsif v_key='ray-of-frost\|xphb' then([\s\S]*?)elsif v_key='chill-touch\|xphb' then/);
+  assert.ok(hit, 'Expected the archived Ray of Frost hit branch');
+  assert.match(hit[1], /encounter_apply_source_turn_start_effect_v1\(\s*v_t\.id,v_c\.id,'ray_of_frost_speed_reduction',1,\s*jsonb_build_object\('spellKey',v_spell\.spell_key,'spell',v_spell\.name,'speedPenaltyFt',10\)\s*\);/);
+  assert.match(hit[1], /v_speed_after:=greatest\(0,public\.encounter_canonical_speed_ft_v1\(v_t\.character_id\)-private\.encounter_timed_speed_penalty_ft_v1\(v_t\.id\)\);\s*update public\.encounter_participants set speed_ft=v_speed_after,[^;]+where id=v_t\.id;/);
+
+  const miss = source.match(/end if;\s+else\s+(if v_key='ray-of-frost\|xphb' then[\s\S]*?)\n  end if;\s+v_result:=/);
+  assert.ok(miss, 'Expected the archived spell miss branch');
+  assert.match(miss[1], /if v_key='ray-of-frost\|xphb' then v_speed_after:=v_speed_before; end if;/);
+  assert.doesNotMatch(miss[1], /encounter_apply_source_turn_start_effect_v1|update public\.encounter_participants/);
+});

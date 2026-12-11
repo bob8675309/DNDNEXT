@@ -1,3 +1,5 @@
+> **December 11, 2026 Central | Agent C Ray of Frost speed penalty.** The archived dispatcher writes a one-tick penalty on a hit and preserves prior speed on a miss. Next, trace how the original source-turn effect writer handles reapplication.
+
 > **December 11, 2026 Central | Agent C timed speed penalties.** The archived helper selects the largest active penalty for the affected participant. The guarded movement fixture uses a zero stub. Next, trace how the archived Ray of Frost adapter writes the penalty consumed by this helper.
 
 > **December 6, 2026 Central | Agent C source-turn speed refresh.** The archived trigger recalculates the affected participant's speed after deleting the expired effect. Next, trace how the speed helper combines remaining timed penalties.
