@@ -11,6 +11,7 @@ on:
       - 'utils/useC33MerchantCommerce.js'
       - 'utils/c33*'
       - 'scripts/integration/c33-canonical/**'
+      - 'scripts/integration/c33/prepare_combined_shared_scope.mjs'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +20,7 @@ permissions:
 jobs:
   stage4-and-mounted:
     runs-on: ubuntu-latest
-    timeout-minutes: 27
+    timeout-minutes: 35
     env:
       CI: 'true'
       PGHOST: 127.0.0.1
@@ -338,6 +339,44 @@ jobs:
             line="$(grep "^PASS C33-STOCK-BROWSER-$marker " "$INVENTORY_PROJECT/stock-browser.out")"
             echo "::notice title=Canonical mounted stock::$line"
           done
+      - name: Exercise transaction-authoritative commerce through combined shared Profile
+        if: success() && github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+        env:
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C33_SCOPE_CONFIRM: C33_SHARED_SCOPE_LOCAL_ONLY
+          C33_SHARED_COMMERCE_CONFIRM: AFTER_SIGNED_B10_AND_MOUNTED_STOCK_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export NEXT_PUBLIC_C33_COMMERCE=disposable
+          export NEXT_PUBLIC_C33_STOCK_WRITER=disposable
+          export NEXT_PUBLIC_C33_SHEET_EQUIPMENT=0
+          export NEXT_PUBLIC_C33_FORGE_EQUIPMENT=0
+          export NEXT_PUBLIC_C33_PROGRESSION_READER=0
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$FORGE_BROWSER_CHROME"
+          grep -q '^PASS C33-COMMERCE-SOURCE ' "$INVENTORY_PROJECT/commerce-source.out"
+          grep -q '^PASS C33-MANUAL-PRESERVATION ' "$INVENTORY_PROJECT/stock-manual.out"
+          grep -q '^PASS C33-STOCK-BROWSER-PRECOMMIT ' "$INVENTORY_PROJECT/stock-browser.out"
+          node --check scripts/integration/c33-canonical/shared-profile-commerce-browser.mjs
+          if ! node scripts/integration/c33-canonical/shared-profile-commerce-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/shared-commerce.out"; then
+            details=$(tail -28 "$INVENTORY_PROJECT/shared-commerce.out" | tr '\n' ' ' | cut -c1-2400)
+            echo "::error title=Combined shared Profile commerce assertion::$details"
+            exit 1
+          fi
+          for marker in FIXTURE SOURCE BUY SELECTION MANAGER ACTOR UNKNOWN PRESERVATION CLEANUP; do
+            line="$(grep "^PASS C33SHARED-COMMERCE-$marker:" "$INVENTORY_PROJECT/shared-commerce.out")"
+            echo "::notice title=Shared Profile commerce::$line"
+          done
+          test ! -e pages/__c33_shared_commerce_probe.jsx
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
       - name: Verify cleanup and source preservation
         if: always() && env.INVENTORY_PROJECT != ''
         run: |
