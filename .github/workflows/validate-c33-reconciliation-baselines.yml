@@ -1,0 +1,474 @@
+# Derived jobs retain the exact #398 main validation steps; baseline checkouts
+# are immutable. Combined G2 is a separate host-OFF research run, not a release.
+name: Validate C33 reconciliation baselines and combined G2
+on:
+  push:
+    branches: [agent/c33-canonical-application-integration-20261203]
+    paths:
+      - '.github/workflows/validate-c33-reconciliation-baselines.yml'
+      - 'scripts/integration/c33/prepare_combined_g2_signed.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline-g2:
+    if: github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+    steps:
+      - name: Checkout research code, no retained credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 45892492da7ffde91ef573a5c04defaa56e34043
+      - name: Verify exact historical checkout and unchanged workflow source
+        run: |
+          test "$(git rev-parse HEAD)" = 45892492da7ffde91ef573a5c04defaa56e34043
+          test "$(git hash-object .github/workflows/validate-c33-player-profile-g2.yml)" = 82cb6c202944c12adc77f113444cbb2f5fd22a0f
+      - name: Pin Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Source-exact static preservation and G2 candidate syntax
+        run: |
+          node --check scripts/integration/c34/test_t46_global_g2_player_profile_signed_browser.mjs
+          node --check scripts/integration/c34/candidates/t46_global_g2_player_profile_overlay.mjs
+          set -euo pipefail
+          test "$(git hash-object scripts/integration/c34/candidates/t46_global_g2_player_profile_overlay.mjs)" = eb6558a181c563c707440df83a06edc8c8b66c40
+          test "$(git hash-object scripts/integration/c34/test_t46_global_g2_overlay_source.mjs)" = 7ba87849abfbe347b9632c586ec9a5162c5bd4af
+          test "$(git hash-object scripts/integration/c34/test_t46_global_g2_player_profile_signed_browser.mjs)" = 5349f8a1233281cf7d8340b16e13587a7087f44b
+          test "$(git hash-object scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql)" = aa701c679712475cd4f04d4e0a01fedc4616bafa
+          test "$(git hash-object scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql)" = 12612c4acbe861817037e1ab5a79ddb7c40a55e9
+          test "$(git hash-object 'pages/town/[id].js')" = a4e790e5941afb16660a112ee9189e4a84d4afb7
+          test "$(git hash-object 'components/MapPageClient.js')" = 61f8738da2ca3d8635b5a413bfdc18c094228a0a
+          test "$(git hash-object 'components/character/CharacterInteractionPanel.js')" = 28a2dde5696376ee39c01a498b76a146f30aaffa
+          test "$(git hash-object 'pages/_app.js')" = e5f68c0abb293089d6ad09d4e3e4035612eac598
+          test "$(git hash-object 'package-lock.json')" = 5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a
+          node --check scripts/integration/c34/test_c33_player_profile_candidate_signed.mjs
+          node --test scripts/integration/c34/test_c33_player_profile_candidate_source.mjs
+      - name: Install current lockfile Next and local Chromium controller
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/t46-g2-browser-tools"
+          npm install --prefix "$RUNNER_TEMP/t46-g2-browser-tools" --no-save --package-lock=false --no-audit --no-fund --no-progress playwright-core@1.56.1 esbuild@0.25.12
+      - name: Start disposable PostgreSQL17 and local GoTrue/PostgREST
+        run: |
+          mkdir -p "$RUNNER_TEMP/t46-global-g2/supabase"
+          cat > "$RUNNER_TEMP/t46-global-g2/supabase/config.toml" <<'TOML'
+          project_id = "t46-global-g2-original-profile"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+          cd "$RUNNER_TEMP/t46-global-g2"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Source-original Forge and exact held 345 Stage1/2/3 in LOCAL PostgreSQL17
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = 127.0.0.1
+          test "$PGPORT" = 54322
+          test "$PGDATABASE" = postgres
+          test "$GITHUB_ACTIONS" = true
+          (cd "$RUNNER_TEMP/t46-global-g2" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/t46-global-g2-env"
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 -f scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql
+          echo 'PASS T46-GLOBAL-G2-SOURCE: original #345 Stage1/2/3 on isolated PG17'
+      - name: Actual Next16 browser, original global fallback RED and local candidate actor/revoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/t46-global-g2-env"
+          export DNDNEXT_C34_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_C34_LOCAL_ANON_KEY="$ANON_KEY"
+          export C33_BROWSER_TOOL_ROOT="$RUNNER_TEMP/t46-g2-browser-tools"
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          test -n "$C33_BROWSER_CHROME" || { echo 'No local Chromium; no remote fallback' >&2; exit 1; }
+          test ! -e pages/__c34_t46_global_g2_probe.jsx
+          node scripts/integration/c34/test_c33_player_profile_candidate_signed.mjs | tee "$RUNNER_TEMP/c33-g2-browser.out"
+          for marker in INTERMEDIATE-RED RETRY CHECKED-IN; do
+            grep -q "^PASS C33G2-$marker:" "$RUNNER_TEMP/c33-g2-browser.out"
+          done
+          grep -q "^PASS T46-GLOBAL-G2-SIGNED:" "$RUNNER_TEMP/c33-g2-browser.out"
+          test ! -e pages/__c34_t46_global_g2_probe.jsx
+          echo 'PASS T46-GLOBAL-G2 research-only original RED to candidate browser, source restored'
+      - name: Stop disposable local signed database and remove temporary identity data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d "$RUNNER_TEMP/t46-global-g2" ]; then
+            (cd "$RUNNER_TEMP/t46-global-g2" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=t46-global-g2-original-profile --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=t46-global-g2-original-profile --format '{{.Name}}')"
+          fi
+          rm -rf "$RUNNER_TEMP/t46-global-g2" "$RUNNER_TEMP/t46-global-g2-env" "$RUNNER_TEMP/t46-g2-browser-tools" "$RUNNER_TEMP/c33-g2-browser.out"
+          test ! -e pages/__c34_t46_global_g2_probe.jsx
+          test "$(git hash-object components/PlayerCharacterProfilePanelUnified.js)" = d4500ee5aacb11e69bb666b33d587fd8a4b4839a
+          echo 'PASS C33G2 teardown: original global source restored, disposable containers, volumes and files removed'
+  baseline-story:
+    if: github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_I1C_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 45892492da7ffde91ef573a5c04defaa56e34043
+      - name: Verify exact historical checkout and unchanged workflow source
+        run: |
+          test "$(git rev-parse HEAD)" = 45892492da7ffde91ef573a5c04defaa56e34043
+          test "$(git hash-object .github/workflows/validate-c33-story-actor-scope.yml)" = 3f2c174f02665dc12d22972272826abce85017cc
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify original signed source and inherited inputs
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'sql/candidates/20261109_player_story_complete_intent_i1c_research.sql')" = '91f5fb918bf205f2d4462e2ff0089f656601328e'
+          test "$(git hash-object 'scripts/test_i1c_forge_private_story_nonce_local_auth.mjs')" = '90fb3058bc1c93ef72a331bad0747920c3c1202e'
+          test "$(git hash-object 'docs/I1_C_FORGE_STORY_COMPLETE_INTENT_RESEARCH_2026-11-09.md')" = '32afa948f8f456efca998cd9a7b18267937748a2'
+          test "$(git hash-object 'scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql')" = 'aa701c679712475cd4f04d4e0a01fedc4616bafa'
+          test "$(git hash-object 'scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql')" = '12612c4acbe861817037e1ab5a79ddb7c40a55e9'
+          test "$(git hash-object 'scripts/fixtures/forge_creation_original_functions_pg17.sql')" = '6c64683e14ee148daf5c874a7e6e3c7ff606138c'
+          test "$(git hash-object 'scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql')" = '9c479d3f044268f73da3a5515d229096ce03f94a'
+          test "$(git hash-object 'scripts/fixtures/forge_creator_trigger_original_stage3_pg17.sql')" = 'e31fff4ee3641cbf5388950d486ca5bf50bd2c96'
+          test "$(git hash-object 'sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql')" = '9dfe44eee49df6ead8c8ccfc7a0454a996b8bee3'
+          test "$(git hash-object 'sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql')" = 'afdd2849c3ae2be5929fd8c11c9b4e19f4f6a7ac'
+          test "$(git hash-object 'sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql')" = '01e48823ac3a46aa5880e98200e97c2595501ce7'
+          test "$(git hash-object 'sql/candidates/20261105_player_creation_immutable_intent_v1.sql')" = '99bceee24c1718570237e70a65fe3172f4c9fbc9'
+          test "$(git hash-object 'package-lock.json')" = '5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a'
+          test "$(git hash-object 'package.json')" = '36ece2419cb3647051b9e3fe24ce60e51f0b10c0'
+          test "$(git hash-object 'scripts/validate_forge_immutable_creation_replay.mjs')" = '00d85baf34bac0813036724dfe57d29c32b712ad'
+          test "$(git hash-object 'components/PlayerCharacterProfilePanelUnified.js')" = 'd4500ee5aacb11e69bb666b33d587fd8a4b4839a'
+          test "$(git hash-object 'components/MapPageClient.js')" = '61f8738da2ca3d8635b5a413bfdc18c094228a0a'
+          test "$(git hash-object 'pages/town/[id].js')" = 'a4e790e5941afb16660a112ee9189e4a84d4afb7'
+          test "$(git hash-object 'components/town/TownCrafterInteractionPanel.js')" = '345629409b45cd5da5bf305a8124fbbe46ec0d15'
+          test "$(git hash-object 'components/character/CharacterInteractionPanel.js')" = '28a2dde5696376ee39c01a498b76a146f30aaffa'
+          node --check scripts/browser/verify_c33_story_actor_scope.mjs
+          node --check scripts/test_i1c_forge_private_story_nonce_local_auth.mjs
+          node scripts/validate_forge_immutable_creation_replay.mjs
+          echo '::notice title=Scope boundary::Original I1C UI cutover guard remains held with its original client sources. This is only the signed database rehearsal, NOT client or release acceptance.'
+      - name: Install existing pinned application dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install pinned disposable browser tools and fetch exact original RED source
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/c33-story-tools"
+          npm install --prefix "$RUNNER_TEMP/c33-story-tools" --no-save --package-lock=false --no-audit --no-fund --no-progress esbuild@0.25.12 playwright-core@1.56.1
+          git fetch --no-tags --depth=1 origin 4f5f8ff7587aff1a68f21581ad68a4752789f54a
+          git show 4f5f8ff7587aff1a68f21581ad68a4752789f54a:components/CreatorBackstoryPanel.js > components/.c33-original-story-test.jsx
+          test "$(git hash-object components/.c33-original-story-test.jsx)" = '23b0e86aab7a80b7243365ba107c1d37a5ec5812'
+      - name: Configure isolated PostgreSQL 17 + GoTrue
+        run: |
+          mkdir -p "$RUNNER_TEMP/c33-story-local/supabase"
+          cat > "$RUNNER_TEMP/c33-story-local/supabase/config.toml" <<'TOML'
+          project_id = "c33-story-actor-scope-local-only"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable local Supabase services
+        run: |
+          cd "$RUNNER_TEMP/c33-story-local"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Signed original Forge v2/v3 plus private Story and #324 nonce research
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = '127.0.0.1'
+          test "$PGPORT" = '54322'
+          test "$PGDATABASE" = 'postgres'
+          test "$DNDNEXT_I1C_LOCAL_CONFIRM" = DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          (cd "$RUNNER_TEMP/c33-story-local" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/c33-story-local-env"
+          set -a
+          source "$RUNNER_TEMP/c33-story-local-env"
+          set +a
+          export DNDNEXT_I1C_LOCAL_URL='http://127.0.0.1:54321'
+          export DNDNEXT_I1C_LOCAL_ANON_KEY="$ANON_KEY"
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 \
+            -f scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 \
+            -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          node scripts/test_i1c_forge_private_story_nonce_local_auth.mjs | tee "$RUNNER_TEMP/c33-story-local.out"
+          for marker in {01..11}; do
+            grep -q "^PASS I1C-$marker:" "$RUNNER_TEMP/c33-story-local.out"
+          done
+          grep -q '^I1C RESULT: COMPLETE-STORY NONCE RED-TO-GREEN;' "$RUNNER_TEMP/c33-story-local.out"
+          echo '::notice title=Original I1C::All eleven original signed markers passed in disposable PG17; no runtime acceptance.'
+          CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          test -n "$CHROME"
+          C33_BROWSER_TOOL_ROOT="$RUNNER_TEMP/c33-story-tools" C33_BROWSER_CHROME="$CHROME" C33_STORY_ORIGINAL_FILE="$PWD/components/.c33-original-story-test.jsx" \
+            node scripts/browser/verify_c33_story_actor_scope.mjs | tee "$RUNNER_TEMP/c33-story-browser.out"
+          for marker in {01..07}; do
+            grep -q "^PASS C33STORY-$marker:" "$RUNNER_TEMP/c33-story-browser.out"
+          done
+          grep -q '^C33 STORY ACTOR SCOPE RESULT:' "$RUNNER_TEMP/c33-story-browser.out"
+      - name: Stop and verify discard of local test services and data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [[ -f "$RUNNER_TEMP/c33-story-local/supabase/config.toml" ]]; then
+            (cd "$RUNNER_TEMP/c33-story-local" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-story-actor-scope-local-only --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-story-actor-scope-local-only --format '{{.Name}}')"
+          fi
+          rm -rf "$RUNNER_TEMP/c33-story-local" "$RUNNER_TEMP/c33-story-local-env" "$RUNNER_TEMP/c33-story-local.out"
+          test ! -e "$RUNNER_TEMP/c33-story-local" && test ! -e "$RUNNER_TEMP/c33-story-local-env" && test ! -e "$RUNNER_TEMP/c33-story-local.out"
+          rm -rf "$RUNNER_TEMP/c33-story-tools" "$RUNNER_TEMP/c33-story-browser.out" components/.c33-original-story-test.jsx
+          test ! -e components/.c33-original-story-test.jsx
+          echo '::notice title=C33 Story teardown::Disposable service containers, volumes and local files removed.'
+  baseline-shared-scope:
+    if: github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+      DNDNEXT_C33_SCOPE_CONFIRM: C33_SHARED_SCOPE_LOCAL_ONLY
+    steps:
+      - name: Checkout research code, no retained credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: 45892492da7ffde91ef573a5c04defaa56e34043
+      - name: Verify exact historical checkout and unchanged workflow source
+        run: |
+          test "$(git rev-parse HEAD)" = 45892492da7ffde91ef573a5c04defaa56e34043
+          test "$(git hash-object .github/workflows/validate-c33-shared-scope.yml)" = 1abce9dd755f4e6896fb4c8d43bb95fe501d5a5d
+      - name: Pin Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify original custody and successor syntax
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'scripts/integration/c34/sources/05_original_pr345_NpcPanel.js')" = 606db96649dcdf6646afbd4d24f67a6fc54426eb
+          test "$(git hash-object 'scripts/integration/c34/test_t46_p3_p1b_exact_pr345_active_signed.mjs')" = 2d25b56c80c0ee1d8e93b56bb95d46c53e889bbe
+          test "$(git hash-object 'components/character/CharacterInteractionPanel.js')" = 28a2dde5696376ee39c01a498b76a146f30aaffa
+          test "$(git hash-object 'components/NpcPanel.js')" = e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db
+          test "$(git hash-object 'utils/c34/t31GameManagerRoleProfileCandidate.mjs')" = 1ffba17d4fed9b6717e631dea07613487a6bd9ba
+          test "$(git hash-object 'utils/c34/readNonMapNpcProfileCandidate.mjs')" = 80501d106db9788c466ab39e63a2f6c062a9b0a7
+          node --check scripts/integration/c34/test_c33_shared_scope_signed.mjs
+          node --check utils/c33InteractionScope.mjs
+          node --check utils/c33ScopedPrint.mjs
+          node --check utils/c33CraftRecipientScope.mjs
+          node --check scripts/integration/c34/candidates/c33_craft_recipient_overlay.mjs
+          test "$(git hash-object components/CraftingWorkspace.js)" = e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba
+          test "$(git hash-object 'components/CharacterSheetPanel.js')" = cb3511bf25a97be3a07c6e5d93ee62bb16570327
+          test "$(git hash-object 'utils/officialCharacterSheetPdf.js')" = c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0
+          test "$(git hash-object 'utils/printableCharacterSheet.js')" = adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae
+      - name: Install current lockfile Next and local Chromium controller
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/c33-shared-tools"
+          npm install --prefix "$RUNNER_TEMP/c33-shared-tools" --no-save --package-lock=false --no-audit --no-fund --no-progress playwright-core@1.56.1 esbuild@0.25.12
+      - name: Start disposable PostgreSQL17 and local GoTrue/PostgREST
+        run: |
+          mkdir -p "$RUNNER_TEMP/c33-shared-scope/supabase"
+          cat > "$RUNNER_TEMP/c33-shared-scope/supabase/config.toml" <<'TOML'
+          project_id = "c33-shared-scope-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth]
+          enable_anonymous_sign_ins = true
+          [auth.email]
+          enable_confirmations = false
+          TOML
+          cd "$RUNNER_TEMP/c33-shared-scope"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Source-original Forge and exact held 345 Stage1/2/3 in LOCAL PostgreSQL17
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = 127.0.0.1
+          test "$PGPORT" = 54322
+          test "$PGDATABASE" = postgres
+          test "$GITHUB_ACTIONS" = true
+          (cd "$RUNNER_TEMP/c33-shared-scope" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/c33-shared-scope-env"
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 -f scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql
+          echo 'PASS T46-GLOBAL-G2-SOURCE: original #345 Stage1/2/3 on isolated PG17'
+      - name: Actual mounted shared NPC original RED and checked-in candidate GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-shared-scope-env"
+          export DNDNEXT_C34_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_C34_LOCAL_ANON_KEY="$ANON_KEY"
+          export C33_BROWSER_TOOL_ROOT="$RUNNER_TEMP/c33-shared-tools"
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          test -n "$C33_BROWSER_CHROME"
+          node scripts/integration/c34/test_c33_shared_scope_signed.mjs | tee "$RUNNER_TEMP/c33-shared.out"
+          for marker in 01 02 03 04 05 06 07; do
+            grep -q "^PASS C33NPC-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02 03 04 05 06 07 08 09 10; do
+            grep -q "^PASS C33PRINT-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02; do
+            grep -q "^PASS C33SHOP-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02 03 04 05; do
+            grep -q "^PASS C33META-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02 03 04 05 06; do
+            grep -q "^PASS C33CRAFT-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          test ! -e pages/__c33_shared_scope_probe.jsx
+      - name: Stop disposable local signed database and remove temporary identity data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d "$RUNNER_TEMP/c33-shared-scope" ]; then
+            (cd "$RUNNER_TEMP/c33-shared-scope" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-shared-scope-local --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-shared-scope-local --format '{{.Name}}')"
+          fi
+          rm -rf "$RUNNER_TEMP/c33-shared-scope" "$RUNNER_TEMP/c33-shared-scope-env" "$RUNNER_TEMP/c33-shared-tools" "$RUNNER_TEMP/c33-shared.out"
+          test ! -e pages/__c33_shared_scope_probe.jsx
+          test "$(git hash-object components/NpcPanel.js)" = e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db
+          test "$(git hash-object components/CraftingWorkspace.js)" = e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba
+          echo 'PASS C33NPC teardown: original global source restored, disposable containers, volumes and files removed'
+  combined-g2-host-off:
+    if: github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+    steps:
+      - name: Checkout research code, no retained credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Pin Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Source-exact static preservation and G2 candidate syntax
+        run: |
+          node --check scripts/integration/c34/test_t46_global_g2_player_profile_signed_browser.mjs
+          node --check scripts/integration/c34/candidates/t46_global_g2_player_profile_overlay.mjs
+          set -euo pipefail
+          test "$(git hash-object scripts/integration/c34/candidates/t46_global_g2_player_profile_overlay.mjs)" = eb6558a181c563c707440df83a06edc8c8b66c40
+          test "$(git hash-object scripts/integration/c34/test_t46_global_g2_overlay_source.mjs)" = 7ba87849abfbe347b9632c586ec9a5162c5bd4af
+          test "$(git hash-object scripts/integration/c34/test_t46_global_g2_player_profile_signed_browser.mjs)" = 5349f8a1233281cf7d8340b16e13587a7087f44b
+          test "$(git hash-object scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql)" = aa701c679712475cd4f04d4e0a01fedc4616bafa
+          test "$(git hash-object scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql)" = 12612c4acbe861817037e1ab5a79ddb7c40a55e9
+          test "$(git hash-object 'pages/town/[id].js')" = a4e790e5941afb16660a112ee9189e4a84d4afb7
+          test "$(git hash-object 'components/MapPageClient.js')" = 61f8738da2ca3d8635b5a413bfdc18c094228a0a
+          test "$(git hash-object 'components/character/CharacterInteractionPanel.js')" = 28a2dde5696376ee39c01a498b76a146f30aaffa
+          test "$(git hash-object 'pages/_app.js')" = ea3b5ecb041d26c2e4d8b416ae1e0273098b9204
+          test "$(git hash-object 'package-lock.json')" = 5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a
+          node --check scripts/integration/c34/test_c33_player_profile_candidate_signed.mjs
+          node scripts/integration/c33/prepare_combined_g2_signed.mjs --check
+      - name: Install current lockfile Next and local Chromium controller
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/t46-g2-browser-tools"
+          npm install --prefix "$RUNNER_TEMP/t46-g2-browser-tools" --no-save --package-lock=false --no-audit --no-fund --no-progress playwright-core@1.56.1 esbuild@0.25.12
+      - name: Start disposable PostgreSQL17 and local GoTrue/PostgREST
+        run: |
+          mkdir -p "$RUNNER_TEMP/t46-global-g2/supabase"
+          cat > "$RUNNER_TEMP/t46-global-g2/supabase/config.toml" <<'TOML'
+          project_id = "t46-global-g2-original-profile"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+          cd "$RUNNER_TEMP/t46-global-g2"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Source-original Forge and exact held 345 Stage1/2/3 in LOCAL PostgreSQL17
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = 127.0.0.1
+          test "$PGPORT" = 54322
+          test "$PGDATABASE" = postgres
+          test "$GITHUB_ACTIONS" = true
+          (cd "$RUNNER_TEMP/t46-global-g2" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/t46-global-g2-env"
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 -f scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql
+          echo 'PASS T46-GLOBAL-G2-SOURCE: original #345 Stage1/2/3 on isolated PG17'
+      - name: Actual Next16 browser, original global fallback RED and local candidate actor/revoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/t46-global-g2-env"
+          export DNDNEXT_C34_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_C34_LOCAL_ANON_KEY="$ANON_KEY"
+          export C33_BROWSER_TOOL_ROOT="$RUNNER_TEMP/t46-g2-browser-tools"
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          test -n "$C33_BROWSER_CHROME" || { echo 'No local Chromium; no remote fallback' >&2; exit 1; }
+          test ! -e pages/__c34_t46_global_g2_probe.jsx
+          node scripts/integration/c33/prepare_combined_g2_signed.mjs --write
+          node --check scripts/integration/c34/.c33-combined-g2-signed.mjs
+          node scripts/integration/c34/.c33-combined-g2-signed.mjs | tee "$RUNNER_TEMP/c33-g2-browser.out"
+          for marker in INTERMEDIATE-RED RETRY COMBINED-BROWSER; do
+            grep -q "^PASS C33G2-$marker:" "$RUNNER_TEMP/c33-g2-browser.out"
+          done
+          grep -q "^PASS T46-GLOBAL-G2-SIGNED:" "$RUNNER_TEMP/c33-g2-browser.out"
+          test ! -e pages/__c34_t46_global_g2_probe.jsx
+          echo 'PASS T46-GLOBAL-G2 research-only original RED to candidate browser, source restored'
+      - name: Stop disposable local signed database and remove temporary identity data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d "$RUNNER_TEMP/t46-global-g2" ]; then
+            (cd "$RUNNER_TEMP/t46-global-g2" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=t46-global-g2-original-profile --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=t46-global-g2-original-profile --format '{{.Name}}')"
+          fi
+          rm -rf "$RUNNER_TEMP/t46-global-g2" "$RUNNER_TEMP/t46-global-g2-env" "$RUNNER_TEMP/t46-g2-browser-tools" "$RUNNER_TEMP/c33-g2-browser.out"
+          test ! -e pages/__c34_t46_global_g2_probe.jsx
+          rm -f scripts/integration/c34/.c33-combined-g2-signed.mjs
+          test "$(git hash-object components/PlayerCharacterProfilePanelUnified.js)" = 40f0c1df5536bdd169758ec3ece5fd7e57d5a699
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+          echo 'PASS C33G2-COMBINED-CLEANUP: reconciled source restored, disposable containers, volumes and files removed'
