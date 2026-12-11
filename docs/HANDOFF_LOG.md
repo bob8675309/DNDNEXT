@@ -1043,3 +1043,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `df6829b056737239b9a5c19029ce781d9978fc57`. Prior docs, source contract, and preservation checks passed in runs 48872845649, 48872845735, and 48872845676.
 - Pinned the original migration's conflict identity and refresh assignments. Node.js v22.23.5 passed 86 offline tests. Two-caster reapplication remains unverified in signed runtime. Exact-head CI for this change is pending at commit time.
 - Next, trace which turn the trigger uses after a source replacement.
+
+## December 11, 2026 Central | Agent C expiry after source replacement
+
+- Started at `8eab43bdcbd1d9bda1ad7a81ef07ea8aa70b17b9`. Prior docs, source contract, and preservation checks passed in runs 48882627368, 48882627205, and 48882627134.
+- Pinned source scoping for both expiry and duration decrement and the expiry log's actor and target. Node.js v22.23.5 passed 87 offline tests. The two-caster turn sequence remains unverified at runtime. Exact-head CI is pending at commit time.
+- Next, check the original Shocking Grasp target-turn effect handoff.

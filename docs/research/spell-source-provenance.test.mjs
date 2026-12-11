@@ -1290,3 +1290,14 @@ test('the archived source-turn writer refreshes one effect per target and key', 
   ]);
   assert.match(writer[1], /'effectId',v_id,'targetId',v_t\.id,'sourceId',v_s\.id,'effectKey',v_key/);
 });
+
+test('the archived source-turn trigger uses the stored source for both ticking and expiry attribution', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const finalTick = source.match(/expiry_trigger='source_turn_start' and source_participant_id=new\.active_participant_id and remaining_target_turn_starts=1 for update loop([\s\S]*?)end loop;/);
+  assert.ok(finalTick, 'Expected the incoming source participant to own the final tick');
+  assert.match(finalTick[1], /values\(new\.id,new\.round,new\.turn_index,new\.active_participant_id,v_fx\.participant_id,'effect_expired'/);
+  assert.match(finalTick[1], /'expiry','source_turn_start','sourceParticipantId',new\.active_participant_id\)\);/);
+  assert.match(source, /update public\.encounter_timed_effects set remaining_target_turn_starts=remaining_target_turn_starts-1,[^;]+where encounter_id=new\.id and expiry_trigger='source_turn_start' and source_participant_id=new\.active_participant_id and remaining_target_turn_starts>1;/);
+});

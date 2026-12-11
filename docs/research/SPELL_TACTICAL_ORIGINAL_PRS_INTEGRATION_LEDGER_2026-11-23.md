@@ -482,3 +482,7 @@ The archived spell dispatcher (blob `987671230ed760eeb01a336c4499eb237fb41006`) 
 ### Source-turn effect reapplication
 
 The original migration has the same Git blob `f744a452d0a2208d226d05bb28519aac28b3ecf7` at both #309 and #312 heads and in this checkout. The source-turn writer uses the affected participant and effect key as its conflict identity. Reapplication updates the existing row with the new source, duration, expiry trigger, metadata, and application turn, and returns that row's ID. The offline check pins the conflict identity and assignments. Signed verification of two casters reapplying Ray of Frost to one target and the resulting expiry ownership remains open.
+
+### Expiry after the source changes
+
+The archived trigger (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) uses the effect row's current source participant to select both final-tick expiry and longer-duration decrements. The expiry log records the incoming source as actor and the affected participant as target. Combined with the original writer's source replacement in blob `f744a452d0a2208d226d05bb28519aac28b3ecf7`, this means a different caster's reapplication shifts expiry to that caster's turn. The offline check pins the trigger predicates and log identity. The archived race fixture starts with preseeded effects and leaves the old-caster/new-caster turn sequence unverified at runtime.

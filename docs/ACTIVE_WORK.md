@@ -1,3 +1,5 @@
+> **December 11, 2026 Central | Agent C expiry after source replacement.** The archived trigger uses the stored source for duration and expiry attribution. Next, check the original Shocking Grasp target-turn effect handoff.
+
 > **December 11, 2026 Central | Agent C source-turn effect reapplication.** The original writer refreshes the existing target and effect key row and replaces its source. Next, trace which turn the trigger uses after a source replacement.
 
 > **December 11, 2026 Central | Agent C Ray of Frost speed penalty.** The archived dispatcher writes a one-tick penalty on a hit and preserves prior speed on a miss. Next, trace how the original source-turn effect writer handles reapplication.
