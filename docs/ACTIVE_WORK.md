@@ -1,3 +1,9 @@
+## 2026-12-11 Central — Agent B Cloud, held player-facing text references
+
+The audit checks the pinned player-facing text source for direct module references. It accepts the exact reviewed local export and rejects a synthetic re-export from another module. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to trace the held PDF path's locked pdf-lib transitive dependencies.
+
 ## 2026-12-11 Central — Agent B Cloud, held runtime proficiencies
 
 The held runtime proficiencies blob passes the source audit for direct module references. The audit reuses the rules module check and rejects an injected dynamic import. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

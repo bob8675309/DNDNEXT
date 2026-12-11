@@ -1288,6 +1288,20 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => verifyNoModuleReferences(proficiencySource + '\n  import(target);\n', proficiencyPath),
    /Unresolved module reference in utils\/characterRuntimeProficiencies\.js/);
  console.log('Held runtime proficiencies: pinned source has no direct module references');
+ // Exempt only the reviewed local export statement in the pinned source.
+ const verifyPlayerTextReferences = source => verifyNoModuleReferences(
+   source.replace(/^export \{ isInternalReferenceLine \};\r?$/m, ''),
+   heldPlayerTextPath,
+ );
+ verifyPlayerTextReferences(playerTextBytes);
+ const reexportedPlayerText = playerTextBytes.replace(
+   'export { isInternalReferenceLine };',
+   'export { isInternalReferenceLine } from "./other.js";',
+ );
+ assert.notEqual(reexportedPlayerText, playerTextBytes);
+ assert.throws(() => verifyPlayerTextReferences(reexportedPlayerText),
+   /Unresolved module reference in utils\/playerFacingText\.js/);
+ console.log('Held player-facing text: pinned local export introduces no direct module references');
  const verifyHeldPdfModule = bytes => {
    assert.equal(sha(bytes), heldPdfModuleBlob, 'Held official PDF module blob mismatch');
    const imports = staticImports(bytes.toString('utf8'));
