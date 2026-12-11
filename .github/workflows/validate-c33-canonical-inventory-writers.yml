@@ -370,7 +370,7 @@ jobs:
             echo "::error title=Combined shared Profile commerce assertion::$details"
             exit 1
           fi
-          for marker in FIXTURE SOURCE BUY SELECTION MANAGER ACTOR UNKNOWN PRESERVATION CLEANUP; do
+          for marker in FIXTURE SOURCE PRESENTATION BUY SELECTION MANAGER ACTOR UNKNOWN PRESERVATION CLEANUP; do
             line="$(grep "^PASS C33SHARED-COMMERCE-$marker:" "$INVENTORY_PROJECT/shared-commerce.out")"
             echo "::notice title=Shared Profile commerce::$line"
           done

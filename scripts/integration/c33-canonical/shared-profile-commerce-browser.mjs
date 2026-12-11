@@ -107,7 +107,7 @@ try{
  'export default function Probe(){',
  ' const [id,setId]=useState(null);',
  ' useEffect(()=>{window.__sharedCommerce={choose:setId,login:async(email,password)=>{const r=await supabase.auth.signInWithPassword({email,password});if(r.error)throw Error(r.error.message);return r.data.user.id;},logout:async()=>{const r=await supabase.auth.signOut();if(r.error)throw Error(r.error.message);return true;}};return()=>{delete window.__sharedCommerce;};},[]);',
- ' return <main data-testid="shared-commerce-probe"><h1>Shared commerce fixture</h1><section data-testid="shared-commerce-selected">{id&&<Panel npc={{id,kind:"merchant",storefront_enabled:true,name:"UNTRUSTED PROFILE"}} isAdmin={true} locations={[{id:901,name:"Shared Market"}]} onClose={()=>setId(null)}/>}</section></main>;',
+ ' return <main data-testid="shared-commerce-probe"><h1>Shared commerce fixture</h1><div className={id?"npc-page-profile-panel-backdrop":undefined}><section className={id?"npc-page-profile-panel-shell":undefined} data-testid="shared-commerce-selected">{id&&<Panel npc={{id,kind:"merchant",storefront_enabled:true,name:"UNTRUSTED PROFILE"}} isAdmin={true} locations={[{id:901,name:"Shared Market"}]} onClose={()=>setId(null)}/>}</section></div></main>;',
  '}'
  ].join("\n"),{flag:"wx"});
  async function actor(label,role){
@@ -139,7 +139,9 @@ try{
  assert.ok(ready,log);
  const {chromium}=createRequire(path.join(env.FORGE_BROWSER_TOOL_ROOT,"shared-anchor.cjs"))("playwright-core");
  browser=await chromium.launch({executablePath:env.FORGE_BROWSER_CHROME,args:["--no-sandbox","--disable-dev-shm-usage"]});
- const context=await browser.newContext({serviceWorkers:"block"}),page=await context.newPage();
+ // The actual storefront CSS has a continuous scale animation on the selected row.
+ // Use its existing prefers-reduced-motion support, not forced or synthetic clicks.
+ const context=await browser.newContext({serviceWorkers:"block",viewport:{width:1440,height:980},reducedMotion:"reduce"}),page=await context.newPage();
  const errors=[],offsite=[],raw=[],posts=[],reads=[];
  let hold=null,dropNext=false;
  function deferred(){return Promise.withResolvers();}
@@ -187,7 +189,11 @@ try{
  try{
   await login(buyer);
   await open(seller,sellerName);
-  await option(itemName).click();
+  // The first stock row is automatically selected by the actual renderer.
+  await selected.getByRole("option",{name:new RegExp(itemName,"i"),selected:true}).waitFor({timeout:50000});
+  assert.equal(await option(itemName).evaluate(el=>getComputedStyle(el).animationName),"none");
+  assert.equal(await page.evaluate(()=>matchMedia("(prefers-reduced-motion: reduce)").matches),true);
+  console.log("PASS C33SHARED-COMMERCE-PRESENTATION: existing embedded Profile shell and reduced-motion CSS, actual auto-selected stock row");
   await selected.getByText("30 gp",{exact:true}).waitFor();
   assert.equal(await tools.count(),0);
   assert.equal(await selected.getByRole("button",{name:"Merchant tools",exact:true}).count(),0);
