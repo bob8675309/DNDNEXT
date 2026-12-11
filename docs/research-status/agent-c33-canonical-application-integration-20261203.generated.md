@@ -5,21 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `6eb9dc7d7308e2af26658d9f53f13e717f1fbb4e` |
-| Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test: prepare joined Profile fixture for merged #398 source |
-| Files changed relative to main | 164 (143 non-docs; 21 docs) |
-| Last source commit | 3 files (1 non-docs; 2 authored docs) |
+| Exact source commit represented by this archive snapshot | `a302d97b0f5d4fd3d9d5bd1ea04697ef290aa902` |
+| Compared with | `45892492da7ffde91ef573a5c04defaa56e34043` (main comparison base) |
+| Last source commit title | Reconcile primary C33 branch with current main; preserve source and historical gates |
+| Files changed relative to main | 155 (132 non-docs; 23 docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33/test_joined_manager_profile.mjs`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
@@ -45,6 +43,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
+- `docs/archive/2026-12-10__MAIN_ACTIVE_WORK_BEFORE_C33_RECONCILIATION.md`
 - `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
 - `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
 - `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
@@ -58,6 +57,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_COORDINATED_CLIENT_DATABASE_CUTOVER_BOUNDARY_2026-12-06.md`
 - `docs/research/C33_CRAFT_RECIPIENT_ACCEPTANCE_AND_PRIVATE_SOURCE_RECOVERY_2026-12-06.md`
+- `docs/research/C33_CURRENT_MAIN_ANCESTRY_RECONCILIATION_2026-12-10.md`
 - `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 - `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
@@ -66,14 +66,12 @@ The latest source commit includes authored documentation. Verify correctness and
 - `pages/_app.js`
 - `pages/inventory.js`
 - `pages/npcs.js`
-- `scripts/browser/verify_c33_npc_pdf_visual.mjs`
-- `scripts/fixtures/p1_3_npc_creator_replay_fixture_pg17.sql`
-- `scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql`
-- `scripts/fixtures/p1_3_npc_visible_sheet_original_functions_pg17.sql`
 - `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
 - `scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx`
 - `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- … 114 more
+- `scripts/integration/c33-canonical/StoryFixturePage.jsx`
+- `scripts/integration/c33-canonical/forge-browser-request-policy.mjs`
+- … 105 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
