@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `f661f488fc957fee2913fc425bed0a11ebe912ab` |
+| Exact source commit represented by this archive snapshot | `ac8add929d9f4c2c8f9c990028244c5b9bc001aa` |
 | Compared with | `45892492da7ffde91ef573a5c04defaa56e34043` (main comparison base) |
-| Last source commit title | Exercise combined G2 with canonical Profile host enabled |
-| Files changed relative to main | 161 (136 non-docs; 25 docs) |
-| Last source commit | 5 files (2 non-docs; 3 authored docs) |
+| Last source commit title | Join shared Profile with current Merchant and scoped Sheet in disposable tests |
+| Files changed relative to main | 165 (139 non-docs; 26 docs) |
+| Last source commit | 6 files (3 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-reconciliation-host-on.yml`
+- `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
-- `scripts/integration/c33/prepare_combined_g2_host_on.mjs`
+- `docs/research/C33_COMBINED_SHARED_PROFILE_SCOPE_2026-12-11.md`
+- `scripts/integration/c33/legacy-profile-sources/components/MerchantPanel.js`
+- `scripts/integration/c33/prepare_combined_shared_scope.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -30,6 +31,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `.github/workflows/validate-c33-reconciliation-baselines.yml`
 - `.github/workflows/validate-c33-reconciliation-host-on.yml`
+- `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
 - `components/C33MerchantStockControls.js`
 - `components/C33NpcProfileHost.js`
 - `components/C33ReadOnlyClassView.js`
@@ -62,6 +64,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
+- `docs/research/C33_COMBINED_SHARED_PROFILE_SCOPE_2026-12-11.md`
 - `docs/research/C33_COORDINATED_CLIENT_DATABASE_CUTOVER_BOUNDARY_2026-12-06.md`
 - `docs/research/C33_CRAFT_RECIPIENT_ACCEPTANCE_AND_PRIVATE_SOURCE_RECOVERY_2026-12-06.md`
 - `docs/research/C33_CURRENT_MAIN_ANCESTRY_RECONCILIATION_2026-12-10.md`
@@ -73,9 +76,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_REPOSITORY_DOCUMENTATION_AND_OPEN_PR_REVIEW_2026-12-06.md`
 - `pages/_app.js`
 - `pages/inventory.js`
-- `pages/npcs.js`
-- `scripts/integration/c33-canonical/ForgeFixturePage.jsx`
-- … 111 more
+- … 115 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
