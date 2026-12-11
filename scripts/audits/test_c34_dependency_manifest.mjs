@@ -1255,19 +1255,19 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  const [rulesPath, rulesHistory, rulesBlob] = printableSheetTargets[0];
  const rulesSource = custodyGit(['show', rulesHistory + ':' + rulesPath]);
  assert.equal(sha(rulesSource), rulesBlob, rulesPath);
- const verifyRulesModuleReferences = source => {
+ const verifyNoModuleReferences = (source, path) => {
    assert.doesNotMatch(source, /\b(?:import|require)\b|^\s*export\s*(?:\*|\{)/m,
-     'Unresolved character sheet rules module reference');
+     'Unresolved module reference in ' + path);
  };
- verifyRulesModuleReferences(rulesSource);
+ verifyNoModuleReferences(rulesSource, rulesPath);
  for (const reference of [
    'import "./other.js";',
    'import(target);',
    'require(target);',
    'export { rule } from "./other.js";',
  ]) {
-   assert.throws(() => verifyRulesModuleReferences(rulesSource + '\n' + reference),
-     /Unresolved character sheet rules module reference/);
+   assert.throws(() => verifyNoModuleReferences(rulesSource + '\n' + reference, rulesPath),
+     /Unresolved module reference in utils\/characterSheetRules\.js/);
  }
  console.log('Held character sheet rules: pinned source has no direct module references');
  const [actionsPath, actionsHistory, actionsBlob] = printableSheetTargets[1];
@@ -1280,9 +1280,14 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    { code: 'ERR_ASSERTION' });
  assert.throws(() => verifyActionsImports(actionsSource + '\nimport(target);\n'), /Dynamic held module dependency/);
  // The held checkout and the local historical checkout agree on the target blob.
- assert.equal(sha(custodyGit(['show', commit + ':' + proficiencyPath])),
+ const proficiencySource = custodyGit(['show', commit + ':' + proficiencyPath]);
+ assert.equal(sha(proficiencySource),
    '73bdd10cbeee359e1bc68d77bf0f79074ce0f0cc', proficiencyPath);
  console.log('Held character sheet actions: direct import matches the held runtime proficiencies path pin');
+ verifyNoModuleReferences(proficiencySource, proficiencyPath);
+ assert.throws(() => verifyNoModuleReferences(proficiencySource + '\n  import(target);\n', proficiencyPath),
+   /Unresolved module reference in utils\/characterRuntimeProficiencies\.js/);
+ console.log('Held runtime proficiencies: pinned source has no direct module references');
  const verifyHeldPdfModule = bytes => {
    assert.equal(sha(bytes), heldPdfModuleBlob, 'Held official PDF module blob mismatch');
    const imports = staticImports(bytes.toString('utf8'));

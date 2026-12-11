@@ -2442,3 +2442,11 @@ The audit resolves the actions module's one direct static import to the held run
 Next bounded task is to audit the held runtime proficiencies module's direct dependencies.
 
 Base adf7a93e972d498c08d7f7f74f7669b5c9d68e41.
+
+## 2026-12-11 Central — Agent B Cloud, held runtime proficiencies
+
+The held runtime proficiencies blob passes the source audit for direct module references. The audit reuses the rules module check and rejects an injected dynamic import. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to audit the pinned player-facing text module for direct module references.
+
+Base 5062da6cfc5d827c9bd55a67110410b9e5b9c6a1.
