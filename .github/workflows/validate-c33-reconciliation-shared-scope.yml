@@ -1,0 +1,136 @@
+# Source-derived successor; original #398 workflow remains byte-identical.
+name: Validate C33 combined shared Profile read-only Shop and Print
+on:
+  push:
+    branches: [agent/c33-canonical-application-integration-20261203]
+    paths:
+      - '.github/workflows/validate-c33-reconciliation-shared-scope.yml'
+      - 'scripts/integration/c33/prepare_combined_shared_scope.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  combined-shared-readonly:
+    if: github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    env:
+      CI: 'true'
+      PGHOST: '127.0.0.1'
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+      DNDNEXT_C33_SCOPE_CONFIRM: C33_SHARED_SCOPE_LOCAL_ONLY
+    steps:
+      - name: Checkout research code, no retained credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Pin Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify original custody and successor syntax
+        run: |
+          set -euo pipefail
+          test "$(git hash-object 'scripts/integration/c34/sources/05_original_pr345_NpcPanel.js')" = 606db96649dcdf6646afbd4d24f67a6fc54426eb
+          test "$(git hash-object 'scripts/integration/c34/test_t46_p3_p1b_exact_pr345_active_signed.mjs')" = 2d25b56c80c0ee1d8e93b56bb95d46c53e889bbe
+          test "$(git hash-object 'components/character/CharacterInteractionPanel.js')" = 28a2dde5696376ee39c01a498b76a146f30aaffa
+          test "$(git hash-object 'components/NpcPanel.js')" = e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db
+          test "$(git hash-object 'utils/c34/t31GameManagerRoleProfileCandidate.mjs')" = 1ffba17d4fed9b6717e631dea07613487a6bd9ba
+          test "$(git hash-object 'utils/c34/readNonMapNpcProfileCandidate.mjs')" = 80501d106db9788c466ab39e63a2f6c062a9b0a7
+          node --check scripts/integration/c34/test_c33_shared_scope_signed.mjs
+          node --check utils/c33InteractionScope.mjs
+          node --check utils/c33ScopedPrint.mjs
+          node --check utils/c33CraftRecipientScope.mjs
+          node --check scripts/integration/c34/candidates/c33_craft_recipient_overlay.mjs
+          test "$(git hash-object components/CraftingWorkspace.js)" = e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba
+          test "$(git hash-object 'components/CharacterSheetPanel.js')" = b757003cfed1c7646e3d6c1bc32211a38545fa3d
+          node scripts/integration/c33/prepare_combined_shared_scope.mjs --check
+          test "$(git hash-object 'utils/officialCharacterSheetPdf.js')" = c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0
+          test "$(git hash-object 'utils/printableCharacterSheet.js')" = adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae
+      - name: Install current lockfile Next and local Chromium controller
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/c33-shared-tools"
+          npm install --prefix "$RUNNER_TEMP/c33-shared-tools" --no-save --package-lock=false --no-audit --no-fund --no-progress playwright-core@1.56.1 esbuild@0.25.12
+      - name: Start disposable PostgreSQL17 and local GoTrue/PostgREST
+        run: |
+          mkdir -p "$RUNNER_TEMP/c33-combined-shared-scope/supabase"
+          cat > "$RUNNER_TEMP/c33-combined-shared-scope/supabase/config.toml" <<'TOML'
+          project_id = "c33-combined-shared-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth]
+          enable_anonymous_sign_ins = true
+          [auth.email]
+          enable_confirmations = false
+          TOML
+          cd "$RUNNER_TEMP/c33-combined-shared-scope"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Source-original Forge and exact held 345 Stage1/2/3 in LOCAL PostgreSQL17
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$PGHOST" = 127.0.0.1
+          test "$PGPORT" = 54322
+          test "$PGDATABASE" = postgres
+          test "$GITHUB_ACTIONS" = true
+          (cd "$RUNNER_TEMP/c33-combined-shared-scope" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/c33-combined-shared-scope-env"
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 -f scripts/fixtures/c33_atomic_original_forge_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_npc_player_safe_profile_rls_v1.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_npc_gm_dossier_column_acl_stage2.sql
+          psql -X -v ON_ERROR_STOP=1 -f sql/candidates/20261104_gm_vs_player_backstory_secrets_stage3.sql
+          echo 'PASS T46-GLOBAL-G2-SOURCE: original #345 Stage1/2/3 on isolated PG17'
+      - name: Actual mounted shared NPC original RED and checked-in candidate GREEN
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-combined-shared-scope-env"
+          export DNDNEXT_C34_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_C34_LOCAL_ANON_KEY="$ANON_KEY"
+          export C33_BROWSER_TOOL_ROOT="$RUNNER_TEMP/c33-shared-tools"
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          test -n "$C33_BROWSER_CHROME"
+          node scripts/integration/c33/prepare_combined_shared_scope.mjs --write
+          node --check scripts/integration/c34/.c33-combined-shared-scope.mjs
+          node scripts/integration/c34/.c33-combined-shared-scope.mjs | tee "$RUNNER_TEMP/c33-shared.out"
+          grep -q "^PASS C33SHARED-READONLY-SHOP:" "$RUNNER_TEMP/c33-shared.out"
+          for marker in 01 02 03 04 05 06 07; do
+            grep -q "^PASS C33NPC-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02 03 04 05 06 07 08 09 10; do
+            grep -q "^PASS C33PRINT-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02; do
+            grep -q "^PASS C33SHOP-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02 03 04 05; do
+            grep -q "^PASS C33META-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          for marker in 01 02 03 04 05 06; do
+            grep -q "^PASS C33CRAFT-$marker:" "$RUNNER_TEMP/c33-shared.out"
+          done
+          test ! -e pages/__c33_shared_scope_probe.jsx
+      - name: Stop disposable local signed database and remove temporary identity data
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -d "$RUNNER_TEMP/c33-combined-shared-scope" ]; then
+            (cd "$RUNNER_TEMP/c33-combined-shared-scope" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-combined-shared-local --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-combined-shared-local --format '{{.Name}}')"
+          fi
+          rm -rf "$RUNNER_TEMP/c33-combined-shared-scope" "$RUNNER_TEMP/c33-combined-shared-scope-env" "$RUNNER_TEMP/c33-shared-tools" "$RUNNER_TEMP/c33-shared.out"
+          test ! -e pages/__c33_shared_scope_probe.jsx
+          test "$(git hash-object components/NpcPanel.js)" = e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db
+          test "$(git hash-object components/CraftingWorkspace.js)" = e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba
+          rm -f components/C33CombinedSheetScratch.jsx components/C33CombinedNpcScratch.jsx components/character/C33CombinedInteractionScratch.jsx scripts/integration/c34/.c33-combined-shared-scope.mjs
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+          echo 'PASS C33SHARED-COMBINED-CLEANUP: original sources restored and disposable services and scratch files removed'
