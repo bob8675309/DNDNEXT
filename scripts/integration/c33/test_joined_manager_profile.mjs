@@ -65,7 +65,10 @@ assert.equal(original.split(importAnchor).length,2);assert.equal(original.split(
 const patched=original.replace(importAnchor,importAnchor+'\nimport JoinedProfile from "../components/character/C33CharacterInteractionCandidate";').replace(modalAnchor,'<JoinedProfile npc={{ id: selected.id }} isAdmin={false} locations={locations} initialView={profilePanelInitialView}\n              onClose={closeCandidateProfile} />');
 assert.equal(patched.replace('import JoinedProfile from "../components/character/C33CharacterInteractionCandidate";\n','').replace('<JoinedProfile npc={{ id: selected.id }} isAdmin={false} locations={locations} initialView={profilePanelInitialView}\n              onClose={closeCandidateProfile} />',modalAnchor),original);
 assert.ok(!existsSync(route));
-for(const [p] of stored)if(p!==storyPath)assert.ok(!existsSync(p),p);
+// After #398 merged, candidate destinations may already contain the exact archived bytes.
+// Never shadow an unrelated implementation: only the separately pinned legacy Story
+// is allowed to differ in this scratch composition. Restore every pre-existing file.
+for(const [p,b] of stored)if(p!==storyPath&&existsSync(p))assert.deepEqual(readFileSync(p),b,`Unexpected existing candidate source: ${p}`);
 const restore=new Map();let next,browser;
 try{
  for(const [p,b] of [...stored,[managerPath,Buffer.from(patched)],[route,readFileSync("scripts/integration/c33-canonical/StoryFixturePage.jsx")]]){
