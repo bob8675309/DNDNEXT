@@ -1246,3 +1246,12 @@ test('the archived source-turn trigger refreshes the affected participant speed 
   );
   assert.match(source, /expiry_trigger='source_turn_start' and source_participant_id=new\.active_participant_id and remaining_target_turn_starts=1 for update loop\s*delete from public\.encounter_timed_effects where id=v_fx\.id;\s*select greatest\(0,public\.encounter_canonical_speed_ft_v1\(p\.character_id\)-private\.encounter_timed_speed_penalty_ft_v1\(p\.id\)\) into v_speed from public\.encounter_participants p where p\.id=v_fx\.participant_id;\s*update public\.encounter_participants set speed_ft=v_speed,[^;]+where id=v_fx\.participant_id;/);
 });
+
+test('the archived speed helper uses the largest active penalty on the affected participant', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const helper = source.match(/CREATE OR REPLACE FUNCTION private\.encounter_timed_speed_penalty_ft_v1\(p_participant_id uuid\)[^$]+\$function\$([\s\S]*?)\$function\$/);
+  assert.ok(helper, 'Expected the original timed speed penalty helper');
+  assert.match(helper[1], /^\s*select greatest\(0,coalesce\(max\(case when coalesce\(e\.metadata->>'speedPenaltyFt',''\) ~ '\^\[0-9\]\+\$' then \(e\.metadata->>'speedPenaltyFt'\)::integer else 0 end\),0\)\)::integer\s+from public\.encounter_timed_effects e where e\.participant_id=p_participant_id and e\.remaining_target_turn_starts>0;\s*$/);
+});

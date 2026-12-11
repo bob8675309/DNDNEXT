@@ -1,3 +1,5 @@
+> **December 11, 2026 Central | Agent C timed speed penalties.** The archived helper selects the largest active penalty for the affected participant. The guarded movement fixture uses a zero stub. Next, trace how the archived Ray of Frost adapter writes the penalty consumed by this helper.
+
 > **December 6, 2026 Central | Agent C source-turn speed refresh.** The archived trigger recalculates the affected participant's speed after deleting the expired effect. Next, trace how the speed helper combines remaining timed penalties.
 
 > **December 6, 2026 Central | Agent C target-turn expiry.** The archived trigger removes final-tick effects before decrementing longer effects. Next, compare source-turn expiry and movement speed refresh.

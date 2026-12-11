@@ -470,3 +470,7 @@ The archived turn-start trigger (blob 0ba767d67b2ff08e1e0046cdd7b803471ba2a419) 
 ### Source-turn expiry and speed refresh
 
 The archived turn-start trigger (blob 0ba767d67b2ff08e1e0046cdd7b803471ba2a419) selects final-tick effects by the incoming source participant, deletes the effect, and recomputes the affected participant's speed from canonical speed and remaining timed penalties, with a floor of zero. The offline check pins deletion before recalculation and the affected participant as the update target. The positive control in the archived race script (blob 374f59ebcdb186aa1bb2b6591557013a62127c69) asserts effect removal, one expiry log entry, and the incoming active participant. It leaves the resulting speed unverified.
+
+### Timed speed penalty aggregation
+
+The archived helper (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) takes the maximum penalty among rows for the affected participant with positive remaining ticks. It reads digit-only `speedPenaltyFt` metadata, treats missing or nonmatching values as zero, and returns zero for an empty set. The offline test pins the aggregate, metadata rule, and row filters. The guarded movement fixture (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) substitutes a constant zero for this helper. Movement with overlapping live penalties remains unverified by that fixture.

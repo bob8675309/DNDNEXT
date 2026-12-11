@@ -1025,3 +1025,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at 3ff449839818699c09d10a288cd1a0c5bcc1a529 with passing source contract, docs, and preservation CI.
 - Pinned effect deletion before the affected participant's speed refresh. Node.js v22.23.5 passed 83 offline tests. The archived race assertion leaves the resulting speed open.
 - Next, trace how the speed helper combines remaining timed penalties.
+
+## December 11, 2026 Central | Agent C timed speed penalties
+
+- Started at `9ce3f58f40556dd6d5645d3c98dbb504958fa05a` on the independent research branch. Prior docs, synthetic source contract, and preservation checks passed in runs 47650992256, 47650992269, and 47650992280.
+- Added the offline check for maximum active penalty, participant scoping, and metadata fallback. Node.js v22.23.5 passed 84 tests. The guarded movement fixture uses a constant-zero helper, so overlapping penalties remain unverified in that fixture. Exact-head CI for this change is pending at commit time.
+- Next, trace how the archived Ray of Frost adapter writes the penalty consumed by this helper.
