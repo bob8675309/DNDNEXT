@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `df6829b056737239b9a5c19029ce781d9978fc57` |
+| Exact source commit represented by this archive snapshot | `8eab43bdcbd1d9bda1ad7a81ef07ea8aa70b17b9` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve archived Ray of Frost speed penalty |
+| Last source commit title | test(spell): preserve source-turn effect reapplication |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
