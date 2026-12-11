@@ -1,3 +1,5 @@
+> **December 11, 2026 Central | Agent C Shocking Grasp suppression.** The original adapter applies suppression on a hit until the defender starts a turn. Next, trace how movement uses this effect when deciding whether to offer an opportunity attack.
+
 > **December 11, 2026 Central | Agent C expiry after source replacement.** The archived trigger uses the stored source for duration and expiry attribution. Next, check the original Shocking Grasp target-turn effect handoff.
 
 > **December 11, 2026 Central | Agent C source-turn effect reapplication.** The original writer refreshes the existing target and effect key row and replaces its source. Next, trace which turn the trigger uses after a source replacement.

@@ -1049,3 +1049,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `8eab43bdcbd1d9bda1ad7a81ef07ea8aa70b17b9`. Prior docs, source contract, and preservation checks passed in runs 48882627368, 48882627205, and 48882627134.
 - Pinned source scoping for both expiry and duration decrement and the expiry log's actor and target. Node.js v22.23.5 passed 87 offline tests. The two-caster turn sequence remains unverified at runtime. Exact-head CI is pending at commit time.
 - Next, check the original Shocking Grasp target-turn effect handoff.
+
+## December 11, 2026 Central | Agent C Shocking Grasp suppression
+
+- Started at `44ec68f98457afe6c1e15ed61839522f465065f1`. Prior docs, source contract, and preservation checks passed in runs 48891675561, 48891675538, and 48891675625.
+- Pinned the target-turn suppression write on a hit and its absence on a miss. Node.js v22.23.5 passed 88 offline tests. Signed hit/miss suppression comparison remains open. Exact-head CI is pending at commit time.
+- Next, trace how movement uses this effect when deciding whether to offer an opportunity attack.

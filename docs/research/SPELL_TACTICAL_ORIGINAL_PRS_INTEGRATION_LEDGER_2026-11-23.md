@@ -486,3 +486,7 @@ The original migration has the same Git blob `f744a452d0a2208d226d05bb28519aac28
 ### Expiry after the source changes
 
 The archived trigger (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) uses the effect row's current source participant to select both final-tick expiry and longer-duration decrements. The expiry log records the incoming source as actor and the affected participant as target. Combined with the original writer's source replacement in blob `f744a452d0a2208d226d05bb28519aac28b3ecf7`, this means a different caster's reapplication shifts expiry to that caster's turn. The offline check pins the trigger predicates and log identity. The archived race fixture starts with preseeded effects and leaves the old-caster/new-caster turn sequence unverified at runtime.
+
+### Shocking Grasp target-turn effect
+
+The original Shocking Grasp migration shares blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723` across the #309 and #312 heads and this checkout. The adapter applies `opportunity_attack_suppressed` on a hit, with the defender as the target, the caster as the source, and one target turn start remaining. The miss branch contains no suppression write. The offline check pins both branches. A signed hit/miss comparison for the suppression row remains unverified in this review.

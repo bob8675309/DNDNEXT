@@ -1301,3 +1301,13 @@ test('the archived source-turn trigger uses the stored source for both ticking a
   assert.match(finalTick[1], /'expiry','source_turn_start','sourceParticipantId',new\.active_participant_id\)\);/);
   assert.match(source, /update public\.encounter_timed_effects set remaining_target_turn_starts=remaining_target_turn_starts-1,[^;]+where encounter_id=new\.id and expiry_trigger='source_turn_start' and source_participant_id=new\.active_participant_id and remaining_target_turn_starts>1;/);
 });
+
+test('the original Shocking Grasp adapter writes target-turn suppression only on a hit', () => {
+  const source = readFileSync(
+    new URL('../../sql/20260728_05_tactical_shocking_grasp.sql', import.meta.url), 'utf8'
+  );
+  const resolution = source.match(/if v_hit then\s+for v_i in 1\.\.v_dice_count loop[^\n]+\n([\s\S]*?)\n  else\n([\s\S]*?)\n  end if;/);
+  assert.ok(resolution, 'Expected the original spell hit and miss branches');
+  assert.match(resolution[1], /encounter_apply_target_turn_start_effect_v1\(\s*v_t\.id,v_c\.id,'opportunity_attack_suppressed',1,\s*jsonb_build_object\('spellKey',v_spell\.spell_key,'spell',v_spell\.name,'reason','Shocking Grasp'\)\s*\);/);
+  assert.doesNotMatch(resolution[2], /encounter_apply_target_turn_start_effect_v1|opportunity_attack_suppressed/);
+});
