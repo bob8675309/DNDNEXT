@@ -1233,18 +1233,20 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    ['utils/characterSheetActions.js', commit, '61da2e89823c7bf6dfb3b1c86a063fdbacad5911'],
    [heldPlayerTextPath, playerTextHistory, heldPlayerTextBlob],
  ];
- const verifyPrintableSheetImports = source => {
+ const verifyHeldNamedImports = (source, importerPath, targetPaths) => {
    const imports = [...source.matchAll(/^import\s+\{[^}]*\}\s+from\s+"(\.\/[^"]+)";$/gm)];
-   assert.doesNotMatch(source, /\b(?:import|require)\s*\(/, 'Dynamic printable sheet dependency');
-   assert.equal(imports.length, [...source.matchAll(/^import\b/gm)].length, 'Unresolved printable sheet import');
-   assert.deepEqual(imports.map(match => posix.join(posix.dirname(printableSheetPath), match[1])),
-     printableSheetTargets.map(([path]) => path));
+   assert.doesNotMatch(source, /\b(?:import|require)\s*\(/, 'Dynamic held module dependency');
+   assert.equal(imports.length, [...source.matchAll(/^import\b/gm)].length, 'Unresolved held module import');
+   assert.deepEqual(imports.map(match => posix.join(posix.dirname(importerPath), match[1])),
+     targetPaths);
  };
+ const verifyPrintableSheetImports = source =>
+   verifyHeldNamedImports(source, printableSheetPath, printableSheetTargets.map(([path]) => path));
  verifyPrintableSheetImports(printableSheetSource);
  assert.throws(() => verifyPrintableSheetImports(printableSheetSource.replace('./characterSheetRules.js', './other.js')),
    { code: 'ERR_ASSERTION' });
  assert.throws(() => verifyPrintableSheetImports(printableSheetSource + '\nimport(target);\n'),
-   /Dynamic printable sheet dependency/);
+   /Dynamic held module dependency/);
  for (const [path, history, blob] of printableSheetTargets) {
    assert.equal(sha(custodyGit(['show', history + ':' + path])), blob, path);
  }
@@ -1268,6 +1270,19 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      /Unresolved character sheet rules module reference/);
  }
  console.log('Held character sheet rules: pinned source has no direct module references');
+ const [actionsPath, actionsHistory, actionsBlob] = printableSheetTargets[1];
+ const actionsSource = custodyGit(['show', actionsHistory + ':' + actionsPath]);
+ assert.equal(sha(actionsSource), actionsBlob, actionsPath);
+ const proficiencyPath = 'utils/characterRuntimeProficiencies.js';
+ const verifyActionsImports = source => verifyHeldNamedImports(source, actionsPath, [proficiencyPath]);
+ verifyActionsImports(actionsSource);
+ assert.throws(() => verifyActionsImports(actionsSource.replace('./characterRuntimeProficiencies.js', './other.js')),
+   { code: 'ERR_ASSERTION' });
+ assert.throws(() => verifyActionsImports(actionsSource + '\nimport(target);\n'), /Dynamic held module dependency/);
+ // The held checkout and the local historical checkout agree on the target blob.
+ assert.equal(sha(custodyGit(['show', commit + ':' + proficiencyPath])),
+   '73bdd10cbeee359e1bc68d77bf0f79074ce0f0cc', proficiencyPath);
+ console.log('Held character sheet actions: direct import matches the held runtime proficiencies path pin');
  const verifyHeldPdfModule = bytes => {
    assert.equal(sha(bytes), heldPdfModuleBlob, 'Held official PDF module blob mismatch');
    const imports = staticImports(bytes.toString('utf8'));

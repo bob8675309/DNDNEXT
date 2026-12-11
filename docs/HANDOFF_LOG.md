@@ -2434,3 +2434,11 @@ The pinned rules module has no direct module references in the source audit. The
 Next bounded task is to audit the held character sheet actions module's direct dependencies.
 
 Base fea0e7be139b0d0c48dbc17ddce7fa656d69e825.
+
+## 2026-12-11 Central — Agent B Cloud, held character sheet actions
+
+The audit resolves the actions module's one direct static import to the held runtime proficiencies path and verifies its Git blob in offline history. Regressions reject a substituted target and a dynamic import. Transitive dependencies, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to audit the held runtime proficiencies module's direct dependencies.
+
+Base adf7a93e972d498c08d7f7f74f7669b5c9d68e41.

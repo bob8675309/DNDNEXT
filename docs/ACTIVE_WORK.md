@@ -1,3 +1,9 @@
+## 2026-12-11 Central — Agent B Cloud, held character sheet actions
+
+The audit resolves the actions module's one direct static import to the held runtime proficiencies path and verifies its Git blob in offline history. Regressions reject a substituted target and a dynamic import. Transitive dependencies, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to audit the held runtime proficiencies module's direct dependencies.
+
 ## 2026-12-11 Central — Agent B Cloud, held character sheet rules
 
 The pinned rules module has no direct module references in the source audit. The executable check verifies the historical blob and rejects synthetic static imports, dynamic imports, require calls and re-exports. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
