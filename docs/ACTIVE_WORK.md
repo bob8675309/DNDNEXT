@@ -1,3 +1,9 @@
+## 2026-12-11 Central — Agent B Cloud, held printable sheet imports
+
+The source audit inventories the printable sheet module's three static imports and hashes matching local historical blobs against the held checkout's verified path pins. Regressions reject a substituted target and a dynamic import. Transitive dependencies, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to inventory the held character sheet rules module's direct dependencies.
+
 ## 2026-12-11 Central — Agent B Cloud, held player-facing text blob
 
 The dependency audit resolves the held official PDF module's relative import to `utils/playerFacingText.js`. GitHub returned the same blob for that path at the pinned held commit as the blob in local history. Offline CI hashes the historical source and rejects changed bytes. The opt-in check verifies the importing module's exact bytes and resolves its import path. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

@@ -2418,3 +2418,11 @@ The dependency audit resolves the held official PDF module's relative import to 
 Next bounded task is to inventory the held printable sheet module's direct dependencies and record unresolved edges.
 
 Base 6446278fc6f6fe120c1deb0779ddd7b6394696c7.
+
+## 2026-12-11 Central — Agent B Cloud, held printable sheet imports
+
+The source audit inventories the printable sheet module's three static imports and hashes matching local historical blobs against the held checkout's verified path pins. Regressions reject a substituted target and a dynamic import. Transitive dependencies, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to inventory the held character sheet rules module's direct dependencies.
+
+Base 67d4cfcbe4c58353b7aa02385b714f674f644eda.

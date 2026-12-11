@@ -1210,8 +1210,9 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.equal(manifest.dependencies['pdf-lib'], '^1.17.1');
  assert.equal(lockfile.packages[''].dependencies['pdf-lib'], manifest.dependencies['pdf-lib']);
  assert.equal(lockfile.packages['node_modules/pdf-lib'].version, '1.17.1');
- assert.equal(sha(custodyGit(['show', commit + ':utils/printableCharacterSheet.js'])),
-   'adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae');
+ const printableSheetPath = 'utils/printableCharacterSheet.js';
+ const printableSheetSource = custodyGit(['show', commit + ':' + printableSheetPath]);
+ assert.equal(sha(printableSheetSource), 'adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae');
  console.log('Pinned held PDF imports: five built-ins, pdf-lib and two local paths verified');
  const heldPdfModuleBlob = 'c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0';
  const heldPlayerTextPath = 'utils/playerFacingText.js';
@@ -1225,6 +1226,29 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  verifyHeldPlayerText(playerTextBytes);
  assert.throws(() => verifyHeldPlayerText(playerTextBytes + '\n'), /Held player-facing text blob mismatch/);
  console.log('Held player-facing text: offline historical blob matches the verified held path pin');
+ // The pinned printable sheet uses both single-line and multiline named imports.
+ // GitHub verified each target path at heldCommit; matching blobs are available offline.
+ const printableSheetTargets = [
+   ['utils/characterSheetRules.js', commit, '2eda6512e44bf54a1bc6fc282469fc52b998b339'],
+   ['utils/characterSheetActions.js', commit, '61da2e89823c7bf6dfb3b1c86a063fdbacad5911'],
+   [heldPlayerTextPath, playerTextHistory, heldPlayerTextBlob],
+ ];
+ const verifyPrintableSheetImports = source => {
+   const imports = [...source.matchAll(/^import\s+\{[^}]*\}\s+from\s+"(\.\/[^"]+)";$/gm)];
+   assert.doesNotMatch(source, /\b(?:import|require)\s*\(/, 'Dynamic printable sheet dependency');
+   assert.equal(imports.length, [...source.matchAll(/^import\b/gm)].length, 'Unresolved printable sheet import');
+   assert.deepEqual(imports.map(match => posix.join(posix.dirname(printableSheetPath), match[1])),
+     printableSheetTargets.map(([path]) => path));
+ };
+ verifyPrintableSheetImports(printableSheetSource);
+ assert.throws(() => verifyPrintableSheetImports(printableSheetSource.replace('./characterSheetRules.js', './other.js')),
+   { code: 'ERR_ASSERTION' });
+ assert.throws(() => verifyPrintableSheetImports(printableSheetSource + '\nimport(target);\n'),
+   /Dynamic printable sheet dependency/);
+ for (const [path, history, blob] of printableSheetTargets) {
+   assert.equal(sha(custodyGit(['show', history + ':' + path])), blob, path);
+ }
+ console.log('Held printable sheet: three direct imports match held path pins; transitive dependencies unresolved');
  const verifyHeldPdfModule = bytes => {
    assert.equal(sha(bytes), heldPdfModuleBlob, 'Held official PDF module blob mismatch');
    const imports = staticImports(bytes.toString('utf8'));
