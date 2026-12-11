@@ -24,7 +24,8 @@ const archive={
 };
 const managerPath="pages/npcs.js",storyPath="components/CreatorBackstoryPanel.js",route="pages/__c33_canonical_story.jsx";
 const manager=pin(managerPath,"f8f5d595ee0ac05eb3e4916488233cb636acca13");
-pin(storyPath,"c579ee29816336f1a405c92152f4180cd1dec0e1");
+pin(storyPath,"ae8a35a9f249472df3b913c5f40011f66fb2892f");
+pin("scripts/integration/c33/legacy-profile-sources/components/CreatorBackstoryPanel.js","c579ee29816336f1a405c92152f4180cd1dec0e1");
 pin("components/CharacterSheetPanel.js","b757003cfed1c7646e3d6c1bc32211a38545fa3d");
 pin("components/character/CharacterInteractionPanel.js","28a2dde5696376ee39c01a498b76a146f30aaffa");
 pin("scripts/integration/c33-canonical/manager-browser.mjs","34a50ccf0125b79b612e9710672f464d737785a2");
@@ -66,8 +67,9 @@ const patched=original.replace(importAnchor,importAnchor+'\nimport JoinedProfile
 assert.equal(patched.replace('import JoinedProfile from "../components/character/C33CharacterInteractionCandidate";\n','').replace('<JoinedProfile npc={{ id: selected.id }} isAdmin={false} locations={locations} initialView={profilePanelInitialView}\n              onClose={closeCandidateProfile} />',modalAnchor),original);
 assert.ok(!existsSync(route));
 // After #398 merged, candidate destinations may already contain the exact archived bytes.
-// Never shadow an unrelated implementation: only the separately pinned legacy Story
-// is allowed to differ in this scratch composition. Restore every pre-existing file.
+// Never shadow an unrelated implementation: only the separately pinned reconciled Story
+// is allowed to differ from the exact #398 snapshot in this scratch composition.
+// The legacy Story is archived separately; restore every pre-existing file.
 for(const [p,b] of stored)if(p!==storyPath&&existsSync(p))assert.deepEqual(readFileSync(p),b,`Unexpected existing candidate source: ${p}`);
 const restore=new Map();let next,browser;
 try{
