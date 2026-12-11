@@ -1,3 +1,9 @@
+## 2026-12-11 Central — Agent B Cloud, held player-facing text blob
+
+The dependency audit resolves the held official PDF module's relative import to `utils/playerFacingText.js`. GitHub returned the same blob for that path at the pinned held commit as the blob in local history. Offline CI hashes the historical source and rejects changed bytes. The opt-in check verifies the importing module's exact bytes and resolves its import path. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to inventory the held printable sheet module's direct dependencies and record unresolved edges.
+
 ## 2026-12-06 Central — Agent B Cloud, held official PDF module bytes
 
 The opt-in executable check hashes exact bytes for the held official PDF module and inventories its two direct static imports, pdf-lib and ./playerFacingText.js. The local run supplied bytes from the pinned GitHub commit. Offline CI exercises the synthetic byte-mismatch case and reports when the held bytes are unavailable. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with bypassAuthorized=false.

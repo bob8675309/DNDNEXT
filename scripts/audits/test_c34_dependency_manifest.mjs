@@ -1214,9 +1214,22 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    'adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae');
  console.log('Pinned held PDF imports: five built-ins, pdf-lib and two local paths verified');
  const heldPdfModuleBlob = 'c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0';
+ const heldPlayerTextPath = 'utils/playerFacingText.js';
+ // GitHub's Contents API confirmed this path and blob at heldCommit.
+ // The identical blob is available in the independent branch's history.
+ const heldPlayerTextBlob = 'f674e235bb9ba717730c75bbcbe466056a1b5378';
+ const playerTextHistory = 'a97c8f9984118f4c276c9a6169d75e6db6587186';
+ const verifyHeldPlayerText = bytes =>
+   assert.equal(sha(bytes), heldPlayerTextBlob, 'Held player-facing text blob mismatch');
+ const playerTextBytes = custodyGit(['show', playerTextHistory + ':' + heldPlayerTextPath]);
+ verifyHeldPlayerText(playerTextBytes);
+ assert.throws(() => verifyHeldPlayerText(playerTextBytes + '\n'), /Held player-facing text blob mismatch/);
+ console.log('Held player-facing text: offline historical blob matches the verified held path pin');
  const verifyHeldPdfModule = bytes => {
    assert.equal(sha(bytes), heldPdfModuleBlob, 'Held official PDF module blob mismatch');
-   assert.deepEqual(staticImports(bytes.toString('utf8')), ['pdf-lib', './playerFacingText.js']);
+   const imports = staticImports(bytes.toString('utf8'));
+   assert.deepEqual(imports, ['pdf-lib', './playerFacingText.js']);
+   assert.equal(posix.join(posix.dirname('utils/officialCharacterSheetPdf.js'), imports[1]), heldPlayerTextPath);
  };
  assert.throws(() => verifyHeldPdfModule(Buffer.from('import { PDFDocument } from "pdf-lib";\n')),
    /Held official PDF module blob mismatch/);

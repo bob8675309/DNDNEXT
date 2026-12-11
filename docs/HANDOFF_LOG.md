@@ -2410,3 +2410,11 @@ The opt-in executable check hashes exact bytes for the held official PDF module 
 Next bounded task is to bind the held playerFacingText.js import to its Git blob.
 
 Base a33d9518bfb842066ab44f560275506bb817bf45. Node 22.23.5 syntax and manifest checks include the pinned 2,392-file comparison. Exact-head CI pending at commit time. No package installation, PDF rendering or SQL execution.
+
+## 2026-12-11 Central — Agent B Cloud, held player-facing text blob
+
+The dependency audit resolves the held official PDF module's relative import to `utils/playerFacingText.js`. GitHub returned the same blob for that path at the pinned held commit as the blob in local history. Offline CI hashes the historical source and rejects changed bytes. The opt-in check verifies the importing module's exact bytes and resolves its import path. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to inventory the held printable sheet module's direct dependencies and record unresolved edges.
+
+Base 6446278fc6f6fe120c1deb0779ddd7b6394696c7.
