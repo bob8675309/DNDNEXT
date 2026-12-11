@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `61c759dd5225e877ecba66350b1182cdc8b2bc57` |
+| Exact source commit represented by this archive snapshot | `6eb9dc7d7308e2af26658d9f53f13e717f1fbb4e` |
 | Compared with | `55429e3dba657120c7662bead6d7f8c117daeae5` (main comparison base) |
-| Last source commit title | test: scope joined Profile browser assertions to manager modal |
+| Last source commit title | test: prepare joined Profile fixture for merged #398 source |
 | Files changed relative to main | 164 (143 non-docs; 21 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
