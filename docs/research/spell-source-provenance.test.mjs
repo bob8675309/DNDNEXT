@@ -1465,3 +1465,11 @@ test('archived healing spell logs and receipts preserve the healing result and p
     assert.match(result[1], /insert into public\.encounter_combat_log\(encounter_id,round,turn_index,actor_participant_id,target_participant_id,event_type,summary,detail\)\s*values\(v_e\.id,v_e\.round,v_e\.turn_index,v_c\.id,v_t\.id,'spell_cast',[^;]*,v_result\);\s*update public\.encounters set [^;]+;\s*update public\.encounter_command_requests set result=v_result where request_id=p_request_id;\s*$/);
   }
 });
+
+test('archived Cure Wounds requires exactly one available slot pool before healing', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const selection = source.match(/select count\(\*\) into v_slot_count\s+from public\.encounter_spell_slots s\s+where (s\.participant_id=v_c\.id and s\.slot_level=p_slot_level and s\.slots_remaining>0);\s*if v_slot_count=0 then raise exception 'No remaining spell slot at the selected level'; end if;\s*if v_slot_count>1 then raise exception 'Multiple eligible spell-slot pools are not automated yet'; end if;\s*select \* into v_slot\s+from public\.encounter_spell_slots s\s+where \1\s+for update;\s*if v_dist_ft>5 then raise exception 'Cure Wounds requires a target within 5 feet'; end if;/);
+  assert.ok(selection, 'Expected the same available-slot predicate for the count and locked selection');
+});

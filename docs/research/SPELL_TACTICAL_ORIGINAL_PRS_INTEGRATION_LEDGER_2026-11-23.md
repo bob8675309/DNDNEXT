@@ -550,3 +550,7 @@ Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e31196
 ### Post-spend slot balance in healing receipts
 
 Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e311963001ff` and `81fe579c2053725cc6526538a7c46d81c2c98a7f`) decrement the selected slot row and append its prior balance minus one, capacity, and recharge key to the result before logging or storing it. The extended offline test pins this order even when the nested helper result reports prevented healing. Signed verification that the receipt balance matches the slot row after a blocked cast remains open.
+
+### Cure Wounds slot-pool selection
+
+Archived Cure Wounds (blob `47f7053a16a756d054feb6772027e311963001ff`) counts rows for the caster at the requested slot level with a positive balance. Zero eligible rows and multiple eligible rows both raise before healing. The locked selection uses the same filters, so an exhausted or different-level pool does not count. The offline check pins this sequence. Signed verification with two eligible pools and no healing or slot spend remains open.

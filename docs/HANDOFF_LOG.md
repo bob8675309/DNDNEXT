@@ -1145,3 +1145,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `efe8d797db2d46890d38959527c2ea4959c72082`. Prior docs, source contract, and preservation checks passed in runs 48981656344, 48981656410, and 48981656414.
 - Extended the healing receipt test to verify the selected row decrement and slot metadata. Node.js v22.23.5 passed all 101 offline tests. Signed balance verification remains open. Exact-head CI is pending at commit time.
 - Next, trace how the archived Cure Wounds caller chooses which slot pool to spend.
+
+## December 12, 2026 Central | Agent C Cure Wounds slot-pool selection
+
+- Started at `4376268156df0c31af89206d2dea6f06eb9c2a2a`. Prior docs, source contract, and preservation checks passed in runs 48987155569, 48987155584, and 48987155614.
+- Pinned the zero and multiple pool rejections and the matching lock predicate. Node.js v22.23.5 passed 102 offline tests. Signed multiple-pool rejection remains open. Exact-head CI is pending at commit time.
+- Next, compare the equivalent Healing Word slot-pool guard.
