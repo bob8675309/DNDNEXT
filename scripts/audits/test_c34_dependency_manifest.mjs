@@ -274,6 +274,8 @@ try {
   const evidence = { cwd: oracleDir, commit: head, tree, roots: [records[0].path], records };
   const positive = readDependencyEvidence(evidence);
   assert.equal(positive.inventoryValid, true);
+  assert.equal(positive.commit, head);
+  assert.equal(positive.tree, tree);
   assert.deepEqual(positive.nodes, records);
   const cases = [
     [{ ...evidence, commit: '0'.repeat(40) }, 'missing-or-unreadable-object'],
@@ -291,6 +293,14 @@ try {
     const result = readDependencyEvidence(input);
     assert.equal(result.inventoryValid, false);
     assert.ok(result.issues.some(issue => issue.kind === kind), kind);
+    const revisionValidated = input.commit === head && input.tree === tree;
+    assert.equal(Object.hasOwn(result, 'commit'), revisionValidated, kind);
+    assert.equal(Object.hasOwn(result, 'tree'), revisionValidated, kind);
+    if (revisionValidated) {
+      assert.equal(result.commit, head, kind);
+      assert.equal(result.tree, tree, kind);
+    }
+
     assert.equal(result.recommendation, 'full');
     assert.equal(result.closureProven, false);
     assert.equal(result.bypassAuthorized, false);
@@ -1454,6 +1464,7 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  const { nodes: pdfNodes, ...pdfOutcome } = pdfEvidence;
  assert.equal(pdfNodes.length, pdfEvidenceRecords.length);
  assert.deepEqual(pdfOutcome, {
+   commit, tree: pdfEvidenceInput.tree,
    inventoryValid: false,
    issues: [
      { kind: 'unresolved-import', path: preservedPdfScript, detail: 'poppler-runtime' },
@@ -1483,6 +1494,7 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  const pdfDiff = {
    event: 'pull_request', sameRepo: true, attempt: 1, cancelled: false,
    forcePush: false, baseStable: true, complete: true, workflowBlob: classifierBlob,
+   head: pdfEvidence.commit, headTree: pdfEvidence.tree,
    total: 1, files: [{ path: pdfTemplatePath, status: 'modified' }],
  };
  const fullPdfDecision = {
@@ -3402,6 +3414,7 @@ const rejectedReceiptCases = [
 for (const [name, receipts] of rejectedReceiptCases) {
   const { nodes, ...result } = assessPinnedCensusDependencies(receipts);
   assert.deepEqual(result, {
+    commit: traversalCommit, tree: traversalTree,
     inventoryValid: false,
     issues: [{ kind: 'dynamic-edge', path: census }],
     closureProven: false,

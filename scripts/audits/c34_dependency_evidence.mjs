@@ -10,7 +10,9 @@ const isPath = value => typeof value === 'string' &&
 export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
   const issues = [];
   const nodes = new Map();
+  let validatedRevision;
   const result = () => ({
+    ...validatedRevision,
     inventoryValid: issues.length === 0,
     issues,
     nodes: [...nodes.values()],
@@ -36,6 +38,7 @@ export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
       return result();
     }
     inventory = new Set(git(['ls-tree', '-r', '-z', '--full-tree', tree]).split('\0'));
+    validatedRevision = { commit, tree };
   } catch {
     issues.push({ kind: 'missing-or-unreadable-object', object: commit });
     return result();

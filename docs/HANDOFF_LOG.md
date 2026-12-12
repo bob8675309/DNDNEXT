@@ -2538,3 +2538,11 @@ Explicit dependency evidence now requires matching own commit and tree identitie
 Next bounded task is to preserve validated Git identities in dependency adapter results so callers can carry those bindings without reconstructing them.
 
 Base 8a0e2f46a1fbfc28ed89d71bb52582cd859c51ae.
+
+## 2026-12-12 Central — Agent B Cloud, validated adapter revision identities
+
+The Git-backed dependency adapter returns commit and tree identities after it verifies their relation and reads the pinned tree. Missing and mismatched objects leave both fields absent. The PDF regression passes the resulting identities directly to the classifier and exercises fallback even when the revisions match. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test stale adapter output against a newer diff head in the end-to-end fixture.
+
+Base 2d3c902f924d9f6811be060a9bacf8331a08d8b8.
