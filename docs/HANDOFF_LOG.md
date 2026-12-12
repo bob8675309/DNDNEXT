@@ -2466,3 +2466,11 @@ GitHub confirmed that the held checkout and the historical root checkout share t
 Next bounded task is to trace the locked PDF packages' registry URLs and integrity metadata into the held install evidence.
 
 Base 3ebaaab869c741abd3a7bca63bafbc0a2c0ea4a2.
+
+## 2026-12-12 Central — Agent B Cloud, held PDF package integrity
+
+The offline audit now checks the canonical registry tarball URLs for all five pinned PDF lockfile entries and rejects a substituted URL. A separate local check downloaded the five public tarballs to temporary storage and matched each SHA-512 digest to the held lockfile. Historical runner install bytes, runtime dependency closure and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to trace the held PDF workflow's font and other filesystem inputs.
+
+Base 9b99087595bcababeda2f5708b09e11c05106575.

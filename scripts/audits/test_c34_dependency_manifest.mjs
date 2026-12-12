@@ -1235,6 +1235,9 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
      for (const field of ['optionalDependencies', 'peerDependencies']) {
        assert.deepEqual(entry[field] ?? {}, {}, path + ' ' + field);
      }
+     const name = path.split('node_modules/').at(-1);
+     const expectedUrl = 'https://registry.npmjs.org/' + name + '/-/' + posix.basename(name) + '-' + version + '.tgz';
+     assert.equal(entry.resolved, expectedUrl, 'Unexpected PDF package registry URL: ' + path);
      assert.match(entry.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/, path);
      for (const name of Object.keys(dependencies)) {
        if (path === pdfPackagePath && name === 'tslib') continue;
@@ -1249,6 +1252,10 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => verifyPdfLockGraph({
    ...lockfile.packages, [pdfPackagePath + '/node_modules/pako']: { version: '1.0.11' },
  }), /Shadowed PDF dependency: pako/);
+ assert.throws(() => verifyPdfLockGraph({
+   ...lockfile.packages,
+   [pdfPackagePath]: { ...lockfile.packages[pdfPackagePath], resolved: 'https://example.invalid/pdf-lib-1.17.1.tgz' },
+ }), /Unexpected PDF package registry URL/);
  console.log('Held PDF lockfile: five package entries verified, including nested tslib 1.14.1');
  const heldPlayerTextPath = 'utils/playerFacingText.js';
  // GitHub's Contents API confirmed this path and blob at heldCommit.

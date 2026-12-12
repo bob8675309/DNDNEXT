@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, held PDF package integrity
+
+The offline audit now checks the canonical registry tarball URLs for all five pinned PDF lockfile entries and rejects a substituted URL. A separate local check downloaded the five public tarballs to temporary storage and matched each SHA-512 digest to the held lockfile. Historical runner install bytes, runtime dependency closure and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to trace the held PDF workflow's font and other filesystem inputs.
+
 ## 2026-12-11 Central — Agent B Cloud, held PDF lockfile graph
 
 GitHub confirmed that the held checkout and the historical root checkout share the pinned package-lock.json blob. The executable audit checks five PDF package entries, their dependency declarations, and the nested tslib resolution. It rejects a missing nested tslib and an unexpected nested pako. Package tarball bytes, runtime closure and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with `bypassAuthorized=false`.
