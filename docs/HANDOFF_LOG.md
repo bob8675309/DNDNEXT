@@ -2634,3 +2634,11 @@ Native Git fixtures verify that symlinks and submodule gitlinks fail inventory v
 Next bounded task is to verify that an executable regular file binds only with its exact mode.
 
 Base 3c3263a91bd09f3aebed00498075fd8a0428586d.
+
+## 2026-12-12 Central — Agent B Cloud, exact regular-file modes
+
+Native Git fixtures use the same path and blob under executable and non-executable modes. Both exact pins bind, and both swapped pins report a mismatch and missing root. All cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that identical blobs at two valid paths remain separate dependency records.
+
+Base e1b5bfd6bc872c9e60d310c04942461dec502792.

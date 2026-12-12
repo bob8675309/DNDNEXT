@@ -523,6 +523,32 @@ try {
     }
   }
   console.log('Git dependency evidence: symlink and gitlink pins rejected under actual and claimed regular-file modes');
+  // Both trees use the same blob and path, differing only in executable mode.
+  for (const [actualMode, staleMode] of [['100755', '100644'], ['100644', '100755']]) {
+    const modeRecord = { ...absentTarget, mode: actualMode };
+    const modeTree = git(['mktree'], actualMode + ' blob ' + modeRecord.blob + '\t' + modeRecord.path + '\n').trim();
+    const modeHead = git(['commit-tree', modeTree, '-p', objectHead], 'regular dependency mode\n').trim();
+    const modeInput = {
+      ...objectEvidenceInput, commit: modeHead, tree: modeTree,
+      roots: [modeRecord.path], records: [modeRecord],
+    };
+    const matchedMode = readDependencyEvidence(modeInput);
+    assert.equal(matchedMode.inventoryValid, true);
+    assert.deepEqual(matchedMode.nodes, [modeRecord]);
+    const mismatchedMode = readDependencyEvidence({
+      ...modeInput, records: [{ ...modeRecord, mode: staleMode }],
+    });
+    assert.deepEqual(mismatchedMode.issues, [
+      { kind: 'path-pin-mismatch', path: modeRecord.path },
+      { kind: 'missing-root', path: modeRecord.path },
+    ]);
+    for (const outcome of [matchedMode, mismatchedMode]) {
+      assert.equal(outcome.recommendation, 'full');
+      assert.equal(outcome.bypassAuthorized, false);
+    }
+  }
+  console.log('Git dependency evidence: executable and non-executable file modes must match exactly');
+
 
 
 

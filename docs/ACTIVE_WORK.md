@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, exact regular-file modes
+
+Native Git fixtures use the same path and blob under executable and non-executable modes. Both exact pins bind, and both swapped pins report a mismatch and missing root. All cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that identical blobs at two valid paths remain separate dependency records.
+
 ## 2026-12-12 Central — Agent B Cloud, unsupported dependency modes
 
 Native Git fixtures verify that symlinks and submodule gitlinks fail inventory validation, including when a record claims regular-file mode. All four cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
