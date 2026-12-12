@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `5922fee4c41583e06d83fc4d2329cc8f6c3538af` |
+| Exact source commit represented by this archive snapshot | `97573b3b0684a42490808470d8df55fdadf39c6f` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify exact modes for regular dependency files |
+| Last source commit title | test(ci): keep identical dependency blobs distinct by path |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
