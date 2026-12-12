@@ -504,6 +504,26 @@ try {
     git(['replace', '-d', head]);
   }
   console.log('Git dependency evidence: pinned commit ignores replacement refs');
+  for (const [mode, type, object] of [
+    ['120000', 'blob', absentTarget.blob],
+    ['160000', 'commit', objectHead],
+  ]) {
+    const modeTree = git(['mktree'], mode + ' ' + type + ' ' + object + '\t' + absentTarget.path + '\n').trim();
+    const modeHead = git(['commit-tree', modeTree, '-p', objectHead], 'unsupported dependency mode\n').trim();
+    for (const [claimedMode, kind] of [[mode, 'ambiguous-input'], ['100644', 'path-pin-mismatch']]) {
+      const modeEvidence = readDependencyEvidence({
+        ...objectEvidenceInput, commit: modeHead, tree: modeTree,
+        roots: [absentTarget.path], records: [{ ...absentTarget, mode: claimedMode, blob: object }],
+      });
+      assert.equal(modeEvidence.inventoryValid, false);
+      assert.deepEqual(modeEvidence.nodes, []);
+      assert.deepEqual(modeEvidence.issues.map(issue => issue.kind), [kind, 'missing-root']);
+      assert.equal(modeEvidence.recommendation, 'full');
+      assert.equal(modeEvidence.bypassAuthorized, false);
+    }
+  }
+  console.log('Git dependency evidence: symlink and gitlink pins rejected under actual and claimed regular-file modes');
+
 
 
   git(['read-tree', tree]);

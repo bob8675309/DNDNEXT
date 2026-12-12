@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, unsupported dependency modes
+
+Native Git fixtures verify that symlinks and submodule gitlinks fail inventory validation, including when a record claims regular-file mode. All four cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that an executable regular file binds only with its exact mode.
+
 ## 2026-12-12 Central — Agent B Cloud, Git replacement refs
 
 An isolated Git regression verifies that ordinary Git resolves the replacement tree while the adapter still validates the original commit and rejects the substituted tree. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.

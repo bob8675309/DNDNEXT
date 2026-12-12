@@ -2626,3 +2626,11 @@ An isolated Git regression verifies that ordinary Git resolves the replacement t
 Next bounded task is to test path pins with unsupported Git file modes.
 
 Base a1a29c05658070dc8e8d7f05bd6f6b98bff9e035.
+
+## 2026-12-12 Central — Agent B Cloud, unsupported dependency modes
+
+Native Git fixtures verify that symlinks and submodule gitlinks fail inventory validation, including when a record claims regular-file mode. All four cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that an executable regular file binds only with its exact mode.
+
+Base 3c3263a91bd09f3aebed00498075fd8a0428586d.
