@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C Chill Touch expiry event continuity.** The original and archived source-turn-end inserts match after layout normalization. Next, trace how the original healing helper reads the Chill Touch effect after expiry.
+
 > **December 12, 2026 Central | Agent C turn-end expiry log attribution.** Both archived branches record the effect source and affected participant. Next, compare the original Chill Touch turn-end log with the archived source-turn-end event.
 
 > **December 12, 2026 Central | Agent C end-turn replay and effect ticks.** A completed duplicate returns before source-turn-end expiry. Next, trace how the archived turn-end log attributes source and affected participant.

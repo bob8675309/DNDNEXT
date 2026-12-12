@@ -526,3 +526,7 @@ The archived end-turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) 
 ### Turn-end expiry log attribution
 
 The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) records the effect source as actor and the affected participant as target in both turn-end branches. At target turn end, the outgoing participant is the target. At source turn end, the outgoing participant is the actor. Both events include the effect ID, key, expiry kind, and source participant in their detail. The offline check pins these mappings. Signed verification of those fields for a distinct source and target remains open.
+
+### Original and archived Chill Touch expiry event
+
+The original Chill Touch migration has blob `dee0539d8f5401af0ed8cdb08891a1db135db1cb` at both #309 and #312 heads. Its source-turn-end expiry insert matches the corresponding archived insert in blob `a68db51080e97da134b1985fb2a14b03323ad94d` after normalizing layout. The offline comparison covers the log columns, attribution, summary expression, and detail values. Signed verification of the resulting event remains open.

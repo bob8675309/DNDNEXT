@@ -1109,3 +1109,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `3440659deaa05c18afb280236da5f1cd53b602d4`. Prior docs, source contract, and preservation checks passed in runs 48948680748, 48948680736, and 48948680707.
 - Pinned expiry event actor, target, and detail fields for both turn-end branches. Node.js v22.23.5 passed 97 offline tests. Signed verification with distinct source and target remains open. Exact-head CI is pending at commit time.
 - Next, compare the original Chill Touch turn-end log with the archived source-turn-end event.
+
+## December 12, 2026 Central | Agent C Chill Touch expiry event continuity
+
+- Started at `08fa722e0da33762d38f217b7b12a2099af6f15e`. Prior docs, source contract, and preservation checks passed in runs 48953974239, 48953974260, and 48953974305.
+- Compared the original #309/#312 expiry insert with the archived event. Node.js v22.23.5 passed 98 offline tests. Signed expiry event verification remains open. Exact-head CI is pending at commit time.
+- Next, trace how the original healing helper reads the Chill Touch effect after expiry.

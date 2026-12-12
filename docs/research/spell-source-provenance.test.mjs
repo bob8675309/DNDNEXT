@@ -1415,3 +1415,18 @@ test('archived turn-end expiry logs preserve the source and affected participant
     ['source_turn_end', 'source_participant_id', 'v_p.id', 'v_fx.participant_id', 'v_p.id'],
   ]);
 });
+
+test('the archived source-turn-end event preserves the original Chill Touch expiry insert', () => {
+  const paths = [
+    '../../sql/20260728_07_tactical_chill_touch.sql',
+    '../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql',
+  ];
+  const inserts = paths.map(path => {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    const events = Array.from(source.matchAll(/insert into public\.encounter_combat_log\([^;]+;/g));
+    const expiry = events.filter(event => event[0].includes("'expiry','source_turn_end'"));
+    assert.equal(expiry.length, 1, path);
+    return expiry[0][0].replace(/\)\s+values\s*\(/, ') values(').replace(/\(\s*|\s*\)/g, token => token.trim()).replace(/,\s*\n\s*/g, ',');
+  });
+  assert.equal(inserts[1], inserts[0]);
+});
