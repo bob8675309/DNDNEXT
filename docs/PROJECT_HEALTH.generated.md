@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-12T17:59:09Z | agent/owner-workstation-docs-20261212 (45892492da7ffde91ef573a5c04defaa56e34043) | 45892492da7ffde91ef573a5c04defaa56e34043 |
+| 2026-12-12T18:00:39Z | agent/owner-workstation-docs-20261212 (bc3d535818b204ae725b5534e95fae1f851e4677) | 45892492da7ffde91ef573a5c04defaa56e34043 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

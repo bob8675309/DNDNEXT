@@ -5,22 +5,33 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/owner-workstation-docs-20261212` |
-| Exact source commit represented by this archive snapshot | `45892492da7ffde91ef573a5c04defaa56e34043` |
+| Exact source commit represented by this archive snapshot | `bc3d535818b204ae725b5534e95fae1f851e4677` |
 | Compared with | `45892492da7ffde91ef573a5c04defaa56e34043` (main comparison base) |
-| Last source commit title | Merge PR #398: shared Profile source and compatibility preservation |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | docs: record owner Windows workstation recovery and local isolation gates |
+| Files changed relative to main | 6 (0 non-docs; 6 docs) |
+| Last source commit | 6 files (0 non-docs; 6 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/CONNECTED_DEVELOPMENT_WORKFLOW.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
+- `docs/NEXT_CHAT_START_HERE.md`
+- `docs/README.md`
 
 ## Research-branch change inventory versus main
 
+- `docs/ACTIVE_WORK.md`
+- `docs/CONNECTED_DEVELOPMENT_WORKFLOW.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
+- `docs/NEXT_CHAT_START_HERE.md`
+- `docs/README.md`
 
 ## Forge source and authenticated evidence (branch-local only)
 
