@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `199367ccede7c5b7988cd11256aeb63066829ef7` |
+| Exact source commit represented by this archive snapshot | `a1a29c05658070dc8e8d7f05bd6f6b98bff9e035` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | fix(ci): reject duplicate paths in Git dependency trees |
+| Last source commit title | test(ci): verify Git file and directory collision rejection |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/audits/c34_dependency_evidence.mjs`
 - `scripts/audits/test_c34_dependency_manifest.mjs`
 
 ## Research-branch change inventory versus main
