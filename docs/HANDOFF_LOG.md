@@ -1181,3 +1181,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `a6e733241f5893e9873d5f2f96a312a7bb80ae2c`. Prior docs, source contract, and preservation checks passed in runs 49018295812, 49018295773, and 49018295780.
 - Pinned the archived Guiding Bolt slot-level guard and count predicate. Node.js v22.23.5 passed 107 offline tests. Signed invalid-level checks remain open. Exact-head CI is pending at commit time.
 - Next, trace how validated slot levels affect Guiding Bolt damage dice.
+
+## December 12, 2026 Central | Agent C Guiding Bolt damage dice
+
+- Started at `30783c61765a7d1cc5ec87cbea014bcdd056da16`. Prior docs, source contract, and preservation checks passed in runs 49024449702, 49024449671, and 49024449705.
+- Pinned slot scaling, critical doubling, and dice reporting in both versions. Node.js v22.23.5 passed 108 offline tests. Signed upcast-critical verification remains open. Exact-head CI is pending at commit time.
+- Next, trace whether the archived miss path spends the selected slot.

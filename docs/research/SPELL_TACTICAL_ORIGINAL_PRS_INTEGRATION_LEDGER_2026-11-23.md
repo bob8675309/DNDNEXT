@@ -574,3 +574,7 @@ Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) records null slot
 ### Archived Guiding Bolt slot-level validation
 
 Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) rejects a missing slot level or a level outside 1–9 before counting the caster's available slots at the requested level. The offline check pins that ordering and the positive-balance filter. Signed checks for the invalid-level boundaries remain open in this review.
+
+### Guiding Bolt damage dice by slot level
+
+The original Guiding Bolt migration (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f694`) and archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) use four radiant d6 at slot level one and add one d6 per higher level. Both double the resulting dice count on a critical hit and report the count and die size. The offline comparison pins this sequence. Signed verification of an upcast critical remains open in this review.

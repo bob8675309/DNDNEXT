@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C Guiding Bolt damage dice.** The original and archived source share the slot scaling and critical doubling. Next, trace whether the archived miss path spends the selected slot.
+
 > **December 12, 2026 Central | Agent C Guiding Bolt slot-level validation.** Archived v11 checks the 1–9 range before counting eligible slots. Next, trace how validated slot levels affect Guiding Bolt damage dice.
 
 > **December 12, 2026 Central | Agent C cantrip slot log.** Archived v11 logs null slot level for its cantrips. Next, trace how archived v11 validates Guiding Bolt slot level before selection.

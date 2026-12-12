@@ -1523,3 +1523,15 @@ test('archived Guiding Bolt validates the requested slot level before selecting 
   );
   assert.match(source, /if v_key='guiding-bolt\|xphb' then\s*if p_slot_level is null or p_slot_level<1 or p_slot_level>9 then raise exception 'Choose a legal Guiding Bolt spell slot level'; end if;\s*select count\(\*\) into v_slot_count\s+from public\.encounter_spell_slots s\s+where s\.participant_id=v_c\.id and s\.slot_level=p_slot_level and s\.slots_remaining>0;/);
 });
+
+test('original and archived Guiding Bolt build radiant d6 damage from the selected slot level', () => {
+  const paths = [
+    '../../sql/20260729_04_tactical_guiding_bolt.sql',
+    '../../scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql',
+  ];
+  for (const path of paths) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    assert.match(source, /v_die_size:=6; v_damage_type:='radiant'; v_dice_count:=4\+greatest\(0,p_slot_level-1\);[\s\S]*?if v_crit then v_dice_count:=v_dice_count\*2; end if;\s*if v_hit then\s*for v_i in 1\.\.v_dice_count loop v_damage_roll:=v_damage_roll\+floor\(random\(\)\*v_die_size\)::integer\+1; end loop;/, path);
+    assert.match(source, /'damageDice',v_dice_count::text\|\|'d'\|\|v_die_size::text/, path);
+  }
+});
