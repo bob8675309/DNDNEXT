@@ -1079,3 +1079,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `a586bc6cf8a27a0e78a4110447dc1636f66dd018`. Prior docs, source contract, and preservation checks passed in runs 48921248015, 48921248027, and 48921248023.
 - Pinned both trigger bindings and the original final-tick deletion. Node.js v22.23.5 passed 92 offline tests. Signed verification of opportunity attack eligibility after expiry remains open. Exact-head CI is pending at commit time.
 - Next, trace how the original turn transition updates the active participant and resets reaction availability.
+
+## December 12, 2026 Central | Agent C reaction reset at turn transition
+
+- Started at `d8968db068e3943622c2b5bff40f20d70a140b30`. Prior docs, source contract, and preservation checks passed in runs 48927067581, 48927067565, and 48927067596.
+- Pinned the original and archived participant updates before turn-start expiry. Node.js v22.23.5 passed 93 offline tests. Signed suppression and reaction recovery remains open. Exact-head CI is pending at commit time.
+- Next, trace the single-participant wraparound and its interaction with the expiry trigger.

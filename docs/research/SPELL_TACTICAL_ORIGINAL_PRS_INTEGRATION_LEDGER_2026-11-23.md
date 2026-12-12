@@ -506,3 +506,7 @@ The original lookup (blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723`) requires a
 ### Target-turn expiry trigger binding
 
 The original Shocking Grasp migration (blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723`) and the archived trigger fixture (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) share the same trigger binding. An update must change the active participant to invoke the turn-start helper. The original function deletes final-tick effects by row ID for the incoming participant. The later archived function explicitly selects target-turn effects in that branch because it also handles source-turn effects. The offline check pins the binding in both versions and the original deletion. An end-to-end signed check restoring opportunity attack eligibility after this deletion remains open.
+
+### Reaction reset before turn-start expiry
+
+The original Ray of Frost migration (blob `f744a452d0a2208d226d05bb28519aac28b3ecf7`) and the archived turn and movement fixture (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) clear movement bonus and Disengage on the outgoing participant, restore reaction availability on the incoming participant, then update the encounter's active participant. That last update invokes the expiry trigger when the participant changes. The offline check pins the ordering and participant IDs in both versions. A signed test combining a spent reaction, expiring suppression, and a later opportunity attack remains open.

@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C reaction reset at turn transition.** The original and archived turn handlers reset the incoming reaction before the active-participant update. Next, trace the single-participant wraparound and its interaction with the expiry trigger.
+
 > **December 12, 2026 Central | Agent C target-turn expiry binding.** The original and archived triggers both require an active participant change. Next, trace how the original turn transition updates that participant and resets reaction availability.
 
 > **December 12, 2026 Central | Agent C active suppression lookup.** The original lookup requires participant, normalized key, and positive duration. Next, trace the original target-turn final-tick deletion that clears suppression.

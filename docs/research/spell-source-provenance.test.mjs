@@ -1359,3 +1359,14 @@ test('target-turn expiry stays bound to changes of the encounter active particip
   assert.ok(originalFinalTick, 'Expected final-tick effects on the incoming participant');
   assert.match(originalFinalTick[1], /delete from public\.encounter_timed_effects where id=v_fx\.id;/);
 });
+
+test('the turn transition resets the incoming reaction before updating the active participant', () => {
+  const paths = [
+    '../../sql/20260728_06_tactical_ray_of_frost.sql',
+    '../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql',
+  ];
+  for (const path of paths) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    assert.match(source, /update public\.encounter_participants set disengaged=false,movement_bonus_ft=0,updated_at=timezone\('utc',now\(\)\) where id=v_p\.id;\s*update public\.encounter_participants set [^;]*\breaction_available=true,[^;]* where id=v_next_id;\s*update public\.encounters set active_participant_id=v_next_id,[^;]* where id=v_e\.id;/, path);
+  }
+});
