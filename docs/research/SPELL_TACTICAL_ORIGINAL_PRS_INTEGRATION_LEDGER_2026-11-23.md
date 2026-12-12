@@ -562,3 +562,7 @@ The original Healing Word migration (blob `9493093d49324b51557214efd29f6732c3b0d
 ### Healing Word slot-per-turn guard continuity
 
 The executable guard body in the original Healing Word migration (blob `9493093d49324b51557214efd29f6732c3b0d625`) matches the archived body in blob `81fe579c2053725cc6526538a7c46d81c2c98a7f` after removing the outer dollar-quote delimiters and trimming the body. Archived v13 invokes it before counting eligible slots. The offline comparison preserves source continuity. Signed verification of a second, distinct slotted cast rejected on the same turn remains open in this review.
+
+### Healing Word log fields used by the slot guard
+
+Archived Healing Word (blob `81fe579c2053725cc6526538a7c46d81c2c98a7f`) logs the cast after decrementing the slot. Its spell-cast event stores the encounter, round, turn index, and caster, and the detail carries the requested slot level and request ID. These are the fields the guard reads to recognize a prior slotted cast. The offline check pins the writer and reader. Signed verification of this handoff after a prevented heal remains open.

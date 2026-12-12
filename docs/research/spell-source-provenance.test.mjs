@@ -1498,3 +1498,12 @@ test('archived Healing Word retains the original slot-per-turn guard body and ca
   assert.equal(archivedGuard[2].trim(), originalGuard[2].trim());
   assert.match(archived, /perform private\.encounter_enforce_spell_slot_cast_turn_v1\(v_c\.id,v_assignment\.id,p_request_id\);\s*select count\(\*\) into v_slot_count/);
 });
+
+test('archived Healing Word writes the slot and turn data its guard reads', () => {
+  const source = readFileSync(new URL('../../scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql', import.meta.url), 'utf8');
+  const result = source.match(/v_result:=jsonb_build_object\(('requestId',p_request_id,[^;]*'slotLevel',p_slot_level,[^;]*)\);/);
+  assert.ok(result, 'Expected the cast result to carry the submitted request ID and validated slot level');
+  const afterResult = source.slice(result.index + result[0].length);
+  assert.match(afterResult, /^\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1,[^;]*;[^\n]*\n\s*insert into public\.encounter_combat_log\(encounter_id,round,turn_index,actor_participant_id,target_participant_id,event_type,summary,detail\)\s*values\(v_e\.id,v_e\.round,v_e\.turn_index,v_c\.id,v_t\.id,'spell_cast',[^;]*,v_result\);/);
+  assert.match(source, /l\.actor_participant_id=v_p\.id\s+and l\.event_type='spell_cast'\s+and coalesce\(nullif\(l\.detail->>'slotLevel',''\)::integer,0\)>0\s+and coalesce\(l\.detail->>'requestId',''\)<>v_request_text/);
+});

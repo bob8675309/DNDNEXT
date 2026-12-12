@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C Healing Word slot log fields.** The archived cast logs the slot level and request ID that the guard reads. Next, compare the slot level recorded by the archived cantrip dispatcher.
+
 > **December 12, 2026 Central | Agent C Healing Word slot-per-turn guard.** The original and archived guard bodies match. Next, trace how the archived spell-cast log records the slot level consumed by this guard.
 
 > **December 12, 2026 Central | Agent C Healing Word slot-pool selection.** Original and archived Healing Word require exactly one eligible pool before healing. Next, trace the archived one-slot-per-turn check for Healing Word.
