@@ -2570,3 +2570,11 @@ A native Git fixture changes a reviewed dependency blob while supplying the corr
 Next bounded task is to exercise a deleted dependency target through the adapter and classifier at a matching revision.
 
 Base e9fa0efd7b02fa1b8f1cc146020a6feb94e3a6d8.
+
+## 2026-12-12 Central — Agent B Cloud, deleted dependency target
+
+A native Git fixture removes a reviewed dependency target and binds evidence to the resulting commit and tree. Both retaining the deleted path's pin and omitting its record leave a missing edge. A synthetic docs event isolates the evidence gate and keeps full validation without a source-only marker. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test whether a renamed dependency with identical bytes leaves its original edge unresolved.
+
+Base f33f88bf33b8154255469f2761d44fe80adc8ec1.

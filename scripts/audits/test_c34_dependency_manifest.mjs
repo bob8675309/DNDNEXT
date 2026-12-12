@@ -356,6 +356,28 @@ try {
     ...matchingRevisionEvent, dependencyEvidence: { ...freshBlobEvidence, closureProven: true },
   }), { ...fullDecision, sourceOnlyCandidate: true });
   console.log('Adapter-to-classifier blob regression: matching revision cannot validate a stale dependency pin');
+  git(['update-index', '--force-remove', '--', changedRecord.path]);
+  const deletedTree = git(['write-tree']).trim();
+  const deletedHead = git(['commit-tree', deletedTree, '-p', changedHead], 'delete dependency\n').trim();
+  assert.equal(git(['diff', '--name-status', changedHead, deletedHead]).trim(), 'D\t' + changedRecord.path);
+  const deletedEvidenceInput = { ...changedEvidenceInput, commit: deletedHead, tree: deletedTree };
+  const missingEdge = { kind: 'missing-edge-target', path: rootRecord.path, target: changedRecord.path };
+  const deletedEvent = { ...docsEvent, head: deletedHead, headTree: deletedTree };
+  for (const [deletedRecords, issues] of [
+    [[rootRecord, { ...changedRecord, blob: changedBlob }],
+      [{ kind: 'path-pin-mismatch', path: changedRecord.path }, missingEdge]],
+    [[rootRecord], [missingEdge]],
+  ]) {
+    const deletedEvidence = readDependencyEvidence({ ...deletedEvidenceInput, records: deletedRecords });
+    assert.equal(deletedEvidence.commit, deletedHead);
+    assert.equal(deletedEvidence.tree, deletedTree);
+    assert.equal(deletedEvidence.inventoryValid, false);
+    assert.deepEqual(deletedEvidence.issues, issues);
+    assert.deepEqual(classify({
+      ...deletedEvent, dependencyEvidence: { ...deletedEvidence, closureProven: true },
+    }), fullDecision);
+  }
+  console.log('Adapter-to-classifier deletion regression: retained and omitted pins leave a missing dependency edge');
   git(['read-tree', tree]);
   console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');
 
