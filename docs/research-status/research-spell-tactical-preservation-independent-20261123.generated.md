@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `e3dd577545551c1e9d537ad2d67819a619471573` |
+| Exact source commit represented by this archive snapshot | `72072bbeeb28794414815bb42528a242cc37363b` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): compare original and archived Chill Touch expiry events |
+| Last source commit title | test(spell): preserve healing after Chill Touch expiry |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
