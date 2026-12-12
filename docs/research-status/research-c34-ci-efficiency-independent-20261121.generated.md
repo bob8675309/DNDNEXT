@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `9a00d0dad3df32dd236a07aed6617e573ed644c1` |
+| Exact source commit represented by this archive snapshot | `f7c2940b41ec41cbfd2842dd029b9e4c0cf967c6` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): retain signed fallback for held PDF changes |
+| Last source commit title | test(ci): bind held PDF evidence to the Git dependency adapter |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/audits/test_c34_ci_filter_current_independent.mjs`
+- `scripts/audits/test_c34_dependency_manifest.mjs`
 
 ## Research-branch change inventory versus main
 
