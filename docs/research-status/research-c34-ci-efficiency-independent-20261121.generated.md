@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `3ebaaab869c741abd3a7bca63bafbc0a2c0ea4a2` |
+| Exact source commit represented by this archive snapshot | `9b99087595bcababeda2f5708b09e11c05106575` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): audit held player-facing text module references |
+| Last source commit title | test(ci): verify held PDF lockfile dependency graph |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
