@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C turn-end expiry log attribution.** Both archived branches record the effect source and affected participant. Next, compare the original Chill Touch turn-end log with the archived source-turn-end event.
+
 > **December 12, 2026 Central | Agent C end-turn replay and effect ticks.** A completed duplicate returns before source-turn-end expiry. Next, trace how the archived turn-end log attributes source and affected participant.
 
 > **December 12, 2026 Central | Agent C source-turn-end effects on round wrap.** The archived handler processes outgoing-source effects before selecting the next participant. Next, trace whether replay returns the stored end-turn result before another effect tick.

@@ -522,3 +522,7 @@ The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) dele
 ### End-turn replay and source effect ticks
 
 The archived end-turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) returns the saved result for a completed duplicate before reaching source-turn-end expiry. The successful first execution saves its result under the request ID. The offline check pins the ordering for replay of the same completed request. A signed same-request comparison of remaining duration and expiry event count remains open.
+
+### Turn-end expiry log attribution
+
+The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) records the effect source as actor and the affected participant as target in both turn-end branches. At target turn end, the outgoing participant is the target. At source turn end, the outgoing participant is the actor. Both events include the effect ID, key, expiry kind, and source participant in their detail. The offline check pins these mappings. Signed verification of those fields for a distinct source and target remains open.

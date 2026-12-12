@@ -1404,3 +1404,14 @@ test('the archived end-turn replay returns before ticking outgoing source effect
   assert.ok(effectTick >= replay.index + replay[0].length, 'Expected effect ticking after the replay return');
   assert.match(endTurn[1], /update public\.encounter_command_requests set result=v_result where request_id=p_request_id;\s*return v_result;/);
 });
+
+test('archived turn-end expiry logs preserve the source and affected participant', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const events = /expiry_trigger='(target_turn_end|source_turn_end)' and (participant_id|source_participant_id)=v_p\.id and remaining_target_turn_starts=1 for update loop\s*insert into public\.encounter_combat_log\(encounter_id,round,turn_index,actor_participant_id,target_participant_id,event_type,summary,detail\)\s*values\(v_e\.id,v_e\.round,v_e\.turn_index,([\w.]+),([\w.]+),'effect_expired',[^\n]+jsonb_build_object\('effectId',v_fx\.id,'effectKey',v_fx\.effect_key,'expiry','\1','sourceParticipantId',([\w.]+)\)\);/g;
+  assert.deepEqual(Array.from(source.matchAll(events), match => match.slice(1)), [
+    ['target_turn_end', 'participant_id', 'v_fx.source_participant_id', 'v_p.id', 'v_fx.source_participant_id'],
+    ['source_turn_end', 'source_participant_id', 'v_p.id', 'v_fx.participant_id', 'v_p.id'],
+  ]);
+});

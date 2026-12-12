@@ -1103,3 +1103,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `28cac44a067d0d35de0acfe681fe5ca46efa4cbc`. Prior docs, source contract, and preservation checks passed in runs 48943604688, 48943604617, and 48943604620.
 - Pinned the completed replay return before source-turn-end processing. Node.js v22.23.5 passed 96 offline tests. Signed duration and expiry event comparison remains open. Exact-head CI is pending at commit time.
 - Next, trace how the archived turn-end log attributes source and affected participant.
+
+## December 12, 2026 Central | Agent C turn-end expiry log attribution
+
+- Started at `3440659deaa05c18afb280236da5f1cd53b602d4`. Prior docs, source contract, and preservation checks passed in runs 48948680748, 48948680736, and 48948680707.
+- Pinned expiry event actor, target, and detail fields for both turn-end branches. Node.js v22.23.5 passed 97 offline tests. Signed verification with distinct source and target remains open. Exact-head CI is pending at commit time.
+- Next, compare the original Chill Touch turn-end log with the archived source-turn-end event.
