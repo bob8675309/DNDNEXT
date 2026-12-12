@@ -1085,3 +1085,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `d8968db068e3943622c2b5bff40f20d70a140b30`. Prior docs, source contract, and preservation checks passed in runs 48927067581, 48927067565, and 48927067596.
 - Pinned the original and archived participant updates before turn-start expiry. Node.js v22.23.5 passed 93 offline tests. Signed suppression and reaction recovery remains open. Exact-head CI is pending at commit time.
 - Next, trace the single-participant wraparound and its interaction with the expiry trigger.
+
+## December 12, 2026 Central | Agent C single-participant round wrap
+
+- Started at `34e4b9bb42194f4c6d4250debf4b58ece1b02fda`. Prior docs, source contract, and preservation checks passed in runs 48932882331, 48932882348, and 48932882327.
+- Pinned the archived wrap and active-ID trigger condition. Node.js v22.23.5 passed 94 offline tests. Signed same-participant wrap remains open. Exact-head CI is pending at commit time.
+- Next, trace whether source-turn-end effects tick on that same wrap.

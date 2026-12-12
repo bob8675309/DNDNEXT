@@ -1370,3 +1370,13 @@ test('the turn transition resets the incoming reaction before updating the activ
     assert.match(source, /update public\.encounter_participants set disengaged=false,movement_bonus_ft=0,updated_at=timezone\('utc',now\(\)\) where id=v_p\.id;\s*update public\.encounter_participants set [^;]*\breaction_available=true,[^;]* where id=v_next_id;\s*update public\.encounters set active_participant_id=v_next_id,[^;]* where id=v_e\.id;/, path);
   }
 });
+
+test('the archived single-participant wrap can advance the round without firing turn-start expiry', () => {
+  const fixtures = new URL('../../scripts/fixtures/', import.meta.url);
+  const turn = readFileSync(new URL('p1_3_turn_move_reaction_live_pg17.sql', fixtures), 'utf8');
+  const expiry = readFileSync(new URL('p1_3_turn_expiry_live_source_pg16.sql', fixtures), 'utf8');
+  assert.match(turn, /count\(\*\) over\(\) cnt\s+from public\.encounter_participants p where p\.encounter_id=v_e\.id and not p\.is_defeated\s*\) select rn,cnt into v_current_pos,v_count from ordered where id=v_p\.id;/);
+  assert.match(turn, /v_next_pos:=case when v_current_pos>=v_count then 1 else v_current_pos\+1 end;[\s\S]*?select id into v_next_id from ordered where rn=v_next_pos;\s*v_round:=case when v_next_pos=1 then greatest\(1,v_e\.round\)\+1 else greatest\(1,v_e\.round\) end;/);
+  assert.match(turn, /update public\.encounters set active_participant_id=v_next_id,round=v_round,turn_index=v_next_pos-1,/);
+  assert.match(expiry, /AFTER UPDATE OF active_participant_id ON public\.encounters FOR EACH ROW WHEN \(\(old\.active_participant_id IS DISTINCT FROM new\.active_participant_id\)\)/);
+});

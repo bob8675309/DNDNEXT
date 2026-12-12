@@ -510,3 +510,7 @@ The original Shocking Grasp migration (blob `c2a56bdd7e0d6626dec0c16adb626d64075
 ### Reaction reset before turn-start expiry
 
 The original Ray of Frost migration (blob `f744a452d0a2208d226d05bb28519aac28b3ecf7`) and the archived turn and movement fixture (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) clear movement bonus and Disengage on the outgoing participant, restore reaction availability on the incoming participant, then update the encounter's active participant. That last update invokes the expiry trigger when the participant changes. The offline check pins the ordering and participant IDs in both versions. A signed test combining a spent reaction, expiring suppression, and a later opportunity attack remains open.
+
+### Single-participant round wrap
+
+The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) counts undefeated participants, wraps from the last position to position one, and advances the round on that wrap. When only the current participant is eligible, the next participant ID stays the same. The archived expiry trigger (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) requires an ID change, so that round increment alone does not tick turn-start effects. The offline check pins this source interaction. A signed same-participant wrap with a pending turn-start effect remains unverified.
