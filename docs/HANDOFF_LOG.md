@@ -2618,3 +2618,11 @@ Two native Git regressions verify that the adapter rejects a regular-file path s
 Next bounded task is to test whether Git replacement objects can change a pinned dependency result.
 
 Base 199367ccede7c5b7988cd11256aeb63066829ef7.
+
+## 2026-12-12 Central — Agent B Cloud, Git replacement refs
+
+An isolated Git regression verifies that ordinary Git resolves the replacement tree while the adapter still validates the original commit and rejects the substituted tree. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test path pins with unsupported Git file modes.
+
+Base a1a29c05658070dc8e8d7f05bd6f6b98bff9e035.

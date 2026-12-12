@@ -488,6 +488,23 @@ try {
     });
   }
   console.log('Git dependency evidence: empty and nonempty file-directory collisions rejected');
+  // Replacement refs exist only in the temporary oracle repository.
+  git(['replace', head, changedHead]);
+  try {
+    assert.equal(git(['rev-parse', head + '^{tree}']).trim(), changedTree);
+    assert.deepEqual(readDependencyEvidence(evidence), positive);
+    const replacementEvidence = readDependencyEvidence({
+      ...evidence, tree: changedTree, records: [rootRecord, { ...changedRecord, blob: changedBlob }],
+    });
+    assert.deepEqual(replacementEvidence, {
+      inventoryValid: false, issues: [{ kind: 'tree-mismatch' }],
+      nodes: [], closureProven: false, bypassAuthorized: false, recommendation: 'full',
+    });
+  } finally {
+    git(['replace', '-d', head]);
+  }
+  console.log('Git dependency evidence: pinned commit ignores replacement refs');
+
 
   git(['read-tree', tree]);
   console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');

@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, Git replacement refs
+
+An isolated Git regression verifies that ordinary Git resolves the replacement tree while the adapter still validates the original commit and rejects the substituted tree. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test path pins with unsupported Git file modes.
+
 ## 2026-12-12 Central — Agent B Cloud, file and directory path collisions
 
 Two native Git regressions verify that the adapter rejects a regular-file path shared with a directory, including an empty directory. Both report ambiguity before binding any evidence and retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
