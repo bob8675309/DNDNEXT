@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `a1a29c05658070dc8e8d7f05bd6f6b98bff9e035` |
+| Exact source commit represented by this archive snapshot | `3c3263a91bd09f3aebed00498075fd8a0428586d` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify Git file and directory collision rejection |
+| Last source commit title | test(ci): verify pinned dependency evidence ignores replacement refs |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
