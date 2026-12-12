@@ -29,6 +29,11 @@ export function classify(e = {}) {
     const evidence = evidenceField.value;
     if (!evidence || typeof evidence !== 'object' || types.isProxy(evidence) || Array.isArray(evidence)) return result;
     const issues = Object.getOwnPropertyDescriptor(evidence, 'issues')?.value;
+    for (const [diffField, evidenceKey] of [['head', 'commit'], ['headTree', 'tree']]) {
+      const oid = Object.getOwnPropertyDescriptor(e, diffField)?.value;
+      if (typeof oid !== 'string' || !/^[0-9a-f]{40}$/.test(oid) || /^0+$/.test(oid) ||
+          Object.getOwnPropertyDescriptor(evidence, evidenceKey)?.value !== oid) return result;
+    }
     if (Object.getOwnPropertyDescriptor(evidence, 'inventoryValid')?.value !== true ||
         Object.getOwnPropertyDescriptor(evidence, 'closureProven')?.value !== true ||
         !issues || types.isProxy(issues) || !Array.isArray(issues) || issues.length !== 0) return result;
@@ -62,26 +67,41 @@ for (const [name, files] of pdfCases) {
     {recommendation:'full', signedAcceptance:false, job, eligible:true}, name);
 }
 console.log('Incomplete PDF dependency evidence: ' + pdfCases.length + ' diffs retained full signed fallback');
-const completeEvidenceFixture = {inventoryValid:true, closureProven:true, issues:[]};
+const evidenceBoundDiff = {...base, head:'1'.repeat(40), headTree:'2'.repeat(40)};
+const completeEvidenceFixture = {
+  inventoryValid:true, closureProven:true, issues:[], commit:evidenceBoundDiff.head, tree:evidenceBoundDiff.headTree,
+};
 const fullCandidateDecision = {recommendation:'full', signedAcceptance:false, job, eligible:true};
-assert.deepEqual(classify({...base, dependencyEvidence:completeEvidenceFixture}),
+assert.deepEqual(classify({...evidenceBoundDiff, dependencyEvidence:completeEvidenceFixture}),
   {...fullCandidateDecision, sourceOnlyCandidate:true});
 const unexpectedRead = () => assert.fail('Ambiguous dependency evidence was evaluated');
 const evidenceProxy = new Proxy(completeEvidenceFixture, {get:unexpectedRead, getOwnPropertyDescriptor:unexpectedRead});
 const issueProxy = new Proxy([], {get:unexpectedRead});
 const malformedEvidenceCases = [
-  {...base, dependencyEvidence:null},
-  {...base, dependencyEvidence:{...completeEvidenceFixture, issues:{length:0}}},
-  {...base, dependencyEvidence:{...completeEvidenceFixture, issues:[,]}},
-  {...base, dependencyEvidence:Object.create(completeEvidenceFixture)},
-  {...base, dependencyEvidence:{...completeEvidenceFixture, get closureProven() { return unexpectedRead(); }}},
-  {...base, dependencyEvidence:evidenceProxy},
-  {...base, dependencyEvidence:{...completeEvidenceFixture, issues:issueProxy}},
-  {...base, get dependencyEvidence() { return unexpectedRead(); }},
-  Object.assign(Object.create({dependencyEvidence:completeEvidenceFixture}), base),
+  {...evidenceBoundDiff, dependencyEvidence:null},
+  {...evidenceBoundDiff, dependencyEvidence:{...completeEvidenceFixture, issues:{length:0}}},
+  {...evidenceBoundDiff, dependencyEvidence:{...completeEvidenceFixture, issues:[,]}},
+  {...evidenceBoundDiff, dependencyEvidence:Object.create(completeEvidenceFixture)},
+  {...evidenceBoundDiff, dependencyEvidence:{...completeEvidenceFixture, get closureProven() { return unexpectedRead(); }}},
+  {...evidenceBoundDiff, dependencyEvidence:evidenceProxy},
+  {...evidenceBoundDiff, dependencyEvidence:{...completeEvidenceFixture, issues:issueProxy}},
+  {...evidenceBoundDiff, get dependencyEvidence() { return unexpectedRead(); }},
+  Object.assign(Object.create({dependencyEvidence:completeEvidenceFixture}), evidenceBoundDiff),
 ];
 for (const input of malformedEvidenceCases) assert.deepEqual(classify(input), fullCandidateDecision);
 console.log('Dependency evidence boundary: ' + malformedEvidenceCases.length + ' malformed cases retained full signed fallback');
+const staleEvidenceCases = [
+  {head:'3'.repeat(40)}, {headTree:'4'.repeat(40)}, {head:undefined}, {headTree:undefined},
+  {head:'0'.repeat(40), dependencyEvidence:{...completeEvidenceFixture, commit:'0'.repeat(40)}},
+  {head:'invalid', dependencyEvidence:{...completeEvidenceFixture, commit:'invalid'}},
+  {dependencyEvidence:{...completeEvidenceFixture, commit:undefined}},
+  {dependencyEvidence:{...completeEvidenceFixture, get tree() { return unexpectedRead(); }}},
+];
+for (const patch of staleEvidenceCases) {
+  assert.deepEqual(classify({...evidenceBoundDiff, dependencyEvidence:completeEvidenceFixture, ...patch}),
+    fullCandidateDecision);
+}
+console.log('Dependency evidence revision binding: ' + staleEvidenceCases.length + ' stale or unbound cases retained full signed fallback');
 const cases = [
  ['census',{},'full',true],['docs',{files:[{path:'docs/a.md',status:'modified'}]},'full',true],
  ['fork',{sameRepo:false},'preserve-trust-restriction'],['unknown trust',{sameRepo:undefined},'preserve-trust-restriction'],

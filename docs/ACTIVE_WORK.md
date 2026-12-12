@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, classifier evidence revision binding
+
+Explicit dependency evidence now requires matching own commit and tree identities on the diff and evidence record before the source-only research marker can appear. Synthetic cases cover a matching revision and stale, missing, invalid and accessor-backed identities. Equality alone establishes no runtime closure or required-status policy (HTTP 403). Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to preserve validated Git identities in dependency adapter results so callers can carry those bindings without reconstructing them.
+
 ## 2026-12-12 Central — Agent B Cloud, classifier evidence boundary
 
 The research classifier suppresses the source-only marker for malformed explicit dependency evidence, including inherited evidence, accessors and proxies. A synthetic complete record retains the research marker and full fallback. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

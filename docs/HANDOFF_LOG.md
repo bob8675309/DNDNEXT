@@ -2530,3 +2530,11 @@ The research classifier suppresses the source-only marker for malformed explicit
 Next bounded task is to test stale dependency evidence against a mismatched diff head.
 
 Base ac616b753de3337936f0f86b9610b588421c6a76.
+
+## 2026-12-12 Central — Agent B Cloud, classifier evidence revision binding
+
+Explicit dependency evidence now requires matching own commit and tree identities on the diff and evidence record before the source-only research marker can appear. Synthetic cases cover a matching revision and stale, missing, invalid and accessor-backed identities. Equality alone establishes no runtime closure or required-status policy (HTTP 403). Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to preserve validated Git identities in dependency adapter results so callers can carry those bindings without reconstructing them.
+
+Base 8a0e2f46a1fbfc28ed89d71bb52582cd859c51ae.
