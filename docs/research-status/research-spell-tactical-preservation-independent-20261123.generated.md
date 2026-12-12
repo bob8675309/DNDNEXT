@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `30783c61765a7d1cc5ec87cbea014bcdd056da16` |
+| Exact source commit represented by this archive snapshot | `d46574e2b10e132116ca1274f279979944937986` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve Guiding Bolt slot-level validation |
+| Last source commit title | test(spell): preserve Guiding Bolt slot damage scaling |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
