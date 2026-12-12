@@ -449,6 +449,22 @@ try {
     dependencyEvidence: { ...typeMismatchEvidence, closureProven: true },
   }), fullDecision);
   console.log('Adapter-to-classifier type regression: file-mode tree entry cannot certify a commit as a blob');
+  for (const duplicateBlob of [absentTarget.blob, rootRecord.blob]) {
+    const duplicateEntries = [absentTarget, { ...absentTarget, blob: duplicateBlob }, objectRoot];
+    const duplicateBytes = Buffer.concat(duplicateEntries.flatMap(
+      ({ mode, path, blob }) => [Buffer.from(mode + ' ' + path + '\0'), Buffer.from(blob, 'hex')],
+    ));
+    const duplicateTree = git(['hash-object', '-w', '--literally', '-t', 'tree', '--stdin'], duplicateBytes).trim();
+    const duplicateHead = git(['commit-tree', duplicateTree, '-p', objectHead], 'duplicate path fixture\n').trim();
+    const duplicateEvidence = readDependencyEvidence({
+      ...objectEvidenceInput, commit: duplicateHead, tree: duplicateTree,
+    });
+    assert.deepEqual(duplicateEvidence, {
+      inventoryValid: false, issues: [{ kind: 'ambiguous-tree-path', path: absentTarget.path }],
+      nodes: [], closureProven: false, bypassAuthorized: false, recommendation: 'full',
+    });
+  }
+  console.log('Git dependency evidence: identical and conflicting duplicate tree paths rejected');
   git(['read-tree', tree]);
   console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');
 

@@ -2602,3 +2602,11 @@ The adapter checks the actual Git object type after matching a tree entry. A mal
 Next bounded task is to check whether duplicate path entries in a malformed tree can produce ambiguous evidence.
 
 Base 9fcc0d1c0b806a9e4776d4056b5f5f22ae0e7b04.
+
+## 2026-12-12 Central — Agent B Cloud, duplicate Git tree paths
+
+The adapter rejects repeated paths before binding evidence to the tree. Two malformed native Git fixtures cover identical and conflicting duplicate entries. Both return an ambiguity diagnostic and the full signed recommendation. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test malformed directory and file namespace collisions in the Git tree inventory.
+
+Base 4f1f28ed8b495fc5beba0e10f86f4b577ace084f.

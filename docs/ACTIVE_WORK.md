@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, duplicate Git tree paths
+
+The adapter rejects repeated paths before binding evidence to the tree. Two malformed native Git fixtures cover identical and conflicting duplicate entries. Both return an ambiguity diagnostic and the full signed recommendation. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test malformed directory and file namespace collisions in the Git tree inventory.
+
 ## 2026-12-12 Central — Agent B Cloud, dependency object type verification
 
 The adapter checks the actual Git object type after matching a tree entry. A malformed synthetic tree advertises a regular file while pointing at a commit. The adapter reports a type mismatch and leaves its edge unresolved. The classifier retains full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

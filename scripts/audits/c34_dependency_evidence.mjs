@@ -37,7 +37,17 @@ export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
       issues.push({ kind: 'tree-mismatch' });
       return result();
     }
-    inventory = new Set(git(['ls-tree', '-r', '-z', '--full-tree', tree]).split('\0'));
+    inventory = new Map();
+    for (const entry of git(['ls-tree', '-r', '-t', '-z', '--full-tree', tree]).split('\0')) {
+      if (!entry) continue;
+      const separator = entry.indexOf('\t');
+      const path = entry.slice(separator + 1);
+      if (inventory.has(path)) {
+        issues.push({ kind: 'ambiguous-tree-path', path });
+        return result();
+      }
+      inventory.set(path, entry.slice(0, separator));
+    }
     validatedRevision = { commit, tree };
   } catch {
     issues.push({ kind: 'missing-or-unreadable-object', object: commit });
@@ -57,7 +67,7 @@ export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
       continue;
     }
     const { path, blob, mode, edges, unresolved, dynamicUnknown, generatedUnknown } = record;
-    if (!inventory.has(mode + ' blob ' + blob + '\t' + path)) {
+    if (inventory.get(path) !== mode + ' blob ' + blob) {
       issues.push({ kind: 'path-pin-mismatch', path });
       continue;
     }
