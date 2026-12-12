@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `639958ce5be53b4bd77fa2c076c7c6f9993ddc5c` |
+| Exact source commit represented by this archive snapshot | `1c622883edcfa600bf3e4dcf43a9a48b4abb60a4` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve original Shocking Grasp suppression |
+| Last source commit title | test(spell): preserve suppression in movement reaction offers |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
