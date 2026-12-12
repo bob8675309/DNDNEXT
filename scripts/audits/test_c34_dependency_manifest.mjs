@@ -1478,6 +1478,26 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  ]);
  assert.equal(wrongTreeGenerator.bypassAuthorized, false);
  console.log('Held PDF dependency adapter: eight Git records bound, runner evidence and generator edge unresolved');
+ const { classify, blob: classifierBlob, job: classifierJob } = await import('./test_c34_ci_filter_current_independent.mjs');
+ assert.equal(classifierBlob, signedBlob);
+ const pdfDiff = {
+   event: 'pull_request', sameRepo: true, attempt: 1, cancelled: false,
+   forcePush: false, baseStable: true, complete: true, workflowBlob: classifierBlob,
+   total: 1, files: [{ path: pdfTemplatePath, status: 'modified' }],
+ };
+ const fullPdfDecision = {
+   recommendation: 'full', signedAcceptance: false, job: classifierJob, eligible: true,
+ };
+ const docsDiff = { ...pdfDiff, files: [{ path: 'docs/a.md', status: 'modified' }] };
+ assert.deepEqual(classify(docsDiff), { ...fullPdfDecision, sourceOnlyCandidate: true });
+ assert.deepEqual(classify({ ...pdfDiff, dependencyEvidence: pdfEvidence }), fullPdfDecision);
+ assert.deepEqual(classify({ ...docsDiff, dependencyEvidence: pdfEvidence }), fullPdfDecision);
+ assert.deepEqual(classify({ ...docsDiff, dependencyEvidence: wrongTreeGenerator }), fullPdfDecision);
+ assert.deepEqual(classify({ ...docsDiff, dependencyEvidence: pdfEvidence, sameRepo: false }), {
+   ...fullPdfDecision, eligible: false, recommendation: 'preserve-trust-restriction',
+ });
+ console.log('PDF adapter and classifier: incomplete evidence suppresses source-only candidacy and preserves trust');
+
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&

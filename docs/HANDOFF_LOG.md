@@ -2514,3 +2514,11 @@ The Git-backed adapter binds eight matching PDF input records to the historical 
 Next bounded task is to test how the research classifier consumes the adapter's PDF evidence result.
 
 Base 9a00d0dad3df32dd236a07aed6617e573ed644c1.
+
+## 2026-12-12 Central — Agent B Cloud, PDF evidence in classifier
+
+The research classifier consumes the actual Git-backed PDF result. PDF and docs-only cases carrying incomplete evidence retain the full recommendation without a source-only candidate marker. The docs control without supplied evidence retains its research marker, and the fork case preserves the trust restriction. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test malformed and ambiguous dependency evidence passed to the classifier.
+
+Base f7c2940b41ec41cbfd2842dd029b9e4c0cf967c6.

@@ -20,6 +20,12 @@ export function classify(e = {}) {
       e.files.length >= 300 || e.total !== e.files.length) return result;
   if (!e.files.every(f => f && f.status === 'modified' &&
       (f.path === census || /^docs\/[A-Za-z0-9_/-]+\.md$/.test(f.path)))) return result;
+  // Explicitly incomplete dependency evidence disqualifies a source-only candidate.
+  if (Object.hasOwn(e, 'dependencyEvidence') &&
+      (e.dependencyEvidence?.inventoryValid !== true ||
+       e.dependencyEvidence?.closureProven !== true ||
+       !Array.isArray(e.dependencyEvidence?.issues) ||
+       e.dependencyEvidence.issues.length !== 0)) return result;
   // No dependency closure or required-check authorization established yet.
   return {...result, sourceOnlyCandidate:true};
 }
