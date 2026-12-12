@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `efe8d797db2d46890d38959527c2ea4959c72082` |
+| Exact source commit represented by this archive snapshot | `4376268156df0c31af89206d2dea6f06eb9c2a2a` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve healing log and receipt continuity |
+| Last source commit title | test(spell): preserve post-spend healing slot balance |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
