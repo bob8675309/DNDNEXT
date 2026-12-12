@@ -396,6 +396,35 @@ try {
     dependencyEvidence: { ...renamedEvidence, closureProven: true },
   }), fullDecision);
   console.log('Adapter-to-classifier rename regression: identical bytes at a new path leave the original edge unresolved');
+  const absentBlobBytes = 'synthetic dependency object delivered later';
+  const absentBlob = git(['hash-object', '--stdin'], absentBlobBytes).trim();
+  const absentTarget = { ...changedRecord, path: 'absent-object.txt', blob: absentBlob };
+  const objectRoot = { ...rootRecord, edges: [absentTarget.path] };
+  const objectRecords = [objectRoot, absentTarget];
+  const objectTree = git(['mktree', '--missing'], objectRecords.map(
+    ({ mode, blob, path }) => mode + ' blob ' + blob + '\t' + path + '\n',
+  ).join('')).trim();
+  const objectHead = git(['commit-tree', objectTree, '-p', renamedHead], 'reference missing blob\n').trim();
+  assert.equal(git(['rev-parse', objectHead + ':' + absentTarget.path]).trim(), absentBlob);
+  const objectEvidenceInput = { ...evidence, commit: objectHead, tree: objectTree, records: objectRecords };
+  const incompleteObjects = readDependencyEvidence(objectEvidenceInput);
+  assert.equal(incompleteObjects.commit, objectHead);
+  assert.equal(incompleteObjects.tree, objectTree);
+  assert.deepEqual(incompleteObjects.issues, [
+    { kind: 'missing-or-unreadable-object', path: absentTarget.path, object: absentBlob },
+    { kind: 'missing-edge-target', path: objectRoot.path, target: absentTarget.path },
+  ]);
+  const objectEvent = { ...docsEvent, head: objectHead, headTree: objectTree };
+  assert.deepEqual(classify({
+    ...objectEvent, dependencyEvidence: { ...incompleteObjects, closureProven: true },
+  }), fullDecision);
+  assert.equal(git(['hash-object', '-w', '--stdin'], absentBlobBytes).trim(), absentBlob);
+  const completeObjects = readDependencyEvidence(objectEvidenceInput);
+  assert.equal(completeObjects.inventoryValid, true);
+  assert.deepEqual(completeObjects.nodes, objectRecords);
+  assert.deepEqual(classify({ ...objectEvent, dependencyEvidence: { ...completeObjects, closureProven: true } }),
+    { ...fullDecision, sourceOnlyCandidate: true });
+  console.log('Adapter-to-classifier object regression: matched tree path reports absent blob until bytes are supplied');
   git(['read-tree', tree]);
   console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');
 

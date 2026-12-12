@@ -2586,3 +2586,11 @@ A native Git fixture moves a reviewed dependency without changing its blob. The 
 Next bounded task is to test how the adapter distinguishes a missing Git blob object from a missing path.
 
 Base 3ea4a577c1c3bd824902f0ac78be192313d85358.
+
+## 2026-12-12 Central — Agent B Cloud, missing Git blob object
+
+A native Git fixture commits a tree entry for an unwritten blob. The adapter reports the missing object and unresolved edge while preserving the validated revision identities. Supplying the blob bytes in the isolated fixture resolves the inventory without changing its commit or tree. The classifier regression distinguishes the incomplete evidence from the synthetic positive control. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test malformed Git tree entries whose recorded type disagrees with the actual object type.
+
+Base 7ea580030eaea95f24ee6357c87d85f9d964cf26.

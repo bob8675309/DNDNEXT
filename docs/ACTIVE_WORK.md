@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, missing Git blob object
+
+A native Git fixture commits a tree entry for an unwritten blob. The adapter reports the missing object and unresolved edge while preserving the validated revision identities. Supplying the blob bytes in the isolated fixture resolves the inventory without changing its commit or tree. The classifier regression distinguishes the incomplete evidence from the synthetic positive control. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test malformed Git tree entries whose recorded type disagrees with the actual object type.
+
 ## 2026-12-12 Central — Agent B Cloud, renamed dependency target
 
 A native Git fixture moves a reviewed dependency without changing its blob. The adapter validates the new path but reports the original path edge as missing. A synthetic docs event with matching revision identities confirms the classifier keeps full validation without a source-only marker. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
