@@ -1139,3 +1139,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `5351c66f79df671cb7508b358d5faaa151068f71`. Prior docs, source contract, and preservation checks passed in runs 48975433319, 48975433329, and 48975433326.
 - Extended the log test to cover the receipt and returned result. Node.js v22.23.5 passed all 101 offline tests. Signed payload comparison remains open. Exact-head CI is pending at commit time.
 - Next, check whether archived healing spell receipts include the slot balance after spending.
+
+## December 12, 2026 Central | Agent C post-spend slot balance
+
+- Started at `efe8d797db2d46890d38959527c2ea4959c72082`. Prior docs, source contract, and preservation checks passed in runs 48981656344, 48981656410, and 48981656414.
+- Extended the healing receipt test to verify the selected row decrement and slot metadata. Node.js v22.23.5 passed all 101 offline tests. Signed balance verification remains open. Exact-head CI is pending at commit time.
+- Next, trace how the archived Cure Wounds caller chooses which slot pool to spend.

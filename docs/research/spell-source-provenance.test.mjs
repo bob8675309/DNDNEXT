@@ -1455,12 +1455,13 @@ test('archived healing spells preserve the Chill Touch prevention attribution in
   }
 });
 
-test('archived healing spell logs and receipts preserve the nested healing result', () => {
+test('archived healing spell logs and receipts preserve the healing result and post-spend slot balance', () => {
   const fixtures = ['p1_3_legacy_v9_to_v1_live_source_pg16.sql', 'p1_3_public_cast_v13_source_pg16.sql'];
   for (const fixture of fixtures) {
     const source = readFileSync(new URL(`../../scripts/fixtures/${fixture}`, import.meta.url), 'utf8');
     const result = source.match(/v_result:=jsonb_build_object\([^;]*'healing',v_healing,[^;]*\);([\s\S]*?)return v_result;/);
     assert.ok(result, fixture);
+    assert.match(result[1], /^\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1,[^;]*where id=v_slot\.id;\s*v_result:=v_result\|\|jsonb_build_object\('slotRemaining',v_slot\.slots_remaining-1,'slotMax',v_slot\.slots_max,'slotRechargeKey',v_slot\.recharge_key\);/);
     assert.match(result[1], /insert into public\.encounter_combat_log\(encounter_id,round,turn_index,actor_participant_id,target_participant_id,event_type,summary,detail\)\s*values\(v_e\.id,v_e\.round,v_e\.turn_index,v_c\.id,v_t\.id,'spell_cast',[^;]*,v_result\);\s*update public\.encounters set [^;]+;\s*update public\.encounter_command_requests set result=v_result where request_id=p_request_id;\s*$/);
   }
 });

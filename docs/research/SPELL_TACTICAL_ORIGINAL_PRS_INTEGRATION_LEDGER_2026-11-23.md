@@ -546,3 +546,7 @@ Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e31196
 ### Healing spell log and command receipt continuity
 
 Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e311963001ff` and `81fe579c2053725cc6526538a7c46d81c2c98a7f`) use the same result for spell-cast log detail, the command receipt keyed by request ID, and the returned value. The extended offline check verifies there is no result reassignment between the log insert and receipt write. Signed equality of the log, receipt, and response for a prevented heal remains open.
+
+### Post-spend slot balance in healing receipts
+
+Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e311963001ff` and `81fe579c2053725cc6526538a7c46d81c2c98a7f`) decrement the selected slot row and append its prior balance minus one, capacity, and recharge key to the result before logging or storing it. The extended offline test pins this order even when the nested helper result reports prevented healing. Signed verification that the receipt balance matches the slot row after a blocked cast remains open.
