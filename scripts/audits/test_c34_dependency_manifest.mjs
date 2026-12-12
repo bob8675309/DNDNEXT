@@ -465,6 +465,30 @@ try {
     });
   }
   console.log('Git dependency evidence: identical and conflicting duplicate tree paths rejected');
+
+  // Include both empty and nonempty subtrees. A leaf-only inventory can
+  // miss the directory entry and accept the competing regular-file pin.
+  const emptySubtree = git(['mktree'], '').trim();
+  for (const subtree of [emptySubtree, objectTree]) {
+    const collisionBytes = Buffer.concat([
+      Buffer.from(absentTarget.mode + ' ' + absentTarget.path + '\0'),
+      Buffer.from(absentTarget.blob, 'hex'),
+      Buffer.from('40000 ' + absentTarget.path + '\0'),
+      Buffer.from(subtree, 'hex'),
+    ]);
+    const collisionTree = git(['hash-object', '-w', '--literally', '-t', 'tree', '--stdin'], collisionBytes).trim();
+    const collisionHead = git(['commit-tree', collisionTree, '-p', objectHead], 'file and directory collision\n').trim();
+    const collisionEvidence = readDependencyEvidence({
+      ...objectEvidenceInput, commit: collisionHead, tree: collisionTree,
+      roots: [absentTarget.path], records: [absentTarget],
+    });
+    assert.deepEqual(collisionEvidence, {
+      inventoryValid: false, issues: [{ kind: 'ambiguous-tree-path', path: absentTarget.path }],
+      nodes: [], closureProven: false, bypassAuthorized: false, recommendation: 'full',
+    });
+  }
+  console.log('Git dependency evidence: empty and nonempty file-directory collisions rejected');
+
   git(['read-tree', tree]);
   console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');
 

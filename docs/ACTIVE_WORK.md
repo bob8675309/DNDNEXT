@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, file and directory path collisions
+
+Two native Git regressions verify that the adapter rejects a regular-file path shared with a directory, including an empty directory. Both report ambiguity before binding any evidence and retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test whether Git replacement objects can change a pinned dependency result.
+
 ## 2026-12-12 Central — Agent B Cloud, duplicate Git tree paths
 
 The adapter rejects repeated paths before binding evidence to the tree. Two malformed native Git fixtures cover identical and conflicting duplicate entries. Both return an ambiguity diagnostic and the full signed recommendation. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

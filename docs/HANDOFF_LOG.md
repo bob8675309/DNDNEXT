@@ -2610,3 +2610,11 @@ The adapter rejects repeated paths before binding evidence to the tree. Two malf
 Next bounded task is to test malformed directory and file namespace collisions in the Git tree inventory.
 
 Base 4f1f28ed8b495fc5beba0e10f86f4b577ace084f.
+
+## 2026-12-12 Central — Agent B Cloud, file and directory path collisions
+
+Two native Git regressions verify that the adapter rejects a regular-file path shared with a directory, including an empty directory. Both report ambiguity before binding any evidence and retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test whether Git replacement objects can change a pinned dependency result.
+
+Base 199367ccede7c5b7988cd11256aeb63066829ef7.
