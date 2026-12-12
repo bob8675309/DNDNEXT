@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, cross-tree dependency evidence regression
+
+A native Git fixture changes only a documentation blob outside the reviewed dependencies. The adapter validates identical reviewed records for both trees. The classifier rejects evidence from the prior tree, including a copy relabeled with only the current commit. Fresh evidence with a synthetic closure flag retains the research marker and still recommends full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test whether modified dependency blob pins are rejected when the diff and evidence revision identities match.
+
 ## 2026-12-12 Central — Agent B Cloud, stale adapter evidence regression
 
 The end-to-end fixture passes validated adapter evidence from a parent commit into a classifier event for its child. Both commits share the same Git tree. The classifier suppresses the source-only marker even when the fixture supplies a synthetic closure flag. The matching-head control still shows the research marker and recommends full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

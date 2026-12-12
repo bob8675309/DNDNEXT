@@ -2554,3 +2554,11 @@ The end-to-end fixture passes validated adapter evidence from a parent commit in
 Next bounded task is to test evidence reuse across distinct Git trees holding identical reviewed dependency blobs.
 
 Base 2e50a431b8934d572b9357f952c361c8febfe305.
+
+## 2026-12-12 Central — Agent B Cloud, cross-tree dependency evidence regression
+
+A native Git fixture changes only a documentation blob outside the reviewed dependencies. The adapter validates identical reviewed records for both trees. The classifier rejects evidence from the prior tree, including a copy relabeled with only the current commit. Fresh evidence with a synthetic closure flag retains the research marker and still recommends full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test whether modified dependency blob pins are rejected when the diff and evidence revision identities match.
+
+Base c5aaafc7de2f8ecedcd43c531b74b27374cbd0b0.

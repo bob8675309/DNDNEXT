@@ -299,6 +299,40 @@ try {
     fullDecision);
   console.log('Adapter-to-classifier revision regression: prior commit rejected even with identical tree');
 
+  // Change a docs blob outside the reviewed dependency records.
+  const docsPath = docsEvent.files[0].path;
+  let docsParent = head;
+  const docsRevisions = ['original synthetic docs', 'updated synthetic docs'].map(content => {
+    const blob = git(['hash-object', '-w', '--stdin'], content).trim();
+    git(['update-index', '--index-info'], '100644 ' + blob + '\t' + docsPath + '\n');
+    const tree = git(['write-tree']).trim();
+    const commit = git(['commit-tree', tree, '-p', docsParent], content + '\n').trim();
+    docsParent = commit;
+    return { commit, tree };
+  });
+  const [priorDocsRevision, currentDocsRevision] = docsRevisions;
+  assert.notEqual(priorDocsRevision.tree, currentDocsRevision.tree);
+  assert.equal(git(['diff', '--name-status', priorDocsRevision.commit, currentDocsRevision.commit]).trim(),
+    'M\t' + docsPath);
+  const priorDocsEvidence = readDependencyEvidence({ ...evidence, ...priorDocsRevision });
+  const currentDocsEvidence = readDependencyEvidence({ ...evidence, ...currentDocsRevision });
+  assert.equal(priorDocsEvidence.inventoryValid, true);
+  assert.equal(currentDocsEvidence.inventoryValid, true);
+  assert.deepEqual(priorDocsEvidence.nodes, currentDocsEvidence.nodes);
+  const currentDocsEvent = { ...docsEvent, head: currentDocsRevision.commit, headTree: currentDocsRevision.tree };
+  assert.deepEqual(classify({ ...currentDocsEvent, dependencyEvidence: currentDocsEvidence }), fullDecision);
+  assert.deepEqual(classify({ ...currentDocsEvent, dependencyEvidence: { ...currentDocsEvidence, closureProven: true } }),
+    { ...fullDecision, sourceOnlyCandidate: true });
+  assert.deepEqual(classify({ ...currentDocsEvent, dependencyEvidence: { ...priorDocsEvidence, closureProven: true } }),
+    fullDecision);
+  assert.deepEqual(classify({
+    ...currentDocsEvent,
+    dependencyEvidence: { ...priorDocsEvidence, commit: currentDocsRevision.commit, closureProven: true },
+  }), fullDecision);
+  git(['read-tree', tree]);
+  console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');
+
+
   const cases = [
     [{ ...evidence, commit: '0'.repeat(40) }, 'missing-or-unreadable-object'],
     [{ ...evidence, tree: '0'.repeat(40) }, 'tree-mismatch'],
