@@ -2562,3 +2562,11 @@ A native Git fixture changes only a documentation blob outside the reviewed depe
 Next bounded task is to test whether modified dependency blob pins are rejected when the diff and evidence revision identities match.
 
 Base c5aaafc7de2f8ecedcd43c531b74b27374cbd0b0.
+
+## 2026-12-12 Central — Agent B Cloud, stale dependency blob with matching revision
+
+A native Git fixture changes a reviewed dependency blob while supplying the correct new commit and tree to the adapter. The old pin yields a path mismatch and unresolved edge. A synthetic docs event isolates the classifier's evidence gate and retains full validation without a candidate marker. The refreshed pin is the positive control. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to exercise a deleted dependency target through the adapter and classifier at a matching revision.
+
+Base e9fa0efd7b02fa1b8f1cc146020a6feb94e3a6d8.

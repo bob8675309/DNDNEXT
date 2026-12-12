@@ -329,6 +329,33 @@ try {
     ...currentDocsEvent,
     dependencyEvidence: { ...priorDocsEvidence, commit: currentDocsRevision.commit, closureProven: true },
   }), fullDecision);
+  const [rootRecord, changedRecord] = records;
+  const changedBlob = git(['hash-object', '-w', '--stdin'], 'updated synthetic dependency').trim();
+  git(['update-index', '--index-info'], changedRecord.mode + ' ' + changedBlob + '\t' + changedRecord.path + '\n');
+  const changedTree = git(['write-tree']).trim();
+  const changedHead = git(['commit-tree', changedTree, '-p', currentDocsRevision.commit], 'update dependency\n').trim();
+  const changedEvidenceInput = { ...evidence, commit: changedHead, tree: changedTree };
+  const staleBlobEvidence = readDependencyEvidence(changedEvidenceInput);
+  assert.equal(staleBlobEvidence.commit, changedHead);
+  assert.equal(staleBlobEvidence.tree, changedTree);
+  assert.equal(staleBlobEvidence.inventoryValid, false);
+  assert.deepEqual(staleBlobEvidence.issues, [
+    { kind: 'path-pin-mismatch', path: changedRecord.path },
+    { kind: 'missing-edge-target', path: rootRecord.path, target: changedRecord.path },
+  ]);
+  const freshBlobEvidence = readDependencyEvidence({
+    ...changedEvidenceInput, records: [rootRecord, { ...changedRecord, blob: changedBlob }],
+  });
+  assert.equal(freshBlobEvidence.inventoryValid, true);
+  // Hold the synthetic docs candidate constant to isolate the evidence gate.
+  const matchingRevisionEvent = { ...docsEvent, head: changedHead, headTree: changedTree };
+  assert.deepEqual(classify({
+    ...matchingRevisionEvent, dependencyEvidence: { ...staleBlobEvidence, closureProven: true },
+  }), fullDecision);
+  assert.deepEqual(classify({
+    ...matchingRevisionEvent, dependencyEvidence: { ...freshBlobEvidence, closureProven: true },
+  }), { ...fullDecision, sourceOnlyCandidate: true });
+  console.log('Adapter-to-classifier blob regression: matching revision cannot validate a stale dependency pin');
   git(['read-tree', tree]);
   console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');
 

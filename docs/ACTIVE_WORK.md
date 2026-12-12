@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, stale dependency blob with matching revision
+
+A native Git fixture changes a reviewed dependency blob while supplying the correct new commit and tree to the adapter. The old pin yields a path mismatch and unresolved edge. A synthetic docs event isolates the classifier's evidence gate and retains full validation without a candidate marker. The refreshed pin is the positive control. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to exercise a deleted dependency target through the adapter and classifier at a matching revision.
+
 ## 2026-12-12 Central — Agent B Cloud, cross-tree dependency evidence regression
 
 A native Git fixture changes only a documentation blob outside the reviewed dependencies. The adapter validates identical reviewed records for both trees. The classifier rejects evidence from the prior tree, including a copy relabeled with only the current commit. Fresh evidence with a synthetic closure flag retains the research marker and still recommends full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
