@@ -1547,3 +1547,15 @@ test('archived Guiding Bolt spends the selected slot even when the attack misses
   const afterResult = source.slice(miss.index + miss[0].length);
   assert.match(afterResult, /^\s*if v_key='guiding-bolt\|xphb' then\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1,[^;]+where id=v_slot\.id;/);
 });
+
+test('original and archived Guiding Bolt agree on the source-turn-end duration', () => {
+  const paths = [
+    '../../sql/20260729_04_tactical_guiding_bolt.sql',
+    '../../scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql',
+  ];
+  for (const path of paths) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    assert.match(source, /elsif v_key='guiding-bolt\|xphb' then\s*v_effect:=private\.encounter_apply_source_turn_end_effect_v1\(\s*v_t\.id,v_c\.id,'guiding_bolt_next_attack_advantage',2,/, path);
+    assert.match(source, /'nextAttackAdvantageUntil',case when v_key='guiding-bolt\|xphb' and v_hit then 'source_next_turn_end' else null end,\s*'timedEffect',v_effect/, path);
+  }
+});

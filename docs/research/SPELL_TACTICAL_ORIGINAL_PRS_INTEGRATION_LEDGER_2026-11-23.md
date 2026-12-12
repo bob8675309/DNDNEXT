@@ -582,3 +582,7 @@ The original Guiding Bolt migration (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f
 ### Guiding Bolt slot spend on a miss
 
 Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) reports zero damage on a miss and creates no Guiding Bolt advantage effect on that path. The shared result is followed by a slot decrement keyed to Guiding Bolt, regardless of the attack outcome. The offline test pins that ordering. Signed verification of the slot balance after a miss remains open.
+
+### Guiding Bolt advantage duration
+
+The original migration (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f694`) and archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) both pass two source-turn-end ticks, with the caster as source and defender as affected participant. Both report `source_next_turn_end` on a hit and null on a miss. The two ticks account for the current turn end and the caster's next turn end if the effect remains unconsumed. Signed verification of this full expiry sequence remains open.

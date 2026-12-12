@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C Guiding Bolt advantage duration.** Both versions pass two source-turn-end ticks and report expiry at the caster’s next turn end. Next, compare the original writer’s effect metadata with what the archived roll helper consumes.
+
 > **December 12, 2026 Central | Agent C Guiding Bolt slot spend on a miss.** Archived v11 spends the selected slot after either attack outcome. Next, trace how the original source records the Guiding Bolt effect duration on a hit.
 
 > **December 12, 2026 Central | Agent C Guiding Bolt damage dice.** The original and archived source share the slot scaling and critical doubling. Next, trace whether the archived miss path spends the selected slot.
