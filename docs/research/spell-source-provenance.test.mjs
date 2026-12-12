@@ -1473,3 +1473,17 @@ test('archived Cure Wounds requires exactly one available slot pool before heali
   const selection = source.match(/select count\(\*\) into v_slot_count\s+from public\.encounter_spell_slots s\s+where (s\.participant_id=v_c\.id and s\.slot_level=p_slot_level and s\.slots_remaining>0);\s*if v_slot_count=0 then raise exception 'No remaining spell slot at the selected level'; end if;\s*if v_slot_count>1 then raise exception 'Multiple eligible spell-slot pools are not automated yet'; end if;\s*select \* into v_slot\s+from public\.encounter_spell_slots s\s+where \1\s+for update;\s*if v_dist_ft>5 then raise exception 'Cure Wounds requires a target within 5 feet'; end if;/);
   assert.ok(selection, 'Expected the same available-slot predicate for the count and locked selection');
 });
+
+test('original and archived Healing Word reject missing or ambiguous slot pools before healing', () => {
+  const paths = [
+    '../../sql/20260730_03_tactical_healing_word.sql',
+    '../../scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql',
+  ];
+  const guard = /select count\(\*\) into v_slot_count\s+from public\.encounter_spell_slots s\s+where (s\.participant_id=v_c\.id and s\.slot_level=p_slot_level and s\.slots_remaining>0);\s*if v_slot_count=0 then raise exception 'No remaining spell slot at the selected level'; end if;\s*if v_slot_count>1 then raise exception 'Multiple eligible spell-slot pools are not automated yet'; end if;\s*select \* into v_slot\s+from public\.encounter_spell_slots s\s+where \1\s+for update;/;
+  for (const path of paths) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    const selection = source.match(guard);
+    const healing = source.indexOf('v_healing:=public.encounter_apply_healing_internal_v1');
+    assert.ok(selection && healing >= selection.index + selection[0].length, path);
+  }
+});

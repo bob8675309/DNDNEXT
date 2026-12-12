@@ -554,3 +554,7 @@ Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e31196
 ### Cure Wounds slot-pool selection
 
 Archived Cure Wounds (blob `47f7053a16a756d054feb6772027e311963001ff`) counts rows for the caster at the requested slot level with a positive balance. Zero eligible rows and multiple eligible rows both raise before healing. The locked selection uses the same filters, so an exhausted or different-level pool does not count. The offline check pins this sequence. Signed verification with two eligible pools and no healing or slot spend remains open.
+
+### Healing Word slot-pool selection
+
+The original Healing Word migration (blob `9493093d49324b51557214efd29f6732c3b0d625`) and archived v13 dispatcher (blob `81fe579c2053725cc6526538a7c46d81c2c98a7f`) share the same slot-pool guard as archived Cure Wounds. They require exactly one positive-balance row for the caster at the requested slot level and use the same filters for the locked selection. The offline check pins this before healing. Signed verification of the multiple-pool rejection and unchanged Bonus Action remains open.

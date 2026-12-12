@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C Healing Word slot-pool selection.** Original and archived Healing Word require exactly one eligible pool before healing. Next, trace the archived one-slot-per-turn check for Healing Word.
+
 > **December 12, 2026 Central | Agent C Cure Wounds slot-pool selection.** The archived caller requires exactly one eligible pool at the requested level. Next, compare the equivalent Healing Word slot-pool guard.
 
 > **December 12, 2026 Central | Agent C post-spend slot balance.** Both archived healing receipts record the decremented slot balance and recharge key. Next, trace how the archived Cure Wounds caller chooses which slot pool to spend.
