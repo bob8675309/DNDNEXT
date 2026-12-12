@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C Guiding Bolt slot-level validation.** Archived v11 checks the 1–9 range before counting eligible slots. Next, trace how validated slot levels affect Guiding Bolt damage dice.
+
 > **December 12, 2026 Central | Agent C cantrip slot log.** Archived v11 logs null slot level for its cantrips. Next, trace how archived v11 validates Guiding Bolt slot level before selection.
 
 > **December 12, 2026 Central | Agent C Healing Word slot log fields.** The archived cast logs the slot level and request ID that the guard reads. Next, compare the slot level recorded by the archived cantrip dispatcher.

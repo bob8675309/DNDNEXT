@@ -1516,3 +1516,10 @@ test('archived v11 logs null slot level for cantrips and spends slots only for G
   assert.match(source, /if v_key='guiding-bolt\|xphb' then\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1,[^;]+where id=v_slot\.id;\s*v_result:=v_result\|\|jsonb_build_object\('slotRemaining',[^;]+;\s*end if;/);
   assert.match(source, /insert into public\.encounter_combat_log\([^;]*'spell_cast',[\s\S]*?end,\s*v_result\s*\);/);
 });
+
+test('archived Guiding Bolt validates the requested slot level before selecting a pool', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /if v_key='guiding-bolt\|xphb' then\s*if p_slot_level is null or p_slot_level<1 or p_slot_level>9 then raise exception 'Choose a legal Guiding Bolt spell slot level'; end if;\s*select count\(\*\) into v_slot_count\s+from public\.encounter_spell_slots s\s+where s\.participant_id=v_c\.id and s\.slot_level=p_slot_level and s\.slots_remaining>0;/);
+});

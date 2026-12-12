@@ -570,3 +570,7 @@ Archived Healing Word (blob `81fe579c2053725cc6526538a7c46d81c2c98a7f`) logs the
 ### Cantrip slot level in archived v11
 
 Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) records null slot level for its cantrips and records the requested level for Guiding Bolt. The slot decrement and balance fields belong to the Guiding Bolt branch. The cast log stores that result, so the one-slot-per-turn guard's positive-level filter excludes these cantrip events. Signed verification that a cantrip log leaves a later slotted cast eligible under this guard remains open.
+
+### Archived Guiding Bolt slot-level validation
+
+Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) rejects a missing slot level or a level outside 1–9 before counting the caster's available slots at the requested level. The offline check pins that ordering and the positive-balance filter. Signed checks for the invalid-level boundaries remain open in this review.

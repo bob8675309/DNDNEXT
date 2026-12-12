@@ -1175,3 +1175,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `1f5bad69f71e8dc5a40d50eec0fe2c68cfecb21d`. Prior docs, source contract, and preservation checks passed in runs 49012191134, 49012191140, and 49012191165.
 - Pinned the null cantrip slot level and Guiding Bolt-only slot decrement in archived v11. Node.js v22.23.5 passed 106 offline tests. Signed guard verification remains open. Exact-head CI is pending at commit time.
 - Next, trace how archived v11 validates Guiding Bolt slot level before selection.
+
+## December 12, 2026 Central | Agent C Guiding Bolt slot-level validation
+
+- Started at `a6e733241f5893e9873d5f2f96a312a7bb80ae2c`. Prior docs, source contract, and preservation checks passed in runs 49018295812, 49018295773, and 49018295780.
+- Pinned the archived Guiding Bolt slot-level guard and count predicate. Node.js v22.23.5 passed 107 offline tests. Signed invalid-level checks remain open. Exact-head CI is pending at commit time.
+- Next, trace how validated slot levels affect Guiding Bolt damage dice.
