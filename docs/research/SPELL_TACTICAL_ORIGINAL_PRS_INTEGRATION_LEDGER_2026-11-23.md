@@ -542,3 +542,7 @@ The original healing helper (blob `dee0539d8f5401af0ed8cdb08891a1db135db1cb`) id
 ### Healing prevention attribution in spell-cast logs
 
 Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e311963001ff` and `81fe579c2053725cc6526538a7c46d81c2c98a7f`) use the healer as the spell-cast event actor and the recipient as target. Both pass the spell result as event detail, preserving the Chill Touch source inside the nested healing record. The offline check pins the handoff. Signed verification of a logged healing block with a third participant as the effect source remains open.
+
+### Healing spell log and command receipt continuity
+
+Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e311963001ff` and `81fe579c2053725cc6526538a7c46d81c2c98a7f`) use the same result for spell-cast log detail, the command receipt keyed by request ID, and the returned value. The extended offline check verifies there is no result reassignment between the log insert and receipt write. Signed equality of the log, receipt, and response for a prevented heal remains open.

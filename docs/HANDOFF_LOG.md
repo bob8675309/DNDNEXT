@@ -1133,3 +1133,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `2784ad012e7332f95c2fa4b5f190c022a0c4aeb4`. Prior docs, source contract, and preservation checks passed in runs 48970018242, 48970018197, and 48970018225.
 - Pinned the spell-cast log actor, target, and nested healing payload. Node.js v22.23.5 passed 101 offline tests. Signed log attribution remains open. Exact-head CI is pending at commit time.
 - Next, trace field continuity between the logged result and the stored command receipt.
+
+## December 12, 2026 Central | Agent C healing spell receipt continuity
+
+- Started at `5351c66f79df671cb7508b358d5faaa151068f71`. Prior docs, source contract, and preservation checks passed in runs 48975433319, 48975433329, and 48975433326.
+- Extended the log test to cover the receipt and returned result. Node.js v22.23.5 passed all 101 offline tests. Signed payload comparison remains open. Exact-head CI is pending at commit time.
+- Next, check whether archived healing spell receipts include the slot balance after spending.

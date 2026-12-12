@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C healing spell receipt continuity.** Both archived callers use the same result for log, receipt, and response. Next, check whether archived healing spell receipts include the slot balance after spending.
+
 > **December 12, 2026 Central | Agent C healing prevention in spell-cast logs.** Both archived callers log the result with the healer as actor. Next, trace field continuity between the logged result and the stored command receipt.
 
 > **December 12, 2026 Central | Agent C healing prevention attribution.** Archived Cure Wounds and Healing Word preserve the helper result under healing. Next, compare the archived callers’ spell-cast log detail with that nested result.
