@@ -1187,3 +1187,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `30783c61765a7d1cc5ec87cbea014bcdd056da16`. Prior docs, source contract, and preservation checks passed in runs 49024449702, 49024449671, and 49024449705.
 - Pinned slot scaling, critical doubling, and dice reporting in both versions. Node.js v22.23.5 passed 108 offline tests. Signed upcast-critical verification remains open. Exact-head CI is pending at commit time.
 - Next, trace whether the archived miss path spends the selected slot.
+
+## December 12, 2026 Central | Agent C Guiding Bolt slot spend on a miss
+
+- Started at `d46574e2b10e132116ca1274f279979944937986`. Prior docs, source contract, and preservation checks passed in runs 49030487082, 49030487128, and 49030487154.
+- Pinned the miss path and shared slot spend. Node.js v22.23.5 passed 109 offline tests. Signed miss balance verification remains open. Exact-head CI is pending at commit time.
+- Next, trace how the original source records the Guiding Bolt effect duration on a hit.

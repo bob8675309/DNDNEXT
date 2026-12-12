@@ -578,3 +578,7 @@ Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) rejects a missing
 ### Guiding Bolt damage dice by slot level
 
 The original Guiding Bolt migration (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f694`) and archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) use four radiant d6 at slot level one and add one d6 per higher level. Both double the resulting dice count on a critical hit and report the count and die size. The offline comparison pins this sequence. Signed verification of an upcast critical remains open in this review.
+
+### Guiding Bolt slot spend on a miss
+
+Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) reports zero damage on a miss and creates no Guiding Bolt advantage effect on that path. The shared result is followed by a slot decrement keyed to Guiding Bolt, regardless of the attack outcome. The offline test pins that ordering. Signed verification of the slot balance after a miss remains open.

@@ -1535,3 +1535,15 @@ test('original and archived Guiding Bolt build radiant d6 damage from the select
     assert.match(source, /'damageDice',v_dice_count::text\|\|'d'\|\|v_die_size::text/, path);
   }
 });
+
+test('archived Guiding Bolt spends the selected slot even when the attack misses', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const miss = source.match(/end if;\s*else\s*(if v_key='ray-of-frost\|xphb' then[^\n]+\s*v_damage:=jsonb_build_object\([^;]+\);)\s*end if;\s*v_result:=jsonb_build_object\([^;]+\);/);
+  assert.ok(miss, 'Expected the miss branch to converge on the shared result');
+  assert.match(miss[1], /'rawDamage',0,[^;]*'damage',0/);
+  assert.doesNotMatch(miss[1], /encounter_apply_source_turn_end_effect_v1/);
+  const afterResult = source.slice(miss.index + miss[0].length);
+  assert.match(afterResult, /^\s*if v_key='guiding-bolt\|xphb' then\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1,[^;]+where id=v_slot\.id;/);
+});
