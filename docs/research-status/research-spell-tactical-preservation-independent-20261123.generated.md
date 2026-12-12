@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `f4a1dbda0cd8ec78c9663fb51d52bc15bb7ec843` |
+| Exact source commit represented by this archive snapshot | `a586bc6cf8a27a0e78a4110447dc1636f66dd018` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve suppression for pending reaction windows |
+| Last source commit title | test(spell): preserve active suppression lookup |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
