@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `25e157b55ac0f43f9616be62ff4007eab8f09229` |
+| Exact source commit represented by this archive snapshot | `653e524f3ad8a7a823d34bb0acd5f1337d533c64` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve Healing Word slot-pool guard |
+| Last source commit title | test(spell): compare Healing Word slot-per-turn guard sources |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
