@@ -1121,3 +1121,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `e3dd577545551c1e9d537ad2d67819a619471573`. Prior docs, source contract, and preservation checks passed in runs 48959804774, 48959804825, and 48959804792.
 - Pinned the active healing block lookup and the capped HP write with no active block. Node.js v22.23.5 passed 99 offline tests. Signed post-expiry healing remains open. Exact-head CI is pending at commit time.
 - Next, compare how the original helper and archived consumers report the prevention source.
+
+## December 12, 2026 Central | Agent C healing prevention attribution
+
+- Started at `72072bbeeb28794414815bb42528a242cc37363b`. Prior docs, source contract, and preservation checks passed in runs 48965324977, 48965324907, and 48965324935.
+- Pinned the original attribution fields and the two archived healing callers. Node.js v22.23.5 passed 100 offline tests. Signed nested attribution remains open. Exact-head CI is pending at commit time.
+- Next, compare the archived callers’ spell-cast log detail with that nested result.

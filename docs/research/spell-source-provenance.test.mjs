@@ -1441,3 +1441,16 @@ test('the original healing helper resumes capped healing when no active Chill To
   assert.ok(block, 'Expected an early return only when the target has an active healing block');
   assert.match(healing[1].slice(block.index + block[0].length), /^\s*v_after:=least\(v_max,v_before\+p_amount\);\s*v_applied:=greatest\(0,v_after-v_before\);\s*update public\.encounter_participants\s+set current_hp=v_after,[^;]+where id=v_t\.id;\s*return jsonb_build_object\([\s\S]*?'healing',v_applied,[\s\S]*?'healingPrevented',false/);
 });
+
+test('archived healing spells preserve the Chill Touch prevention attribution in their nested result', () => {
+  const original = readFileSync(
+    new URL('../../sql/20260728_07_tactical_chill_touch.sql', import.meta.url), 'utf8'
+  );
+  assert.match(original, /'preventionEffectId',v_block\.id,\s*'preventionEffectKey',v_block\.effect_key,\s*'preventionSourceId',v_block\.source_participant_id/);
+
+  const callers = ['p1_3_legacy_v9_to_v1_live_source_pg16.sql', 'p1_3_public_cast_v13_source_pg16.sql'];
+  for (const caller of callers) {
+    const source = readFileSync(new URL(`../../scripts/fixtures/${caller}`, import.meta.url), 'utf8');
+    assert.match(source, /v_healing:=public\.encounter_apply_healing_internal_v1\(v_t\.id,v_heal_total\);\s*v_result:=jsonb_build_object\([^;]*'healing',v_healing,[^;]*\);/, caller);
+  }
+});

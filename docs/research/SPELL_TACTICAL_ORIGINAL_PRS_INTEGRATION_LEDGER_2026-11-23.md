@@ -534,3 +534,7 @@ The original Chill Touch migration has blob `dee0539d8f5401af0ed8cdb08891a1db135
 ### Healing after Chill Touch expiry
 
 The original healing helper (blob `dee0539d8f5401af0ed8cdb08891a1db135db1cb`) returns zero healing only when its lookup finds an active Chill Touch block for the target. Once expiry deletes that row, the helper applies healing up to maximum HP and reports the applied amount. The offline check pins the lookup and both return paths. Signed verification of the transition from blocked to successful healing remains open.
+
+### Healing prevention attribution in spell results
+
+The original healing helper (blob `dee0539d8f5401af0ed8cdb08891a1db135db1cb`) identifies the blocking effect row, its key, and its source participant in the prevented result. Archived Cure Wounds and Healing Word callers (blobs `47f7053a16a756d054feb6772027e311963001ff` and `81fe579c2053725cc6526538a7c46d81c2c98a7f`) embed the helper result directly as `healing`. The offline check pins the field mapping and handoff. Signed verification of the nested attribution remains open.
