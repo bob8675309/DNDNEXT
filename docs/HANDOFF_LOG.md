@@ -2482,3 +2482,11 @@ The audit ties the PDF check's working directory to the held checkout, hashes th
 Next bounded task is to trace the PDF module's font choice and identify which font inputs depend on the runner.
 
 Base 0491fcefbf94f3fb5ecc079a1192c31688832c2d.
+
+## 2026-12-12 Central — Agent B Cloud, held PDF font inputs
+
+The exact held module uses pdf-lib standard Helvetica and HelveticaBold. Offline CI exercises a synthetic positive and rejects substituted font bytes. The opt-in local run verified the exact module blob and font calls. Local pdffonts identified an unembedded Interstate-Light entry in the pinned template, so historical Poppler substitution remains unresolved along with runtime closure and required-status policy (HTTP 403). Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to identify what the pinned workflow records about Poppler's runner font substitution.
+
+Base 360cdfffd7c37350eb6df52fb30089cc49548cce.

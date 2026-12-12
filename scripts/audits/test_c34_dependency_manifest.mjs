@@ -1344,6 +1344,16 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.throws(() => verifyPlayerTextReferences(reexportedPlayerText),
    /Unresolved module reference in utils\/playerFacingText\.js/);
  console.log('Held player-facing text: pinned local export introduces no direct module references');
+ const verifyHeldPdfFonts = source => {
+   const fontCalls = [...source.matchAll(/\bembedFont\(([^\n]*)\)/g)].map(match => match[1]);
+   assert.deepEqual(fontCalls, ['StandardFonts.Helvetica', 'StandardFonts.HelveticaBold']);
+   assert.doesNotMatch(source, /\bregisterFontkit\s*\(/);
+ };
+ const standardFontFixture = 'await doc.embedFont(StandardFonts.Helvetica);\n' +
+   'await doc.embedFont(StandardFonts.HelveticaBold);';
+ verifyHeldPdfFonts(standardFontFixture);
+ assert.throws(() => verifyHeldPdfFonts(standardFontFixture.replace('StandardFonts.HelveticaBold', 'fontBytes')),
+   { code: 'ERR_ASSERTION' });
  const verifyHeldPdfModule = bytes => {
    assert.equal(sha(bytes), heldPdfModuleBlob, 'Held official PDF module blob mismatch');
    const imports = staticImports(bytes.toString('utf8'));
@@ -1355,7 +1365,10 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  // The held commit is outside the offline checkout. Check explicitly supplied bytes without executing them.
  const heldPdfModulePath = process.env.C34_HELD_OFFICIAL_PDF_BYTES;
  if (heldPdfModulePath) {
-   verifyHeldPdfModule(readFileSync(heldPdfModulePath));
+   const heldPdfBytes = readFileSync(heldPdfModulePath);
+   verifyHeldPdfModule(heldPdfBytes);
+   verifyHeldPdfFonts(heldPdfBytes.toString('utf8'));
+   console.log('Held PDF module font choices verified: Helvetica and HelveticaBold');
    console.log('Held official PDF module bytes verified: pdf-lib and playerFacingText.js');
  } else {
    console.log('Held official PDF module bytes unavailable to offline check; runtime closure unresolved');

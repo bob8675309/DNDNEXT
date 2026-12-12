@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, held PDF font inputs
+
+The exact held module uses pdf-lib standard Helvetica and HelveticaBold. Offline CI exercises a synthetic positive and rejects substituted font bytes. The opt-in local run verified the exact module blob and font calls. Local pdffonts identified an unembedded Interstate-Light entry in the pinned template, so historical Poppler substitution remains unresolved along with runtime closure and required-status policy (HTTP 403). Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to identify what the pinned workflow records about Poppler's runner font substitution.
+
 ## 2026-12-12 Central — Agent B Cloud, held PDF filesystem inputs
 
 The audit ties the PDF check's working directory to the held checkout, hashes the binary template against the held path pin, and inventories the template and generated JPEG read sites. Regressions reject template substitution and a changed working directory. Poppler's font resolution, runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
