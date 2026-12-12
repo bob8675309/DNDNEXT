@@ -1,3 +1,9 @@
+## 2026-12-11 Central — Agent B Cloud, held PDF lockfile graph
+
+GitHub confirmed that the held checkout and the historical root checkout share the pinned package-lock.json blob. The executable audit checks five PDF package entries, their dependency declarations, and the nested tslib resolution. It rejects a missing nested tslib and an unexpected nested pako. Package tarball bytes, runtime closure and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to trace the locked PDF packages' registry URLs and integrity metadata into the held install evidence.
+
 ## 2026-12-11 Central — Agent B Cloud, held player-facing text references
 
 The audit checks the pinned player-facing text source for direct module references. It accepts the exact reviewed local export and rejects a synthetic re-export from another module. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

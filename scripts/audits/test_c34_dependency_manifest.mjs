@@ -1215,6 +1215,41 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.equal(sha(printableSheetSource), 'adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae');
  console.log('Pinned held PDF imports: five built-ins, pdf-lib and two local paths verified');
  const heldPdfModuleBlob = 'c3ba3651e2e3d8aafbae3b4ad195d53ee25199f0';
+ // The held checkout and the root checkout share the pinned lockfile blob.
+ const pdfPackagePath = 'node_modules/pdf-lib';
+ const pdfTslibPath = pdfPackagePath + '/node_modules/tslib';
+ const pdfLockEntries = [
+   [pdfPackagePath, '1.17.1', {
+     '@pdf-lib/standard-fonts': '^1.0.0', '@pdf-lib/upng': '^1.0.1', pako: '^1.0.11', tslib: '^1.11.1',
+   }],
+   ['node_modules/@pdf-lib/standard-fonts', '1.0.0', { pako: '^1.0.6' }],
+   ['node_modules/@pdf-lib/upng', '1.0.1', { pako: '^1.0.10' }],
+   ['node_modules/pako', '1.0.11', {}],
+   [pdfTslibPath, '1.14.1', {}],
+ ];
+ const verifyPdfLockGraph = packages => {
+   for (const [path, version, dependencies] of pdfLockEntries) {
+     const entry = packages[path];
+     assert.equal(entry?.version, version, path);
+     assert.deepEqual(entry.dependencies ?? {}, dependencies, path);
+     for (const field of ['optionalDependencies', 'peerDependencies']) {
+       assert.deepEqual(entry[field] ?? {}, {}, path + ' ' + field);
+     }
+     assert.match(entry.integrity, /^sha512-[A-Za-z0-9+/]{86}==$/, path);
+     for (const name of Object.keys(dependencies)) {
+       if (path === pdfPackagePath && name === 'tslib') continue;
+       assert.equal(packages[path + '/node_modules/' + name], undefined, 'Shadowed PDF dependency: ' + name);
+     }
+   }
+ };
+ verifyPdfLockGraph(lockfile.packages);
+ const missingPdfTslib = { ...lockfile.packages };
+ delete missingPdfTslib[pdfTslibPath];
+ assert.throws(() => verifyPdfLockGraph(missingPdfTslib), { code: 'ERR_ASSERTION' });
+ assert.throws(() => verifyPdfLockGraph({
+   ...lockfile.packages, [pdfPackagePath + '/node_modules/pako']: { version: '1.0.11' },
+ }), /Shadowed PDF dependency: pako/);
+ console.log('Held PDF lockfile: five package entries verified, including nested tslib 1.14.1');
  const heldPlayerTextPath = 'utils/playerFacingText.js';
  // GitHub's Contents API confirmed this path and blob at heldCommit.
  // The identical blob is available in the independent branch's history.

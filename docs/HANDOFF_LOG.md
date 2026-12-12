@@ -2458,3 +2458,11 @@ The audit checks the pinned player-facing text source for direct module referenc
 Next bounded task is to trace the held PDF path's locked pdf-lib transitive dependencies.
 
 Base b4f6be5fef19e7bcb5c18a302c8f6d30e66402f0.
+
+## 2026-12-11 Central — Agent B Cloud, held PDF lockfile graph
+
+GitHub confirmed that the held checkout and the historical root checkout share the pinned package-lock.json blob. The executable audit checks five PDF package entries, their dependency declarations, and the nested tslib resolution. It rejects a missing nested tslib and an unexpected nested pako. Package tarball bytes, runtime closure and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to trace the locked PDF packages' registry URLs and integrity metadata into the held install evidence.
+
+Base 3ebaaab869c741abd3a7bca63bafbc0a2c0ea4a2.
