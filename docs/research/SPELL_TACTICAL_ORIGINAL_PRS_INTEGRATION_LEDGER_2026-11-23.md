@@ -566,3 +566,7 @@ The executable guard body in the original Healing Word migration (blob `9493093d
 ### Healing Word log fields used by the slot guard
 
 Archived Healing Word (blob `81fe579c2053725cc6526538a7c46d81c2c98a7f`) logs the cast after decrementing the slot. Its spell-cast event stores the encounter, round, turn index, and caster, and the detail carries the requested slot level and request ID. These are the fields the guard reads to recognize a prior slotted cast. The offline check pins the writer and reader. Signed verification of this handoff after a prevented heal remains open.
+
+### Cantrip slot level in archived v11
+
+Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) records null slot level for its cantrips and records the requested level for Guiding Bolt. The slot decrement and balance fields belong to the Guiding Bolt branch. The cast log stores that result, so the one-slot-per-turn guard's positive-level filter excludes these cantrip events. Signed verification that a cantrip log leaves a later slotted cast eligible under this guard remains open.

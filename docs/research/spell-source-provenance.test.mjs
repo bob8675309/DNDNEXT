@@ -1507,3 +1507,12 @@ test('archived Healing Word writes the slot and turn data its guard reads', () =
   assert.match(afterResult, /^\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1,[^;]*;[^\n]*\n\s*insert into public\.encounter_combat_log\(encounter_id,round,turn_index,actor_participant_id,target_participant_id,event_type,summary,detail\)\s*values\(v_e\.id,v_e\.round,v_e\.turn_index,v_c\.id,v_t\.id,'spell_cast',[^;]*,v_result\);/);
   assert.match(source, /l\.actor_participant_id=v_p\.id\s+and l\.event_type='spell_cast'\s+and coalesce\(nullif\(l\.detail->>'slotLevel',''\)::integer,0\)>0\s+and coalesce\(l\.detail->>'requestId',''\)<>v_request_text/);
 });
+
+test('archived v11 logs null slot level for cantrips and spends slots only for Guiding Bolt', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /'slotLevel',case when v_key='guiding-bolt\|xphb' then p_slot_level else null end,/);
+  assert.match(source, /if v_key='guiding-bolt\|xphb' then\s*update public\.encounter_spell_slots set slots_remaining=slots_remaining-1,[^;]+where id=v_slot\.id;\s*v_result:=v_result\|\|jsonb_build_object\('slotRemaining',[^;]+;\s*end if;/);
+  assert.match(source, /insert into public\.encounter_combat_log\([^;]*'spell_cast',[\s\S]*?end,\s*v_result\s*\);/);
+});

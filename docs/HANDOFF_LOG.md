@@ -1169,3 +1169,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `653e524f3ad8a7a823d34bb0acd5f1337d533c64`. Prior docs, source contract, and preservation checks passed in runs 49005378264, 49005378263, and 49005378274.
 - Pinned the Healing Word spell-cast event and the relevant slot-guard inputs. Node.js v22.23.5 passed 105 offline tests. Signed verification after a prevented heal remains open. Exact-head CI is pending at commit time.
 - Next, compare the slot level recorded by the archived cantrip dispatcher.
+
+## December 12, 2026 Central | Agent C cantrip slot log
+
+- Started at `1f5bad69f71e8dc5a40d50eec0fe2c68cfecb21d`. Prior docs, source contract, and preservation checks passed in runs 49012191134, 49012191140, and 49012191165.
+- Pinned the null cantrip slot level and Guiding Bolt-only slot decrement in archived v11. Node.js v22.23.5 passed 106 offline tests. Signed guard verification remains open. Exact-head CI is pending at commit time.
+- Next, trace how archived v11 validates Guiding Bolt slot level before selection.

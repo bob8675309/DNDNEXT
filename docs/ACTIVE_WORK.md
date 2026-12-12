@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C cantrip slot log.** Archived v11 logs null slot level for its cantrips. Next, trace how archived v11 validates Guiding Bolt slot level before selection.
+
 > **December 12, 2026 Central | Agent C Healing Word slot log fields.** The archived cast logs the slot level and request ID that the guard reads. Next, compare the slot level recorded by the archived cantrip dispatcher.
 
 > **December 12, 2026 Central | Agent C Healing Word slot-per-turn guard.** The original and archived guard bodies match. Next, trace how the archived spell-cast log records the slot level consumed by this guard.
