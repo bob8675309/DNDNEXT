@@ -1091,3 +1091,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `34e4b9bb42194f4c6d4250debf4b58ece1b02fda`. Prior docs, source contract, and preservation checks passed in runs 48932882331, 48932882348, and 48932882327.
 - Pinned the archived wrap and active-ID trigger condition. Node.js v22.23.5 passed 94 offline tests. Signed same-participant wrap remains open. Exact-head CI is pending at commit time.
 - Next, trace whether source-turn-end effects tick on that same wrap.
+
+## December 12, 2026 Central | Agent C source-turn-end effects on round wrap
+
+- Started at `522f753e9a947b98a1ca9f9b7add8fa094a169b1`. Prior docs, source contract, and preservation checks passed in runs 48937753130, 48937753105, and 48937753112.
+- Pinned outgoing-source expiry and decrement ahead of participant selection. Node.js v22.23.5 passed 95 offline tests. Signed mixed-effect wrap remains open. Exact-head CI is pending at commit time.
+- Next, trace whether replay returns the stored end-turn result before another effect tick.

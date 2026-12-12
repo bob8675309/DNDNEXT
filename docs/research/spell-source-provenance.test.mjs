@@ -1380,3 +1380,14 @@ test('the archived single-participant wrap can advance the round without firing 
   assert.match(turn, /update public\.encounters set active_participant_id=v_next_id,round=v_round,turn_index=v_next_pos-1,/);
   assert.match(expiry, /AFTER UPDATE OF active_participant_id ON public\.encounters FOR EACH ROW WHEN \(\(old\.active_participant_id IS DISTINCT FROM new\.active_participant_id\)\)/);
 });
+
+test('archived source-turn-end effects tick before the next participant is selected', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const expiry = source.match(/for v_fx in select \* from public\.encounter_timed_effects where encounter_id=v_e\.id and expiry_trigger='source_turn_end' and source_participant_id=v_p\.id and remaining_target_turn_starts=1 for update loop([\s\S]*?)end loop;/);
+  assert.ok(expiry, 'Expected a final-tick loop for the outgoing source');
+  assert.match(expiry[1], /delete from public\.encounter_timed_effects where id=v_fx\.id;/);
+  const afterExpiry = source.slice(expiry.index + expiry[0].length);
+  assert.match(afterExpiry, /^\s*update public\.encounter_timed_effects set remaining_target_turn_starts=remaining_target_turn_starts-1,[^;]+where encounter_id=v_e\.id and expiry_trigger='source_turn_end' and source_participant_id=v_p\.id and remaining_target_turn_starts>1;\s*with ordered as \(/);
+});

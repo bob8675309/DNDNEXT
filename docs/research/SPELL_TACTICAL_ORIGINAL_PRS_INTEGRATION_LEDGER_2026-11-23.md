@@ -514,3 +514,7 @@ The original Ray of Frost migration (blob `f744a452d0a2208d226d05bb28519aac28b3e
 ### Single-participant round wrap
 
 The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) counts undefeated participants, wraps from the last position to position one, and advances the round on that wrap. When only the current participant is eligible, the next participant ID stays the same. The archived expiry trigger (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) requires an ID change, so that round increment alone does not tick turn-start effects. The offline check pins this source interaction. A signed same-participant wrap with a pending turn-start effect remains unverified.
+
+### Source-turn-end effects on a single-participant wrap
+
+The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) deletes final-tick source-turn-end effects for the outgoing participant and decrements longer ones before selecting the next participant. This processing still runs when selection wraps to the same participant. The offline check pins the effects' outgoing-source scope and ordering. A signed same-participant wrap with both a turn-start effect and a source-turn-end effect remains unverified.
