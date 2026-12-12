@@ -1055,3 +1055,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `44ec68f98457afe6c1e15ed61839522f465065f1`. Prior docs, source contract, and preservation checks passed in runs 48891675561, 48891675538, and 48891675625.
 - Pinned the target-turn suppression write on a hit and its absence on a miss. Node.js v22.23.5 passed 88 offline tests. Signed hit/miss suppression comparison remains open. Exact-head CI is pending at commit time.
 - Next, trace how movement uses this effect when deciding whether to offer an opportunity attack.
+
+## December 12, 2026 Central | Agent C suppression in movement
+
+- Started at `639958ce5be53b4bd77fa2c076c7c6f9993ddc5c`. Prior docs, source contract, and preservation checks passed in runs 48900291515, 48900291558, and 48900291530.
+- Pinned the zero-reach handoff to the movement window condition. Node.js v22.23.5 passed 89 offline tests. The fixed-reach guarded fixture leaves suppression unverified at runtime. Exact-head CI is pending at commit time.
+- Next, check how the original resolver handles suppression after a window already exists.

@@ -1311,3 +1311,16 @@ test('the original Shocking Grasp adapter writes target-turn suppression only on
   assert.match(resolution[1], /encounter_apply_target_turn_start_effect_v1\(\s*v_t\.id,v_c\.id,'opportunity_attack_suppressed',1,\s*jsonb_build_object\('spellKey',v_spell\.spell_key,'spell',v_spell\.name,'reason','Shocking Grasp'\)\s*\);/);
   assert.doesNotMatch(resolution[2], /encounter_apply_target_turn_start_effect_v1|opportunity_attack_suppressed/);
 });
+
+test('the archived movement path excludes suppressed reactors through zero threat reach', () => {
+  const spell = readFileSync(
+    new URL('../../sql/20260728_05_tactical_shocking_grasp.sql', import.meta.url), 'utf8'
+  );
+  const move = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const reach = spell.match(/create or replace function public\.encounter_threat_reach_ft_internal_v1\([\s\S]*?\$function\$;/);
+  assert.ok(reach, 'Expected the original threat reach helper');
+  assert.match(reach[0], /if private\.encounter_has_timed_effect_v1\(v_p\.id,'opportunity_attack_suppressed'\) then return 0; end if;\s*for v_row/);
+  assert.match(move, /v_reach:=public\.encounter_threat_reach_ft_internal_v1\(v_reactor\.id\);[^\n]+\n\s*if v_reach>0 and v_from_dist<=v_reach and v_to_dist>v_reach then[\s\S]*?insert into public\.encounter_reaction_windows\(/);
+});

@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C suppression in movement.** The archived movement function requires positive threat reach before opening a reaction window. Next, check how the original resolver handles suppression after a window already exists.
+
 > **December 11, 2026 Central | Agent C Shocking Grasp suppression.** The original adapter applies suppression on a hit until the defender starts a turn. Next, trace how movement uses this effect when deciding whether to offer an opportunity attack.
 
 > **December 11, 2026 Central | Agent C expiry after source replacement.** The archived trigger uses the stored source for duration and expiry attribution. Next, check the original Shocking Grasp target-turn effect handoff.

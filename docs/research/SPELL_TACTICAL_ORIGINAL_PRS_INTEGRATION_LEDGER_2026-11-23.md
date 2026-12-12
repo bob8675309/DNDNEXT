@@ -490,3 +490,7 @@ The archived trigger (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) uses the 
 ### Shocking Grasp target-turn effect
 
 The original Shocking Grasp migration shares blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723` across the #309 and #312 heads and this checkout. The adapter applies `opportunity_attack_suppressed` on a hit, with the defender as the target, the caster as the source, and one target turn start remaining. The miss branch contains no suppression write. The offline check pins both branches. A signed hit/miss comparison for the suppression row remains unverified in this review.
+
+### Shocking Grasp and opportunity attack offers
+
+The original threat reach helper in blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723` returns zero for a suppressed reactor before evaluating equipment. The archived movement function in blob `a68db51080e97da134b1985fb2a14b03323ad94d` requires positive threat reach before it can open a reaction window when the mover leaves reach. The offline test pins this handoff. The guarded movement fixture supplies a fixed five-foot reach, so it leaves this suppression case unverified at runtime.
