@@ -1115,3 +1115,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `08fa722e0da33762d38f217b7b12a2099af6f15e`. Prior docs, source contract, and preservation checks passed in runs 48953974239, 48953974260, and 48953974305.
 - Compared the original #309/#312 expiry insert with the archived event. Node.js v22.23.5 passed 98 offline tests. Signed expiry event verification remains open. Exact-head CI is pending at commit time.
 - Next, trace how the original healing helper reads the Chill Touch effect after expiry.
+
+## December 12, 2026 Central | Agent C healing after Chill Touch expiry
+
+- Started at `e3dd577545551c1e9d537ad2d67819a619471573`. Prior docs, source contract, and preservation checks passed in runs 48959804774, 48959804825, and 48959804792.
+- Pinned the active healing block lookup and the capped HP write with no active block. Node.js v22.23.5 passed 99 offline tests. Signed post-expiry healing remains open. Exact-head CI is pending at commit time.
+- Next, compare how the original helper and archived consumers report the prevention source.

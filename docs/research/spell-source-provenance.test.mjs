@@ -1430,3 +1430,14 @@ test('the archived source-turn-end event preserves the original Chill Touch expi
   });
   assert.equal(inserts[1], inserts[0]);
 });
+
+test('the original healing helper resumes capped healing when no active Chill Touch block remains', () => {
+  const source = readFileSync(
+    new URL('../../sql/20260728_07_tactical_chill_touch.sql', import.meta.url), 'utf8'
+  );
+  const healing = source.match(/create or replace function public\.encounter_apply_healing_internal_v1\([^$]+\$function\$([\s\S]*?)\$function\$/i);
+  assert.ok(healing, 'Expected the original healing helper');
+  const block = healing[1].match(/select \* into v_block\s+from public\.encounter_timed_effects e\s+where e\.participant_id=v_t\.id\s+and e\.effect_key='chill_touch_no_healing'\s+and e\.remaining_target_turn_starts>0[^;]+;\s*if found then\s*return jsonb_build_object\([\s\S]*?'healing',0,[\s\S]*?'healingPrevented',true,[\s\S]*?\);\s*end if;/);
+  assert.ok(block, 'Expected an early return only when the target has an active healing block');
+  assert.match(healing[1].slice(block.index + block[0].length), /^\s*v_after:=least\(v_max,v_before\+p_amount\);\s*v_applied:=greatest\(0,v_after-v_before\);\s*update public\.encounter_participants\s+set current_hp=v_after,[^;]+where id=v_t\.id;\s*return jsonb_build_object\([\s\S]*?'healing',v_applied,[\s\S]*?'healingPrevented',false/);
+});

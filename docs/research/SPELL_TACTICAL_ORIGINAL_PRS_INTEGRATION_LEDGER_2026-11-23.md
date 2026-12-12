@@ -530,3 +530,7 @@ The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) reco
 ### Original and archived Chill Touch expiry event
 
 The original Chill Touch migration has blob `dee0539d8f5401af0ed8cdb08891a1db135db1cb` at both #309 and #312 heads. Its source-turn-end expiry insert matches the corresponding archived insert in blob `a68db51080e97da134b1985fb2a14b03323ad94d` after normalizing layout. The offline comparison covers the log columns, attribution, summary expression, and detail values. Signed verification of the resulting event remains open.
+
+### Healing after Chill Touch expiry
+
+The original healing helper (blob `dee0539d8f5401af0ed8cdb08891a1db135db1cb`) returns zero healing only when its lookup finds an active Chill Touch block for the target. Once expiry deletes that row, the helper applies healing up to maximum HP and reports the applied amount. The offline check pins the lookup and both return paths. Signed verification of the transition from blocked to successful healing remains open.
