@@ -2578,3 +2578,11 @@ A native Git fixture removes a reviewed dependency target and binds evidence to 
 Next bounded task is to test whether a renamed dependency with identical bytes leaves its original edge unresolved.
 
 Base f33f88bf33b8154255469f2761d44fe80adc8ec1.
+
+## 2026-12-12 Central — Agent B Cloud, renamed dependency target
+
+A native Git fixture moves a reviewed dependency without changing its blob. The adapter validates the new path but reports the original path edge as missing. A synthetic docs event with matching revision identities confirms the classifier keeps full validation without a source-only marker. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test how the adapter distinguishes a missing Git blob object from a missing path.
+
+Base 3ea4a577c1c3bd824902f0ac78be192313d85358.

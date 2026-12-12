@@ -378,6 +378,24 @@ try {
     }), fullDecision);
   }
   console.log('Adapter-to-classifier deletion regression: retained and omitted pins leave a missing dependency edge');
+  const renamedRecord = { ...changedRecord, path: 'renamed-dependency.txt', blob: changedBlob };
+  git(['update-index', '--index-info'], renamedRecord.mode + ' ' + renamedRecord.blob + '\t' + renamedRecord.path + '\n');
+  const renamedTree = git(['write-tree']).trim();
+  const renamedHead = git(['commit-tree', renamedTree, '-p', changedHead], 'rename dependency\n').trim();
+  assert.equal(git(['diff', '--find-renames=100%', '--name-status', changedHead, renamedHead]).trim(),
+    'R100\t' + changedRecord.path + '\t' + renamedRecord.path);
+  const renamedEvidence = readDependencyEvidence({
+    ...evidence, commit: renamedHead, tree: renamedTree, records: [rootRecord, renamedRecord],
+  });
+  assert.deepEqual(renamedEvidence.nodes, [rootRecord, renamedRecord]);
+  assert.deepEqual(renamedEvidence.issues, [missingEdge]);
+  assert.equal(renamedEvidence.inventoryValid, false);
+  // Keep the docs candidate constant to test the unresolved edge independently of rename filtering.
+  assert.deepEqual(classify({
+    ...docsEvent, head: renamedHead, headTree: renamedTree,
+    dependencyEvidence: { ...renamedEvidence, closureProven: true },
+  }), fullDecision);
+  console.log('Adapter-to-classifier rename regression: identical bytes at a new path leave the original edge unresolved');
   git(['read-tree', tree]);
   console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');
 

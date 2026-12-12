@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, renamed dependency target
+
+A native Git fixture moves a reviewed dependency without changing its blob. The adapter validates the new path but reports the original path edge as missing. A synthetic docs event with matching revision identities confirms the classifier keeps full validation without a source-only marker. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test how the adapter distinguishes a missing Git blob object from a missing path.
+
 ## 2026-12-12 Central — Agent B Cloud, deleted dependency target
 
 A native Git fixture removes a reviewed dependency target and binds evidence to the resulting commit and tree. Both retaining the deleted path's pin and omitting its record leave a missing edge. A synthetic docs event isolates the evidence gate and keeps full validation without a source-only marker. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
