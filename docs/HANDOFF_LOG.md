@@ -2642,3 +2642,11 @@ Native Git fixtures use the same path and blob under executable and non-executab
 Next bounded task is to verify that identical blobs at two valid paths remain separate dependency records.
 
 Base e1b5bfd6bc872c9e60d310c04942461dec502792.
+
+## 2026-12-12 Central — Agent B Cloud, distinct paths sharing a blob
+
+A native Git fixture binds two dependency paths to the same blob. Both records are retained. Omitting either leaves its own edge unresolved and retains full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test how the adapter handles reviewed records that are unreachable from the declared roots.
+
+Base 5922fee4c41583e06d83fc4d2329cc8f6c3538af.

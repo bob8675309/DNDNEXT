@@ -548,6 +548,32 @@ try {
     }
   }
   console.log('Git dependency evidence: executable and non-executable file modes must match exactly');
+  const sharedBlobRecords = [absentTarget, { ...absentTarget, path: 'second-blob-path.txt' }];
+  const sharedBlobRoot = { ...objectRoot, edges: sharedBlobRecords.map(({ path }) => path) };
+  const sharedTreeRecords = [sharedBlobRoot, ...sharedBlobRecords];
+  const sharedBlobTree = git(['mktree'], sharedTreeRecords.map(
+    ({ mode, blob, path }) => mode + ' blob ' + blob + '\t' + path + '\n',
+  ).join('')).trim();
+  const sharedBlobHead = git(['commit-tree', sharedBlobTree, '-p', objectHead], 'shared dependency blob\n').trim();
+  const sharedBlobInput = {
+    ...objectEvidenceInput, commit: sharedBlobHead, tree: sharedBlobTree, records: sharedTreeRecords,
+  };
+  const sharedBlobEvidence = readDependencyEvidence(sharedBlobInput);
+  assert.equal(sharedBlobEvidence.inventoryValid, true);
+  assert.deepEqual(sharedBlobEvidence.nodes, sharedTreeRecords);
+  for (const { path } of sharedBlobRecords) {
+    const omittedPath = readDependencyEvidence({
+      ...sharedBlobInput, records: sharedTreeRecords.filter(record => record.path !== path),
+    });
+    assert.equal(omittedPath.inventoryValid, false);
+    assert.deepEqual(omittedPath.issues, [
+      { kind: 'missing-edge-target', path: sharedBlobRoot.path, target: path },
+    ]);
+    assert.equal(omittedPath.recommendation, 'full');
+    assert.equal(omittedPath.bypassAuthorized, false);
+  }
+  console.log('Git dependency evidence: identical blobs at distinct paths require distinct records');
+
 
 
 

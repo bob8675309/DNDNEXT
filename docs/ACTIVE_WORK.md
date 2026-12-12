@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, distinct paths sharing a blob
+
+A native Git fixture binds two dependency paths to the same blob. Both records are retained. Omitting either leaves its own edge unresolved and retains full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test how the adapter handles reviewed records that are unreachable from the declared roots.
+
 ## 2026-12-12 Central — Agent B Cloud, exact regular-file modes
 
 Native Git fixtures use the same path and blob under executable and non-executable modes. Both exact pins bind, and both swapped pins report a mismatch and missing root. All cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
