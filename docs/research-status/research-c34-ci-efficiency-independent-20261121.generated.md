@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `3ea4a577c1c3bd824902f0ac78be192313d85358` |
+| Exact source commit represented by this archive snapshot | `7ea580030eaea95f24ee6357c87d85f9d964cf26` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): retain fallback for deleted dependency targets |
+| Last source commit title | test(ci): preserve missing dependency edge after rename |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
