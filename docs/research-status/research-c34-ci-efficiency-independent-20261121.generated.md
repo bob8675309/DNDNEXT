@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `0491fcefbf94f3fb5ecc079a1192c31688832c2d` |
+| Exact source commit represented by this archive snapshot | `360cdfffd7c37350eb6df52fb30089cc49548cce` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify held PDF package registry URLs |
+| Last source commit title | test(ci): trace held PDF template and filesystem inputs |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
