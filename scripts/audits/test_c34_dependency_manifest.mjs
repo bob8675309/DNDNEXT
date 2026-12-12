@@ -1379,6 +1379,29 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.deepEqual(pdfCommands.slice(popplerInstall + 1, popplerInstall + 3),
    ['command -v pdftotext', 'command -v pdftoppm']);
  console.log('Pinned held PDF check: Poppler executable names traced from workflow to script');
+ const pdfTemplatePath = 'public/forms/5E_CharacterSheet_Fillable.pdf';
+ // The held checkout's template blob matches the binary in the historical tree.
+ const pdfTemplateBytes = execFileSync('git', ['show', commit + ':' + pdfTemplatePath]);
+ assert.equal(sha(pdfTemplateBytes), '0c5646e4af9d544ca8bdf906af611f708ed583ce', pdfTemplatePath);
+ const verifyPdfFileInputs = source => {
+   assert.match(source, /^const root = process\.cwd\(\);$/m);
+   assert.deepEqual([...source.matchAll(/\bfs\.readFileSync\(([^\n]+)\);/g)].map(match => match[1]),
+     ['path.join(root, "' + pdfTemplatePath + '")', 'file']);
+   assert.match(source, /^    const file = prefix \+ "\.jpg";$/m);
+   assert.match(source, /^  assert\.equal\(url, "\/forms\/5E_CharacterSheet_Fillable\.pdf", "No external PDF fetch"\);$/m);
+ };
+ verifyPdfFileInputs(pdfSource);
+ assert.throws(() => verifyPdfFileInputs(pdfSource.replace(pdfTemplatePath, 'public/forms/other.pdf')),
+   { code: 'ERR_ASSERTION' });
+ const verifyPdfWorkingDirectory = step => {
+   assert.equal(step[pdfInvocation - 2],
+     '(cd held345 && DNDNEXT_PDF_VISUAL_OUT="$RUNNER_TEMP/c34-t20-npc-pdf" ' + String.fromCharCode(92));
+ };
+ verifyPdfWorkingDirectory(pdfCommands);
+ const wrongPdfDirectory = [...pdfCommands];
+ wrongPdfDirectory[pdfInvocation - 2] = wrongPdfDirectory[pdfInvocation - 2].replace('cd held345', 'cd .');
+ assert.throws(() => verifyPdfWorkingDirectory(wrongPdfDirectory), { code: 'ERR_ASSERTION' });
+ console.log('Held PDF filesystem: pinned binary template, held checkout working directory and generated JPEG read traced');
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&

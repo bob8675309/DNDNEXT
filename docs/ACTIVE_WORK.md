@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, held PDF filesystem inputs
+
+The audit ties the PDF check's working directory to the held checkout, hashes the binary template against the held path pin, and inventories the template and generated JPEG read sites. Regressions reject template substitution and a changed working directory. Poppler's font resolution, runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to trace the PDF module's font choice and identify which font inputs depend on the runner.
+
 ## 2026-12-12 Central — Agent B Cloud, held PDF package integrity
 
 The offline audit now checks the canonical registry tarball URLs for all five pinned PDF lockfile entries and rejects a substituted URL. A separate local check downloaded the five public tarballs to temporary storage and matched each SHA-512 digest to the held lockfile. Historical runner install bytes, runtime dependency closure and required-status policy (HTTP 403) remain unverified. Full signed validation remains the fallback with `bypassAuthorized=false`.

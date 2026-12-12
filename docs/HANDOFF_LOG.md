@@ -2474,3 +2474,11 @@ The offline audit now checks the canonical registry tarball URLs for all five pi
 Next bounded task is to trace the held PDF workflow's font and other filesystem inputs.
 
 Base 9b99087595bcababeda2f5708b09e11c05106575.
+
+## 2026-12-12 Central — Agent B Cloud, held PDF filesystem inputs
+
+The audit ties the PDF check's working directory to the held checkout, hashes the binary template against the held path pin, and inventories the template and generated JPEG read sites. Regressions reject template substitution and a changed working directory. Poppler's font resolution, runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to trace the PDF module's font choice and identify which font inputs depend on the runner.
+
+Base 0491fcefbf94f3fb5ecc079a1192c31688832c2d.
