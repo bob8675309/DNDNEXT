@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `ac616b753de3337936f0f86b9610b588421c6a76` |
+| Exact source commit represented by this archive snapshot | `8a0e2f46a1fbfc28ed89d71bb52582cd859c51ae` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): apply incomplete PDF evidence to research classifier |
+| Last source commit title | test(ci): reject ambiguous classifier dependency evidence |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,7 +20,6 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `scripts/audits/test_c34_ci_filter_current_independent.mjs`
-- `scripts/audits/test_c34_dependency_manifest.mjs`
 
 ## Research-branch change inventory versus main
 
