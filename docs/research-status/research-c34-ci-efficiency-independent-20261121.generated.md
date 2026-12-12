@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `e9fa0efd7b02fa1b8f1cc146020a6feb94e3a6d8` |
+| Exact source commit represented by this archive snapshot | `f33f88bf33b8154255469f2761d44fe80adc8ec1` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject dependency evidence reused across Git trees |
+| Last source commit title | test(ci): reject stale dependency blob at matching revision |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
