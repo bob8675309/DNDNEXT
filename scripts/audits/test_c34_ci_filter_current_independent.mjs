@@ -1,12 +1,14 @@
 // Issue #389 review-only model. Exact-byte fixture pinned; dependency closure pending.
 // Never use this model to authorize a live skip or infer signed acceptance.
 import assert from 'node:assert/strict';
+import { types } from 'node:util';
 export const blob = '7343fcffdca0ee76c0785b6e9e341b48a7951d2e';
 export const job = 'signed-real-original-research';
 const pushRef = 'refs/heads/research/c34-clean-main-privacy-forge-joint-source-20261112';
 const census = 'scripts/integration/c34/test_t46_p3_p4b_c2b13_merchant_writer_census.mjs';
 export function classify(e = {}) {
   const full = {recommendation:'full', signedAcceptance:false, job};
+  if (!e || typeof e !== 'object' || types.isProxy(e)) return {...full, eligible:false};
   if (e.event === 'pull_request' && e.sameRepo !== true)
     return {...full, recommendation:'preserve-trust-restriction', eligible:false};
   if (e.event === 'push' && e.ref !== pushRef)
@@ -20,12 +22,19 @@ export function classify(e = {}) {
       e.files.length >= 300 || e.total !== e.files.length) return result;
   if (!e.files.every(f => f && f.status === 'modified' &&
       (f.path === census || /^docs\/[A-Za-z0-9_/-]+\.md$/.test(f.path)))) return result;
-  // Explicitly incomplete dependency evidence disqualifies a source-only candidate.
-  if (Object.hasOwn(e, 'dependencyEvidence') &&
-      (e.dependencyEvidence?.inventoryValid !== true ||
-       e.dependencyEvidence?.closureProven !== true ||
-       !Array.isArray(e.dependencyEvidence?.issues) ||
-       e.dependencyEvidence.issues.length !== 0)) return result;
+  // Explicit evidence must use own data properties. Accessors and proxies
+  // cannot establish a source-only candidate.
+  const evidenceField = Object.getOwnPropertyDescriptor(e, 'dependencyEvidence');
+  if (evidenceField) {
+    const evidence = evidenceField.value;
+    if (!evidence || typeof evidence !== 'object' || types.isProxy(evidence) || Array.isArray(evidence)) return result;
+    const issues = Object.getOwnPropertyDescriptor(evidence, 'issues')?.value;
+    if (Object.getOwnPropertyDescriptor(evidence, 'inventoryValid')?.value !== true ||
+        Object.getOwnPropertyDescriptor(evidence, 'closureProven')?.value !== true ||
+        !issues || types.isProxy(issues) || !Array.isArray(issues) || issues.length !== 0) return result;
+  } else if (![Object.prototype, null].includes(Object.getPrototypeOf(e))) {
+    return result;
+  }
   // No dependency closure or required-check authorization established yet.
   return {...result, sourceOnlyCandidate:true};
 }
@@ -53,6 +62,26 @@ for (const [name, files] of pdfCases) {
     {recommendation:'full', signedAcceptance:false, job, eligible:true}, name);
 }
 console.log('Incomplete PDF dependency evidence: ' + pdfCases.length + ' diffs retained full signed fallback');
+const completeEvidenceFixture = {inventoryValid:true, closureProven:true, issues:[]};
+const fullCandidateDecision = {recommendation:'full', signedAcceptance:false, job, eligible:true};
+assert.deepEqual(classify({...base, dependencyEvidence:completeEvidenceFixture}),
+  {...fullCandidateDecision, sourceOnlyCandidate:true});
+const unexpectedRead = () => assert.fail('Ambiguous dependency evidence was evaluated');
+const evidenceProxy = new Proxy(completeEvidenceFixture, {get:unexpectedRead, getOwnPropertyDescriptor:unexpectedRead});
+const issueProxy = new Proxy([], {get:unexpectedRead});
+const malformedEvidenceCases = [
+  {...base, dependencyEvidence:null},
+  {...base, dependencyEvidence:{...completeEvidenceFixture, issues:{length:0}}},
+  {...base, dependencyEvidence:{...completeEvidenceFixture, issues:[,]}},
+  {...base, dependencyEvidence:Object.create(completeEvidenceFixture)},
+  {...base, dependencyEvidence:{...completeEvidenceFixture, get closureProven() { return unexpectedRead(); }}},
+  {...base, dependencyEvidence:evidenceProxy},
+  {...base, dependencyEvidence:{...completeEvidenceFixture, issues:issueProxy}},
+  {...base, get dependencyEvidence() { return unexpectedRead(); }},
+  Object.assign(Object.create({dependencyEvidence:completeEvidenceFixture}), base),
+];
+for (const input of malformedEvidenceCases) assert.deepEqual(classify(input), fullCandidateDecision);
+console.log('Dependency evidence boundary: ' + malformedEvidenceCases.length + ' malformed cases retained full signed fallback');
 const cases = [
  ['census',{},'full',true],['docs',{files:[{path:'docs/a.md',status:'modified'}]},'full',true],
  ['fork',{sameRepo:false},'preserve-trust-restriction'],['unknown trust',{sameRepo:undefined},'preserve-trust-restriction'],

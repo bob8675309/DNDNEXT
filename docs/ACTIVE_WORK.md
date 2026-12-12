@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, classifier evidence boundary
+
+The research classifier suppresses the source-only marker for malformed explicit dependency evidence, including inherited evidence, accessors and proxies. A synthetic complete record retains the research marker and full fallback. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test stale dependency evidence against a mismatched diff head.
+
 ## 2026-12-12 Central — Agent B Cloud, PDF evidence in classifier
 
 The research classifier consumes the actual Git-backed PDF result. PDF and docs-only cases carrying incomplete evidence retain the full recommendation without a source-only candidate marker. The docs control without supplied evidence retains its research marker, and the fork case preserves the trust restriction. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

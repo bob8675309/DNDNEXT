@@ -2522,3 +2522,11 @@ The research classifier consumes the actual Git-backed PDF result. PDF and docs-
 Next bounded task is to test malformed and ambiguous dependency evidence passed to the classifier.
 
 Base f7c2940b41ec41cbfd2842dd029b9e4c0cf967c6.
+
+## 2026-12-12 Central — Agent B Cloud, classifier evidence boundary
+
+The research classifier suppresses the source-only marker for malformed explicit dependency evidence, including inherited evidence, accessors and proxies. A synthetic complete record retains the research marker and full fallback. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test stale dependency evidence against a mismatched diff head.
+
+Base ac616b753de3337936f0f86b9610b588421c6a76.
