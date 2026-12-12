@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `34e4b9bb42194f4c6d4250debf4b58ece1b02fda` |
+| Exact source commit represented by this archive snapshot | `522f753e9a947b98a1ca9f9b7add8fa094a169b1` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve turn transition reaction reset |
+| Last source commit title | test(spell): preserve single-participant wrap expiry boundary |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
