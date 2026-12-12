@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `d8968db068e3943622c2b5bff40f20d70a140b30` |
+| Exact source commit represented by this archive snapshot | `34e4b9bb42194f4c6d4250debf4b58ece1b02fda` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve target-turn expiry trigger binding |
+| Last source commit title | test(spell): preserve turn transition reaction reset |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
