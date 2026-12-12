@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C Healing Word slot-per-turn guard.** The original and archived guard bodies match. Next, trace how the archived spell-cast log records the slot level consumed by this guard.
+
 > **December 12, 2026 Central | Agent C Healing Word slot-pool selection.** Original and archived Healing Word require exactly one eligible pool before healing. Next, trace the archived one-slot-per-turn check for Healing Word.
 
 > **December 12, 2026 Central | Agent C Cure Wounds slot-pool selection.** The archived caller requires exactly one eligible pool at the requested level. Next, compare the equivalent Healing Word slot-pool guard.

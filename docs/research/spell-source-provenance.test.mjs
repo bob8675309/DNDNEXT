@@ -1487,3 +1487,14 @@ test('original and archived Healing Word reject missing or ambiguous slot pools 
     assert.ok(selection && healing >= selection.index + selection[0].length, path);
   }
 });
+
+test('archived Healing Word retains the original slot-per-turn guard body and calls it before spending', () => {
+  const original = readFileSync(new URL('../../sql/20260730_03_tactical_healing_word.sql', import.meta.url), 'utf8');
+  const archived = readFileSync(new URL('../../scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql', import.meta.url), 'utf8');
+  const definition = /create or replace function private\.encounter_enforce_spell_slot_cast_turn_v1\([^$]+(\$(?:function)?\$)([\s\S]*?)\1;/i;
+  const originalGuard = original.match(definition);
+  const archivedGuard = archived.match(definition);
+  assert.ok(originalGuard && archivedGuard, 'Expected both slot-per-turn guard definitions');
+  assert.equal(archivedGuard[2].trim(), originalGuard[2].trim());
+  assert.match(archived, /perform private\.encounter_enforce_spell_slot_cast_turn_v1\(v_c\.id,v_assignment\.id,p_request_id\);\s*select count\(\*\) into v_slot_count/);
+});

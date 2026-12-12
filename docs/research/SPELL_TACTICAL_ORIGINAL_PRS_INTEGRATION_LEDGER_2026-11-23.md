@@ -558,3 +558,7 @@ Archived Cure Wounds (blob `47f7053a16a756d054feb6772027e311963001ff`) counts ro
 ### Healing Word slot-pool selection
 
 The original Healing Word migration (blob `9493093d49324b51557214efd29f6732c3b0d625`) and archived v13 dispatcher (blob `81fe579c2053725cc6526538a7c46d81c2c98a7f`) share the same slot-pool guard as archived Cure Wounds. They require exactly one positive-balance row for the caster at the requested slot level and use the same filters for the locked selection. The offline check pins this before healing. Signed verification of the multiple-pool rejection and unchanged Bonus Action remains open.
+
+### Healing Word slot-per-turn guard continuity
+
+The executable guard body in the original Healing Word migration (blob `9493093d49324b51557214efd29f6732c3b0d625`) matches the archived body in blob `81fe579c2053725cc6526538a7c46d81c2c98a7f` after removing the outer dollar-quote delimiters and trimming the body. Archived v13 invokes it before counting eligible slots. The offline comparison preserves source continuity. Signed verification of a second, distinct slotted cast rejected on the same turn remains open in this review.

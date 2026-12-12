@@ -1157,3 +1157,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `12489f16650423dd4211b992e5108c8f229b8c7d`. Prior docs, source contract, and preservation checks passed in runs 48992936034, 48992935980, and 48992936005.
 - Pinned the matching Healing Word slot count and lock predicates and their order before healing. Node.js v22.23.5 passed 103 offline tests. Signed multiple-pool rejection remains open. Exact-head CI is pending at commit time.
 - Next, trace the archived one-slot-per-turn check for Healing Word.
+
+## December 12, 2026 Central | Agent C Healing Word slot-per-turn guard
+
+- Started at `25e157b55ac0f43f9616be62ff4007eab8f09229`. Prior docs, source contract, and preservation checks passed in runs 48999657729, 48999657778, and 48999657723.
+- Compared the original and archived guard bodies and pinned the archived call order. Node.js v22.23.5 passed 104 offline tests. Signed second-cast verification remains open. Exact-head CI is pending at commit time.
+- Next, trace how the archived spell-cast log records the slot level consumed by this guard.
