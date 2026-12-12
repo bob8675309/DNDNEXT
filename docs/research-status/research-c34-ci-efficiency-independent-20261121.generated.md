@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `c4485befdc02cef0abecc8e7ca1289d5db08d4b2` |
+| Exact source commit represented by this archive snapshot | `bad95c497416361b845bd28553fb40fd8b07a914` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): audit held PDF standard font inputs |
+| Last source commit title | test(ci): record held PDF runner font evidence limits |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
