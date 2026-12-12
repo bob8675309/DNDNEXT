@@ -2546,3 +2546,11 @@ The Git-backed dependency adapter returns commit and tree identities after it ve
 Next bounded task is to test stale adapter output against a newer diff head in the end-to-end fixture.
 
 Base 2d3c902f924d9f6811be060a9bacf8331a08d8b8.
+
+## 2026-12-12 Central — Agent B Cloud, stale adapter evidence regression
+
+The end-to-end fixture passes validated adapter evidence from a parent commit into a classifier event for its child. Both commits share the same Git tree. The classifier suppresses the source-only marker even when the fixture supplies a synthetic closure flag. The matching-head control still shows the research marker and recommends full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test evidence reuse across distinct Git trees holding identical reviewed dependency blobs.
+
+Base 2e50a431b8934d572b9357f952c361c8febfe305.

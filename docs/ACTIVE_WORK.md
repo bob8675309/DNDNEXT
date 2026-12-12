@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, stale adapter evidence regression
+
+The end-to-end fixture passes validated adapter evidence from a parent commit into a classifier event for its child. Both commits share the same Git tree. The classifier suppresses the source-only marker even when the fixture supplies a synthetic closure flag. The matching-head control still shows the research marker and recommends full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test evidence reuse across distinct Git trees holding identical reviewed dependency blobs.
+
 ## 2026-12-12 Central — Agent B Cloud, validated adapter revision identities
 
 The Git-backed dependency adapter returns commit and tree identities after it verifies their relation and reads the pinned tree. Missing and mismatched objects leave both fields absent. The PDF regression passes the resulting identities directly to the classifier and exercises fallback even when the revisions match. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

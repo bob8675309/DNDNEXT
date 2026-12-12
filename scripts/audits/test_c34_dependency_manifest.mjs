@@ -277,6 +277,28 @@ try {
   assert.equal(positive.commit, head);
   assert.equal(positive.tree, tree);
   assert.deepEqual(positive.nodes, records);
+  // Use real fixture object identities. Set closure only on the synthetic
+  // control so the revision check is the deciding condition.
+  const { classify, blob: classifierBlob, job: classifierJob } = await import('./test_c34_ci_filter_current_independent.mjs');
+  const docsEvent = {
+    event: 'pull_request', sameRepo: true, attempt: 1, cancelled: false,
+    forcePush: false, baseStable: true, complete: true, workflowBlob: classifierBlob,
+    total: 1, files: [{ path: 'docs/a.md', status: 'modified' }],
+    head, headTree: tree,
+  };
+  const staleEvidence = readDependencyEvidence({ ...evidence, commit: base });
+  assert.equal(staleEvidence.inventoryValid, true);
+  assert.equal(staleEvidence.commit, base);
+  assert.equal(staleEvidence.tree, tree);
+  assert.notEqual(base, head);
+  const fullDecision = { recommendation: 'full', signedAcceptance: false, job: classifierJob, eligible: true };
+  assert.deepEqual(classify({ ...docsEvent, dependencyEvidence: { ...positive, closureProven: true } }),
+    { ...fullDecision, sourceOnlyCandidate: true });
+  assert.deepEqual(classify({ ...docsEvent, dependencyEvidence: staleEvidence }), fullDecision);
+  assert.deepEqual(classify({ ...docsEvent, dependencyEvidence: { ...staleEvidence, closureProven: true } }),
+    fullDecision);
+  console.log('Adapter-to-classifier revision regression: prior commit rejected even with identical tree');
+
   const cases = [
     [{ ...evidence, commit: '0'.repeat(40) }, 'missing-or-unreadable-object'],
     [{ ...evidence, tree: '0'.repeat(40) }, 'tree-mismatch'],
