@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C target-turn expiry binding.** The original and archived triggers both require an active participant change. Next, trace how the original turn transition updates that participant and resets reaction availability.
+
 > **December 12, 2026 Central | Agent C active suppression lookup.** The original lookup requires participant, normalized key, and positive duration. Next, trace the original target-turn final-tick deletion that clears suppression.
 
 > **December 12, 2026 Central | Agent C suppression after a window opens.** The archived attack path checks current suppression before spending the reaction or resolving the window. Next, trace how the original timed-effect lookup distinguishes active suppression from an exhausted row.

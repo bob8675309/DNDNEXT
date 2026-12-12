@@ -502,3 +502,7 @@ The archived resolver (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) calls th
 ### Active suppression lookup
 
 The original lookup (blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723`) requires a matching participant, a trimmed and lowercased effect key, and a positive remaining-turn count. The same migration's table constraint disallows zero-turn rows. The offline test pins both rules. The relevant signed runtime gap is a lookup after the final-tick row is deleted, with an active suppression row on a different participant as a control.
+
+### Target-turn expiry trigger binding
+
+The original Shocking Grasp migration (blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723`) and the archived trigger fixture (blob `0ba767d67b2ff08e1e0046cdd7b803471ba2a419`) share the same trigger binding. An update must change the active participant to invoke the turn-start helper. The original function deletes final-tick effects by row ID for the incoming participant. The later archived function explicitly selects target-turn effects in that branch because it also handles source-turn effects. The offline check pins the binding in both versions and the original deletion. An end-to-end signed check restoring opportunity attack eligibility after this deletion remains open.

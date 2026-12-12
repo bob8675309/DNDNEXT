@@ -1343,3 +1343,19 @@ test('the original suppression lookup requires the requested participant, normal
   assert.match(lookup[1], /^\s*select exists\(\s*select 1\s+from public\.encounter_timed_effects e\s+where e\.participant_id=p_participant_id\s+and e\.effect_key=lower\(btrim\(coalesce\(p_effect_key,''\)\)\)\s+and e\.remaining_target_turn_starts>0\s*\);\s*$/);
   assert.match(source, /remaining_target_turn_starts integer not null default 1 check \(remaining_target_turn_starts > 0\)/);
 });
+
+test('target-turn expiry stays bound to changes of the encounter active participant', () => {
+  const original = readFileSync(
+    new URL('../../sql/20260728_05_tactical_shocking_grasp.sql', import.meta.url), 'utf8'
+  );
+  const archived = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_expiry_live_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  const binding = /create trigger encounter_timed_effects_turn_start_expiry\s+after update of active_participant_id on public\.encounters\s+for each row\s+when \(\(?old\.active_participant_id is distinct from new\.active_participant_id\)?\)\s+execute function private\.expire_encounter_timed_effects_on_turn_start_v1\(\);/i;
+  assert.match(original, binding);
+  assert.match(archived, binding);
+
+  const originalFinalTick = original.match(/for v_fx in\s+select \* from public\.encounter_timed_effects\s+where encounter_id=new\.id\s+and participant_id=new\.active_participant_id\s+and remaining_target_turn_starts=1\s+for update\s+loop([\s\S]*?)end loop;/);
+  assert.ok(originalFinalTick, 'Expected final-tick effects on the incoming participant');
+  assert.match(originalFinalTick[1], /delete from public\.encounter_timed_effects where id=v_fx\.id;/);
+});
