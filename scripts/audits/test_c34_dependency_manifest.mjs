@@ -1392,6 +1392,18 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  assert.deepEqual(pdfCommands.slice(popplerInstall + 1, popplerInstall + 3),
    ['command -v pdftotext', 'command -v pdftoppm']);
  console.log('Pinned held PDF check: Poppler executable names traced from workflow to script');
+ const verifyPdfRunnerFontEvidence = (workflowSource, renderCommands) => {
+   assert.deepEqual([...workflowSource.matchAll(/^    runs-on: (.+)$/gm)].map(match => match[1]), ['ubuntu-latest']);
+   assert.deepEqual(renderCommands.filter(line => /\b(?:poppler-utils|pdftoppm|pdftotext|pdffonts|fc-match|fc-list)\b/.test(line)),
+     ['sudo apt-get install -y -qq poppler-utils', 'command -v pdftotext', 'command -v pdftoppm']);
+   assert.match(workflowSource, /^          name: c34-t20-held345-synthetic-pdf-page-previews\n          path: \$\{\{ runner\.temp \}\}\/c34-t20-npc-pdf\/$/m);
+ };
+ verifyPdfRunnerFontEvidence(workflow, pdfCommands);
+ assert.throws(() => verifyPdfRunnerFontEvidence(workflow, [...pdfCommands, 'pdffonts -subst generated.pdf']),
+   { code: 'ERR_ASSERTION' });
+ assert.throws(() => verifyPdfRunnerFontEvidence(workflow.replace('runs-on: ubuntu-latest', 'runs-on: ubuntu-24.04'), pdfCommands),
+   { code: 'ERR_ASSERTION' });
+ console.log('Held PDF runner font evidence: floating runner and Poppler install, previews retained, substitution unresolved');
  const pdfTemplatePath = 'public/forms/5E_CharacterSheet_Fillable.pdf';
  // The held checkout's template blob matches the binary in the historical tree.
  const pdfTemplateBytes = execFileSync('git', ['show', commit + ':' + pdfTemplatePath]);

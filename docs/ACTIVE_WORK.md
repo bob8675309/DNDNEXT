@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, held PDF runner font evidence
+
+The pinned workflow declares ubuntu-latest and installs unversioned Poppler. The PDF step checks executable presence and the workflow uploads synthetic PDFs and previews. The audit preserves these source facts and rejects changes to the runner label or font diagnostic commands. Local pdffonts -subst mapped the template's unembedded Interstate-Light to Noto Sans Regular in this Cloud instance. Historical substitution, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to audit whether PDF evidence can ever satisfy the dependency closure rules in the research classifier.
+
 ## 2026-12-12 Central — Agent B Cloud, held PDF font inputs
 
 The exact held module uses pdf-lib standard Helvetica and HelveticaBold. Offline CI exercises a synthetic positive and rejects substituted font bytes. The opt-in local run verified the exact module blob and font calls. Local pdffonts identified an unembedded Interstate-Light entry in the pinned template, so historical Poppler substitution remains unresolved along with runtime closure and required-status policy (HTTP 403). Full signed validation remains the fallback with `bypassAuthorized=false`.

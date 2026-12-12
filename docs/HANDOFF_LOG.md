@@ -2490,3 +2490,11 @@ The exact held module uses pdf-lib standard Helvetica and HelveticaBold. Offline
 Next bounded task is to identify what the pinned workflow records about Poppler's runner font substitution.
 
 Base 360cdfffd7c37350eb6df52fb30089cc49548cce.
+
+## 2026-12-12 Central — Agent B Cloud, held PDF runner font evidence
+
+The pinned workflow declares ubuntu-latest and installs unversioned Poppler. The PDF step checks executable presence and the workflow uploads synthetic PDFs and previews. The audit preserves these source facts and rejects changes to the runner label or font diagnostic commands. Local pdffonts -subst mapped the template's unembedded Interstate-Light to Noto Sans Regular in this Cloud instance. Historical substitution, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to audit whether PDF evidence can ever satisfy the dependency closure rules in the research classifier.
+
+Base c4485befdc02cef0abecc8e7ca1289d5db08d4b2.
