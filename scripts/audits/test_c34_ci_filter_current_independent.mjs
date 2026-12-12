@@ -26,6 +26,27 @@ export function classify(e = {}) {
 const base = {event:'pull_request',sameRepo:true,attempt:1,cancelled:false,
  forcePush:false,baseStable:true,complete:true,workflowBlob:blob,total:1,
  files:[{path:census,status:'modified'}]};
+// The PDF inventory identifies committed inputs, while Poppler and font substitution
+// still depend on the historical runner. A complete diff cannot establish those inputs.
+const pdfDependencyEvidence = {
+  closureProven: false, bypassAuthorized: false,
+  unresolved: ['poppler-runtime', 'runner-font-substitution'],
+};
+const pdfPaths = [
+  'scripts/browser/verify_c33_npc_pdf_visual.mjs',
+  'utils/officialCharacterSheetPdf.js',
+  'public/forms/5E_CharacterSheet_Fillable.pdf',
+];
+const pdfCases = pdfPaths.map(path => [path, [{path, status:'modified'}]]);
+pdfCases.push(['docs and PDF template', [
+  {path:'docs/a.md', status:'modified'},
+  {path:pdfPaths[2], status:'modified'},
+]]);
+for (const [name, files] of pdfCases) {
+  assert.deepEqual(classify({...base, files, total:files.length, dependencyEvidence:pdfDependencyEvidence}),
+    {recommendation:'full', signedAcceptance:false, job, eligible:true}, name);
+}
+console.log('Incomplete PDF dependency evidence: ' + pdfCases.length + ' diffs retained full signed fallback');
 const cases = [
  ['census',{},'full',true],['docs',{files:[{path:'docs/a.md',status:'modified'}]},'full',true],
  ['fork',{sameRepo:false},'preserve-trust-restriction'],['unknown trust',{sameRepo:undefined},'preserve-trust-restriction'],

@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, PDF dependency fallback
+
+The research classifier regression covers the PDF visual script, PDF generator, binary template and mixed docs/template diffs. Each trusted complete diff keeps the full recommendation and leaves signed acceptance false. Poppler runtime and historical font substitution remain unresolved. Required-status policy remains unknown after HTTP 403. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to bind the observed PDF source inventory and unresolved runner inputs to the Git-backed dependency adapter.
+
 ## 2026-12-12 Central — Agent B Cloud, held PDF runner font evidence
 
 The pinned workflow declares ubuntu-latest and installs unversioned Poppler. The PDF step checks executable presence and the workflow uploads synthetic PDFs and previews. The audit preserves these source facts and rejects changes to the runner label or font diagnostic commands. Local pdffonts -subst mapped the template's unembedded Interstate-Light to Noto Sans Regular in this Cloud instance. Historical substitution, runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

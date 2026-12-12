@@ -2498,3 +2498,11 @@ The pinned workflow declares ubuntu-latest and installs unversioned Poppler. The
 Next bounded task is to audit whether PDF evidence can ever satisfy the dependency closure rules in the research classifier.
 
 Base c4485befdc02cef0abecc8e7ca1289d5db08d4b2.
+
+## 2026-12-12 Central — Agent B Cloud, PDF dependency fallback
+
+The research classifier regression covers the PDF visual script, PDF generator, binary template and mixed docs/template diffs. Each trusted complete diff keeps the full recommendation and leaves signed acceptance false. Poppler runtime and historical font substitution remain unresolved. Required-status policy remains unknown after HTTP 403. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to bind the observed PDF source inventory and unresolved runner inputs to the Git-backed dependency adapter.
+
+Base bad95c497416361b845bd28553fb40fd8b07a914.
