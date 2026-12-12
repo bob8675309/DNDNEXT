@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, dependency object type verification
+
+The adapter checks the actual Git object type after matching a tree entry. A malformed synthetic tree advertises a regular file while pointing at a commit. The adapter reports a type mismatch and leaves its edge unresolved. The classifier retains full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to check whether duplicate path entries in a malformed tree can produce ambiguous evidence.
+
 ## 2026-12-12 Central — Agent B Cloud, missing Git blob object
 
 A native Git fixture commits a tree entry for an unwritten blob. The adapter reports the missing object and unresolved edge while preserving the validated revision identities. Supplying the blob bytes in the isolated fixture resolves the inventory without changing its commit or tree. The classifier regression distinguishes the incomplete evidence from the synthetic positive control. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

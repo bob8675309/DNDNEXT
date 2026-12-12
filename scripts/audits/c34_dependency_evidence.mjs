@@ -62,7 +62,11 @@ export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
       continue;
     }
     try {
-      git(['cat-file', '-e', blob]);
+      const type = git(['cat-file', '-t', blob]).trim();
+      if (type !== 'blob') {
+        issues.push({ kind: 'object-type-mismatch', path, object: blob, type });
+        continue;
+      }
     } catch {
       issues.push({ kind: 'missing-or-unreadable-object', path, object: blob });
       continue;

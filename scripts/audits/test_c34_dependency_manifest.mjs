@@ -425,6 +425,30 @@ try {
   assert.deepEqual(classify({ ...objectEvent, dependencyEvidence: { ...completeObjects, closureProven: true } }),
     { ...fullDecision, sourceOnlyCandidate: true });
   console.log('Adapter-to-classifier object regression: matched tree path reports absent blob until bytes are supplied');
+  // Build a malformed tree only inside the temporary Git oracle.
+  // Its regular-file mode advertises a blob, but the object is a commit.
+  const typeMismatchTarget = { ...absentTarget, blob: objectHead };
+  const typeMismatchRecords = [objectRoot, typeMismatchTarget];
+  const malformedTreeBytes = Buffer.concat(typeMismatchRecords
+    .sort((left, right) => Buffer.compare(Buffer.from(left.path), Buffer.from(right.path)))
+    .flatMap(({ mode, path, blob }) => [Buffer.from(mode + ' ' + path + '\0'), Buffer.from(blob, 'hex')]));
+  const malformedTree = git(['hash-object', '-w', '--literally', '-t', 'tree', '--stdin'], malformedTreeBytes).trim();
+  const malformedHead = git(['commit-tree', malformedTree, '-p', objectHead], 'malformed object type fixture\n').trim();
+  assert.ok(git(['ls-tree', malformedTree, '--', typeMismatchTarget.path])
+    .includes('100644 blob ' + objectHead + '\t' + typeMismatchTarget.path));
+  const typeMismatchEvidence = readDependencyEvidence({
+    ...objectEvidenceInput, commit: malformedHead, tree: malformedTree, records: typeMismatchRecords,
+  });
+  assert.equal(typeMismatchEvidence.inventoryValid, false);
+  assert.deepEqual(typeMismatchEvidence.issues, [
+    { kind: 'object-type-mismatch', path: typeMismatchTarget.path, object: objectHead, type: 'commit' },
+    { kind: 'missing-edge-target', path: objectRoot.path, target: typeMismatchTarget.path },
+  ]);
+  assert.deepEqual(classify({
+    ...objectEvent, head: malformedHead, headTree: malformedTree,
+    dependencyEvidence: { ...typeMismatchEvidence, closureProven: true },
+  }), fullDecision);
+  console.log('Adapter-to-classifier type regression: file-mode tree entry cannot certify a commit as a blob');
   git(['read-tree', tree]);
   console.log('Adapter-to-classifier tree regression: identical reviewed blobs do not rebind prior evidence');
 

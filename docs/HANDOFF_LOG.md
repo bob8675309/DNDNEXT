@@ -2594,3 +2594,11 @@ A native Git fixture commits a tree entry for an unwritten blob. The adapter rep
 Next bounded task is to test malformed Git tree entries whose recorded type disagrees with the actual object type.
 
 Base 7ea580030eaea95f24ee6357c87d85f9d964cf26.
+
+## 2026-12-12 Central — Agent B Cloud, dependency object type verification
+
+The adapter checks the actual Git object type after matching a tree entry. A malformed synthetic tree advertises a regular file while pointing at a commit. The adapter reports a type mismatch and leaves its edge unresolved. The classifier retains full validation. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to check whether duplicate path entries in a malformed tree can produce ambiguous evidence.
+
+Base 9fcc0d1c0b806a9e4776d4056b5f5f22ae0e7b04.
