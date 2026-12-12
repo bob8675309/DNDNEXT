@@ -1324,3 +1324,12 @@ test('the archived movement path excludes suppressed reactors through zero threa
   assert.match(reach[0], /if private\.encounter_has_timed_effect_v1\(v_p\.id,'opportunity_attack_suppressed'\) then return 0; end if;\s*for v_row/);
   assert.match(move, /v_reach:=public\.encounter_threat_reach_ft_internal_v1\(v_reactor\.id\);[^\n]+\n\s*if v_reach>0 and v_from_dist<=v_reach and v_to_dist>v_reach then[\s\S]*?insert into public\.encounter_reaction_windows\(/);
 });
+
+test('the archived resolver checks attack suppression before resolving a pending window', () => {
+  const fixtures = new URL('../../scripts/fixtures/', import.meta.url);
+  const resolve = readFileSync(new URL('p1_3_turn_move_reaction_live_pg17.sql', fixtures), 'utf8');
+  const attack = readFileSync(new URL('p1_3_reaction_attack_damage_live_pg17.sql', fixtures), 'utf8');
+  assert.match(resolve, /if p_choice='attack' then\s*v_attack:=public\.encounter_opportunity_attack_internal_v1\(v_r\.id,v_m\.id,p_inventory_item_id\);\s*end if;\s*v_result:=[^;]+;\s*update public\.encounter_reaction_windows set status='resolved'/);
+  assert.match(attack, /if private\.encounter_has_timed_effect_v1\(v_r\.id,'opportunity_attack_suppressed'\) then raise exception 'Opportunity attacks are suppressed until this participant''s next turn starts'; end if;/);
+  assert.match(attack, /'Opportunity attacks are suppressed until this participant''s next turn starts';[\s\S]*?update public\.encounter_participants set reaction_available=false/);
+});

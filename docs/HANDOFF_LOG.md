@@ -1061,3 +1061,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `639958ce5be53b4bd77fa2c076c7c6f9993ddc5c`. Prior docs, source contract, and preservation checks passed in runs 48900291515, 48900291558, and 48900291530.
 - Pinned the zero-reach handoff to the movement window condition. Node.js v22.23.5 passed 89 offline tests. The fixed-reach guarded fixture leaves suppression unverified at runtime. Exact-head CI is pending at commit time.
 - Next, check how the original resolver handles suppression after a window already exists.
+
+## December 12, 2026 Central | Agent C suppression after a window opens
+
+- Started at `1c622883edcfa600bf3e4dcf43a9a48b4abb60a4`. Prior docs, source contract, and preservation checks passed in runs 48908067665, 48908067662, and 48908067804.
+- Pinned the attack helper call and suppression check before reaction spend and window resolution. Node.js v22.23.5 passed 90 offline tests. Signed late-suppression coverage remains open. Exact-head CI is pending at commit time.
+- Next, trace how the original timed-effect lookup distinguishes active suppression from an exhausted row.

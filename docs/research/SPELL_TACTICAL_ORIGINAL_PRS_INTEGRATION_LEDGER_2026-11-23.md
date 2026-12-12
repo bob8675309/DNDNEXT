@@ -494,3 +494,7 @@ The original Shocking Grasp migration shares blob `c2a56bdd7e0d6626dec0c16adb626
 ### Shocking Grasp and opportunity attack offers
 
 The original threat reach helper in blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723` returns zero for a suppressed reactor before evaluating equipment. The archived movement function in blob `a68db51080e97da134b1985fb2a14b03323ad94d` requires positive threat reach before it can open a reaction window when the mover leaves reach. The offline test pins this handoff. The guarded movement fixture supplies a fixed five-foot reach, so it leaves this suppression case unverified at runtime.
+
+### Suppression after a reaction window opens
+
+The archived resolver (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) calls the attack helper only for the attack choice and before marking the window resolved. The archived attack helper (blob `f70585c121d55211945e42034d60d623f610a699`) checks the reactor's current suppression and raises before spending the reaction. The offline check pins this ordering. The guarded movement fixture exercises pass rather than the actual attack helper. A signed case applying suppression between window creation and resolution remains open.
