@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `8a0e2f46a1fbfc28ed89d71bb52582cd859c51ae` |
+| Exact source commit represented by this archive snapshot | `2d3c902f924d9f6811be060a9bacf8331a08d8b8` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject ambiguous classifier dependency evidence |
+| Last source commit title | test(ci): bind classifier dependency evidence to diff revision |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
