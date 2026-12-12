@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `3440659deaa05c18afb280236da5f1cd53b602d4` |
+| Exact source commit represented by this archive snapshot | `08fa722e0da33762d38f217b7b12a2099af6f15e` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve end-turn replay effect boundary |
+| Last source commit title | test(spell): preserve turn-end expiry log attribution |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
