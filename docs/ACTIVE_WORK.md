@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, PDF dependency adapter
+
+The Git-backed adapter binds eight matching PDF input records to the historical tree and reports unresolved Poppler runtime, runner font substitution, generated output and the held generator edge. A regression rejects presenting the held generator's blob as a member of the historical tree. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test how the research classifier consumes the adapter's PDF evidence result.
+
 ## 2026-12-12 Central — Agent B Cloud, PDF dependency fallback
 
 The research classifier regression covers the PDF visual script, PDF generator, binary template and mixed docs/template diffs. Each trusted complete diff keeps the full recommendation and leaves signed acceptance false. Poppler runtime and historical font substitution remain unresolved. Required-status policy remains unknown after HTTP 403. Full signed validation remains the fallback with `bypassAuthorized=false`.

@@ -2506,3 +2506,11 @@ The research classifier regression covers the PDF visual script, PDF generator, 
 Next bounded task is to bind the observed PDF source inventory and unresolved runner inputs to the Git-backed dependency adapter.
 
 Base bad95c497416361b845bd28553fb40fd8b07a914.
+
+## 2026-12-12 Central — Agent B Cloud, PDF dependency adapter
+
+The Git-backed adapter binds eight matching PDF input records to the historical tree and reports unresolved Poppler runtime, runner font substitution, generated output and the held generator edge. A regression rejects presenting the held generator's blob as a member of the historical tree. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test how the research classifier consumes the adapter's PDF evidence result.
+
+Base 9a00d0dad3df32dd236a07aed6617e573ed644c1.

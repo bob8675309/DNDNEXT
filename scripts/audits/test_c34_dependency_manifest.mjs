@@ -1427,6 +1427,57 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
  wrongPdfDirectory[pdfInvocation - 2] = wrongPdfDirectory[pdfInvocation - 2].replace('cd held345', 'cd .');
  assert.throws(() => verifyPdfWorkingDirectory(wrongPdfDirectory), { code: 'ERR_ASSERTION' });
  console.log('Held PDF filesystem: pinned binary template, held checkout working directory and generated JPEG read traced');
+ // Bind only matching objects to the historical tree. The held generator
+ // differs from the generator at this path in that tree.
+ const preservedPdfScript = 'scripts/integration/c34/preserved/held345/' + pdfScript;
+ const heldGeneratorPath = 'utils/officialCharacterSheetPdf.js';
+ const pdfEvidenceRecords = [
+   [preservedPdfScript, pdfBlob, [printableSheetPath, heldGeneratorPath, pdfTemplatePath, 'package-lock.json']],
+   [printableSheetPath, 'adbb1ca2a5482622711f0ec5601d42cd0d8bd7ae', printableSheetTargets.map(([path]) => path)],
+   [rulesPath, rulesBlob, []],
+   [actionsPath, actionsBlob, [proficiencyPath]],
+   [proficiencyPath, '73bdd10cbeee359e1bc68d77bf0f79074ce0f0cc', []],
+   [heldPlayerTextPath, heldPlayerTextBlob, []],
+   [pdfTemplatePath, '0c5646e4af9d544ca8bdf906af611f708ed583ce', []],
+   ['package-lock.json', '5eebe9b6be13f233a7d8c6311ed6e55aec57fa7a', []],
+ ].map(([path, blob, edges]) => ({
+   path, blob, mode: '100644', edges, reviewed: true,
+   unresolved: path === preservedPdfScript ? ['poppler-runtime', 'runner-font-substitution'] : [],
+   dynamicUnknown: false,
+   generatedUnknown: path === preservedPdfScript,
+ }));
+ const pdfEvidenceInput = {
+   commit, tree: '01e744bb948add770161babc1c3bd40ca52dfffb',
+   roots: [preservedPdfScript], records: pdfEvidenceRecords,
+ };
+ const pdfEvidence = readDependencyEvidence(pdfEvidenceInput);
+ const { nodes: pdfNodes, ...pdfOutcome } = pdfEvidence;
+ assert.equal(pdfNodes.length, pdfEvidenceRecords.length);
+ assert.deepEqual(pdfOutcome, {
+   inventoryValid: false,
+   issues: [
+     { kind: 'unresolved-import', path: preservedPdfScript, detail: 'poppler-runtime' },
+     { kind: 'unresolved-import', path: preservedPdfScript, detail: 'runner-font-substitution' },
+     { kind: 'generated-dependency', path: preservedPdfScript },
+     { kind: 'missing-edge-target', path: preservedPdfScript, target: heldGeneratorPath },
+   ],
+   closureProven: false, bypassAuthorized: false, recommendation: 'full',
+ });
+ const wrongTreeGenerator = readDependencyEvidence({
+   ...pdfEvidenceInput,
+   records: [...pdfEvidenceRecords, {
+     path: heldGeneratorPath, blob: heldPdfModuleBlob, mode: '100644',
+     edges: [heldPlayerTextPath], reviewed: true, unresolved: [],
+     dynamicUnknown: false, generatedUnknown: false,
+   }],
+ });
+ assert.deepEqual(wrongTreeGenerator.issues, [
+   ...pdfOutcome.issues.slice(0, -1),
+   { kind: 'path-pin-mismatch', path: heldGeneratorPath },
+   pdfOutcome.issues.at(-1),
+ ]);
+ assert.equal(wrongTreeGenerator.bypassAuthorized, false);
+ console.log('Held PDF dependency adapter: eight Git records bound, runner evidence and generator edge unresolved');
  const dependency = '@supabase/supabase-js';
  const packagePath = 'node_modules/' + dependency;
  const matchesForgePackage = lock => lock.lockfileVersion === 3 &&
