@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-12T18:00:39Z | agent/owner-workstation-docs-20261212 (bc3d535818b204ae725b5534e95fae1f851e4677) | 45892492da7ffde91ef573a5c04defaa56e34043 |
+| 2026-12-12T18:24:36Z | research/c34-ci-efficiency-independent-20261121 (199367ccede7c5b7988cd11256aeb63066829ef7) | 45892492da7ffde91ef573a5c04defaa56e34043 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
