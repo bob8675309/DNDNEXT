@@ -538,3 +538,7 @@ The original healing helper (blob `dee0539d8f5401af0ed8cdb08891a1db135db1cb`) re
 ### Healing prevention attribution in spell results
 
 The original healing helper (blob `dee0539d8f5401af0ed8cdb08891a1db135db1cb`) identifies the blocking effect row, its key, and its source participant in the prevented result. Archived Cure Wounds and Healing Word callers (blobs `47f7053a16a756d054feb6772027e311963001ff` and `81fe579c2053725cc6526538a7c46d81c2c98a7f`) embed the helper result directly as `healing`. The offline check pins the field mapping and handoff. Signed verification of the nested attribution remains open.
+
+### Healing prevention attribution in spell-cast logs
+
+Archived Cure Wounds and Healing Word (blobs `47f7053a16a756d054feb6772027e311963001ff` and `81fe579c2053725cc6526538a7c46d81c2c98a7f`) use the healer as the spell-cast event actor and the recipient as target. Both pass the spell result as event detail, preserving the Chill Touch source inside the nested healing record. The offline check pins the handoff. Signed verification of a logged healing block with a third participant as the effect source remains open.

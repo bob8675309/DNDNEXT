@@ -1127,3 +1127,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `72072bbeeb28794414815bb42528a242cc37363b`. Prior docs, source contract, and preservation checks passed in runs 48965324977, 48965324907, and 48965324935.
 - Pinned the original attribution fields and the two archived healing callers. Node.js v22.23.5 passed 100 offline tests. Signed nested attribution remains open. Exact-head CI is pending at commit time.
 - Next, compare the archived callers’ spell-cast log detail with that nested result.
+
+## December 12, 2026 Central | Agent C healing prevention in spell-cast logs
+
+- Started at `2784ad012e7332f95c2fa4b5f190c022a0c4aeb4`. Prior docs, source contract, and preservation checks passed in runs 48970018242, 48970018197, and 48970018225.
+- Pinned the spell-cast log actor, target, and nested healing payload. Node.js v22.23.5 passed 101 offline tests. Signed log attribution remains open. Exact-head CI is pending at commit time.
+- Next, trace field continuity between the logged result and the stored command receipt.

@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C healing prevention in spell-cast logs.** Both archived callers log the result with the healer as actor. Next, trace field continuity between the logged result and the stored command receipt.
+
 > **December 12, 2026 Central | Agent C healing prevention attribution.** Archived Cure Wounds and Healing Word preserve the helper result under healing. Next, compare the archived callers’ spell-cast log detail with that nested result.
 
 > **December 12, 2026 Central | Agent C healing after Chill Touch expiry.** The original helper restores capped healing when the active block is gone. Next, compare how the original helper and archived consumers report the prevention source.
