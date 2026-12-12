@@ -498,3 +498,7 @@ The original threat reach helper in blob `c2a56bdd7e0d6626dec0c16adb626d64075a97
 ### Suppression after a reaction window opens
 
 The archived resolver (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) calls the attack helper only for the attack choice and before marking the window resolved. The archived attack helper (blob `f70585c121d55211945e42034d60d623f610a699`) checks the reactor's current suppression and raises before spending the reaction. The offline check pins this ordering. The guarded movement fixture exercises pass rather than the actual attack helper. A signed case applying suppression between window creation and resolution remains open.
+
+### Active suppression lookup
+
+The original lookup (blob `c2a56bdd7e0d6626dec0c16adb626d64075a9723`) requires a matching participant, a trimmed and lowercased effect key, and a positive remaining-turn count. The same migration's table constraint disallows zero-turn rows. The offline test pins both rules. The relevant signed runtime gap is a lookup after the final-tick row is deleted, with an active suppression row on a different participant as a control.

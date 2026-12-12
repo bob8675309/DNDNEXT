@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C active suppression lookup.** The original lookup requires participant, normalized key, and positive duration. Next, trace the original target-turn final-tick deletion that clears suppression.
+
 > **December 12, 2026 Central | Agent C suppression after a window opens.** The archived attack path checks current suppression before spending the reaction or resolving the window. Next, trace how the original timed-effect lookup distinguishes active suppression from an exhausted row.
 
 > **December 12, 2026 Central | Agent C suppression in movement.** The archived movement function requires positive threat reach before opening a reaction window. Next, check how the original resolver handles suppression after a window already exists.

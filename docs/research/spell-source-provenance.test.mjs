@@ -1333,3 +1333,13 @@ test('the archived resolver checks attack suppression before resolving a pending
   assert.match(attack, /if private\.encounter_has_timed_effect_v1\(v_r\.id,'opportunity_attack_suppressed'\) then raise exception 'Opportunity attacks are suppressed until this participant''s next turn starts'; end if;/);
   assert.match(attack, /'Opportunity attacks are suppressed until this participant''s next turn starts';[\s\S]*?update public\.encounter_participants set reaction_available=false/);
 });
+
+test('the original suppression lookup requires the requested participant, normalized key, and positive duration', () => {
+  const source = readFileSync(
+    new URL('../../sql/20260728_05_tactical_shocking_grasp.sql', import.meta.url), 'utf8'
+  );
+  const lookup = source.match(/create or replace function private\.encounter_has_timed_effect_v1\([^$]+\$function\$([\s\S]*?)\$function\$/);
+  assert.ok(lookup, 'Expected the original timed-effect lookup');
+  assert.match(lookup[1], /^\s*select exists\(\s*select 1\s+from public\.encounter_timed_effects e\s+where e\.participant_id=p_participant_id\s+and e\.effect_key=lower\(btrim\(coalesce\(p_effect_key,''\)\)\)\s+and e\.remaining_target_turn_starts>0\s*\);\s*$/);
+  assert.match(source, /remaining_target_turn_starts integer not null default 1 check \(remaining_target_turn_starts > 0\)/);
+});

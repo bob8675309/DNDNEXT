@@ -1067,3 +1067,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `1c622883edcfa600bf3e4dcf43a9a48b4abb60a4`. Prior docs, source contract, and preservation checks passed in runs 48908067665, 48908067662, and 48908067804.
 - Pinned the attack helper call and suppression check before reaction spend and window resolution. Node.js v22.23.5 passed 90 offline tests. Signed late-suppression coverage remains open. Exact-head CI is pending at commit time.
 - Next, trace how the original timed-effect lookup distinguishes active suppression from an exhausted row.
+
+## December 12, 2026 Central | Agent C active suppression lookup
+
+- Started at `f4a1dbda0cd8ec78c9663fb51d52bc15bb7ec843`. Prior docs, source contract, and preservation checks passed in runs 48914694975, 48914695037, and 48914694993.
+- Pinned the participant and effect key predicates and positive-duration rule, including the table constraint. Node.js v22.23.5 passed 91 offline tests. Signed post-expiry lookup with a different participant as control remains open. Exact-head CI is pending at commit time.
+- Next, trace the original target-turn final-tick deletion that clears suppression.
