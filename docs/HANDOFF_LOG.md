@@ -1097,3 +1097,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `522f753e9a947b98a1ca9f9b7add8fa094a169b1`. Prior docs, source contract, and preservation checks passed in runs 48937753130, 48937753105, and 48937753112.
 - Pinned outgoing-source expiry and decrement ahead of participant selection. Node.js v22.23.5 passed 95 offline tests. Signed mixed-effect wrap remains open. Exact-head CI is pending at commit time.
 - Next, trace whether replay returns the stored end-turn result before another effect tick.
+
+## December 12, 2026 Central | Agent C end-turn replay and effect ticks
+
+- Started at `28cac44a067d0d35de0acfe681fe5ca46efa4cbc`. Prior docs, source contract, and preservation checks passed in runs 48943604688, 48943604617, and 48943604620.
+- Pinned the completed replay return before source-turn-end processing. Node.js v22.23.5 passed 96 offline tests. Signed duration and expiry event comparison remains open. Exact-head CI is pending at commit time.
+- Next, trace how the archived turn-end log attributes source and affected participant.

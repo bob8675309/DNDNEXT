@@ -518,3 +518,7 @@ The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) coun
 ### Source-turn-end effects on a single-participant wrap
 
 The archived turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) deletes final-tick source-turn-end effects for the outgoing participant and decrements longer ones before selecting the next participant. This processing still runs when selection wraps to the same participant. The offline check pins the effects' outgoing-source scope and ordering. A signed same-participant wrap with both a turn-start effect and a source-turn-end effect remains unverified.
+
+### End-turn replay and source effect ticks
+
+The archived end-turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) returns the saved result for a completed duplicate before reaching source-turn-end expiry. The successful first execution saves its result under the request ID. The offline check pins the ordering for replay of the same completed request. A signed same-request comparison of remaining duration and expiry event count remains open.

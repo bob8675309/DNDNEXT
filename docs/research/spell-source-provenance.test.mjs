@@ -1391,3 +1391,16 @@ test('archived source-turn-end effects tick before the next participant is selec
   const afterExpiry = source.slice(expiry.index + expiry[0].length);
   assert.match(afterExpiry, /^\s*update public\.encounter_timed_effects set remaining_target_turn_starts=remaining_target_turn_starts-1,[^;]+where encounter_id=v_e\.id and expiry_trigger='source_turn_end' and source_participant_id=v_p\.id and remaining_target_turn_starts>1;\s*with ordered as \(/);
 });
+
+test('the archived end-turn replay returns before ticking outgoing source effects', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const endTurn = source.match(/CREATE OR REPLACE FUNCTION public\.encounter_end_turn_v1\([^$]+\$function\$([\s\S]*?)\$function\$/);
+  assert.ok(endTurn, 'Expected the archived end-turn function');
+  const replay = endTurn[1].match(/on conflict\(request_id\) do nothing;\s*get diagnostics v_inserted=row_count;\s*if v_inserted=0 then[\s\S]*?return coalesce\(v_existing.result,jsonb_build_object\('duplicate',true\)\);\s*end if;/);
+  assert.ok(replay, 'Expected replay to return the saved result');
+  const effectTick = endTurn[1].indexOf("expiry_trigger='source_turn_end'");
+  assert.ok(effectTick >= replay.index + replay[0].length, 'Expected effect ticking after the replay return');
+  assert.match(endTurn[1], /update public\.encounter_command_requests set result=v_result where request_id=p_request_id;\s*return v_result;/);
+});

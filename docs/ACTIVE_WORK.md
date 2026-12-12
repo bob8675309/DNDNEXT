@@ -1,3 +1,5 @@
+> **December 12, 2026 Central | Agent C end-turn replay and effect ticks.** A completed duplicate returns before source-turn-end expiry. Next, trace how the archived turn-end log attributes source and affected participant.
+
 > **December 12, 2026 Central | Agent C source-turn-end effects on round wrap.** The archived handler processes outgoing-source effects before selecting the next participant. Next, trace whether replay returns the stored end-turn result before another effect tick.
 
 > **December 12, 2026 Central | Agent C single-participant round wrap.** The archived round increment can retain the active participant and skip turn-start expiry. Next, trace whether source-turn-end effects tick on that same wrap.
