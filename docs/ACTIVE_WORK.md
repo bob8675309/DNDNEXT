@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, missing base in shallow checkout
+
+A disposable depth-one Git checkout retained the exact event head and dependency evidence. The base commit was absent, and native Git could not produce the diff. The classifier preserved full signed fallback even with a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test that shallow ancestry remains insufficient for a pull request comparison when both endpoint objects exist but their common ancestor is unavailable.
+
 ## 2026-12-13 Central — Agent B Cloud, batch evidence and event commit identity
 
 Two synthetic Git commits shared exactly the trees of the respective valid controls and had different commit IDs. The classifier retained full signed fallback for both mismatched commits despite a synthetic closure claim, with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.

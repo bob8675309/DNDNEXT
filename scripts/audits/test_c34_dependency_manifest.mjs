@@ -329,6 +329,28 @@ try {
     ...currentDocsEvent,
     dependencyEvidence: { ...priorDocsEvidence, commit: currentDocsRevision.commit, closureProven: true },
   }), fullDecision);
+  const shallowDir = mkdtempSync(join(oracleDir, 'shallow-docs-'));
+  const shallowGit = args => git(['-C', shallowDir, ...args]).trim();
+  shallowGit(['init', '--quiet', '--object-format=sha1']);
+  shallowGit(['fetch', '--quiet', '--depth=1', oracleDir, currentDocsRevision.commit]);
+  shallowGit(['checkout', '--quiet', '--detach', 'FETCH_HEAD']);
+  assert.equal(shallowGit(['rev-parse', '--is-shallow-repository']), 'true');
+  assert.equal(shallowGit(['rev-parse', 'HEAD']), currentDocsRevision.commit);
+  assert.throws(() => shallowGit(['cat-file', '-e', priorDocsRevision.commit]), { status: 1 });
+  const shallowEvidence = readDependencyEvidence({ ...evidence, ...currentDocsRevision, cwd: shallowDir });
+  assert.deepEqual(shallowEvidence, currentDocsEvidence);
+  let complete = false;
+  try {
+    complete = shallowGit(['diff', '--name-status', priorDocsRevision.commit, 'HEAD']) === 'M\t' + docsPath;
+  } catch (error) {
+    assert.equal(error.status, 128);
+  }
+  assert.equal(complete, false);
+  assert.deepEqual(classify({
+    ...currentDocsEvent, complete,
+    dependencyEvidence: { ...shallowEvidence, closureProven: true },
+  }), fullDecision);
+  console.log('Shallow Git checkout: missing event base retained full fallback with valid head evidence');
   const [rootRecord, changedRecord] = records;
   const changedBlob = git(['hash-object', '-w', '--stdin'], 'updated synthetic dependency').trim();
   git(['update-index', '--index-info'], changedRecord.mode + ' ' + changedBlob + '\t' + changedRecord.path + '\n');

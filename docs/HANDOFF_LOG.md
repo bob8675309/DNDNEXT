@@ -2810,3 +2810,11 @@ Two synthetic Git commits shared exactly the trees of the respective valid contr
 Next bounded task is to test how a shallow checkout missing the event base affects the trusted diff decision.
 
 Base 2c2ed4e301f6c37ce8ecbbed7b8ad5efebe1d774.
+
+## 2026-12-13 Central — Agent B Cloud, missing base in shallow checkout
+
+A disposable depth-one Git checkout retained the exact event head and dependency evidence. The base commit was absent, and native Git could not produce the diff. The classifier preserved full signed fallback even with a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test that shallow ancestry remains insufficient for a pull request comparison when both endpoint objects exist but their common ancestor is unavailable.
+
+Base 1e877ef93f0931c77443fb7332c1f30a86d961ae.
