@@ -626,3 +626,7 @@ The original hex line helper and targeting caller (blob `711c3fee3138450b184cd95
 ### Hex line rounding ties
 
 The original hex line helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) corrects the rounded axis with the largest absolute error to keep the three cube coordinates summing to zero. On equal maximum errors, X takes precedence over Y and Z, and Y takes precedence over Z. The offline check pins that ordering and the corrected X/Z pair emitted as the axial hex. Signed verification of a line through a tied midpoint remains open.
+
+### Hex line source identity and adjacent duplicates
+
+The #309 head `a24006624380570bd693a768e97a0c689f1d42b5`, #312 head `26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254`, and research base `a356a4591181e1139f6e689ee3bbc120d9e6f93b` contain the same blob `711c3fee3138450b184cd95096138fca31de7e0e` at `sql/20260727_09_los_cover_saves_damage.sql`. The offline check pins the checked-out blob and verifies that the helper appends a corrected hex when either coordinate differs from the last emitted hex. Both coordinates are remembered only after an append. Signed runtime coverage and comparison with recovered source remain open.

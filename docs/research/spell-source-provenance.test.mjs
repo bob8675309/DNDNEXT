@@ -1647,3 +1647,16 @@ test('original hex line rounding resolves equal axis errors in x, y, z order', (
   assert.match(source, /v_dx := abs\(v_rx-v_x\); v_dy := abs\(v_ry-v_y\); v_dz := abs\(v_rz-v_z\);/);
   assert.match(source, /if v_dx>=v_dy and v_dx>=v_dz then v_rx := -v_ry-v_rz;\s*elsif v_dy>=v_dz then v_ry := -v_rx-v_rz;\s*else v_rz := -v_rx-v_ry; end if;\s*if v_last_q is distinct from v_rx or v_last_r is distinct from v_rz then\s*v_result := v_result \|\| jsonb_build_array\(jsonb_build_object\('q',v_rx,'r',v_rz\)\);/);
 });
+
+test('the shared #309 and #312 hex line migration suppresses adjacent duplicate hexes', () => {
+  const migration = readFileSync(new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + migration.length + '\0').update(migration).digest('hex');
+  assert.equal(blob, '711c3fee3138450b184cd95096138fca31de7e0e');
+
+  const source = migration.toString('utf8');
+  const start = source.indexOf('create or replace function public.encounter_hex_line_internal_v1(');
+  assert.ok(start >= 0, 'expected the historical hex line helper');
+  const body = source.slice(start).split('$function$;')[0];
+  assert.match(body, /v_last_q integer := null; v_last_r integer := null;/);
+  assert.match(body, /if v_last_q is distinct from v_rx or v_last_r is distinct from v_rz then\s*v_result := v_result \|\| jsonb_build_array\(jsonb_build_object\('q',v_rx,'r',v_rz\)\);\s*v_last_q := v_rx; v_last_r := v_rz;\s*end if;\s*end loop;\s*return v_result;/);
+});
