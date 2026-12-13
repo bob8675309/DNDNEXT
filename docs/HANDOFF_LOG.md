@@ -1229,3 +1229,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `7b47ece934253451c234e57528cae8eb24c7d18c`. Prior docs, source contract, and preservation checks passed in runs 49062987013, 49062987019, and 49062987024.
 - Pinned the adjusted AC and matching response fields. Node.js v22.23.5 passed 115 offline tests. Signed archived v11 threshold coverage remains open. Exact-head CI is pending at commit time.
 - Next, trace where the targeting helper supplies the cover bonus.
+
+## December 13, 2026 | Agent C cover bonus handoff
+
+- Started at `67e7c5cebddb9f664af74e5baab2c8d7b4e0852b`. Prior docs, source contract, and preservation checks passed in runs 49067897404, 49067897433, and 49067897407.
+- Pinned numeric cover mapping and the archived line-of-sight check. Node.js v22.23.5 passed 116 offline tests. Signed v11 coverage remains open. Exact-head CI is pending at commit time.
+- Next, trace how the helper chooses between half and three-quarters cover.

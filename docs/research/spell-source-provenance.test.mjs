@@ -1604,3 +1604,13 @@ test('archived v11 reports the cover-adjusted AC it uses for ordinary rolls', ()
   );
   assert.match(source, /v_total:=v_roll\+v_attack_bonus;\s*v_target_ac:=(coalesce\(v_t\.armor_class,10\))\+(coalesce\(\(v_targeting->>'coverAcBonus'\)::integer,0\));\s*v_crit:=v_roll=20;\s*v_hit:=case when v_roll=1 then false when v_crit then true else v_total>=v_target_ac end;[\s\S]*?'baseTargetAc',\1,'coverAcBonus',\2,'targetAc',v_target_ac,/);
 });
+
+test('original targeting supplies numeric cover and archived v11 rejects blocked line of sight', () => {
+  const targeting = readFileSync(new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url), 'utf8');
+  const cast = readFileSync(new URL('../../scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql', import.meta.url), 'utf8');
+  const helper = targeting.match(/create or replace function public\.encounter_targeting_context_internal_v1\([^$]+(\$(?:function)?\$)([\s\S]*?)\1;/i);
+  assert.ok(helper, 'Expected the original targeting-context helper');
+  assert.match(helper[2], /'hasLineOfSight',not v_blocked,/);
+  assert.match(helper[2], /'coverAcBonus',case when v_blocked then 0 when v_cover='three_quarters' then 5 when v_cover='half' then 2 else 0 end,/);
+  assert.match(cast, /v_targeting:=public\.encounter_targeting_context_internal_v1\(v_c\.id,v_t\.id\);\s*if not coalesce\(\(v_targeting->>'hasLineOfSight'\)::boolean,false\) then raise exception 'Target is blocked by total cover or line-of-sight obstruction'; end if;/);
+});

@@ -606,3 +606,7 @@ The archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) selec
 ### Cover-adjusted AC in archived v11
 
 Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) adds the targeting helper's cover bonus to base AC, defaulting missing values to zero cover and 10 base AC. Ordinary rolls hit when the selected die plus attack bonus equals or exceeds that sum. The cast reports the same base, bonus, and total. The offline test pins this handoff. Historical #309 cover evidence remains in the ledger. A signed archived v11 case at the exact adjusted AC threshold remains open.
+
+### Cover bonus handoff
+
+The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) supplies +2 AC for half cover and +5 for three-quarters cover. When blocked, it supplies zero bonus and marks line of sight false. Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) checks line of sight before resolving an attack. The offline test ties this response to the caller. Signed v11 verification of the three-quarters and blocked branches remains open in this review.

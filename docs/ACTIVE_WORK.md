@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C cover bonus handoff.** The original helper supplies numeric cover and archived v11 rejects blocked line of sight. Next, trace how the helper chooses between half and three-quarters cover.
+
 > **December 13, 2026 | Agent C cover-adjusted AC.** Archived v11 reports the same base AC and cover bonus it uses for the hit threshold. Next, trace where the targeting helper supplies the cover bonus.
 
 > **December 13, 2026 | Agent C selected d20.** Archived v11 uses the selected die for natural outcomes. Next, trace the cover-adjusted AC comparison for ordinary rolls.
