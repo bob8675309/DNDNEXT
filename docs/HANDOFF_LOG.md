@@ -2682,3 +2682,11 @@ Eight regressions cover inherited and accessor-backed indices across roots, reco
 Next bounded task is to test proxy-backed evidence arrays at the adapter boundary.
 
 Base 9a60977e2982cf72d3ebe1c76aa9c43e5d266be8.
+
+## 2026-12-13 Central — Agent B Cloud, proxy-backed dependency arrays
+
+The adapter rejects proxies before probing array shape or index descriptors. Eight cases cover active and revoked proxies in roots, records, edges and unresolved lists. All retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test whether custom array iterators can supply different records from the validated indices.
+
+Base e759f0d50aa96a59297598f110dc88da89af6014.

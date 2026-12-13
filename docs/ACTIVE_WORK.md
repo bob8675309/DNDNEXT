@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, proxy-backed dependency arrays
+
+The adapter rejects proxies before probing array shape or index descriptors. Eight cases cover active and revoked proxies in roots, records, edges and unresolved lists. All retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test whether custom array iterators can supply different records from the validated indices.
+
 ## 2026-12-13 Central — Agent B Cloud, dependency array entry ownership
 
 Eight regressions cover inherited and accessor-backed indices across roots, records, edges and unresolved lists. Each reports ambiguous input. The getter counter stays at zero, and full signed validation remains the fallback with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.

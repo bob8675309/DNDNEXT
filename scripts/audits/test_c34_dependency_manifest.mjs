@@ -654,6 +654,22 @@ try {
   }
   assert.equal(dependencyEntryReads, 0);
   console.log('Git dependency evidence: eight inherited and accessor array entries rejected without getter calls');
+  const unexpectedProxyRead = () => assert.fail('Dependency array proxy trap was invoked');
+  for (const [entries, withEntries] of arrayEntryCases) {
+    const { proxy, revoke } = Proxy.revocable(entries, {});
+    revoke();
+    for (const value of [new Proxy(entries, {
+      get: unexpectedProxyRead, getOwnPropertyDescriptor: unexpectedProxyRead,
+    }), proxy]) {
+      const outcome = readDependencyEvidence(withEntries(value));
+      assert.equal(outcome.inventoryValid, false);
+      assert.deepEqual(outcome.issues[0], { kind: 'ambiguous-input' });
+      assert.equal(outcome.recommendation, 'full');
+      assert.equal(outcome.bypassAuthorized, false);
+    }
+  }
+  console.log('Git dependency evidence: eight active and revoked array proxies rejected without trap calls');
+
 
 
 

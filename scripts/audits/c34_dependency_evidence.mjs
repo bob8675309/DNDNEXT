@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { types } from 'node:util';
 
 const isOid = value => typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
 const isPath = value => typeof value === 'string' &&
@@ -6,7 +7,7 @@ const isPath = value => typeof value === 'string' &&
   value.split('/').every(part => part && part !== '.' && part !== '..');
 
 function isDenseArray(value) {
-  if (!Array.isArray(value)) return false;
+  if (types.isProxy(value) || !Array.isArray(value)) return false;
   for (let index = 0; index < value.length; index++) {
     const entry = Object.getOwnPropertyDescriptor(value, index);
     if (!entry || !Object.hasOwn(entry, 'value')) return false;
