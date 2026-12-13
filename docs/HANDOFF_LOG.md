@@ -2786,3 +2786,11 @@ The synthetic Git subprocess returns the correct object IDs in reverse order or 
 Next bounded task is to check whether malformed batch evidence can yield a source-only candidate at the classifier boundary.
 
 Base 516d7477e7dccdc97ba3944d957b09615780c46e.
+
+## 2026-12-13 Central — Agent B Cloud, batch evidence at the classifier boundary
+
+Six invalid or incomplete Git batch cases retained the full signed recommendation at the classifier boundary, even when the fixture supplied a synthetic closure claim. Two valid controls qualified as source-only candidates only with the synthetic claim. All decisions kept `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to exercise the classifier with valid batch evidence bound to a different event tree.
+
+Base 649ae5c517e01226c977fe181bb978342767c74f.

@@ -488,11 +488,18 @@ try {
       assert.equal(batchEvidence.closureProven, false, label);
       assert.equal(batchEvidence.bypassAuthorized, false, label);
       assert.equal(batchEvidence.recommendation, 'full', label);
+      const batchEvent = { ...objectEvent, head: input.commit, headTree: input.tree };
+      assert.deepEqual(classify({ ...batchEvent, dependencyEvidence: batchEvidence }), fullDecision, label);
+      // Exercise the inventory gate independently of the research adapter's closure flag.
+      assert.deepEqual(classify({
+        ...batchEvent, dependencyEvidence: { ...batchEvidence, closureProven: true },
+      }), expectedIssues.length === 0 ? { ...fullDecision, sourceOnlyCandidate: true } : fullDecision, label);
     }
   } finally {
     process.env.PATH = nativePath;
   }
   console.log('Git batch response: complete control passed; truncated, mismatched, reversed, extra-row and failed responses rejected every row');
+  console.log('Classifier batch evidence: 2 synthetic candidate controls and 6 full-fallback cases passed');
   console.log('Git batch input: a mixed request submitted only the object with a matching tree pin');
   console.log('Git batch input: two verified paths sharing a blob submitted its object ID once');
   // Build a malformed tree only inside the temporary Git oracle.
