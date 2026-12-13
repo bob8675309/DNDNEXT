@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `b833c426a13ae3781ecc77d04191fcc98c95157d` |
+| Exact source commit represented by this archive snapshot | `5f65e1f1e93f822ea005d95b3eeda078c2d46eb4` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): retain full fallback when pull request merge base is missing |
+| Last source commit title | test(ci): recover pull request comparison after restoring history |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
