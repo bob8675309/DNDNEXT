@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `649ae5c517e01226c977fe181bb978342767c74f` |
+| Exact source commit represented by this archive snapshot | `0d2be774cca9e1ee5bebc559df9c03555c7a463b` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject reordered and oversized Git batch responses |
+| Last source commit title | test(ci): check malformed batch evidence at classifier boundary |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
