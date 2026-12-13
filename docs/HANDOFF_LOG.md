@@ -1265,3 +1265,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `a356a4591181e1139f6e689ee3bbc120d9e6f93b`. Prior docs, source contract, and preservation checks passed in runs 49094129394, 49094129411, and 49094129405.
 - Verified a shared migration blob across #309, #312, and the research base. Pinned the adjacent duplicate branch. Node.js v22.23.5 passed 121 offline tests. Signed and recovered comparisons remain open. Exact-head CI is pending at commit time.
 - Next, trace the archived Eldritch Blast resolver’s use of the shared targeting context.
+
+## December 13, 2026 | Agent C Eldritch Blast targeting
+
+- Started at `b2744c17773ce5109b815592c93e6b7ccd7f6cf7`. Prior docs, preservation, and source contract checks passed in runs 49100445196, 49100445212, and 49100445165.
+- Verified candidate identity at the original #309 and #312 heads. Added assertions for beam eligibility, directional sight for disadvantage, and cover AC. The branch-scoped workflow checks out the pinned historical file for these assertions. Node.js v22.23.5 passed 122 offline tests. Exact-head CI is pending at commit time.
+- Next, check the historical signed fixture for explicit asymmetric sight assertions.

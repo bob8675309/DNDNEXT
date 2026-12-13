@@ -1,4 +1,5 @@
 // Synthetic source-custody contract only. No database, private definitions or runtime claims.
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -1659,4 +1660,23 @@ test('the shared #309 and #312 hex line migration suppresses adjacent duplicate 
   const body = source.slice(start).split('$function$;')[0];
   assert.match(body, /v_last_q integer := null; v_last_r integer := null;/);
   assert.match(body, /if v_last_q is distinct from v_rx or v_last_r is distinct from v_rz then\s*v_result := v_result \|\| jsonb_build_array\(jsonb_build_object\('q',v_rx,'r',v_rz\)\);\s*v_last_q := v_rx; v_last_r := v_rz;\s*end if;\s*end loop;\s*return v_result;/);
+});
+
+test('archived Eldritch Blast uses directional sight and cover from shared targeting', () => {
+  const archive = 'a24006624380570bd693a768e97a0c689f1d42b5';
+  const path = 'sql/candidates/20261029_eldritch_blast_atomic_candidate.sql';
+  const archiveRoot = process.env.DNDNEXT_SPELL_ARCHIVE_ROOT;
+  const bytes = archiveRoot
+    ? readFileSync(archiveRoot + '/' + path)
+    : execFileSync('git', ['show', archive + ':' + path], { cwd: new URL('../..', import.meta.url) });
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, 'a41e34c545e7c84c607b383061847b048fa1a764');
+
+  const source = bytes.toString('utf8');
+  const beamStart = source.indexOf('for v_i in 1..v_beams loop');
+  assert.ok(beamStart >= 0, 'expected the per-beam loop');
+  const beam = source.slice(beamStart).split('v_raw:=0;')[0];
+  assert.match(beam, /v_target_id:=p_target_ids\[v_i\];[\s\S]*?v_targeting:=public\.encounter_targeting_context_internal_v1\(v_c\.id,v_target_id\);\s*if not coalesce\(\(v_targeting->>'hasLineOfSight'\)::boolean,false\)\s*or coalesce\(\(v_targeting->>'distanceFt'\)::integer,99999\)>120 then\s*raise exception '[^']+';\s*end if;\s*(?:--[^\n]*\n\s*)*v_base_disadvantage:=exists/);
+  assert.match(beam, /encounter_targeting_context_internal_v1\(near\.id,v_c\.id\)\s*->>'hasLineOfSight'\)::boolean,false\)\s*\);\s*v_roll_data:=private\.encounter_resolve_attack_roll_v1\(\s*v_c\.id,v_target_id,v_base_disadvantage\s*\)/);
+  assert.match(beam, /v_target_ac:=coalesce\(v_t\.armor_class,10\)\+coalesce\(\(v_targeting->>'coverAcBonus'\)::integer,0\);[\s\S]*?v_total>=v_target_ac/);
 });

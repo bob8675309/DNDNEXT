@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C Eldritch Blast targeting.** The archived resolver uses caster-to-target sight for beam eligibility and enemy-to-caster sight for nearby disadvantage. Next, check the historical signed fixture for explicit asymmetric sight assertions.
+
 > **December 13, 2026 | Agent C hex line source identity.** The #309 and #312 migrations match the research blob byte for byte. The offline check pins suppression of adjacent duplicate hexes. Next, trace the archived Eldritch Blast resolver’s use of the shared targeting context.
 
 > **December 13, 2026 | Agent C hex rounding ties.** The original line helper corrects tied axes in X, Y, Z order. Next, compare the original hex-line helper blob at the #309 and #312 heads.
