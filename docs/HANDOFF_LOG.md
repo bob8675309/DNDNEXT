@@ -2690,3 +2690,11 @@ The adapter rejects proxies before probing array shape or index descriptors. Eig
 Next bounded task is to test whether custom array iterators can supply different records from the validated indices.
 
 Base e759f0d50aa96a59297598f110dc88da89af6014.
+
+## 2026-12-13 Central — Agent B Cloud, dependency array iteration
+
+The adapter snapshots validated own-index data before checking or consuming arrays. Four regressions verify that caller-supplied iterator and validation method getters are ignored. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to examine accessor-backed record fields at the adapter boundary.
+
+Base 4dc9754d80686a0a1e13ecfe7f8c9ff28bf8df9a.

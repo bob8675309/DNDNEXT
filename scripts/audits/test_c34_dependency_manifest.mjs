@@ -669,6 +669,18 @@ try {
     }
   }
   console.log('Git dependency evidence: eight active and revoked array proxies rejected without trap calls');
+  for (const [entries, withEntries] of arrayEntryCases) {
+    const customArray = [...entries];
+    for (const property of [Symbol.iterator, 'every']) {
+      Object.defineProperty(customArray, property, {
+        get() { assert.fail('Dependency adapter consulted a caller-supplied array method'); },
+      });
+    }
+    assert.deepEqual(readDependencyEvidence(withEntries(customArray)),
+      readDependencyEvidence(withEntries(entries)));
+  }
+  console.log('Git dependency evidence: four custom array methods fixtures use only validated indices');
+
 
 
 
