@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, no matching dependency pins
+
+Native Git traces show zero batch lookups when every record has a stale mode, and one batch when the same records match the tree. Rejected records retain their path-specific diagnostics and full signed fallback with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that a mixed request sends only validated object IDs to the Git batch subprocess.
+
 ## 2026-12-13 Central — Agent B Cloud, failed Git batch subprocess
 
 The dependency manifest suite verifies that a Git batch subprocess exiting with status 23 discards every result even when it prints the same two valid rows as the successful control. Each pinned path reports a missing or unreadable object. The 2,392-file comparison and four-command census trace passed. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.

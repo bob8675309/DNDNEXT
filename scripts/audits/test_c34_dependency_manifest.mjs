@@ -600,20 +600,37 @@ try {
   const sharedBlobInput = {
     ...objectEvidenceInput, commit: sharedBlobHead, tree: sharedBlobTree, records: sharedTreeRecords,
   };
-  let sharedBlobEvidence;
-  const tracePath = join(oracleDir, 'shared-blob.trace');
+  const rejectedPins = sharedTreeRecords.map(record => ({
+    ...record,
+    mode: record.mode === '100644' ? '100755' : '100644',
+  }));
   const previousGitTrace = process.env.GIT_TRACE;
+  const evidenceByBatchCount = [];
   try {
-    process.env.GIT_TRACE = tracePath;
-    sharedBlobEvidence = readDependencyEvidence(sharedBlobInput);
+    for (const [batchCount, records] of [[0, rejectedPins], [1, sharedTreeRecords]]) {
+      const tracePath = join(oracleDir, 'shared-blob-' + batchCount + '.trace');
+      process.env.GIT_TRACE = tracePath;
+      const evidence = readDependencyEvidence({ ...sharedBlobInput, records });
+      const commands = readFileSync(tracePath, 'utf8').split('\n');
+      assert.ok(commands.some(line => line.includes('built-in: git ls-tree')));
+      const batches = commands.filter(line => line.includes('cat-file') && line.includes('--batch-check'));
+      assert.equal(batches.length, batchCount);
+      evidenceByBatchCount.push(evidence);
+    }
   } finally {
     if (previousGitTrace === undefined) delete process.env.GIT_TRACE;
     else process.env.GIT_TRACE = previousGitTrace;
   }
-  const sharedBlobReads = readFileSync(tracePath, 'utf8').split('\n').filter(
-    line => line.includes('cat-file') && line.includes('--batch-check'),
-  );
-  assert.equal(sharedBlobReads.length, 1);
+  const [rejectedPinEvidence, sharedBlobEvidence] = evidenceByBatchCount;
+  assert.equal(rejectedPinEvidence.inventoryValid, false);
+  assert.deepEqual(rejectedPinEvidence.nodes, []);
+  assert.deepEqual(rejectedPinEvidence.issues, [
+    ...rejectedPins.map(({ path }) => ({ kind: 'path-pin-mismatch', path })),
+    { kind: 'missing-root', path: sharedBlobRoot.path },
+  ]);
+  assert.equal(rejectedPinEvidence.recommendation, 'full');
+  assert.equal(rejectedPinEvidence.bypassAuthorized, false);
+  console.log('Git dependency evidence: no matching tree pins required zero batch lookups');
   console.log('Git dependency evidence: two paths sharing a blob validate in one batch');
   assert.equal(sharedBlobEvidence.inventoryValid, true);
   assert.deepEqual(sharedBlobEvidence.nodes, sharedTreeRecords);

@@ -2754,3 +2754,11 @@ The dependency manifest suite verifies that a Git batch subprocess exiting with 
 Next bounded task is to verify that a request with no matching tree pins performs zero batch lookups.
 
 Base 9d73dcaec6eba80bc24ac3db4eacbc6ac494d181.
+
+## 2026-12-13 Central — Agent B Cloud, no matching dependency pins
+
+Native Git traces show zero batch lookups when every record has a stale mode, and one batch when the same records match the tree. Rejected records retain their path-specific diagnostics and full signed fallback with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that a mixed request sends only validated object IDs to the Git batch subprocess.
+
+Base f3e178aaa1c79fa7519ab5376e4d1e8c7c2fbacf.
