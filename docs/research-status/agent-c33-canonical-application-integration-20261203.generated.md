@@ -5,23 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `70afcc868ac7d5adffd5db857cf6234c2109cbe5` |
-| Compared with | `45892492da7ffde91ef573a5c04defaa56e34043` (main comparison base) |
-| Last source commit title | Stabilize shared commerce browser using existing reduced-motion Profile layout |
+| Exact source commit represented by this archive snapshot | `c0e88540ead0148713fbb6416d968a356cd54049` |
+| Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
+| Last source commit title | Reconcile hybrid continuity docs and record exact shared commerce acceptance |
 | Files changed relative to main | 167 (140 non-docs; 27 docs) |
-| Last source commit | 5 files (2 non-docs; 3 authored docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- `scripts/integration/c33-canonical/shared-profile-commerce-browser.mjs`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
