@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, failed Git batch subprocess
+
+The dependency manifest suite verifies that a Git batch subprocess exiting with status 23 discards every result even when it prints the same two valid rows as the successful control. Each pinned path reports a missing or unreadable object. The 2,392-file comparison and four-command census trace passed. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that a request with no matching tree pins performs zero batch lookups.
+
 ## 2026-12-13 Central — Agent B Cloud, Git batch response integrity
 
 The dependency manifest suite runs a complete batch response as a positive control, then verifies that truncation and a duplicate ID in the last row discard every result. Each pinned path receives a missing-or-unreadable-object diagnostic. The native 2,392-file pinned tree and four-command census checks still pass. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.

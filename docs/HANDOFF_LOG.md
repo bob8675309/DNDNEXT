@@ -2746,3 +2746,11 @@ The dependency manifest suite runs a complete batch response as a positive contr
 Next bounded task is to test a failed batch subprocess that emits valid-looking rows before exiting nonzero.
 
 Base eb86b513a51f3263732d2c64efa31fe8afc5a7e6.
+
+## 2026-12-13 Central — Agent B Cloud, failed Git batch subprocess
+
+The dependency manifest suite verifies that a Git batch subprocess exiting with status 23 discards every result even when it prints the same two valid rows as the successful control. Each pinned path reports a missing or unreadable object. The 2,392-file comparison and four-command census trace passed. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that a request with no matching tree pins performs zero batch lookups.
+
+Base 9d73dcaec6eba80bc24ac3db4eacbc6ac494d181.

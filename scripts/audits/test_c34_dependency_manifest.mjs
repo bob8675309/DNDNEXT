@@ -436,10 +436,11 @@ try {
     { kind: 'missing-root', path: objectRoot.path },
   ];
   try {
-    for (const [label, rows, valid] of [
-      ['complete', [firstRow, secondRow], true],
-      ['truncated', [firstRow], false],
-      ['mismatched last ID', [firstRow, firstRow], false],
+    for (const [label, rows, exitStatus, valid] of [
+      ['complete', [firstRow, secondRow], 0, true],
+      ['truncated', [firstRow], 0, false],
+      ['mismatched last ID', [firstRow, firstRow], 0, false],
+      ['complete output with failed exit', [firstRow, secondRow], 23, false],
     ]) {
       writeFileSync(batchShim, [
         '#!/bin/sh',
@@ -447,6 +448,7 @@ try {
         '   [ "$3" = "--batch-check=%(objectname) %(objecttype)" ]; then',
         '  cat >/dev/null',
         "  printf '%s\\n' " + rows.map(row => "'" + row + "'").join(' '),
+        '  exit ' + exitStatus,
         'else',
         '  PATH=${PATH#*:} exec git "$@"',
         'fi',
@@ -464,7 +466,7 @@ try {
   } finally {
     process.env.PATH = nativePath;
   }
-  console.log('Git batch response: complete control passed; truncation and mismatched ID rejected every row');
+  console.log('Git batch response: complete control passed; truncation, mismatched ID and nonzero exit rejected every row');
   // Build a malformed tree only inside the temporary Git oracle.
   // Its regular-file mode advertises a blob, but the object is a commit.
   const typeMismatchTarget = { ...absentTarget, blob: objectHead };
