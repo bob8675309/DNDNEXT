@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `4273ee9625dbb6ffd0a245eb5aa320f5131900aa` |
+| Exact source commit represented by this archive snapshot | `c6860f33e68b628a215d8f91e180179b76deac78` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve Guiding Bolt advantage duration |
+| Last source commit title | test(spell): preserve Guiding Bolt metadata handoff |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
