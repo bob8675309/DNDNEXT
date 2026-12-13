@@ -1217,3 +1217,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `07bf76f47b7c71567a3db87d4549646fb801f794`. Prior docs, source contract, and preservation checks passed in runs 49052834533, 49052834536, and 49052834597.
 - Pinned nullable second-roll forwarding from the shared helper to archived v11. Node.js v22.23.5 passed 113 offline tests. Signed verification of the v11 handoff remains open. Exact-head CI is pending at commit time.
 - Next, trace how archived v11 determines critical hits from the selected roll.
+
+## December 13, 2026 | Agent C selected d20
+
+- Started at `ddab6a495223c09014f5b1ec99f901c4cb6ede8b`. Prior docs, source contract, and preservation checks passed in runs 49057980444, 49057980473, and 49057980482.
+- Pinned the selected roll and natural outcome rules. Node.js v22.23.5 passed 114 offline tests. Signed verification of a discarded 20 remains open. Exact-head CI is pending at commit time.
+- Next, trace the cover-adjusted AC comparison for ordinary rolls.

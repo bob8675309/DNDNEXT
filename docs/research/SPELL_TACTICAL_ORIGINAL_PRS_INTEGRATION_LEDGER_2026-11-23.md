@@ -598,3 +598,7 @@ Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) forwards the effe
 ### Nullable second roll in archived spell casts
 
 The archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) initializes the second roll to null and generates it only when effective advantage or disadvantage remains. Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) preserves that null through its integer extraction and cast result. Historical signed roll case 109 checks null after cancellation. The new offline check covers the separate v11 forwarding path, which remains unverified in signed runtime.
+
+### Selected d20 and critical hits in archived v11
+
+The archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) selects the higher die with effective advantage, the lower die with effective disadvantage, or the first die otherwise. Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) uses that selected die for natural outcomes. A selected 1 misses, a selected 20 hits and doubles damage dice, and other rolls compare the attack total with target AC. Signed verification of a discarded 20 under disadvantage remains open in this review.

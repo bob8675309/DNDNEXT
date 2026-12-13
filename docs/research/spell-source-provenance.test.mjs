@@ -1589,3 +1589,11 @@ test('archived v11 preserves the shared roll helper’s nullable second roll', (
   assert.match(cast, /v_roll2:=nullif\(v_attack_roll->>'secondRoll',''\)::integer;/);
   assert.match(cast, /'roll',v_roll,'secondRoll',v_roll2,'advantage',v_advantage/);
 });
+
+test('archived v11 resolves natural outcomes from the selected d20', () => {
+  const fixtures = new URL('../../scripts/fixtures/', import.meta.url);
+  const cast = readFileSync(new URL('p1_3_spell_v11_guiding_bolt_source_pg16.sql', fixtures), 'utf8');
+  const roll = readFileSync(new URL('p1_3_original_attack_roll_live_pg17.sql', fixtures), 'utf8');
+  assert.match(roll, /v_roll:=case\s+when v_effective_advantage then greatest\(v_roll1,v_roll2\)\s+when v_effective_disadvantage then least\(v_roll1,v_roll2\)\s+else v_roll1\s+end;/);
+  assert.match(cast, /v_roll:=coalesce\(\(v_attack_roll->>'roll'\)::integer,1\);[^]*?v_crit:=v_roll=20;\s*v_hit:=case when v_roll=1 then false when v_crit then true else v_total>=v_target_ac end;\s*if v_crit then v_dice_count:=v_dice_count\*2; end if;/);
+});
