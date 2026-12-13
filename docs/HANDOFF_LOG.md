@@ -2738,3 +2738,11 @@ The dependency adapter batches unique tree-pinned object IDs and validates the r
 Next bounded task is to add a regression proving that a partial or mismatched batch response invalidates every result from that batch.
 
 Base 62cb84cabd94d22ba3d01a8e2f8eb525e171fab9.
+
+## 2026-12-13 Central — Agent B Cloud, Git batch response integrity
+
+The dependency manifest suite runs a complete batch response as a positive control, then verifies that truncation and a duplicate ID in the last row discard every result. Each pinned path receives a missing-or-unreadable-object diagnostic. The native 2,392-file pinned tree and four-command census checks still pass. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a failed batch subprocess that emits valid-looking rows before exiting nonzero.
+
+Base eb86b513a51f3263732d2c64efa31fe8afc5a7e6.

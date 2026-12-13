@@ -239,7 +239,7 @@ console.log('Synthetic commit binding assertions passed');
 
  // Independent native Git oracle: ephemeral synthetic object database, no network.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const oracleDir=mkdtempSync(join(tmpdir(),'c34-git-oracle-'));
@@ -425,6 +425,46 @@ try {
   assert.deepEqual(classify({ ...objectEvent, dependencyEvidence: { ...completeObjects, closureProven: true } }),
     { ...fullDecision, sourceOnlyCandidate: true });
   console.log('Adapter-to-classifier object regression: matched tree path reports absent blob until bytes are supplied');
+  // Keep commit and tree lookups native while substituting only the batch response.
+  const batchShimDir = mkdtempSync(join(oracleDir, 'batch-shim-'));
+  const batchShim = join(batchShimDir, 'git');
+  const nativePath = process.env.PATH;
+  const firstRow = objectRoot.blob + ' blob';
+  const secondRow = absentTarget.blob + ' blob';
+  const expectedBatchIssues = [
+    ...objectRecords.map(({ path, blob }) => ({ kind: 'missing-or-unreadable-object', path, object: blob })),
+    { kind: 'missing-root', path: objectRoot.path },
+  ];
+  try {
+    for (const [label, rows, valid] of [
+      ['complete', [firstRow, secondRow], true],
+      ['truncated', [firstRow], false],
+      ['mismatched last ID', [firstRow, firstRow], false],
+    ]) {
+      writeFileSync(batchShim, [
+        '#!/bin/sh',
+        'if [ "$1" = --no-replace-objects ] && [ "$2" = cat-file ] &&',
+        '   [ "$3" = "--batch-check=%(objectname) %(objecttype)" ]; then',
+        '  cat >/dev/null',
+        "  printf '%s\\n' " + rows.map(row => "'" + row + "'").join(' '),
+        'else',
+        '  PATH=${PATH#*:} exec git "$@"',
+        'fi',
+        '',
+      ].join('\n'), { mode: 0o700 });
+      process.env.PATH = batchShimDir + ':' + nativePath;
+      const batchEvidence = readDependencyEvidence(objectEvidenceInput);
+      assert.equal(batchEvidence.inventoryValid, valid, label);
+      assert.deepEqual(batchEvidence.nodes, valid ? objectRecords : [], label);
+      assert.deepEqual(batchEvidence.issues, valid ? [] : expectedBatchIssues, label);
+      assert.equal(batchEvidence.closureProven, false, label);
+      assert.equal(batchEvidence.bypassAuthorized, false, label);
+      assert.equal(batchEvidence.recommendation, 'full', label);
+    }
+  } finally {
+    process.env.PATH = nativePath;
+  }
+  console.log('Git batch response: complete control passed; truncation and mismatched ID rejected every row');
   // Build a malformed tree only inside the temporary Git oracle.
   // Its regular-file mode advertises a blob, but the object is a commit.
   const typeMismatchTarget = { ...absentTarget, blob: objectHead };

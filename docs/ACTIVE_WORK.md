@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, Git batch response integrity
+
+The dependency manifest suite runs a complete batch response as a positive control, then verifies that truncation and a duplicate ID in the last row discard every result. Each pinned path receives a missing-or-unreadable-object diagnostic. The native 2,392-file pinned tree and four-command census checks still pass. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a failed batch subprocess that emits valid-looking rows before exiting nonzero.
+
 ## 2026-12-13 Central — Agent B Cloud, batched census object checks
 
 The dependency adapter batches unique tree-pinned object IDs and validates the response count, order, IDs and types. The pinned census verified 587 unique blobs in four Git commands, compared with 590 before batching. Existing missing-object and wrong-type tests retain path-specific diagnostics. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
