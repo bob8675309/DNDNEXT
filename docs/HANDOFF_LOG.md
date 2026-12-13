@@ -2770,3 +2770,11 @@ The synthetic batch subprocess captures its exact input. A request with one matc
 Next bounded task is to verify that two matching paths sharing one blob send its object ID only once.
 
 Base 72b6e7c86c8690a65058118f39fe019a06a5f660.
+
+## 2026-12-13 Central — Agent B Cloud, shared blob batch input
+
+The synthetic Git subprocess captured two object IDs for three matching paths. Both paths sharing a blob retained their own verified nodes. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test that a batch response containing the correct IDs in reversed order rejects both rows.
+
+Base 3849cf47745a3782ec5707d91a61e413f22c8939.

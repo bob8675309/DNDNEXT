@@ -425,6 +425,16 @@ try {
   assert.deepEqual(classify({ ...objectEvent, dependencyEvidence: { ...completeObjects, closureProven: true } }),
     { ...fullDecision, sourceOnlyCandidate: true });
   console.log('Adapter-to-classifier object regression: matched tree path reports absent blob until bytes are supplied');
+  const sharedBlobRecords = [absentTarget, { ...absentTarget, path: 'second-blob-path.txt' }];
+  const sharedBlobRoot = { ...objectRoot, edges: sharedBlobRecords.map(({ path }) => path) };
+  const sharedTreeRecords = [sharedBlobRoot, ...sharedBlobRecords];
+  const sharedBlobTree = git(['mktree'], sharedTreeRecords.map(
+    ({ mode, blob, path }) => mode + ' blob ' + blob + '\t' + path + '\n',
+  ).join('')).trim();
+  const sharedBlobHead = git(['commit-tree', sharedBlobTree, '-p', objectHead], 'shared dependency blob\n').trim();
+  const sharedBlobInput = {
+    ...objectEvidenceInput, commit: sharedBlobHead, tree: sharedBlobTree, records: sharedTreeRecords,
+  };
   // Keep commit and tree lookups native while substituting only the batch response.
   const batchShimDir = mkdtempSync(join(oracleDir, 'batch-shim-'));
   const batchShim = join(batchShimDir, 'git');
@@ -444,13 +454,15 @@ try {
     { kind: 'path-pin-mismatch', path: absentTarget.path },
     { kind: 'missing-edge-target', path: objectRoot.path, target: absentTarget.path },
   ];
+  const bothIds = [objectRoot.blob, absentTarget.blob];
   try {
-    for (const [label, rows, exitStatus, expectedNodes, expectedIssues, records = objectRecords] of [
+    for (const [label, rows, exitStatus, expectedNodes, expectedIssues, input = objectEvidenceInput, expectedIds = bothIds] of [
       ['complete', [firstRow, secondRow], 0, objectRecords, []],
       ['truncated', [firstRow], 0, [], expectedBatchIssues],
       ['mismatched last ID', [firstRow, firstRow], 0, [], expectedBatchIssues],
       ['complete output with failed exit', [firstRow, secondRow], 23, [], expectedBatchIssues],
-      ['mixed tree pins', [firstRow], 0, [objectRoot], mixedIssues, mixedPins],
+      ['mixed tree pins', [firstRow], 0, [objectRoot], mixedIssues, { ...objectEvidenceInput, records: mixedPins }, [objectRoot.blob]],
+      ['shared blob', [firstRow, secondRow], 0, sharedTreeRecords, [], sharedBlobInput],
     ]) {
       writeFileSync(batchShim, [
         '#!/bin/sh',
@@ -465,8 +477,8 @@ try {
         '',
       ].join('\n'), { mode: 0o700 });
       process.env.PATH = batchShimDir + ':' + nativePath;
-      const batchEvidence = readDependencyEvidence({ ...objectEvidenceInput, records });
-      const expectedIds = records === mixedPins ? [objectRoot.blob] : [objectRoot.blob, absentTarget.blob];
+      rmSync(batchInputPath, { force: true });
+      const batchEvidence = readDependencyEvidence(input);
       assert.equal(readFileSync(batchInputPath, 'utf8'), expectedIds.join('\n') + '\n', label);
       assert.equal(batchEvidence.inventoryValid, expectedIssues.length === 0, label);
       assert.deepEqual(batchEvidence.nodes, expectedNodes, label);
@@ -480,6 +492,7 @@ try {
   }
   console.log('Git batch response: complete control passed; truncation, mismatched ID and nonzero exit rejected every row');
   console.log('Git batch input: a mixed request submitted only the object with a matching tree pin');
+  console.log('Git batch input: two verified paths sharing a blob submitted its object ID once');
   // Build a malformed tree only inside the temporary Git oracle.
   // Its regular-file mode advertises a blob, but the object is a commit.
   const typeMismatchTarget = { ...absentTarget, blob: objectHead };
@@ -603,16 +616,6 @@ try {
     }
   }
   console.log('Git dependency evidence: executable and non-executable file modes must match exactly');
-  const sharedBlobRecords = [absentTarget, { ...absentTarget, path: 'second-blob-path.txt' }];
-  const sharedBlobRoot = { ...objectRoot, edges: sharedBlobRecords.map(({ path }) => path) };
-  const sharedTreeRecords = [sharedBlobRoot, ...sharedBlobRecords];
-  const sharedBlobTree = git(['mktree'], sharedTreeRecords.map(
-    ({ mode, blob, path }) => mode + ' blob ' + blob + '\t' + path + '\n',
-  ).join('')).trim();
-  const sharedBlobHead = git(['commit-tree', sharedBlobTree, '-p', objectHead], 'shared dependency blob\n').trim();
-  const sharedBlobInput = {
-    ...objectEvidenceInput, commit: sharedBlobHead, tree: sharedBlobTree, records: sharedTreeRecords,
-  };
   const rejectedPins = sharedTreeRecords.map(record => ({
     ...record,
     mode: record.mode === '100644' ? '100755' : '100644',

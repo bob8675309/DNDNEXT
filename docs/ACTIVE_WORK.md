@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, shared blob batch input
+
+The synthetic Git subprocess captured two object IDs for three matching paths. Both paths sharing a blob retained their own verified nodes. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to test that a batch response containing the correct IDs in reversed order rejects both rows.
+
 ## 2026-12-13 Central — Agent B Cloud, mixed dependency pins
 
 The synthetic batch subprocess captures its exact input. A request with one matching pin and one stale mode sends only the matching object ID, retains the verified node, and reports the stale path and missing edge. The exact 2,392-file tree comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
