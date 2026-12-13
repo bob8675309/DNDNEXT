@@ -1714,3 +1714,22 @@ test('archived Eldritch Blast includes the 24th hex and excludes the 25th by ran
   assert.equal(feetPerHex * 25 > limit, true);
   assert.ok(missingDistance > limit, 'missing distance must fail the range check');
 });
+
+test('the signed total-cover denial covers one beam while archived damage runs inside the beam loop', () => {
+  const fixture = readEldritchBlastArchive('scripts/test_eldritch_blast_local_auth.mjs').toString('utf8');
+  const coverStart = fixture.indexOf('// Total cover rejects the command atomically');
+  const coverEnd = fixture.indexOf('console.log(', coverStart);
+  assert.ok(coverStart >= 0 && coverEnd > coverStart);
+  const cover = fixture.slice(coverStart, coverEnd);
+  assert.match(fixture, /const req=uuid=>\(\{p_caster_id:actor,p_assignment_id:assignment,p_target_ids:\[target\],p_request_id:uuid\}\);/);
+  assert.match(fixture.slice(fixture.indexOf('assert.equal(activation.status'), coverStart), /set class_level=3 where character_id=public\.fixture_uuid\(31\)/);
+  assert.match(cover, /const wall=await a\.client\.rpc\("encounter_cast_eldritch_blast_candidate_v1",req\(deniedId\)\);\s*assert.ok\(wall.error,/);
+  assert.match(cover, /assertNoEldritchCombatMutation\(beforeWall,[\s\S]*?"Total-cover rollback"\);/);
+  assert.match(cover, /assert.equal\(Number\(db\("select count\(\*\) from public\.encounter_command_requests "[\s\S]*?\)\),0,"Total-cover denial wrote a command"\);/);
+
+  const candidate = readEldritchBlastArchive('sql/candidates/20261029_eldritch_blast_atomic_candidate.sql').toString('utf8');
+  assert.match(candidate, /when v_level>=5 then 2 else 1 end;/);
+  const loop = candidate.match(/for v_i in 1\.\.v_beams loop([\s\S]*?)\n  end loop;\s*update public\.encounter_participants\s*set action_available=false/);
+  assert.ok(loop, 'expected beam resolution before consuming the caster action');
+  assert.match(loop[1], /raise exception 'Eldritch Blast target is out of range or behind total cover';[\s\S]*?v_damage:=public\.encounter_apply_damage_internal_v1\(v_target_id,v_raw,'force'\);/);
+});

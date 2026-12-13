@@ -642,3 +642,7 @@ The signed script shared by original #309 and #312 (blob `18a1add79e10876332ecb7
 ### Eldritch Blast range boundary
 
 At both original heads, the targeting migration (blob `711c3fee3138450b184cd95096138fca31de7e0e`) reports five feet per hex and the archived candidate (blob `a41e34c545e7c84c607b383061847b048fa1a764`) rejects distances strictly greater than 120 feet. The source-only check links these expressions. The range predicate admits 24 hexes and rejects 25 hexes or missing distance. Sight and other cast checks still apply. The shared historical signed script has no explicit 120-foot acceptance or 125-foot rejection assertion.
+
+### Eldritch Blast later-beam rollback coverage
+
+The shared #309/#312 signed script (blob `18a1add79e10876332ecb7febd39085dabce42ea`) sets class level three for its total-cover denial and submits one target. It asserts an error, unchanged combat state, and no command request row. The archived candidate (blob `a41e34c545e7c84c607b383061847b048fa1a764`) checks sight and range and applies damage within each beam iteration, before consuming the caster action after the loop. The offline check ties the signed single-beam denial to this source structure. A signed cast where an earlier beam deals damage and a later beam fails sight or range remains unverified.

@@ -1283,3 +1283,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `3645f9db6acc83ffb95ed30ce3a7f618d3080544`. Prior docs, source contract, and preservation checks passed in runs 49111600620, 49111600632, and 49111600577.
 - Connected the shared targeting distance conversion to the archived candidate's strict range rejection. Node.js v22.23.5 passed 124 offline tests. Signed boundary coverage remains open. Exact-head CI is pending at commit time.
 - Next, check whether the historical signed fixture covers a later beam failing after an earlier beam resolves.
+
+## December 13, 2026 | Agent C later-beam rollback coverage
+
+- Started at `a1b5596e8df87aa8945c057e09169d00e7e5dee8`. Prior docs, preservation, and source contract checks passed in runs 49123189382, 49123189410, and 49123189401.
+- Bound the historical single-beam total-cover assertions to the archived per-beam damage order. Node.js v22.23.5 passed 125 offline tests. Signed rollback after earlier-beam damage remains open. Exact-head CI is pending at commit time.
+- Next, audit which state fields the signed no-mutation helper compares for the denial.
