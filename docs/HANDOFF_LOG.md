@@ -2722,3 +2722,11 @@ The adapter reuses successful blob type checks within one invocation after valid
 Next bounded task is to measure Git subprocess counts for the pinned census graph and assess batching.
 
 Base 31e59e1516e8a38bea000e4ce662560928213c9e.
+
+## 2026-12-13 Central — Agent B Cloud, census Git subprocess baseline
+
+Pinned census Git baseline: 587 blob lookups, 590 total Git commands. The executable trace checks one object lookup per unique blob plus three commit and tree commands. A batched object-type query could replace the per-blob invocations if it preserves path-specific diagnostics. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to prototype batched object-type lookup and compare it with the baseline.
+
+Base 9fa8f63ef1bb15c437baa49991c69fd1a318954e.

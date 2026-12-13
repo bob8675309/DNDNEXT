@@ -3727,7 +3727,27 @@ function assessPinnedCensusDependencies(receipts, records = traversalRecords) {
   return { ...result, inventoryValid: result.inventoryValid && unexpected.length === 0 };
 }
 
-const traversalDependencies = assessPinnedCensusDependencies(actualReceipts);
+const censusTraceDir = mkdtempSync(join(tmpdir(), 'c34-census-git-trace-'));
+const censusTracePath = join(censusTraceDir, 'git.trace');
+const previousCensusTrace = process.env.GIT_TRACE;
+let traversalDependencies;
+let censusGitCommands;
+try {
+  process.env.GIT_TRACE = censusTracePath;
+  traversalDependencies = assessPinnedCensusDependencies(actualReceipts);
+  censusGitCommands = readFileSync(censusTracePath, 'utf8').split('\n')
+    .filter(line => line.includes('built-in: git '));
+} finally {
+  if (previousCensusTrace === undefined) delete process.env.GIT_TRACE;
+  else process.env.GIT_TRACE = previousCensusTrace;
+  rmSync(censusTraceDir, { recursive: true, force: true });
+}
+const censusBlobCount = new Set(traversalDependencies.nodes.map(({ blob }) => blob)).size;
+const censusBlobLookups = censusGitCommands.filter(line => /cat-file -t [a-f0-9]{40}$/.test(line)).length - 1;
+assert.equal(censusBlobLookups, censusBlobCount);
+assert.equal(censusGitCommands.length, censusBlobCount + 3, 'Three additional commands verify commit and tree identity');
+console.log('Pinned census Git baseline: ' + censusBlobLookups + ' blob lookups, ' +
+  censusGitCommands.length + ' total Git commands');
 assert.equal(traversalDependencies.inventoryValid, true);
 assert.equal(traversalDependencies.nodes[0].edges.length, 587);
 assert.deepEqual(traversalDependencies.issues, []);

@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, census Git subprocess baseline
+
+Pinned census Git baseline: 587 blob lookups, 590 total Git commands. The executable trace checks one object lookup per unique blob plus three commit and tree commands. A batched object-type query could replace the per-blob invocations if it preserves path-specific diagnostics. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to prototype batched object-type lookup and compare it with the baseline.
+
 ## 2026-12-13 Central — Agent B Cloud, shared dependency blob lookups
 
 The adapter reuses successful blob type checks within one invocation after validating each path and mode independently. Native Git tracing confirms one object lookup for two paths sharing a blob. Missing-object diagnostics remain path-specific. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
