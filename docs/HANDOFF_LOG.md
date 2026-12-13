@@ -2762,3 +2762,11 @@ Native Git traces show zero batch lookups when every record has a stale mode, an
 Next bounded task is to verify that a mixed request sends only validated object IDs to the Git batch subprocess.
 
 Base f3e178aaa1c79fa7519ab5376e4d1e8c7c2fbacf.
+
+## 2026-12-13 Central — Agent B Cloud, mixed dependency pins
+
+The synthetic batch subprocess captures its exact input. A request with one matching pin and one stale mode sends only the matching object ID, retains the verified node, and reports the stale path and missing edge. The exact 2,392-file tree comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify that two matching paths sharing one blob send its object ID only once.
+
+Base 72b6e7c86c8690a65058118f39fe019a06a5f660.

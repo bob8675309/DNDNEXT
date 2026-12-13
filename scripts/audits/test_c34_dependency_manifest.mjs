@@ -429,24 +429,34 @@ try {
   const batchShimDir = mkdtempSync(join(oracleDir, 'batch-shim-'));
   const batchShim = join(batchShimDir, 'git');
   const nativePath = process.env.PATH;
+  const batchInputPath = join(oracleDir, 'batch-stdin');
   const firstRow = objectRoot.blob + ' blob';
   const secondRow = absentTarget.blob + ' blob';
   const expectedBatchIssues = [
     ...objectRecords.map(({ path, blob }) => ({ kind: 'missing-or-unreadable-object', path, object: blob })),
     { kind: 'missing-root', path: objectRoot.path },
   ];
+  const mixedPins = [
+    objectRoot,
+    { ...absentTarget, mode: absentTarget.mode === '100644' ? '100755' : '100644' },
+  ];
+  const mixedIssues = [
+    { kind: 'path-pin-mismatch', path: absentTarget.path },
+    { kind: 'missing-edge-target', path: objectRoot.path, target: absentTarget.path },
+  ];
   try {
-    for (const [label, rows, exitStatus, valid] of [
-      ['complete', [firstRow, secondRow], 0, true],
-      ['truncated', [firstRow], 0, false],
-      ['mismatched last ID', [firstRow, firstRow], 0, false],
-      ['complete output with failed exit', [firstRow, secondRow], 23, false],
+    for (const [label, rows, exitStatus, expectedNodes, expectedIssues, records = objectRecords] of [
+      ['complete', [firstRow, secondRow], 0, objectRecords, []],
+      ['truncated', [firstRow], 0, [], expectedBatchIssues],
+      ['mismatched last ID', [firstRow, firstRow], 0, [], expectedBatchIssues],
+      ['complete output with failed exit', [firstRow, secondRow], 23, [], expectedBatchIssues],
+      ['mixed tree pins', [firstRow], 0, [objectRoot], mixedIssues, mixedPins],
     ]) {
       writeFileSync(batchShim, [
         '#!/bin/sh',
         'if [ "$1" = --no-replace-objects ] && [ "$2" = cat-file ] &&',
         '   [ "$3" = "--batch-check=%(objectname) %(objecttype)" ]; then',
-        '  cat >/dev/null',
+        '  cat >batch-stdin',
         "  printf '%s\\n' " + rows.map(row => "'" + row + "'").join(' '),
         '  exit ' + exitStatus,
         'else',
@@ -455,10 +465,12 @@ try {
         '',
       ].join('\n'), { mode: 0o700 });
       process.env.PATH = batchShimDir + ':' + nativePath;
-      const batchEvidence = readDependencyEvidence(objectEvidenceInput);
-      assert.equal(batchEvidence.inventoryValid, valid, label);
-      assert.deepEqual(batchEvidence.nodes, valid ? objectRecords : [], label);
-      assert.deepEqual(batchEvidence.issues, valid ? [] : expectedBatchIssues, label);
+      const batchEvidence = readDependencyEvidence({ ...objectEvidenceInput, records });
+      const expectedIds = records === mixedPins ? [objectRoot.blob] : [objectRoot.blob, absentTarget.blob];
+      assert.equal(readFileSync(batchInputPath, 'utf8'), expectedIds.join('\n') + '\n', label);
+      assert.equal(batchEvidence.inventoryValid, expectedIssues.length === 0, label);
+      assert.deepEqual(batchEvidence.nodes, expectedNodes, label);
+      assert.deepEqual(batchEvidence.issues, expectedIssues, label);
       assert.equal(batchEvidence.closureProven, false, label);
       assert.equal(batchEvidence.bypassAuthorized, false, label);
       assert.equal(batchEvidence.recommendation, 'full', label);
@@ -467,6 +479,7 @@ try {
     process.env.PATH = nativePath;
   }
   console.log('Git batch response: complete control passed; truncation, mismatched ID and nonzero exit rejected every row');
+  console.log('Git batch input: a mixed request submitted only the object with a matching tree pin');
   // Build a malformed tree only inside the temporary Git oracle.
   // Its regular-file mode advertises a blob, but the object is a commit.
   const typeMismatchTarget = { ...absentTarget, blob: objectHead };

@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, mixed dependency pins
+
+The synthetic batch subprocess captures its exact input. A request with one matching pin and one stale mode sends only the matching object ID, retains the verified node, and reports the stale path and missing edge. The exact 2,392-file tree comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify that two matching paths sharing one blob send its object ID only once.
+
 ## 2026-12-13 Central — Agent B Cloud, no matching dependency pins
 
 Native Git traces show zero batch lookups when every record has a stale mode, and one batch when the same records match the tree. Rejected records retain their path-specific diagnostics and full signed fallback with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
