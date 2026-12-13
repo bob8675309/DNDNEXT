@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `86aa95f68f163ca4f4cb83cfa16e8d1e332ecd8e` |
+| Exact source commit represented by this archive snapshot | `3645f9db6acc83ffb95ed30ce3a7f618d3080544` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve archived Eldritch Blast targeting inputs |
+| Last source commit title | test(spell): pin historical asymmetric sight assertions |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 5 files (1 non-docs; 4 authored docs) |
 
