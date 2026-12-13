@@ -1289,3 +1289,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `a1b5596e8df87aa8945c057e09169d00e7e5dee8`. Prior docs, preservation, and source contract checks passed in runs 49123189382, 49123189410, and 49123189401.
 - Bound the historical single-beam total-cover assertions to the archived per-beam damage order. Node.js v22.23.5 passed 125 offline tests. Signed rollback after earlier-beam damage remains open. Exact-head CI is pending at commit time.
 - Next, audit which state fields the signed no-mutation helper compares for the denial.
+
+## December 13, 2026 | Agent C rollback assertion scope
+
+- Started at `b8a3197cf2a3aed68476ca4744555dc8098cdd67`. Prior docs, preservation, and source contract checks passed in runs 49129273366, 49129273310, and 49129273413.
+- Verified the shared helper blob and exercised five synthetic state mutations plus an unchanged control. Node.js v22.23.5 passed 126 offline tests. Exact-head CI is pending at commit time. Signed later-beam rollback remains open.
+- Next, audit the historical fixture’s condition-state assertions around Guiding Bolt and Vicious Mockery.

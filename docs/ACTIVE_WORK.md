@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C rollback assertion scope.** The offline test exercises the historical assertion against changes in each observed field. Next, audit the historical fixture’s condition-state assertions around Guiding Bolt and Vicious Mockery.
+
 > **December 13, 2026 | Agent C later-beam rollback coverage.** The historical total-cover denial submits one beam. Next, audit which state fields the signed no-mutation helper compares for that denial.
 
 > **December 13, 2026 | Agent C Eldritch Blast range boundary.** The offline source check ties the 120-foot threshold to the shared five-feet-per-hex conversion. Next, check whether the signed fixture covers a later beam failing after an earlier beam resolves.

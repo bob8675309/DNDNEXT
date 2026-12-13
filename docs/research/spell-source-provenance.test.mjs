@@ -1733,3 +1733,30 @@ test('the signed total-cover denial covers one beam while archived damage runs i
   assert.ok(loop, 'expected beam resolution before consuming the caster action');
   assert.match(loop[1], /raise exception 'Eldritch Blast target is out of range or behind total cover';[\s\S]*?v_damage:=public\.encounter_apply_damage_internal_v1\(v_target_id,v_raw,'force'\);/);
 });
+
+test('the historical rollback helper detects each observed state change', async () => {
+  const bytes = readEldritchBlastArchive('scripts/lib/eldritchBlastSignedInAssertions.mjs');
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, 'ac8243452d2d880f4274744316d81ee7beaa4034');
+
+  const { assertNoEldritchCombatMutation } = await import('data:text/javascript;base64,' + bytes.toString('base64'));
+  const before = {
+    version: 7,
+    actionAvailable: true,
+    targetState: { target: { hp: 20, tempHp: 3 } },
+    logs: [],
+  };
+  const cases = [
+    ['encounter version', { version: 8 }],
+    ['Action availability', { actionAvailable: false }],
+    ['target HP', { targetState: { target: { hp: 18, tempHp: 3 } } }],
+    ['target temporary HP', { targetState: { target: { hp: 20, tempHp: 0 } } }],
+    ['request-matched combat log', { logs: [{ id: 'log', detail: { requestId: 'fixture' } }] }],
+  ];
+
+  assert.doesNotThrow(() => assertNoEldritchCombatMutation(before, structuredClone(before), 'unchanged'));
+  for (const [label, change] of cases) {
+    assert.throws(() => assertNoEldritchCombatMutation(before, { ...before, ...change }, label),
+      { code: 'ERR_ASSERTION' }, label);
+  }
+});

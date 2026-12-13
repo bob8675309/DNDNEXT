@@ -646,3 +646,7 @@ At both original heads, the targeting migration (blob `711c3fee3138450b184cd9509
 ### Eldritch Blast later-beam rollback coverage
 
 The shared #309/#312 signed script (blob `18a1add79e10876332ecb7febd39085dabce42ea`) sets class level three for its total-cover denial and submits one target. It asserts an error, unchanged combat state, and no command request row. The archived candidate (blob `a41e34c545e7c84c607b383061847b048fa1a764`) checks sight and range and applies damage within each beam iteration, before consuming the caster action after the loop. The offline check ties the signed single-beam denial to this source structure. A signed cast where an earlier beam deals damage and a later beam fails sight or range remains unverified.
+
+### Scope of the signed rollback assertion
+
+Both original heads contain the same signed assertion helper (blob `ac8243452d2d880f4274744316d81ee7beaa4034`). It compares encounter version, caster Action availability, selected targets' HP and temporary HP, and signed-visible combat-log rows matched by encounter and request ID. The total-cover fixture checks command request row absence separately. Active participant is read but omitted from the compared snapshot. Condition rows and unrelated log rows fall outside this helper's coverage. The offline test executes the pinned assertion against unchanged synthetic state and isolated mutations of each observed field. Signed later-beam rollback remains unverified.
