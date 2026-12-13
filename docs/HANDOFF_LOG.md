@@ -1211,3 +1211,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `c6860f33e68b628a215d8f91e180179b76deac78`. Prior docs, source contract, and preservation checks passed in runs 49047597446, 49047597461, and 49047597508.
 - Pinned the three advantage fields. Node.js v22.23.5 passed 112 offline tests. Signed verification of new application after a canceled roll remains open. Exact-head CI is pending at commit time.
 - Next, trace the archived cast’s second-roll field when advantage cancels.
+
+## December 13, 2026 | Agent C nullable second roll
+
+- Started at `07bf76f47b7c71567a3db87d4549646fb801f794`. Prior docs, source contract, and preservation checks passed in runs 49052834533, 49052834536, and 49052834597.
+- Pinned nullable second-roll forwarding from the shared helper to archived v11. Node.js v22.23.5 passed 113 offline tests. Signed verification of the v11 handoff remains open. Exact-head CI is pending at commit time.
+- Next, trace how archived v11 determines critical hits from the selected roll.

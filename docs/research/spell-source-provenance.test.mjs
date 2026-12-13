@@ -1578,3 +1578,14 @@ test('archived v11 reports effective roll advantage separately from a newly appl
   assert.match(cast, /v_advantage:=coalesce\(\(v_attack_roll->>'advantage'\)::boolean,false\);/);
   assert.match(cast, /'advantage',v_advantage,[^;]*'guidingBoltAdvantage',coalesce\(\(v_attack_roll->>'guidingBoltAdvantage'\)::boolean,false\),[^;]*'nextAttackAdvantageApplied',v_key='guiding-bolt\|xphb' and v_hit,/);
 });
+
+test('archived v11 preserves the shared roll helper’s nullable second roll', () => {
+  const fixtures = new URL('../../scripts/fixtures/', import.meta.url);
+  const cast = readFileSync(new URL('p1_3_spell_v11_guiding_bolt_source_pg16.sql', fixtures), 'utf8');
+  const roll = readFileSync(new URL('p1_3_original_attack_roll_live_pg17.sql', fixtures), 'utf8');
+  assert.match(roll, /v_roll2 integer:=null;/);
+  assert.match(roll, /if v_effective_advantage or v_effective_disadvantage then v_roll2:=floor\(random\(\)\*20\)::integer\+1; end if;/);
+  assert.match(roll, /'firstRoll',v_roll1,'secondRoll',v_roll2/);
+  assert.match(cast, /v_roll2:=nullif\(v_attack_roll->>'secondRoll',''\)::integer;/);
+  assert.match(cast, /'roll',v_roll,'secondRoll',v_roll2,'advantage',v_advantage/);
+});

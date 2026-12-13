@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C nullable second roll.** Archived v11 preserves the roll helper’s null second roll after cancellation. Next, trace how archived v11 determines critical hits from the selected roll.
+
 > **December 13, 2026 | Agent C Guiding Bolt advantage reporting.** Archived v11 distinguishes roll inputs, effective advantage, and new effect application. Next, trace the archived cast’s second-roll field when advantage cancels.
 
 > **December 12, 2026 Central | Agent C Guiding Bolt effect metadata.** The archived roll lookup matches the original effect key without reading descriptive metadata. Next, compare the archived cast’s reported advantage with the roll helper’s effective advantage after cancellation.

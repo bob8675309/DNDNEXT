@@ -594,3 +594,7 @@ The original writer (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f694`) stores spe
 ### Guiding Bolt roll and application reporting
 
 Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) forwards the effective advantage and the Guiding Bolt input separately from the archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`). Its new-effect flag depends on the spell key and hit outcome. The offline check pins all three fields. Signed case 109 covers roll cancellation. Signed verification of a Guiding Bolt hit applying a new effect on a roll whose prior advantage was canceled remains open.
+
+### Nullable second roll in archived spell casts
+
+The archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) initializes the second roll to null and generates it only when effective advantage or disadvantage remains. Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) preserves that null through its integer extraction and cast result. Historical signed roll case 109 checks null after cancellation. The new offline check covers the separate v11 forwarding path, which remains unverified in signed runtime.
