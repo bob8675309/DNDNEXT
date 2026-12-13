@@ -2794,3 +2794,11 @@ Six invalid or incomplete Git batch cases retained the full signed recommendatio
 Next bounded task is to exercise the classifier with valid batch evidence bound to a different event tree.
 
 Base 649ae5c517e01226c977fe181bb978342767c74f.
+
+## 2026-12-13 Central — Agent B Cloud, batch evidence and event tree identity
+
+Two valid batch controls retained full signed fallback when the classifier event used the other fixture's tree. Each test held the event head and the synthetic closure claim constant. Matching controls produced a source-only candidate with the synthetic claim, and every decision retained `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a distinct Git commit with identical tree contents, so the classifier's commit identity check can be exercised independently of tree identity.
+
+Base 0d2be774cca9e1ee5bebc559df9c03555c7a463b.
