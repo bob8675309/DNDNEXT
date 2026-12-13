@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `85169841189c9b9bf9ea85c386c95250942deaf7` |
+| Exact source commit represented by this archive snapshot | `1c1cff6b60595ef3708ef57a79d48d97957a3742` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve targeting blocker attribution |
+| Last source commit title | test(spell): preserve targeting line endpoint rules |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
