@@ -1559,3 +1559,13 @@ test('original and archived Guiding Bolt agree on the source-turn-end duration',
     assert.match(source, /'nextAttackAdvantageUntil',case when v_key='guiding-bolt\|xphb' and v_hit then 'source_next_turn_end' else null end,\s*'timedEffect',v_effect/, path);
   }
 });
+
+test('Guiding Bolt writes descriptive metadata while the archived roll helper selects by effect key', () => {
+  const writer = readFileSync(new URL('../../sql/20260729_04_tactical_guiding_bolt.sql', import.meta.url), 'utf8');
+  const reader = readFileSync(new URL('../../scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql', import.meta.url), 'utf8');
+  const effect = writer.match(/encounter_apply_source_turn_end_effect_v1\(\s*v_t\.id,v_c\.id,'([^']+)',2,\s*jsonb_build_object\('spellKey',v_spell\.spell_key,'spell',v_spell\.name,'nextAttackAdvantage',true\)\s*\);/);
+  assert.ok(effect, 'Expected the original effect key and metadata');
+  const selection = reader.match(/select \* into v_adv_fx\s+from public\.encounter_timed_effects fx\s+where fx\.participant_id=v_t\.id\s+and fx\.effect_key='([^']+)'\s+and fx\.remaining_target_turn_starts>0\s+order by fx\.created_at,fx\.id\s+limit 1 for update;\s*if found then\s*v_advantage:=true;/);
+  assert.ok(selection, 'Expected active row selection without a metadata predicate');
+  assert.equal(selection[1], effect[1]);
+});

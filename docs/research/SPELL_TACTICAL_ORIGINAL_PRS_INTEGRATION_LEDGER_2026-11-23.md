@@ -586,3 +586,7 @@ Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) reports zero dama
 ### Guiding Bolt advantage duration
 
 The original migration (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f694`) and archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) both pass two source-turn-end ticks, with the caster as source and defender as affected participant. Both report `source_next_turn_end` on a hit and null on a miss. The two ticks account for the current turn end and the caster's next turn end if the effect remains unconsumed. Signed verification of this full expiry sequence remains open.
+
+### Guiding Bolt effect metadata and roll selection
+
+The original writer (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f694`) stores spell identity and `nextAttackAdvantage` in effect metadata. The archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) selects by affected participant, effect key, and positive duration. A matching row enables advantage before cancellation is evaluated. The offline check ties the writer's effect key to this selection. Signed verification of selection with omitted metadata remains open.

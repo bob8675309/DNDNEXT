@@ -1199,3 +1199,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `0f9ce33684570865fc391d1fc5d017b55c25bd15`. Prior docs, source contract, and preservation checks passed in runs 49036130733, 49036130754, and 49036130823.
 - Pinned the original and archived duration arguments and reported expiry. Node.js v22.23.5 passed 110 offline tests. Signed expiry verification remains open. Exact-head CI is pending at commit time.
 - Next, compare the original writer’s effect metadata with what the archived roll helper consumes.
+
+## December 12, 2026 Central | Agent C Guiding Bolt effect metadata
+
+- Started at `4273ee9625dbb6ffd0a245eb5aa320f5131900aa`. Prior docs, source contract, and preservation checks passed in runs 49041522515, 49041522530, and 49041522522.
+- Pinned the writer metadata and shared effect key. Node.js v22.23.5 passed 111 offline tests. Signed verification with omitted metadata remains open. Exact-head CI is pending at commit time.
+- Next, compare the archived cast’s reported advantage with the roll helper’s effective advantage after cancellation.
