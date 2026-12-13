@@ -19,10 +19,12 @@ function copyArrayEntries(value) {
 
 const recordFields = ['path', 'blob', 'mode', 'edges', 'unresolved', 'dynamicUnknown', 'generatedUnknown', 'reviewed'];
 
-function copyRecordFields(value) {
+const envelopeFields = ['cwd', 'commit', 'tree', 'roots', 'records'];
+
+function copyDataFields(value, fields) {
   if (!value || typeof value !== 'object' || types.isProxy(value) || Array.isArray(value)) return null;
   const record = Object.create(null);
-  for (const field of recordFields) {
+  for (const field of fields) {
     const descriptor = Object.getOwnPropertyDescriptor(value, field);
     if (descriptor && !Object.hasOwn(descriptor, 'value')) return null;
     record[field] = descriptor?.value;
@@ -32,7 +34,7 @@ function copyRecordFields(value) {
 
 // Bind explicit review records to committed objects. Review completeness is
 // scoped to the supplied inventory and cannot establish runtime closure.
-export function readDependencyEvidence({ cwd, commit, tree, roots: suppliedRoots, records: suppliedRecords }) {
+export function readDependencyEvidence(input) {
   const issues = [];
   const nodes = new Map();
   let validatedRevision;
@@ -45,6 +47,8 @@ export function readDependencyEvidence({ cwd, commit, tree, roots: suppliedRoots
     bypassAuthorized: false,
     recommendation: 'full',
   });
+  const envelope = copyDataFields(input, envelopeFields);
+  const { cwd, commit, tree, roots: suppliedRoots, records: suppliedRecords } = envelope ?? {};
   const roots = copyArrayEntries(suppliedRoots);
   const records = copyArrayEntries(suppliedRecords);
   if (!isOid(commit) || !isOid(tree) || !roots || !roots.length ||
@@ -82,7 +86,7 @@ export function readDependencyEvidence({ cwd, commit, tree, roots: suppliedRoots
   }
 
   for (const suppliedRecord of records) {
-    const record = copyRecordFields(suppliedRecord);
+    const record = copyDataFields(suppliedRecord, recordFields);
     const edges = copyArrayEntries(record?.edges);
     const unresolved = copyArrayEntries(record?.unresolved);
     if (!record || !isPath(record.path) || !isOid(record.blob) ||

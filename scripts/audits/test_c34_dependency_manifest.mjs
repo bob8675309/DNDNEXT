@@ -694,6 +694,24 @@ try {
     assert.equal(outcome.bypassAuthorized, false);
   }
   console.log('Git dependency evidence: eight record field accessors rejected without invoking getters');
+  const unexpectedEnvelopeRead = () => assert.fail('Dependency evidence envelope getter or proxy trap invoked');
+  const envelopeAccessors = Object.keys(sharedBlobInput).map(field =>
+    Object.defineProperty({ ...sharedBlobInput }, field, { get: unexpectedEnvelopeRead }));
+  const revokedEnvelope = Proxy.revocable(sharedBlobInput, {});
+  revokedEnvelope.revoke();
+  for (const input of [
+    ...envelopeAccessors, Object.create(sharedBlobInput), null, undefined,
+    new Proxy(sharedBlobInput, { get: unexpectedEnvelopeRead, getOwnPropertyDescriptor: unexpectedEnvelopeRead }),
+    revokedEnvelope.proxy,
+  ]) {
+    assert.deepEqual(readDependencyEvidence(input), {
+      inventoryValid: false, issues: [{ kind: 'ambiguous-input' }],
+      nodes: [], closureProven: false, bypassAuthorized: false, recommendation: 'full',
+    });
+  }
+  assert.deepEqual(readDependencyEvidence(Object.assign(Object.create(null), sharedBlobInput)), sharedBlobEvidence);
+  console.log('Git dependency evidence: ten malformed envelopes rejected without getters or traps');
+
 
 
 

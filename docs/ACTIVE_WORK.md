@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, evidence envelope data fields
+
+The adapter reads top-level evidence from own data fields using the same helper as record validation. Ten malformed envelope regressions reject accessors, inherited-only input, proxies and missing input. A null-prototype data object matches the plain-object control. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to check whether the adapter can avoid redundant Git object reads for blobs shared by multiple paths.
+
 ## 2026-12-13 Central — Agent B Cloud, dependency record fields
 
 The adapter snapshots own data fields before validating dependency records. Eight regression cases reject accessors without invoking their getters. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
