@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `21f33c75a2d47cbaf81464f7cfd5ad05048e5a72` |
+| Exact source commit represented by this archive snapshot | `548663bf2c85347db9f4db4511d9384a516e2bb0` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | fix(ci): consume validated dependency array indices |
+| Last source commit title | fix(ci): validate dependency record data fields |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
