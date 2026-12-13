@@ -1301,3 +1301,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `30ca80a01f6bcf90c0e63e3bbc2fc35c9b74ef31`. Prior docs, preservation, and source contract passed in runs 49136332055, 49136332066, and 49136332025.
 - Pinned the signed effect removal and replay event count assertions. Signed per-event attribution and later-beam timed-effect rollback remain open. Node.js v22.23.5 passed 127 offline tests. Exact-head CI is pending at commit time.
 - Next, trace the archived roll helper’s effect-consumption event attribution.
+
+## December 13, 2026 | Agent C effect attribution
+
+- Started at `7fe42c62af610c4b1c5735370dc192a5e575ac24`. Prior docs, preservation, and source contract passed in runs 49142709946, 49142710003, and 49142709922.
+- Pinned the shared #309/#312 targeting fixture and compared both guarded consumption inserts with the archived roll helper. Signed per-event attribution remains open. Node.js v22.23.5 passed 128 offline tests. Exact-head CI is pending at commit time.
+- Next, compare the fixture and archived helper’s positive tick requirement for effect eligibility.

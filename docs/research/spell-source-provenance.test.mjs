@@ -1782,3 +1782,22 @@ test('the historical Eldritch Blast fixture checks effect removal and replay eve
   assert.match(replayChecks, /req\(bothId\)\);\s*assert.ifError\(replayBoth.error\);assert.deepEqual\(replayBoth.data,both.data\);/);
   assert.match(replayChecks, consumptionCount);
 });
+
+test('the signed Eldritch Blast targeting fixture preserves both archived consumption inserts', () => {
+  const bytes = readEldritchBlastArchive('scripts/fixtures/eldritch_blast_production_targeting_pg17.sql');
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, '3d862dd2d13207dcc953698fc9b32bff2889655e');
+
+  const archived = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const eventBlocks = /if found and v_(?:adv|dis)_effect_id is not null then\s*insert into public\.encounter_combat_log\([\s\S]*?\n\s*end if;/g;
+  const signedEvents = bytes.toString('utf8').match(eventBlocks);
+  const archivedEvents = archived.match(eventBlocks);
+  assert.equal(signedEvents?.length, 2);
+  assert.equal(archivedEvents?.length, 2);
+  assert.deepEqual(
+    signedEvents.map(block => block.split('\n').map(line => line.trim()).join('\n')),
+    archivedEvents.map(block => block.split('\n').map(line => line.trim()).join('\n'))
+  );
+});

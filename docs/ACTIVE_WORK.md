@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C effect attribution.** Both signed-fixture consumption inserts match the archived roll helper. Next, compare the fixture and archived helper’s positive tick requirement for an effect to be eligible for consumption.
+
 > **December 13, 2026 | Agent C effect consumption replay.** The signed fixture checks removal of the seeded effects and an unchanged consumption-event count on replay. Next, trace the archived roll helper’s effect-consumption event attribution.
 
 > **December 13, 2026 | Agent C rollback assertion scope.** The offline test exercises the historical assertion against changes in each observed field. Next, audit the historical fixture’s condition-state assertions around Guiding Bolt and Vicious Mockery.

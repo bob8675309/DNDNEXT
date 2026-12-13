@@ -25,6 +25,7 @@ jobs:
             sql/candidates/20261029_eldritch_blast_atomic_candidate.sql
             scripts/test_eldritch_blast_local_auth.mjs
             scripts/lib/eldritchBlastSignedInAssertions.mjs
+            scripts/fixtures/eldritch_blast_production_targeting_pg17.sql
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-node@v4

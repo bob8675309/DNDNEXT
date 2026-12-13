@@ -654,3 +654,7 @@ Both original heads contain the same signed assertion helper (blob `ac8243452d2d
 ### Effect consumption and same-request replay
 
 The signed #309/#312 Eldritch Blast script (blob `18a1add79e10876332ecb7febd39085dabce42ea`) checks both consumption flags, removal of the two seeded timed-effect rows, and two `effect_consumed` log rows after the first successful cast. The same request ID returns the identical result and leaves the event count at two. That event query counts by event type across the disposable fixture. It does not assert individual event attribution, and the effect row query runs only after the first cast. The new offline check preserves that distinction. Signed timed-effect rollback after earlier-beam damage remains open.
+
+### Effect attribution in the signed targeting fixture source
+
+Both original heads contain the same fixture that the signed Eldritch Blast script activates for live targeting, blob `3d862dd2d13207dcc953698fc9b32bff2889655e`. Its two consumption inserts match the archived roll helper's guarded inserts after trimming line indentation. Both use the effect source as the log actor. Guiding Bolt uses the attack target as the log target, while Vicious Mockery uses the affected attacker. Both retain the attacker and the attack target in JSON detail. The source comparison covers attribution fields that the historical signed event-count assertion leaves unverified at runtime.
