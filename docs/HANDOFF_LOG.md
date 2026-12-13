@@ -2658,3 +2658,11 @@ The adapter flags reviewed records unreachable from the declared roots after val
 Next bounded task is to test reachability through a cycle in the reviewed dependency graph.
 
 Base 97573b3b0684a42490808470d8df55fdadf39c6f.
+
+## 2026-12-13 Central — Agent B Cloud, cyclic graph reachability
+
+A native Git fixture validates a two-node cycle reached from a declared root and rejects both records when the connecting edge is removed. Both cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test malformed sparse arrays at the adapter input boundary.
+
+Base 92c7c4a8cee50d48c4c1246b09d981e27063f11e.

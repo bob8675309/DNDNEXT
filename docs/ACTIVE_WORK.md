@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, cyclic graph reachability
+
+A native Git fixture validates a two-node cycle reached from a declared root and rejects both records when the connecting edge is removed. Both cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test malformed sparse arrays at the adapter input boundary.
+
 ## 2026-12-12 Central — Agent B Cloud, dependency graph reachability
 
 The adapter flags reviewed records unreachable from the declared roots after validating graph paths and edges. A native Git fixture rejects an isolated record and accepts the same graph when the isolated record is explicitly declared as a second root. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.

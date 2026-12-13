@@ -589,6 +589,25 @@ try {
   assert.equal(multipleRootEvidence.inventoryValid, true);
   assert.deepEqual(multipleRootEvidence.issues, []);
   console.log('Git dependency evidence: disconnected records rejected unless reachable from a declared root');
+  const cycleRecords = [
+    { ...connectedRecord, edges: [isolatedRecord.path] },
+    { ...isolatedRecord, edges: [connectedRecord.path] },
+  ];
+  for (const reachable of [true, false]) {
+    const root = { ...sharedBlobRoot, edges: reachable ? [connectedRecord.path] : [] };
+    const records = [root, ...cycleRecords];
+    const outcome = readDependencyEvidence({ ...sharedBlobInput, records });
+    assert.deepEqual(outcome.nodes, records);
+    assert.equal(outcome.inventoryValid, reachable);
+    assert.deepEqual(outcome.issues, reachable ? [] : cycleRecords.map(({ path }) => ({
+      kind: 'unreachable-record', path,
+    })));
+    assert.equal(outcome.closureProven, false);
+    assert.equal(outcome.recommendation, 'full');
+    assert.equal(outcome.bypassAuthorized, false);
+  }
+  console.log('Git dependency evidence: reachable cycle accepted and disconnected cycle rejected');
+
 
 
 
