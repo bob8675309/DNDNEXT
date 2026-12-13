@@ -2698,3 +2698,11 @@ The adapter snapshots validated own-index data before checking or consuming arra
 Next bounded task is to examine accessor-backed record fields at the adapter boundary.
 
 Base 4dc9754d80686a0a1e13ecfe7f8c9ff28bf8df9a.
+
+## 2026-12-13 Central — Agent B Cloud, dependency record fields
+
+The adapter snapshots own data fields before validating dependency records. Eight regression cases reject accessors without invoking their getters. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to apply the same data-field checks to the evidence envelope.
+
+Base 21f33c75a2d47cbaf81464f7cfd5ad05048e5a72.

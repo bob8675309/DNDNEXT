@@ -680,6 +680,21 @@ try {
       readDependencyEvidence(withEntries(entries)));
   }
   console.log('Git dependency evidence: four custom array methods fixtures use only validated indices');
+  for (const field of Object.keys(sharedBlobRoot)) {
+    const record = { ...sharedBlobRoot };
+    Object.defineProperty(record, field, {
+      get() { assert.fail('Dependency record getter invoked: ' + field); },
+    });
+    const outcome = readDependencyEvidence({
+      ...sharedBlobInput, records: [record, ...sharedBlobRecords],
+    });
+    assert.equal(outcome.inventoryValid, false);
+    assert.deepEqual(outcome.issues[0], { kind: 'ambiguous-input' }, field);
+    assert.equal(outcome.recommendation, 'full');
+    assert.equal(outcome.bypassAuthorized, false);
+  }
+  console.log('Git dependency evidence: eight record field accessors rejected without invoking getters');
+
 
 
 

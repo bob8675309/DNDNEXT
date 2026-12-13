@@ -17,6 +17,19 @@ function copyArrayEntries(value) {
   return entries;
 }
 
+const recordFields = ['path', 'blob', 'mode', 'edges', 'unresolved', 'dynamicUnknown', 'generatedUnknown', 'reviewed'];
+
+function copyRecordFields(value) {
+  if (!value || typeof value !== 'object' || types.isProxy(value) || Array.isArray(value)) return null;
+  const record = Object.create(null);
+  for (const field of recordFields) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, field);
+    if (descriptor && !Object.hasOwn(descriptor, 'value')) return null;
+    record[field] = descriptor?.value;
+  }
+  return record;
+}
+
 // Bind explicit review records to committed objects. Review completeness is
 // scoped to the supplied inventory and cannot establish runtime closure.
 export function readDependencyEvidence({ cwd, commit, tree, roots: suppliedRoots, records: suppliedRecords }) {
@@ -68,7 +81,8 @@ export function readDependencyEvidence({ cwd, commit, tree, roots: suppliedRoots
     return result();
   }
 
-  for (const record of records) {
+  for (const suppliedRecord of records) {
+    const record = copyRecordFields(suppliedRecord);
     const edges = copyArrayEntries(record?.edges);
     const unresolved = copyArrayEntries(record?.unresolved);
     if (!record || !isPath(record.path) || !isOid(record.blob) ||

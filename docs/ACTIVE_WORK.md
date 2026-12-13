@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, dependency record fields
+
+The adapter snapshots own data fields before validating dependency records. Eight regression cases reject accessors without invoking their getters. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to apply the same data-field checks to the evidence envelope.
+
 ## 2026-12-13 Central — Agent B Cloud, dependency array iteration
 
 The adapter snapshots validated own-index data before checking or consuming arrays. Four regressions verify that caller-supplied iterator and validation method getters are ignored. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
