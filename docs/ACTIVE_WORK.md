@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, restored pull request history
+
+Unshallowing the disposable Git fixture restores the exact merge base and three-dot docs diff at the same event head. The verified head evidence still yields full signed fallback. A synthetic closure claim produces only a source-only candidate, with full validation still recommended and `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a divergent base-side edit that appears in a direct endpoint diff and is absent from the pull request comparison.
+
 ## 2026-12-13 Central — Agent B Cloud, missing pull request merge base
 
 A depth-one Git fixture contains both pull request endpoints but lacks their common ancestor. The direct endpoint diff reports a docs change, while the three-dot comparison fails. The classifier retains full signed validation even with valid head evidence and a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

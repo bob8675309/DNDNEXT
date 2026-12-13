@@ -376,6 +376,22 @@ try {
     dependencyEvidence: { ...shallowEvidence, closureProven: true },
   }), fullDecision);
   console.log('Shallow pull request: both endpoints present, missing merge base retained full fallback');
+  shallowGit(['fetch', '--quiet', '--unshallow', oracleDir, pullBase, currentDocsRevision.commit]);
+  assert.equal(shallowGit(['rev-parse', '--is-shallow-repository']), 'false');
+  assert.equal(shallowGit(['rev-parse', 'HEAD']), currentDocsRevision.commit);
+  assert.equal(shallowGit(['merge-base', '--all', pullBase, 'HEAD']), priorDocsRevision.commit);
+  const restoredDiff = shallowGit(['diff', '--name-status', pullBase + '...HEAD']);
+  assert.equal(restoredDiff, expectedDocsDiff);
+  const restoredEvidence = readDependencyEvidence({ ...evidence, ...currentDocsRevision, cwd: shallowDir });
+  assert.deepEqual(restoredEvidence, shallowEvidence);
+  assert.equal(restoredEvidence.bypassAuthorized, false);
+  const restoredEvent = { ...currentDocsEvent, complete: restoredDiff === expectedDocsDiff };
+  assert.deepEqual(classify({ ...restoredEvent, dependencyEvidence: restoredEvidence }), fullDecision);
+  assert.deepEqual(classify({
+    ...restoredEvent, dependencyEvidence: { ...restoredEvidence, closureProven: true },
+  }), { ...fullDecision, sourceOnlyCandidate: true });
+  console.log('Restored pull request history: three-dot diff recovered; full fallback retained');
+
 
   const [rootRecord, changedRecord] = records;
   const changedBlob = git(['hash-object', '-w', '--stdin'], 'updated synthetic dependency').trim();
