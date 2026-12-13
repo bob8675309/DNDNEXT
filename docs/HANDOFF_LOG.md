@@ -1307,3 +1307,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `7fe42c62af610c4b1c5735370dc192a5e575ac24`. Prior docs, preservation, and source contract passed in runs 49142709946, 49142710003, and 49142709922.
 - Pinned the shared #309/#312 targeting fixture and compared both guarded consumption inserts with the archived roll helper. Signed per-event attribution remains open. Node.js v22.23.5 passed 128 offline tests. Exact-head CI is pending at commit time.
 - Next, compare the fixture and archived helper’s positive tick requirement for effect eligibility.
+
+## December 13, 2026 | Agent C timed-effect eligibility
+
+- Started at `33036e9d886351912f3968c228df145c6abebf3a`. Prior docs, preservation, and source contract passed in runs 49149373097, 49149373189, and 49149373222.
+- Compared the two positive-counter selectors, including participant mapping, order, and row locks. Signed coverage of a zero-counter row alongside an eligible one remains open. Node.js v22.23.5 passed 129 offline tests. Exact-head CI is pending at commit time.
+- Next, trace each fixture effect’s counter default and expiry authority.

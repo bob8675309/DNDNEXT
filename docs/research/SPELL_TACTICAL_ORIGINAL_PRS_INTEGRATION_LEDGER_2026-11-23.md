@@ -658,3 +658,7 @@ The signed #309/#312 Eldritch Blast script (blob `18a1add79e10876332ecb7febd3908
 ### Effect attribution in the signed targeting fixture source
 
 Both original heads contain the same fixture that the signed Eldritch Blast script activates for live targeting, blob `3d862dd2d13207dcc953698fc9b32bff2889655e`. Its two consumption inserts match the archived roll helper's guarded inserts after trimming line indentation. Both use the effect source as the log actor. Guiding Bolt uses the attack target as the log target, while Vicious Mockery uses the affected attacker. Both retain the attacker and the attack target in JSON detail. The source comparison covers attribution fields that the historical signed event-count assertion leaves unverified at runtime.
+
+### Timed-effect eligibility in the signed targeting fixture source
+
+The #309/#312 targeting fixture (blob `3d862dd2d13207dcc953698fc9b32bff2889655e`) and archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) use matching selection queries. Guiding Bolt is selected on the attack target and Vicious Mockery on the attacker. Each query requires `remaining_target_turn_starts > 0`, orders by creation time and ID, and locks one selected row. The historical signed fixture exercises active effects. Explicit signed coverage for a zero-counter row alongside an eligible row remains open.

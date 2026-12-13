@@ -1801,3 +1801,21 @@ test('the signed Eldritch Blast targeting fixture preserves both archived consum
     archivedEvents.map(block => block.split('\n').map(line => line.trim()).join('\n'))
   );
 });
+
+test('the signed targeting fixture and archived roll helper select the same eligible timed effects', () => {
+  const fixture = readEldritchBlastArchive('scripts/fixtures/eldritch_blast_production_targeting_pg17.sql').toString('utf8');
+  const archived = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_original_attack_roll_live_pg17.sql', import.meta.url), 'utf8'
+  );
+  const selection = /select \* into v_(?:adv|dis)_fx\s+from public\.encounter_timed_effects fx\s+where fx\.participant_id=(v_t|v_a)\.id\s+and fx\.effect_key='([^']+)'\s+and fx\.remaining_target_turn_starts\s*>\s*0\s+order by fx\.created_at,\s*fx\.id\s+limit 1 for update;/g;
+  const archivedSelections = [...archived.matchAll(selection)];
+  const fixtureSelections = [...fixture.matchAll(selection)];
+  assert.deepEqual(archivedSelections.map(match => match.slice(1)), [
+    ['v_t', 'guiding_bolt_next_attack_advantage'],
+    ['v_a', 'vicious_mockery_next_attack_disadvantage'],
+  ]);
+  assert.deepEqual(
+    fixtureSelections.map(match => match[0].replace(/\s+/g, ' ')),
+    archivedSelections.map(match => match[0].replace(/\s+/g, ' '))
+  );
+});
