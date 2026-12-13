@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `9fa8f63ef1bb15c437baa49991c69fd1a318954e` |
+| Exact source commit represented by this archive snapshot | `62cb84cabd94d22ba3d01a8e2f8eb525e171fab9` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | perf(ci): reuse verified dependency blob lookups |
+| Last source commit title | test(ci): measure pinned census Git subprocess baseline |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/audits/c34_dependency_evidence.mjs`
 - `scripts/audits/test_c34_dependency_manifest.mjs`
 
 ## Research-branch change inventory versus main
