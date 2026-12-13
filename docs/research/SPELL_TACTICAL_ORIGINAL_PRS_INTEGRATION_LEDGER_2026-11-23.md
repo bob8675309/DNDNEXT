@@ -590,3 +590,7 @@ The original migration (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f694`) and arc
 ### Guiding Bolt effect metadata and roll selection
 
 The original writer (blob `f9eedc520b168012e4caf62ab2e2b9dc0f33f694`) stores spell identity and `nextAttackAdvantage` in effect metadata. The archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) selects by affected participant, effect key, and positive duration. A matching row enables advantage before cancellation is evaluated. The offline check ties the writer's effect key to this selection. Signed verification of selection with omitted metadata remains open.
+
+### Guiding Bolt roll and application reporting
+
+Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) forwards the effective advantage and the Guiding Bolt input separately from the archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`). Its new-effect flag depends on the spell key and hit outcome. The offline check pins all three fields. Signed case 109 covers roll cancellation. Signed verification of a Guiding Bolt hit applying a new effect on a roll whose prior advantage was canceled remains open.

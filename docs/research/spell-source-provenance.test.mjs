@@ -1569,3 +1569,12 @@ test('Guiding Bolt writes descriptive metadata while the archived roll helper se
   assert.ok(selection, 'Expected active row selection without a metadata predicate');
   assert.equal(selection[1], effect[1]);
 });
+
+test('archived v11 reports effective roll advantage separately from a newly applied Guiding Bolt effect', () => {
+  const fixtures = new URL('../../scripts/fixtures/', import.meta.url);
+  const cast = readFileSync(new URL('p1_3_spell_v11_guiding_bolt_source_pg16.sql', fixtures), 'utf8');
+  const roll = readFileSync(new URL('p1_3_original_attack_roll_live_pg17.sql', fixtures), 'utf8');
+  assert.match(roll, /'guidingBoltAdvantage',v_advantage,[^;]*'advantage',v_effective_advantage/);
+  assert.match(cast, /v_advantage:=coalesce\(\(v_attack_roll->>'advantage'\)::boolean,false\);/);
+  assert.match(cast, /'advantage',v_advantage,[^;]*'guidingBoltAdvantage',coalesce\(\(v_attack_roll->>'guidingBoltAdvantage'\)::boolean,false\),[^;]*'nextAttackAdvantageApplied',v_key='guiding-bolt\|xphb' and v_hit,/);
+});
