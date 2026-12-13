@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, batch evidence and event commit identity
+
+Two synthetic Git commits shared exactly the trees of the respective valid controls and had different commit IDs. The classifier retained full signed fallback for both mismatched commits despite a synthetic closure claim, with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test how a shallow checkout missing the event base affects the trusted diff decision.
+
 ## 2026-12-13 Central — Agent B Cloud, batch evidence and event tree identity
 
 Two valid batch controls retained full signed fallback when the classifier event used the other fixture's tree. Each test held the event head and the synthetic closure claim constant. Matching controls produced a source-only candidate with the synthetic claim, and every decision retained `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.

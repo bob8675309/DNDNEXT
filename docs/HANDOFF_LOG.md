@@ -2802,3 +2802,11 @@ Two valid batch controls retained full signed fallback when the classifier event
 Next bounded task is to test a distinct Git commit with identical tree contents, so the classifier's commit identity check can be exercised independently of tree identity.
 
 Base 0d2be774cca9e1ee5bebc559df9c03555c7a463b.
+
+## 2026-12-13 Central — Agent B Cloud, batch evidence and event commit identity
+
+Two synthetic Git commits shared exactly the trees of the respective valid controls and had different commit IDs. The classifier retained full signed fallback for both mismatched commits despite a synthetic closure claim, with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test how a shallow checkout missing the event base affects the trusted diff decision.
+
+Base 2c2ed4e301f6c37ce8ecbbed7b8ad5efebe1d774.

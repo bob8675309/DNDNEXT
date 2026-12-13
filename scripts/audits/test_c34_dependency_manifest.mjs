@@ -501,13 +501,21 @@ try {
         assert.deepEqual(classify({
           ...batchEvent, headTree: otherTree, dependencyEvidence: claimedEvidence,
         }), fullDecision, label + ': mismatched event tree');
+        const sameTreeHead = git(
+          ['commit-tree', input.tree, '-p', input.commit], 'same-tree event head\n',
+        ).trim();
+        assert.notEqual(sameTreeHead, input.commit);
+        assert.equal(git(['rev-parse', sameTreeHead + '^{tree}']).trim(), input.tree);
+        assert.deepEqual(classify({
+          ...batchEvent, head: sameTreeHead, dependencyEvidence: claimedEvidence,
+        }), fullDecision, label + ': mismatched event commit with identical tree');
       }
     }
   } finally {
     process.env.PATH = nativePath;
   }
   console.log('Git batch response: complete control passed; truncated, mismatched, reversed, extra-row and failed responses rejected every row');
-  console.log('Classifier batch evidence: 2 matching controls, 2 mismatched event trees and 6 invalid inventories passed');
+  console.log('Classifier batch evidence: 2 matching controls, 2 mismatched event trees, 2 mismatched commits with identical trees and 6 invalid inventories passed');
   console.log('Git batch input: a mixed request submitted only the object with a matching tree pin');
   console.log('Git batch input: two verified paths sharing a blob submitted its object ID once');
   // Build a malformed tree only inside the temporary Git oracle.
