@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `a356a4591181e1139f6e689ee3bbc120d9e6f93b` |
+| Exact source commit represented by this archive snapshot | `b2744c17773ce5109b815592c93e6b7ccd7f6cf7` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve hex line rounding tie order |
+| Last source commit title | test(spell): pin shared hex line migration provenance |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
