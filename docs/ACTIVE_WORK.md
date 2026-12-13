@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C blocking object attribution.** The original helper reports the blocker from the first obstructed cell. Next, trace how the helper treats the attacker and target endpoint cells.
+
 > **December 13, 2026 | Agent C partial cover precedence.** The original helper retains the highest partial-cover rank. Next, trace how a blocking object determines the reported obstruction.
 
 > **December 13, 2026 | Agent C cover bonus handoff.** The original helper supplies numeric cover and archived v11 rejects blocked line of sight. Next, trace how the helper chooses between half and three-quarters cover.

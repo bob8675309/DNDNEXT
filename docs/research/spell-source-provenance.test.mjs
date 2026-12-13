@@ -1621,3 +1621,12 @@ test('original targeting retains the strongest partial cover along the line', ()
   );
   assert.match(source, /if v_obj\.cover_level='three_quarters' then v_cover_rank:=greatest\(v_cover_rank,2\);\s*elsif v_obj\.cover_level='half' then v_cover_rank:=greatest\(v_cover_rank,1\); end if;\s*end loop;\s*exit when v_blocked;\s*end loop;\s*if v_cover_rank=2 then v_cover:='three_quarters';\s*elsif v_cover_rank=1 then v_cover:='half'; end if;/);
 });
+
+test('original targeting reports the first blocking cell and its ordered blocker', () => {
+  const source = readFileSync(
+    new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /where map_id=v_e\.map_id and q=v_q and r=v_r\s+order by case cover_level when 'total' then 3 when 'three_quarters' then 2 when 'half' then 1 else 0 end desc, blocks_los desc, id\s+loop\s+if v_obj\.blocks_los or v_obj\.cover_level='total' then\s*v_blocked:=true; v_block_object:=v_obj\.id; v_block_q:=v_q; v_block_r:=v_r; exit;/);
+  assert.match(source, /end loop;\s*exit when v_blocked;\s*end loop;/);
+  assert.match(source, /'blockingObjectId',v_block_object,\s*'blockingHex',case when v_blocked then jsonb_build_object\('q',v_block_q,'r',v_block_r\) else null end/);
+});

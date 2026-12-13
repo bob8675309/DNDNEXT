@@ -1241,3 +1241,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `6c5aa64578306a0cd0f7ba95ecf0e40735967f70`. Prior docs, source contract, and preservation checks passed in runs 49073093514, 49073093521, and 49073093517.
 - Pinned maximum partial-cover rank and its final mapping. Node.js v22.23.5 passed 117 offline tests. Signed mixed-cover traversal remains open. Exact-head CI is pending at commit time.
 - Next, trace how a blocking object determines the reported obstruction.
+
+## December 13, 2026 | Agent C blocking object attribution
+
+- Started at `740a09a3bba01aeaa90f3ce027a8f22818466230`. Prior docs, source contract, and preservation checks passed in runs 49077916484, 49077916488, and 49077916494.
+- Pinned original blocker order and identity reporting. Node.js v22.23.5 passed 118 offline tests. Signed multiple-blocker attribution remains open. Exact-head CI is pending at commit time.
+- Next, trace how the helper treats the attacker and target endpoint cells.

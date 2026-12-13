@@ -614,3 +614,7 @@ The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) 
 ### Partial cover precedence
 
 The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) retains the maximum partial-cover rank along the line. Half cover contributes rank one and three-quarters contributes rank two, so crossing additional half-cover cells cannot replace three-quarters cover or add to its bonus. The offline check pins accumulation and the final rank mapping. Signed coverage of mixed partial-cover cells in both traversal orders remains open in this review.
+
+### Blocking object attribution
+
+The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) checks objects on the encounter map at each traversed cell. Within a cell it sorts by cover rank, then line-of-sight blocking flag, then ID. It stops at the first blocker and returns that object's ID and hex. The offline check pins the ordering, loop exit, and response fields. Signed verification of the reported object when multiple blockers share a cell remains open.
