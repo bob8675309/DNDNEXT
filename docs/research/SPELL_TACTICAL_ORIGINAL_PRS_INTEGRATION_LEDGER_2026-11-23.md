@@ -618,3 +618,7 @@ The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) 
 ### Blocking object attribution
 
 The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) checks objects on the encounter map at each traversed cell. Within a cell it sorts by cover rank, then line-of-sight blocking flag, then ID. It stops at the first blocker and returns that object's ID and hex. The offline check pins the ordering, loop exit, and response fields. Signed verification of the reported object when multiple blockers share a cell remains open.
+
+### Targeting line endpoints
+
+The original hex line helper and targeting caller (blob `711c3fee3138450b184cd95096138fca31de7e0e`) generate a line including both endpoints and skip its first hex before querying map objects. The target hex is checked if traversal reaches it. When both participants share a hex, the line has one entry and the object scan skips it. The offline check pins the endpoint rules. Signed verification of a blocker on the target hex with a matching attacker-hex control remains open in this review.

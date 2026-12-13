@@ -1630,3 +1630,12 @@ test('original targeting reports the first blocking cell and its ordered blocker
   assert.match(source, /end loop;\s*exit when v_blocked;\s*end loop;/);
   assert.match(source, /'blockingObjectId',v_block_object,\s*'blockingHex',case when v_blocked then jsonb_build_object\('q',v_block_q,'r',v_block_r\) else null end/);
 });
+
+test('original targeting skips only the first hex when checking cover and obstruction', () => {
+  const source = readFileSync(
+    new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /if v_n=0 then return jsonb_build_array\(jsonb_build_object\('q',p_q1,'r',p_r1\)\); end if;/);
+  assert.match(source, /for v_i in 0\.\.v_n loop\s*v_t := v_i::double precision \/ v_n::double precision;\s*v_x := p_q1 \+ \(p_q2-p_q1\)\*v_t;\s*v_z := p_r1 \+ \(p_r2-p_r1\)\*v_t;/);
+  assert.match(source, /v_line := public\.encounter_hex_line_internal_v1\(v_a\.q,v_a\.r,v_t\.q,v_t\.r\);\s*for v_cell in select value from jsonb_array_elements\(v_line\) loop\s*v_index := v_index\+1;\s*if v_index=1 then continue; end if;\s*v_q := \(v_cell->>'q'\)::integer; v_r := \(v_cell->>'r'\)::integer;\s*for v_obj in\s*select id,blocks_los,cover_level from public\.encounter_map_objects\s*where map_id=v_e\.map_id and q=v_q and r=v_r/);
+});

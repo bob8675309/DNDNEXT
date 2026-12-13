@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C targeting line endpoints.** The original object scan skips the first hex and checks the target hex if reached. Next, check how the original line helper resolves ties in hex rounding.
+
 > **December 13, 2026 | Agent C blocking object attribution.** The original helper reports the blocker from the first obstructed cell. Next, trace how the helper treats the attacker and target endpoint cells.
 
 > **December 13, 2026 | Agent C partial cover precedence.** The original helper retains the highest partial-cover rank. Next, trace how a blocking object determines the reported obstruction.

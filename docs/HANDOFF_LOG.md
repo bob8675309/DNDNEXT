@@ -1247,3 +1247,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `740a09a3bba01aeaa90f3ce027a8f22818466230`. Prior docs, source contract, and preservation checks passed in runs 49077916484, 49077916488, and 49077916494.
 - Pinned original blocker order and identity reporting. Node.js v22.23.5 passed 118 offline tests. Signed multiple-blocker attribution remains open. Exact-head CI is pending at commit time.
 - Next, trace how the helper treats the attacker and target endpoint cells.
+
+## December 13, 2026 | Agent C targeting line endpoints
+
+- Started at `85169841189c9b9bf9ea85c386c95250942deaf7`. Prior docs, source contract, and preservation checks passed in runs 49083272653, 49083272661, and 49083272647.
+- Pinned endpoint interpolation, the single-hex return, and the first-hex skip. Node.js v22.23.5 passed 119 offline tests. Signed endpoint controls remain open. Exact-head CI is pending at commit time.
+- Next, check how the original line helper resolves ties in hex rounding.
