@@ -351,6 +351,32 @@ try {
     dependencyEvidence: { ...shallowEvidence, closureProven: true },
   }), fullDecision);
   console.log('Shallow Git checkout: missing event base retained full fallback with valid head evidence');
+
+  const pullBase = git([
+    'commit-tree', priorDocsRevision.tree, '-p', priorDocsRevision.commit,
+  ], 'divergent pull request base\n').trim();
+  assert.equal(git(['merge-base', pullBase, currentDocsRevision.commit]).trim(), priorDocsRevision.commit);
+  shallowGit(['fetch', '--quiet', '--depth=1', oracleDir, pullBase]);
+  assert.equal(shallowGit(['cat-file', '-t', pullBase]), 'commit');
+  assert.equal(shallowGit(['cat-file', '-t', currentDocsRevision.commit]), 'commit');
+  assert.throws(() => shallowGit(['cat-file', '-e', priorDocsRevision.commit]), { status: 1 });
+  assert.throws(() => shallowGit(['merge-base', pullBase, 'HEAD']), { status: 1 });
+  const expectedDocsDiff = 'M\t' + docsPath;
+  assert.equal(shallowGit(['diff', '--name-status', pullBase, 'HEAD']), expectedDocsDiff);
+  let pullDiffComplete = false;
+  try {
+    pullDiffComplete = shallowGit(['diff', '--name-status', pullBase + '...HEAD']) === expectedDocsDiff;
+  } catch (error) {
+    assert.equal(error.status, 128);
+    assert.match(error.stderr, /no merge base/i);
+  }
+  assert.equal(pullDiffComplete, false);
+  assert.deepEqual(classify({
+    ...currentDocsEvent, complete: pullDiffComplete,
+    dependencyEvidence: { ...shallowEvidence, closureProven: true },
+  }), fullDecision);
+  console.log('Shallow pull request: both endpoints present, missing merge base retained full fallback');
+
   const [rootRecord, changedRecord] = records;
   const changedBlob = git(['hash-object', '-w', '--stdin'], 'updated synthetic dependency').trim();
   git(['update-index', '--index-info'], changedRecord.mode + ' ' + changedBlob + '\t' + changedRecord.path + '\n');

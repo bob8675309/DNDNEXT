@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, missing pull request merge base
+
+A depth-one Git fixture contains both pull request endpoints but lacks their common ancestor. The direct endpoint diff reports a docs change, while the three-dot comparison fails. The classifier retains full signed validation even with valid head evidence and a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify that restoring the relevant history recovers the three-dot comparison while keeping bypass unauthorized.
+
 ## 2026-12-13 Central — Agent B Cloud, missing base in shallow checkout
 
 A disposable depth-one Git checkout retained the exact event head and dependency evidence. The base commit was absent, and native Git could not produce the diff. The classifier preserved full signed fallback even with a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

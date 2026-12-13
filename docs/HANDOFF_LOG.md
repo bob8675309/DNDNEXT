@@ -2818,3 +2818,11 @@ A disposable depth-one Git checkout retained the exact event head and dependency
 Next bounded task is to test that shallow ancestry remains insufficient for a pull request comparison when both endpoint objects exist but their common ancestor is unavailable.
 
 Base 1e877ef93f0931c77443fb7332c1f30a86d961ae.
+
+## 2026-12-13 Central — Agent B Cloud, missing pull request merge base
+
+A depth-one Git fixture contains both pull request endpoints but lacks their common ancestor. The direct endpoint diff reports a docs change, while the three-dot comparison fails. The classifier retains full signed validation even with valid head evidence and a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify that restoring the relevant history recovers the three-dot comparison while keeping bypass unauthorized.
+
+Base 371f8cba7ca545c2b98628e5d425f741947f7ed2.
