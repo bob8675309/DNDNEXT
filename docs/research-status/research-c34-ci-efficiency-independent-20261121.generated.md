@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `f3e178aaa1c79fa7519ab5376e4d1e8c7c2fbacf` |
+| Exact source commit represented by this archive snapshot | `72b6e7c86c8690a65058118f39fe019a06a5f660` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject dependency batches from failed Git processes |
+| Last source commit title | test(ci): verify batch lookup is skipped without matching pins |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
