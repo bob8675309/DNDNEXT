@@ -1836,3 +1836,16 @@ test('the signed fixture defaults effect counters while spell writes specify tur
   assert.match(viciousMockery, /expiry_trigger='source_turn_end' and source_participant_id=v_p.id and remaining_target_turn_starts=1/);
   assert.match(viciousMockery, /expiry_trigger='target_turn_end' and participant_id=v_p.id and remaining_target_turn_starts=1/);
 });
+
+test('original end turn deletes final-count effects before decrementing each matching expiry mode', () => {
+  const bytes = readFileSync(new URL('../../sql/20260730_02_tactical_vicious_mockery.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, '19dfdcbee1d57d6c8e9c0bde1793e8d1ab8af3b7');
+
+  const expiryPass = /for v_fx in select \* from public\.encounter_timed_effects where (encounter_id=v_e\.id and expiry_trigger='(target_turn_end|source_turn_end)' and (participant_id|source_participant_id)=v_p\.id) and remaining_target_turn_starts=1 for update loop[^;]*;\s*delete from public\.encounter_timed_effects where id=v_fx\.id;\s*end loop;\s*update public\.encounter_timed_effects set remaining_target_turn_starts=remaining_target_turn_starts-1,[^;]* where \1 and remaining_target_turn_starts>1;/g;
+  const passes = [...bytes.toString('utf8').matchAll(expiryPass)];
+  assert.deepEqual(passes.map(match => match.slice(2)), [
+    ['target_turn_end', 'participant_id'],
+    ['source_turn_end', 'source_participant_id'],
+  ]);
+});

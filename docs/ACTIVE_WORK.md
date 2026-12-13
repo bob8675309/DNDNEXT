@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C final-count deletion.** Both end-turn expiry modes delete count-one rows before decrementing longer-lived rows. Next, check historical signed end-turn fixtures for a count-two survivor assertion.
+
 > **December 13, 2026 | Agent C effect counter defaults.** The historical fixture seeds one remaining count per effect. The spell sources specify separate turn-end expiry rules. Next, trace whether the end-turn source removes final-count rows before decrementing longer-lived rows.
 
 > **December 13, 2026 | Agent C timed-effect eligibility.** The signed targeting fixture and archived roll helper use matching positive-counter selection queries. Next, trace each fixture effect’s counter default and expiry authority.

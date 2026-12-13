@@ -666,3 +666,7 @@ The #309/#312 targeting fixture (blob `3d862dd2d13207dcc953698fc9b32bff2889655e`
 ### Fixture counter defaults and spell expiry
 
 The shared #309/#312 signed fixture generator (blob `068915cbb42ec53a238b7b8782171d4cea70fbd6`) defines a default effect counter of one. The signed script inserts the two effect rows without supplying that column. The historical spell migrations explicitly schedule Guiding Bolt for two source turn ends and Vicious Mockery for one affected participant turn end. The end-turn source matches those modes to the source and affected participant respectively. The offline test preserves these mappings. Signed expiry at those turn boundaries remains unverified by the Eldritch Blast consumption case.
+
+### Final-count deletion at turn end
+
+The #309 and #312 Vicious Mockery migration and the research checkout share blob `19dfdcbee1d57d6c8e9c0bde1793e8d1ab8af3b7`. For each expiry mode, end turn logs and deletes rows at count one before decrementing rows above one. Both operations use the same encounter, expiry mode, and participant filter. Target-turn expiry matches the affected participant, and source-turn expiry matches the effect source. This order lets a row at two reach one and survive the current pass. Signed coverage of count-one and count-two effects together across both modes remains open.

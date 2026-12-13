@@ -1319,3 +1319,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `ef98c7778214da178c7a6115c78d4fe4848f1ccc`. Prior docs, source contract, and preservation passed in runs 49155731199, 49155731204, and 49155731196.
 - Pinned the default counter and verified explicit source and affected-participant turn-end mappings. Signed expiry at those boundaries remains open in the Eldritch Blast case. Node.js v22.23.5 passed 130 offline tests. Exact-head CI is pending at commit time.
 - Next, trace whether end turn removes final-count rows before decrementing longer-lived rows.
+
+## December 13, 2026 | Agent C final-count deletion
+
+- Started at `d80313d302e1dfedce53839edc8575b709af3ab4`. Prior docs, preservation, and source contract passed in runs 49161996791, 49161996831, and 49161996843.
+- Pinned the original migration and the delete-before-decrement order with matching scope for both end-turn expiry modes. Signed coverage of both count boundaries together remains open. Node.js v22.23.5 passed 131 offline tests. Exact-head CI is pending at commit time.
+- Next, check historical signed end-turn fixtures for a count-two survivor assertion.
