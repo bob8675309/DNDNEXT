@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `72b6e7c86c8690a65058118f39fe019a06a5f660` |
+| Exact source commit represented by this archive snapshot | `3849cf47745a3782ec5707d91a61e413f22c8939` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify batch lookup is skipped without matching pins |
+| Last source commit title | test(ci): verify batch stdin excludes stale tree pins |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
