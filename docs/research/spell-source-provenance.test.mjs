@@ -1614,3 +1614,10 @@ test('original targeting supplies numeric cover and archived v11 rejects blocked
   assert.match(helper[2], /'coverAcBonus',case when v_blocked then 0 when v_cover='three_quarters' then 5 when v_cover='half' then 2 else 0 end,/);
   assert.match(cast, /v_targeting:=public\.encounter_targeting_context_internal_v1\(v_c\.id,v_t\.id\);\s*if not coalesce\(\(v_targeting->>'hasLineOfSight'\)::boolean,false\) then raise exception 'Target is blocked by total cover or line-of-sight obstruction'; end if;/);
 });
+
+test('original targeting retains the strongest partial cover along the line', () => {
+  const source = readFileSync(
+    new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /if v_obj\.cover_level='three_quarters' then v_cover_rank:=greatest\(v_cover_rank,2\);\s*elsif v_obj\.cover_level='half' then v_cover_rank:=greatest\(v_cover_rank,1\); end if;\s*end loop;\s*exit when v_blocked;\s*end loop;\s*if v_cover_rank=2 then v_cover:='three_quarters';\s*elsif v_cover_rank=1 then v_cover:='half'; end if;/);
+});

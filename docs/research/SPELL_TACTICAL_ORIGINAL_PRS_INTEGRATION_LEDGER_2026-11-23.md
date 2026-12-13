@@ -610,3 +610,7 @@ Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) adds the targetin
 ### Cover bonus handoff
 
 The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) supplies +2 AC for half cover and +5 for three-quarters cover. When blocked, it supplies zero bonus and marks line of sight false. Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) checks line of sight before resolving an attack. The offline test ties this response to the caller. Signed v11 verification of the three-quarters and blocked branches remains open in this review.
+
+### Partial cover precedence
+
+The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) retains the maximum partial-cover rank along the line. Half cover contributes rank one and three-quarters contributes rank two, so crossing additional half-cover cells cannot replace three-quarters cover or add to its bonus. The offline check pins accumulation and the final rank mapping. Signed coverage of mixed partial-cover cells in both traversal orders remains open in this review.

@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C partial cover precedence.** The original helper retains the highest partial-cover rank. Next, trace how a blocking object determines the reported obstruction.
+
 > **December 13, 2026 | Agent C cover bonus handoff.** The original helper supplies numeric cover and archived v11 rejects blocked line of sight. Next, trace how the helper chooses between half and three-quarters cover.
 
 > **December 13, 2026 | Agent C cover-adjusted AC.** Archived v11 reports the same base AC and cover bonus it uses for the hit threshold. Next, trace where the targeting helper supplies the cover bonus.
