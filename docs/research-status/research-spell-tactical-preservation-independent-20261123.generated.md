@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `a1b5596e8df87aa8945c057e09169d00e7e5dee8` |
+| Exact source commit represented by this archive snapshot | `b8a3197cf2a3aed68476ca4744555dc8098cdd67` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve archived Eldritch Blast range boundary |
+| Last source commit title | test(spell): bound historical Eldritch Blast rollback coverage |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
