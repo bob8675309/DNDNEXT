@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `67e7c5cebddb9f664af74e5baab2c8d7b4e0852b` |
+| Exact source commit represented by this archive snapshot | `6c5aa64578306a0cd0f7ba95ecf0e40735967f70` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve archived cover-adjusted AC |
+| Last source commit title | test(spell): preserve targeting cover bonus handoff |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
