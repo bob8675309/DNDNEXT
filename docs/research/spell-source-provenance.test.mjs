@@ -1662,13 +1662,16 @@ test('the shared #309 and #312 hex line migration suppresses adjacent duplicate 
   assert.match(body, /if v_last_q is distinct from v_rx or v_last_r is distinct from v_rz then\s*v_result := v_result \|\| jsonb_build_array\(jsonb_build_object\('q',v_rx,'r',v_rz\)\);\s*v_last_q := v_rx; v_last_r := v_rz;\s*end if;\s*end loop;\s*return v_result;/);
 });
 
-test('archived Eldritch Blast uses directional sight and cover from shared targeting', () => {
+function readEldritchBlastArchive(path) {
   const archive = 'a24006624380570bd693a768e97a0c689f1d42b5';
-  const path = 'sql/candidates/20261029_eldritch_blast_atomic_candidate.sql';
   const archiveRoot = process.env.DNDNEXT_SPELL_ARCHIVE_ROOT;
-  const bytes = archiveRoot
+  return archiveRoot
     ? readFileSync(archiveRoot + '/' + path)
     : execFileSync('git', ['show', archive + ':' + path], { cwd: new URL('../..', import.meta.url) });
+}
+
+test('archived Eldritch Blast uses directional sight and cover from shared targeting', () => {
+  const bytes = readEldritchBlastArchive('sql/candidates/20261029_eldritch_blast_atomic_candidate.sql');
   const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
   assert.equal(blob, 'a41e34c545e7c84c607b383061847b048fa1a764');
 
@@ -1679,4 +1682,18 @@ test('archived Eldritch Blast uses directional sight and cover from shared targe
   assert.match(beam, /v_target_id:=p_target_ids\[v_i\];[\s\S]*?v_targeting:=public\.encounter_targeting_context_internal_v1\(v_c\.id,v_target_id\);\s*if not coalesce\(\(v_targeting->>'hasLineOfSight'\)::boolean,false\)\s*or coalesce\(\(v_targeting->>'distanceFt'\)::integer,99999\)>120 then\s*raise exception '[^']+';\s*end if;\s*(?:--[^\n]*\n\s*)*v_base_disadvantage:=exists/);
   assert.match(beam, /encounter_targeting_context_internal_v1\(near\.id,v_c\.id\)\s*->>'hasLineOfSight'\)::boolean,false\)\s*\);\s*v_roll_data:=private\.encounter_resolve_attack_roll_v1\(\s*v_c\.id,v_target_id,v_base_disadvantage\s*\)/);
   assert.match(beam, /v_target_ac:=coalesce\(v_t\.armor_class,10\)\+coalesce\(\(v_targeting->>'coverAcBonus'\)::integer,0\);[\s\S]*?v_total>=v_target_ac/);
+});
+
+test('the historical signed fixture checks directional nearby disadvantage', () => {
+  const bytes = readEldritchBlastArchive('scripts/test_eldritch_blast_local_auth.mjs');
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, '18a1add79e10876332ecb7febd39085dabce42ea');
+
+  const source = bytes.toString('utf8');
+  const start = source.indexOf('const onlyDis=');
+  const end = source.indexOf('db("delete from public.encounter_map_objects where id=public.fixture_uuid(1002)")', start);
+  assert.ok(start >= 0 && end > start, 'expected the visible control and caster-hex screen case');
+  const pair = source.slice(start, end);
+  assert.match(pair, /assert\.ifError\(onlyDis\.error\);\s*const dr=onlyDis\.data\.beams\[0\]\.attackRoll;\s*assert\.equal\(dr\.baseDisadvantage,true\);/);
+  assert.match(pair, /'screen',0,0,'total',true\)"\);[\s\S]*?const cantSee=await[\s\S]*?assert\.ifError\(cantSee\.error\);\s*assert\.equal\(cantSee\.data\.beams\[0\]\.attackRoll\.baseDisadvantage,false,/);
 });

@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C signed asymmetric-sight fixture.** The historical script asserts successful casts both before and after adding the caster-hex screen, with nearby disadvantage only before the screen. Next, check whether the script explicitly covers the 120-foot boundary.
+
 > **December 13, 2026 | Agent C Eldritch Blast targeting.** The archived resolver uses caster-to-target sight for beam eligibility and enemy-to-caster sight for nearby disadvantage. Next, check the historical signed fixture for explicit asymmetric sight assertions.
 
 > **December 13, 2026 | Agent C hex line source identity.** The #309 and #312 migrations match the research blob byte for byte. The offline check pins suppression of adjacent duplicate hexes. Next, trace the archived Eldritch Blast resolver’s use of the shared targeting context.

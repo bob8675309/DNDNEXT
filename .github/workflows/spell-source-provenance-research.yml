@@ -21,7 +21,9 @@ jobs:
         with:
           ref: a24006624380570bd693a768e97a0c689f1d42b5
           path: spell-source-archive
-          sparse-checkout: sql/candidates/20261029_eldritch_blast_atomic_candidate.sql
+          sparse-checkout: |
+            sql/candidates/20261029_eldritch_blast_atomic_candidate.sql
+            scripts/test_eldritch_blast_local_auth.mjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/setup-node@v4
