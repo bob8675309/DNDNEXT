@@ -573,6 +573,23 @@ try {
     assert.equal(omittedPath.bypassAuthorized, false);
   }
   console.log('Git dependency evidence: identical blobs at distinct paths require distinct records');
+  const [connectedRecord, isolatedRecord] = sharedBlobRecords;
+  const disconnectedRecords = [
+    { ...sharedBlobRoot, edges: [connectedRecord.path] }, connectedRecord, isolatedRecord,
+  ];
+  const disconnectedInput = { ...sharedBlobInput, records: disconnectedRecords };
+  const disconnectedEvidence = readDependencyEvidence(disconnectedInput);
+  assert.equal(disconnectedEvidence.inventoryValid, false);
+  assert.deepEqual(disconnectedEvidence.issues, [{ kind: 'unreachable-record', path: isolatedRecord.path }]);
+  assert.equal(disconnectedEvidence.recommendation, 'full');
+  assert.equal(disconnectedEvidence.bypassAuthorized, false);
+  const multipleRootEvidence = readDependencyEvidence({
+    ...disconnectedInput, roots: [sharedBlobRoot.path, isolatedRecord.path],
+  });
+  assert.equal(multipleRootEvidence.inventoryValid, true);
+  assert.deepEqual(multipleRootEvidence.issues, []);
+  console.log('Git dependency evidence: disconnected records rejected unless reachable from a declared root');
+
 
 
 

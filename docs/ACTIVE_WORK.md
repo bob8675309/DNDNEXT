@@ -1,3 +1,9 @@
+## 2026-12-12 Central — Agent B Cloud, dependency graph reachability
+
+The adapter flags reviewed records unreachable from the declared roots after validating graph paths and edges. A native Git fixture rejects an isolated record and accepts the same graph when the isolated record is explicitly declared as a second root. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test reachability through a cycle in the reviewed dependency graph.
+
 ## 2026-12-12 Central — Agent B Cloud, distinct paths sharing a blob
 
 A native Git fixture binds two dependency paths to the same blob. Both records are retained. Omitting either leaves its own edge unresolved and retains full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.

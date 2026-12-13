@@ -96,5 +96,19 @@ export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
       if (!nodes.has(target)) issues.push({ kind: 'missing-edge-target', path, target });
     }
   }
+  // Check reachability only after validating the graph's paths and edges.
+  if (issues.length === 0) {
+    const reachable = new Set();
+    const pending = [...roots];
+    while (pending.length) {
+      const path = pending.pop();
+      if (reachable.has(path)) continue;
+      reachable.add(path);
+      for (const target of nodes.get(path).edges) pending.push(target);
+    }
+    for (const path of nodes.keys()) {
+      if (!reachable.has(path)) issues.push({ kind: 'unreachable-record', path });
+    }
+  }
   return result();
 }
