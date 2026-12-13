@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C effect counter defaults.** The historical fixture seeds one remaining count per effect. The spell sources specify separate turn-end expiry rules. Next, trace whether the end-turn source removes final-count rows before decrementing longer-lived rows.
+
 > **December 13, 2026 | Agent C timed-effect eligibility.** The signed targeting fixture and archived roll helper use matching positive-counter selection queries. Next, trace each fixture effect’s counter default and expiry authority.
 
 > **December 13, 2026 | Agent C effect attribution.** Both signed-fixture consumption inserts match the archived roll helper. Next, compare the fixture and archived helper’s positive tick requirement for an effect to be eligible for consumption.

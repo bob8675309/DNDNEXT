@@ -1313,3 +1313,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `33036e9d886351912f3968c228df145c6abebf3a`. Prior docs, preservation, and source contract passed in runs 49149373097, 49149373189, and 49149373222.
 - Compared the two positive-counter selectors, including participant mapping, order, and row locks. Signed coverage of a zero-counter row alongside an eligible one remains open. Node.js v22.23.5 passed 129 offline tests. Exact-head CI is pending at commit time.
 - Next, trace each fixture effect’s counter default and expiry authority.
+
+## December 13, 2026 | Agent C effect counter defaults
+
+- Started at `ef98c7778214da178c7a6115c78d4fe4848f1ccc`. Prior docs, source contract, and preservation passed in runs 49155731199, 49155731204, and 49155731196.
+- Pinned the default counter and verified explicit source and affected-participant turn-end mappings. Signed expiry at those boundaries remains open in the Eldritch Blast case. Node.js v22.23.5 passed 130 offline tests. Exact-head CI is pending at commit time.
+- Next, trace whether end turn removes final-count rows before decrementing longer-lived rows.

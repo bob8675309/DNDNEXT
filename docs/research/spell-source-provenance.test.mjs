@@ -1819,3 +1819,20 @@ test('the signed targeting fixture and archived roll helper select the same elig
     archivedSelections.map(match => match[0].replace(/\s+/g, ' '))
   );
 });
+
+test('the signed fixture defaults effect counters while spell writes specify turn-end expiry', () => {
+  const generator = readEldritchBlastArchive('scripts/fixtures/generate_eldritch_blast_local_auth_fixture.mjs');
+  const blob = createHash('sha1').update('blob ' + generator.length + '\0').update(generator).digest('hex');
+  assert.equal(blob, '068915cbb42ec53a238b7b8782171d4cea70fbd6');
+  assert.match(generator.toString('utf8'), /create table public\.encounter_timed_effects\([\s\S]*?remaining_target_turn_starts integer not null default 1,\s*created_at timestamptz not null default now\(\)\s*\);/);
+
+  const fixture = readEldritchBlastArchive('scripts/test_eldritch_blast_local_auth.mjs').toString('utf8');
+  assert.match(fixture, /"\(id,encounter_id,participant_id,source_participant_id,effect_key\) values "\s*\+[\s\S]*?'guiding_bolt_next_attack_advantage'\),"[\s\S]*?'vicious_mockery_next_attack_disadvantage'\)"\);/);
+
+  const guidingBolt = readFileSync(new URL('../../sql/20260729_04_tactical_guiding_bolt.sql', import.meta.url), 'utf8');
+  const viciousMockery = readFileSync(new URL('../../sql/20260730_02_tactical_vicious_mockery.sql', import.meta.url), 'utf8');
+  assert.match(guidingBolt, /encounter_apply_source_turn_end_effect_v1\(\s*v_t.id,v_c.id,'guiding_bolt_next_attack_advantage',2,/);
+  assert.match(viciousMockery, /encounter_apply_target_turn_end_effect_v1\(\s*v_t.id,v_c.id,'vicious_mockery_next_attack_disadvantage',1,/);
+  assert.match(viciousMockery, /expiry_trigger='source_turn_end' and source_participant_id=v_p.id and remaining_target_turn_starts=1/);
+  assert.match(viciousMockery, /expiry_trigger='target_turn_end' and participant_id=v_p.id and remaining_target_turn_starts=1/);
+});
