@@ -2674,3 +2674,11 @@ The adapter requires own data entries at every array index in roots, records, ed
 Next bounded task is to test inherited and accessor-backed array entries explicitly.
 
 Base b4b23d81a25b86b58e020e6e91726fa69645129a.
+
+## 2026-12-13 Central — Agent B Cloud, dependency array entry ownership
+
+Eight regressions cover inherited and accessor-backed indices across roots, records, edges and unresolved lists. Each reports ambiguous input. The getter counter stays at zero, and full signed validation remains the fallback with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test proxy-backed evidence arrays at the adapter boundary.
+
+Base 9a60977e2982cf72d3ebe1c76aa9c43e5d266be8.

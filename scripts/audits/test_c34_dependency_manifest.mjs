@@ -621,6 +621,40 @@ try {
     assert.equal(outcome.bypassAuthorized, false);
   }
   console.log('Git dependency evidence: sparse roots, records, edges and unresolved lists rejected');
+  const arrayEntryCases = [
+    [sharedBlobInput.roots, value => ({ ...sharedBlobInput, roots: value })],
+    [sharedTreeRecords, value => ({ ...sharedBlobInput, records: value })],
+    [sharedBlobRoot.edges, value => ({
+      ...sharedBlobInput, records: [{ ...sharedBlobRoot, edges: value }, ...sharedBlobRecords],
+    })],
+    [['synthetic unresolved import'], value => ({
+      ...sharedBlobInput, records: [{ ...sharedBlobRoot, unresolved: value }, ...sharedBlobRecords],
+    })],
+  ];
+  let dependencyEntryReads = 0;
+  for (const [entries, withEntries] of arrayEntryCases) {
+    const inherited = [...entries];
+    delete inherited[0];
+    const prototype = Object.create(Array.prototype, { 0: { value: entries[0] } });
+    Object.setPrototypeOf(inherited, prototype);
+    const accessor = [...entries];
+    Object.defineProperty(accessor, 0, {
+      get() {
+        dependencyEntryReads++;
+        return entries[0];
+      },
+    });
+    for (const value of [inherited, accessor]) {
+      const outcome = readDependencyEvidence(withEntries(value));
+      assert.equal(outcome.inventoryValid, false);
+      assert.deepEqual(outcome.issues[0], { kind: 'ambiguous-input' });
+      assert.equal(outcome.recommendation, 'full');
+      assert.equal(outcome.bypassAuthorized, false);
+    }
+  }
+  assert.equal(dependencyEntryReads, 0);
+  console.log('Git dependency evidence: eight inherited and accessor array entries rejected without getter calls');
+
 
 
 

@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, dependency array entry ownership
+
+Eight regressions cover inherited and accessor-backed indices across roots, records, edges and unresolved lists. Each reports ambiguous input. The getter counter stays at zero, and full signed validation remains the fallback with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test proxy-backed evidence arrays at the adapter boundary.
+
 ## 2026-12-13 Central — Agent B Cloud, sparse dependency arrays
 
 The adapter requires own data entries at every array index in roots, records, edges and unresolved lists. Four sparse-array regressions report ambiguous input and retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
