@@ -5,28 +5,38 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c0e88540ead0148713fbb6416d968a356cd54049` |
+| Exact source commit represented by this archive snapshot | `57d25783db466c8a7722a5afcca8f6bd0ea639eb` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Reconcile hybrid continuity docs and record exact shared commerce acceptance |
-| Files changed relative to main | 167 (140 non-docs; 27 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Mount exact combined G2 player listing behind explicit local research gate |
+| Files changed relative to main | 174 (146 non-docs; 28 docs) |
+| Last source commit | 9 files (6 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `.github/workflows/validate-c33-checked-in-g2.yml`
+- `components/C33CombinedPlayerProfileCandidate.js`
+- `components/PlayerCharacterProfilePanel.js`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
+- `scripts/integration/c33/prepare_checked_in_g2.mjs`
+- `scripts/integration/c33/test_checked_in_g2_source.mjs`
+- `utils/c33G2ProfileListingCandidate.js`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-c33-canonical-application.yml`
 - `.github/workflows/validate-c33-canonical-forge-story.yml`
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `.github/workflows/validate-c33-checked-in-g2.yml`
 - `.github/workflows/validate-c33-reconciliation-baselines.yml`
 - `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
+- `components/C33CombinedPlayerProfileCandidate.js`
 - `components/C33MerchantStockControls.js`
 - `components/C33NpcProfileHost.js`
 - `components/C33ReadOnlyClassView.js`
@@ -39,6 +49,7 @@ The latest commit did not change non-docs source files. Do not infer a technical
 - `components/NpcForgeClassGuide.js`
 - `components/NpcForgeClassGuideModel.js`
 - `components/NpcForgeStepContent.js`
+- `components/PlayerCharacterProfilePanel.js`
 - `components/PlayerCharacterProfilePanelUnified.js`
 - `components/c34/DiscoveredProgressionIntel.jsx`
 - `components/character/AdminCharacterPermissionsPanel.js`
@@ -58,6 +69,7 @@ The latest commit did not change non-docs source files. Do not infer a technical
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
+- `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_SCOPE_2026-12-11.md`
@@ -67,11 +79,7 @@ The latest commit did not change non-docs source files. Do not infer a technical
 - `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 - `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
-- `docs/research/C33_PRIVATE_LOCAL_CRAFT_TRANSACTION_CHARACTERIZATION_2026-12-06.md`
-- `docs/research/C33_RECONCILIATION_BASELINE_AND_G2_SUCCESSOR_2026-12-10.md`
-- `docs/research/C33_REPOSITORY_DOCUMENTATION_AND_OPEN_PR_REVIEW_2026-12-06.md`
-- `pages/_app.js`
-- … 117 more
+- … 124 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
