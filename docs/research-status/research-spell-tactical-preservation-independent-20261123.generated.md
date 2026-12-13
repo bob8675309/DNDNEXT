@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `d80313d302e1dfedce53839edc8575b709af3ab4` |
+| Exact source commit represented by this archive snapshot | `902d002e558861d9f45bf388b9720baf4433871c` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve timed effect counter and expiry sources |
+| Last source commit title | test(spell): preserve turn-end effect expiry order |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
-| Last source commit | 5 files (1 non-docs; 4 authored docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,7 +17,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/spell-source-provenance-research.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/SPELL_TACTICAL_ORIGINAL_PRS_INTEGRATION_LEDGER_2026-11-23.md`
