@@ -569,10 +569,10 @@ try {
     else process.env.GIT_TRACE = previousGitTrace;
   }
   const sharedBlobReads = readFileSync(tracePath, 'utf8').split('\n').filter(
-    line => line.includes('cat-file -t ' + absentTarget.blob),
+    line => line.includes('cat-file') && line.includes('--batch-check'),
   );
   assert.equal(sharedBlobReads.length, 1);
-  console.log('Git dependency evidence: two paths sharing a blob require one object lookup');
+  console.log('Git dependency evidence: two paths sharing a blob validate in one batch');
   assert.equal(sharedBlobEvidence.inventoryValid, true);
   assert.deepEqual(sharedBlobEvidence.nodes, sharedTreeRecords);
   for (const { path } of sharedBlobRecords) {
@@ -3743,11 +3743,12 @@ try {
   rmSync(censusTraceDir, { recursive: true, force: true });
 }
 const censusBlobCount = new Set(traversalDependencies.nodes.map(({ blob }) => blob)).size;
-const censusBlobLookups = censusGitCommands.filter(line => /cat-file -t [a-f0-9]{40}$/.test(line)).length - 1;
-assert.equal(censusBlobLookups, censusBlobCount);
-assert.equal(censusGitCommands.length, censusBlobCount + 3, 'Three additional commands verify commit and tree identity');
-console.log('Pinned census Git baseline: ' + censusBlobLookups + ' blob lookups, ' +
-  censusGitCommands.length + ' total Git commands');
+const censusBatches = censusGitCommands.filter(line => line.includes('cat-file') && line.includes('--batch-check'));
+assert.equal(censusBlobCount, 587);
+assert.equal(censusBatches.length, 1);
+assert.equal(censusGitCommands.length, 4, 'Three additional commands verify commit and tree identity');
+console.log('Pinned census Git trace: ' + censusBlobCount + ' unique blobs in one batch, ' +
+  censusGitCommands.length + ' total Git commands (590 before batching)');
 assert.equal(traversalDependencies.inventoryValid, true);
 assert.equal(traversalDependencies.nodes[0].edges.length, 587);
 assert.deepEqual(traversalDependencies.issues, []);

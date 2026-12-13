@@ -58,8 +58,8 @@ export function readDependencyEvidence(input) {
     return result();
   }
 
-  const git = args => execFileSync('git', ['--no-replace-objects', ...args], {
-    cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 8 * 1024 * 1024,
+  const git = (args, input) => execFileSync('git', ['--no-replace-objects', ...args], {
+    cwd, input, encoding: 'utf8', stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], maxBuffer: 8 * 1024 * 1024,
   });
   let inventory;
   try {
@@ -85,8 +85,8 @@ export function readDependencyEvidence(input) {
     return result();
   }
 
-  const verifiedBlobs = new Set();
-  for (const suppliedRecord of records) {
+  const pinnedBlobs = new Set();
+  const candidates = records.map(suppliedRecord => {
     const record = copyDataFields(suppliedRecord, recordFields);
     const edges = copyArrayEntries(record?.edges);
     const unresolved = copyArrayEntries(record?.unresolved);
@@ -96,28 +96,51 @@ export function readDependencyEvidence(input) {
         new Set(edges).size !== edges.length ||
         !unresolved ||
         !unresolved.every(value => typeof value === 'string' && value.trim()) ||
-        typeof record.dynamicUnknown !== 'boolean' || typeof record.generatedUnknown !== 'boolean' ||
-        nodes.has(record.path)) {
+        typeof record.dynamicUnknown !== 'boolean' || typeof record.generatedUnknown !== 'boolean') {
+      return null;
+    }
+    const { path, blob, mode } = record;
+    const pinMatches = inventory.get(path) === mode + ' blob ' + blob;
+    if (pinMatches) pinnedBlobs.add(blob);
+    return { record, edges, unresolved, pinMatches };
+  });
+
+  const objectTypes = new Map();
+  if (pinnedBlobs.size) {
+    const ids = [...pinnedBlobs];
+    try {
+      const output = git(['cat-file', '--batch-check=%(objectname) %(objecttype)'], ids.join('\n') + '\n');
+      const lines = output.split('\n');
+      if (lines.length !== ids.length + 1 || lines.pop() !== '') throw new Error('Invalid batch length');
+      for (const [index, id] of ids.entries()) {
+        const match = /^([a-f0-9]{40}) (blob|commit|tree|tag|missing)$/.exec(lines[index]);
+        if (match?.[1] !== id) throw new Error('Invalid batch response');
+        objectTypes.set(id, match[2]);
+      }
+    } catch {
+      objectTypes.clear();
+    }
+  }
+
+  for (const candidate of candidates) {
+    if (!candidate || nodes.has(candidate.record.path)) {
       issues.push({ kind: 'ambiguous-input' });
       continue;
     }
+    const { record, edges, unresolved, pinMatches } = candidate;
     const { path, blob, mode, dynamicUnknown, generatedUnknown } = record;
-    if (inventory.get(path) !== mode + ' blob ' + blob) {
+    if (!pinMatches) {
       issues.push({ kind: 'path-pin-mismatch', path });
       continue;
     }
-    if (!verifiedBlobs.has(blob)) {
-      try {
-        const type = git(['cat-file', '-t', blob]).trim();
-        if (type !== 'blob') {
-          issues.push({ kind: 'object-type-mismatch', path, object: blob, type });
-          continue;
-        }
-      } catch {
-        issues.push({ kind: 'missing-or-unreadable-object', path, object: blob });
-        continue;
-      }
-      verifiedBlobs.add(blob);
+    const type = objectTypes.get(blob);
+    if (!type || type === 'missing') {
+      issues.push({ kind: 'missing-or-unreadable-object', path, object: blob });
+      continue;
+    }
+    if (type !== 'blob') {
+      issues.push({ kind: 'object-type-mismatch', path, object: blob, type });
+      continue;
     }
     nodes.set(path, { path, blob, mode, edges, reviewed: record.reviewed === true,
       unresolved, dynamicUnknown, generatedUnknown });

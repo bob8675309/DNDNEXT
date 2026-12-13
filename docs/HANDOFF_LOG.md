@@ -2730,3 +2730,11 @@ Pinned census Git baseline: 587 blob lookups, 590 total Git commands. The execut
 Next bounded task is to prototype batched object-type lookup and compare it with the baseline.
 
 Base 9fa8f63ef1bb15c437baa49991c69fd1a318954e.
+
+## 2026-12-13 Central — Agent B Cloud, batched census object checks
+
+The dependency adapter batches unique tree-pinned object IDs and validates the response count, order, IDs and types. The pinned census verified 587 unique blobs in four Git commands, compared with 590 before batching. Existing missing-object and wrong-type tests retain path-specific diagnostics. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to add a regression proving that a partial or mismatched batch response invalidates every result from that batch.
+
+Base 62cb84cabd94d22ba3d01a8e2f8eb525e171fab9.
