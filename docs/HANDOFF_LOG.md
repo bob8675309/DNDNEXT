@@ -1223,3 +1223,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `ddab6a495223c09014f5b1ec99f901c4cb6ede8b`. Prior docs, source contract, and preservation checks passed in runs 49057980444, 49057980473, and 49057980482.
 - Pinned the selected roll and natural outcome rules. Node.js v22.23.5 passed 114 offline tests. Signed verification of a discarded 20 remains open. Exact-head CI is pending at commit time.
 - Next, trace the cover-adjusted AC comparison for ordinary rolls.
+
+## December 13, 2026 | Agent C cover-adjusted AC
+
+- Started at `7b47ece934253451c234e57528cae8eb24c7d18c`. Prior docs, source contract, and preservation checks passed in runs 49062987013, 49062987019, and 49062987024.
+- Pinned the adjusted AC and matching response fields. Node.js v22.23.5 passed 115 offline tests. Signed archived v11 threshold coverage remains open. Exact-head CI is pending at commit time.
+- Next, trace where the targeting helper supplies the cover bonus.

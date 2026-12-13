@@ -602,3 +602,7 @@ The archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) initi
 ### Selected d20 and critical hits in archived v11
 
 The archived roll helper (blob `b2c5a074068257bcc879c9156aa199d81a97c593`) selects the higher die with effective advantage, the lower die with effective disadvantage, or the first die otherwise. Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) uses that selected die for natural outcomes. A selected 1 misses, a selected 20 hits and doubles damage dice, and other rolls compare the attack total with target AC. Signed verification of a discarded 20 under disadvantage remains open in this review.
+
+### Cover-adjusted AC in archived v11
+
+Archived v11 (blob `987671230ed760eeb01a336c4499eb237fb41006`) adds the targeting helper's cover bonus to base AC, defaulting missing values to zero cover and 10 base AC. Ordinary rolls hit when the selected die plus attack bonus equals or exceeds that sum. The cast reports the same base, bonus, and total. The offline test pins this handoff. Historical #309 cover evidence remains in the ledger. A signed archived v11 case at the exact adjusted AC threshold remains open.

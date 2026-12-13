@@ -1597,3 +1597,10 @@ test('archived v11 resolves natural outcomes from the selected d20', () => {
   assert.match(roll, /v_roll:=case\s+when v_effective_advantage then greatest\(v_roll1,v_roll2\)\s+when v_effective_disadvantage then least\(v_roll1,v_roll2\)\s+else v_roll1\s+end;/);
   assert.match(cast, /v_roll:=coalesce\(\(v_attack_roll->>'roll'\)::integer,1\);[^]*?v_crit:=v_roll=20;\s*v_hit:=case when v_roll=1 then false when v_crit then true else v_total>=v_target_ac end;\s*if v_crit then v_dice_count:=v_dice_count\*2; end if;/);
 });
+
+test('archived v11 reports the cover-adjusted AC it uses for ordinary rolls', () => {
+  const source = readFileSync(
+    new URL('../../scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /v_total:=v_roll\+v_attack_bonus;\s*v_target_ac:=(coalesce\(v_t\.armor_class,10\))\+(coalesce\(\(v_targeting->>'coverAcBonus'\)::integer,0\));\s*v_crit:=v_roll=20;\s*v_hit:=case when v_roll=1 then false when v_crit then true else v_total>=v_target_ac end;[\s\S]*?'baseTargetAc',\1,'coverAcBonus',\2,'targetAc',v_target_ac,/);
+});

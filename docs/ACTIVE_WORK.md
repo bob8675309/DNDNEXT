@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C cover-adjusted AC.** Archived v11 reports the same base AC and cover bonus it uses for the hit threshold. Next, trace where the targeting helper supplies the cover bonus.
+
 > **December 13, 2026 | Agent C selected d20.** Archived v11 uses the selected die for natural outcomes. Next, trace the cover-adjusted AC comparison for ordinary rolls.
 
 > **December 13, 2026 | Agent C nullable second roll.** Archived v11 preserves the roll helper’s null second roll after cancellation. Next, trace how archived v11 determines critical hits from the selected roll.
