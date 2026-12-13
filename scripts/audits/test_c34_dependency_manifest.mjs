@@ -607,6 +607,21 @@ try {
     assert.equal(outcome.bypassAuthorized, false);
   }
   console.log('Git dependency evidence: reachable cycle accepted and disconnected cycle rejected');
+  const sparseInputs = [
+    { ...sharedBlobInput, roots: Array(1) },
+    { ...sharedBlobInput, records: Array(1) },
+    { ...sharedBlobInput, records: [{ ...sharedBlobRoot, edges: Array(1) }, ...sharedBlobRecords] },
+    { ...sharedBlobInput, records: [{ ...sharedBlobRoot, unresolved: Array(1) }, ...sharedBlobRecords] },
+  ];
+  for (const input of sparseInputs) {
+    const outcome = readDependencyEvidence(input);
+    assert.equal(outcome.inventoryValid, false);
+    assert.deepEqual(outcome.issues[0], { kind: 'ambiguous-input' });
+    assert.equal(outcome.recommendation, 'full');
+    assert.equal(outcome.bypassAuthorized, false);
+  }
+  console.log('Git dependency evidence: sparse roots, records, edges and unresolved lists rejected');
+
 
 
 

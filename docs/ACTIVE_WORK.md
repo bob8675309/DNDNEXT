@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, sparse dependency arrays
+
+The adapter requires own data entries at every array index in roots, records, edges and unresolved lists. Four sparse-array regressions report ambiguous input and retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test inherited and accessor-backed array entries explicitly.
+
 ## 2026-12-13 Central — Agent B Cloud, cyclic graph reachability
 
 A native Git fixture validates a two-node cycle reached from a declared root and rejects both records when the connecting edge is removed. Both cases retain full signed validation with `bypassAuthorized=false`. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved.

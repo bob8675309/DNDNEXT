@@ -5,6 +5,15 @@ const isPath = value => typeof value === 'string' &&
   /^[A-Za-z0-9_.@/\[\]-]+$/.test(value) &&
   value.split('/').every(part => part && part !== '.' && part !== '..');
 
+function isDenseArray(value) {
+  if (!Array.isArray(value)) return false;
+  for (let index = 0; index < value.length; index++) {
+    const entry = Object.getOwnPropertyDescriptor(value, index);
+    if (!entry || !Object.hasOwn(entry, 'value')) return false;
+  }
+  return true;
+}
+
 // Bind explicit review records to committed objects. Review completeness is
 // scoped to the supplied inventory and cannot establish runtime closure.
 export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
@@ -20,9 +29,9 @@ export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
     bypassAuthorized: false,
     recommendation: 'full',
   });
-  if (!isOid(commit) || !isOid(tree) || !Array.isArray(roots) || !roots.length ||
+  if (!isOid(commit) || !isOid(tree) || !isDenseArray(roots) || !roots.length ||
       !roots.every(isPath) || new Set(roots).size !== roots.length ||
-      !Array.isArray(records)) {
+      !isDenseArray(records)) {
     issues.push({ kind: 'ambiguous-input' });
     return result();
   }
@@ -57,9 +66,9 @@ export function readDependencyEvidence({ cwd, commit, tree, roots, records }) {
   for (const record of records) {
     if (!record || !isPath(record.path) || !isOid(record.blob) ||
         !['100644', '100755'].includes(record.mode) ||
-        !Array.isArray(record.edges) || !record.edges.every(isPath) ||
+        !isDenseArray(record.edges) || !record.edges.every(isPath) ||
         new Set(record.edges).size !== record.edges.length ||
-        !Array.isArray(record.unresolved) ||
+        !isDenseArray(record.unresolved) ||
         !record.unresolved.every(value => typeof value === 'string' && value.trim()) ||
         typeof record.dynamicUnknown !== 'boolean' || typeof record.generatedUnknown !== 'boolean' ||
         nodes.has(record.path)) {
