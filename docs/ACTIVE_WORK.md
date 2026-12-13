@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C hex rounding ties.** The original line helper corrects tied axes in X, Y, Z order. Next, compare the original hex-line helper blob at the #309 and #312 heads.
+
 > **December 13, 2026 | Agent C targeting line endpoints.** The original object scan skips the first hex and checks the target hex if reached. Next, check how the original line helper resolves ties in hex rounding.
 
 > **December 13, 2026 | Agent C blocking object attribution.** The original helper reports the blocker from the first obstructed cell. Next, trace how the helper treats the attacker and target endpoint cells.

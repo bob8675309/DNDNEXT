@@ -622,3 +622,7 @@ The original targeting helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) 
 ### Targeting line endpoints
 
 The original hex line helper and targeting caller (blob `711c3fee3138450b184cd95096138fca31de7e0e`) generate a line including both endpoints and skip its first hex before querying map objects. The target hex is checked if traversal reaches it. When both participants share a hex, the line has one entry and the object scan skips it. The offline check pins the endpoint rules. Signed verification of a blocker on the target hex with a matching attacker-hex control remains open in this review.
+
+### Hex line rounding ties
+
+The original hex line helper (blob `711c3fee3138450b184cd95096138fca31de7e0e`) corrects the rounded axis with the largest absolute error to keep the three cube coordinates summing to zero. On equal maximum errors, X takes precedence over Y and Z, and Y takes precedence over Z. The offline check pins that ordering and the corrected X/Z pair emitted as the axial hex. Signed verification of a line through a tied midpoint remains open.

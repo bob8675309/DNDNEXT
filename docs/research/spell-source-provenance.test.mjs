@@ -1639,3 +1639,11 @@ test('original targeting skips only the first hex when checking cover and obstru
   assert.match(source, /for v_i in 0\.\.v_n loop\s*v_t := v_i::double precision \/ v_n::double precision;\s*v_x := p_q1 \+ \(p_q2-p_q1\)\*v_t;\s*v_z := p_r1 \+ \(p_r2-p_r1\)\*v_t;/);
   assert.match(source, /v_line := public\.encounter_hex_line_internal_v1\(v_a\.q,v_a\.r,v_t\.q,v_t\.r\);\s*for v_cell in select value from jsonb_array_elements\(v_line\) loop\s*v_index := v_index\+1;\s*if v_index=1 then continue; end if;\s*v_q := \(v_cell->>'q'\)::integer; v_r := \(v_cell->>'r'\)::integer;\s*for v_obj in\s*select id,blocks_los,cover_level from public\.encounter_map_objects\s*where map_id=v_e\.map_id and q=v_q and r=v_r/);
 });
+
+test('original hex line rounding resolves equal axis errors in x, y, z order', () => {
+  const source = readFileSync(
+    new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url), 'utf8'
+  );
+  assert.match(source, /v_dx := abs\(v_rx-v_x\); v_dy := abs\(v_ry-v_y\); v_dz := abs\(v_rz-v_z\);/);
+  assert.match(source, /if v_dx>=v_dy and v_dx>=v_dz then v_rx := -v_ry-v_rz;\s*elsif v_dy>=v_dz then v_ry := -v_rx-v_rz;\s*else v_rz := -v_rx-v_ry; end if;\s*if v_last_q is distinct from v_rx or v_last_r is distinct from v_rz then\s*v_result := v_result \|\| jsonb_build_array\(jsonb_build_object\('q',v_rx,'r',v_rz\)\);/);
+});
