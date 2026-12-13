@@ -2778,3 +2778,11 @@ The synthetic Git subprocess captured two object IDs for three matching paths. B
 Next bounded task is to test that a batch response containing the correct IDs in reversed order rejects both rows.
 
 Base 3849cf47745a3782ec5707d91a61e413f22c8939.
+
+## 2026-12-13 Central — Agent B Cloud, Git batch order and cardinality
+
+The synthetic Git subprocess returns the correct object IDs in reverse order or appends an extra row to an otherwise valid response. Each case discards the full response and retains path-specific diagnostics. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to check whether malformed batch evidence can yield a source-only candidate at the classifier boundary.
+
+Base 516d7477e7dccdc97ba3944d957b09615780c46e.

@@ -460,6 +460,8 @@ try {
       ['complete', [firstRow, secondRow], 0, objectRecords, []],
       ['truncated', [firstRow], 0, [], expectedBatchIssues],
       ['mismatched last ID', [firstRow, firstRow], 0, [], expectedBatchIssues],
+      ['reversed IDs', [secondRow, firstRow], 0, [], expectedBatchIssues],
+      ['extra row', [firstRow, secondRow, secondRow], 0, [], expectedBatchIssues],
       ['complete output with failed exit', [firstRow, secondRow], 23, [], expectedBatchIssues],
       ['mixed tree pins', [firstRow], 0, [objectRoot], mixedIssues, { ...objectEvidenceInput, records: mixedPins }, [objectRoot.blob]],
       ['shared blob', [firstRow, secondRow], 0, sharedTreeRecords, [], sharedBlobInput],
@@ -490,7 +492,7 @@ try {
   } finally {
     process.env.PATH = nativePath;
   }
-  console.log('Git batch response: complete control passed; truncation, mismatched ID and nonzero exit rejected every row');
+  console.log('Git batch response: complete control passed; truncated, mismatched, reversed, extra-row and failed responses rejected every row');
   console.log('Git batch input: a mixed request submitted only the object with a matching tree pin');
   console.log('Git batch input: two verified paths sharing a blob submitted its object ID once');
   // Build a malformed tree only inside the temporary Git oracle.

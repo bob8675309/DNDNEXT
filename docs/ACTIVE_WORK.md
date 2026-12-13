@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, Git batch order and cardinality
+
+The synthetic Git subprocess returns the correct object IDs in reverse order or appends an extra row to an otherwise valid response. Each case discards the full response and retains path-specific diagnostics. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to check whether malformed batch evidence can yield a source-only candidate at the classifier boundary.
+
 ## 2026-12-13 Central — Agent B Cloud, shared blob batch input
 
 The synthetic Git subprocess captured two object IDs for three matching paths. Both paths sharing a blob retained their own verified nodes. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
