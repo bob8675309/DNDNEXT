@@ -85,6 +85,7 @@ export function readDependencyEvidence(input) {
     return result();
   }
 
+  const verifiedBlobs = new Set();
   for (const suppliedRecord of records) {
     const record = copyDataFields(suppliedRecord, recordFields);
     const edges = copyArrayEntries(record?.edges);
@@ -105,15 +106,18 @@ export function readDependencyEvidence(input) {
       issues.push({ kind: 'path-pin-mismatch', path });
       continue;
     }
-    try {
-      const type = git(['cat-file', '-t', blob]).trim();
-      if (type !== 'blob') {
-        issues.push({ kind: 'object-type-mismatch', path, object: blob, type });
+    if (!verifiedBlobs.has(blob)) {
+      try {
+        const type = git(['cat-file', '-t', blob]).trim();
+        if (type !== 'blob') {
+          issues.push({ kind: 'object-type-mismatch', path, object: blob, type });
+          continue;
+        }
+      } catch {
+        issues.push({ kind: 'missing-or-unreadable-object', path, object: blob });
         continue;
       }
-    } catch {
-      issues.push({ kind: 'missing-or-unreadable-object', path, object: blob });
-      continue;
+      verifiedBlobs.add(blob);
     }
     nodes.set(path, { path, blob, mode, edges, reviewed: record.reviewed === true,
       unresolved, dynamicUnknown, generatedUnknown });

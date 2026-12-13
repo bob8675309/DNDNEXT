@@ -558,7 +558,21 @@ try {
   const sharedBlobInput = {
     ...objectEvidenceInput, commit: sharedBlobHead, tree: sharedBlobTree, records: sharedTreeRecords,
   };
-  const sharedBlobEvidence = readDependencyEvidence(sharedBlobInput);
+  let sharedBlobEvidence;
+  const tracePath = join(oracleDir, 'shared-blob.trace');
+  const previousGitTrace = process.env.GIT_TRACE;
+  try {
+    process.env.GIT_TRACE = tracePath;
+    sharedBlobEvidence = readDependencyEvidence(sharedBlobInput);
+  } finally {
+    if (previousGitTrace === undefined) delete process.env.GIT_TRACE;
+    else process.env.GIT_TRACE = previousGitTrace;
+  }
+  const sharedBlobReads = readFileSync(tracePath, 'utf8').split('\n').filter(
+    line => line.includes('cat-file -t ' + absentTarget.blob),
+  );
+  assert.equal(sharedBlobReads.length, 1);
+  console.log('Git dependency evidence: two paths sharing a blob require one object lookup');
   assert.equal(sharedBlobEvidence.inventoryValid, true);
   assert.deepEqual(sharedBlobEvidence.nodes, sharedTreeRecords);
   for (const { path } of sharedBlobRecords) {

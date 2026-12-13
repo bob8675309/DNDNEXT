@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, shared dependency blob lookups
+
+The adapter reuses successful blob type checks within one invocation after validating each path and mode independently. Native Git tracing confirms one object lookup for two paths sharing a blob. Missing-object diagnostics remain path-specific. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to measure Git subprocess counts for the pinned census graph and assess batching.
+
 ## 2026-12-13 Central — Agent B Cloud, evidence envelope data fields
 
 The adapter reads top-level evidence from own data fields using the same helper as record validation. Ten malformed envelope regressions reject accessors, inherited-only input, proxies and missing input. A null-prototype data object matches the plain-object control. Runtime dependency closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

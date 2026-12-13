@@ -2714,3 +2714,11 @@ The adapter reads top-level evidence from own data fields using the same helper 
 Next bounded task is to check whether the adapter can avoid redundant Git object reads for blobs shared by multiple paths.
 
 Base 548663bf2c85347db9f4db4511d9384a516e2bb0.
+
+## 2026-12-13 Central — Agent B Cloud, shared dependency blob lookups
+
+The adapter reuses successful blob type checks within one invocation after validating each path and mode independently. Native Git tracing confirms one object lookup for two paths sharing a blob. Missing-object diagnostics remain path-specific. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to measure Git subprocess counts for the pinned census graph and assess batching.
+
+Base 31e59e1516e8a38bea000e4ce662560928213c9e.
