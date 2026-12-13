@@ -650,3 +650,7 @@ The shared #309/#312 signed script (blob `18a1add79e10876332ecb7febd39085dabce42
 ### Scope of the signed rollback assertion
 
 Both original heads contain the same signed assertion helper (blob `ac8243452d2d880f4274744316d81ee7beaa4034`). It compares encounter version, caster Action availability, selected targets' HP and temporary HP, and signed-visible combat-log rows matched by encounter and request ID. The total-cover fixture checks command request row absence separately. Active participant is read but omitted from the compared snapshot. Condition rows and unrelated log rows fall outside this helper's coverage. The offline test executes the pinned assertion against unchanged synthetic state and isolated mutations of each observed field. Signed later-beam rollback remains unverified.
+
+### Effect consumption and same-request replay
+
+The signed #309/#312 Eldritch Blast script (blob `18a1add79e10876332ecb7febd39085dabce42ea`) checks both consumption flags, removal of the two seeded timed-effect rows, and two `effect_consumed` log rows after the first successful cast. The same request ID returns the identical result and leaves the event count at two. That event query counts by event type across the disposable fixture. It does not assert individual event attribution, and the effect row query runs only after the first cast. The new offline check preserves that distinction. Signed timed-effect rollback after earlier-beam damage remains open.

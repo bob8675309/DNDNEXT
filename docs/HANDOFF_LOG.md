@@ -1295,3 +1295,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `b8a3197cf2a3aed68476ca4744555dc8098cdd67`. Prior docs, preservation, and source contract checks passed in runs 49129273366, 49129273310, and 49129273413.
 - Verified the shared helper blob and exercised five synthetic state mutations plus an unchanged control. Node.js v22.23.5 passed 126 offline tests. Exact-head CI is pending at commit time. Signed later-beam rollback remains open.
 - Next, audit the historical fixture’s condition-state assertions around Guiding Bolt and Vicious Mockery.
+
+## December 13, 2026 | Agent C effect consumption replay
+
+- Started at `30ca80a01f6bcf90c0e63e3bbc2fc35c9b74ef31`. Prior docs, preservation, and source contract passed in runs 49136332055, 49136332066, and 49136332025.
+- Pinned the signed effect removal and replay event count assertions. Signed per-event attribution and later-beam timed-effect rollback remain open. Node.js v22.23.5 passed 127 offline tests. Exact-head CI is pending at commit time.
+- Next, trace the archived roll helper’s effect-consumption event attribution.

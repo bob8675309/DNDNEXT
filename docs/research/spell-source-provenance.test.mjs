@@ -1760,3 +1760,25 @@ test('the historical rollback helper detects each observed state change', async 
       { code: 'ERR_ASSERTION' }, label);
   }
 });
+
+test('the historical Eldritch Blast fixture checks effect removal and replay event count', () => {
+  const bytes = readEldritchBlastArchive('scripts/test_eldritch_blast_local_auth.mjs');
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, '18a1add79e10876332ecb7febd39085dabce42ea');
+
+  const source = bytes.toString('utf8');
+  const start = source.indexOf('const bothId=randomUUID()');
+  const end = source.indexOf('// Advantage-only', start);
+  assert.ok(start >= 0 && end > start, 'expected the combined effects case and replay');
+  const combined = source.slice(start, end);
+  assert.match(combined, /assert.equal\(roll.guidingBoltEffectConsumed,true\);\s*assert.equal\(roll.viciousMockeryEffectConsumed,true\);/);
+  const replay = combined.indexOf('const replayBoth=');
+  assert.ok(replay > 0, 'expected the same-request replay');
+  const firstCast = combined.slice(0, replay);
+  const replayChecks = combined.slice(replay);
+  assert.match(firstCast, /assert.equal\(Number\(db\("select count\(\*\) from public.encounter_timed_effects where id in "\s*\+\s*"\(public.fixture_uuid\(1301\),public.fixture_uuid\(1302\)\)"\)\),0\);/);
+  const consumptionCount = /assert.equal\(Number\(db\("select count\(\*\) from public.encounter_combat_log "\s*\+\s*"where event_type='effect_consumed'"\)\),2[,)]/;
+  assert.match(firstCast, consumptionCount);
+  assert.match(replayChecks, /req\(bothId\)\);\s*assert.ifError\(replayBoth.error\);assert.deepEqual\(replayBoth.data,both.data\);/);
+  assert.match(replayChecks, consumptionCount);
+});

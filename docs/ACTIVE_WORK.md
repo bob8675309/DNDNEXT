@@ -1,3 +1,5 @@
+> **December 13, 2026 | Agent C effect consumption replay.** The signed fixture checks removal of the seeded effects and an unchanged consumption-event count on replay. Next, trace the archived roll helper’s effect-consumption event attribution.
+
 > **December 13, 2026 | Agent C rollback assertion scope.** The offline test exercises the historical assertion against changes in each observed field. Next, audit the historical fixture’s condition-state assertions around Guiding Bolt and Vicious Mockery.
 
 > **December 13, 2026 | Agent C later-beam rollback coverage.** The historical total-cover denial submits one beam. Next, audit which state fields the signed no-mutation helper compares for that denial.
