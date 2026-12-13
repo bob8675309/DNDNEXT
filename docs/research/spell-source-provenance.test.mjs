@@ -1393,7 +1393,7 @@ test('archived source-turn-end effects tick before the next participant is selec
   assert.match(afterExpiry, /^\s*update public\.encounter_timed_effects set remaining_target_turn_starts=remaining_target_turn_starts-1,[^;]+where encounter_id=v_e\.id and expiry_trigger='source_turn_end' and source_participant_id=v_p\.id and remaining_target_turn_starts>1;\s*with ordered as \(/);
 });
 
-test('the archived end-turn replay returns before ticking outgoing source effects', () => {
+test('the archived end-turn replay returns before ticking either turn-end expiry mode', () => {
   const source = readFileSync(
     new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8'
   );
@@ -1401,8 +1401,10 @@ test('the archived end-turn replay returns before ticking outgoing source effect
   assert.ok(endTurn, 'Expected the archived end-turn function');
   const replay = endTurn[1].match(/on conflict\(request_id\) do nothing;\s*get diagnostics v_inserted=row_count;\s*if v_inserted=0 then[\s\S]*?return coalesce\(v_existing.result,jsonb_build_object\('duplicate',true\)\);\s*end if;/);
   assert.ok(replay, 'Expected replay to return the saved result');
-  const effectTick = endTurn[1].indexOf("expiry_trigger='source_turn_end'");
-  assert.ok(effectTick >= replay.index + replay[0].length, 'Expected effect ticking after the replay return');
+  for (const mode of ['target_turn_end', 'source_turn_end']) {
+    const effectTick = endTurn[1].indexOf(`expiry_trigger='${mode}'`);
+    assert.ok(effectTick >= replay.index + replay[0].length, `Expected ${mode} ticking after the replay return`);
+  }
   assert.match(endTurn[1], /update public\.encounter_command_requests set result=v_result where request_id=p_request_id;\s*return v_result;/);
 });
 
@@ -1863,5 +1865,12 @@ test('historical signed End Turn case 75 asserts final-count expiry while Phase 
   assert.ok(start >= 0 && end > start, 'expected the signed final-count End Turn case');
   const case75 = script.slice(start, end);
   assert.ok(case75.includes(`assert.equal(number("SELECT count(*) FROM public.encounter_timed_effects WHERE participant_id='"+id(1030)+"'"),0);`));
+  const replayStart = case75.indexOf('const endReplay=');
+  assert.ok(replayStart > 0, 'expected exact End Turn replay');
+  const firstExecution = case75.slice(0, replayStart);
+  const replayChecks = case75.slice(replayStart);
+  assert.match(firstExecution, /event_type IN \('condition_expired','effect_expired'\)"\),2\);/);
+  assert.match(replayChecks, /const endReplay=await end\(mover\.who,id\(1030\),endId\);\s*assert\.ifError\(endReplay\.error\);assert\.deepEqual\(endReplay\.data,endResult\.data\);/);
+  assert.doesNotMatch(replayChecks, /condition_expired|effect_expired|encounter_timed_effects/);
   assert.match(receipt, /current turn end decrements 2→1, and the end of the caster's next turn expires it/);
 });

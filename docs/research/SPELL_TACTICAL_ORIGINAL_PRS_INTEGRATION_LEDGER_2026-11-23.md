@@ -674,3 +674,7 @@ The #309 and #312 Vicious Mockery migration and the research checkout share blob
 ### Historical signed End Turn coverage at count one
 
 The #317 signed End Turn case 75 (script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`, fixture blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) seeds a single target-turn-end effect at count one and expects zero effects for that participant after End Turn. The separate Phase 1Q rollback receipt (blob `c82e4780887e13ba24cfc4d8df04765d17ef527b`) records a Chill Touch source-turn-end decrement from two to one. The offline check pins the difference in coverage. A signed target-turn-end survivor at count two alongside a count-one expiry remains open. [Historical signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279#step:7:1)
+
+### Expiry event count before and after End Turn replay
+
+Signed case 75 (script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) counts two combined condition/effect expiry events after its first End Turn. It then repeats the same request ID and checks response equality. It does not query expiry events or timed-effect rows again after replay. The archived handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) returns the stored result before both target-turn-end and source-turn-end processing. The offline check preserves the assertion order and the early return. Signed post-replay event cardinality and remaining duration are still unverified.

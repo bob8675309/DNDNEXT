@@ -1331,3 +1331,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `902d002e558861d9f45bf388b9720baf4433871c`. Prior docs, preservation, and source contract passed in runs 49168071979, 49168072102, and 49168071949.
 - Distinguished the signed case 75 final-count target-turn expiry from the separate Phase 1Q source-turn decrement receipt. A signed target-turn count-two survivor alongside a final-count expiry remains open. Node.js v22.23.5 passed 132 offline tests. Exact-head CI is pending at commit time.
 - Next, inspect whether case 75 rechecks expiry event cardinality after replay.
+
+## December 13, 2026 | Agent C End Turn replay coverage
+
+- Started at `8a3b322f857ec8c31238bf5c21737b96533dd6c5`. Prior docs, preservation, and source contract passed in runs 49174905649, 49174905668, and 49174905667.
+- Pinned the signed pre-replay event count and replay response assertion. Verified the archived early return precedes both expiry modes. Signed post-replay event cardinality and counters remain open. Node.js v22.23.5 passed 132 offline tests. Exact-head CI is pending at commit time.
+- Next, trace the signed guarded End Turn wrapper’s cached return relative to its original handler call.
