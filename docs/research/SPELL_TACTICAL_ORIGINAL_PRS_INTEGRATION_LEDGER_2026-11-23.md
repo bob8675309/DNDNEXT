@@ -670,3 +670,7 @@ The shared #309/#312 signed fixture generator (blob `068915cbb42ec53a238b7b87821
 ### Final-count deletion at turn end
 
 The #309 and #312 Vicious Mockery migration and the research checkout share blob `19dfdcbee1d57d6c8e9c0bde1793e8d1ab8af3b7`. For each expiry mode, end turn logs and deletes rows at count one before decrementing rows above one. Both operations use the same encounter, expiry mode, and participant filter. Target-turn expiry matches the affected participant, and source-turn expiry matches the effect source. This order lets a row at two reach one and survive the current pass. Signed coverage of count-one and count-two effects together across both modes remains open.
+
+### Historical signed End Turn coverage at count one
+
+The #317 signed End Turn case 75 (script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`, fixture blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) seeds a single target-turn-end effect at count one and expects zero effects for that participant after End Turn. The separate Phase 1Q rollback receipt (blob `c82e4780887e13ba24cfc4d8df04765d17ef527b`) records a Chill Touch source-turn-end decrement from two to one. The offline check pins the difference in coverage. A signed target-turn-end survivor at count two alongside a count-one expiry remains open. [Historical signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/42095751316/job/127485206279#step:7:1)

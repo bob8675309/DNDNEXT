@@ -1325,3 +1325,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `d80313d302e1dfedce53839edc8575b709af3ab4`. Prior docs, preservation, and source contract passed in runs 49161996791, 49161996831, and 49161996843.
 - Pinned the original migration and the delete-before-decrement order with matching scope for both end-turn expiry modes. Signed coverage of both count boundaries together remains open. Node.js v22.23.5 passed 131 offline tests. Exact-head CI is pending at commit time.
 - Next, check historical signed end-turn fixtures for a count-two survivor assertion.
+
+## December 13, 2026 | Agent C signed End Turn counter coverage
+
+- Started at `902d002e558861d9f45bf388b9720baf4433871c`. Prior docs, preservation, and source contract passed in runs 49168071979, 49168072102, and 49168071949.
+- Distinguished the signed case 75 final-count target-turn expiry from the separate Phase 1Q source-turn decrement receipt. A signed target-turn count-two survivor alongside a final-count expiry remains open. Node.js v22.23.5 passed 132 offline tests. Exact-head CI is pending at commit time.
+- Next, inspect whether case 75 rechecks expiry event cardinality after replay.

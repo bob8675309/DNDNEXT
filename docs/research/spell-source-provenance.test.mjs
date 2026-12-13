@@ -1849,3 +1849,19 @@ test('original end turn deletes final-count effects before decrementing each mat
     ['source_turn_end', 'source_participant_id'],
   ]);
 });
+
+test('historical signed End Turn case 75 asserts final-count expiry while Phase 1Q records a separate survivor', () => {
+  const fixture = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../../scripts/test_p1_3_turn_move_reaction_local_jwt.mjs', import.meta.url), 'utf8');
+  const receipt = readFileSync(new URL('../Tactical_Encounter_Phase1Q_Chill_Touch_Status.md', import.meta.url), 'utf8');
+  const seed = fixture.match(/INSERT INTO public\.encounter_timed_effects\([\s\S]*?\);/g);
+  assert.equal(seed?.length, 1);
+  assert.match(seed[0], /remaining_target_turn_starts\)\s*VALUES\(public\.p13_auth_uuid\(903\),public\.p13_auth_uuid\(1030\),\s*public\.p13_auth_uuid\(1031\),'target_turn_end','test_expiring_effect',1\);/);
+
+  const start = script.indexOf('// End Turn must expire condition/effect');
+  const end = script.indexOf('console.log("PASS 75:', start);
+  assert.ok(start >= 0 && end > start, 'expected the signed final-count End Turn case');
+  const case75 = script.slice(start, end);
+  assert.ok(case75.includes(`assert.equal(number("SELECT count(*) FROM public.encounter_timed_effects WHERE participant_id='"+id(1030)+"'"),0);`));
+  assert.match(receipt, /current turn end decrements 2→1, and the end of the caster's next turn expires it/);
+});
