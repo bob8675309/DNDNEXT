@@ -1697,3 +1697,20 @@ test('the historical signed fixture checks directional nearby disadvantage', () 
   assert.match(pair, /assert\.ifError\(onlyDis\.error\);\s*const dr=onlyDis\.data\.beams\[0\]\.attackRoll;\s*assert\.equal\(dr\.baseDisadvantage,true\);/);
   assert.match(pair, /'screen',0,0,'total',true\)"\);[\s\S]*?const cantSee=await[\s\S]*?assert\.ifError\(cantSee\.error\);\s*assert\.equal\(cantSee\.data\.beams\[0\]\.attackRoll\.baseDisadvantage,false,/);
 });
+
+test('archived Eldritch Blast includes the 24th hex and excludes the 25th by range', () => {
+  const candidate = readEldritchBlastArchive('sql/candidates/20261029_eldritch_blast_atomic_candidate.sql').toString('utf8');
+  const targeting = readFileSync(new URL('../../sql/20260727_09_los_cover_saves_damage.sql', import.meta.url), 'utf8');
+  const range = candidate.match(/or coalesce\(\(v_targeting->>'distanceFt'\)::integer,(\d+)\)\s*>\s*(\d+) then\s*raise exception 'Eldritch Blast target is out of range or behind total cover'/);
+  const distance = targeting.match(/'distanceHex',v_dist_hex,'distanceFt',v_dist_hex\*(\d+)/);
+  assert.ok(range, 'expected the strict range rejection in the archived candidate');
+  assert.ok(distance, 'expected the shared hex-to-feet conversion');
+  const [missingDistance, limit] = range.slice(1).map(Number);
+  const feetPerHex = Number(distance[1]);
+  assert.equal(feetPerHex * 24, 120);
+  assert.equal(feetPerHex * 25, 125);
+  assert.equal(limit, 120);
+  assert.equal(feetPerHex * 24 > limit, false);
+  assert.equal(feetPerHex * 25 > limit, true);
+  assert.ok(missingDistance > limit, 'missing distance must fail the range check');
+});

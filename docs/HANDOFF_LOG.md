@@ -1277,3 +1277,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `86aa95f68f163ca4f4cb83cfa16e8d1e332ecd8e`. Prior docs, preservation, and source contract passed in runs 49105882403, 49105882397, and 49105882367.
 - Pinned the shared #309/#312 signed script and its paired assertions. Historical #309 job metadata confirms success at its original commit. The archived log download returned HTTP 403. Node.js v22.23.5 passed 123 offline tests. Exact-head CI is pending at commit time.
 - Next, check whether the historical script explicitly covers the 120-foot boundary.
+
+## December 13, 2026 | Agent C Eldritch Blast range boundary
+
+- Started at `3645f9db6acc83ffb95ed30ce3a7f618d3080544`. Prior docs, source contract, and preservation checks passed in runs 49111600620, 49111600632, and 49111600577.
+- Connected the shared targeting distance conversion to the archived candidate's strict range rejection. Node.js v22.23.5 passed 124 offline tests. Signed boundary coverage remains open. Exact-head CI is pending at commit time.
+- Next, check whether the historical signed fixture covers a later beam failing after an earlier beam resolves.

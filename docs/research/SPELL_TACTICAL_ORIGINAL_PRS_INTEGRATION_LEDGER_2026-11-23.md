@@ -638,3 +638,7 @@ Original #309 and #312 both contain archived candidate blob `a41e34c545e7c84c607
 ### Historical asymmetric-sight assertions
 
 The signed script shared by original #309 and #312 (blob `18a1add79e10876332ecb7febd39085dabce42ea`) expects a successful cast with nearby disadvantage before adding a total-cover screen on the caster's hex. With the screen, it expects another successful cast and `baseDisadvantage=false`. The offline check pins that pair. The historical #309 job metadata reports success at `a24006624380570bd693a768e97a0c689f1d42b5`. This review could verify the job metadata and source assertions. The archived log download returned HTTP 403. [Historical job](https://github.com/bob8675309/DNDNEXT/actions/runs/41216758552/job/124582782428)
+
+### Eldritch Blast range boundary
+
+At both original heads, the targeting migration (blob `711c3fee3138450b184cd95096138fca31de7e0e`) reports five feet per hex and the archived candidate (blob `a41e34c545e7c84c607b383061847b048fa1a764`) rejects distances strictly greater than 120 feet. The source-only check links these expressions. The range predicate admits 24 hexes and rejects 25 hexes or missing distance. Sight and other cast checks still apply. The shared historical signed script has no explicit 120-foot acceptance or 125-foot rejection assertion.
