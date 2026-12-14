@@ -754,3 +754,7 @@ The guarded setup (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) creates an e
 ### Terrain blocking precedes step cost
 
 The reaction-window migration (`fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) and archived Move fixture (`a68db51080e97da134b1985fb2a14b03323ad94d`) reject a terrain block or a blocking object at the destination before computing the step cost. This completes the terrain source comparison. The historical signed fixture covers the default cost. Blocked terrain and fractional terrain remain unverified in that fixture.
+
+### Defensive visibility acceptance assertions
+
+The offline visibility contract uses fabricated observations to check that a denial carries no combat result and preserves participant, effect, resource, encounter, combat-log, and ledger snapshots. It rejects a fabricated result disclosure and a fabricated ledger mutation. The synthetic denial code is a placeholder. This check exercises the assertions without evidence about an actual RPC, signed token, or deployed behavior. The historical signed Eldritch Blast script remains preserved at blob `18a1add79e10876332ecb7febd39085dabce42ea`. The signed hidden-target milestone remains open.

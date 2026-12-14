@@ -2098,3 +2098,30 @@ test('both archived Move sources check terrain blocking before step cost', () =>
     assert.ok(source.indexOf('v_step_cost:=', blocked.index) > blocked.index + blocked[0].length, path);
   }
 });
+
+test('synthetic visibility acceptance requires a private denial and unchanged state', () => {
+  const snapshot = {
+    participants: [{ id: 'actor', hp: 12, actionAvailable: false }, { id: 'target', hp: 8 }],
+    effects: [{ id: 'effect' }],
+    resources: { slots: 1 },
+    encounterVersion: 4,
+    combatLog: [{ id: 'cast' }],
+    originalLedger: [{ id: 'original', result: { damage: 4 } }],
+    guardedLedger: [{ id: 'original', result: { damage: 4 } }],
+  };
+  const visibleResult = { damage: 4 };
+  const visibleReplay = structuredClone(visibleResult);
+  assert.deepEqual(visibleReplay, visibleResult);
+
+  const assertPrivateDenial = (observation) => {
+    assert.deepEqual(observation.response, { code: 'DENIED' });
+    assert.deepEqual(observation.after, snapshot);
+  };
+  const denial = { response: { code: 'DENIED' }, after: structuredClone(snapshot) };
+  assert.doesNotThrow(() => assertPrivateDenial(denial));
+  assert.throws(() => assertPrivateDenial({ ...denial, response: visibleResult }), { code: 'ERR_ASSERTION' });
+  assert.throws(() => assertPrivateDenial({
+    ...denial,
+    after: { ...denial.after, guardedLedger: [] },
+  }), { code: 'ERR_ASSERTION' });
+});

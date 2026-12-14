@@ -1451,3 +1451,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `05db6dc99ef6c0d7854a41fef21ed855375cf769`. Prior docs, preservation, and source contract passed in runs 49389517506, 49389517327, and 49389517451.
 - Verified blocking-before-cost ordering in both sources. Node.js v22.23.5 passed 150 offline tests.
 - Next, review the defensive acceptance contract for keeping cached results private after visibility changes.
+
+## December 14, 2026 | Agent C synthetic visibility acceptance
+
+- Started at `69d8a31e09e5c6200987e93771d7e0e4f20862ed`. Prior source contract, docs, and preservation passed in runs 49399799961, 49399799848, and 49399799795.
+- Added fabricated denial, disclosure, and ledger-mutation observations to the offline suite. Node.js v22.23.5 passed 151 tests. The signed milestone remains open.
+- Next, review the snapshot fields against the preserved fixture reads.

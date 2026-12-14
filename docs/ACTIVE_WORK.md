@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C synthetic visibility acceptance.** Offline assertions check private denial and snapshot equality. Signed hidden-target behavior remains unverified. Next, review the snapshot fields against the preserved fixture reads.
+
 > **December 14, 2026 | Agent C terrain provenance checkpoint.** Both Move sources reject blocking terrain before computing cost. Next, review the defensive acceptance contract for keeping cached results private after visibility changes.
 
 > **December 14, 2026 | Agent C signed terrain coverage.** Case 74 covers the default step cost. Next, check the original Move migration for the order of terrain blocking and cost checks.
