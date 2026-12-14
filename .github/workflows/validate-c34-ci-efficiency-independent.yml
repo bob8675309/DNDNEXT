@@ -8,6 +8,7 @@ on:
       - 'scripts/audits/test_c34_ci_filter_current_independent.mjs'
       - 'scripts/audits/test_c34_dependency_manifest.mjs'
       - 'scripts/audits/c34_dependency_evidence.mjs'
+      - 'scripts/audits/test_c34_ci_status_candidate.mjs'
       - 'scripts/audits/fixtures/c34-current-signed-workflow.yml.txt'
       - '.github/workflows/validate-c34-ci-efficiency-independent.yml'
   pull_request:
@@ -16,6 +17,7 @@ on:
       - 'scripts/audits/test_c34_ci_filter_current_independent.mjs'
       - 'scripts/audits/test_c34_dependency_manifest.mjs'
       - 'scripts/audits/c34_dependency_evidence.mjs'
+      - 'scripts/audits/test_c34_ci_status_candidate.mjs'
       - 'scripts/audits/fixtures/c34-current-signed-workflow.yml.txt'
       - '.github/workflows/validate-c34-ci-efficiency-independent.yml'
   workflow_dispatch:
@@ -43,6 +45,8 @@ jobs:
         run: node --check scripts/audits/test_c34_ci_filter_current_independent.mjs
       - name: Current workflow fail-closed decision matrix (not signed acceptance)
         run: node scripts/audits/test_c34_ci_filter_current_independent.mjs
+      - name: Status-preserving research decision matrix
+        run: node scripts/audits/test_c34_ci_status_candidate.mjs
       - name: Dependency manifest and mandatory pinned tree custody (not closure proof)
         run: |
           set -euo pipefail
