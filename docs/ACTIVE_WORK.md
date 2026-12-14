@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C signed terrain coverage.** Case 74 covers the default step cost. Next, check the original Move migration for the order of terrain blocking and cost checks.
+
 > **December 14, 2026 | Agent C terrain step cost.** Both Move sources use the same destination multiplier and allowance check. Next, check whether the historical signed fixture seeds a terrain override.
 
 > **December 14, 2026 | Agent C partial Move source comparison.** The fixture and migration use the same completed-step rule. Next, compare their terrain step-cost calculations.

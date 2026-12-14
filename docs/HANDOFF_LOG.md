@@ -1439,3 +1439,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `d63a73cb051ee2d932ea1fd23ce8212b8e9caf8e`. Prior docs, preservation, and source contract passed in runs 49338833838, 49338833849, and 49338833676.
 - Compared both terrain step-cost rules. Node.js v22.23.5 passed 148 offline tests.
 - Next, check whether the historical signed fixture seeds a terrain override.
+
+## December 14, 2026 | Agent C signed terrain coverage
+
+- Started at `73138849310023b1e214c982a4523dbe7d5b7e34`. Prior docs, preservation, and source contract passed in runs 49375878938, 49375878949, and 49375879315.
+- Pinned empty terrain setup and the five-foot signed assertion. Node.js v22.23.5 passed 149 offline tests.
+- Next, check the order of terrain blocking and cost checks.

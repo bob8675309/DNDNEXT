@@ -746,3 +746,7 @@ The reaction-window migration (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) 
 ### Terrain step cost across both Move sources
 
 The reaction-window migration (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) and archived fixture (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) read the destination hex override on the encounter map. Both round up five feet times the multiplier, default to one, and reject when total spend would exceed the allowance. The offline comparison verifies that source rule. Signed coverage of a fractional multiplier at the movement allowance boundary remains unverified in this comparison.
+
+### Terrain overrides in the signed Move fixture
+
+The guarded setup (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) creates an empty hex-override table. Its included handler and signed script do not seed terrain rows. Case 74's five-foot result therefore covers the default cost. Signed fractional terrain rounding and rejection at the allowance boundary remain open.

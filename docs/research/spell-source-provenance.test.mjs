@@ -2075,3 +2075,14 @@ test('archived Move and the migration use the same terrain step cost and allowan
     assert.match(source, /select coalesce\(h\.movement_multiplier,1\) into v_multiplier from public\.encounter_hex_overrides h where h\.map_id=v_encounter\.map_id and h\.q=v_q and h\.r=v_r;\s*v_step_cost:=ceil\(5\*coalesce\(v_multiplier,1\)\)::integer;\s*if v_spent\+v_step_cost>v_allowance then\s*raise exception 'Movement exceeds remaining Speed';\s*end if;/, path);
   }
 });
+
+test('the signed turnflow fixture exercises the default terrain cost', () => {
+  const setup = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql', import.meta.url), 'utf8');
+  const handler = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../../scripts/test_p1_3_turn_move_reaction_local_jwt.mjs', import.meta.url), 'utf8');
+  assert.match(setup, /CREATE TABLE public\.encounter_hex_overrides\([^;]+movement_multiplier numeric/);
+  for (const source of [setup, handler, script]) {
+    assert.doesNotMatch(source, /(?:insert\s+into|copy|update)\s+public\.encounter_hex_overrides\b/i);
+  }
+  assert.ok(script.includes(`assert.equal(db("SELECT movement_spent_ft FROM public.encounter_participants WHERE id='"+id(1030)+"'"),"5");`));
+});
