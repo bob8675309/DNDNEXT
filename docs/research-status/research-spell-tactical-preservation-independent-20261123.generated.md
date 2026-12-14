@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `3fee68b1180ad92e9110de924ce75e152ba8a824` |
+| Exact source commit represented by this archive snapshot | `6f431d8ef0f4ff2fa7abdb2abecf8dfff4411f56` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): pin signed pending-window coverage |
+| Last source commit title | docs(spell): restore prior handoff receipts |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
-| Last source commit | 4 files (0 non-docs; 4 authored docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/SPELL_TACTICAL_ORIGINAL_PRS_INTEGRATION_LEDGER_2026-11-23.md`
-- `docs/research/spell-source-provenance.test.mjs`
 
 ## Research-branch change inventory versus main
 
