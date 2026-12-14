@@ -12,6 +12,12 @@ on:
       - 'utils/c33*'
       - 'scripts/integration/c33-canonical/**'
       - 'scripts/integration/c33/prepare_combined_shared_scope.mjs'
+      - 'scripts/integration/c33/prepare_checked_in_shared_scope.mjs'
+      - 'components/C33CombinedScopedSheet.jsx'
+      - 'components/C33CombinedScopedNpc.jsx'
+      - 'components/character/C33CombinedInteractionCandidate.jsx'
+      - 'components/character/C33SharedProfileHost.jsx'
+      - 'utils/c33SharedProfileCandidate.js'
   workflow_dispatch:
 
 permissions:
@@ -40,6 +46,12 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs scripts/integration/c33-canonical/test-merchant-stock-commands.mjs scripts/integration/c33-canonical/test-forge-equipment-commands.mjs scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs
+      - name: Verify checked-in shared Profile source and gate before database boot
+        if: github.ref == 'refs/heads/agent/c33-canonical-application-integration-20261203'
+        env:
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C33_SCOPE_CONFIRM: C33_SHARED_SCOPE_LOCAL_ONLY
+        run: node scripts/integration/c33/prepare_checked_in_shared_scope.mjs --check
       - name: Prepare exact read-only source trees
         run: |
           set -euo pipefail
@@ -365,7 +377,11 @@ jobs:
           grep -q '^PASS C33-MANUAL-PRESERVATION ' "$INVENTORY_PROJECT/stock-manual.out"
           grep -q '^PASS C33-STOCK-BROWSER-PRECOMMIT ' "$INVENTORY_PROJECT/stock-browser.out"
           node --check scripts/integration/c33-canonical/shared-profile-commerce-browser.mjs
-          if ! node scripts/integration/c33-canonical/shared-profile-commerce-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/shared-commerce.out"; then
+          export NEXT_PUBLIC_C33_SHARED_PROFILE=disposable
+          node scripts/integration/c33/prepare_checked_in_shared_scope.mjs --commerce
+          runner=scripts/integration/c33-canonical/.c33-checked-in-shared-commerce.mjs
+          trap 'rm -f "$runner"' EXIT
+          if ! node "$runner" 2>&1 | tee "$INVENTORY_PROJECT/shared-commerce.out"; then
             details=$(tail -28 "$INVENTORY_PROJECT/shared-commerce.out" | tr '\n' ' ' | cut -c1-2400)
             echo "::error title=Combined shared Profile commerce assertion::$details"
             exit 1
@@ -374,6 +390,7 @@ jobs:
             line="$(grep "^PASS C33SHARED-COMMERCE-$marker:" "$INVENTORY_PROJECT/shared-commerce.out")"
             echo "::notice title=Shared Profile commerce::$line"
           done
+          rm -f "$runner"
           test ! -e pages/__c33_shared_commerce_probe.jsx
           git diff --exit-code
           test -z "$(git ls-files --others --exclude-standard)"
