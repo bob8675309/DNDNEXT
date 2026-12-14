@@ -2890,3 +2890,11 @@ A synthetic documentation conflict resolution also updates a pinned dependency. 
 Next bounded task is to test a conflict resolution that removes a pinned path while preserving identical bytes at another path.
 
 Base 0fc3fca3bfcb19281be6b147dd26f939f2fa8334.
+
+## 2026-12-14 Central — Agent B Cloud, relocated dependency after conflict resolution
+
+Moving a pinned dependency during a synthetic merge resolution preserves the blob ID and invalidates the original path pin. The adapter reports the stale path and missing edge. The classifier retains full signed validation with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that an updated path pin alone leaves the original dependency edge unresolved.
+
+Base a0b8a432be7022b9028077baa695711de33792b2.

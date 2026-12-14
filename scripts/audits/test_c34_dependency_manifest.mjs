@@ -572,6 +572,30 @@ try {
   }), fullDecision);
   assert.deepEqual(classify({ ...resolutionEvent, dependencyEvidence: refreshedResolution }), fullDecision);
   console.log('Resolved merge with changed dependency rejected stale pin and verified refreshed inventory');
+  const relocatedPath = 'relocated-merge-dependency.txt';
+  git(['read-tree', resolvedDocsTree]);
+  git(['update-index', '--force-remove', '--', changedRecord.path]);
+  git(['update-index', '--index-info'],
+    changedRecord.mode + ' ' + changedRecord.blob + '\t' + relocatedPath + '\n');
+  const relocatedMergeTree = git(['write-tree']).trim();
+  git(['read-tree', changedTree]);
+  assert.equal(git(['rev-parse', relocatedMergeTree + ':' + relocatedPath]).trim(), changedRecord.blob);
+  assert.equal(git(['ls-tree', relocatedMergeTree, '--', changedRecord.path]).trim(), '');
+  const relocatedMergeCommit = git([
+    'commit-tree', relocatedMergeTree, '-p', baseDocsCommit, '-p', currentDocsRevision.commit,
+  ], 'resolve docs and relocate the unchanged dependency\n').trim();
+  const relocatedEvidence = readDependencyEvidence({
+    ...evidence, commit: relocatedMergeCommit, tree: relocatedMergeTree,
+  });
+  assert.equal(relocatedEvidence.inventoryValid, false);
+  assert.deepEqual(relocatedEvidence.issues, staleBlobEvidence.issues);
+  assert.equal(relocatedEvidence.bypassAuthorized, false);
+  assert.deepEqual(classify({
+    ...currentDocsEvent, head: relocatedMergeCommit, headTree: relocatedMergeTree,
+    dependencyEvidence: { ...relocatedEvidence, closureProven: true },
+  }), fullDecision);
+  console.log('Resolved merge relocation: identical bytes did not satisfy the original dependency path');
+
 
 
 
