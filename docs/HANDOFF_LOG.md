@@ -1403,3 +1403,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `210dc103bf99280a48fb0899737d56b164533070`. Prior docs, preservation, and source contract passed in runs 49256778418, 49256778435, and 49256778417.
 - Compared the mover-wide gate and its position before lookup. Node.js v22.23.5 passed 143 offline tests. Signed fresh-request denial remains open.
 - Next, check the signed fixture for a fresh Move denial while a window is pending.
+
+## December 14, 2026 | Agent C fresh Move coverage
+
+- Started at `ea3e17414dab67e20158ba2ecd0be587d2402d22`. Prior docs, preservation, and source contract passed in runs 49267661187, 49267661128, and 49267661030.
+- Pinned the request IDs before and after Pass. Node.js v22.23.5 passed 144 offline tests. Signed fresh-request denial remains open.
+- Next, compare the result fields checked by the signed first Move and its post-Pass resume.

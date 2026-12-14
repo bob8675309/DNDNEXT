@@ -2026,3 +2026,13 @@ test('both archived Move bodies reject an existing mover window before step look
     assert.ok(lookup > gate.index + gate[0].length, path);
   }
 });
+
+test('signed pending-window Move checks reuse the original request ID', () => {
+  const script = readFileSync(new URL('../../scripts/test_p1_3_turn_move_reaction_local_jwt.mjs', import.meta.url), 'utf8');
+  const pending = script.indexOf('const windowId=first.data.reactionWindowId;');
+  const pass = script.indexOf('const pass=await react(', pending);
+  assert.ok(pending >= 0 && pass > pending);
+  const moves = [...script.slice(pending, pass).matchAll(/await move\([^\n]+,([\w]+)\)/g)];
+  assert.deepEqual(moves.map(match => match[1]), ['firstMoveId', 'firstMoveId']);
+  assert.match(script.slice(pass), /const resume=await move\(mover\.who,id\(1030\),path,randomUUID\(\)\);\s*assert\.ifError\(resume\.error\);/);
+});

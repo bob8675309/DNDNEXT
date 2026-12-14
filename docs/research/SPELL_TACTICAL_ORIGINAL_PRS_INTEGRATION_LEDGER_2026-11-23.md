@@ -722,3 +722,7 @@ The guarded signed fixture (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) cre
 ### Existing pending windows block fresh Move
 
 Both the reaction-window migration (`fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) and archived turnflow fixture (`a68db51080e97da134b1985fb2a14b03323ad94d`) reject a fresh Move when the mover already has a pending window in the encounter. This check precedes the step-specific lookup, so the earlier lookup comparison does not establish reuse on a fresh request with a pre-existing pending window. Signed verification of the fresh-request rejection remains open.
+
+### Fresh Move denial coverage
+
+The signed turnflow script (blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) uses the original request ID for both Move calls while the window is pending. Exact replay succeeds and changed intent conflicts. The next fresh Move succeeds after Pass resolves the window. A signed fresh Move rejection while the window remains pending stays unverified.
