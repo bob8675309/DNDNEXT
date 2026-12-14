@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `a0b8a432be7022b9028077baa695711de33792b2` |
+| Exact source commit represented by this archive snapshot | `4c4de5f7d926addb953c188a3723dd2434e80685` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject stale dependency pin after merge resolution |
+| Last source commit title | test(ci): reject relocated dependency after merge resolution |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
