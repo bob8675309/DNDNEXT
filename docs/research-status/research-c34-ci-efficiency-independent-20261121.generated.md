@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `389c78192f0d76d501c73f63f3edd3bd5cf4114d` |
+| Exact source commit represented by this archive snapshot | `0a2dea9ea7c9396e778a1c4c1b829922e66d5142` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject restoration evidence for original event |
+| Last source commit title | test(ci): consolidate same-tree evidence replay cases |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
