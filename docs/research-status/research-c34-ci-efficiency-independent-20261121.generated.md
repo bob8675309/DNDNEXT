@@ -5,21 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `0a2dea9ea7c9396e778a1c4c1b829922e66d5142` |
+| Exact source commit represented by this archive snapshot | `e24d77e5bc1828cbb368d5a1e41902ca5ef0e3b7` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): consolidate same-tree evidence replay cases |
+| Last source commit title | ci: trigger independent checks for dependency adapter changes |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
-| Last source commit | 3 files (1 non-docs; 2 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `scripts/audits/test_c34_dependency_manifest.mjs`
+- `.github/workflows/validate-c34-ci-efficiency-independent.yml`
 
 ## Research-branch change inventory versus main
 
