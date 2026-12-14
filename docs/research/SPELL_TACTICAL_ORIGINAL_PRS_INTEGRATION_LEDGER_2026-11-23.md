@@ -750,3 +750,7 @@ The reaction-window migration (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) 
 ### Terrain overrides in the signed Move fixture
 
 The guarded setup (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) creates an empty hex-override table. Its included handler and signed script do not seed terrain rows. Case 74's five-foot result therefore covers the default cost. Signed fractional terrain rounding and rejection at the allowance boundary remain open.
+
+### Terrain blocking precedes step cost
+
+The reaction-window migration (`fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) and archived Move fixture (`a68db51080e97da134b1985fb2a14b03323ad94d`) reject a terrain block or a blocking object at the destination before computing the step cost. This completes the terrain source comparison. The historical signed fixture covers the default cost. Blocked terrain and fractional terrain remain unverified in that fixture.

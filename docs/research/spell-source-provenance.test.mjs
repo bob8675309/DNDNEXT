@@ -2086,3 +2086,15 @@ test('the signed turnflow fixture exercises the default terrain cost', () => {
   }
   assert.ok(script.includes(`assert.equal(db("SELECT movement_spent_ft FROM public.encounter_participants WHERE id='"+id(1030)+"'"),"5");`));
 });
+
+test('both archived Move sources check terrain blocking before step cost', () => {
+  for (const path of [
+    '../../sql/20260727_10_reaction_opportunity_windows.sql',
+    '../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql',
+  ]) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    const blocked = source.match(/h\.terrain_type='blocked'\)\s*or exists\(select 1 from public\.encounter_map_objects o where o\.map_id=v_encounter\.map_id and o\.q=v_q and o\.r=v_r and o\.blocks_movement\) then raise exception 'Movement path is blocked'; end if;/);
+    assert.ok(blocked, path);
+    assert.ok(source.indexOf('v_step_cost:=', blocked.index) > blocked.index + blocked[0].length, path);
+  }
+});

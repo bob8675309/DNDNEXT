@@ -1445,3 +1445,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `73138849310023b1e214c982a4523dbe7d5b7e34`. Prior docs, preservation, and source contract passed in runs 49375878938, 49375878949, and 49375879315.
 - Pinned empty terrain setup and the five-foot signed assertion. Node.js v22.23.5 passed 149 offline tests.
 - Next, check the order of terrain blocking and cost checks.
+
+## December 14, 2026 | Agent C terrain provenance checkpoint
+
+- Started at `05db6dc99ef6c0d7854a41fef21ed855375cf769`. Prior docs, preservation, and source contract passed in runs 49389517506, 49389517327, and 49389517451.
+- Verified blocking-before-cost ordering in both sources. Node.js v22.23.5 passed 150 offline tests.
+- Next, review the defensive acceptance contract for keeping cached results private after visibility changes.
