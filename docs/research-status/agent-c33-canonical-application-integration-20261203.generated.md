@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `f91707ac4a49571b1c76aeaa49449545c015b6b2` |
+| Exact source commit represented by this archive snapshot | `a588f5e354a6d2f80472d1f532925ed214808223` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Check in gated shared Profile composition and preserve signed print and commerce regression routing |
-| Files changed relative to main | 183 (154 non-docs; 29 docs) |
-| Last source commit | 11 files (8 non-docs; 3 authored docs) |
+| Last source commit title | Mount bounded shared Profile preview through real Inventory modal and preserve canonical host |
+| Files changed relative to main | 189 (159 non-docs; 30 docs) |
+| Last source commit | 13 files (10 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,16 +18,18 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `.github/workflows/validate-c33-checked-in-shared-scope.yml`
 - `components/C33CombinedScopedNpc.jsx`
-- `components/C33CombinedScopedSheet.jsx`
+- `components/C33InventoryProfileConsumer.jsx`
+- `components/GlobalNpcProfileOverlay.js`
 - `components/character/C33CombinedInteractionCandidate.jsx`
-- `components/character/C33SharedProfileHost.jsx`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
+- `docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md`
+- `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
+- `scripts/integration/c33/derive_inventory_shared_consumer.mjs`
+- `scripts/integration/c33/legacy-profile-sources/components/GlobalNpcProfileOverlay.js`
 - `scripts/integration/c33/prepare_checked_in_shared_scope.mjs`
-- `utils/c33SharedProfileCandidate.js`
+- `utils/c33InventorySharedProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
@@ -42,6 +44,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/C33CombinedPlayerProfileCandidate.js`
 - `components/C33CombinedScopedNpc.jsx`
 - `components/C33CombinedScopedSheet.jsx`
+- `components/C33InventoryProfileConsumer.jsx`
 - `components/C33MerchantStockControls.js`
 - `components/C33NpcProfileHost.js`
 - `components/C33ReadOnlyClassView.js`
@@ -80,8 +83,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- `docs/research/C33_COMBINED_SHARED_PROFILE_SCOPE_2026-12-11.md`
-- … 133 more
+- … 139 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
