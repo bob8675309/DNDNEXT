@@ -1415,3 +1415,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `dd02dd47d4f4ec8252f75b0882873170572cf7f6`. Prior docs, preservation, and source contract passed in runs 49278928849, 49278928841, and 49278928898.
 - Compared blocked-step and post-Pass response assertions. Node.js v22.23.5 passed 145 offline tests.
 - Next, trace how the archived partial Move computes returned movement spent.
+
+## December 14, 2026 | Agent C partial Move spend
+
+- Started at `869d2ea50d75f31a28a53b209d51f5b4a3e34530`. Prior docs, preservation, and source contract passed in runs 49289907969, 49289907971, and 49289907992.
+- Pinned the archived spend calculation and early return before the blocked step charge. Node.js v22.23.5 passed 146 offline tests.
+- Next, trace how the handler counts completed steps for the partialMove flag.

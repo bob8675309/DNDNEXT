@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C partial Move spend.** The archived interrupt returns before charging the blocked step. Next, trace how the handler counts completed steps for the partialMove flag.
+
 > **December 14, 2026 | Agent C signed Move response.** Cases 71 and 74 check the blocked and completed step respectively. Next, trace how the archived partial Move computes returned movement spent.
 
 > **December 14, 2026 | Agent C fresh Move coverage.** Pending-window cases reuse the original request ID. Next, compare the result fields checked by the signed first Move and its post-Pass resume.

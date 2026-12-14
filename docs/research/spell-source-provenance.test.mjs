@@ -2044,3 +2044,10 @@ test('signed Move checks a blocked step and then movement after Pass', () => {
   assert.match(script, /assert\.equal\(resume\.data\.reactionRequired,false\);\s*assert\.equal\(resume\.data\.q,-1\);/);
   assert.ok(script.includes(`assert.equal(db("SELECT movement_spent_ft FROM public.encounter_participants WHERE id='"+id(1030)+"'"),"5");`));
 });
+
+test('archived partial Move stores and returns movement spent before the blocked step', () => {
+  const source = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
+  const spend = source.match(/v_spent:=coalesce\(v_participant\.movement_spent_ft,0\);[\s\S]*?v_step_cost:=ceil\(5\*coalesce\(v_multiplier,1\)\)::integer;[\s\S]*?update public\.encounter_participants set q=v_prev_q,r=v_prev_r,[^;]*movement_spent_ft=v_spent[^;]*;[\s\S]*?'movementSpentFt',v_spent,'remainingFt',greatest\(0,v_allowance-v_spent\),'partialMove',v_prior_steps>0,'reactionRequired',true[^;]*;[^\n]*return v_result;\s*end if;\s*end loop;\s*end if;\s*v_spent:=v_spent\+v_step_cost;/);
+  assert.ok(spend, 'expected accumulated spend in the early return before the current step charge');
+  assert.equal([...spend[0].matchAll(/v_spent\s*:=/g)].length, 2);
+});

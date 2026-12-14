@@ -730,3 +730,7 @@ The signed turnflow script (blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) use
 ### Signed Move response before and after Pass
 
 Signed case 71 (script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) checks `reactionRequired=true`, blocked destination q of −1, unchanged stored q of 0, and a pending window matching the returned ID. Case 74 checks `reactionRequired=false`, returned and stored q of −1, and stored movement spent of five feet. The offline check preserves the response and movement-spend assertions. The initial case leaves the returned r and movement-spend fields without direct assertions.
+
+### Movement spent on a blocked step
+
+The archived Move handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) starts from stored movement spent. It calculates the proposed step's cost, but on a reaction interrupt it returns before adding that cost. It persists and returns the accumulated spend, with remaining feet computed from the allowance minus that spend. Signed case 71 blocks the first step. A signed multi-step interruption that checks both persisted and returned spend remains open.
