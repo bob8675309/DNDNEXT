@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `1f5bee4bd8b19d87c93e32429426df98f3ec52f2` |
+| Exact source commit represented by this archive snapshot | `5ee9490e17f41ca34915364bbed6275e3d999dd2` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): retain signed fallback for conflicted dependency merge |
+| Last source commit title | test(ci): retain signed fallback for conflict outside dependency inventory |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
