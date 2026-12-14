@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, conflicted dependency merge
+
+Native Git exits with status 1 for conflicting edits to a pinned dependency and still prints a tree ID. The fixture withholds that tree from the classifier. A missing verified event tree retains full signed validation even with a synthetic closure claim. Full signed validation remains the fallback with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Required-status policy remains unresolved after HTTP 403.
+
+Next bounded task is to test whether a conflict outside the dependency inventory also prevents a trusted merge result.
+
 ## 2026-12-13 Central — Agent B Cloud, refreshed merge dependency pin
 
 Refreshing the stale dependency pin validates the inventory for the synthetic merge commit and tree. The adapter reports no inventory issues, leaves runtime closure unproven, and keeps `bypassAuthorized=false`. The classifier continues to recommend full signed validation. The exact 2,392-file comparison and four-command census trace passed. Required-status policy remains unresolved after HTTP 403.

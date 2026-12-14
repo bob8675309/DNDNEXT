@@ -480,6 +480,29 @@ try {
   assert.equal(refreshedMergeEvidence.bypassAuthorized, false);
   assert.deepEqual(classify({ ...mergeEvent, dependencyEvidence: refreshedMergeEvidence }), fullDecision);
   console.log('Refreshed merge pin verified the inventory and retained full signed fallback');
+  const conflictingBlob = git(['hash-object', '-w', '--stdin'], 'different synthetic dependency update').trim();
+  git(['update-index', '--index-info'],
+    changedRecord.mode + ' ' + conflictingBlob + '\t' + changedRecord.path + '\n');
+  const conflictingTree = git(['write-tree']).trim();
+  git(['read-tree', changedTree]);
+  const conflictingHead = git([
+    'commit-tree', conflictingTree, '-p', currentDocsRevision.commit,
+  ], 'update the same dependency on the pull request side\n').trim();
+  assert.throws(() => git(['merge-tree', '--write-tree', dependencyBase, conflictingHead]), error => {
+    assert.equal(error.status, 1);
+    assert.match(error.stdout, /^[0-9a-f]{40}\n/);
+    assert.ok(error.stdout.includes('CONFLICT') && error.stdout.includes(changedRecord.path));
+    return true;
+  });
+  // Git emits a tree ID even for this failed merge. Only a successful merge
+  // can supply a verified event tree to the classifier.
+  assert.deepEqual(classify({
+    ...mergeEvent, headTree: undefined, dependencyEvidence: {
+      ...refreshedMergeEvidence, closureProven: true,
+    },
+  }), fullDecision);
+  console.log('Conflicted merge emitted a tree ID but supplied no verified tree; full fallback retained');
+
 
 
   git(['update-index', '--force-remove', '--', changedRecord.path]);
