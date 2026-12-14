@@ -614,6 +614,27 @@ try {
   }), fullDecision);
   assert.deepEqual(classify({ ...relocatedEvent, dependencyEvidence: updatedEdge }), fullDecision);
   console.log('Updated relocation pin still requires updating the dependency edge');
+  const secondParent = { ...rootRecord, ...entries[2] };
+  const partialRelocation = {
+    ...relocatedInput, roots: [rootRecord.path, secondParent.path],
+    records: [updatedRoot, secondParent, relocatedPin],
+  };
+  const partialEvidence = readDependencyEvidence(partialRelocation);
+  assert.equal(partialEvidence.inventoryValid, false);
+  assert.deepEqual(partialEvidence.issues, [
+    { kind: 'missing-edge-target', path: secondParent.path, target: changedRecord.path },
+  ]);
+  const completeRelocation = readDependencyEvidence({
+    ...partialRelocation, records: [updatedRoot, { ...secondParent, edges: [relocatedPath] }, relocatedPin],
+  });
+  assert.equal(completeRelocation.inventoryValid, true);
+  assert.equal(completeRelocation.bypassAuthorized, false);
+  assert.deepEqual(classify({
+    ...relocatedEvent, dependencyEvidence: { ...partialEvidence, closureProven: true },
+  }), fullDecision);
+  assert.deepEqual(classify({ ...relocatedEvent, dependencyEvidence: completeRelocation }), fullDecision);
+  console.log('Relocation with multiple parents requires updating every incoming edge');
+
 
 
 

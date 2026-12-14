@@ -2906,3 +2906,11 @@ Updating the pin verifies the relocated blob but leaves the original dependency 
 Next bounded task is to verify that updating only one of multiple incoming edges leaves the synthetic relocation inventory invalid.
 
 Base 4c4de5f7d926addb953c188a3723dd2434e80685.
+
+## 2026-12-14 Central — Agent B Cloud, multiple incoming dependency edges
+
+The relocation fixture has two incoming edges. A single stale edge identifies the remaining parent and keeps the inventory invalid. Updating both edges verifies the synthetic inventory and retains full signed validation with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that updating both edges still fails if the destination blob pin is stale.
+
+Base 4f9fd0b2f0fab716d71cb64142dd6627c4d37cac.
