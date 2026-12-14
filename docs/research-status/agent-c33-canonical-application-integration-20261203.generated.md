@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `09b50b4a805ad0f56cfa4dd773d40902d167d42c` |
+| Exact source commit represented by this archive snapshot | `94505b3999ea92d1cfa7984465c85b2ee73fd170` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Cover isolated Inventory Profile edits in signed C33 push checks and record host parity boundaries |
-| Files changed relative to main | 189 (159 non-docs; 30 docs) |
+| Last source commit title | test(c33): preserve original Story actor assertions on checked-in editor |
+| Files changed relative to main | 192 (161 non-docs; 31 docs) |
 | Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -17,11 +17,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `.github/workflows/validate-c33-checked-in-shared-scope.yml`
+- `.github/workflows/validate-c33-checked-in-story-actor.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md`
+- `docs/research/C33_PR_VALIDATION_ROUTING_2026-12-14.md`
+- `scripts/integration/c33/verify_checked_in_story_actor_source.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -30,6 +30,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
 - `.github/workflows/validate-c33-checked-in-g2.yml`
 - `.github/workflows/validate-c33-checked-in-shared-scope.yml`
+- `.github/workflows/validate-c33-checked-in-story-actor.yml`
 - `.github/workflows/validate-c33-reconciliation-baselines.yml`
 - `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
@@ -74,8 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
-- `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 139 more
+- … 142 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
