@@ -5,19 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `e24d77e5bc1828cbb368d5a1e41902ca5ef0e3b7` |
+| Exact source commit represented by this archive snapshot | `e34c63a07bd04838b9684607c11dd7ab696ec09f` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | ci: trigger independent checks for dependency adapter changes |
-| Files changed relative to main | 342 (266 non-docs; 76 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit title | test(ci): package status-preserving C34 candidate for review |
+| Files changed relative to main | 344 (267 non-docs; 77 docs) |
+| Last source commit | 3 files (2 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
 - `.github/workflows/validate-c34-ci-efficiency-independent.yml`
+- `docs/research/C34_STATUS_PRESERVING_CI_CANDIDATE.md`
+- `scripts/audits/test_c34_ci_status_candidate.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -71,7 +73,7 @@
 - `docs/research/C34_ORIGINAL_31_TRIGGER_CENSUS_CAPTURE_2026-11-05.md`
 - `docs/research/C34_OWNER_ROLE_UNIFICATION_ALL_APP_PERMISSIONS_2026-11-16.md`
 - `docs/research/C34_P345_SECURE_PROFILE_RECOVERY_PLAN_2026-11-14.md`
-- … 292 more
+- … 294 more
 
 ## Trust and update procedure
 
