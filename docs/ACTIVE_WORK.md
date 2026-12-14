@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C pending reaction rejection.** The archived End Turn handler registers the request before rejecting a pending window and before expiry. Next, review the historical fixture for a signed pending-window End Turn assertion.
+
 > **December 14, 2026 | Agent C failed End Turn coverage.** The historical row count follows a successful End Turn. Next, trace where the original handler rejects an End Turn with a pending reaction relative to its request insert.
 
 > **December 14, 2026 | Agent C fresh End Turn persistence.** Both ledger writes use the same request ID and the original handler result. Next, inspect whether the signed End Turn fixture checks both ledger rows after a failed fresh request.

@@ -690,3 +690,7 @@ The guard (blob `8c4fc561b79910de0c9335e9f09bda999a7fee3c`) inserts a guarded re
 ### Failed fresh End Turn ledger coverage
 
 In signed script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`, case 78 checks one original End Turn row after the End Turn succeeds in its race with Move. Case 81 checks a fresh anonymous End Turn denial and SQLSTATE `42501` without inspecting either ledger. Case 76 exercises a cached request, and case 80's guarded-row assertion belongs to Reaction Pass. The offline check pins the successful End Turn row count and its distinction from the anonymous denial. Signed rollback of both ledgers after an admitted fresh End Turn reaches a handler error remains open.
+
+### Pending reaction rejection and End Turn registration
+
+The archived End Turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) registers the original request before checking pending reaction windows for the outgoing mover in the current encounter. A pending window raises an error before condition or timed-effect expiry. The offline test checks the ordering and scope. Signed evidence that this failure leaves both command ledgers without the attempted request remains open.

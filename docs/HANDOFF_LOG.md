@@ -1355,3 +1355,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `9bf19bc85412f43deaa56caca8592ae1583b40cb`. Prior docs, preservation, and source contract passed in runs 49193477950, 49193478024, and 49193477955.
 - Distinguished the successful End Turn row count from the separate anonymous denial. Signed rollback of both ledgers after an admitted handler failure remains open. Node.js v22.23.5 passed 135 offline tests. Exact-head CI is pending at commit time.
 - Next, trace pending-reaction rejection relative to the original End Turn request insert.
+
+## December 14, 2026 | Agent C pending reaction rejection
+
+- Started at `d3d197ace84a5323ebd5a0fb4b9c9a06fcb10b3c`. Prior docs, preservation, and source contract passed in runs 49200110134, 49200110125, and 49200110167.
+- Pinned pending-window rejection after registration and before expiry. Signed rollback evidence for both ledgers remains open. Node.js v22.23.5 passed 136 offline tests. Exact-head CI is pending at commit time.
+- Next, review the historical fixture for a signed pending-window End Turn assertion.

@@ -1922,3 +1922,17 @@ test('historical End Turn ledger assertions belong to the successful handoff rac
   assert.match(probes, /assert\.equal\(probe\.error\.code,"42501"\);/);
   assert.doesNotMatch(probes, /encounter_command_requests|p13_guarded_commands/);
 });
+
+test('archived End Turn rejects a pending mover reaction after request registration and before expiry', () => {
+  const bytes = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, 'a68db51080e97da134b1985fb2a14b03323ad94d');
+  const handler = bytes.toString('utf8').match(/FUNCTION public\.encounter_end_turn_v1\([^$]+\$function\$([\s\S]*?)\$function\$/);
+  assert.ok(handler, 'expected the archived End Turn handler');
+
+  const registration = handler[1].indexOf('insert into public.encounter_command_requests');
+  const pending = handler[1].match(/if exists\(select 1 from public\.encounter_reaction_windows w where w\.encounter_id=v_e\.id and w\.mover_participant_id=v_p\.id and w\.status='pending'\) then raise exception 'Resolve the pending reaction before ending the turn'; end if;/);
+  const expiry = handler[1].indexOf('for v_c in select * from public.encounter_conditions');
+  assert.ok(registration >= 0 && pending, 'expected registration and encounter-scoped rejection');
+  assert.ok(registration < pending.index && pending.index < expiry);
+});
