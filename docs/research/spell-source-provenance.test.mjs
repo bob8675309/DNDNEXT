@@ -1889,3 +1889,17 @@ test('signed End Turn uses a wrapper that returns cached results before calling 
   assert.doesNotMatch(replay[0], /encounter_end_turn_v1\(/);
   assert.match(wrapper[1].slice(replay.index + replay[0].length), /v_result:=public\.encounter_end_turn_v1\(p_participant_id,p_request_id\);\s*UPDATE private\.p13_guarded_commands SET result=v_result WHERE request_id=p_request_id;\s*RETURN v_result;/);
 });
+
+test('fresh guarded End Turn stores the original handler result under the same request in both ledgers', () => {
+  const fixture = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql', import.meta.url), 'utf8');
+  const original = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
+  const guard = readFileSync(new URL('../../scripts/fixtures/p1_3_guarded_replay_candidate_pg17.sql', import.meta.url), 'utf8');
+
+  const wrapper = fixture.match(/AS \$endturn\$([\s\S]*?)END \$endturn\$/);
+  const handler = original.match(/FUNCTION public\.encounter_end_turn_v1\([^$]+\$function\$([\s\S]*?)\$function\$/);
+  assert.ok(wrapper && handler, 'expected the historical End Turn wrapper and handler');
+  assert.match(guard, /INSERT INTO private\.p13_guarded_commands\(\s*request_id,encounter_id,actor_id,requested_by,family,canonical_intent\s*\) VALUES\(p_request,v_e\.id,p_actor,v_uid,p_family,p_intent\);/);
+  assert.match(handler[1], /insert into public\.encounter_command_requests\([^)]*\)\s*select p_request_id,p\.encounter_id,p\.id,'end_turn',v_uid/);
+  assert.match(handler[1], /v_result:=jsonb_build_object\('requestId',p_request_id,'nextParticipantId',v_next_id,[^;]+\);\s*update public\.encounter_command_requests set result=v_result where request_id=p_request_id;\s*return v_result;/);
+  assert.match(wrapper[1], /v_result:=public\.encounter_end_turn_v1\(p_participant_id,p_request_id\);\s*UPDATE private\.p13_guarded_commands SET result=v_result WHERE request_id=p_request_id;\s*RETURN v_result;/);
+});

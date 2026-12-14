@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C fresh End Turn persistence.** Both ledger writes use the same request ID and the original handler result. Next, inspect whether the signed End Turn fixture checks both ledger rows after a failed fresh request.
+
 > **December 14, 2026 | Agent C guarded End Turn replay.** An accepted replay returns through the wrapper before the original handler call. Next, trace where the fresh result is persisted relative to the original command ledger.
 
 > **December 13, 2026 | Agent C End Turn replay coverage.** Case 75 counts expiry events before replay and compares responses afterward. Next, trace where the signed guarded End Turn wrapper returns a cached result relative to its original handler call.

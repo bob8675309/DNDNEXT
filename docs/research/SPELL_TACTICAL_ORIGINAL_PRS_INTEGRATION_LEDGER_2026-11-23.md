@@ -682,3 +682,7 @@ Signed case 75 (script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) counts t
 ### Guarded End Turn replay and original handler
 
 The signed case 75 script calls `p13_candidate_end_turn_v1` in the guarded fixture (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`). The wrapper returns the cached guard result on an accepted replay before invoking the original End Turn handler. A fresh execution invokes that handler and stores its result in the guarded command row. This source check closes the wrapper-to-handler trace. Case 75's signed response equality leaves post-replay expiry event cardinality and duration unverified.
+
+### Fresh End Turn result persistence
+
+The guard (blob `8c4fc561b79910de0c9335e9f09bda999a7fee3c`) inserts a guarded request before dispatch. The original handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) registers the same request ID, writes the handoff result to the original command row and returns it. The wrapper (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) stores the returned result in the guarded row under that ID. The offline crosswalk checks this data flow. Signed case 75 checks response equality on replay. A direct signed comparison of both stored payloads remains open.
