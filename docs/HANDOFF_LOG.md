@@ -1421,3 +1421,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `869d2ea50d75f31a28a53b209d51f5b4a3e34530`. Prior docs, preservation, and source contract passed in runs 49289907969, 49289907971, and 49289907992.
 - Pinned the archived spend calculation and early return before the blocked step charge. Node.js v22.23.5 passed 146 offline tests.
 - Next, trace how the handler counts completed steps for the partialMove flag.
+
+## December 14, 2026 | Agent C partial Move flag
+
+- Started at `fd84c40493f5a3f2e27e76c295137889a9ee9a76`. Prior docs, preservation, and source contract passed in runs 49312928638, 49312928768, and 49312928670.
+- Pinned initialization, coordinate advance, and the interrupt flag expression. Node.js v22.23.5 passed 147 offline tests. Signed flag coverage remains open.
+- Next, compare the archived and migration Move flag expressions.

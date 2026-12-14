@@ -734,3 +734,7 @@ Signed case 71 (script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) checks `
 ### Movement spent on a blocked step
 
 The archived Move handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) starts from stored movement spent. It calculates the proposed step's cost, but on a reaction interrupt it returns before adding that cost. It persists and returns the accumulated spend, with remaining feet computed from the allowance minus that spend. Signed case 71 blocks the first step. A signed multi-step interruption that checks both persisted and returned spend remains open.
+
+### Partial Move flag
+
+The archived handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) initializes the completed-step counter to zero for each request and increments it after advancing the saved coordinates. An interrupted result sets `partialMove` from that counter. An interruption on the first step returns false even if the mover already spent movement earlier in the turn. Signed case 71 checks the first-step interruption but leaves the flag without a direct assertion.
