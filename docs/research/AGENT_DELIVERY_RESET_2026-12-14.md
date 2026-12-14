@@ -28,3 +28,7 @@ GitHub connector GET branches/main/protection/required_status_checks returned HT
 
 ## Priorities
 Complete routing and primary host parity, then review A integration slices, preserve B/C coherent research milestones and complete coordinated application candidate. Preserve all original PRs #345/#379/#309/#312/#325; #325 last. Further crafting content/balance separate. No wholesale merges of stale agent branches. No claim that source tests certify production.
+
+## Owner settings evidence — December 14 Central
+
+Owner screenshots on Dec 14 show no classic branch protection rules in Settings > Branches and explicitly no repository rulesets in Settings > Rulesets. This resolves the requested owner-level inspection; connector 403 is still an access limitation, not a rule. No repository settings changed; external enforcement not independently established. Agent B's existing task updated successfully with this evidence, full signed fallback and bypassAuthorized=false unchanged. Runtime closure and separate workflow-write authorization/access remain open. Owner's Agent A execution screenshot is of the paused original task (no Cloud suffix, last run Dec 1), not enabled :05 Cloud replacement; request latest actual Cloud report only, leave old task paused. All three revised Cloud prompts and enabled states rechecked; D remains disabled. Prior docs checkpoint f623e1351a139f4248cc53ad767ae1984ae064af three push runs 49395147251/49395147303/49395147324 successful. No gameplay, workflow, branch protection or release changes.
