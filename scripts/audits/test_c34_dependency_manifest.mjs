@@ -524,6 +524,31 @@ try {
     dependencyEvidence: { ...currentDocsEvidence, closureProven: true },
   }), fullDecision);
   console.log('Documentation conflict outside the pinned inventory retained full signed fallback');
+  git(['read-tree', currentDocsRevision.tree]);
+  const resolvedDocsBlob = git(['hash-object', '-w', '--stdin'], 'combined documentation resolution').trim();
+  git(['update-index', '--index-info'], '100644 ' + resolvedDocsBlob + '\t' + docsPath + '\n');
+  const resolvedDocsTree = git(['write-tree']).trim();
+  git(['read-tree', changedTree]);
+  const resolvedDocsCommit = git([
+    'commit-tree', resolvedDocsTree, '-p', baseDocsCommit, '-p', currentDocsRevision.commit,
+  ], 'resolve synthetic documentation conflict\n').trim();
+  assert.notEqual(resolvedDocsTree, currentDocsRevision.tree);
+  const resolvedDocsEvidence = readDependencyEvidence({
+    ...evidence, commit: resolvedDocsCommit, tree: resolvedDocsTree,
+  });
+  assert.equal(resolvedDocsEvidence.inventoryValid, true);
+  assert.deepEqual(resolvedDocsEvidence.nodes, currentDocsEvidence.nodes);
+  assert.equal(resolvedDocsEvidence.bypassAuthorized, false);
+  const resolvedDocsEvent = { ...currentDocsEvent, head: resolvedDocsCommit, headTree: resolvedDocsTree };
+  assert.deepEqual(classify({
+    ...resolvedDocsEvent, dependencyEvidence: { ...currentDocsEvidence, closureProven: true },
+  }), fullDecision);
+  assert.deepEqual(classify({ ...resolvedDocsEvent, dependencyEvidence: resolvedDocsEvidence }), fullDecision);
+  assert.deepEqual(classify({
+    ...resolvedDocsEvent, dependencyEvidence: { ...resolvedDocsEvidence, closureProven: true },
+  }), { ...fullDecision, sourceOnlyCandidate: true });
+  console.log('Resolved docs conflict required rebinding unchanged pins to the new merge revision');
+
 
 
 

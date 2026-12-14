@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, dependency evidence after conflict resolution
+
+Resolving the synthetic documentation conflict produces a new merge commit and tree with the same dependency records. The classifier rejects evidence bound to the earlier head even with a synthetic closure claim. Rebound evidence verifies at the merge revision and retains full signed validation with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a merge resolution that also alters a pinned dependency, so rebinding alone cannot repair the stale blob pin.
+
 ## 2026-12-13 Central — Agent B Cloud, conflict outside pinned inventory
 
 Both endpoints retain the same verified dependency records, but native Git reports a conflict in a documentation file outside the inventory. The classifier retains full signed validation with no verified merge tree even under a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.

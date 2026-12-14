@@ -2874,3 +2874,11 @@ Both endpoints retain the same verified dependency records, but native Git repor
 Next bounded task is to verify that resolving the documentation conflict produces a new merge identity that requires rebinding the evidence.
 
 Base 1f5bee4bd8b19d87c93e32429426df98f3ec52f2.
+
+## 2026-12-13 Central — Agent B Cloud, dependency evidence after conflict resolution
+
+Resolving the synthetic documentation conflict produces a new merge commit and tree with the same dependency records. The classifier rejects evidence bound to the earlier head even with a synthetic closure claim. Rebound evidence verifies at the merge revision and retains full signed validation with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a merge resolution that also alters a pinned dependency, so rebinding alone cannot repair the stale blob pin.
+
+Base 5ee9490e17f41ca34915364bbed6275e3d999dd2.
