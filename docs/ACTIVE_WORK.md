@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, base-only dependency changes
+
+A synthetic pull request lists only a docs edit in its three-dot diff. Native Git builds a merge tree that also contains the base-side dependency update. Evidence bound to the pull request head cannot qualify the merge commit, and checking the old dependency pin against the merge tree reports the stale path and missing edge. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to confirm that refreshing the dependency pin on the synthetic merge tree repairs the inventory without establishing runtime closure.
+
 ## 2026-12-13 Central — Agent B Cloud, divergent pull request base
 
 A synthetic base-only addition appears as a deletion in the direct endpoint diff. The three-dot comparison lists only the docs edit introduced by the pull request. Verified head evidence retains full signed validation. A synthetic closure claim produces a research candidate while `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.

@@ -442,6 +442,32 @@ try {
     ...matchingRevisionEvent, dependencyEvidence: { ...freshBlobEvidence, closureProven: true },
   }), { ...fullDecision, sourceOnlyCandidate: true });
   console.log('Adapter-to-classifier blob regression: matching revision cannot validate a stale dependency pin');
+  git(['read-tree', priorDocsRevision.tree]);
+  git(['update-index', '--index-info'], changedRecord.mode + ' ' + changedBlob + '\t' + changedRecord.path + '\n');
+  const dependencyBaseTree = git(['write-tree']).trim();
+  git(['read-tree', changedTree]);
+  const dependencyBase = git([
+    'commit-tree', dependencyBaseTree, '-p', priorDocsRevision.commit,
+  ], 'update dependency on base only\n').trim();
+  assert.equal(git(['diff', '--name-status', dependencyBase + '...' + currentDocsRevision.commit]).trim(),
+    expectedDocsDiff);
+  const mergeTree = git(['merge-tree', '--write-tree', dependencyBase, currentDocsRevision.commit]).trim();
+  assert.equal(mergeTree, changedTree);
+  assert.notEqual(mergeTree, currentDocsRevision.tree);
+  assert.equal(git(['rev-parse', mergeTree + ':' + changedRecord.path]).trim(), changedBlob);
+  const mergeCommit = git([
+    'commit-tree', mergeTree, '-p', dependencyBase, '-p', currentDocsRevision.commit,
+  ], 'synthetic merge result\n').trim();
+  const mergeEvent = { ...currentDocsEvent, head: mergeCommit, headTree: mergeTree };
+  assert.deepEqual(classify({
+    ...mergeEvent, dependencyEvidence: { ...currentDocsEvidence, closureProven: true },
+  }), fullDecision);
+  const staleMergeEvidence = readDependencyEvidence({ ...evidence, commit: mergeCommit, tree: mergeTree });
+  assert.equal(staleMergeEvidence.inventoryValid, false);
+  assert.deepEqual(staleMergeEvidence.issues, staleBlobEvidence.issues);
+  assert.equal(staleMergeEvidence.bypassAuthorized, false);
+  console.log('Synthetic merge result: base-only dependency change invalidates the head pin');
+
   git(['update-index', '--force-remove', '--', changedRecord.path]);
   const deletedTree = git(['write-tree']).trim();
   const deletedHead = git(['commit-tree', deletedTree, '-p', changedHead], 'delete dependency\n').trim();
