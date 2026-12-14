@@ -698,3 +698,7 @@ The archived End Turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) 
 ### Signed pending-window coverage
 
 The historical signed turnflow script (blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) verifies a pending window in cases 71–72. Case 73 resolves it with Pass, case 74 resumes movement, and case 75 ends the turn. The offline check pins that ordering. The reviewed sequence leaves signed End Turn rejection with a pending reaction and its two-ledger rollback unverified.
+
+### Move reaction window identity
+
+The archived Move handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) selects a pending window for the same encounter, mover, reactor, turn, and step. If the lookup yields no ID, it inserts a window and captures the new ID. Both paths populate `reactionWindowId` in the saved Move result alongside the reactor and blocked destination. Signed case 71 checks that the returned ID names a pending row and that exact replay returns the same result. Signed reuse of a pending row by an independently admitted fresh Move remains unverified.

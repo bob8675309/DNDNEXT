@@ -1951,3 +1951,12 @@ test('the signed turnflow script reaches End Turn only after resolving its pendi
   assert.doesNotMatch(pendingWindow, /await end\(/);
   assert.match(source.slice(resolved, endTurn), /assert\.ifError\(pass\.error\);[\s\S]*?,"resolved"\);/);
 });
+
+test('archived Move returns and stores the selected or newly inserted reaction window ID', () => {
+  const source = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
+  const pending = source.match(/select id into v_window_id from public\.encounter_reaction_windows w where [^;]+ and w\.status='pending' limit 1;/);
+  const insertion = source.match(/if v_window_id is null then insert into public\.encounter_reaction_windows\([^;]+ returning id into v_window_id; end if;/);
+  const response = source.match(/'reactionRequired',true,'reactionWindowId',v_window_id,'reactorParticipantId',v_reactor\.id,'blockedStep',jsonb_build_object\('q',v_q,'r',v_r\)\);\s*update public\.encounter_command_requests set result=v_result where request_id=p_request_id;\s*return v_result;/);
+  assert.ok(pending && insertion && response, 'expected pending lookup, fallback insert, and saved response');
+  assert.ok(pending.index < insertion.index && insertion.index < response.index);
+});

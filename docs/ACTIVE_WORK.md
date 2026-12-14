@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C Move window identity.** The archived Move response stores the selected or inserted window ID. Next, compare the pending lookup and resolved-window skip predicates.
+
 > **December 14, 2026 | Agent C signed pending-window coverage.** Cases 71–75 resolve the reaction before End Turn. Next, trace how the archived Move result identifies its pending reaction window.
 
 > **December 14, 2026 | Agent C pending reaction rejection.** The archived End Turn handler registers the request before rejecting a pending window and before expiry. Next, review the historical fixture for a signed pending-window End Turn assertion.

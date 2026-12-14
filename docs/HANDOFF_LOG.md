@@ -1367,3 +1367,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `b9358d4b2f0345c93272cac1e2e54f7286a39352`. Prior docs, preservation, and source contract passed in runs 49207183213, 49207183160, and 49207183195.
 - Pinned the signed pending-to-resolved sequence before End Turn. Signed pending-window rejection remains open. Node.js v22.23.5 passed 137 offline tests. Exact-head CI is pending at commit time.
 - Next, trace how the archived Move result identifies its pending reaction window.
+
+## December 14, 2026 | Agent C Move window identity
+
+- Started at `6f431d8ef0f4ff2fa7abdb2abecf8dfff4411f56`. Prior docs and preservation passed in runs 49214576296 and 49214576298.
+- Traced the selected or inserted ID into the stored Move result. Node.js v22.23.5 passed 138 offline tests. Signed fresh-request reuse remains open.
+- Next, compare the pending lookup and resolved-window skip predicates.
