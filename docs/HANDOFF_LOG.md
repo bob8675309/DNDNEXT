@@ -2866,3 +2866,11 @@ Native Git exits with status 1 for conflicting edits to a pinned dependency and 
 Next bounded task is to test whether a conflict outside the dependency inventory also prevents a trusted merge result.
 
 Base 010e6452ae34690c3d625b9ed3751f163ccf5d5a.
+
+## 2026-12-13 Central — Agent B Cloud, conflict outside pinned inventory
+
+Both endpoints retain the same verified dependency records, but native Git reports a conflict in a documentation file outside the inventory. The classifier retains full signed validation with no verified merge tree even under a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify that resolving the documentation conflict produces a new merge identity that requires rebinding the evidence.
+
+Base 1f5bee4bd8b19d87c93e32429426df98f3ec52f2.

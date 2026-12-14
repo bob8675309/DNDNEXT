@@ -502,6 +502,29 @@ try {
     },
   }), fullDecision);
   console.log('Conflicted merge emitted a tree ID but supplied no verified tree; full fallback retained');
+  assert.ok(records.every(({ path }) => path !== docsPath));
+  git(['read-tree', priorDocsRevision.tree]);
+  const baseDocsBlob = git(['hash-object', '-w', '--stdin'], 'different base-side docs update').trim();
+  git(['update-index', '--index-info'], '100644 ' + baseDocsBlob + '\t' + docsPath + '\n');
+  const baseDocsTree = git(['write-tree']).trim();
+  git(['read-tree', changedTree]);
+  const baseDocsCommit = git([
+    'commit-tree', baseDocsTree, '-p', priorDocsRevision.commit,
+  ], 'conflicting documentation update on base\n').trim();
+  const baseDocsEvidence = readDependencyEvidence({ ...evidence, commit: baseDocsCommit, tree: baseDocsTree });
+  assert.equal(baseDocsEvidence.inventoryValid, true);
+  assert.deepEqual(baseDocsEvidence.nodes, currentDocsEvidence.nodes);
+  assert.throws(() => git(['merge-tree', '--write-tree', baseDocsCommit, currentDocsRevision.commit]), error => {
+    assert.equal(error.status, 1);
+    assert.ok(error.stdout.includes('CONFLICT') && error.stdout.includes(docsPath));
+    return true;
+  });
+  assert.deepEqual(classify({
+    ...currentDocsEvent, headTree: undefined,
+    dependencyEvidence: { ...currentDocsEvidence, closureProven: true },
+  }), fullDecision);
+  console.log('Documentation conflict outside the pinned inventory retained full signed fallback');
+
 
 
 

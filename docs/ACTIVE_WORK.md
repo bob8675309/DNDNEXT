@@ -1,3 +1,9 @@
+## 2026-12-13 Central — Agent B Cloud, conflict outside pinned inventory
+
+Both endpoints retain the same verified dependency records, but native Git reports a conflict in a documentation file outside the inventory. The classifier retains full signed validation with no verified merge tree even under a synthetic closure claim. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved. Full signed validation remains the fallback with `bypassAuthorized=false`.
+
+Next bounded task is to verify that resolving the documentation conflict produces a new merge identity that requires rebinding the evidence.
+
 ## 2026-12-13 Central — Agent B Cloud, conflicted dependency merge
 
 Native Git exits with status 1 for conflicting edits to a pinned dependency and still prints a tree ID. The fixture withholds that tree from the classifier. A missing verified event tree retains full signed validation even with a synthetic closure claim. Full signed validation remains the fallback with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Required-status policy remains unresolved after HTTP 403.
