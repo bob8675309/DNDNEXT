@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
-import C33NpcProfileHost, { useC33Actor } from "./C33NpcProfileHost";
+import { useC33Actor } from "./C33NpcProfileHost";
+import C33InventoryProfileConsumer from "./C33InventoryProfileConsumer";
 import { OPEN_NPC_PROFILE_EVENT } from "../utils/npcProfileOverlay";
 import { NPC_UUID_RE } from "../utils/c34/readNonMapNpcProfileCandidate.mjs";
 
@@ -87,7 +88,7 @@ export default function GlobalNpcProfileOverlay() {
           <button type="button" className="btn btn-sm btn-outline-light" onClick={close}>Close</button>
         </div>
         <div className="app-npc-profile-body">
-          <C33NpcProfileHost actorId={actorId} characterId={request.characterId} readOnlyShop />
+          <C33InventoryProfileConsumer key={actorId + ":" + request.characterId} actorId={actorId} characterId={request.characterId} />
         </div>
       </section>
     </div>

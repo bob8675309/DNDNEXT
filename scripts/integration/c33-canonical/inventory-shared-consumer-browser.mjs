@@ -1,0 +1,95 @@
+// Exercise the real Inventory opener and unchanged global modal using the
+// signed fixture/server from the already accepted shared commerce sequence.
+import assert from "node:assert/strict";
+
+export async function verifyInventorySharedConsumer({browser,next,origin,buyer,gm,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints}) {
+ assert.equal(process.env.NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE,"disposable");
+ assert.equal(origin,"http://127.0.0.1:54321");
+ assert.equal(next,"http://127.0.0.1:3179");
+ const before=protectedRows(),functions=functionPrints(),initialQty=qty(otherItem),initialWallet=wallet(buyer);
+ assert.ok(initialQty>0&&initialWallet>=3);
+ const context=await browser.newContext({serviceWorkers:"block",viewport:{width:1440,height:980},reducedMotion:"reduce"});
+ const page=await context.newPage(),raw=[],mutations=[],errors=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ await context.route("**/*",async route=>{
+  const request=route.request(),url=new URL(request.url()),method=request.method();
+  if(url.origin===origin){
+   if(url.pathname==="/rest/v1/rpc/record_site_visit_v1")return route.abort();
+   if(!["GET","HEAD","OPTIONS"].includes(method)&&/^\/rest\/v1\/(character_stock|inventory_items|player_wallets|characters|character_sheets|character_backstory_secrets)$/.test(url.pathname))raw.push([method,url.pathname]);
+   if(method==="POST"&&/\/rpc\/(buy_from_merchant|c34_t46_manage_.*|set_character_inventory_equipment_v1|transfer_inventory_item_v1|update_character_sheet_action_state_v1)$/.test(url.pathname))mutations.push(url.pathname);
+   return route.continue();
+  }
+  if(url.origin===next||url.origin==="ws://127.0.0.1:3179")return route.continue();
+  return route.abort();
+ });
+ const url=id=>next+"/inventory?ownerType=merchant&ownerId="+id;
+ const dialog=page.getByRole("dialog",{name:"Character profile",exact:true});
+ const preview=dialog.getByTestId("c33-inventory-shared-preview");
+ const opener=page.getByRole("button",{name:"Open Profile",exact:true});
+ const heading=(name,where=dialog)=>where.getByRole("heading",{name,exact:true}).waitFor({timeout:50000});
+ const activate=async name=>{
+  await opener.click();
+  await heading(name);
+  assert.equal(await preview.count(),0);
+  await dialog.getByRole("button",{name:"Open shared Profile preview",exact:true}).click();
+  await heading(name,preview);
+  assert.equal(await dialog.getByRole("button",{name:"Close",exact:true}).count(),1);
+  for(const name of ["Inventory","Class","Feats & Boons","Spellbook","Craft","Account"])assert.equal(await preview.getByRole("button",{name,exact:true}).count(),0,"Held view "+name);
+ };
+ async function signIn(tab,actor){
+  await tab.goto(next+"/__c33_shared_commerce_probe",{waitUntil:"domcontentloaded"});
+  await tab.waitForFunction(()=>!!window.__sharedCommerce);
+  assert.equal(await tab.evaluate(async({email,password})=>window.__sharedCommerce.login(email,password),{email:actor.email,password:actor.password}),actor.id);
+ }
+ try{
+  await signIn(page,buyer);
+  await page.goto(url(other),{waitUntil:"domcontentloaded"});
+  await activate(otherName);
+  console.log("PASS C33INVENTORY-SHARED-MOUNT: actual Inventory opener selects canonical by default, explicitly enters scoped shared host, held views absent");
+  await preview.getByRole("button",{name:"Let me browse your wares.",exact:true}).click();
+  await preview.getByRole("option",{name:new RegExp(otherItemName,"i"),selected:true}).waitFor({timeout:50000});
+  await preview.getByRole("button",{name:"Buy for 3 gp",exact:true}).dblclick();
+  await preview.getByText(/Purchase completed/).waitFor();
+  assert.equal(qty(otherItem),initialQty-1);
+  assert.equal(wallet(buyer),initialWallet-3);
+  const delivery=await buyer.client.from("inventory_items").select("owner_type,owner_id,user_id,card_payload").eq("user_id",buyer.id).filter("card_payload->>stock_id","eq",otherItem);
+  assert.ifError(delivery.error);
+  assert.deepEqual(delivery.data.map(r=>[r.owner_type,r.owner_id,r.user_id,r.card_payload.purchase_price_gp]),[["player",buyer.id,buyer.id,3]]);
+  await preview.getByRole("button",{name:"Return to Profile",exact:true}).click();
+  await heading(otherName,preview);
+  await dialog.getByRole("button",{name:"Return to canonical Profile",exact:true}).click();
+  await heading(otherName);await preview.waitFor({state:"detached"});
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({state:"detached"});
+  await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==="Open Profile");
+  console.log("PASS C33INVENTORY-SHARED-BUY: actual Inventory modal purchase, wallet/stock/delivery readback, return to canonical and exact opener focus restored");
+  await activate(otherName);
+  const authTab=await context.newPage();
+  try{
+   await signIn(authTab,gm);
+   await dialog.waitFor({state:"detached",timeout:30000});
+   await authTab.close();
+   await page.goto(url(closed),{waitUntil:"domcontentloaded"});
+   await activate(closedName);
+   assert.equal(await preview.getByRole("button",{name:"Shop",exact:true}).count(),0);
+   assert.equal(await preview.getByRole("button",{name:"Let me browse your wares.",exact:true}).count(),0);
+   assert.equal(await preview.getByRole("heading",{name:otherName,exact:true}).count(),0);
+   const reveal=preview.getByRole("button",{name:/^(Visible|Reveal)$/});
+   for(let i=0;i<await reveal.count();i++)assert.equal(await reveal.nth(i).isDisabled(),true);
+   console.log("PASS C33INVENTORY-SHARED-ACTOR: cross-tab account replacement closes old modal; closed merchant has no storefront, legacy reveal held");
+   const logout=await context.newPage();
+   try{
+    await logout.goto(next+"/__c33_shared_commerce_probe");
+    await logout.waitForFunction(()=>!!window.__sharedCommerce);
+    assert.equal(await logout.evaluate(()=>window.__sharedCommerce.logout()),true);
+    await dialog.waitFor({state:"detached",timeout:30000});
+   }finally{await logout.close();}
+  }finally{if(!authTab.isClosed())await authTab.close();}
+  assert.deepEqual(mutations,["/rest/v1/rpc/buy_from_merchant"]);
+  assert.deepEqual(raw,[]);assert.deepEqual(errors,[]);
+  assert.equal(protectedRows(),before);assert.deepEqual(functionPrints(),functions);
+  console.log("PASS C33INVENTORY-SHARED-PRESERVATION: exactly one purchase, no legacy writes, protected data/functions unchanged, signed logout evicts modal");
+ }catch(error){
+  console.error("Inventory shared preview: "+(await dialog.innerText().catch(()=>"")).slice(-2000)+"; page errors "+JSON.stringify(errors));throw error;
+ }finally{await context.close();}
+}

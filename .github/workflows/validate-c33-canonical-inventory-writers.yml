@@ -378,6 +378,7 @@ jobs:
           grep -q '^PASS C33-STOCK-BROWSER-PRECOMMIT ' "$INVENTORY_PROJECT/stock-browser.out"
           node --check scripts/integration/c33-canonical/shared-profile-commerce-browser.mjs
           export NEXT_PUBLIC_C33_SHARED_PROFILE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE=disposable
           node scripts/integration/c33/prepare_checked_in_shared_scope.mjs --commerce
           runner=scripts/integration/c33-canonical/.c33-checked-in-shared-commerce.mjs
           trap 'rm -f "$runner"' EXIT
@@ -389,6 +390,9 @@ jobs:
           for marker in FIXTURE SOURCE PRESENTATION BUY SELECTION MANAGER ACTOR UNKNOWN PRESERVATION CLEANUP; do
             line="$(grep "^PASS C33SHARED-COMMERCE-$marker:" "$INVENTORY_PROJECT/shared-commerce.out")"
             echo "::notice title=Shared Profile commerce::$line"
+          done
+          for marker in MOUNT BUY ACTOR PRESERVATION; do
+            grep -q "^PASS C33INVENTORY-SHARED-$marker:" "$INVENTORY_PROJECT/shared-commerce.out"
           done
           rm -f "$runner"
           test ! -e pages/__c33_shared_commerce_probe.jsx

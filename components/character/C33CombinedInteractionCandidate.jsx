@@ -185,7 +185,7 @@ function CharacterAccountShell({ character = null, renderTabs = null, onClose = 
   );
 }
 
-function ScopedInteractionPanel({ scope, initialView = "profile", onInteractionViewChange = null, useCharacterInteractionShell = false, accountContent = null, ...props }) {
+function ScopedInteractionPanel({ scope, inventoryPreview = false, initialView = "profile", onInteractionViewChange = null, useCharacterInteractionShell = false, accountContent = null, ...props }) {
   const panelCharacter = scope.presentation;
   const panelCharacterId = panelCharacter.id;
   const effectiveIsAdmin = scope.isAdmin;
@@ -196,8 +196,9 @@ function ScopedInteractionPanel({ scope, initialView = "profile", onInteractionV
   const hasShopCapability = isMerchantCharacter(panelCharacter) && panelCharacter.storefront_enabled === true;
   const hasAccountCapability = Boolean(accountContent);
   const interactionTabs = React.useMemo(
-    () => buildCharacterInteractionTabs({ hasCraftCapability, hasShopCapability, hasAccountCapability }),
-    [hasAccountCapability, hasCraftCapability, hasShopCapability]
+    () => buildCharacterInteractionTabs({ hasCraftCapability, hasShopCapability, hasAccountCapability })
+      .filter(view => !inventoryPreview || ["profile", "sheet", "shop"].includes(view)),
+    [hasAccountCapability, hasCraftCapability, hasShopCapability, inventoryPreview]
   );
   const requestedView = normalizeCharacterInteractionView(initialView);
   const safeInitialView = interactionTabs.includes(requestedView) ? requestedView : "profile";
@@ -299,6 +300,7 @@ function ScopedInteractionPanel({ scope, initialView = "profile", onInteractionV
   return wrapWithContext(React.createElement(NpcPanel, {
     ...props,
     scope,
+    inventoryPreview,
     isAdmin: effectiveIsAdmin,
     npc: panelCharacter,
     initialView: interactionView,
@@ -313,7 +315,7 @@ function ScopedInteractionPanel({ scope, initialView = "profile", onInteractionV
 }
 
 /** Unmounted C33 successor. Only the selected identity is accepted from a caller. */
-export default function C33CharacterInteractionCandidate({character=null,npc=null,...props}) {
+export default function C33CharacterInteractionCandidate({character=null,npc=null,inventoryPreview=false,expectedActorId=null,...props}) {
   const id=String((character||npc)?.id||"");
   const tokenRef=React.useRef(null),actorRef=React.useRef(null),serial=React.useRef(0);
   const [actor,setActor]=React.useState(null);
@@ -330,8 +332,8 @@ export default function C33CharacterInteractionCandidate({character=null,npc=nul
     });
     return()=>{active=false;actorRef.current=null;tokenRef.current=null;subscription.unsubscribe();};
   },[]);
-  if(!actor||!id)return null;
-  return React.createElement(SelectedInteraction,{...props,key:actor.epoch+":"+id,actor,id,actorRef,tokenRef});
+  if(!actor||!id||(inventoryPreview&&actor.id!==expectedActorId))return null;
+  return React.createElement(SelectedInteraction,{...props,inventoryPreview,key:actor.epoch+":"+id,actor,id,actorRef,tokenRef});
 }
 
 function SelectedInteraction({actor,id,actorRef,tokenRef,...props}) {
@@ -364,6 +366,6 @@ function SelectedInteraction({actor,id,actorRef,tokenRef,...props}) {
   },[refresh]);
   if(!scope||!scope.isCurrent())return React.createElement("div",{className:"npc-panel-inner",role:"status"},
     loading?"Loading character profile…":"Character Profile unavailable.",
-    React.createElement("button",{type:"button",onClick:props.onClose},"Close"));
+    props.inventoryPreview?null:React.createElement("button",{type:"button",onClick:props.onClose},"Close"));
   return React.createElement(ScopedInteractionPanel,{...props,key:scope.ticket,scope});
 }

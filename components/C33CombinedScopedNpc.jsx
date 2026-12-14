@@ -87,7 +87,7 @@ function normalizePanelView(value) {
   return ["profile", "sheet", "inventory", "shop", "craft"].includes(v) ? v : "profile";
 }
 
-export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, locations = [], onClose, onOpenDrawer, initialView = "profile", interactionView = null, interactionTabs = null, setInteractionView = null, renderInteractionTabs = null, renderCraftView = null, craftProfession = "", hasCraftCapability = false }) {
+export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = false, isAdmin = false, locations = [], onClose, onOpenDrawer, initialView = "profile", interactionView = null, interactionTabs = null, setInteractionView = null, renderInteractionTabs = null, renderCraftView = null, craftProfession = "", hasCraftCapability = false }) {
   const router = useRouter();
   const supabase = scope.client;
 
@@ -117,14 +117,16 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
   const npcId = npc?.id || null;
 
   useEffect(() => {
-    setActiveView(normalizePanelView(initialView));
-  }, [npcId, initialView]);
+    const next = normalizePanelView(initialView);
+    setActiveView(inventoryPreview && !["profile", "sheet", "shop"].includes(next) ? "profile" : next);
+  }, [npcId, initialView, inventoryPreview]);
 
   const setPanelView = useCallback((nextView) => {
-    const normalized = normalizePanelView(nextView);
+    const requested = normalizePanelView(nextView);
+    const normalized = inventoryPreview && !["profile", "sheet", "shop"].includes(requested) ? "profile" : requested;
     setActiveView(normalized);
     if (typeof setInteractionView === "function") setInteractionView(normalized);
-  }, [setInteractionView]);
+  }, [setInteractionView, inventoryPreview]);
 
   // The selected authorized snapshot is acquired before this keyed child mounts.
   const ownerType = ownerTypeFor(fullNpc, null);
@@ -285,7 +287,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
     let cancelled = false;
 
     async function loadTransferTargets() {
-      if (!inventoryAccess.checked) {
+      if (inventoryPreview || !inventoryAccess.checked) {
         setTransferTargets([]);
         return;
       }
@@ -312,7 +314,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
     return () => {
       cancelled = true;
     };
-  }, [inventoryAccess.checked]);
+  }, [inventoryAccess.checked, inventoryPreview]);
 
   useEffect(() => {
     let cancelled = false;
@@ -365,7 +367,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
 
   const blurb = safeStr(view.description);
   const portrait = useMemo(() => resolveCharacterPortrait(view, supabase, { includeDefault: false }), [view]);
-  const canChangePortrait = !!isAdmin || !!inventoryAccess.canEdit;
+  const canChangePortrait = !inventoryPreview && (!!isAdmin || !!inventoryAccess.canEdit);
   const inventoryEquipmentText = useMemo(() => formatInventoryEquipmentText(inventoryRows), [inventoryRows]);
   const { effects: equippedEffects, breakdown: equippedBreakdown } = useMemo(() => deriveEquippedItemEffects(equippedRows), [equippedRows]);
   const effectsKey = useMemo(() => `${npcId || ""}|${hashEquippedRowsForKey(equippedRows)}`, [npcId, equippedRows]);
@@ -414,13 +416,13 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
   const filledLoreCount = useMemo(() => PROFILE_REVEAL_KEYS.filter((entry) => !!loreFields[entry.key]).length, [loreFields]);
 
   function handlePortraitSelected(patch) {
-    if (!scope.isCurrent() || !patch || typeof patch !== "object") return;
+    if (inventoryPreview || !scope.isCurrent() || !patch || typeof patch !== "object") return;
     const allowed = ["portrait_url","portrait_storage_path","portrait_thumb_url","portrait_shop_url","portrait_source","image_url","portrait_library_id","visual_asset_id"];
     setFullNpc((current) => ({ ...current, ...Object.fromEntries(allowed.filter(k => Object.hasOwn(patch,k)).map(k => [k,patch[k]])) }));
   }
 
   async function toggleReveal(key) {
-    if (!scope.isCurrent() || !isAdmin || !sheet || !npcId || !key || key === "secret") return;
+    if (inventoryPreview || !scope.isCurrent() || !isAdmin || !sheet || !npcId || !key || key === "secret") return;
     const fresh = await scope.recheck();
     if (!fresh || !fresh.isAdmin || JSON.stringify(fresh.sheet) !== JSON.stringify(sheet) || !scope.isCurrent()) return;
 
@@ -452,7 +454,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
   }
 
   async function toggleEquipped(rowId, nextVal) {
-    if (!scope.isCurrent() || !inventoryAccess.canManage) return;
+    if (inventoryPreview || !scope.isCurrent() || !inventoryAccess.canManage) return;
 
     const row = inventoryRows.find((entry) => String(entry.id) === String(rowId));
     const occupied = new Set(
@@ -481,7 +483,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
   }
 
   async function assignEquipSlot(rowId, nextSlot) {
-    if (!scope.isCurrent() || !inventoryAccess.canManage) return;
+    if (inventoryPreview || !scope.isCurrent() || !inventoryAccess.canManage) return;
     if (!EQUIPMENT_SLOTS.some((slot) => slot.key === nextSlot)) return;
 
     const { error } = await supabase.rpc("set_character_inventory_equipment_v1", {
@@ -499,7 +501,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
   }
 
   const handleSheetActionCommand = useCallback(async (action, operation) => {
-    if (!scope.isCurrent() || !npcId || action?.kind !== "feature-toggle" || !action?.actionKey) return;
+    if (inventoryPreview || !scope.isCurrent() || !npcId || action?.kind !== "feature-toggle" || !action?.actionKey) return;
     setSheetActionBusyKey(action.id);
     const { data, error } = await supabase.rpc("update_character_sheet_action_state_v1", {
       p_character_id: npcId,
@@ -521,7 +523,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
       summary: `${action.label}: ${stateText}${Number.isFinite(remaining) && Number.isFinite(maximum) ? ` • ${remaining}/${maximum} uses remaining` : ""}`,
     });
     setSheetActionBusyKey("");
-  }, [npcId]);
+  }, [npcId, inventoryPreview]);
 
   function parseTargetKey(key) {
     const value = safeStr(key);
@@ -534,7 +536,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
   }
 
   async function transferInventoryItem(rowId, targetKey) {
-    if (!scope.isCurrent() || !inventoryAccess.canManage) throw new Error("Inventory access expired.");
+    if (inventoryPreview || !scope.isCurrent() || !inventoryAccess.canManage) throw new Error("Inventory access expired.");
     const target = parseTargetKey(targetKey);
     if (!target) throw new Error("Choose a target.");
 
@@ -587,7 +589,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
                           <button
                             type="button"
                             className={`btn btn-sm ${revealed ? "btn-success" : "btn-outline-warning"}`}
-                            disabled={!sheet || revealBusyKey === entry.key}
+                            disabled={inventoryPreview || !sheet || revealBusyKey === entry.key}
                             onClick={() => toggleReveal(entry.key)}
                             title={revealed ? "Hide this detail from players" : "Reveal this detail to players"}
                           >
@@ -659,8 +661,8 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
         <EquipmentDiagram
           rows={inventoryRows}
           ownerName={view.name || "Character"}
-          canManage={inventoryAccess.canManage}
-          canTransfer={inventoryAccess.canManage || isAdmin}
+          canManage={!inventoryPreview && inventoryAccess.canManage}
+          canTransfer={!inventoryPreview && (inventoryAccess.canManage || isAdmin)}
           transferTargets={panelTransferTargets}
           onTransferItem={transferInventoryItem}
           onUnequip={(rowId) => toggleEquipped(rowId, false)}
@@ -712,7 +714,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
               </>
             ) : null}
 
-            <button type="button" className="btn btn-sm btn-outline-light" onClick={() => onClose?.()} aria-label="Close" title="Close">✕</button>
+            {!inventoryPreview && <button type="button" className="btn btn-sm btn-outline-light" onClick={() => onClose?.()} aria-label="Close" title="Close">✕</button>}
           </div>
         </div>
       </div>
@@ -753,7 +755,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
                   spellActions={spellActions}
                   featureRows={sheetFeatures}
                   actionsLoading={!inventoryAccess.checked || inventoryLoading || spellActionsLoading || sheetFeaturesLoading}
-                  onActionCommand={isAdmin || inventoryAccess.canEdit ? handleSheetActionCommand : null}
+                  onActionCommand={!inventoryPreview && (isAdmin || inventoryAccess.canEdit) ? handleSheetActionCommand : null}
                   actionBusyKey={sheetActionBusyKey}
                 />
               </>
@@ -829,7 +831,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
         </div>
       )}
 
-      <PortraitPickerModal
+      {!inventoryPreview && <PortraitPickerModal
         show={portraitPickerOpen}
         characterId={npcId}
         characterName={view.name || "Character"}
@@ -839,7 +841,7 @@ export default function C33NpcPanelCandidate({ scope, npc, isAdmin = false, loca
         preferredUseCase={view.storefront_enabled || view.kind === "merchant" ? "merchant" : view.kind || ""}
         onClose={() => setPortraitPickerOpen(false)}
         onSelected={handlePortraitSelected}
-      />
+      />}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import crypto from "node:crypto";
 import {execFileSync} from "node:child_process";
+import {deriveInventorySharedConsumer} from "./derive_inventory_shared_consumer.mjs";
 const env=process.env;
 for(const [k,v] of Object.entries({CI:"true",GITHUB_ACTIONS:"true",PGHOST:"127.0.0.1",PGPORT:"54322",PGUSER:"postgres",PGDATABASE:"postgres",DNDNEXT_C34_LOCAL_CONFIRM:"DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY",DNDNEXT_C33_SCOPE_CONFIRM:"C33_SHARED_SCOPE_LOCAL_ONLY"}))assert.equal(env[k],v,k);
 assert.notEqual(env.VERCEL,"1");
@@ -29,6 +30,26 @@ for(const [flag,url,expected] of [[null,null,"false"],[null,"http://127.0.0.1:54
  const e={...env};for(const [k,v] of Object.entries({NEXT_PUBLIC_C33_SHARED_PROFILE:flag,NEXT_PUBLIC_SUPABASE_URL:url})){if(v===null)delete e[k];else e[k]=v;}
  assert.equal(execFileSync(process.execPath,["--input-type=module","-e",'import {c33SharedProfileCandidate as enabled} from "./utils/c33SharedProfileCandidate.js";console.log(enabled);'],{env:e,encoding:"utf8"}).trim(),expected);
 }
+// Verify actual consumer gate and preserve the historical overlay exactly.
+for(const [p,s,i,e,r,u,expected] of [
+ [null,"disposable","disposable","0","0","http://127.0.0.1:54321","false"],
+ ["disposable","disposable",null,"0","0","http://127.0.0.1:54321","false"],
+ ["disposable","0","disposable","0","0","http://127.0.0.1:54321","false"],
+ ["disposable","disposable","disposable","0","0","https://example.invalid","false"],
+ ["disposable","disposable","disposable","0","0","http://localhost:54321","false"],
+ ["disposable","disposable","disposable","disposable","0","http://127.0.0.1:54321","false"],
+ ["disposable","disposable","disposable","0","disposable","http://127.0.0.1:54321","false"],
+ ["disposable","disposable","disposable","0","0","http://127.0.0.1:54321","true"]
+]){
+ const child={...env,NEXT_PUBLIC_C33_INVENTORY_WRITER:"disposable"};
+ for(const [k,v] of Object.entries({NEXT_PUBLIC_C33_PROFILE_CANDIDATE:p,NEXT_PUBLIC_C33_SHARED_PROFILE:s,NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE:i,NEXT_PUBLIC_C33_SHEET_EQUIPMENT:e,NEXT_PUBLIC_C33_PROGRESSION_READER:r,NEXT_PUBLIC_SUPABASE_URL:u})){if(v===null)delete child[k];else child[k]=v;}
+ assert.equal(execFileSync(process.execPath,["--input-type=module","-e",'import {c33InventorySharedProfileCandidate as enabled} from "./utils/c33InventorySharedProfileCandidate.js";console.log(enabled);'],{env:child,encoding:"utf8"}).trim(),expected);
+}
+let oldOverlay=read("components/GlobalNpcProfileOverlay.js");
+for(const [before,after] of [["import C33NpcProfileHost, { useC33Actor } from \"./C33NpcProfileHost\";","import { useC33Actor } from \"./C33NpcProfileHost\";\nimport C33InventoryProfileConsumer from \"./C33InventoryProfileConsumer\";"],["<C33NpcProfileHost actorId={actorId} characterId={request.characterId} readOnlyShop />","<C33InventoryProfileConsumer key={actorId + \":\" + request.characterId} actorId={actorId} characterId={request.characterId} />"]])oldOverlay=replace(oldOverlay,after,before);
+assert.equal(blob("scripts/integration/c33/legacy-profile-sources/components/GlobalNpcProfileOverlay.js"),"f96f98dbc91b8e3fc445ff09368e39eb1d1da1ff");
+assert.equal(oldOverlay,read("scripts/integration/c33/legacy-profile-sources/components/GlobalNpcProfileOverlay.js"));
+console.log("PASS C33INVENTORY-SHARED-SOURCE: default canonical route retained, original modal exact, consumer gate matrix passed");
 execFileSync(process.execPath,[prior,"--write"],{stdio:"inherit"});
 try{
  let sheet=read(scratch[0]),npc=read(scratch[1]),wrapper=read(scratch[2]);
@@ -43,8 +64,13 @@ try{
  sheet=replace(sheet,"function C33CombinedSheetScratch(","function C33CombinedScopedSheet(");
  npc=replace(npc,'import CharacterSheetPanel from "./C33CombinedSheetScratch";','import CharacterSheetPanel from "./C33CombinedScopedSheet";');
  wrapper=replace(wrapper,'import NpcPanel from "../C33CombinedNpcScratch";','import NpcPanel from "../C33CombinedScopedNpc";');
+ // Verify exact historical accepted composition before adding consumer restrictions.
+ const hashText=s=>{const b=Buffer.from(s,"utf8");return crypto.createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex");};
+ assert.equal(hashText(npc),"246744abe56f3c22f0e4a4f66c9c72a8defc3244");
+ assert.equal(hashText(wrapper),"79657308703bbee3ad87ac16661b9c99e791900e");
+ [npc,wrapper]=deriveInventorySharedConsumer(npc,wrapper);
  for(const [i,expected] of [sheet,npc,wrapper].entries())assert.equal(read(checked[i]),expected,"Checked-in source must equal accepted composition: "+checked[i]);
- const added=Object.fromEntries(checked.map(p=>[p,blob(p)]));
+ const added=Object.fromEntries([...checked,"scripts/integration/c33/derive_inventory_shared_consumer.mjs","utils/c33InventorySharedProfileCandidate.js","components/C33InventoryProfileConsumer.jsx","components/GlobalNpcProfileOverlay.js","scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs","scripts/integration/c33/legacy-profile-sources/components/GlobalNpcProfileOverlay.js"].map(p=>[p,blob(p)]));
  const entries=Object.entries(added).map(([p,s])=>JSON.stringify(p)+":"+JSON.stringify(s)+",").join("\n ");
  const pin=(runner,key)=>replace(runner,"const "+key+"={","const "+key+"={\n "+entries);
  function verifyPins(runner,key){
@@ -60,11 +86,13 @@ try{
  // only candidate import now resolves to the checked-in gated entry.
  let cm=read(commerce);
  cm=pin(cm,"pins");
+ cm=replace(cm,'import assert from "node:assert/strict";','import assert from "node:assert/strict";\nimport {verifyInventorySharedConsumer} from "./inventory-shared-consumer-browser.mjs";');
  cm=replace(cm,"const scratch=[\n \"components/C33CombinedSheetScratch.jsx\",\"components/C33CombinedNpcScratch.jsx\",\n \"components/character/C33CombinedInteractionScratch.jsx\",\"scripts/integration/c34/.c33-combined-shared-scope.mjs\",\n \"pages/__c33_shared_commerce_probe.jsx\"\n];\nfor(const p of scratch)assert.ok(!fs.existsSync(p),\"Refuse existing scratch file \"+p);\n",'const scratch=["pages/__c33_shared_commerce_probe.jsx"];\nfor(const p of scratch)assert.ok(!fs.existsSync(p),"Refuse existing "+p);\n');
  cm=replace(cm," execFileSync(process.execPath,[\"scripts/integration/c33/prepare_combined_shared_scope.mjs\",\"--write\"],{stdio:\"inherit\"});\n let npc=fs.readFileSync(scratch[1],\"utf8\");\n npc=replace(npc,'import CharacterSheetPanel from \"./C33CombinedSheetScratch\";','import CharacterSheetPanel from \"./C33CombinedSheetScratch\";\\nimport { c33CommerceCandidate, c33StockWriterCandidate } from \"../utils/c33ProfileCandidate\";');\n npc=replace(npc,'const isMerchantView = String(fullNpc?.kind || \"\").toLowerCase() === \"merchant\";','const isMerchantView = String(fullNpc?.kind || \"\").toLowerCase() === \"merchant\" && fullNpc?.storefront_enabled === true;');\n npc=replace(npc,'presentation=\"profile\" readOnly onBackToProfile=','presentation=\"profile\" readOnly commerceActor={c33CommerceCandidate ? scope.actorId : null} commerceStockWriter={c33StockWriterCandidate} onBackToProfile=');\n fs.writeFileSync(scratch[1],npc);\n let wrapper=fs.readFileSync(scratch[2],\"utf8\");\n wrapper=replace(wrapper,'const hasShopCapability = isMerchantCharacter(panelCharacter);','const hasShopCapability = isMerchantCharacter(panelCharacter) && panelCharacter.storefront_enabled === true;');\n wrapper=replace(wrapper,'setScope({...result,client,isCurrent:current,recheck:','setScope({...result,actorId:actor.id,client,isCurrent:current,recheck:');\n fs.writeFileSync(scratch[2],wrapper);\n",' assert.equal(env.NEXT_PUBLIC_C33_SHARED_PROFILE,"disposable");\n');
  cm=replace(cm,'fs.writeFileSync(scratch[4],','fs.writeFileSync(scratch[0],');
  cm=replace(cm,'import("../components/character/C33CombinedInteractionScratch")','import("../components/character/C33SharedProfileHost.jsx")');
  cm=replace(cm,'generated sources and route removed, original pinned source intact','temporary route removed, checked-in and original pinned sources intact');
+ cm=replace(cm,"  console.log(\"PASS C33SHARED-COMMERCE-PRESERVATION: exact five mutation requests, no raw browser DML, protected rows and original server function fingerprints unchanged\");","  console.log(\"PASS C33SHARED-COMMERCE-PRESERVATION: exact five mutation requests, no raw browser DML, protected rows and original server function fingerprints unchanged\");\n  if(env.NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE===\"disposable\") await verifyInventorySharedConsumer({browser,next,origin,buyer,gm,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints});");
  verifyPins(scope,"immutable");verifyPins(cm,"pins");
  for(const runner of [scope,cm])execFileSync(process.execPath,["--input-type=module","--check"],{input:runner,stdio:["pipe","inherit","inherit"]});
  console.log("PASS C33SHARED-CHECKED-IN-SOURCE: actual checked-in Sheet/NPC/interaction exactly match accepted derived composition; gated host and both runner pin sets verified");
