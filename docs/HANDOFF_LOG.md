@@ -1427,3 +1427,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `fd84c40493f5a3f2e27e76c295137889a9ee9a76`. Prior docs, preservation, and source contract passed in runs 49312928638, 49312928768, and 49312928670.
 - Pinned initialization, coordinate advance, and the interrupt flag expression. Node.js v22.23.5 passed 147 offline tests. Signed flag coverage remains open.
 - Next, compare the archived and migration Move flag expressions.
+
+## December 14, 2026 | Agent C partial Move source comparison
+
+- Started at `490ec771dd0819642ec87bb8c27776566f91d6ff`. Prior docs, preservation, and source contract passed in runs 49325348946, 49325348909, and 49325348768.
+- Extended the flag check to both source files. Node.js v22.23.5 passed 147 offline tests. Signed flag coverage remains open.
+- Next, compare their terrain step-cost calculations.

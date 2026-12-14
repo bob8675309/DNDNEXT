@@ -738,3 +738,7 @@ The archived Move handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) star
 ### Partial Move flag
 
 The archived handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) initializes the completed-step counter to zero for each request and increments it after advancing the saved coordinates. An interrupted result sets `partialMove` from that counter. An interruption on the first step returns false even if the mover already spent movement earlier in the turn. Signed case 71 checks the first-step interruption but leaves the flag without a direct assertion.
+
+### Partial Move flag across both sources
+
+The reaction-window migration (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) matches the archived fixture (blob `a68db51080e97da134b1985fb2a14b03323ad94d`). Both initialize the step count to zero, increment it after advancing coordinates, and return `partialMove = v_prior_steps > 0` when a reaction interrupts movement. The source check now covers both files. Direct signed verification of the flag remains open.

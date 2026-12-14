@@ -2052,11 +2052,16 @@ test('archived partial Move stores and returns movement spent before the blocked
   assert.equal([...spend[0].matchAll(/v_spent\s*:=/g)].length, 2);
 });
 
-test('archived Move sets partialMove only after completing a step in this request', () => {
-  const source = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
-  const counter = [...source.matchAll(/v_prior_steps integer:=0|v_prior_steps:=v_prior_steps\+1/g)];
-  assert.deepEqual(counter.map(match => match[0]), ['v_prior_steps integer:=0', 'v_prior_steps:=v_prior_steps+1']);
-  const interrupted = source.indexOf("'partialMove',v_prior_steps>0,'reactionRequired',true");
-  assert.ok(interrupted > counter[0].index && interrupted < counter[1].index);
-  assert.match(source, /v_prev_q:=v_q; v_prev_r:=v_r; v_prior_steps:=v_prior_steps\+1;/);
+test('archived Move and the migration use the same completed-step rule for partialMove', () => {
+  for (const path of [
+    '../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql',
+    '../../sql/20260727_10_reaction_opportunity_windows.sql',
+  ]) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    const counter = [...source.matchAll(/v_prior_steps integer:=0|v_prior_steps:=v_prior_steps\+1/g)];
+    assert.deepEqual(counter.map(match => match[0]), ['v_prior_steps integer:=0', 'v_prior_steps:=v_prior_steps+1']);
+    const interrupted = source.indexOf("'partialMove',v_prior_steps>0,'reactionRequired',true");
+    assert.ok(interrupted > counter[0].index && interrupted < counter[1].index);
+    assert.match(source, /v_prev_q:=v_q; v_prev_r:=v_r; v_prior_steps:=v_prior_steps\+1;/);
+  }
 });
