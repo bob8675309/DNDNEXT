@@ -1409,3 +1409,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `ea3e17414dab67e20158ba2ecd0be587d2402d22`. Prior docs, preservation, and source contract passed in runs 49267661187, 49267661128, and 49267661030.
 - Pinned the request IDs before and after Pass. Node.js v22.23.5 passed 144 offline tests. Signed fresh-request denial remains open.
 - Next, compare the result fields checked by the signed first Move and its post-Pass resume.
+
+## December 14, 2026 | Agent C signed Move response
+
+- Started at `dd02dd47d4f4ec8252f75b0882873170572cf7f6`. Prior docs, preservation, and source contract passed in runs 49278928849, 49278928841, and 49278928898.
+- Compared blocked-step and post-Pass response assertions. Node.js v22.23.5 passed 145 offline tests.
+- Next, trace how the archived partial Move computes returned movement spent.

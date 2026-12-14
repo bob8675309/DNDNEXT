@@ -2036,3 +2036,11 @@ test('signed pending-window Move checks reuse the original request ID', () => {
   assert.deepEqual(moves.map(match => match[1]), ['firstMoveId', 'firstMoveId']);
   assert.match(script.slice(pass), /const resume=await move\(mover\.who,id\(1030\),path,randomUUID\(\)\);\s*assert\.ifError\(resume\.error\);/);
 });
+
+test('signed Move checks a blocked step and then movement after Pass', () => {
+  const script = readFileSync(new URL('../../scripts/test_p1_3_turn_move_reaction_local_jwt.mjs', import.meta.url), 'utf8');
+  assert.match(script, /assert\.equal\(first\.data\.reactionRequired,true\);\s*assert\.equal\(first\.data\.blockedStep\.q,-1\);/);
+  assert.match(script, /const windowId=first\.data\.reactionWindowId;/);
+  assert.match(script, /assert\.equal\(resume\.data\.reactionRequired,false\);\s*assert\.equal\(resume\.data\.q,-1\);/);
+  assert.ok(script.includes(`assert.equal(db("SELECT movement_spent_ft FROM public.encounter_participants WHERE id='"+id(1030)+"'"),"5");`));
+});

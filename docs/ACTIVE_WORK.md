@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C signed Move response.** Cases 71 and 74 check the blocked and completed step respectively. Next, trace how the archived partial Move computes returned movement spent.
+
 > **December 14, 2026 | Agent C fresh Move coverage.** Pending-window cases reuse the original request ID. Next, compare the result fields checked by the signed first Move and its post-Pass resume.
 
 > **December 14, 2026 | Agent C pending Move gate.** Both archived Move bodies reject an existing pending mover window before step lookup. Next, check the signed fixture for a fresh Move denial while a window is pending.

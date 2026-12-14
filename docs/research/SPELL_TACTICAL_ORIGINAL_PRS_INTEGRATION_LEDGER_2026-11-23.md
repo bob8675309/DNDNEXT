@@ -726,3 +726,7 @@ Both the reaction-window migration (`fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) 
 ### Fresh Move denial coverage
 
 The signed turnflow script (blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) uses the original request ID for both Move calls while the window is pending. Exact replay succeeds and changed intent conflicts. The next fresh Move succeeds after Pass resolves the window. A signed fresh Move rejection while the window remains pending stays unverified.
+
+### Signed Move response before and after Pass
+
+Signed case 71 (script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) checks `reactionRequired=true`, blocked destination q of −1, unchanged stored q of 0, and a pending window matching the returned ID. Case 74 checks `reactionRequired=false`, returned and stored q of −1, and stored movement spent of five feet. The offline check preserves the response and movement-spend assertions. The initial case leaves the returned r and movement-spend fields without direct assertions.
