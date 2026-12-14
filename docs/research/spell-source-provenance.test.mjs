@@ -1960,3 +1960,21 @@ test('archived Move returns and stores the selected or newly inserted reaction w
   assert.ok(pending && insertion && response, 'expected pending lookup, fallback insert, and saved response');
   assert.ok(pending.index < insertion.index && insertion.index < response.index);
 });
+
+test('archived Move matches the same transition for pending reuse and resolved or cancelled skips', () => {
+  const bytes = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  assert.equal(blob, 'a68db51080e97da134b1985fb2a14b03323ad94d');
+  const source = bytes.toString('utf8');
+  const skip = source.match(/if exists\(select 1 from public\.encounter_reaction_windows w where ([^;]+?) and w\.status in \('resolved','cancelled'\)\) then continue; end if;/);
+  const pending = source.match(/select id into v_window_id from public\.encounter_reaction_windows w where ([^;]+?) and w\.status='pending' limit 1;/);
+  assert.ok(skip && pending, 'expected distinct status checks for the same transition');
+  assert.ok(skip.index < pending.index, 'expected the skip before the pending lookup');
+  assert.equal(pending[1], skip[1]);
+  assert.deepEqual(skip[1].split(' and '), [
+    'w.encounter_id=v_encounter.id', 'w.mover_participant_id=v_participant.id',
+    'w.reactor_participant_id=v_reactor.id', 'w.round=v_encounter.round',
+    'w.turn_index=v_encounter.turn_index', 'w.from_q=v_prev_q',
+    'w.from_r=v_prev_r', 'w.to_q=v_q', 'w.to_r=v_r',
+  ]);
+});

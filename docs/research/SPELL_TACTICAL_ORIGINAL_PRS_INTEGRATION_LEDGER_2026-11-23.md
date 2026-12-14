@@ -702,3 +702,7 @@ The historical signed turnflow script (blob `a3cef4efadf826c765c8032497e7953e50d
 ### Move reaction window identity
 
 The archived Move handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) selects a pending window for the same encounter, mover, reactor, turn, and step. If the lookup yields no ID, it inserts a window and captures the new ID. Both paths populate `reactionWindowId` in the saved Move result alongside the reactor and blocked destination. Signed case 71 checks that the returned ID names a pending row and that exact replay returns the same result. Signed reuse of a pending row by an independently admitted fresh Move remains unverified.
+
+### Move reaction window status predicates
+
+The archived Move blob `a68db51080e97da134b1985fb2a14b03323ad94d` uses the same encounter, mover, reactor, round, turn, and origin and destination hexes for both lookups. A matching resolved or cancelled window skips that reactor before pending lookup. Signed case 74 resumes the blocked step after Pass. A separate signed cancelled-window control remains open.

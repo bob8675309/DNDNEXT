@@ -1373,3 +1373,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `6f431d8ef0f4ff2fa7abdb2abecf8dfff4411f56`. Prior docs and preservation passed in runs 49214576296 and 49214576298.
 - Traced the selected or inserted ID into the stored Move result. Node.js v22.23.5 passed 138 offline tests. Signed fresh-request reuse remains open.
 - Next, compare the pending lookup and resolved-window skip predicates.
+
+## December 14, 2026 | Agent C Move window predicates
+
+- Started at `f0d35dd210be5916a53cdaac373890d488396aed`. Prior docs, preservation, and source contract passed in runs 49221418763, 49221418839, and 49221418824.
+- Pinned the matching transition fields and the resolved or cancelled skip before pending lookup. Node.js v22.23.5 passed 139 offline tests. Signed cancelled-window behavior remains open.
+- Next, trace the fixture source that sets reaction window status to cancelled.
