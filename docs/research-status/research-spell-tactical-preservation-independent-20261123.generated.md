@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `ea3e17414dab67e20158ba2ecd0be587d2402d22` |
+| Exact source commit represented by this archive snapshot | `dd02dd47d4f4ec8252f75b0882873170572cf7f6` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): compare archived Move pending window gates |
+| Last source commit title | test(spell): bound signed fresh Move denial coverage |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
