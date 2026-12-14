@@ -2834,3 +2834,11 @@ Unshallowing the disposable Git fixture restores the exact merge base and three-
 Next bounded task is to test a divergent base-side edit that appears in a direct endpoint diff and is absent from the pull request comparison.
 
 Base b833c426a13ae3781ecc77d04191fcc98c95157d.
+
+## 2026-12-13 Central — Agent B Cloud, divergent pull request base
+
+A synthetic base-only addition appears as a deletion in the direct endpoint diff. The three-dot comparison lists only the docs edit introduced by the pull request. Verified head evidence retains full signed validation. A synthetic closure claim produces a research candidate while `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a pull request whose base-only change modifies a pinned dependency, and confirm that head evidence alone cannot establish closure for the merge result.
+
+Base 5f65e1f1e93f822ea005d95b3eeda078c2d46eb4.

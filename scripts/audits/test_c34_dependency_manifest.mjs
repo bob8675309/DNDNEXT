@@ -391,6 +391,28 @@ try {
     ...restoredEvent, dependencyEvidence: { ...restoredEvidence, closureProven: true },
   }), { ...fullDecision, sourceOnlyCandidate: true });
   console.log('Restored pull request history: three-dot diff recovered; full fallback retained');
+  const baseOnlyPath = 'base-only.txt';
+  const baseOnlyBlob = git(['hash-object', '-w', '--stdin'], 'synthetic base-only edit').trim();
+  const divergentTree = git(['mktree'],
+    git(['ls-tree', priorDocsRevision.tree]) + '100644 blob ' + baseOnlyBlob + '\t' + baseOnlyPath + '\n',
+  ).trim();
+  const divergentBase = git([
+    'commit-tree', divergentTree, '-p', priorDocsRevision.commit,
+  ], 'add a file on the base side only\n').trim();
+  assert.equal(git(['merge-base', '--all', divergentBase, currentDocsRevision.commit]).trim(),
+    priorDocsRevision.commit);
+  const directDiff = git(['diff', '--name-status', '--no-renames', divergentBase, currentDocsRevision.commit]).trim();
+  const pullRequestDiff = git(['diff', '--name-status', '--no-renames',
+    divergentBase + '...' + currentDocsRevision.commit]).trim();
+  assert.deepEqual(directDiff.split('\n'), ['D\t' + baseOnlyPath, expectedDocsDiff]);
+  assert.equal(pullRequestDiff, expectedDocsDiff);
+  const divergentEvent = { ...restoredEvent, base: divergentBase };
+  assert.deepEqual(classify({ ...divergentEvent, dependencyEvidence: restoredEvidence }), fullDecision);
+  assert.deepEqual(classify({
+    ...divergentEvent, dependencyEvidence: { ...restoredEvidence, closureProven: true },
+  }), { ...fullDecision, sourceOnlyCandidate: true });
+  console.log('Divergent pull request: direct diff includes base-only path; three-dot diff lists only the PR change');
+
 
 
   const [rootRecord, changedRecord] = records;
