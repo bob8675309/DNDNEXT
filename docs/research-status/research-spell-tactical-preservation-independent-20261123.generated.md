@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `69d8a31e09e5c6200987e93771d7e0e4f20862ed` |
+| Exact source commit represented by this archive snapshot | `fb3fb6b15f1f450c38adcda06006bcdf94ddf084` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): close Move terrain provenance checkpoint |
+| Last source commit title | test(spell): validate synthetic visibility acceptance assertions |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
