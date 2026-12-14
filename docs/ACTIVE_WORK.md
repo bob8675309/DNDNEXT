@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C signed fixture uniqueness.** The guarded fixture creates its own table with an ID primary key. Next, compare the archived migration and fixture Move handlers’ checks before pending-window lookup.
+
 > **December 14, 2026 | Agent C pending-window uniqueness.** The migration index and archived Move lookup match. Next, check whether the historical signed fixture installs the same index.
 
 > **December 14, 2026 | Agent C reaction cancellation custody.** The migration permits cancelled, and the reviewed resolvers write resolved. Next, compare the migration pending-window uniqueness index with the archived Move lookup.

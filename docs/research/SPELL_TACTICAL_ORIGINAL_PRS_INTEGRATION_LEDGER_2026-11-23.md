@@ -714,3 +714,7 @@ The reaction-window migration (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) 
 ### Pending reaction window uniqueness
 
 The migration's partial unique index (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) covers pending rows on the same nine columns used by archived Move (blob `a68db51080e97da134b1985fb2a14b03323ad94d`). The offline comparison checks both column sets and the pending predicate. Signed coverage of competing fresh Move requests for that exact transition remains open.
+
+### Pending uniqueness in the historical signed fixture
+
+The guarded signed fixture (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) creates its own reaction-window table with an ID primary key. Its included turnflow source (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) supplies the Move handler. Neither file installs the migration's pending-only transition index. Signed case 71's one-window assertion therefore leaves index enforcement unverified.

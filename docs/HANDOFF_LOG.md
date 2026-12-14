@@ -1391,3 +1391,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `98eca81f44d583ef733b247f915fe856573d199e`. Prior docs, preservation, and source contract passed in runs 49238318967, 49238318944, and 49238318988.
 - Compared the migration index and archived pending lookup. Node.js v22.23.5 passed 141 offline tests. Signed competing fresh-request coverage remains open.
 - Next, check whether the historical signed fixture installs the same index.
+
+## December 14, 2026 | Agent C signed fixture uniqueness
+
+- Started at `5739253c6551cf55e391b644514ee2d165266fbe`. Prior docs, preservation, and source contract passed in runs 49247611622, 49247611487, and 49247611588.
+- Checked the inline table and included handler. Node.js v22.23.5 passed 142 offline tests. Signed enforcement of the migration index remains open.
+- Next, compare the archived migration and fixture Move handlers’ checks before pending-window lookup.

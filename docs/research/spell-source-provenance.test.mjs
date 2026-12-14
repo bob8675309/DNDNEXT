@@ -1998,3 +1998,18 @@ test('archived Move pending-window lookup matches the migration unique index', (
   const lookupColumns = lookup[1].split(' and ').map(predicate => predicate.match(/^w\.(\w+)=/)?.[1]);
   assert.deepEqual(lookupColumns.sort(), index[1].split(',').map(column => column.trim()).sort());
 });
+
+test('historical signed turnflow fixture uses an ID primary key without the migration pending index', () => {
+  const fixture = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql', import.meta.url), 'utf8');
+  const handler = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
+  const table = fixture.match(/CREATE TABLE public\.encounter_reaction_windows\(([\s\S]*?)\n\);/);
+  assert.ok(table, 'expected inline reaction-window table');
+  assert.match(table[1], /id uuid PRIMARY KEY DEFAULT gen_random_uuid\(\)/);
+  assert.doesNotMatch(table[1], /\bUNIQUE\b/i);
+  assert.deepEqual(fixture.match(/^\\i .*$/gm), [
+    '\\i scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql',
+  ]);
+  for (const source of [fixture, handler]) {
+    assert.doesNotMatch(source, /create\s+unique\s+index[^;]+on\s+public\.encounter_reaction_windows\b/i);
+  }
+});
