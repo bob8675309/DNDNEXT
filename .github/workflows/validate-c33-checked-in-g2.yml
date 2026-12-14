@@ -9,6 +9,7 @@ on:
       - 'components/C33CombinedPlayerProfileCandidate.js'
       - 'components/PlayerCharacterProfilePanel.js'
       - 'utils/c33G2ProfileListingCandidate.js'
+      - 'scripts/integration/c33/legacy-profile-sources/components/PlayerCharacterProfilePanel.js'
       - 'scripts/integration/c33/prepare_checked_in_g2.mjs'
       - 'scripts/integration/c33/test_checked_in_g2_source.mjs'
   workflow_dispatch:
@@ -56,6 +57,9 @@ jobs:
           node scripts/integration/c33/prepare_combined_g2_signed.mjs --check
           node --check scripts/integration/c33/prepare_checked_in_g2.mjs
           node --test scripts/integration/c33/test_checked_in_g2_source.mjs
+          node scripts/integration/c33/prepare_checked_in_g2.mjs --check
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
       - name: Install current lockfile Next and local Chromium controller
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
