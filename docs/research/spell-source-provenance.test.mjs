@@ -2065,3 +2065,13 @@ test('archived Move and the migration use the same completed-step rule for parti
     assert.match(source, /v_prev_q:=v_q; v_prev_r:=v_r; v_prior_steps:=v_prior_steps\+1;/);
   }
 });
+
+test('archived Move and the migration use the same terrain step cost and allowance check', () => {
+  for (const path of [
+    '../../sql/20260727_10_reaction_opportunity_windows.sql',
+    '../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql',
+  ]) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    assert.match(source, /select coalesce\(h\.movement_multiplier,1\) into v_multiplier from public\.encounter_hex_overrides h where h\.map_id=v_encounter\.map_id and h\.q=v_q and h\.r=v_r;\s*v_step_cost:=ceil\(5\*coalesce\(v_multiplier,1\)\)::integer;\s*if v_spent\+v_step_cost>v_allowance then\s*raise exception 'Movement exceeds remaining Speed';\s*end if;/, path);
+  }
+});

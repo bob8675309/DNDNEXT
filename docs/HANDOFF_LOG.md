@@ -1433,3 +1433,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `490ec771dd0819642ec87bb8c27776566f91d6ff`. Prior docs, preservation, and source contract passed in runs 49325348946, 49325348909, and 49325348768.
 - Extended the flag check to both source files. Node.js v22.23.5 passed 147 offline tests. Signed flag coverage remains open.
 - Next, compare their terrain step-cost calculations.
+
+## December 14, 2026 | Agent C terrain step cost
+
+- Started at `d63a73cb051ee2d932ea1fd23ce8212b8e9caf8e`. Prior docs, preservation, and source contract passed in runs 49338833838, 49338833849, and 49338833676.
+- Compared both terrain step-cost rules. Node.js v22.23.5 passed 148 offline tests.
+- Next, check whether the historical signed fixture seeds a terrain override.

@@ -742,3 +742,7 @@ The archived handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) initializ
 ### Partial Move flag across both sources
 
 The reaction-window migration (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) matches the archived fixture (blob `a68db51080e97da134b1985fb2a14b03323ad94d`). Both initialize the step count to zero, increment it after advancing coordinates, and return `partialMove = v_prior_steps > 0` when a reaction interrupts movement. The source check now covers both files. Direct signed verification of the flag remains open.
+
+### Terrain step cost across both Move sources
+
+The reaction-window migration (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) and archived fixture (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) read the destination hex override on the encounter map. Both round up five feet times the multiplier, default to one, and reject when total spend would exceed the allowance. The offline comparison verifies that source rule. Signed coverage of a fractional multiplier at the movement allowance boundary remains unverified in this comparison.
