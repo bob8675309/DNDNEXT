@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C signed pending-window coverage.** Cases 71–75 resolve the reaction before End Turn. Next, trace how the archived Move result identifies its pending reaction window.
+
 > **December 14, 2026 | Agent C pending reaction rejection.** The archived End Turn handler registers the request before rejecting a pending window and before expiry. Next, review the historical fixture for a signed pending-window End Turn assertion.
 
 > **December 14, 2026 | Agent C failed End Turn coverage.** The historical row count follows a successful End Turn. Next, trace where the original handler rejects an End Turn with a pending reaction relative to its request insert.

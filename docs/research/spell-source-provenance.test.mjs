@@ -1936,3 +1936,18 @@ test('archived End Turn rejects a pending mover reaction after request registrat
   assert.ok(registration >= 0 && pending, 'expected registration and encounter-scoped rejection');
   assert.ok(registration < pending.index && pending.index < expiry);
 });
+
+test('the signed turnflow script reaches End Turn only after resolving its pending window', () => {
+  const script = readFileSync(new URL('../../scripts/test_p1_3_turn_move_reaction_local_jwt.mjs', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + script.length + '\0').update(script).digest('hex');
+  assert.equal(blob, 'a3cef4efadf826c765c8032497e7953e50dfebe5');
+  const source = script.toString('utf8');
+  const pending = source.indexOf('const windowId=first.data.reactionWindowId;');
+  const resolved = source.indexOf('const pass=await react(reactor.who,windowId,"pass",null,passId);', pending);
+  const endTurn = source.indexOf('const endResult=await end(mover.who,id(1030),endId);', resolved);
+  assert.ok(pending >= 0 && resolved > pending && endTurn > resolved);
+  const pendingWindow = source.slice(pending, resolved);
+  assert.match(pendingWindow, /status='pending'/);
+  assert.doesNotMatch(pendingWindow, /await end\(/);
+  assert.match(source.slice(resolved, endTurn), /assert\.ifError\(pass\.error\);[\s\S]*?,"resolved"\);/);
+});

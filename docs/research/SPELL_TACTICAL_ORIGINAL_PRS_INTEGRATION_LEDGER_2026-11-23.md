@@ -694,3 +694,7 @@ In signed script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`, case 78 checks
 ### Pending reaction rejection and End Turn registration
 
 The archived End Turn handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) registers the original request before checking pending reaction windows for the outgoing mover in the current encounter. A pending window raises an error before condition or timed-effect expiry. The offline test checks the ordering and scope. Signed evidence that this failure leaves both command ledgers without the attempted request remains open.
+
+### Signed pending-window coverage
+
+The historical signed turnflow script (blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) verifies a pending window in cases 71–72. Case 73 resolves it with Pass, case 74 resumes movement, and case 75 ends the turn. The offline check pins that ordering. The reviewed sequence leaves signed End Turn rejection with a pending reaction and its two-ledger rollback unverified.
