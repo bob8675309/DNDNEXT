@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `2efd43d3567bec40b676c4be7d093fe663cc837f` |
+| Exact source commit represented by this archive snapshot | `52c9ff086d079f7ee5f9afd8f28321252f7179f3` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): bound signed end-turn replay assertions |
+| Last source commit title | test(spell): pin guarded end-turn replay ordering |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
