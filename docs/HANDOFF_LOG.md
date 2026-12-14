@@ -2850,3 +2850,11 @@ A synthetic pull request lists only a docs edit in its three-dot diff. Native Gi
 Next bounded task is to confirm that refreshing the dependency pin on the synthetic merge tree repairs the inventory without establishing runtime closure.
 
 Base d6fa9e41a155d333c35f05de3832197ebbec8324.
+
+## 2026-12-13 Central — Agent B Cloud, refreshed merge dependency pin
+
+Refreshing the stale dependency pin validates the inventory for the synthetic merge commit and tree. The adapter reports no inventory issues, leaves runtime closure unproven, and keeps `bypassAuthorized=false`. The classifier continues to recommend full signed validation. The exact 2,392-file comparison and four-command census trace passed. Required-status policy remains unresolved after HTTP 403.
+
+Next bounded task is to test a merge conflict in a pinned dependency and verify that it leaves no trusted merge tree for dependency classification.
+
+Base 31a672086c0ffbdc3ef0a4ac26d71464b6f24b85.

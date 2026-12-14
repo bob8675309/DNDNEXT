@@ -467,6 +467,20 @@ try {
   assert.deepEqual(staleMergeEvidence.issues, staleBlobEvidence.issues);
   assert.equal(staleMergeEvidence.bypassAuthorized, false);
   console.log('Synthetic merge result: base-only dependency change invalidates the head pin');
+  const refreshedMergeRecords = [rootRecord, { ...changedRecord, blob: changedBlob }];
+  const refreshedMergeEvidence = readDependencyEvidence({
+    ...evidence, commit: mergeCommit, tree: mergeTree, records: refreshedMergeRecords,
+  });
+  assert.equal(refreshedMergeEvidence.commit, mergeCommit);
+  assert.equal(refreshedMergeEvidence.tree, mergeTree);
+  assert.deepEqual(refreshedMergeEvidence.nodes, refreshedMergeRecords);
+  assert.deepEqual(refreshedMergeEvidence.issues, []);
+  assert.equal(refreshedMergeEvidence.inventoryValid, true);
+  assert.equal(refreshedMergeEvidence.closureProven, false);
+  assert.equal(refreshedMergeEvidence.bypassAuthorized, false);
+  assert.deepEqual(classify({ ...mergeEvent, dependencyEvidence: refreshedMergeEvidence }), fullDecision);
+  console.log('Refreshed merge pin verified the inventory and retained full signed fallback');
+
 
   git(['update-index', '--force-remove', '--', changedRecord.path]);
   const deletedTree = git(['write-tree']).trim();
