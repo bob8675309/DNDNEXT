@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checkpoint_date": "2026-11-24",
+  "checkpoint_date": "2026-12-14",
   "repository": "bob8675309/DNDNEXT",
   "registry_branch": "docs/agent-rollover-registry",
   "visibility": "public",
@@ -14,14 +14,15 @@
       "write_scope": "own research branch only",
       "schedule": "BEGIN:VEVENT\nDTSTART;TZID=America/Chicago:20261202T000500\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=05\nEND:VEVENT",
       "timezone": "America/Chicago",
-      "enabled_at_checkpoint": true,
-      "head_at_checkpoint": "600f90b6792bde82eeb9c542eac179a88d6c4032",
-      "next_bounded_task": "Reconcile inherited #332/#333 semantic-receipt gaps against the already accepted clean-main tranche 7 source archive and actual historical assertion sources; commit one bounded nonduplicative source-backed receipt/crosswalk, then prioritize remaining original #379 C34 contributions over redundant retired PR custody. Preserve separate historical/source/successor acceptance states and all holds; no protected implementation.",
+      "enabled_at_checkpoint": false,
+      "head_at_checkpoint": "80ddea260c2857d1714d66776d4c3847113dd023",
+      "next_bounded_task": "Verify fresh Cloud execution and exclusive isolated checkout; finish P18 original materializer and trigger installation in rollback-safe disposable fixture, signed creator-to-character-owned equipment/currency with guard active, unauthorized insert negative, commerce/original writer preservation and teardown. Then produce P2/P16/P18/P19/P20/B12 exact-source extraction crosswalk against current owner primary. Report precise executor/dependency blocker if unable; no duplicate status work.",
       "handoff_path": "docs/agents/AGENT_A.md",
       "timing_mode": "exact_schedule",
-      "rollover_state": "cloud_replacement_enabled_first_scheduled_delivery_pending",
-      "checkpoint_date": "2026-12-01",
-      "replacement_environment": "published private DNDNEXT Cloud; distinct executor and thread from B and C verified"
+      "rollover_state": "old_cloud_paused_replacement_pending_prior_run_termination_unverified",
+      "checkpoint_date": "2026-12-14",
+      "replacement_environment": "DNDNEXT Cloud configuration retained on paused task; fresh isolated executor/thread verification pending",
+      "prior_run_termination_verified": false
     },
     "B": {
       "role": "CI Reliability / issue #389",
@@ -65,12 +66,13 @@
       "write_scope": "docs/agents/** on registry branch only, plus owner-approved task rollover operations",
       "schedule": "BEGIN:VEVENT\nDTSTART;TZID=America/Chicago:20261124T175500\nRRULE:FREQ=HOURLY;INTERVAL=1;BYMINUTE=55\nEND:VEVENT",
       "timezone": "America/Chicago",
-      "enabled_at_checkpoint": true,
+      "enabled_at_checkpoint": false,
       "head_at_checkpoint": null,
-      "next_bounded_task": "Check A-C actual completed run reports, HEADs and exact CI after each active cycle; propose bounded corrections and manage rollover checkpoints.",
+      "next_bounded_task": "Disabled; interactive lead owns integration and owner-authorized rollover review.",
       "handoff_path": "docs/agents/AGENT_D.md",
       "timing_mode": "condition_watch",
-      "notification_policy": "Intervention-only condition watch; native ChatGPT push/email subject to user account preferences."
+      "notification_policy": "Intervention-only condition watch; native ChatGPT push/email subject to user account preferences.",
+      "checkpoint_date": "2026-12-14"
     }
   },
   "protected_owner_branches": [
