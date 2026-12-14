@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `8937612e82d8dcb9839ee5118f66e0a35eead28b` |
+| Exact source commit represented by this archive snapshot | `6f65933981e98af149bc1cec398ab7978f4076a4` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): reject declared symlink in relocated dependency graph |
+| Last source commit title | test(ci): verify dependency edges after restoring regular file |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
