@@ -2930,3 +2930,11 @@ A mode-only change invalidates the relocated pin despite matching blob bytes and
 Next bounded task is to check whether dependency evidence distinguishes a relocated regular file from a Git symlink.
 
 Base df3612f684ded86cc822b27f6ca91af468ab6480.
+
+## 2026-12-14 Central — Agent B Cloud, relocated dependency symlink
+
+A Git symlink at the relocated path shares the original blob ID. The regular-file pin fails, both incoming edges remain unresolved, and full signed validation remains the fallback with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that explicitly declaring symlink mode in the inventory still rejects the dependency.
+
+Base b6728188332a9977fe8958d2de4caedaccaf8c4f.

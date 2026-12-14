@@ -678,6 +678,28 @@ try {
     dependencyEvidence: { ...staleMode, closureProven: true },
   }), fullDecision);
   console.log('Relocated dependency executable bit invalidates a pin with identical blob bytes');
+  git(['read-tree', relocatedMergeTree]);
+  git(['update-index', '--index-info'], '120000 ' + relocatedPin.blob + '\t' + relocatedPath + '\n');
+  const relocatedSymlinkTree = git(['write-tree']).trim();
+  git(['read-tree', changedTree]);
+  assert.equal(git(['ls-tree', relocatedSymlinkTree, '--', relocatedPath]).trim(),
+    '120000 blob ' + relocatedPin.blob + '\t' + relocatedPath);
+  const relocatedSymlinkCommit = git([
+    'commit-tree', relocatedSymlinkTree, '-p', relocatedMergeCommit,
+  ], 'record relocated blob as a symlink\n').trim();
+  const relocatedSymlinkEvidence = readDependencyEvidence({
+    ...partialRelocation, commit: relocatedSymlinkCommit, tree: relocatedSymlinkTree,
+    records: [updatedRoot, fixedSecondParent, relocatedPin],
+  });
+  assert.equal(relocatedSymlinkEvidence.inventoryValid, false);
+  assert.deepEqual(relocatedSymlinkEvidence.issues, staleDestination.issues);
+  assert.equal(relocatedSymlinkEvidence.bypassAuthorized, false);
+  assert.deepEqual(classify({
+    ...relocatedEvent, head: relocatedSymlinkCommit, headTree: relocatedSymlinkTree,
+    dependencyEvidence: { ...relocatedSymlinkEvidence, closureProven: true },
+  }), fullDecision);
+  console.log('Relocated symlink rejected despite matching regular-file blob ID');
+
 
 
 
