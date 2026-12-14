@@ -731,20 +731,18 @@ try {
   assert.equal(completeRelocation.commit, relocatedMergeCommit);
   assert.equal(completeRelocation.tree, restoredFileEvidence.tree);
   const restoredFileEvent = { ...relocatedEvent, head: restoredFileCommit };
-  assert.deepEqual(classify({
-    ...restoredFileEvent, dependencyEvidence: { ...completeRelocation, closureProven: true },
-  }), fullDecision);
-  assert.deepEqual(classify({
-    ...restoredFileEvent, dependencyEvidence: { ...restoredFileEvidence, closureProven: true },
-  }), { ...fullDecision, sourceOnlyCandidate: true });
-  console.log('Restored tree rejects evidence from original regular-file commit');
-  assert.deepEqual(classify({
-    ...relocatedEvent, dependencyEvidence: { ...restoredFileEvidence, closureProven: true },
-  }), fullDecision);
-  assert.deepEqual(classify({
-    ...relocatedEvent, dependencyEvidence: { ...completeRelocation, closureProven: true },
-  }), { ...fullDecision, sourceOnlyCandidate: true });
-  console.log('Original event rejects evidence from the later restoration commit');
+  const candidateDecision = { ...fullDecision, sourceOnlyCandidate: true };
+  for (const [label, event, dependencyEvidence, expected] of [
+    ['original evidence at restored event', restoredFileEvent, completeRelocation, fullDecision],
+    ['restored evidence at original event', relocatedEvent, restoredFileEvidence, fullDecision],
+    ['original matching control', relocatedEvent, completeRelocation, candidateDecision],
+    ['restored matching control', restoredFileEvent, restoredFileEvidence, candidateDecision],
+  ]) {
+    assert.deepEqual(classify({
+      ...event, dependencyEvidence: { ...dependencyEvidence, closureProven: true },
+    }), expected, label);
+  }
+  console.log('Same-tree replay matrix: both mismatches rejected and both matching controls verified');
 
 
 

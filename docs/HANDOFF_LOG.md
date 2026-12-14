@@ -2970,3 +2970,11 @@ The original event rejects dependency evidence from the later restoration commit
 Next bounded task is to consolidate the forward and reverse checks into one fixture matrix while preserving both matching-commit controls.
 
 Base 45f2f7f5eb7eca7e91817eb42a8356703901dfc1.
+
+## 2026-12-14 Central — Agent B Cloud, same-tree replay matrix
+
+One labeled fixture matrix checks both cross-commit rejections and both matching-commit controls under a synthetic closure claim. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to review the remaining runtime evidence gaps for the pinned census and select one reproducible trace check.
+
+Base 389c78192f0d76d501c73f63f3edd3bd5cf4114d.

@@ -1,3 +1,9 @@
+## 2026-12-14 Central — Agent B Cloud, same-tree replay matrix
+
+One labeled fixture matrix checks both cross-commit rejections and both matching-commit controls under a synthetic closure claim. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to review the remaining runtime evidence gaps for the pinned census and select one reproducible trace check.
+
 ## 2026-12-14 Central — Agent B Cloud, reverse evidence replay
 
 The original event rejects dependency evidence from the later restoration commit even though their tree IDs match. Evidence bound to the original commit qualifies only under the synthetic closure control. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
