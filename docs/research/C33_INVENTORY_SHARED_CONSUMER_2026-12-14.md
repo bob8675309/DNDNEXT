@@ -6,3 +6,20 @@
 ## Evidence boundary
 
 Prior signed proof covers checked-in probe, not this real Inventory entry. Canonical remains initial and recoverable; preview selection resets with actor/character or modal close, existing outer modal maintains focus and route cleanup. Class/Features/Spellbook/Craft, legacy equipment/portrait/reveal/action writers and newer equipment/progression experiments are intentionally not migrated in this increment. The original Story and commerce contracts retain their own existing authorization. No release or hosted migration acceptance. The new browser witness runs after all original tests in the same disposable fixture; its additional purchase is separately counted and independently read back. Rollback is this bounded increment, preserving prior signed proof and original source.
+
+## Signed Inventory result and remaining host contracts
+
+**2026-12-14 — Inventory shared preview verified on a588f5e354a6d2f80472d1f532925ed214808223.** Main 8e10a92d4969a2352421e02d1f2b29eca6bb26d8 is an ancestor. All six push runs succeeded. Inventory 49348759093 job 151863851708 passed SOURCE, MOUNT, BUY, ACTOR, PRESERVATION and commerce cleanup. Shared 49348759217 job 151863851476 passed signed NPC, metadata, Print, Craft and Shop checks and teardown. Canonical 49348759631, Forge Story 49348758911, tactical 49348758900 and docs 49348758971 succeeded. Added owner-branch push paths only. Next verify successor runs on the routing commit, then trace historical PR checks against immutable baselines and current successors before changing PR routing. Keep canonical default and all holds including #325 last. No release or hosted SQL. See docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md.
+
+The real modal restored opener focus after return. The browser verified one additional purchase with wallet, delivery and stock readback, account replacement, closed storefront, logout and unchanged protected rows and functions. The separate commerce probe still counts five mutations. Shared Print and Craft evidence belongs to the standalone scoped suite. It does not establish Inventory modal coverage for those actions.
+
+| Capability | Canonical Inventory host | Shared preview boundary |
+| --- | --- | --- |
+| Selection | GlobalNpcProfileOverlay keys the consumer by actor and character | Explicit opt-in, expected actor check, outer modal retains close and focus |
+| Merchant | Enabled merchant only, readOnlyShop, separate commerce and stock gates | Signed purchase verified. Manager stock proof is from the separate commerce probe |
+| Narrative | Known Lore, dossier, editor narrative, CreatorBackstoryPanel and DiscoveredProgressionIntel | Backstory panel present. Verify role-specific disclosure and discovery parity before any substitution |
+| Sheet | Fresh Print authorization, equipment effects required when enabled | Equipment experiment excludes preview. Preserve resolver and fail-closed behavior |
+| Class | Progression reader gates C33ReadOnlyClassView | Progression experiment excludes preview. Preserve manager guard and test same-session revocation before expanding |
+| Other controls | Retain existing entry points | Only Profile, Sheet and Shop tabs. No legacy portrait, reveal, transfer, equip or Sheet action writers |
+
+The Inventory workflow previously missed isolated edits to the consumer, overlay, derivation, archived overlay, app mount, event helper and modal styles. The shared read-only workflow also executes the consumer source check. Its seven added paths cover the first four plus both dependent gates and prior composition script. Local Node 22 with js-yaml and minimatch reproduced all 14 misses, matched all additions, retained the 14 and 7 existing patterns respectively, kept the owner branch restriction and excluded docs-only edits. This tests path selection only. Neither job bodies nor historical workflows changed.
