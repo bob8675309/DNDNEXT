@@ -1,3 +1,9 @@
+## 2026-12-14 Central — Agent B Cloud, relocated dependency edge
+
+Updating the pin verifies the relocated blob but leaves the original dependency edge unresolved. Updating the edge verifies the synthetic inventory. Both cases retain full signed validation with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that updating only one of multiple incoming edges leaves the synthetic relocation inventory invalid.
+
 ## 2026-12-14 Central — Agent B Cloud, relocated dependency after conflict resolution
 
 Moving a pinned dependency during a synthetic merge resolution preserves the blob ID and invalidates the original path pin. The adapter reports the stale path and missing edge. The classifier retains full signed validation with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.

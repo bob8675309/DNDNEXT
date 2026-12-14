@@ -2898,3 +2898,11 @@ Moving a pinned dependency during a synthetic merge resolution preserves the blo
 Next bounded task is to verify that an updated path pin alone leaves the original dependency edge unresolved.
 
 Base a0b8a432be7022b9028077baa695711de33792b2.
+
+## 2026-12-14 Central — Agent B Cloud, relocated dependency edge
+
+Updating the pin verifies the relocated blob but leaves the original dependency edge unresolved. Updating the edge verifies the synthetic inventory. Both cases retain full signed validation with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that updating only one of multiple incoming edges leaves the synthetic relocation inventory invalid.
+
+Base 4c4de5f7d926addb953c188a3723dd2434e80685.

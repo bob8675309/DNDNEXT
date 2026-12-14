@@ -595,6 +595,26 @@ try {
     dependencyEvidence: { ...relocatedEvidence, closureProven: true },
   }), fullDecision);
   console.log('Resolved merge relocation: identical bytes did not satisfy the original dependency path');
+  const relocatedPin = { ...changedRecord, path: relocatedPath };
+  const relocatedInput = { ...evidence, commit: relocatedMergeCommit, tree: relocatedMergeTree };
+  const staleEdge = readDependencyEvidence({ ...relocatedInput, records: [rootRecord, relocatedPin] });
+  assert.deepEqual(staleEdge.nodes, [rootRecord, relocatedPin]);
+  assert.equal(staleEdge.inventoryValid, false);
+  assert.deepEqual(staleEdge.issues, [
+    { kind: 'missing-edge-target', path: rootRecord.path, target: changedRecord.path },
+  ]);
+  const updatedRoot = { ...rootRecord, edges: [relocatedPath] };
+  const updatedEdge = readDependencyEvidence({ ...relocatedInput, records: [updatedRoot, relocatedPin] });
+  assert.equal(updatedEdge.inventoryValid, true);
+  assert.deepEqual(updatedEdge.issues, []);
+  assert.equal(updatedEdge.bypassAuthorized, false);
+  const relocatedEvent = { ...currentDocsEvent, head: relocatedMergeCommit, headTree: relocatedMergeTree };
+  assert.deepEqual(classify({
+    ...relocatedEvent, dependencyEvidence: { ...staleEdge, closureProven: true },
+  }), fullDecision);
+  assert.deepEqual(classify({ ...relocatedEvent, dependencyEvidence: updatedEdge }), fullDecision);
+  console.log('Updated relocation pin still requires updating the dependency edge');
+
 
 
 
