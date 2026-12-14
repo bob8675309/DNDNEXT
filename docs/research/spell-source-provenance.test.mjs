@@ -1988,3 +1988,13 @@ test('archived reaction window creation defaults to pending and the resolver wri
     assert.deepEqual(statusWrites.map(match => match[1]), ['resolved']);
   }
 });
+
+test('archived Move pending-window lookup matches the migration unique index', () => {
+  const migration = readFileSync(new URL('../../sql/20260727_10_reaction_opportunity_windows.sql', import.meta.url), 'utf8');
+  const move = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
+  const index = migration.match(/create unique index if not exists encounter_reaction_windows_pending_edge_uidx\s+on public\.encounter_reaction_windows\(([^)]+)\)\s+where status='pending';/);
+  const lookup = move.match(/select id into v_window_id from public\.encounter_reaction_windows w where (.+) and w\.status='pending' limit 1;/);
+  assert.ok(index && lookup, 'expected the pending-only unique index and lookup');
+  const lookupColumns = lookup[1].split(' and ').map(predicate => predicate.match(/^w\.(\w+)=/)?.[1]);
+  assert.deepEqual(lookupColumns.sort(), index[1].split(',').map(column => column.trim()).sort());
+});

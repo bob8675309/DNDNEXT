@@ -1385,3 +1385,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `b5d449b774452e30e9018b98cbc13b798611df03`. Prior docs, preservation, and source contract passed in runs 49229605105, 49229605108, and 49229605106.
 - Pinned the allowed cancellation state and the explicit resolution writes. Node.js v22.23.5 passed 140 offline tests. Cancellation authority remains open.
 - Next, compare the pending-window uniqueness index with the archived Move lookup.
+
+## December 14, 2026 | Agent C pending-window uniqueness
+
+- Started at `98eca81f44d583ef733b247f915fe856573d199e`. Prior docs, preservation, and source contract passed in runs 49238318967, 49238318944, and 49238318988.
+- Compared the migration index and archived pending lookup. Node.js v22.23.5 passed 141 offline tests. Signed competing fresh-request coverage remains open.
+- Next, check whether the historical signed fixture installs the same index.
