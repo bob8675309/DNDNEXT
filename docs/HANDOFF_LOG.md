@@ -2914,3 +2914,11 @@ The relocation fixture has two incoming edges. A single stale edge identifies th
 Next bounded task is to verify that updating both edges still fails if the destination blob pin is stale.
 
 Base 4f9fd0b2f0fab716d71cb64142dd6627c4d37cac.
+
+## 2026-12-14 Central — Agent B Cloud, stale destination blob after relocation
+
+Both incoming edges point to the relocated dependency, but a stale blob pin invalidates the destination and leaves both edges unresolved. The classifier retains full signed validation with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that an executable-mode change at the relocated destination invalidates an otherwise matching blob pin.
+
+Base 5dd9687387712f4388acdda6bb475e740388cee6.

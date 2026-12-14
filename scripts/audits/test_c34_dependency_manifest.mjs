@@ -634,6 +634,22 @@ try {
   }), fullDecision);
   assert.deepEqual(classify({ ...relocatedEvent, dependencyEvidence: completeRelocation }), fullDecision);
   console.log('Relocation with multiple parents requires updating every incoming edge');
+  const staleDestination = readDependencyEvidence({
+    ...partialRelocation,
+    records: [updatedRoot, { ...secondParent, edges: [relocatedPath] }, { ...relocatedPin, blob: changedBlob }],
+  });
+  assert.equal(staleDestination.inventoryValid, false);
+  assert.deepEqual(staleDestination.issues, [
+    { kind: 'path-pin-mismatch', path: relocatedPath },
+    { kind: 'missing-edge-target', path: updatedRoot.path, target: relocatedPath },
+    { kind: 'missing-edge-target', path: secondParent.path, target: relocatedPath },
+  ]);
+  assert.equal(staleDestination.bypassAuthorized, false);
+  assert.deepEqual(classify({
+    ...relocatedEvent, dependencyEvidence: { ...staleDestination, closureProven: true },
+  }), fullDecision);
+  console.log('Relocation with updated edges still rejects a stale destination blob');
+
 
 
 

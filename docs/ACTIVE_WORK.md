@@ -1,3 +1,9 @@
+## 2026-12-14 Central — Agent B Cloud, stale destination blob after relocation
+
+Both incoming edges point to the relocated dependency, but a stale blob pin invalidates the destination and leaves both edges unresolved. The classifier retains full signed validation with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that an executable-mode change at the relocated destination invalidates an otherwise matching blob pin.
+
 ## 2026-12-14 Central — Agent B Cloud, multiple incoming dependency edges
 
 The relocation fixture has two incoming edges. A single stale edge identifies the remaining parent and keeps the inventory invalid. Updating both edges verifies the synthetic inventory and retains full signed validation with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
