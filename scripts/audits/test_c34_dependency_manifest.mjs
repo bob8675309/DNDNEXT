@@ -699,6 +699,20 @@ try {
     dependencyEvidence: { ...relocatedSymlinkEvidence, closureProven: true },
   }), fullDecision);
   console.log('Relocated symlink rejected despite matching regular-file blob ID');
+  const declaredSymlink = readDependencyEvidence({
+    ...partialRelocation, commit: relocatedSymlinkCommit, tree: relocatedSymlinkTree,
+    records: [updatedRoot, fixedSecondParent, { ...relocatedPin, mode: '120000' }],
+  });
+  assert.equal(declaredSymlink.inventoryValid, false);
+  assert.deepEqual(declaredSymlink.nodes, [updatedRoot, fixedSecondParent]);
+  assert.deepEqual(declaredSymlink.issues, [{ kind: 'ambiguous-input' }, ...staleDestination.issues.slice(1)]);
+  assert.equal(declaredSymlink.bypassAuthorized, false);
+  assert.deepEqual(classify({
+    ...relocatedEvent, head: relocatedSymlinkCommit, headTree: relocatedSymlinkTree,
+    dependencyEvidence: { ...declaredSymlink, closureProven: true },
+  }), fullDecision);
+  console.log('Explicit symlink mode leaves both relocated dependency edges unresolved');
+
 
 
 

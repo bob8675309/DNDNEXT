@@ -2938,3 +2938,11 @@ A Git symlink at the relocated path shares the original blob ID. The regular-fil
 Next bounded task is to verify that explicitly declaring symlink mode in the inventory still rejects the dependency.
 
 Base b6728188332a9977fe8958d2de4caedaccaf8c4f.
+
+## 2026-12-14 Central — Agent B Cloud, explicitly declared symlink
+
+Declaring the relocated symlink's exact Git mode and blob ID still rejects the record. Both incoming edges remain unresolved and full signed validation remains the fallback with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that restoring a regular file at the destination repairs both incoming edges.
+
+Base 604b572127713c3f3416299dfcaaef21f034762e.

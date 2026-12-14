@@ -1,3 +1,9 @@
+## 2026-12-14 Central — Agent B Cloud, explicitly declared symlink
+
+Declaring the relocated symlink's exact Git mode and blob ID still rejects the record. Both incoming edges remain unresolved and full signed validation remains the fallback with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that restoring a regular file at the destination repairs both incoming edges.
+
 ## 2026-12-14 Central — Agent B Cloud, relocated dependency symlink
 
 A Git symlink at the relocated path shares the original blob ID. The regular-file pin fails, both incoming edges remain unresolved, and full signed validation remains the fallback with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
