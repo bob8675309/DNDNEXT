@@ -718,3 +718,7 @@ The migration's partial unique index (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124a
 ### Pending uniqueness in the historical signed fixture
 
 The guarded signed fixture (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) creates its own reaction-window table with an ID primary key. Its included turnflow source (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) supplies the Move handler. Neither file installs the migration's pending-only transition index. Signed case 71's one-window assertion therefore leaves index enforcement unverified.
+
+### Existing pending windows block fresh Move
+
+Both the reaction-window migration (`fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) and archived turnflow fixture (`a68db51080e97da134b1985fb2a14b03323ad94d`) reject a fresh Move when the mover already has a pending window in the encounter. This check precedes the step-specific lookup, so the earlier lookup comparison does not establish reuse on a fresh request with a pre-existing pending window. Signed verification of the fresh-request rejection remains open.

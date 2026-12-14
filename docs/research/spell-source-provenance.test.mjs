@@ -2013,3 +2013,16 @@ test('historical signed turnflow fixture uses an ID primary key without the migr
     assert.doesNotMatch(source, /create\s+unique\s+index[^;]+on\s+public\.encounter_reaction_windows\b/i);
   }
 });
+
+test('both archived Move bodies reject an existing mover window before step lookup', () => {
+  for (const path of [
+    '../../sql/20260727_10_reaction_opportunity_windows.sql',
+    '../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql',
+  ]) {
+    const source = readFileSync(new URL(path, import.meta.url), 'utf8');
+    const gate = source.match(/if exists\(select 1 from public\.encounter_reaction_windows w where w\.encounter_id=v_encounter\.id and w\.mover_participant_id=v_participant\.id and w\.status='pending'\) then raise exception 'Resolve the pending reaction before continuing movement'; end if;/);
+    assert.ok(gate, path);
+    const lookup = source.indexOf('select id into v_window_id from public.encounter_reaction_windows');
+    assert.ok(lookup > gate.index + gate[0].length, path);
+  }
+});

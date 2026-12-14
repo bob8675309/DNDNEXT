@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C pending Move gate.** Both archived Move bodies reject an existing pending mover window before step lookup. Next, check the signed fixture for a fresh Move denial while a window is pending.
+
 > **December 14, 2026 | Agent C signed fixture uniqueness.** The guarded fixture creates its own table with an ID primary key. Next, compare the archived migration and fixture Move handlers’ checks before pending-window lookup.
 
 > **December 14, 2026 | Agent C pending-window uniqueness.** The migration index and archived Move lookup match. Next, check whether the historical signed fixture installs the same index.

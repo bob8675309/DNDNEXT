@@ -1397,3 +1397,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `5739253c6551cf55e391b644514ee2d165266fbe`. Prior docs, preservation, and source contract passed in runs 49247611622, 49247611487, and 49247611588.
 - Checked the inline table and included handler. Node.js v22.23.5 passed 142 offline tests. Signed enforcement of the migration index remains open.
 - Next, compare the archived migration and fixture Move handlers’ checks before pending-window lookup.
+
+## December 14, 2026 | Agent C pending Move gate
+
+- Started at `210dc103bf99280a48fb0899737d56b164533070`. Prior docs, preservation, and source contract passed in runs 49256778418, 49256778435, and 49256778417.
+- Compared the mover-wide gate and its position before lookup. Node.js v22.23.5 passed 143 offline tests. Signed fresh-request denial remains open.
+- Next, check the signed fixture for a fresh Move denial while a window is pending.
