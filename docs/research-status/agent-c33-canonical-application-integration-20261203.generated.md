@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `57d25783db466c8a7722a5afcca8f6bd0ea639eb` |
+| Exact source commit represented by this archive snapshot | `822fd058295f0527d7cb46edf64627fb15025ef0` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Mount exact combined G2 player listing behind explicit local research gate |
-| Files changed relative to main | 174 (146 non-docs; 28 docs) |
-| Last source commit | 9 files (6 non-docs; 3 authored docs) |
+| Last source commit title | Preserve historical G2 wrapper and validate checked-in runner pins before database boot |
+| Files changed relative to main | 175 (147 non-docs; 28 docs) |
+| Last source commit | 7 files (4 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,14 +18,12 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-checked-in-g2.yml`
-- `components/C33CombinedPlayerProfileCandidate.js`
-- `components/PlayerCharacterProfilePanel.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
+- `scripts/integration/c33/legacy-profile-sources/components/PlayerCharacterProfilePanel.js`
 - `scripts/integration/c33/prepare_checked_in_g2.mjs`
 - `scripts/integration/c33/test_checked_in_g2_source.mjs`
-- `utils/c33G2ProfileListingCandidate.js`
 
 ## Research-branch change inventory versus main
 
@@ -79,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 - `docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md`
 - `docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md`
-- … 124 more
+- … 125 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
