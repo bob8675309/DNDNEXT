@@ -1379,3 +1379,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `f0d35dd210be5916a53cdaac373890d488396aed`. Prior docs, preservation, and source contract passed in runs 49221418763, 49221418839, and 49221418824.
 - Pinned the matching transition fields and the resolved or cancelled skip before pending lookup. Node.js v22.23.5 passed 139 offline tests. Signed cancelled-window behavior remains open.
 - Next, trace the fixture source that sets reaction window status to cancelled.
+
+## December 14, 2026 | Agent C reaction cancellation custody
+
+- Started at `b5d449b774452e30e9018b98cbc13b798611df03`. Prior docs, preservation, and source contract passed in runs 49229605105, 49229605108, and 49229605106.
+- Pinned the allowed cancellation state and the explicit resolution writes. Node.js v22.23.5 passed 140 offline tests. Cancellation authority remains open.
+- Next, compare the pending-window uniqueness index with the archived Move lookup.

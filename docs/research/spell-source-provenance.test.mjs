@@ -1978,3 +1978,13 @@ test('archived Move matches the same transition for pending reuse and resolved o
     'w.from_r=v_prev_r', 'w.to_q=v_q', 'w.to_r=v_r',
   ]);
 });
+
+test('archived reaction window creation defaults to pending and the resolver writes resolved', () => {
+  const migration = readFileSync(new URL('../../sql/20260727_10_reaction_opportunity_windows.sql', import.meta.url), 'utf8');
+  const fixture = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_live_pg17.sql', import.meta.url), 'utf8');
+  assert.match(migration, /status text not null default 'pending' check \(status in \('pending','resolved','cancelled'\)\)/);
+  for (const source of [migration, fixture]) {
+    const statusWrites = [...source.matchAll(/update public\.encounter_reaction_windows set status='([^']+)'/gi)];
+    assert.deepEqual(statusWrites.map(match => match[1]), ['resolved']);
+  }
+});

@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C reaction cancellation custody.** The migration permits cancelled, and the reviewed resolvers write resolved. Next, compare the migration pending-window uniqueness index with the archived Move lookup.
+
 > **December 14, 2026 | Agent C Move window predicates.** The archived status checks use the same transition fields. Next, trace the fixture source that sets reaction window status to cancelled.
 
 > **December 14, 2026 | Agent C Move window identity.** The archived Move response stores the selected or inserted window ID. Next, compare the pending lookup and resolved-window skip predicates.

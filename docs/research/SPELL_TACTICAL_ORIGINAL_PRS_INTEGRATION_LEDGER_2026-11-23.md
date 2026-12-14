@@ -706,3 +706,7 @@ The archived Move handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) sele
 ### Move reaction window status predicates
 
 The archived Move blob `a68db51080e97da134b1985fb2a14b03323ad94d` uses the same encounter, mover, reactor, round, turn, and origin and destination hexes for both lookups. A matching resolved or cancelled window skips that reactor before pending lookup. Signed case 74 resumes the blocked step after Pass. A separate signed cancelled-window control remains open.
+
+### Reaction window cancellation authority
+
+The reaction-window migration (blob `fe8f812d0a8f3bb11b9dfc22a239a2e2124aa18b`) allows cancelled and defaults new windows to pending. Its resolver and the archived turnflow fixture (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) explicitly update status to resolved. The reviewed sources establish how Move handles an existing cancelled row. They leave the writer responsible for creating that state and its signed runtime behavior open.
