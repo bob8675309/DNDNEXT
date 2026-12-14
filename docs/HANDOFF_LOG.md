@@ -1349,3 +1349,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `52c9ff086d079f7ee5f9afd8f28321252f7179f3`. Prior docs, preservation, and source contract passed in runs 49187475533, 49187475483, and 49187475492.
 - Crosswalked both ledger writes and the returned payload. Signed comparison of both stored payloads remains open. Node.js v22.23.5 passed 134 offline tests. Exact-head CI is pending at commit time.
 - Next, inspect whether the signed End Turn fixture checks both ledger rows after a failed fresh request.
+
+## December 14, 2026 | Agent C failed End Turn coverage
+
+- Started at `9bf19bc85412f43deaa56caca8592ae1583b40cb`. Prior docs, preservation, and source contract passed in runs 49193477950, 49193478024, and 49193477955.
+- Distinguished the successful End Turn row count from the separate anonymous denial. Signed rollback of both ledgers after an admitted handler failure remains open. Node.js v22.23.5 passed 135 offline tests. Exact-head CI is pending at commit time.
+- Next, trace pending-reaction rejection relative to the original End Turn request insert.

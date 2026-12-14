@@ -1903,3 +1903,22 @@ test('fresh guarded End Turn stores the original handler result under the same r
   assert.match(handler[1], /v_result:=jsonb_build_object\('requestId',p_request_id,'nextParticipantId',v_next_id,[^;]+\);\s*update public\.encounter_command_requests set result=v_result where request_id=p_request_id;\s*return v_result;/);
   assert.match(wrapper[1], /v_result:=public\.encounter_end_turn_v1\(p_participant_id,p_request_id\);\s*UPDATE private\.p13_guarded_commands SET result=v_result WHERE request_id=p_request_id;\s*RETURN v_result;/);
 });
+
+test('historical End Turn ledger assertions belong to the successful handoff race', () => {
+  const script = readFileSync(new URL('../../scripts/test_p1_3_turn_move_reaction_local_jwt.mjs', import.meta.url), 'utf8');
+  const raceStart = script.indexOf('const [raceMove,raceEnd]=');
+  const raceEnd = script.indexOf('console.log("PASS 78:', raceStart);
+  assert.ok(raceStart >= 0 && raceEnd > raceStart, 'expected the signed End Turn and Move race');
+  const race = script.slice(raceStart, raceEnd);
+  assert.match(race, /end\(mover.who,raceActor,randomUUID\(\)\)\s*\]\);\s*assert\.ifError\(raceEnd\.error\);/);
+  assert.ok(race.includes(`assert.equal(number("SELECT count(*) FROM public.encounter_command_requests WHERE encounter_id='"+prior+"' AND command_type='end_turn'"),1);`));
+  assert.doesNotMatch(race, /p13_guarded_commands/);
+
+  const probeStart = script.indexOf('const probes=[');
+  const probeEnd = script.indexOf('console.log("PASS 81:', probeStart);
+  assert.ok(probeStart > raceEnd && probeEnd > probeStart, 'expected the separate anonymous denial');
+  const probes = script.slice(probeStart, probeEnd);
+  assert.match(probes, /await end\(anon,id\(1040\),randomUUID\(\)\),/);
+  assert.match(probes, /assert\.equal\(probe\.error\.code,"42501"\);/);
+  assert.doesNotMatch(probes, /encounter_command_requests|p13_guarded_commands/);
+});

@@ -686,3 +686,7 @@ The signed case 75 script calls `p13_candidate_end_turn_v1` in the guarded fixtu
 ### Fresh End Turn result persistence
 
 The guard (blob `8c4fc561b79910de0c9335e9f09bda999a7fee3c`) inserts a guarded request before dispatch. The original handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) registers the same request ID, writes the handoff result to the original command row and returns it. The wrapper (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`) stores the returned result in the guarded row under that ID. The offline crosswalk checks this data flow. Signed case 75 checks response equality on replay. A direct signed comparison of both stored payloads remains open.
+
+### Failed fresh End Turn ledger coverage
+
+In signed script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`, case 78 checks one original End Turn row after the End Turn succeeds in its race with Move. Case 81 checks a fresh anonymous End Turn denial and SQLSTATE `42501` without inspecting either ledger. Case 76 exercises a cached request, and case 80's guarded-row assertion belongs to Reaction Pass. The offline check pins the successful End Turn row count and its distinction from the anonymous denial. Signed rollback of both ledgers after an admitted fresh End Turn reaches a handler error remains open.
