@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `9bf19bc85412f43deaa56caca8592ae1583b40cb` |
+| Exact source commit represented by this archive snapshot | `d3d197ace84a5323ebd5a0fb4b9c9a06fcb10b3c` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): crosswalk fresh end-turn ledger writes |
+| Last source commit title | test(spell): bound failed end-turn ledger evidence |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
