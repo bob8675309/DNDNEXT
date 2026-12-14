@@ -1,3 +1,9 @@
+## 2026-12-14 Central — Agent B Cloud, relocated dependency mode
+
+A mode-only change invalidates the relocated pin despite matching blob bytes and leaves both incoming edges unresolved. Refreshing the mode verifies the inventory. Full signed validation remains the fallback with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to check whether dependency evidence distinguishes a relocated regular file from a Git symlink.
+
 ## 2026-12-14 Central — Agent B Cloud, stale destination blob after relocation
 
 Both incoming edges point to the relocated dependency, but a stale blob pin invalidates the destination and leaves both edges unresolved. The classifier retains full signed validation with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.

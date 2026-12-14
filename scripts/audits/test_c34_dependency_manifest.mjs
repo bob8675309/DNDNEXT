@@ -649,6 +649,36 @@ try {
     ...relocatedEvent, dependencyEvidence: { ...staleDestination, closureProven: true },
   }), fullDecision);
   console.log('Relocation with updated edges still rejects a stale destination blob');
+  git(['read-tree', relocatedMergeTree]);
+  const relocatedExecutableMode = '100755';
+  assert.equal(relocatedPin.mode, '100644');
+  git(['update-index', '--index-info'], relocatedExecutableMode + ' ' + relocatedPin.blob + '\t' + relocatedPath + '\n');
+  const relocatedExecutableTree = git(['write-tree']).trim();
+  git(['read-tree', changedTree]);
+  assert.equal(git(['rev-parse', relocatedExecutableTree + ':' + relocatedPath]).trim(), relocatedPin.blob);
+  const relocatedExecutableCommit = git([
+    'commit-tree', relocatedExecutableTree, '-p', relocatedMergeCommit,
+  ], 'change only the relocated dependency mode\n').trim();
+  const relocatedExecutableInput = {
+    ...partialRelocation, commit: relocatedExecutableCommit, tree: relocatedExecutableTree,
+  };
+  const fixedSecondParent = { ...secondParent, edges: [relocatedPath] };
+  const staleMode = readDependencyEvidence({
+    ...relocatedExecutableInput, records: [updatedRoot, fixedSecondParent, relocatedPin],
+  });
+  assert.equal(staleMode.inventoryValid, false);
+  assert.deepEqual(staleMode.issues, staleDestination.issues);
+  const refreshedMode = readDependencyEvidence({
+    ...relocatedExecutableInput, records: [updatedRoot, fixedSecondParent, { ...relocatedPin, mode: relocatedExecutableMode }],
+  });
+  assert.equal(refreshedMode.inventoryValid, true);
+  assert.equal(refreshedMode.bypassAuthorized, false);
+  assert.deepEqual(classify({
+    ...relocatedEvent, head: relocatedExecutableCommit, headTree: relocatedExecutableTree,
+    dependencyEvidence: { ...staleMode, closureProven: true },
+  }), fullDecision);
+  console.log('Relocated dependency executable bit invalidates a pin with identical blob bytes');
+
 
 
 
