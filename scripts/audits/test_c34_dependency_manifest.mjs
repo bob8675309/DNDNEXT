@@ -727,6 +727,18 @@ try {
     ...relocatedEvent, head: restoredFileCommit, dependencyEvidence: restoredFileEvidence,
   }), fullDecision);
   console.log('Restoring the relocated regular file resolves both incoming edges');
+  assert.notEqual(restoredFileCommit, relocatedMergeCommit);
+  assert.equal(completeRelocation.commit, relocatedMergeCommit);
+  assert.equal(completeRelocation.tree, restoredFileEvidence.tree);
+  const restoredFileEvent = { ...relocatedEvent, head: restoredFileCommit };
+  assert.deepEqual(classify({
+    ...restoredFileEvent, dependencyEvidence: { ...completeRelocation, closureProven: true },
+  }), fullDecision);
+  assert.deepEqual(classify({
+    ...restoredFileEvent, dependencyEvidence: { ...restoredFileEvidence, closureProven: true },
+  }), { ...fullDecision, sourceOnlyCandidate: true });
+  console.log('Restored tree rejects evidence from original regular-file commit');
+
 
 
 
