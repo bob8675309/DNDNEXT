@@ -2962,3 +2962,11 @@ The original and restored regular-file commits share a tree ID. The classifier r
 Next bounded task is to test replay of restored evidence against the original event in the reverse direction.
 
 Base 6f65933981e98af149bc1cec398ab7978f4076a4.
+
+## 2026-12-14 Central — Agent B Cloud, reverse evidence replay
+
+The original event rejects dependency evidence from the later restoration commit even though their tree IDs match. Evidence bound to the original commit qualifies only under the synthetic closure control. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to consolidate the forward and reverse checks into one fixture matrix while preserving both matching-commit controls.
+
+Base 45f2f7f5eb7eca7e91817eb42a8356703901dfc1.

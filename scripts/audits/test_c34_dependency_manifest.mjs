@@ -738,6 +738,14 @@ try {
     ...restoredFileEvent, dependencyEvidence: { ...restoredFileEvidence, closureProven: true },
   }), { ...fullDecision, sourceOnlyCandidate: true });
   console.log('Restored tree rejects evidence from original regular-file commit');
+  assert.deepEqual(classify({
+    ...relocatedEvent, dependencyEvidence: { ...restoredFileEvidence, closureProven: true },
+  }), fullDecision);
+  assert.deepEqual(classify({
+    ...relocatedEvent, dependencyEvidence: { ...completeRelocation, closureProven: true },
+  }), { ...fullDecision, sourceOnlyCandidate: true });
+  console.log('Original event rejects evidence from the later restoration commit');
+
 
 
 
