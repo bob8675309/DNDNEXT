@@ -2882,3 +2882,11 @@ Resolving the synthetic documentation conflict produces a new merge commit and t
 Next bounded task is to test a merge resolution that also alters a pinned dependency, so rebinding alone cannot repair the stale blob pin.
 
 Base 5ee9490e17f41ca34915364bbed6275e3d999dd2.
+
+## 2026-12-14 Central — Agent B Cloud, stale dependency pin after conflict resolution
+
+A synthetic documentation conflict resolution also updates a pinned dependency. Rebinding to the new commit and tree preserves stale-pin and missing-edge diagnostics. Updating the blob pin verifies the inventory. Both classifier cases retain full signed validation with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a conflict resolution that removes a pinned path while preserving identical bytes at another path.
+
+Base 0fc3fca3bfcb19281be6b147dd26f939f2fa8334.

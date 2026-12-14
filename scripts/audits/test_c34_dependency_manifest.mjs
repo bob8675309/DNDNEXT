@@ -548,6 +548,31 @@ try {
     ...resolvedDocsEvent, dependencyEvidence: { ...resolvedDocsEvidence, closureProven: true },
   }), { ...fullDecision, sourceOnlyCandidate: true });
   console.log('Resolved docs conflict required rebinding unchanged pins to the new merge revision');
+  git(['read-tree', resolvedDocsTree]);
+  git(['update-index', '--index-info'],
+    changedRecord.mode + ' ' + changedBlob + '\t' + changedRecord.path + '\n');
+  const resolvedDependencyTree = git(['write-tree']).trim();
+  git(['read-tree', changedTree]);
+  const resolvedDependencyCommit = git([
+    'commit-tree', resolvedDependencyTree, '-p', baseDocsCommit, '-p', currentDocsRevision.commit,
+  ], 'resolve docs and edit the pinned dependency\n').trim();
+  const resolutionInput = { ...evidence, commit: resolvedDependencyCommit, tree: resolvedDependencyTree };
+  const staleResolution = readDependencyEvidence(resolutionInput);
+  assert.equal(staleResolution.commit, resolvedDependencyCommit);
+  assert.equal(staleResolution.tree, resolvedDependencyTree);
+  assert.equal(staleResolution.inventoryValid, false);
+  assert.deepEqual(staleResolution.issues, staleBlobEvidence.issues);
+  const refreshedResolution = readDependencyEvidence({ ...resolutionInput, records: refreshedMergeRecords });
+  assert.equal(refreshedResolution.inventoryValid, true);
+  assert.deepEqual(refreshedResolution.nodes, refreshedMergeRecords);
+  assert.equal(refreshedResolution.bypassAuthorized, false);
+  const resolutionEvent = { ...currentDocsEvent, head: resolvedDependencyCommit, headTree: resolvedDependencyTree };
+  assert.deepEqual(classify({
+    ...resolutionEvent, dependencyEvidence: { ...staleResolution, closureProven: true },
+  }), fullDecision);
+  assert.deepEqual(classify({ ...resolutionEvent, dependencyEvidence: refreshedResolution }), fullDecision);
+  console.log('Resolved merge with changed dependency rejected stale pin and verified refreshed inventory');
+
 
 
 

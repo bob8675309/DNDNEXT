@@ -1,3 +1,9 @@
+## 2026-12-14 Central — Agent B Cloud, stale dependency pin after conflict resolution
+
+A synthetic documentation conflict resolution also updates a pinned dependency. Rebinding to the new commit and tree preserves stale-pin and missing-edge diagnostics. Updating the blob pin verifies the inventory. Both classifier cases retain full signed validation with `bypassAuthorized=false`. The exact 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to test a conflict resolution that removes a pinned path while preserving identical bytes at another path.
+
 ## 2026-12-13 Central — Agent B Cloud, dependency evidence after conflict resolution
 
 Resolving the synthetic documentation conflict produces a new merge commit and tree with the same dependency records. The classifier rejects evidence bound to the earlier head even with a synthetic closure claim. Rebound evidence verifies at the merge revision and retains full signed validation with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.
