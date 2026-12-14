@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/spell-tactical-preservation-independent-20261123` |
-| Exact source commit represented by this archive snapshot | `fd84c40493f5a3f2e27e76c295137889a9ee9a76` |
+| Exact source commit represented by this archive snapshot | `490ec771dd0819642ec87bb8c27776566f91d6ff` |
 | Compared with | `bb3939eeb9a38cf416996a1dca3b196b156b2915` (main comparison base) |
-| Last source commit title | test(spell): preserve archived partial Move spend |
+| Last source commit title | test(spell): pin archived partial Move flag |
 | Files changed relative to main | 5 (1 non-docs; 4 docs) |
 | Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
