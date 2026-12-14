@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `6f65933981e98af149bc1cec398ab7978f4076a4` |
+| Exact source commit represented by this archive snapshot | `45f2f7f5eb7eca7e91817eb42a8356703901dfc1` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): verify dependency edges after restoring regular file |
+| Last source commit title | test(ci): reject stale evidence when a dependency tree is restored |
 | Files changed relative to main | 342 (266 non-docs; 76 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
