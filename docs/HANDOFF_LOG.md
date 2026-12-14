@@ -2946,3 +2946,11 @@ Declaring the relocated symlink's exact Git mode and blob ID still rejects the r
 Next bounded task is to verify that restoring a regular file at the destination repairs both incoming edges.
 
 Base 604b572127713c3f3416299dfcaaef21f034762e.
+
+## 2026-12-14 Central — Agent B Cloud, restored regular dependency
+
+A new fixture commit restores the regular file after the symlink revision. Both incoming edges resolve with verified pins, and full signed validation remains the fallback with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that the restored tree does not allow reuse of evidence bound to the original regular-file commit.
+
+Base 8937612e82d8dcb9839ee5118f66e0a35eead28b.

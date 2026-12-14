@@ -712,6 +712,22 @@ try {
     dependencyEvidence: { ...declaredSymlink, closureProven: true },
   }), fullDecision);
   console.log('Explicit symlink mode leaves both relocated dependency edges unresolved');
+  const restoredFileCommit = git([
+    'commit-tree', relocatedMergeTree, '-p', relocatedSymlinkCommit,
+  ], 'restore relocated regular file\n').trim();
+  const restoredFileEvidence = readDependencyEvidence({
+    ...partialRelocation, commit: restoredFileCommit, tree: relocatedMergeTree,
+    records: [updatedRoot, fixedSecondParent, relocatedPin],
+  });
+  assert.equal(restoredFileEvidence.inventoryValid, true);
+  assert.deepEqual(restoredFileEvidence.issues, []);
+  assert.deepEqual(restoredFileEvidence.nodes, [updatedRoot, fixedSecondParent, relocatedPin]);
+  assert.equal(restoredFileEvidence.bypassAuthorized, false);
+  assert.deepEqual(classify({
+    ...relocatedEvent, head: restoredFileCommit, dependencyEvidence: restoredFileEvidence,
+  }), fullDecision);
+  console.log('Restoring the relocated regular file resolves both incoming edges');
+
 
 
 

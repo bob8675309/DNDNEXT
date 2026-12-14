@@ -1,3 +1,9 @@
+## 2026-12-14 Central — Agent B Cloud, restored regular dependency
+
+A new fixture commit restores the regular file after the symlink revision. Both incoming edges resolve with verified pins, and full signed validation remains the fallback with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
+
+Next bounded task is to verify that the restored tree does not allow reuse of evidence bound to the original regular-file commit.
+
 ## 2026-12-14 Central — Agent B Cloud, explicitly declared symlink
 
 Declaring the relocated symlink's exact Git mode and blob ID still rejects the record. Both incoming edges remain unresolved and full signed validation remains the fallback with `bypassAuthorized=false`. The 2,392-file comparison and four-command census trace passed. Runtime closure and required-status policy (HTTP 403) remain unresolved.
