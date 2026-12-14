@@ -1874,3 +1874,18 @@ test('historical signed End Turn case 75 asserts final-count expiry while Phase 
   assert.doesNotMatch(replayChecks, /condition_expired|effect_expired|encounter_timed_effects/);
   assert.match(receipt, /current turn end decrements 2→1, and the end of the caster's next turn expires it/);
 });
+
+test('signed End Turn uses a wrapper that returns cached results before calling the original handler', () => {
+  const fixture = readFileSync(new URL('../../scripts/fixtures/p1_3_turn_move_reaction_guarded_pg17.sql', import.meta.url));
+  const blob = createHash('sha1').update('blob ' + fixture.length + '\0').update(fixture).digest('hex');
+  assert.equal(blob, 'cf7914e95a1b9b36243689426c86cfb4fc12e7bd');
+  const script = readFileSync(new URL('../../scripts/test_p1_3_turn_move_reaction_local_jwt.mjs', import.meta.url), 'utf8');
+  assert.match(script, /const end=\(who,actor,request\)=>who.rpc\("p13_candidate_end_turn_v1",\{/);
+
+  const wrapper = fixture.toString('utf8').match(/FUNCTION public\.p13_candidate_end_turn_v1\([\s\S]*?AS \$endturn\$([\s\S]*?)END \$endturn\$/);
+  assert.ok(wrapper, 'expected the guarded End Turn wrapper');
+  const replay = wrapper[1].match(/v_guard:=private\.p13_guard_enter_v1\(\s*p_request_id,p_participant_id,NULL,'end_turn',v_intent\);\s*IF v_guard->>'kind'='replay' THEN[\s\S]*?RETURN v_guard->'result';\s*END IF;/);
+  assert.ok(replay, 'expected the wrapper to return the cached guard result');
+  assert.doesNotMatch(replay[0], /encounter_end_turn_v1\(/);
+  assert.match(wrapper[1].slice(replay.index + replay[0].length), /v_result:=public\.encounter_end_turn_v1\(p_participant_id,p_request_id\);\s*UPDATE private\.p13_guarded_commands SET result=v_result WHERE request_id=p_request_id;\s*RETURN v_result;/);
+});

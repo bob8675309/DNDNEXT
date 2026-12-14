@@ -1337,3 +1337,9 @@ After exact original source HEAD `b1b6a5179aee3bb27a0bf534c3e001b4222ba642` succ
 - Started at `8a3b322f857ec8c31238bf5c21737b96533dd6c5`. Prior docs, preservation, and source contract passed in runs 49174905649, 49174905668, and 49174905667.
 - Pinned the signed pre-replay event count and replay response assertion. Verified the archived early return precedes both expiry modes. Signed post-replay event cardinality and counters remain open. Node.js v22.23.5 passed 132 offline tests. Exact-head CI is pending at commit time.
 - Next, trace the signed guarded End Turn wrapper’s cached return relative to its original handler call.
+
+## December 14, 2026 | Agent C guarded End Turn replay
+
+- Started at `2efd43d3567bec40b676c4be7d093fe663cc837f`. Prior docs, preservation, and source contract passed in runs 49180901673, 49180901674, and 49180901640.
+- Pinned the signed wrapper and verified cached return before the original handler call. Signed post-replay expiry event cardinality and duration remain open. Node.js v22.23.5 passed 133 offline tests. Exact-head CI is pending at commit time.
+- Next, trace where the fresh result is persisted relative to the original command ledger.

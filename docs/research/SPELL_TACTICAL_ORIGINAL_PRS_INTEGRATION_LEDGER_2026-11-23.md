@@ -678,3 +678,7 @@ The #317 signed End Turn case 75 (script blob `a3cef4efadf826c765c8032497e7953e5
 ### Expiry event count before and after End Turn replay
 
 Signed case 75 (script blob `a3cef4efadf826c765c8032497e7953e50dfebe5`) counts two combined condition/effect expiry events after its first End Turn. It then repeats the same request ID and checks response equality. It does not query expiry events or timed-effect rows again after replay. The archived handler (blob `a68db51080e97da134b1985fb2a14b03323ad94d`) returns the stored result before both target-turn-end and source-turn-end processing. The offline check preserves the assertion order and the early return. Signed post-replay event cardinality and remaining duration are still unverified.
+
+### Guarded End Turn replay and original handler
+
+The signed case 75 script calls `p13_candidate_end_turn_v1` in the guarded fixture (blob `cf7914e95a1b9b36243689426c86cfb4fc12e7bd`). The wrapper returns the cached guard result on an accepted replay before invoking the original End Turn handler. A fresh execution invokes that handler and stores its result in the guarded command row. This source check closes the wrapper-to-handler trace. Case 75's signed response equality leaves post-replay expiry event cardinality and duration unverified.

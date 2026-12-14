@@ -1,3 +1,5 @@
+> **December 14, 2026 | Agent C guarded End Turn replay.** An accepted replay returns through the wrapper before the original handler call. Next, trace where the fresh result is persisted relative to the original command ledger.
+
 > **December 13, 2026 | Agent C End Turn replay coverage.** Case 75 counts expiry events before replay and compares responses afterward. Next, trace where the signed guarded End Turn wrapper returns a cached result relative to its original handler call.
 
 > **December 13, 2026 | Agent C signed End Turn counter coverage.** Case 75 checks final-count expiry. The separate Phase 1Q rollback receipt records a source-turn survivor. Next, inspect whether case 75 rechecks expiry event cardinality after replay.
