@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a588f5e354a6d2f80472d1f532925ed214808223` |
+| Exact source commit represented by this archive snapshot | `09b50b4a805ad0f56cfa4dd773d40902d167d42c` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Mount bounded shared Profile preview through real Inventory modal and preserve canonical host |
+| Last source commit title | Cover isolated Inventory Profile edits in signed C33 push checks and record host parity boundaries |
 | Files changed relative to main | 189 (159 non-docs; 30 docs) |
-| Last source commit | 13 files (10 non-docs; 3 authored docs) |
+| Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,18 +18,10 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `components/C33CombinedScopedNpc.jsx`
-- `components/C33InventoryProfileConsumer.jsx`
-- `components/GlobalNpcProfileOverlay.js`
-- `components/character/C33CombinedInteractionCandidate.jsx`
+- `.github/workflows/validate-c33-checked-in-shared-scope.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md`
-- `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
-- `scripts/integration/c33/derive_inventory_shared_consumer.mjs`
-- `scripts/integration/c33/legacy-profile-sources/components/GlobalNpcProfileOverlay.js`
-- `scripts/integration/c33/prepare_checked_in_shared_scope.mjs`
-- `utils/c33InventorySharedProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
