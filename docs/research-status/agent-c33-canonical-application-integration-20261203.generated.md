@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `83b9036ab48028aedf8bb88e0e3fe2cd8c66d927` |
+| Exact source commit represented by this archive snapshot | `44f2e8d1b7c7382a9b0b1e64ad5f5796bb7d03f8` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | test(c33): mount scoped read-only Class projection in source-complete signed lane |
+| Last source commit title | test(c33): census disposable Inventory Class composition prerequisites |
 | Files changed relative to main | 199 (165 non-docs; 34 docs) |
-| Last source commit | 9 files (5 non-docs; 4 authored docs) |
+| Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,15 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `components/C33ReadOnlyClassView.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md`
 - `docs/research/C33_SCOPED_CLASS_PROJECTION_2026-12-14.md`
-- `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
-- `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
-- `scripts/integration/c33-canonical/test-scoped-class-projection.mjs`
-- `utils/c33ScopedClassProjection.mjs`
+- `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
 
 ## Research-branch change inventory versus main
 
