@@ -13,6 +13,14 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
  assert.ok(initialQty>0&&initialWallet>=3);
  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:1440,height:980},reducedMotion:"reduce"});
  const page=await context.newPage(),raw=[],mutations=[],errors=[];
+ // Single route owner: do not remove a competing page route during delivery.
+ let editorDelay=null;
+ const bounded=async(promise,label,ms=30000)=>{
+  let timer;
+  try{return await Promise.race([promise,new Promise((_,reject)=>{
+   timer=setTimeout(()=>reject(Error(label)),ms);
+  })]);}finally{clearTimeout(timer);}
+ };
  await page.addInitScript(()=>{
   const create=URL.createObjectURL.bind(URL);
   window.__c33InventoryPdfBlobs=[];
@@ -28,6 +36,24 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
    if(url.pathname==="/rest/v1/rpc/record_site_visit_v1")return route.abort();
    if(!["GET","HEAD","OPTIONS"].includes(method)&&/^\/rest\/v1\/(character_stock|inventory_items|player_wallets|characters|character_sheets|character_backstory_secrets)$/.test(url.pathname))raw.push([method,url.pathname]);
    if(method==="POST"&&/\/rpc\/(buy_from_merchant|c34_t46_manage_.*|set_character_inventory_equipment_v1|transfer_inventory_item_v1|update_character_sheet_action_state_v1)$/.test(url.pathname))mutations.push(url.pathname);
+   if(editorDelay && method==="POST" &&
+      url.pathname==="/rest/v1/rpc/get_character_editor_narrative_v1" &&
+      request.postDataJSON()?.p_character_id===editorDelay.characterId){
+    const delay=editorDelay;
+    editorDelay=null; // Claim exactly one signed request before awaiting.
+    try{
+     const response=await route.fetch({maxRedirects:0,maxRetries:0});
+     delay.received.resolve({status:response.status()});
+     await delay.release.promise;
+     await route.fulfill({response});
+     delay.finished.resolve({ok:true});
+    }catch(error){
+     // Report failure through the awaited test, not an unhandled callback.
+     delay.received.resolve({error});
+     delay.finished.resolve({error});
+    }
+    return;
+   }
    return route.continue();
   }
   if(url.origin===next||url.origin==="ws://127.0.0.1:3179")return route.continue();
@@ -325,31 +351,33 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
    // Positive control for the readiness race: delay the actual signed
    // editor RPC after the canonical mount, leaving numeric effects free
    // to finish. Never replace the response or relax a server guard.
-   const editorRoute=origin+"/rest/v1/rpc/get_character_editor_narrative_v1";
-   let received,release;
-   const reached=new Promise(resolve=>received=resolve);
-   const held=new Promise(resolve=>release=resolve);
-   const delayEditor=async route=>{
-    const response=await route.fetch({maxRedirects:0,maxRetries:0});
-    received(response.status());
-    await held;
-    await route.fulfill({response});
-   };
+   const delay={characterId:seller,received:Promise.withResolvers(),release:Promise.withResolvers(),finished:Promise.withResolvers()};
+   let armed=false;
    try{
     await reopen(async()=>{
      await canonical.getByRole("region",{name:"Editor narrative",exact:true}).getByText(editorText,{exact:true}).waitFor();
      await openSheet(canonical);await confirmAc(canonical,20);
-     await page.route(editorRoute,delayEditor,{times:1});
+     assert.equal(editorDelay,null,"No other held editor response");
+     editorDelay=delay;armed=true;
     });
     await openSheet(preview);await confirmAc(preview,20);
-    assert.equal(await Promise.race([reached,new Promise((_,reject)=>setTimeout(()=>reject(Error("Signed editor read not reached")),30000))]),200);
+    const received=await bounded(delay.received.promise,"Signed editor read not reached");
+    assert.ifError(received.error);assert.equal(received.status,200);
     assert.equal(await print.isDisabled(),true,"Numeric equipment alone must not enable print");
     assert.match(await print.getAttribute("title"),/authorized print data/);
     assert.equal(await count(),0,"Pending editor authorization must allocate no PDF");
    }finally{
-    release();await page.unroute(editorRoute,delayEditor);
+    delay.release.resolve();
+    if(editorDelay===delay)editorDelay=null;
+    else if(armed){
+     // Wait for the original response to be fulfilled before continuing.
+     const received=await bounded(delay.received.promise,"Held editor response was not received");
+     assert.ifError(received.error);
+     const finished=await bounded(delay.finished.promise,"Held editor response was not delivered");
+     assert.ifError(finished.error);assert.equal(finished.ok,true);
+    }
    }
-   console.log("PASS C33INVENTORY-SHARED-PRINT-READINESS: genuine pending editor response keeps print disabled after AC is ready");
+   console.log("PASS C33INVENTORY-SHARED-PRINT-READINESS: genuine pending editor response keeps print disabled after AC is ready; original response delivery completed");
    await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="c33-inventory-shared-preview"] button')].some(b=>b.textContent.trim()==="Print Sheet"&&!b.disabled),null,{timeout:45000});
    const n=await count(),popup=await clickPrint();
    try{
