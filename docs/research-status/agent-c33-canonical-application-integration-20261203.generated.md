@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `e4db8fa6b8dbc903826553912920de63f312f980` |
+| Exact source commit represented by this archive snapshot | `34308f2e37a294c07c69e935536186da806b4dd4` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | feat(c33): preserve per-viewer discovered intel in Inventory preview |
-| Files changed relative to main | 194 (161 non-docs; 33 docs) |
-| Last source commit | 7 files (4 non-docs; 3 authored docs) |
+| Last source commit title | feat(c33): compose guarded equipment effects in Inventory Sheet preview |
+| Files changed relative to main | 196 (163 non-docs; 33 docs) |
+| Last source commit | 11 files (8 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,12 +18,16 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `components/C33CombinedScopedNpc.jsx`
+- `components/C33CombinedScopedSheet.jsx`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md`
 - `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
+- `scripts/integration/c33-canonical/test-shared-equipment-snapshot.mjs`
 - `scripts/integration/c33/derive_inventory_shared_consumer.mjs`
 - `scripts/integration/c33/prepare_checked_in_shared_scope.mjs`
+- `utils/c33InventorySharedProfileCandidate.js`
+- `utils/c33SharedEquipmentSnapshot.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -77,7 +81,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
-- … 144 more
+- … 146 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
