@@ -9,7 +9,8 @@ import CharacterSheetPanel from "./C33CombinedScopedSheet";
 import { c33CommerceCandidate, c33StockWriterCandidate } from "../utils/c33ProfileCandidate";
 import CharacterSheetRollResult from "./CharacterSheetRollResult";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
-import { readC33Profile } from "../utils/c33ManagerWrite";
+import { readC33Profile, CharacterSheetPrintRefusal } from "../utils/c33ManagerWrite";
+import { PRINT_EXPIRED, PRINT_CHANGED, printFingerprint } from "../utils/c33ScopedPrint.mjs";
 import { supabase as inventoryAuthClient } from "../utils/supabaseClient";
 import PortraitPickerModal from "./PortraitPickerModal";
 import EquipmentDiagram, { EQUIPMENT_SLOTS, inferEquipmentSlot } from "./EquipmentDiagram";
@@ -19,35 +20,45 @@ import { buildCharacterSheetFeatures } from "../utils/characterSheetFeatures";
 
 const MerchantPanel = dynamic(() => import("./MerchantPanel"), { ssr: false });
 
-// Inventory preview only. Reuse the canonical signed narrative reader,
-// not the GM dossier or raw character/sheet narrative. The parent remounts
-// this subtree on selected character, account or scope-generation changes.
-function InventoryEditorNarrative({ scope }) {
-  const [rows, setRows] = useState(null);
+// Inventory preview only. Use the same canonical signed reader for the
+// visible narrative and both print authorization checks. Neither a public
+// clue nor raw Sheet narrative can be promoted to the private editor data.
+async function readInventoryEditorRows(scope, current) {
+  const snapshot = await readC33Profile(inventoryAuthClient, scope.actorId, scope.profile.id, current);
+  if (!current() || !snapshot?.capabilities.canEdit || !snapshot.editorNarrative ||
+      snapshot.roleCapabilities.isGameManager || snapshot.dossier ||
+      snapshot.editorNarrative.id !== scope.profile.id ||
+      JSON.stringify(snapshot.sheet) !== JSON.stringify(scope.sheet)) return null;
+  const fresh = await scope.recheck();
+  if (!current() || !fresh || fresh.isAdmin ||
+      fresh.profile?.id !== scope.profile.id || !fresh.sheet ||
+      JSON.stringify(fresh.sheet) !== JSON.stringify(scope.sheet)) return null;
+  const allowed = ["background", "motivation", "quirk", "mannerism", "voice"];
+  return allowed.flatMap(key => typeof snapshot.editorNarrative[key] === "string" &&
+    snapshot.editorNarrative[key] ? [[key, snapshot.editorNarrative[key]]] : []);
+}
+
+// The selected scope generation owns the read, including when Profile is
+// replaced by Sheet. A denied or pending read is not an empty authorization.
+function useInventoryEditorRows(scope, enabled) {
+  const [result, setResult] = useState(null);
   useEffect(() => {
     let active = true;
     const current = () => active && scope.isCurrent() === true;
-    setRows(null);
-    void (async () => {
+    setResult(null);
+    if (enabled) void (async () => {
       try {
-        const snapshot = await readC33Profile(inventoryAuthClient, scope.actorId, scope.profile.id, current);
-        if (!current() || !snapshot?.capabilities.canEdit || !snapshot.editorNarrative ||
-            snapshot.roleCapabilities.isGameManager || snapshot.dossier ||
-            snapshot.editorNarrative.id !== scope.profile.id ||
-            JSON.stringify(snapshot.sheet) !== JSON.stringify(scope.sheet)) return;
-        // Repeat the selected token-bound scope check after canonical read.
-        const fresh = await scope.recheck();
-        if (!current() || !fresh || fresh.isAdmin ||
-            fresh.profile?.id !== scope.profile.id || !fresh.sheet ||
-            JSON.stringify(fresh.sheet) !== JSON.stringify(scope.sheet)) return;
-        const allowed = ["background", "motivation", "quirk", "mannerism", "voice"];
-        setRows(allowed.flatMap(key => typeof snapshot.editorNarrative[key] === "string" &&
-          snapshot.editorNarrative[key] ? [[key, snapshot.editorNarrative[key]]] : []));
-      } catch { /* No private output on a failed or expired read. */ }
+        const rows = await readInventoryEditorRows(scope, current);
+        if (current() && rows !== null) setResult({ scope, rows });
+      } catch { /* Fail closed on an expired or failed read. */ }
     })();
     return () => { active = false; };
-  }, [scope]);
-  if (!scope.isCurrent() || !rows?.length) return null;
+  }, [scope, enabled]);
+  return enabled && result?.scope === scope && scope.isCurrent() ? result.rows : null;
+}
+
+function InventoryEditorNarrative({ rows }) {
+  if (!rows?.length) return null;
   return <section className="npc-card" style={{ gridColumn: "1 / -1" }} aria-label="Editor narrative">
     <h3 className="h6">Editor narrative</h3>
     <dl className="mb-0">{rows.map(([key, value]) => <div key={key}>
@@ -154,6 +165,8 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
   const [revealBusyKey, setRevealBusyKey] = useState("");
 
   const npcId = npc?.id || null;
+  const editorPreview = inventoryPreview && !isAdmin && !!scope.sheet;
+  const editorRows = useInventoryEditorRows(scope, editorPreview);
 
   useEffect(() => {
     const next = normalizePanelView(initialView);
@@ -428,6 +441,23 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
   // Only use the server-authorized public/revealed Profile for non-GMs.
   // An editor's permission to print a sheet must never promote them to GM
   // dossier/secret access. The NPC page passes this print metadata explicitly.
+  const editorPrintNarrative = editorRows === null ? null : Object.fromEntries(editorRows);
+  // The existing Sheet calls authorizePrint before rendering and before
+  // releasing bytes, in addition to its original scope/fingerprint checks.
+  const authorizeEditorPrint = async () => {
+    if (editorRows === null || !scope.isCurrent())
+      throw new CharacterSheetPrintRefusal(PRINT_EXPIRED);
+    let fresh;
+    try {
+      fresh = await readInventoryEditorRows(scope, () => scope.isCurrent() === true);
+    } catch {
+      throw new CharacterSheetPrintRefusal(PRINT_EXPIRED);
+    }
+    if (fresh === null || !scope.isCurrent())
+      throw new CharacterSheetPrintRefusal(PRINT_EXPIRED);
+    if (printFingerprint(fresh) !== printFingerprint(editorRows))
+      throw new CharacterSheetPrintRefusal(PRINT_CHANGED);
+  };
   const printableProfile = {
     name: safeStr(view.name) || "Character",
     kind: ownerType,
@@ -443,6 +473,14 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
     voice: isAdmin ? safeStr(view.voice) : "",
     secret: isAdmin ? safeStr(view.secret) : "",
     portraitUrl: portrait.url || "",
+    ...(editorPreview && editorPrintNarrative !== null ? {
+      backgroundNarrative: editorPrintNarrative.background,
+      motivation: editorPrintNarrative.motivation,
+      quirk: editorPrintNarrative.quirk,
+      mannerism: editorPrintNarrative.mannerism,
+      voice: editorPrintNarrative.voice,
+      secret: "",
+    } : {}),
   };
   const visibleLoreFields = useMemo(() => {
     return PROFILE_REVEAL_KEYS.filter((entry) => {
@@ -777,6 +815,7 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
                   characterName={view.name || "Character"}
                   metaLine={sheetMetaLine}
                   printProfile={printableProfile}
+                  authorizePrint={editorPreview ? authorizeEditorPrint : null}
                   printScope={scope}
                   printSourceProfile={view}
                   inventoryHref=""
@@ -866,7 +905,7 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
           </div>
 
           {renderLoreCard()}
-          {inventoryPreview && !isAdmin && scope.sheet && <InventoryEditorNarrative scope={scope} />}
+          {editorPreview && <InventoryEditorNarrative rows={editorRows} />}
           <CreatorBackstoryPanel key={npcId} characterId={npcId} />
         </div>
       )}

@@ -1,6 +1,8 @@
 // Exercise the real Inventory opener and unchanged global modal using the
 // signed fixture/server from the already accepted shared commerce sequence.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { PDFDocument } from "pdf-lib";
 
 export async function verifyInventorySharedConsumer({browser,next,origin,buyer,gm,seller,sellerName,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints,sql,q}) {
  assert.equal(process.env.NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE,"disposable");
@@ -10,6 +12,14 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
  assert.ok(initialQty>0&&initialWallet>=3);
  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:1440,height:980},reducedMotion:"reduce"});
  const page=await context.newPage(),raw=[],mutations=[],errors=[];
+ await page.addInitScript(()=>{
+  const create=URL.createObjectURL.bind(URL);
+  window.__c33InventoryPdfBlobs=[];
+  URL.createObjectURL=blob=>{
+   if(blob.type==="application/pdf")window.__c33InventoryPdfBlobs.push(blob);
+   return create(blob);
+  };
+ });
  page.on("pageerror",e=>errors.push(e.message));
  await context.route("**/*",async route=>{
   const request=route.request(),url=new URL(request.url()),method=request.method();
@@ -89,6 +99,75 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
    });
    await narrative(preview).getByText(editorText,{exact:true}).waitFor({timeout:30000});
    assert.ok(!(await preview.textContent()).includes(privateText));
+   // Actual PDF content, not merely a successful renderer or a DOM snapshot.
+   const blobCount=()=>page.evaluate(()=>window.__c33InventoryPdfBlobs.length);
+   const print=preview.getByRole("button",{name:"Print Sheet",exact:true});
+   const openSheet=async()=>{
+    await preview.getByRole("button",{name:"Sheet & Rolls",exact:true}).click();
+    await print.waitFor({timeout:45000});
+    await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="c33-inventory-shared-preview"] button')].some(b=>b.textContent.trim()==="Print Sheet"&&!b.disabled),null,{timeout:45000});
+   };
+   const reopen=async()=>{
+    await page.goto(url(seller),{waitUntil:"domcontentloaded"});
+    await activate(sellerName);
+    await narrative(preview).getByText(editorText,{exact:true}).waitFor({timeout:30000});
+   };
+   const clickPrint=async()=>{
+    const pending=page.waitForEvent("popup",{timeout:25000});
+    await print.evaluate(button=>button.click());
+    return pending;
+   };
+   const assertRefused=async (popup,count,message)=>{
+    await preview.getByText(message,{exact:true}).waitFor({timeout:45000});
+    if(!popup.isClosed())await popup.waitForEvent("close",{timeout:45000});
+    assert.equal(await blobCount(),count,"Refused print must emit no new PDF");
+   };
+   await openSheet();
+   const n=await blobCount(),popup=await clickPrint();
+   try{
+    await page.waitForFunction(count=>window.__c33InventoryPdfBlobs.length===count+1,n,{timeout:75000});
+    const bytes=Buffer.from(await page.evaluate(async index=>Array.from(new Uint8Array(await window.__c33InventoryPdfBlobs[index].arrayBuffer())),n));
+    assert.equal((await PDFDocument.load(bytes)).getPageCount(),3);
+    const extracted=execFileSync("pdftotext",["-layout","-","-"],{input:bytes,encoding:"utf8",timeout:30000});
+    assert.ok(extracted.includes(editorText),"Actual PDF must contain the authorized editor narrative");
+    assert.ok(!extracted.includes(privateText),"Actual editor PDF must exclude the GM dossier");
+   }finally{await popup.close().catch(()=>{});}
+   await reopen();await openSheet();
+   // Only the editor narrative changes; public Profile and Sheet do not.
+   const changedText="SHARED_EDITOR_CHANGED";
+   const change=value=>sql("UPDATE public.characters SET background="+q(value)+" WHERE id="+selected);
+   const changedMessage="Character Sheet print data changed. Refresh before printing.";
+   const staleCount=await blobCount();
+   change(changedText);
+   try{await assertRefused(await clickPrint(),staleCount,changedMessage);}
+   finally{change(editorText);}
+   await reopen();await openSheet();
+   // Hold genuine local template bytes after preauthorization and change
+   // only the private narrative before the original second authorization.
+   let captured,release,heldOnce=false;
+   const signal=new Promise(resolve=>captured=resolve),held=new Promise(resolve=>release=resolve);
+   const pattern="**/forms/5E_CharacterSheet_Fillable.pdf";
+   const duringCount=await blobCount();
+   let duringPopup;
+   await page.route(pattern,async route=>{
+    if(heldOnce){await route.continue();return;}
+    heldOnce=true;
+    const response=await route.fetch();
+    assert.equal(response.status(),200,"Local original PDF template");
+    captured();await held;
+    await route.fulfill({response}).catch(()=>{});
+   });
+   try{
+    duringPopup=await clickPrint();
+    await Promise.race([signal,new Promise((_,reject)=>setTimeout(()=>reject(Error("Real PDF template not reached")),35000))]);
+    change(changedText);release();
+    await assertRefused(duringPopup,duringCount,changedMessage);
+   }finally{
+    release();await page.unroute(pattern);change(editorText);
+    if(duringPopup&&!duringPopup.isClosed())await duringPopup.close().catch(()=>{});
+   }
+   console.log("PASS C33INVENTORY-SHARED-EDITOR-PRINT: real three-page PDF includes editor narrative, excludes GM secret; stale and changed-during-render narrative denied with no PDF bytes released");
+   await reopen();
    // Revoke the edit grant with the same signed actor; no re-login or mock.
    sql("UPDATE public.character_permissions SET can_edit=false WHERE character_id="+selected+" AND user_id="+viewer);
    const denied=await read();assert.ifError(denied.error);assert.equal(denied.data,null);
