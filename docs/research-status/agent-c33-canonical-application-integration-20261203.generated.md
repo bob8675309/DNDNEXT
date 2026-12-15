@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `44f2e8d1b7c7382a9b0b1e64ad5f5796bb7d03f8` |
+| Exact source commit represented by this archive snapshot | `3d879a1d057d7451ab707224624ab883960a5d64` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | test(c33): census disposable Inventory Class composition prerequisites |
-| Files changed relative to main | 199 (165 non-docs; 34 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit title | test(c33): compose separate disposable progression read authority |
+| Files changed relative to main | 200 (166 non-docs; 34 docs) |
+| Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,6 +20,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_SCOPED_CLASS_PROJECTION_2026-12-14.md`
+- `scripts/integration/c33-canonical/inventory-class-read-composition.mjs`
 - `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
 
 ## Research-branch change inventory versus main
@@ -74,7 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
-- … 149 more
+- … 150 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
