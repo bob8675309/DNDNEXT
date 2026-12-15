@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9af7268ee25e4fba5bafbfa4a27d7eaa76372022` |
+| Exact source commit represented by this archive snapshot | `5ab953457d468c5dbd71792332aee1ebea8b2093` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | test(c33): witness mounted Inventory dossier disclosure parity |
+| Last source commit title | feat(c33): preserve scoped editor narrative in Inventory preview |
 | Files changed relative to main | 194 (161 non-docs; 33 docs) |
-| Last source commit | 5 files (2 non-docs; 3 authored docs) |
+| Last source commit | 7 files (4 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `components/C33CombinedScopedNpc.jsx`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md`
 - `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
+- `scripts/integration/c33/derive_inventory_shared_consumer.mjs`
 - `scripts/integration/c33/prepare_checked_in_shared_scope.mjs`
 
 ## Research-branch change inventory versus main
