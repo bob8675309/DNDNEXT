@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { PDFDocument } from "pdf-lib";
+import { randomUUID } from "node:crypto";
 
 export async function verifyInventorySharedConsumer({browser,next,origin,buyer,gm,seller,sellerName,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints,sql,q}) {
  assert.equal(process.env.NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE,"disposable");
@@ -279,6 +280,79 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   assert.equal(protectedRows(),before);assert.deepEqual(functionPrints(),functions);
   console.log("PASS C33INVENTORY-SHARED-DISCOVERY: actual canonical and preview per-viewer class, level and XP projection; same-JWT revoke, separately published clue and revoke, other viewer/selection denial and fixture restoration");
  }
+ // Combined equipment mode: exact canonical reader, no legacy numeric
+ // fallback, and actual PDF AC. All fixture writes are local setup/restore.
+ async function verifyEquipmentParity(){
+  const selected=q(seller),viewer=q(buyer.id),armor=randomUUID(),catalog=randomUUID(),legacy=randomUUID();
+  const armorId=q(armor),catalogId=q(catalog),legacyId=q(legacy);
+  const rpc="c33_sheet_equipment_effects_research_v1";
+  const read=()=>buyer.client.rpc(rpc,{p_character_id:seller});
+  const noFixture=()=>sql("SELECT (SELECT background IS NULL FROM public.characters WHERE id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_sheets WHERE character_id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+") AND NOT EXISTS(SELECT 1 FROM public.inventory_items WHERE id IN ("+armorId+","+legacyId+")) AND NOT EXISTS(SELECT 1 FROM public.items_catalog WHERE item_key="+catalogId+")");
+  assert.equal(noFixture(),"t");
+  assert.equal((await read()).error?.code,"42501");
+  const payload=bonus=>q(JSON.stringify({name:"Shared Equipped Mail",item_type:"Armor",ac:18,bonusAc:bonus}));
+  const inventoryRow=(id,type,owner)=>"INSERT INTO public.inventory_items(id,owner_type,owner_id,user_id,item_id,item_name,item_type,quantity,is_equipped,equip_slot,card_payload) VALUES("+id+","+q(type)+","+owner+","+viewer+","+catalogId+",'Shared Equipped Mail','Armor',1,true,'body',"+payload(2)+")";
+  const canonical=dialog.getByLabel("Canonical character profile",{exact:true});
+  const print=preview.getByRole("button",{name:"Print Sheet",exact:true});
+  const unavailable="Character equipment effects are unavailable for this Sheet.";
+  const changed="Character equipment changed or is unavailable. Refresh before printing.";
+  const openSheet=surface=>surface.getByRole("button",{name:"Sheet & Rolls",exact:true}).click();
+  const confirmAc=async(surface,ac)=>{
+   await surface.locator(".csheet-mini").filter({has:page.locator(".csheet-mini-lbl",{hasText:/^AC$/})}).locator(".csheet-mini-val").filter({hasText:new RegExp("^"+ac+"$")}).waitFor({timeout:45000});
+  };
+  const reopen=async (canonicalCheck=async()=>{})=>{
+   await page.goto(url(seller),{waitUntil:"domcontentloaded"});
+   await activate(sellerName,canonicalCheck);
+  };
+  const count=()=>page.evaluate(()=>window.__c33InventoryPdfBlobs.length);
+  const clickPrint=async()=>{
+   const pending=page.waitForEvent("popup",{timeout:25000});
+   await print.evaluate(button=>button.click());
+   return pending;
+  };
+  let installed=false;
+  try{
+   sql("BEGIN; UPDATE public.characters SET background='Shared equipment editor' WHERE id="+selected+"; INSERT INTO public.character_sheets(character_id,sheet) VALUES("+selected+",'{\"classKey\":\"fighter\",\"ac\":12}'::jsonb); INSERT INTO public.character_permissions(character_id,user_id,can_edit,can_inventory,can_convert) VALUES("+selected+","+viewer+",true,false,false); INSERT INTO public.items_catalog(item_key,item_name,item_type,payload) VALUES("+catalogId+",'Shared Equipped Mail','Armor','{\"type\":\"ha\",\"ac\":16,\"bonusAc\":1}'::jsonb); "+inventoryRow(armorId,"character",selected)+"; COMMIT;");
+   installed=true;
+   const initial=await read();assert.ifError(initial.error);
+   assert.equal(initial.data.ac.total,20);assert.equal(initial.data.ac.armorBase,18);assert.equal(initial.data.ac.otherBonus,2);
+   assert.deepEqual(initial.data.equippedItemIds,[armor]);
+   await reopen(async()=>{await openSheet(canonical);await confirmAc(canonical,20);});
+   await openSheet(preview);await confirmAc(preview,20);
+   await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="c33-inventory-shared-preview"] button')].some(b=>b.textContent.trim()==="Print Sheet"&&!b.disabled),null,{timeout:45000});
+   const n=await count(),popup=await clickPrint();
+   try{
+    await page.waitForFunction(index=>window.__c33InventoryPdfBlobs.length===index+1,n,{timeout:75000});
+    const bytes=Buffer.from(await page.evaluate(async index=>Array.from(new Uint8Array(await window.__c33InventoryPdfBlobs[index].arrayBuffer())),n));
+    assert.equal((await PDFDocument.load(bytes)).getPageCount(),3);
+    const text=execFileSync("pdftotext",["-r","72","-f","1","-l","1","-x","235","-y","141","-W","26","-H","25","-","-"],{input:bytes,encoding:"utf8"});
+    assert.equal(text.trim(),"20","Official PDF AC equals both mounted Sheets");
+   }finally{await popup.close().catch(()=>{});}
+   await reopen();await openSheet(preview);await confirmAc(preview,20);
+   await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="c33-inventory-shared-preview"] button')].some(b=>b.textContent.trim()==="Print Sheet"&&!b.disabled),null,{timeout:45000});
+   const stale=await count();
+   sql("UPDATE public.inventory_items SET card_payload="+payload(3)+" WHERE id="+armorId);
+   const fresh=await read();assert.ifError(fresh.error);assert.equal(fresh.data.ac.total,21);assert.deepEqual(fresh.data.equippedItemIds,[armor]);
+   const refused=await clickPrint();
+   await preview.getByText(changed,{exact:true}).waitFor({timeout:45000});
+   if(!refused.isClosed())await refused.waitForEvent("close",{timeout:45000});
+   assert.equal(await count(),stale);
+   await reopen(async()=>{await openSheet(canonical);await confirmAc(canonical,21);});
+   await openSheet(preview);await confirmAc(preview,21);
+   sql(inventoryRow(legacyId,"player",viewer));
+   assert.equal((await read()).error?.code,"55000");
+   await reopen(async()=>{await openSheet(canonical);await canonical.getByText(unavailable,{exact:true}).waitFor();assert.equal(await canonical.getByRole("button",{name:"Print Sheet",exact:true}).count(),0);});
+   await openSheet(preview);await preview.getByText(unavailable,{exact:true}).waitFor();
+   assert.equal(await print.count(),0);
+   await page.keyboard.press("Escape");await dialog.waitFor({state:"detached"});
+  }finally{
+   if(installed)sql("BEGIN; DELETE FROM public.inventory_items WHERE id IN ("+armorId+","+legacyId+"); DELETE FROM public.items_catalog WHERE item_key="+catalogId+"; DELETE FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+"; DELETE FROM public.character_sheets WHERE character_id="+selected+"; UPDATE public.characters SET background=NULL WHERE id="+selected+"; COMMIT;");
+   assert.equal(noFixture(),"t","Equipment fixture restoration");
+  }
+  assert.equal((await read()).error?.code,"42501");
+  assert.equal(protectedRows(),before);assert.deepEqual(functionPrints(),functions);
+  console.log("PASS C33INVENTORY-SHARED-EQUIPMENT: genuine signed instance-over-catalog AC matches both mounted Sheets and actual PDF, same-item effect change denies stale print, ambiguous account gear fails closed, fixture restored");
+ }
  async function signIn(tab,actor){
   await tab.goto(next+"/__c33_shared_commerce_probe",{waitUntil:"domcontentloaded"});
   await tab.waitForFunction(()=>!!window.__sharedCommerce);
@@ -301,6 +375,7 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   await verifyNarrative(false);
   await verifyEditorNarrative();
   await verifyDiscoveredIntel();
+  await verifyEquipmentParity();
   await page.goto(url(other),{waitUntil:"domcontentloaded"});
   await activate(otherName);
   console.log("PASS C33INVENTORY-SHARED-MOUNT: actual Inventory opener selects canonical by default, explicitly enters scoped shared host, held views absent");

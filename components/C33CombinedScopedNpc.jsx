@@ -10,6 +10,8 @@ import { c33CommerceCandidate, c33StockWriterCandidate } from "../utils/c33Profi
 import CharacterSheetRollResult from "./CharacterSheetRollResult";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
 import DiscoveredProgressionIntel from "./c34/DiscoveredProgressionIntel";
+import { c33InventorySharedEquipmentCandidate } from "../utils/c33InventorySharedProfileCandidate";
+import { readC33SharedEquipmentSnapshot, verifyC33SharedEquipmentSnapshot } from "../utils/c33SharedEquipmentSnapshot.mjs";
 import { readC33Profile, CharacterSheetPrintRefusal } from "../utils/c33ManagerWrite";
 import { PRINT_EXPIRED, PRINT_CHANGED, printFingerprint } from "../utils/c33ScopedPrint.mjs";
 import { supabase as inventoryAuthClient } from "../utils/supabaseClient";
@@ -168,6 +170,18 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
   const npcId = npc?.id || null;
   const editorPreview = inventoryPreview && !isAdmin && !!scope.sheet;
   const editorRows = useInventoryEditorRows(scope, editorPreview);
+  const strictEquipment = inventoryPreview && c33InventorySharedEquipmentCandidate;
+  const [equipmentResult, setEquipmentResult] = useState(null);
+  useEffect(() => {
+    let active = true;
+    setEquipmentResult(null);
+    if (strictEquipment && scope.sheet) void readC33SharedEquipmentSnapshot(scope).then(value => {
+      if (active && scope.isCurrent() && value) setEquipmentResult({ scope, value });
+    });
+    return () => { active = false; };
+  }, [scope, strictEquipment]);
+  const equipmentSnapshot = strictEquipment && equipmentResult?.scope === scope && scope.isCurrent()
+    ? equipmentResult.value : null;
 
   useEffect(() => {
     const next = normalizePanelView(initialView);
@@ -808,6 +822,8 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
               <div className="npc-card"><div className="text-muted">Loading character sheet…</div></div>
             ) : sheetErr ? (
               <div className="npc-card"><div className="text-danger">{sheetErr}</div></div>
+            ) : sheet && strictEquipment && !equipmentSnapshot ? (
+              <p role="status">Character equipment effects are unavailable for this Sheet.</p>
             ) : sheet ? (
               <>
                 <CharacterSheetRollResult roll={lastRoll} className="mb-2" />
@@ -816,7 +832,10 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
                   characterName={view.name || "Character"}
                   metaLine={sheetMetaLine}
                   printProfile={printableProfile}
-                  authorizePrint={editorPreview ? authorizeEditorPrint : null}
+                  authorizePrint={editorPreview || strictEquipment ? async () => {
+                    if (editorPreview) await authorizeEditorPrint();
+                    if (strictEquipment) await verifyC33SharedEquipmentSnapshot(scope, equipmentSnapshot);
+                  } : null}
                   printScope={scope}
                   printSourceProfile={view}
                   inventoryHref=""
@@ -826,9 +845,10 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
                   editable={false}
                   canSave={false}
                   onRoll={setLastRoll}
-                  itemBonuses={equippedEffects}
+                  itemBonuses={strictEquipment ? null : equippedEffects}
+                  scopedEquipmentSnapshot={strictEquipment ? equipmentSnapshot : undefined}
                   equipmentOverride={inventoryEquipmentText}
-                  equipmentBreakdown={equippedBreakdown}
+                  equipmentBreakdown={strictEquipment ? null : equippedBreakdown}
                   effectsKey={effectsKey}
                   inventoryItems={inventoryRows}
                   spellActions={spellActions}

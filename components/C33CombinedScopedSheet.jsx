@@ -72,6 +72,7 @@ export default function C33CombinedScopedSheet({
 
   // Display-only overlays (NOT saved into sheet JSON)
   itemBonuses = null,
+  scopedEquipmentSnapshot = undefined,
   equipmentOverride = null,
   equipmentBreakdown = null,
   effectsKey = null,
@@ -134,7 +135,7 @@ export default function C33CombinedScopedSheet({
   useEffect(() => {
     let cancelled = false;
 
-    if (!characterId) {
+    if (scopedEquipmentSnapshot !== undefined || !characterId) {
       setAuthoritativeEffects(null);
       return undefined;
     }
@@ -156,13 +157,15 @@ export default function C33CombinedScopedSheet({
     return () => {
       cancelled = true;
     };
-  }, [characterId, effectsKey, printScope]);
+  }, [characterId, effectsKey, printScope, scopedEquipmentSnapshot]);
 
   const resolvedItemBonuses = useMemo(
-    () => mergeAuthoritativeEquipmentEffects(itemBonuses, authoritativeEffects),
-    [itemBonuses, authoritativeEffects]
+    () => scopedEquipmentSnapshot !== undefined
+      ? mergeAuthoritativeEquipmentEffects(null, scopedEquipmentSnapshot)
+      : mergeAuthoritativeEquipmentEffects(itemBonuses, authoritativeEffects),
+    [itemBonuses, authoritativeEffects, scopedEquipmentSnapshot]
   );
-  const resolvedEffectsKey = `${String(effectsKey || "")}|authority:${authoritativeEffectsRevision(authoritativeEffects)}`;
+  const resolvedEffectsKey = `${String(effectsKey || "")}|authority:${authoritativeEffectsRevision(scopedEquipmentSnapshot !== undefined ? scopedEquipmentSnapshot : authoritativeEffects)}`;
 
   // Keep draft in sync when selection changes / sheet reloads.
   useEffect(() => {
