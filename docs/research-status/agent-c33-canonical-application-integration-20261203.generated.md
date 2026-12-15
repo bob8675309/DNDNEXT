@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `882301c497c993d2c89dae25e69d63db72786ba4` |
+| Exact source commit represented by this archive snapshot | `b2d1b81c4a6aab60c25f4a5351737ae9534231b0` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | fix(c33): require authorized editor and equipment print readiness |
+| Last source commit title | test(c33): serialize genuine editor response delivery in equipment witness |
 | Files changed relative to main | 196 (163 non-docs; 33 docs) |
-| Last source commit | 8 files (5 non-docs; 3 authored docs) |
+| Last source commit | 4 files (1 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,14 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `components/C33CombinedScopedNpc.jsx`
-- `components/C33CombinedScopedSheet.jsx`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md`
 - `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
-- `scripts/integration/c33/derive_inventory_shared_consumer.mjs`
-- `scripts/integration/c33/prepare_checked_in_shared_scope.mjs`
 
 ## Research-branch change inventory versus main
 
