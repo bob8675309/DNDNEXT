@@ -2,7 +2,7 @@
 // signed fixture/server from the already accepted shared commerce sequence.
 import assert from "node:assert/strict";
 
-export async function verifyInventorySharedConsumer({browser,next,origin,buyer,gm,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints}) {
+export async function verifyInventorySharedConsumer({browser,next,origin,buyer,gm,seller,sellerName,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints}) {
  assert.equal(process.env.NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE,"disposable");
  assert.equal(origin,"http://127.0.0.1:54321");
  assert.equal(next,"http://127.0.0.1:3179");
@@ -27,15 +27,40 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
  const preview=dialog.getByTestId("c33-inventory-shared-preview");
  const opener=page.getByRole("button",{name:"Open Profile",exact:true});
  const heading=(name,where=dialog)=>where.getByRole("heading",{name,exact:true}).waitFor({timeout:50000});
- const activate=async name=>{
+ const activate=async (name,checkCanonical=async()=>{})=>{
   await opener.click();
   await heading(name);
   assert.equal(await preview.count(),0);
+  await checkCanonical();
   await dialog.getByRole("button",{name:"Open shared Profile preview",exact:true}).click();
   await heading(name,preview);
   assert.equal(await dialog.getByRole("button",{name:"Close",exact:true}).count(),1);
   for(const name of ["Inventory","Class","Feats & Boons","Spellbook","Craft","Account"])assert.equal(await preview.getByRole("button",{name,exact:true}).count(),0,"Held view "+name);
  };
+ // Compare the same selected merchant and signed actor across the actual
+ // canonical and preview mounts. The fixture already contains this GM-only
+ // value; no new fixture, privilege or narrative mutation is required.
+ const privateText="SHARED_PRIVATE_DOSSIER";
+ async function verifyNarrative(isGM){
+  await page.goto(url(seller),{waitUntil:"domcontentloaded"});
+  const canonical=dialog.getByLabel("Canonical character profile",{exact:true});
+  const assertDisclosure=async (surface)=>{
+   if(isGM)await surface.getByText(privateText,{exact:true}).waitFor({state:"visible",timeout:30000});
+   else assert.ok(!(await surface.textContent()).includes(privateText),"GM-only dossier leaked to player");
+  };
+  await activate(sellerName,async()=>{
+   if(isGM)await canonical.getByRole("heading",{name:"GM dossier",exact:true}).waitFor();
+   await assertDisclosure(canonical);
+  });
+  await preview.getByText(isGM?"NPC Dossier & Player Reveals":"Known Lore",{exact:true}).waitFor();
+  await assertDisclosure(preview);
+  await dialog.getByRole("button",{name:"Return to canonical Profile",exact:true}).click();
+  await preview.waitFor({state:"detached"});
+  await heading(sellerName,canonical);
+  await assertDisclosure(canonical);
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({state:"detached"});
+ }
  async function signIn(tab,actor){
   await tab.goto(next+"/__c33_shared_commerce_probe",{waitUntil:"domcontentloaded"});
   await tab.waitForFunction(()=>!!window.__sharedCommerce);
@@ -43,6 +68,19 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
  }
  try{
   await signIn(page,buyer);
+  // Real signed server positive and negative controls for the identical
+  // selected row; do not accept absence of a nonexistent private value.
+  const visible=await buyer.client.rpc("get_npc_profile_visible_v1",{p_character_id:seller});
+  assert.ifError(visible.error);
+  assert.equal(visible.data?.id,seller);
+  assert.ok(!JSON.stringify(visible.data).includes(privateText));
+  const denied=await buyer.client.rpc("get_npc_dossier_admin_v1",{p_character_id:seller});
+  assert.equal(denied.error?.code,"42501","Signed player must be denied GM dossier RPC");
+  const dossier=await gm.client.rpc("get_npc_dossier_admin_v1",{p_character_id:seller});
+  assert.ifError(dossier.error);
+  assert.equal(dossier.data?.id,seller);
+  assert.equal(dossier.data?.secret,privateText);
+  await verifyNarrative(false);
   await page.goto(url(other),{waitUntil:"domcontentloaded"});
   await activate(otherName);
   console.log("PASS C33INVENTORY-SHARED-MOUNT: actual Inventory opener selects canonical by default, explicitly enters scoped shared host, held views absent");
@@ -69,11 +107,14 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
    await signIn(authTab,gm);
    await dialog.waitFor({state:"detached",timeout:30000});
    await authTab.close();
+   await verifyNarrative(true);
+   console.log("PASS C33INVENTORY-SHARED-NARRATIVE: signed player dossier denial and GM positive; actual canonical and preview mounts preserve selected private disclosure boundaries");
    await page.goto(url(closed),{waitUntil:"domcontentloaded"});
    await activate(closedName);
    assert.equal(await preview.getByRole("button",{name:"Shop",exact:true}).count(),0);
    assert.equal(await preview.getByRole("button",{name:"Let me browse your wares.",exact:true}).count(),0);
    assert.equal(await preview.getByRole("heading",{name:otherName,exact:true}).count(),0);
+   assert.ok(!(await preview.textContent()).includes(privateText),"Previous merchant dossier must not leak into closed merchant");
    const reveal=preview.getByRole("button",{name:/^(Visible|Reveal)$/});
    for(let i=0;i<await reveal.count();i++)assert.equal(await reveal.nth(i).isDisabled(),true);
    console.log("PASS C33INVENTORY-SHARED-ACTOR: cross-tab account replacement closes old modal; closed merchant has no storefront, legacy reveal held");
