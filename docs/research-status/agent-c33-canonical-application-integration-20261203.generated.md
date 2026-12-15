@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `b2d1b81c4a6aab60c25f4a5351737ae9534231b0` |
+| Exact source commit represented by this archive snapshot | `83b9036ab48028aedf8bb88e0e3fe2cd8c66d927` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | test(c33): serialize genuine editor response delivery in equipment witness |
-| Files changed relative to main | 196 (163 non-docs; 33 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit title | test(c33): mount scoped read-only Class projection in source-complete signed lane |
+| Files changed relative to main | 199 (165 non-docs; 34 docs) |
+| Last source commit | 9 files (5 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,15 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `components/C33ReadOnlyClassView.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md`
-- `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
+- `docs/research/C33_SCOPED_CLASS_PROJECTION_2026-12-14.md`
+- `scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx`
+- `scripts/integration/c33-canonical/progression-profile-mounted.mjs`
+- `scripts/integration/c33-canonical/test-scoped-class-projection.mjs`
+- `utils/c33ScopedClassProjection.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +79,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
-- … 146 more
+- … 149 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
