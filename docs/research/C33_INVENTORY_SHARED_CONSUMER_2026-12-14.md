@@ -68,3 +68,8 @@ Numeric authority only; existing local item list, feature rows, nonnumeric effec
 ## Combined equipment readiness GREEN; response interception RED
 
 2026-12-14 Central — exact parent 882301c497c993d2c89dae25e69d63db72786ba4 five workflows green, Inventory run 49443207747 job 152197605344 RED after actual signed C33INVENTORY-SHARED-PRINT-READINESS (AC ready, editor response pending, button disabled, no PDF); prior editor/PDF/discovery markers passed. Actual failure route.fulfill: Route is already handled! in temporary page route delayEditor line336 after release/unroute, unhandled callback rejection before positive equipment PDF. Disposable service teardown passed. Correction TEST ONLY: move the one-shot selected-character editor response delay into existing isolated context route, claim exactly one matching signed POST, retain actual route.fetch response, await explicit completion of delivery and propagate failures to test; no competing route registration/removal, readiness marker now after successful original response delivery. Application print readiness, original pre/post authorization, stale same-item refusal, PDF contents and legacy gear negatives unchanged. Source anchors and all prior test markers retained, new signed execution pending; no claim equipment acceptance or confirmed original authorization root cause. Class adapter unmounted. No workflow, hosted SQL, application source, main, map/town/tactical, deployment or agent changes.
+
+
+## Combined equipment signed acceptance
+
+Exact-head b2d1b81c4a6aab60c25f4a5351737ae9534231b0 job 152212809321 passed readiness response delivery, equipment and all prior mounted regressions, with cleanup. Numeric equipment scope only; nonnumeric effects and full inventory freshness remain separate holds.

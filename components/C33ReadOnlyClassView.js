@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { readActorPinnedProgression } from "../utils/c33ProgressionReader.mjs";
+import { readScopedClassProjection } from "../utils/c33ScopedClassProjection.mjs";
 
 function sourceLabel(source) {
   if (source === "XPHB") return "2024 Player’s Handbook";
@@ -18,7 +19,7 @@ function FeatureList({ title, features }) {
   );
 }
 
-export default function C33ReadOnlyClassView({ client, actorId, characterId, revision = 0 }) {
+export default function C33ReadOnlyClassView({ client, actorId, characterId, revision = 0, scope = null }) {
   const requestSequence = useRef(0);
   const sessionGeneration = useRef(0);
   const [epoch, setEpoch] = useState(0);
@@ -50,15 +51,23 @@ export default function C33ReadOnlyClassView({ client, actorId, characterId, rev
       setLoading(false);
       return () => { requestSequence.current += 1; };
     }
-    readActorPinnedProgression(client, actorId, characterId, isCurrent)
+    // Canonical callers keep the original guarded reader. A selected-scope
+    // consumer additionally requires its current manager/selection checks.
+    const read = scope === null
+      ? readActorPinnedProgression(client, actorId, characterId, isCurrent)
+      : scope.actorId === actorId && scope.profile?.id === characterId
+        ? readScopedClassProjection({ ...scope, isCurrent: () => isCurrent() && scope.isCurrent() === true },
+          client, readActorPinnedProgression)
+        : Promise.resolve(null);
+    read
       .then(value => { if (isCurrent()) setProjection(value); })
       .catch(() => { if (isCurrent()) setProjection(null); })
       .finally(() => { if (isCurrent()) setLoading(false); });
     return () => { requestSequence.current += 1; };
-  }, [client, actorId, characterId, revision, epoch]);
+  }, [client, actorId, characterId, revision, epoch, scope]);
 
   if (loading) return <p role="status" aria-label="Class progression loading">Loading class progression…</p>;
-  if (!projection) return <p role="status" aria-label="Class progression unavailable">Class progression is unavailable to this account.</p>;
+  if (!projection || (scope !== null && !scope.isCurrent())) return <p role="status" aria-label="Class progression unavailable">Class progression is unavailable to this account.</p>;
   if (!projection.progression) return <p role="status" aria-label="Class progression uninitialized">No class progression is initialized for this character.</p>;
 
   const { progression } = projection;

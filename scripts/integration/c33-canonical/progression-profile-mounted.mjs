@@ -26,6 +26,11 @@ assert.ok(process.env.DNDNEXT_PROGRESS_READER_LOCAL_ANON_KEY);
 assert.ok(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
 assert.ok(process.env.C33_BROWSER_TOOL_ROOT && process.env.C33_BROWSER_CHROME);
 
+// Run the exact locally tested scoped adapter before signed browser cases.
+for (const [file, hash] of [["utils/c33ScopedClassProjection.mjs","a09c33762de277b3477392eb03fb5594b075c87d"],["scripts/integration/c33-canonical/test-scoped-class-projection.mjs","939f0f2b23061943410d037ba699f1bcd2d03390"],["utils/c33ProgressionReader.mjs","2f19f268e8926a1fdea88f2f49da3c291b20f9b6"]]) {
+  assert.equal(execFileSync("git", ["hash-object", file], { encoding: "utf8" }).trim(), hash, file);
+}
+execFileSync(process.execPath, ["--test", "scripts/integration/c33-canonical/test-scoped-class-projection.mjs"], { stdio: "inherit" });
 const genuineForge = process.argv.includes("--genuine-forge");
 const apiUrl = process.env.DNDNEXT_PROGRESS_READER_LOCAL_URL;
 const appOrigin = "http://127.0.0.1:3176";
@@ -344,6 +349,63 @@ try {
     console.log("PASS C33-CLASS-MOUNT-07 delayed old-character response cannot populate the newly selected Profile Class view");
 
   }
+
+  // Exercise the same renderer under the selected-scope contract, without
+  // adding the reduced Inventory fixture or another progression reader.
+  const scoped = page.getByRole("region", { name: "Scoped Class preview", exact: true });
+  const scopedView = scoped.getByRole("region", { name: "Class progression", exact: true });
+  const selectScoped = async (id, name) => {
+    await page.evaluate(value => window.c33ProgressionFixture.openCharacter(value), id);
+    await scoped.getByRole("heading", { name, exact: true }).waitFor();
+  };
+  const checkScoped = async (level, xp, feature) => {
+    await scopedView.getByText("Level " + level, { exact: false }).first().waitFor();
+    await scopedView.getByText(xp.toLocaleString("en-US") + " XP", { exact: true }).waitFor();
+    await scopedView.getByText(feature, { exact: true }).waitFor();
+  };
+  await page.evaluate(() => window.c33ProgressionFixture.showScopedClass(true));
+  if (forgeWitness) {
+    const { fighter, snapshot, revokedBaseline } = forgeWitness;
+    await selectScoped(fighter.id, fighter.name);
+    await checkScoped(fighter.level, fighter.xp, fighter.feature);
+    assert.equal(await scopedView.getByRole("progressbar").getAttribute("aria-valuenow"), String(fighter.payload.xp.percent));
+    for (const marker of [fighter.id, fighter.events[0].id, "player_character_created", "startingSpellSelectionPending"]) {
+      assert.ok(!(await scoped.innerText()).includes(marker));
+    }
+    assert.deepEqual(snapshot(), revokedBaseline);
+    console.log("PASS C33-SCOPED-CLASS-FORGE genuine Forge-created progression renders through the selected-scope adapter without mutations");
+  } else {
+    await selectScoped(ids[1], names[1]);
+    await checkScoped(1, xpB, "Second Wind");
+    await selectScoped(ids[0], names[0]);
+    await checkScoped(3, xpA, "Martial Archetype");
+    assert.ok(!(await scoped.innerText()).includes(markers[0]));
+    assert.ok(!(await scoped.innerText()).includes("Synthetic private Story A"));
+    await signOut(); await signIn(editor);
+    await selectScoped(ids[0], names[0]);
+    await checkScoped(3, xpA, "Martial Archetype");
+    try {
+      pg(`UPDATE public.character_permissions SET can_edit=false WHERE character_id=${uuid(ids[0])} AND user_id=${uuid(editor.id)}`);
+      await page.evaluate(() => window.c33ProgressionFixture.refreshProfile());
+      await scoped.getByRole("status", { name: "Class progression unavailable" }).waitFor();
+      assert.equal(await scopedView.count(), 0);
+      assert.ok(!(await scoped.innerText()).includes("Martial Archetype"));
+    } finally {
+      pg(`UPDATE public.character_permissions SET can_edit=true WHERE character_id=${uuid(ids[0])} AND user_id=${uuid(editor.id)}`);
+    }
+    await page.evaluate(() => window.c33ProgressionFixture.refreshProfile());
+    await checkScoped(3, xpA, "Martial Archetype");
+    for (const account of [inventory, outsider, discoverer]) {
+      await signOut(); await signIn(account);
+      const count = progressReads.filter(read => read.actorId === account.id).length;
+      await selectScoped(ids[0], names[0]);
+      await scoped.getByRole("status", { name: "Class progression unavailable" }).waitFor();
+      assert.equal(await scopedView.count(), 0);
+      assert.equal(progressReads.filter(read => read.actorId === account.id).length, count, "Denied scope must not call the full progression reader");
+    }
+    console.log("PASS C33-SCOPED-CLASS-MOUNT signed selection, editor revoke/restore, inventory-only/unrelated/discovery-only denial and private event exclusion");
+  }
+  await page.evaluate(() => window.c33ProgressionFixture.showScopedClass(false));
 
   assert.deepEqual(writerReads, [], "read-only Class view must submit no progression mutation");
   assert.deepEqual(unexpectedOrigins, [], "Class Profile browser must not attempt any unrecognized external request");
