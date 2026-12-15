@@ -11,6 +11,62 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
  assert.equal(next,"http://127.0.0.1:3179");
  const before=protectedRows(),functions=functionPrints(),initialQty=qty(otherItem),initialWallet=wallet(buyer);
  assert.ok(initialQty>0&&initialWallet>=3);
+
+ // Composition preflight only: inspect the final post-commerce fixture, not
+ // the historical reduced seed or a hosted database. Keep all authority and
+ // existing browser acceptance assertions unchanged.
+ for(const [key,value] of Object.entries({
+  CI:"true",GITHUB_ACTIONS:"true",PGHOST:"127.0.0.1",PGPORT:"54322",
+  PGUSER:"postgres",PGDATABASE:"postgres",
+  DNDNEXT_TRANCHE10D_CONFIRM:"DISPOSABLE_10D_PG17_ONLY",
+  DNDNEXT_TRANCHE10D_URL:origin,
+  NEXT_PUBLIC_C33_PROGRESSION_READER:"0"
+ })) assert.equal(process.env[key],value,"Class census fixture guard: "+key);
+ assert.ok(!process.env.PGSERVICE&&!process.env.PGHOSTADDR&&process.env.VERCEL!=="1");
+ // Required columns from the pinned original July progression foundation.
+ const requiredProgressionColumns={
+  class_catalog:"id class_key class_name source ruleset edition source_file hit_die primary_abilities saving_throws spellcasting_ability caster_progression prepared_spells_formula summary cantrip_progression spells_known_progression spells_known_progression_fixed spells_known_progression_fixed_by_level slot_progression unlock_levels class_features_by_level raw_payload created_at updated_at",
+  class_level_progression:"class_id class_level proficiency_bonus xp_threshold cantrips_known spells_known spell_slots features choices raw_payload created_at updated_at",
+  character_progression:"character_id class_id subclass_name subclass_source class_level experience_points pending_level_up level_choices created_by created_at updated_at",
+  character_level_events:"id character_id event_type from_level to_level xp_before xp_after details created_by created_at"
+ };
+ const census=JSON.parse(sql(`BEGIN READ ONLY;
+ SELECT jsonb_build_object(
+  'tables',coalesce((SELECT jsonb_object_agg(c.relname,jsonb_build_object(
+   'rls',c.relrowsecurity,'forceRls',c.relforcerowsecurity,
+   'columns',coalesce((SELECT jsonb_object_agg(a.attname,jsonb_build_object(
+    'type',format_type(a.atttypid,a.atttypmod),'notNull',a.attnotnull))
+    FROM pg_attribute a WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped),'{}'::jsonb),
+   'constraints',coalesce((SELECT jsonb_agg(pg_get_constraintdef(k.oid) ORDER BY k.conname)
+    FROM pg_constraint k WHERE k.conrelid=c.oid),'[]'::jsonb)))
+   FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+   WHERE n.nspname='public' AND c.relname IN
+    ('class_catalog','class_level_progression','character_progression','character_level_events')
+    AND c.relkind IN ('r','p')),'{}'::jsonb),
+  'functions',(SELECT jsonb_object_agg(s.signature,CASE WHEN p.oid IS NULL
+   THEN jsonb_build_object('present',false)
+   ELSE jsonb_build_object('present',true,'definitionMd5',md5(pg_get_functiondef(p.oid)),
+    'securityDefiner',p.prosecdef,'volatility',p.provolatile,
+    'arguments',pg_get_function_identity_arguments(p.oid),
+    'anonExecute',has_function_privilege('anon',p.oid,'EXECUTE'),
+    'authenticatedExecute',has_function_privilege('authenticated',p.oid,'EXECUTE')) END)
+   FROM (VALUES ('private.current_user_is_admin()'),
+    ('private.can_manage_character_progression_v1(uuid)'),
+    ('public.can_manage_character_progression_v1(uuid)'),
+    ('public.get_character_progression_v1(uuid)'),
+    ('public.xp_threshold_for_level_v1(integer)')) s(signature)
+   LEFT JOIN pg_proc p ON p.oid=to_regprocedure(s.signature)));
+ COMMIT;`));
+ const missingColumns=Object.fromEntries(Object.entries(requiredProgressionColumns).map(
+  ([table,columns])=>[table,columns.split(" ").filter(column=>!Object.hasOwn(census.tables[table]?.columns||{},column))]));
+ assert.equal(census.functions["public.can_manage_character_progression_v1(uuid)"].present,true);
+ assert.equal(sql("BEGIN READ ONLY; SELECT NOT EXISTS(SELECT 1 FROM public.character_permissions WHERE character_id="+q(seller)+" AND user_id="+q(gm.id)+" AND can_edit); COMMIT;"),"t");
+ const gmManager=await gm.client.rpc("can_manage_character_progression_v1",{p_character_id:seller});
+ assert.ifError(gmManager.error);assert.equal(gmManager.data,true);
+ assert.equal(protectedRows(),before);assert.deepEqual(functionPrints(),functions);
+ // Metadata and boolean controls only. No user data, tokens or raw function bodies.
+ console.log("SOURCE C33INVENTORY-SHARED-CLASS-CENSUS "+JSON.stringify({tables:census.tables,functions:census.functions,missingColumns,gmManagerWithoutEdit:true}));
+ console.log("PASS C33INVENTORY-SHARED-CLASS-PREFLIGHT: read-only final fixture census and signed GM manager control; existing Class activation remains held");
  const context=await browser.newContext({serviceWorkers:"block",viewport:{width:1440,height:980},reducedMotion:"reduce"});
  const page=await context.newPage(),raw=[],mutations=[],errors=[];
  // Single route owner: do not remove a competing page route during delivery.
