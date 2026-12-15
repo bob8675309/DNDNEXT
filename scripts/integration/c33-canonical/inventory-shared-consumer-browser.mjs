@@ -193,6 +193,92 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   assert.deepEqual(functionPrints(),functions);
   console.log("PASS C33INVENTORY-SHARED-EDITOR: signed editor-only narrative visible on both actual modal surfaces, same-JWT edit revoke clears it, GM dossier excluded, fixture restored");
  }
+ // Per-viewer progression and published clue are separate signed projections.
+ // Reuse the existing disposable T46 reader and original Stage3 clue policy.
+ // Receipt setup below is fixture-only, not a new adjudication/writer surface.
+ async function verifyDiscoveredIntel(){
+  const selected=q(seller),viewer=q(buyer.id),manager=q(gm.id);
+  const discovery="private.c34_t46_progression_discoveries";
+  const classId=q("00000000-0000-0000-0000-000000000001");
+  const clue="SHARED_CURATED_PUBLIC_CLUE";
+  const absent=()=>sql("SELECT NOT EXISTS(SELECT 1 FROM public.character_progression WHERE character_id="+selected+") AND NOT EXISTS(SELECT 1 FROM "+discovery+" WHERE character_id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_public_secret_revelations WHERE character_id="+selected+")");
+  assert.equal(absent(),"t","Refuse to overwrite existing discovery fixture");
+  assert.equal(sql("SELECT class_name||':'||source FROM public.class_catalog WHERE id="+classId),"Fighter:XPHB");
+  const classBefore=sql("SELECT to_jsonb(c)::text FROM public.class_catalog c WHERE id="+classId);
+  const read=async(actor,id=seller)=>{
+   const response=await actor.client.rpc("c34_t46_get_progression_discoveries_v1",{p_character_id:id});
+   assert.ifError(response.error);return response.data;
+  };
+  assert.equal(await read(buyer),null);
+  assert.equal(await read(gm),null);
+  const jwt=(await buyer.client.auth.getSession()).data.session?.access_token;
+  assert.ok(jwt);
+  let installed=false;
+  const grant=(field)=>sql("INSERT INTO "+discovery+"(character_id,viewer_user_id,field_key,revealed,discovery_source,adjudicated_by) VALUES("+selected+","+viewer+","+q(field)+",true,'gm_direct',"+manager+")");
+  try{
+   sql("BEGIN; INSERT INTO public.character_progression(character_id,class_id,class_level,experience_points,pending_level_up,created_by,updated_at) VALUES("+selected+","+classId+",2,450,false,"+manager+",now()); INSERT INTO "+discovery+"(character_id,viewer_user_id,field_key,revealed,discovery_source,adjudicated_by) VALUES("+selected+","+viewer+",'class',true,'gm_direct',"+manager+"); COMMIT;");
+   installed=true;
+   const publication=await gm.client.from("character_public_secret_revelations").insert({character_id:seller,public_text:clue,is_revealed:true});
+   assert.ifError(publication.error);
+   const visible=await buyer.client.rpc("get_npc_profile_visible_v1",{p_character_id:seller});
+   assert.ifError(visible.error);assert.equal(visible.data?.lore?.secret,clue);
+   assert.ok(!JSON.stringify(visible.data).includes(privateText));
+   assert.deepEqual(await read(buyer),{characterId:seller,class:{name:"Fighter",source:"XPHB"}});
+   assert.equal(await read(gm),null,"Other viewer has no discovery receipt");
+   assert.equal(await read(buyer,other),null,"Other character has no discovery receipt");
+   await page.goto(url(seller),{waitUntil:"domcontentloaded"});
+   const canonical=dialog.getByLabel("Canonical character profile",{exact:true});
+   const intel=surface=>surface.getByRole("region",{name:"Discovered character intel",exact:true});
+   const checkClass=async surface=>{
+    const card=intel(surface);
+    await card.getByText("Fighter",{exact:true}).waitFor({timeout:30000});
+    await card.getByTestId("t46-curated-public-clue").getByText(clue,{exact:false}).waitFor();
+    assert.equal(await card.getByText("Level",{exact:true}).count(),0);
+    assert.equal(await card.getByText("Experience points",{exact:true}).count(),0);
+    assert.ok(!(await card.textContent()).includes(privateText));
+   };
+   await activate(sellerName,()=>checkClass(canonical));
+   await checkClass(preview);
+   grant("level");grant("xp");
+   assert.deepEqual(await read(buyer),{characterId:seller,class:{name:"Fighter",source:"XPHB"},level:2,xp:450});
+   const card=intel(preview);
+   await card.getByRole("button",{name:"Refresh discoveries",exact:true}).click();
+   await card.getByText("450",{exact:true}).waitFor({timeout:30000});
+   assert.equal(await card.getByText("2",{exact:true}).count(),1);
+   // Same signed actor, no re-login. Revocation does not revoke public lore.
+   sql("UPDATE "+discovery+" SET revealed=false WHERE character_id="+selected+" AND viewer_user_id="+viewer);
+   assert.equal(await read(buyer),null);
+   assert.equal((await buyer.client.auth.getSession()).data.session?.access_token,jwt);
+   await card.getByRole("button",{name:"Refresh discoveries",exact:true}).click();
+   await card.getByTestId("t46-undiscovered").waitFor({timeout:30000});
+   assert.equal(await card.getByText("Fighter",{exact:true}).count(),0);
+   assert.equal(await card.getByText("Level",{exact:true}).count(),0);
+   assert.equal(await card.getByText("Experience points",{exact:true}).count(),0);
+   await card.getByTestId("t46-curated-public-clue").waitFor();
+   const revoke=await gm.client.from("character_public_secret_revelations").update({is_revealed:false}).eq("character_id",seller);
+   assert.ifError(revoke.error);
+   await card.getByRole("button",{name:"Refresh discoveries",exact:true}).click();
+   await card.getByTestId("t46-undiscovered").waitFor({timeout:30000});
+   assert.equal(await card.getByTestId("t46-curated-public-clue").count(),0);
+   await dialog.getByRole("button",{name:"Return to canonical Profile",exact:true}).click();
+   await preview.waitFor({state:"detached"});
+   await intel(canonical).getByTestId("t46-undiscovered").waitFor({timeout:30000});
+   assert.equal(await intel(canonical).getByTestId("t46-curated-public-clue").count(),0);
+   assert.ok(!(await canonical.textContent()).includes(privateText));
+   await page.keyboard.press("Escape");await dialog.waitFor({state:"detached"});
+   await page.goto(url(other),{waitUntil:"domcontentloaded"});
+   await activate(otherName);
+   await intel(preview).getByTestId("t46-undiscovered").waitFor({timeout:30000});
+   assert.equal(await intel(preview).getByTestId("t46-curated-public-clue").count(),0);
+   await page.keyboard.press("Escape");await dialog.waitFor({state:"detached"});
+  }finally{
+   if(installed)sql("BEGIN; DELETE FROM "+discovery+" WHERE character_id="+selected+"; DELETE FROM public.character_public_secret_revelations WHERE character_id="+selected+"; DELETE FROM public.character_progression WHERE character_id="+selected+"; COMMIT;");
+   assert.equal(absent(),"t","Discovery fixture restoration");
+   assert.equal(sql("SELECT to_jsonb(c)::text FROM public.class_catalog c WHERE id="+classId),classBefore);
+  }
+  assert.equal(protectedRows(),before);assert.deepEqual(functionPrints(),functions);
+  console.log("PASS C33INVENTORY-SHARED-DISCOVERY: actual canonical and preview per-viewer class, level and XP projection; same-JWT revoke, separately published clue and revoke, other viewer/selection denial and fixture restoration");
+ }
  async function signIn(tab,actor){
   await tab.goto(next+"/__c33_shared_commerce_probe",{waitUntil:"domcontentloaded"});
   await tab.waitForFunction(()=>!!window.__sharedCommerce);
@@ -214,6 +300,7 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   assert.equal(dossier.data?.secret,privateText);
   await verifyNarrative(false);
   await verifyEditorNarrative();
+  await verifyDiscoveredIntel();
   await page.goto(url(other),{waitUntil:"domcontentloaded"});
   await activate(otherName);
   console.log("PASS C33INVENTORY-SHARED-MOUNT: actual Inventory opener selects canonical by default, explicitly enters scoped shared host, held views absent");

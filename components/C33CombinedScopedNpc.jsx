@@ -9,6 +9,7 @@ import CharacterSheetPanel from "./C33CombinedScopedSheet";
 import { c33CommerceCandidate, c33StockWriterCandidate } from "../utils/c33ProfileCandidate";
 import CharacterSheetRollResult from "./CharacterSheetRollResult";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
+import DiscoveredProgressionIntel from "./c34/DiscoveredProgressionIntel";
 import { readC33Profile, CharacterSheetPrintRefusal } from "../utils/c33ManagerWrite";
 import { PRINT_EXPIRED, PRINT_CHANGED, printFingerprint } from "../utils/c33ScopedPrint.mjs";
 import { supabase as inventoryAuthClient } from "../utils/supabaseClient";
@@ -907,6 +908,8 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
           {renderLoreCard()}
           {editorPreview && <InventoryEditorNarrative rows={editorRows} />}
           <CreatorBackstoryPanel key={npcId} characterId={npcId} />
+          {inventoryPreview && <DiscoveredProgressionIntel key={"discoveries:" + scope.ticket}
+            client={inventoryAuthClient} characterId={npcId} />}
         </div>
       )}
 

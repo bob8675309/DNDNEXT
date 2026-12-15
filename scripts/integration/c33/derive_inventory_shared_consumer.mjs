@@ -100,6 +100,11 @@ npcEdits.push(
   ["                  printProfile={printableProfile}\n                  printScope={scope}","                  printProfile={printableProfile}\n                  authorizePrint={editorPreview ? authorizeEditorPrint : null}\n                  printScope={scope}"],
   ["          {inventoryPreview && !isAdmin && scope.sheet && <InventoryEditorNarrative scope={scope} />}","          {editorPreview && <InventoryEditorNarrative rows={editorRows} />}"]
 );
+// Inventory-only canonical discovered-intel consumer; no full Class tab.
+npcEdits.push(
+  ["import CreatorBackstoryPanel from \"./CreatorBackstoryPanel\";","import CreatorBackstoryPanel from \"./CreatorBackstoryPanel\";\nimport DiscoveredProgressionIntel from \"./c34/DiscoveredProgressionIntel\";"],
+  ["          {editorPreview && <InventoryEditorNarrative rows={editorRows} />}\n          <CreatorBackstoryPanel key={npcId} characterId={npcId} />","          {editorPreview && <InventoryEditorNarrative rows={editorRows} />}\n          <CreatorBackstoryPanel key={npcId} characterId={npcId} />\n          {inventoryPreview && <DiscoveredProgressionIntel key={\"discoveries:\" + scope.ticket}\n            client={inventoryAuthClient} characterId={npcId} />}"]
+);
 const interactionEdits=[
   [
     "function ScopedInteractionPanel({ scope, initialView",
