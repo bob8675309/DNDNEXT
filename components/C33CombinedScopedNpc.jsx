@@ -836,6 +836,8 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
                     if (editorPreview) await authorizeEditorPrint();
                     if (strictEquipment) await verifyC33SharedEquipmentSnapshot(scope, equipmentSnapshot);
                   } : null}
+                  printAuthorityReady={(!editorPreview || editorRows !== null) &&
+                    (!strictEquipment || equipmentSnapshot !== null)}
                   printScope={scope}
                   printSourceProfile={view}
                   inventoryHref=""

@@ -317,16 +317,54 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
    const initial=await read();assert.ifError(initial.error);
    assert.equal(initial.data.ac.total,20);assert.equal(initial.data.ac.armorBase,18);assert.equal(initial.data.ac.otherBonus,2);
    assert.deepEqual(initial.data.equippedItemIds,[armor]);
-   await reopen(async()=>{await openSheet(canonical);await confirmAc(canonical,20);});
-   await openSheet(preview);await confirmAc(preview,20);
+   const editorText="Shared equipment editor";
+   const narrative=await buyer.client.rpc("get_character_editor_narrative_v1",{p_character_id:seller});
+   assert.ifError(narrative.error);assert.equal(narrative.data?.id,seller);
+   assert.equal(narrative.data?.background,editorText);
+   assert.ok(!JSON.stringify(narrative.data).includes(privateText));
+   // Positive control for the readiness race: delay the actual signed
+   // editor RPC after the canonical mount, leaving numeric effects free
+   // to finish. Never replace the response or relax a server guard.
+   const editorRoute=origin+"/rest/v1/rpc/get_character_editor_narrative_v1";
+   let received,release;
+   const reached=new Promise(resolve=>received=resolve);
+   const held=new Promise(resolve=>release=resolve);
+   const delayEditor=async route=>{
+    const response=await route.fetch({maxRedirects:0,maxRetries:0});
+    received(response.status());
+    await held;
+    await route.fulfill({response});
+   };
+   try{
+    await reopen(async()=>{
+     await canonical.getByRole("region",{name:"Editor narrative",exact:true}).getByText(editorText,{exact:true}).waitFor();
+     await openSheet(canonical);await confirmAc(canonical,20);
+     await page.route(editorRoute,delayEditor,{times:1});
+    });
+    await openSheet(preview);await confirmAc(preview,20);
+    assert.equal(await Promise.race([reached,new Promise((_,reject)=>setTimeout(()=>reject(Error("Signed editor read not reached")),30000))]),200);
+    assert.equal(await print.isDisabled(),true,"Numeric equipment alone must not enable print");
+    assert.match(await print.getAttribute("title"),/authorized print data/);
+    assert.equal(await count(),0,"Pending editor authorization must allocate no PDF");
+   }finally{
+    release();await page.unroute(editorRoute,delayEditor);
+   }
+   console.log("PASS C33INVENTORY-SHARED-PRINT-READINESS: genuine pending editor response keeps print disabled after AC is ready");
    await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="c33-inventory-shared-preview"] button')].some(b=>b.textContent.trim()==="Print Sheet"&&!b.disabled),null,{timeout:45000});
    const n=await count(),popup=await clickPrint();
    try{
-    await page.waitForFunction(index=>window.__c33InventoryPdfBlobs.length===index+1,n,{timeout:75000});
+    // Fail promptly on a real refusal; don't mask it as a 75s blob timeout.
+    await page.waitForFunction(index=>window.__c33InventoryPdfBlobs.length===index+1 ||
+      [...document.querySelectorAll('[data-testid="c33-inventory-shared-preview"]')].some(el=>
+        /Character Sheet print authorization expired\.|Character Sheet print data changed\.|Character equipment changed or is unavailable\./.test(el.innerText)),n,{timeout:75000});
+    assert.equal(await count(),n+1,"Authorized equipment print refused: "+(await preview.innerText()).split("\n").filter(line=>/print authorization expired|print data changed|equipment changed or is unavailable/.test(line)).join("; "));
     const bytes=Buffer.from(await page.evaluate(async index=>Array.from(new Uint8Array(await window.__c33InventoryPdfBlobs[index].arrayBuffer())),n));
     assert.equal((await PDFDocument.load(bytes)).getPageCount(),3);
     const text=execFileSync("pdftotext",["-r","72","-f","1","-l","1","-x","235","-y","141","-W","26","-H","25","-","-"],{input:bytes,encoding:"utf8"});
     assert.equal(text.trim(),"20","Official PDF AC equals both mounted Sheets");
+    const full=execFileSync("pdftotext",["-layout","-","-"],{input:bytes,encoding:"utf8"});
+    assert.ok(full.includes(editorText),"Combined equipment PDF preserves authorized editor text");
+    assert.ok(!full.includes(privateText),"Combined equipment PDF excludes private GM dossier");
    }finally{await popup.close().catch(()=>{});}
    await reopen();await openSheet(preview);await confirmAc(preview,20);
    await page.waitForFunction(()=>[...document.querySelectorAll('[data-testid="c33-inventory-shared-preview"] button')].some(b=>b.textContent.trim()==="Print Sheet"&&!b.disabled),null,{timeout:45000});

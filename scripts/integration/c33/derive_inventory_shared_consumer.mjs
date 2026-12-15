@@ -113,6 +113,10 @@ npcEdits.push(
   ["                  authorizePrint={editorPreview ? authorizeEditorPrint : null}","                  authorizePrint={editorPreview || strictEquipment ? async () => {\n                    if (editorPreview) await authorizeEditorPrint();\n                    if (strictEquipment) await verifyC33SharedEquipmentSnapshot(scope, equipmentSnapshot);\n                  } : null}"],
   ["                  itemBonuses={equippedEffects}\n                  equipmentOverride={inventoryEquipmentText}\n                  equipmentBreakdown={equippedBreakdown}","                  itemBonuses={strictEquipment ? null : equippedEffects}\n                  scopedEquipmentSnapshot={strictEquipment ? equipmentSnapshot : undefined}\n                  equipmentOverride={inventoryEquipmentText}\n                  equipmentBreakdown={strictEquipment ? null : equippedBreakdown}"]
 );
+// Keep export unavailable until all independently authorized sources are ready.
+npcEdits.push(
+  ["                  printScope={scope}\n                  printSourceProfile={view}","                  printAuthorityReady={(!editorPreview || editorRows !== null) &&\n                    (!strictEquipment || equipmentSnapshot !== null)}\n                  printScope={scope}\n                  printSourceProfile={view}"]
+);
 const interactionEdits=[
   [
     "function ScopedInteractionPanel({ scope, initialView",

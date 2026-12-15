@@ -85,6 +85,7 @@ export default function C33CombinedScopedSheet({
 
   // Optional print-only presentation data already authorized and loaded by the owner page.
   authorizePrint = null,
+  printAuthorityReady = true,
   printProfile = null,
   printNotes = null,
 
@@ -229,7 +230,7 @@ export default function C33CombinedScopedSheet({
   async function openOfficialPrintableSheet() {
     if (typeof window === "undefined" || pendingPrint.current || printBusy) return;
     setPrintErr("");
-    if (!printScope?.isCurrent?.()) { setPrintErr(PRINT_EXPIRED); return; }
+    if (!printAuthorityReady || !printScope?.isCurrent?.()) { setPrintErr(PRINT_EXPIRED); return; }
     const previewWindow = window.open("", "_blank");
     if (!previewWindow) {
       setPrintErr("The browser blocked the printable character sheet. Allow pop-ups for this site and try again.");
@@ -441,8 +442,9 @@ export default function C33CombinedScopedSheet({
             type="button"
             className="btn btn-sm btn-outline-light me-2"
             onClick={openOfficialPrintableSheet}
-            disabled={!!actionsLoading || printBusy}
-            title={actionsLoading ? "Loading character features and inventory…" : "Generate the official three-page character sheet for printing"}
+            disabled={!printAuthorityReady || !!actionsLoading || printBusy}
+            title={!printAuthorityReady ? "Waiting for authorized print data. Refresh the Profile if it remains unavailable." :
+              actionsLoading ? "Loading character features and inventory…" : "Generate the official three-page character sheet for printing"}
           >
             {printBusy ? "Preparing…" : "Print Sheet"}
           </button>
