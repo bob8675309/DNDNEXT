@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5ab953457d468c5dbd71792332aee1ebea8b2093` |
+| Exact source commit represented by this archive snapshot | `830793560bd793fc14dc630aa525d6b21586921d` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | feat(c33): preserve scoped editor narrative in Inventory preview |
+| Last source commit title | feat(c33): bind Inventory editor narrative to guarded official PDF |
 | Files changed relative to main | 194 (161 non-docs; 33 docs) |
 | Last source commit | 7 files (4 non-docs; 3 authored docs) |
 
