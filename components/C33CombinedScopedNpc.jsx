@@ -9,6 +9,8 @@ import CharacterSheetPanel from "./C33CombinedScopedSheet";
 import { c33CommerceCandidate, c33StockWriterCandidate } from "../utils/c33ProfileCandidate";
 import CharacterSheetRollResult from "./CharacterSheetRollResult";
 import CreatorBackstoryPanel from "./CreatorBackstoryPanel";
+import { readC33Profile } from "../utils/c33ManagerWrite";
+import { supabase as inventoryAuthClient } from "../utils/supabaseClient";
 import PortraitPickerModal from "./PortraitPickerModal";
 import EquipmentDiagram, { EQUIPMENT_SLOTS, inferEquipmentSlot } from "./EquipmentDiagram";
 import { deriveEquippedItemEffects, hashEquippedRowsForKey } from "../utils/equipmentEffects";
@@ -16,6 +18,43 @@ import { formatInventoryEquipmentText } from "../utils/characterSheetActions";
 import { buildCharacterSheetFeatures } from "../utils/characterSheetFeatures";
 
 const MerchantPanel = dynamic(() => import("./MerchantPanel"), { ssr: false });
+
+// Inventory preview only. Reuse the canonical signed narrative reader,
+// not the GM dossier or raw character/sheet narrative. The parent remounts
+// this subtree on selected character, account or scope-generation changes.
+function InventoryEditorNarrative({ scope }) {
+  const [rows, setRows] = useState(null);
+  useEffect(() => {
+    let active = true;
+    const current = () => active && scope.isCurrent() === true;
+    setRows(null);
+    void (async () => {
+      try {
+        const snapshot = await readC33Profile(inventoryAuthClient, scope.actorId, scope.profile.id, current);
+        if (!current() || !snapshot?.capabilities.canEdit || !snapshot.editorNarrative ||
+            snapshot.roleCapabilities.isGameManager || snapshot.dossier ||
+            snapshot.editorNarrative.id !== scope.profile.id ||
+            JSON.stringify(snapshot.sheet) !== JSON.stringify(scope.sheet)) return;
+        // Repeat the selected token-bound scope check after canonical read.
+        const fresh = await scope.recheck();
+        if (!current() || !fresh || fresh.isAdmin ||
+            fresh.profile?.id !== scope.profile.id || !fresh.sheet ||
+            JSON.stringify(fresh.sheet) !== JSON.stringify(scope.sheet)) return;
+        const allowed = ["background", "motivation", "quirk", "mannerism", "voice"];
+        setRows(allowed.flatMap(key => typeof snapshot.editorNarrative[key] === "string" &&
+          snapshot.editorNarrative[key] ? [[key, snapshot.editorNarrative[key]]] : []));
+      } catch { /* No private output on a failed or expired read. */ }
+    })();
+    return () => { active = false; };
+  }, [scope]);
+  if (!scope.isCurrent() || !rows?.length) return null;
+  return <section className="npc-card" style={{ gridColumn: "1 / -1" }} aria-label="Editor narrative">
+    <h3 className="h6">Editor narrative</h3>
+    <dl className="mb-0">{rows.map(([key, value]) => <div key={key}>
+      <dt className="text-capitalize">{key}</dt><dd style={{ whiteSpace: "pre-wrap" }}>{value}</dd>
+    </div>)}</dl>
+  </section>;
+}
 
 const PROFILE_REVEAL_KEYS = [
   { key: "description", label: "Description", group: "Overview", hint: "Player-facing first impression and short profile summary.", alwaysPublic: true },
@@ -827,6 +866,7 @@ export default function C33NpcPanelCandidate({ scope, npc, inventoryPreview = fa
           </div>
 
           {renderLoreCard()}
+          {inventoryPreview && !isAdmin && scope.sheet && <InventoryEditorNarrative scope={scope} />}
           <CreatorBackstoryPanel key={npcId} characterId={npcId} />
         </div>
       )}

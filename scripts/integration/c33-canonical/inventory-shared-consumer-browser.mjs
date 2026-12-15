@@ -2,7 +2,7 @@
 // signed fixture/server from the already accepted shared commerce sequence.
 import assert from "node:assert/strict";
 
-export async function verifyInventorySharedConsumer({browser,next,origin,buyer,gm,seller,sellerName,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints}) {
+export async function verifyInventorySharedConsumer({browser,next,origin,buyer,gm,seller,sellerName,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints,sql,q}) {
  assert.equal(process.env.NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE,"disposable");
  assert.equal(origin,"http://127.0.0.1:54321");
  assert.equal(next,"http://127.0.0.1:3179");
@@ -61,6 +61,59 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   await page.keyboard.press("Escape");
   await dialog.waitFor({state:"detached"});
  }
+ // Exercise the actual non-GM editor projection on the same merchant.
+ // These setup writes are trusted disposable fixture operations only.
+ async function verifyEditorNarrative(){
+  const selected=q(seller),viewer=q(buyer.id),editorText="SHARED_EDITOR_NARRATIVE";
+  const absent=()=>sql("SELECT (SELECT background IS NULL FROM public.characters WHERE id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_sheets WHERE character_id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+")");
+  assert.equal(absent(),"t","Refuse to overwrite existing narrative/Sheet/grant fixture");
+  const read=()=>buyer.client.rpc("get_character_editor_narrative_v1",{p_character_id:seller});
+  const initial=await read();assert.ifError(initial.error);assert.equal(initial.data,null);
+  const jwt=(await buyer.client.auth.getSession()).data.session?.access_token;
+  assert.ok(jwt);
+  let installed=false;
+  try{
+   sql("BEGIN; UPDATE public.characters SET background="+q(editorText)+" WHERE id="+selected+
+    "; INSERT INTO public.character_sheets(character_id,sheet) VALUES("+selected+",'{}'::jsonb)"+
+    "; INSERT INTO public.character_permissions(character_id,user_id,can_edit,can_inventory,can_convert) VALUES("+selected+","+viewer+",true,false,false); COMMIT;");
+   installed=true;
+   const signed=await read();assert.ifError(signed.error);assert.equal(signed.data?.id,seller);
+   assert.equal(signed.data?.background,editorText);
+   assert.ok(!JSON.stringify(signed.data).includes(privateText));
+   await page.goto(url(seller),{waitUntil:"domcontentloaded"});
+   const canonical=dialog.getByLabel("Canonical character profile",{exact:true});
+   const narrative=surface=>surface.getByRole("region",{name:"Editor narrative",exact:true});
+   await activate(sellerName,async()=>{
+    await narrative(canonical).getByText(editorText,{exact:true}).waitFor({timeout:30000});
+    assert.ok(!(await canonical.textContent()).includes(privateText));
+   });
+   await narrative(preview).getByText(editorText,{exact:true}).waitFor({timeout:30000});
+   assert.ok(!(await preview.textContent()).includes(privateText));
+   // Revoke the edit grant with the same signed actor; no re-login or mock.
+   sql("UPDATE public.character_permissions SET can_edit=false WHERE character_id="+selected+" AND user_id="+viewer);
+   const denied=await read();assert.ifError(denied.error);assert.equal(denied.data,null);
+   assert.equal((await buyer.client.auth.getSession()).data.session?.access_token,jwt);
+   await page.evaluate(()=>window.dispatchEvent(new Event("focus")));
+   await narrative(preview).waitFor({state:"detached",timeout:30000});
+   await heading(sellerName,preview);
+   assert.ok(!(await preview.textContent()).includes(editorText));
+   assert.ok(!(await preview.textContent()).includes(privateText));
+   await dialog.getByRole("button",{name:"Return to canonical Profile",exact:true}).click();
+   await preview.waitFor({state:"detached"});
+   await heading(sellerName,canonical);
+   assert.equal(await narrative(canonical).count(),0);
+   assert.ok(!(await canonical.textContent()).includes(editorText));
+   await page.keyboard.press("Escape");await dialog.waitFor({state:"detached"});
+  }finally{
+   if(installed)sql("BEGIN; DELETE FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+
+    "; DELETE FROM public.character_sheets WHERE character_id="+selected+
+    "; UPDATE public.characters SET background=NULL WHERE id="+selected+"; COMMIT;");
+   assert.equal(absent(),"t","Editor fixture restoration");
+  }
+  assert.equal(protectedRows(),before);
+  assert.deepEqual(functionPrints(),functions);
+  console.log("PASS C33INVENTORY-SHARED-EDITOR: signed editor-only narrative visible on both actual modal surfaces, same-JWT edit revoke clears it, GM dossier excluded, fixture restored");
+ }
  async function signIn(tab,actor){
   await tab.goto(next+"/__c33_shared_commerce_probe",{waitUntil:"domcontentloaded"});
   await tab.waitForFunction(()=>!!window.__sharedCommerce);
@@ -81,6 +134,7 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   assert.equal(dossier.data?.id,seller);
   assert.equal(dossier.data?.secret,privateText);
   await verifyNarrative(false);
+  await verifyEditorNarrative();
   await page.goto(url(other),{waitUntil:"domcontentloaded"});
   await activate(otherName);
   console.log("PASS C33INVENTORY-SHARED-MOUNT: actual Inventory opener selects canonical by default, explicitly enters scoped shared host, held views absent");
