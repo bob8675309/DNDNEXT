@@ -2101,18 +2101,16 @@ test('both archived Move sources check terrain blocking before step cost', () =>
 
 test('synthetic visibility acceptance requires a private denial and unchanged state', () => {
   const snapshot = {
-    participants: [{ id: 'actor', hp: 12, actionAvailable: false }, { id: 'target', hp: 8 }],
+    participants: [{ id: 'actor', hp: 12, actionAvailable: false }, { id: 'target', hp: 8, temporaryHp: 2 }],
     effects: [{ id: 'effect' }],
     resources: { slots: 1 },
     encounterVersion: 4,
+    activeParticipant: 'actor',
     combatLog: [{ id: 'cast' }],
     originalLedger: [{ id: 'original', result: { damage: 4 } }],
     guardedLedger: [{ id: 'original', result: { damage: 4 } }],
   };
   const visibleResult = { damage: 4 };
-  const visibleReplay = structuredClone(visibleResult);
-  assert.deepEqual(visibleReplay, visibleResult);
-
   const assertPrivateDenial = (observation) => {
     assert.deepEqual(observation.response, { code: 'DENIED' });
     assert.deepEqual(observation.after, snapshot);
@@ -2120,8 +2118,27 @@ test('synthetic visibility acceptance requires a private denial and unchanged st
   const denial = { response: { code: 'DENIED' }, after: structuredClone(snapshot) };
   assert.doesNotThrow(() => assertPrivateDenial(denial));
   assert.throws(() => assertPrivateDenial({ ...denial, response: visibleResult }), { code: 'ERR_ASSERTION' });
-  assert.throws(() => assertPrivateDenial({
-    ...denial,
-    after: { ...denial.after, guardedLedger: [] },
-  }), { code: 'ERR_ASSERTION' });
+  const mutations = {
+    participants: [{ ...snapshot.participants[0], actionAvailable: true }, snapshot.participants[1]],
+    effects: [],
+    resources: { slots: 0 },
+    encounterVersion: 5,
+    activeParticipant: 'target',
+    combatLog: [],
+    originalLedger: [],
+    guardedLedger: [],
+  };
+  for (const [field, changedValue] of Object.entries(mutations)) {
+    assert.throws(() => assertPrivateDenial({
+      ...denial,
+      after: { ...denial.after, [field]: changedValue },
+    }), { code: 'ERR_ASSERTION' }, field);
+  }
+  for (const field of ['hp', 'temporaryHp']) {
+    const [actor, target] = snapshot.participants;
+    assert.throws(() => assertPrivateDenial({
+      ...denial,
+      after: { ...denial.after, participants: [actor, { ...target, [field]: 0 }] },
+    }), { code: 'ERR_ASSERTION' }, field);
+  }
 });
