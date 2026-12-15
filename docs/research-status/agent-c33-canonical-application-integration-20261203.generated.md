@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `45cd0906dde38f3444b6e6d663fc5115cec6988e` |
+| Exact source commit represented by this archive snapshot | `1097cc883e97c84cca53b1841339e977f5ae7028` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs(c33): record owner branch protection evidence and agent clarification |
-| Files changed relative to main | 193 (161 non-docs; 32 docs) |
+| Last source commit title | docs(c34): review advisory CI candidate and record Dot pilot hold |
+| Files changed relative to main | 194 (161 non-docs; 33 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/AGENT_DELIVERY_RESET_2026-12-14.md`
+- `docs/research/C34_CI_LEAD_ACCEPTANCE_2026-12-14.md`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
-- … 143 more
+- … 144 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
