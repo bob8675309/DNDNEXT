@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { PDFDocument } from "pdf-lib";
 import { randomUUID } from "node:crypto";
+import {verifyInventoryClassReadComposition} from "./inventory-class-read-composition.mjs";
 
 export async function verifyInventorySharedConsumer({browser,next,origin,buyer,gm,seller,sellerName,other,otherName,otherItem,otherItemName,closed,closedName,qty,wallet,protectedRows,functionPrints,sql,q}) {
  assert.equal(process.env.NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE,"disposable");
@@ -547,6 +548,7 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   assert.deepEqual(raw,[]);assert.deepEqual(errors,[]);
   assert.equal(protectedRows(),before);assert.deepEqual(functionPrints(),functions);
   console.log("PASS C33INVENTORY-SHARED-PRESERVATION: exactly one purchase, no legacy writes, protected data/functions unchanged, signed logout evicts modal");
+  await verifyInventoryClassReadComposition({origin,buyer,gm,seller,other,sql,q,protectedRows,functionPrints,missingColumns});
  }catch(error){
   console.error("Inventory shared preview: "+(await dialog.innerText().catch(()=>"")).slice(-2000)+"; page errors "+JSON.stringify(errors));throw error;
  }finally{await context.close();}
