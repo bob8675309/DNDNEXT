@@ -1,3 +1,5 @@
+> 2026-12-15 · Agent A added the signed v3 starting-package case to P18 under checkpoint `1e1e61515c3bd1e95c3828c6a6eb982d0ca0f225` from `80ddea260c2857d1714d66776d4c3847113dd023`. Static JS and source checks passed. Signed acceptance and teardown await Agent D’s exact-head Actions log verification. [Fixture limits and source crosswalk](research/C34_P18_SIGNED_STARTING_PACKAGE_2026-12-15.md).
+
 > Verified the signed P18 Forge schema rollback annotation. Next, add an isolated test of original materializer and trigger installation on the prepared fixture before attempting the signed creator. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)
 
 > Added a rollback-only schema setup check in signed P18. Next, verify its exact-head rollback notice before wiring the original creator. [P2 review](research/C34_T46_P3_P4B_C2_B14_P2_CANDIDATE_PENDING_SIGNED_2026-11-21.md)

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
+import {runStartingPackageCase} from "./p18_forge_starting_package_fixture.mjs";
 import {randomUUID} from "node:crypto";
 import {runC34B14P19OriginalAssignItemSourceRedSigned} from "./run_t46_p3_p4b_c2b14_p19_original_assign_item_source_red_signed.mjs";
 import {runC34B14P20AEarnedReceiptSigned} from "./run_t46_p3_p4b_c2b14_p20a_earned_receipt_signed.mjs";
@@ -141,8 +142,10 @@ export async function runC34B14P18CharacterInsertGuardSigned({env,sql,q,lit,role
   assert.deepEqual(JSON.parse(sql(forgeSchemaQuery)),forgeSchemaGaps);
   console.log("::notice title=P18 Forge schema rollback::PASS P18-FORGE-SCHEMA-ROLLBACK: fixture gaps resolved in transaction and restored");
 
-  // The real player-created character in original P8 was provisioned with
-  // can_inventory but not can_edit. P18 rejects direct mint anyway.
+  await runStartingPackageCase({env,sql,q,lit,root,insertRow,denied,canManage});
+  assert.deepEqual(JSON.parse(sql(forgeSchemaQuery)),forgeSchemaGaps);
+
+  // P8 seeds this character and its inventory permission directly with SQL.
   assert.equal(sql("SELECT count(*) FROM public.character_permissions WHERE character_id="+
    q(forgeSource)+" AND user_id="+q(actor.id)+" AND can_inventory"),"1",
    "Expected original Forge owner's inventory grant");
