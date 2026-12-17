@@ -370,8 +370,16 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   const armorId=q(armor),catalogId=q(catalog),legacyId=q(legacy);
   const rpc="c33_sheet_equipment_effects_research_v1";
   const read=()=>buyer.client.rpc(rpc,{p_character_id:seller});
-  const noFixture=()=>sql("SELECT (SELECT background IS NULL FROM public.characters WHERE id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_sheets WHERE character_id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+") AND NOT EXISTS(SELECT 1 FROM public.inventory_items WHERE id IN ("+armorId+","+legacyId+")) AND NOT EXISTS(SELECT 1 FROM public.items_catalog WHERE item_key="+catalogId+")");
-  assert.equal(noFixture(),"t");
+  const noFixture=()=>sql("SELECT (SELECT background IS NULL FROM public.characters WHERE id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_sheets WHERE character_id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+") AND NOT EXISTS(SELECT 1 FROM public.inventory_items WHERE id IN ("+armorId+","+legacyId+")) AND NOT EXISTS(SELECT 1 FROM public.items_catalog WHERE item_key="+catalogId+") AND NOT EXISTS(SELECT 1 FROM public.character_progression WHERE character_id="+selected+")");
+  assert.equal(noFixture(),"t","Refuse to overwrite an existing equipment or progression fixture");
+  // The retained original sheet-sync trigger creates a progression row
+  // for a Fighter sheet. Deleting the sheet does not delete that row.
+  const progressionState=()=>sql("BEGIN READ ONLY; SELECT jsonb_build_array((SELECT md5(coalesce(string_agg(to_jsonb(p)::text,E'\\n' ORDER BY to_jsonb(p)::text),'')) FROM public.character_progression p),(SELECT md5(coalesce(string_agg(to_jsonb(e)::text,E'\\n' ORDER BY to_jsonb(e)::text),'')) FROM public.character_level_events e)); COMMIT;");
+  const progressionBefore=progressionState();
+  const progressionRow=()=>sql("SELECT to_jsonb(p)::text FROM public.character_progression p WHERE character_id="+selected);
+  assert.equal(sql("SELECT EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.character_sheets'::regclass AND tgname='sync_character_progression_from_sheet_v1' AND tgfoid=to_regprocedure('private.sync_character_progression_from_sheet_v1()') AND tgenabled IN ('O','A') AND NOT tgisinternal AND tgtype=21)"),"t","Original sheet-sync trigger must remain active");
+  assert.equal(sql("SELECT md5(pg_get_functiondef('private.sync_character_progression_from_sheet_v1()'::regprocedure))"),"bb1a3a2d1600ce33cd4fcadac5e0f3a9");
+  let generatedProgression=null;
   assert.equal((await read()).error?.code,"42501");
   const payload=bonus=>q(JSON.stringify({name:"Shared Equipped Mail",item_type:"Armor",ac:18,bonusAc:bonus}));
   const inventoryRow=(id,type,owner)=>"INSERT INTO public.inventory_items(id,owner_type,owner_id,user_id,item_id,item_name,item_type,quantity,is_equipped,equip_slot,card_payload) VALUES("+id+","+q(type)+","+owner+","+viewer+","+catalogId+",'Shared Equipped Mail','Armor',1,true,'body',"+payload(2)+")";
@@ -397,6 +405,17 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
   try{
    sql("BEGIN; UPDATE public.characters SET background='Shared equipment editor' WHERE id="+selected+"; INSERT INTO public.character_sheets(character_id,sheet) VALUES("+selected+",'{\"classKey\":\"fighter\",\"ac\":12}'::jsonb); INSERT INTO public.character_permissions(character_id,user_id,can_edit,can_inventory,can_convert) VALUES("+selected+","+viewer+",true,false,false); INSERT INTO public.items_catalog(item_key,item_name,item_type,payload) VALUES("+catalogId+",'Shared Equipped Mail','Armor','{\"type\":\"ha\",\"ac\":16,\"bonusAc\":1}'::jsonb); "+inventoryRow(armorId,"character",selected)+"; COMMIT;");
    installed=true;
+   const generated=progressionRow();
+   assert.ok(generated,"Original sheet-sync trigger did not create progression");
+   const row=JSON.parse(generated);
+   assert.equal(row.character_id,seller);
+   assert.equal(row.class_id,"00000000-0000-0000-0000-000000000001");
+   assert.equal(row.class_level,1);
+   assert.equal(row.experience_points,0);
+   assert.equal(row.pending_level_up,false);
+   assert.equal(row.created_by,null);
+   generatedProgression=generated;
+   console.log("PASS C33INVENTORY-SHARED-EQUIPMENT-PROGRESSION: original sheet-sync trigger generated the expected new synthetic Fighter progression");
    const initial=await read();assert.ifError(initial.error);
    assert.equal(initial.data.ac.total,20);assert.equal(initial.data.ac.armorBase,18);assert.equal(initial.data.ac.otherBonus,2);
    assert.deepEqual(initial.data.equippedItemIds,[armor]);
@@ -469,8 +488,12 @@ export async function verifyInventorySharedConsumer({browser,next,origin,buyer,g
    assert.equal(await print.count(),0);
    await page.keyboard.press("Escape");await dialog.waitFor({state:"detached"});
   }finally{
-   if(installed)sql("BEGIN; DELETE FROM public.inventory_items WHERE id IN ("+armorId+","+legacyId+"); DELETE FROM public.items_catalog WHERE item_key="+catalogId+"; DELETE FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+"; DELETE FROM public.character_sheets WHERE character_id="+selected+"; UPDATE public.characters SET background=NULL WHERE id="+selected+"; COMMIT;");
-   assert.equal(noFixture(),"t","Equipment fixture restoration");
+   if(installed)sql("BEGIN; DELETE FROM public.inventory_items WHERE id IN ("+armorId+","+legacyId+"); DELETE FROM public.items_catalog WHERE item_key="+catalogId+"; DELETE FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+"; DELETE FROM public.character_sheets WHERE character_id="+selected+"; "+
+    // Delete only the verified, newly generated row if it is unchanged.
+    (generatedProgression===null?"":"DELETE FROM public.character_progression p WHERE character_id="+selected+" AND to_jsonb(p)="+q(generatedProgression)+"::jsonb; ")+
+    "UPDATE public.characters SET background=NULL WHERE id="+selected+"; COMMIT;");
+   assert.equal(noFixture(),"t","Equipment fixture restoration including trigger-generated progression");
+   assert.equal(progressionState(),progressionBefore,"Equipment fixture must restore all progression and level-event rows");
   }
   assert.equal((await read()).error?.code,"42501");
   assert.equal(protectedRows(),before);assert.deepEqual(functionPrints(),functions);
