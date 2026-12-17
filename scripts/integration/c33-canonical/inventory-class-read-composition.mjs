@@ -23,6 +23,46 @@ const readSig="public.get_character_progression_v1(uuid)";
 const capSig="public.c33_can_read_progression_research_v1(uuid)";
 const predSig="private.c33_can_read_progression_research_v1(uuid)";
 const adminSig="private.c33_progression_read_admin_research_v1()";
+const displaySig="public.c33_get_class_display_research_v1(uuid)";
+const featuresSig="private.c33_class_display_features_research_v1(jsonb)";
+// Disposable-only display contract. Keep the original reader as the source
+// of truth, but never return its full rows or event history to this consumer.
+const displayFeaturesSql=`CREATE FUNCTION private.c33_class_display_features_research_v1(p_features jsonb)
+RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $$
+ SELECT coalesce(jsonb_agg(jsonb_build_object('name',name) ORDER BY ord),'[]'::jsonb)
+ FROM (
+  SELECT ord, left(btrim(CASE jsonb_typeof(value)
+   WHEN 'string' THEN split_part(value #>> '{}','|',1)
+   WHEN 'object' THEN CASE
+    WHEN jsonb_typeof(value->'name')='string' AND value->>'name'<>'' THEN value->>'name'
+    WHEN jsonb_typeof(value->'label')='string' AND value->>'label'<>'' THEN value->>'label'
+    WHEN jsonb_typeof(value->'title')='string' THEN value->>'title'
+    ELSE '' END
+   ELSE '' END),180) AS name
+  FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_features)='array' THEN p_features ELSE '[]'::jsonb END)
+   WITH ORDINALITY AS f(value,ord) WHERE ord<=30
+ ) names WHERE name<>'';
+$$;`;
+const displayReaderSql=`CREATE FUNCTION public.c33_get_class_display_research_v1(p_character_id uuid)
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER
+SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE r jsonb;
+BEGIN
+ r := public.get_character_progression_v1(p_character_id);
+ IF r->'progression'='null'::jsonb THEN
+  RETURN jsonb_build_object('character',jsonb_build_object('id',r#>'{character,id}','name',r#>'{character,name}'),'progression',null);
+ END IF;
+ RETURN jsonb_build_object(
+  'character',jsonb_build_object('id',r#>'{character,id}','name',r#>'{character,name}'),
+  'progression',jsonb_build_object('class_level',r#>'{progression,class_level}','subclass_name',r#>'{progression,subclass_name}'),
+  'class',jsonb_build_object('class_name',r#>'{class,class_name}','source',r#>'{class,source}'),
+  'currentLevel',jsonb_build_object('class_level',r#>'{currentLevel,class_level}','proficiency_bonus',r#>'{currentLevel,proficiency_bonus}',
+   'features',private.c33_class_display_features_research_v1(r#>'{currentLevel,features}')),
+  'nextLevel',CASE WHEN r->'nextLevel'='null'::jsonb THEN null ELSE jsonb_build_object('class_level',r#>'{nextLevel,class_level}',
+   'features',private.c33_class_display_features_research_v1(r#>'{nextLevel,features}')) END,
+  'xp',jsonb_build_object('current',r#>'{xp,current}','levelFloor',r#>'{xp,levelFloor}','nextThreshold',r#>'{xp,nextThreshold}','percent',r#>'{xp,percent}'));
+END;
+$$;`;
 const originalFunctions=["private.current_user_is_admin()","private.can_manage_character_progression_v1(uuid)","public.can_manage_character_progression_v1(uuid)","public.xp_threshold_for_level_v1(integer)","public.c34_t46_get_progression_discoveries_v1(uuid)"];
 const once=(s,a,b)=>{assert.equal(s.split(a).length,2,"Original source anchor: "+a);return s.replace(a,()=>b);};
 function fn(source,name,terminator="\n$$;"){
@@ -65,7 +105,7 @@ export async function verifyInventoryClassReadComposition({origin,buyer,gm,selle
  assert.equal(once(guarded,newGate,oldGate),original);
  const snapshot=()=>sql("BEGIN READ ONLY; SELECT jsonb_build_object('rows',jsonb_build_array("+tables.map(t=>"(SELECT md5(coalesce(string_agg(to_jsonb(r)::text,E'\\n' ORDER BY to_jsonb(r)::text),'')) FROM public."+t+" r)").join(",")+"),'schema',(SELECT jsonb_agg(jsonb_build_object('name',c.relname,'rls',c.relrowsecurity,'force',c.relforcerowsecurity,'acl',c.relacl,'columns',(SELECT jsonb_agg(jsonb_build_array(a.attname,format_type(a.atttypid,a.atttypmod),a.attnotnull,pg_get_expr(d.adbin,d.adrelid)) ORDER BY a.attname) FROM pg_attribute a LEFT JOIN pg_attrdef d ON d.adrelid=a.attrelid AND d.adnum=a.attnum WHERE a.attrelid=c.oid AND a.attnum>0 AND NOT a.attisdropped),'constraints',(SELECT jsonb_agg(pg_get_constraintdef(k.oid) ORDER BY k.conname) FROM pg_constraint k WHERE k.conrelid=c.oid),'policies',(SELECT jsonb_agg(to_jsonb(p) ORDER BY p.policyname) FROM pg_policies p WHERE p.schemaname='public' AND p.tablename=c.relname)) ORDER BY c.relname) FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='public' AND c.relname IN ("+tables.map(q).join(",")+")),'functions',jsonb_build_array("+originalFunctions.map(f=>"(SELECT jsonb_build_array(md5(pg_get_functiondef(oid)),proacl) FROM pg_proc WHERE oid="+q(f)+"::regprocedure)").join(",")+")); COMMIT;");
  const originalState=snapshot(),protectedBefore=protectedRows(),originalPrints=functionPrints();
- const functionAbsent=()=>sql("SELECT "+[readSig,capSig,predSig,adminSig].map(s=>"to_regprocedure("+q(s)+") IS NULL").join(" AND "));
+ const functionAbsent=()=>sql("SELECT "+[readSig,capSig,predSig,adminSig,displaySig,featuresSig].map(s=>"to_regprocedure("+q(s)+") IS NULL").join(" AND "));
  assert.equal(functionAbsent(),"t");
  const selected=q(seller),viewer=q(buyer.id),manager=q(gm.id),classId=q("00000000-0000-0000-0000-000000000001"),eventId=q(randomUUID());
  const discovery="private.c34_t46_progression_discoveries",marker="C33_PRIVATE_PROGRESSION_EVENT_SPECIMEN";
@@ -99,7 +139,7 @@ export async function verifyInventoryClassReadComposition({origin,buyer,gm,selle
  const deny=async actor=>{assert.equal(ok(await canRead(actor)),false);const r=await read(actor);assert.equal(r.error?.code,"42501");assert.equal(r.data,null);};
  const token=async actor=>{const s=ok(await actor.client.auth.getSession());assert.ok(s.session?.access_token);return s.session.access_token;};
  const buyerJwt=await token(buyer),gmJwt=await token(gm);
- let installed=false;
+ let installed=false,displayInstalled=false;
  try{
   sql(["BEGIN;",...adds,"ALTER TABLE public.character_progression ENABLE ROW LEVEL SECURITY;","ALTER TABLE public.character_level_events ENABLE ROW LEVEL SECURITY;",adminRead,predicate,capability,guarded,...acl,
    ...levels.map(level=>"INSERT INTO public.class_level_progression(class_id,class_level,proficiency_bonus,xp_threshold,spell_slots) VALUES("+classId+","+level+",2,public.xp_threshold_for_level_v1("+level+"),'[]'::jsonb);"),
@@ -143,6 +183,42 @@ export async function verifyInventoryClassReadComposition({origin,buyer,gm,selle
   await deny(gm);assert.equal(ok(await canManage(gm)),true);assert.equal(await token(gm),gmJwt);
   assert.deepEqual(functionPrints(),originalPrints);
   console.log("PASS C33INVENTORY-CLASS-COMPOSITION: original reader with separate narrow read predicate; signed editor/admin positive, inventory/discovery/unrelated/GM-without-edit/anon denial, unchanged JWT revocation, private-event projection exclusion, existing GM manager preserved");
+  // Second phase: no browser-side filtering as the privacy boundary. The
+  // full reader is no longer directly executable by signed clients here.
+  sql(["BEGIN;",displayFeaturesSql,displayReaderSql,
+   ...[displaySig,featuresSig,readSig].map(s=>"REVOKE ALL ON FUNCTION "+s+" FROM PUBLIC,anon,authenticated,service_role;"),
+   "GRANT EXECUTE ON FUNCTION "+displaySig+" TO authenticated;",
+   "COMMIT; NOTIFY pgrst,'reload schema';"].join("\n"));
+  displayInstalled=true;
+  assert.equal(sql("SELECT NOT has_function_privilege('authenticated',"+q(readSig)+",'EXECUTE') AND NOT has_function_privilege('anon',"+q(displaySig)+",'EXECUTE') AND NOT has_function_privilege('authenticated',"+q(featuresSig)+",'EXECUTE') AND has_function_privilege('authenticated',"+q(displaySig)+",'EXECUTE')"),"t");
+  const specimen=[" Action Surge|XPHB ",{name:"Second Wind",private:marker},{label:"Tactical Mind",details:marker},{title:"Extra Attack",private:marker},null,42,{}];
+  assert.deepEqual(JSON.parse(sql("SELECT private.c33_class_display_features_research_v1("+q(JSON.stringify(specimen))+"::jsonb)")),[{name:"Action Surge"},{name:"Second Wind"},{name:"Tactical Mind"},{name:"Extra Attack"}]);
+  const display=(actor,id=seller)=>actor.client.rpc("c33_get_class_display_research_v1",{p_character_id:id});
+  const displayDeny=async(actor,id=seller)=>{const r=await display(actor,id);assert.equal(r.error?.code,"42501");assert.equal(r.data,null);};
+  let displayReady;
+  for(let i=0;i<30;i++){displayReady=await display(buyer);if(displayReady.error?.code!=="PGRST202")break;await new Promise(r=>setTimeout(r,250));}
+  assert.equal(displayReady.error?.code,"42501");assert.equal(displayReady.data,null);
+  await displayDeny(gm);assert.equal(ok(await canManage(gm)),true);
+  const anonDisplay=await display(anonymous);assert.ok(anonDisplay.error);assert.equal(anonDisplay.data,null);
+  sql("UPDATE public.character_permissions SET can_edit=true WHERE character_id="+selected+" AND user_id="+viewer);
+  const minimal=ok(await display(buyer));
+  const keys=(value,expected)=>assert.deepEqual(Object.keys(value).sort(),expected.split(" ").sort());
+  keys(minimal,"character progression class currentLevel nextLevel xp");
+  keys(minimal.character,"id name");keys(minimal.progression,"class_level subclass_name");keys(minimal.class,"class_name source");
+  keys(minimal.currentLevel,"class_level proficiency_bonus features");keys(minimal.nextLevel,"class_level features");keys(minimal.xp,"current levelFloor nextThreshold percent");
+  for(const feature of [...minimal.currentLevel.features,...minimal.nextLevel.features])keys(feature,"name");
+  assert.ok(!JSON.stringify(minimal).includes(marker));
+  assert.deepEqual(sanitizeReadOnlyProgression(minimal,seller),projection);
+  const fullDenied=await read(buyer);assert.ok(fullDenied.error);assert.equal(fullDenied.data,null);
+  await displayDeny(buyer,other);
+  sql("UPDATE public.character_permissions SET can_edit=false WHERE character_id="+selected+" AND user_id="+viewer);
+  await displayDeny(buyer);assert.equal(await token(buyer),buyerJwt);
+  sql("UPDATE public.user_profiles SET role='admin' WHERE id="+manager);
+  assert.deepEqual(ok(await display(gm)),minimal);
+  sql("UPDATE public.user_profiles SET role='gm' WHERE id="+manager);
+  await displayDeny(gm);assert.equal(ok(await canManage(gm)),true);assert.equal(await token(gm),gmJwt);
+  assert.deepEqual(functionPrints(),originalPrints);
+  console.log("PASS C33INVENTORY-CLASS-DISPLAY-CONTRACT: signed narrow server projection, exact field allowlist, feature labels only, raw reader denied, same-JWT revocation and existing GM manager preserved");
  }finally{
   if(installed)sql(["BEGIN;",
    "UPDATE public.user_profiles SET role='gm' WHERE id="+manager+";",
@@ -151,6 +227,7 @@ export async function verifyInventoryClassReadComposition({origin,buyer,gm,selle
    "DELETE FROM public.character_level_events WHERE character_id="+selected+";",
    "DELETE FROM public.character_progression WHERE character_id="+selected+";",
    ...levels.map(level=>"DELETE FROM public.class_level_progression WHERE class_id="+classId+" AND class_level="+level+";"),
+   ...(displayInstalled?[displaySig,featuresSig].map(s=>"DROP FUNCTION "+s+";"):[]),
    ...[readSig,capSig,predSig,adminSig].map(s=>"DROP FUNCTION "+s+";"),
    "ALTER TABLE public.character_level_events DISABLE ROW LEVEL SECURITY;","ALTER TABLE public.character_progression DISABLE ROW LEVEL SECURITY;",
    ...drops,"COMMIT; NOTIFY pgrst,'reload schema';"].join("\n"));
