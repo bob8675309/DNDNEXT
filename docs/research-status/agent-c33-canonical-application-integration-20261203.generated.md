@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c1dd112eb23ebff4a75ec063977c7ea437e05014` |
+| Exact source commit represented by this archive snapshot | `ea47f531bcbae93bb5fa3c48952d4770764b0cde` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | test(c33): restore trigger-generated equipment progression fixture |
+| Last source commit title | test(c33): rehearse server-minimized Class display contract |
 | Files changed relative to main | 201 (166 non-docs; 35 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
+- `scripts/integration/c33-canonical/inventory-class-read-composition.mjs`
 
 ## Research-branch change inventory versus main
 
