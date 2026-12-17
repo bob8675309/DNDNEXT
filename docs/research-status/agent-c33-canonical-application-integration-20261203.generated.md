@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `cd63c280ee1873dd764581ea72b1d1fdb9b2fb29` |
+| Exact source commit represented by this archive snapshot | `adedbd9fc78d9466da365b93399c13eaa5b85ba5` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | test(c33): prepare independently authorized Inventory Class display adapter |
-| Files changed relative to main | 203 (168 non-docs; 35 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit title | feat(c33): gate read-only Class display in Inventory shared preview |
+| Files changed relative to main | 206 (171 non-docs; 35 docs) |
+| Last source commit | 11 files (9 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,17 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `components/C33ReadOnlyClassView.js`
+- `components/character/C33CombinedInteractionCandidate.jsx`
+- `components/character/C33InventoryClassMount.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33-canonical/test-inventory-class-display.mjs`
+- `scripts/integration/c33-canonical/inventory-class-display-browser.mjs`
+- `scripts/integration/c33-canonical/inventory-class-read-composition.mjs`
+- `scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs`
+- `scripts/integration/c33/derive_inventory_class_mount.mjs`
 - `scripts/integration/c33/prepare_checked_in_shared_scope.mjs`
-- `utils/c33InventoryClassDisplay.mjs`
+- `utils/c33InventorySharedProfileCandidate.js`
 
 ## Research-branch change inventory versus main
 
@@ -55,6 +61,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/c34/DiscoveredProgressionIntel.jsx`
 - `components/character/AdminCharacterPermissionsPanel.js`
 - `components/character/C33CombinedInteractionCandidate.jsx`
+- `components/character/C33InventoryClassMount.js`
 - `components/character/C33SharedProfileHost.jsx`
 - `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
@@ -74,8 +81,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
-- `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
-- … 153 more
+- … 156 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
