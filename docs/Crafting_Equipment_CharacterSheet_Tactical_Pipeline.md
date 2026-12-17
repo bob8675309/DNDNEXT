@@ -16,6 +16,8 @@ The current Character Effects Engine program is summarized in [DNDNext_Effects_A
 
 No SQL migrations or combat/Forge/Inventory/UI behavior are approved by this documentation note.
 
+> **2026-12-16 Central — owner readiness clarification:** Smithing and Enchanting remain unfinished, notwithstanding existing UI, formulas and transactional source. Preserve the early Admin Magic Variant Builder as a composition reference; distinguish authoring a definition from acquiring/modifying an owned item in play. Existing source: `components/MagicVariantBuilder.js`, `pages/admin.js`, `components/CraftingWorkspace.js` (forgeRecipe, smithingProductPreview, temper history/quality), `utils/enchanting.js`, Smithing migrations 20260613_96–98 and 20260614_101, and Enchanting completion 20260617_01. Do not replace the existing shared equipment/Sheet/tactical authority, revive patch scripts, invent a parallel crafting engine or alter formula/slot/ownership contracts as incidental integration work. Before readiness, require supported base/material/quality/temper and enchantment combinations, preview-to-completion-to-equipped parity, explicit incompatible/unsupported handling, approved attempt/recipient/material/payer authority, rollback/replay and genuine signed browser/transaction acceptance, plus owner balance and UX review. Prior source and local characterization are not full acceptance. Preserve the current integration sequence and separate release holds. No new implementation or production approval from this note.
+
 ## Purpose
 
 These systems form one pipeline:

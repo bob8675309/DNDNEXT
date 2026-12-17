@@ -72,6 +72,14 @@ export async function verifyInventoryClassReadComposition({origin,buyer,gm,selle
  assert.equal(sql("SELECT role FROM public.user_profiles WHERE id="+manager),"gm");
  assert.equal(sql("SELECT class_name||':'||source FROM public.class_catalog WHERE id="+classId),"Fighter:XPHB");
  const absent=()=>sql("SELECT NOT EXISTS(SELECT 1 FROM public.character_progression WHERE character_id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_level_events WHERE character_id="+selected+") AND NOT EXISTS(SELECT 1 FROM public.character_permissions WHERE character_id="+selected+" AND user_id IN ("+viewer+","+manager+")) AND NOT EXISTS(SELECT 1 FROM "+discovery+" WHERE character_id="+selected+" AND viewer_user_id="+viewer+")");
+ // Read-only synthetic fixture diagnosis; retain the original refusal to overwrite.
+ const baseline=JSON.parse(sql("BEGIN READ ONLY; SELECT jsonb_build_object("+
+  "'progression',(SELECT count(*) FROM public.character_progression WHERE character_id="+selected+"),"+
+  "'levelEvents',(SELECT count(*) FROM public.character_level_events WHERE character_id="+selected+"),"+
+  "'buyerPermissions',(SELECT count(*) FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+viewer+"),"+
+  "'gmPermissions',(SELECT count(*) FROM public.character_permissions WHERE character_id="+selected+" AND user_id="+manager+"),"+
+  "'buyerDiscoveries',(SELECT count(*) FROM "+discovery+" WHERE character_id="+selected+" AND viewer_user_id="+viewer+")); COMMIT;"));
+ console.log("SOURCE C33INVENTORY-CLASS-BASELINE-COUNTS "+JSON.stringify(baseline));
  assert.equal(absent(),"t");
  assert.equal(sql("SELECT count(*) FROM pg_policy WHERE polrelid IN ('public.character_progression'::regclass,'public.character_level_events'::regclass)"),"0");
  assert.equal(sql("SELECT bool_and(NOT relrowsecurity AND NOT relforcerowsecurity) FROM pg_class WHERE oid IN ('public.character_progression'::regclass,'public.character_level_events'::regclass)"),"t");
