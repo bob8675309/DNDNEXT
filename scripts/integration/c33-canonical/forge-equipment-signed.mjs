@@ -206,3 +206,46 @@ assert.equal(fingerprint(p7),initialP7);
 assert.equal(fingerprint(managerSig),managerFingerprint);
 assert.equal(fingerprint(dispatchSig),dispatchFingerprint);
 console.log("PASS C33-FORGE-EQUIP-CONSENT both deliberate orderings and concurrent signed equip/GM acceptance preserve one item identity, reset NPC equipment and preserve other character/Story/progression rows");
+
+// Agent A P18 selective acceptance: run in the already composed primary
+// Stage 4/P16/P18 fixture, not A's older reduced schema. Keep the original
+// Story-aware creator and consent/equipment witnesses above unchanged.
+// Synthetic rows remain in this owned disposable stack until workflow teardown,
+// as with the preceding Forge-equipment cases; A's independent restore remains
+// separate evidence. No new server functions or ACL changes.
+assert.equal(sql("SELECT count(*) FROM pg_trigger WHERE tgrelid='public.inventory_items'::regclass AND tgname IN ('c34_b14_p16_guard_direct_inventory_dml','c34_b14_p18_guard_direct_character_item_creation') AND NOT tgisinternal AND tgenabled IN ('O','A')"),"2");
+assert.equal(sql("SELECT count(*) FROM pg_trigger WHERE tgrelid='public.character_progression'::regclass AND tgname='character_progression_materialize_player_forge_starting_equipme' AND tgdeferrable AND tginitdeferred AND tgenabled IN ('O','A') AND tgfoid='private.materialize_player_forge_starting_equipment_trigger_v1()'::regprocedure"),"1");
+const packageActor=await actor("player","P18 primary direct package witness");
+const packageTables=["public.characters","public.players","public.character_sheets","public.character_progression","public.character_level_events","public.character_currency","public.inventory_items","public.character_permissions","public.character_backstory_secrets","public.items_catalog","public.character_stock","public.user_profiles","private.character_creator_attribution","private.player_creation_intent_reservations_v1"];
+const packageSnapshot=()=>packageTables.map(table=>queryRows(table));
+const packageBefore=packageSnapshot();
+const directV3=(nonce,option)=>packageActor.client.rpc("create_player_character_v3",{
+ p_payload:{name:"P18 primary package "+nonce,creation_request_id:nonce,secret:null,sheet:{classKey:"fighter",level:1,startingEquipmentSelections:{mode:"package",ruleset:"vanilla",classOption:option,choices:{}}}},
+ p_spell_choices:[],p_magic_selections:[]
+});
+const invalidNonce=randomUUID(),validNonce=randomUUID();
+const invalidPackage=await directV3(invalidNonce,"B");
+deny(invalidPackage,"P0001");
+assert.match(invalidPackage.error.message,/valid source-backed class starting equipment package/);
+assert.deepEqual(packageSnapshot(),packageBefore,"Invalid package must roll back creator, intent, equipment, currency and related rows");
+const packageId=ok(await directV3(validNonce,"A"));
+assert.match(packageId,/^[0-9a-f-]{36}$/);
+assert.equal(sql("SELECT count(*) FROM public.characters WHERE id="+q(packageId)+" AND creation_request_id="+q(validNonce)),"1");
+assert.equal(sql("SELECT count(*) FROM private.character_creator_attribution WHERE character_id="+q(packageId)+" AND creator_user_id="+q(packageActor.id)),"1");
+const startingRows=gear(packageId);
+assert.equal(startingRows.length,1);
+const startingItem=startingRows[0];
+assert.deepEqual([startingItem.user_id,startingItem.item_id,startingItem.item_name,startingItem.quantity,startingItem.card_payload.startingEquipment,startingItem.card_payload.startingEquipmentScope,startingItem.card_payload.startingEquipmentOption],[packageActor.id,"training-dagger","Training Dagger",1,true,"class","A"]);
+const visibleItem=ok(await packageActor.client.from("inventory_items").select("id,user_id,owner_type,owner_id").eq("id",startingItem.id).single());
+assert.deepEqual(visibleItem,{id:startingItem.id,user_id:packageActor.id,owner_type:"character",owner_id:packageId});
+const startingCurrency=queryRows("public.character_currency","character_id="+q(packageId));
+assert.equal(startingCurrency.length,1);
+assert.deepEqual([startingCurrency[0].updated_by,Number(startingCurrency[0].copper_value),startingCurrency[0].source_breakdown],[packageActor.id,0,{mode:"package",classPackageCopper:0,backgroundPackageCopper:0,higherLevelCopper:0,higherLevelRoll:null,magicItemGuide:{}}]);
+const packageAfter=packageSnapshot();
+const spoof=await packageActor.client.from("inventory_items").insert({id:randomUUID(),owner_type:"character",owner_id:packageId,user_id:packageActor.id,item_name:"P18 primary forbidden direct mint",item_type:"Misc",item_rarity:"Common",quantity:1,is_equipped:false});
+deny(spoof,"42501");
+assert.deepEqual(packageSnapshot(),packageAfter,"Direct mint denial must leave all protected rows unchanged");
+assert.equal(policies(),initialPolicy);
+assert.equal(fingerprint(p7),initialP7);
+assert.equal(fingerprint("private.character_equipment_effects_v1(uuid)"),initialReader);
+console.log("PASS C33-FORGE-EQUIP-P18-DIRECT original direct v3 package, deferred invalid rollback, signed owner read, currency and direct mint denial under both guards; stack teardown remains required");
