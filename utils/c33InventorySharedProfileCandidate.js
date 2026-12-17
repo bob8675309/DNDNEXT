@@ -25,3 +25,15 @@ export const c33InventorySharedProfileCandidate = (() => {
     throw error;
   }
 })();
+
+// Separate opt-in for the read-only Inventory Class display. The existing
+// combined equipment gate already requires the exact local loopback URL.
+export const c33InventorySharedClassCandidate = (() => {
+  try {
+    return c33InventorySharedEquipmentCandidate &&
+      process.env.NEXT_PUBLIC_C33_INVENTORY_CLASS_DISPLAY === "disposable";
+  } catch (error) {
+    if (error instanceof ReferenceError) return false;
+    throw error;
+  }
+})();

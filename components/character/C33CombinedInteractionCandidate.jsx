@@ -5,6 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 import { readC33InteractionScope } from "../../utils/c33InteractionScope.mjs";
 import { supabase } from "../../utils/supabaseClient";
 import { CharacterInteractionContext } from "./CharacterInteractionContext";
+import { c33InventorySharedClassCandidate } from "../../utils/c33InventorySharedProfileCandidate";
+import { readScopedInventoryClass, useInventoryClassCapability } from "./C33InventoryClassMount";
+import C33ReadOnlyClassView from "../C33ReadOnlyClassView";
 
 import C33CraftRecipientBoundary from "./C33CraftRecipientBoundary";
 const CharacterClassWorkspace = dynamic(() => import("../CharacterClassWorkspace"), { ssr: false });
@@ -109,7 +112,7 @@ function CharacterInteractionShell({ character = null, activeView = "profile", r
   );
 }
 
-function CharacterWidePanelShell({ character = null, renderTabs = null, onClose = null, shellClassName = "", children = null }) {
+function CharacterWidePanelShell({ character = null, renderTabs = null, onClose = null, shellClassName = "", children = null, hideClose = false }) {
   const status = String(character?.status || "unknown").toLowerCase();
   const subline = [character?.role, character?.affiliation, character?.race].filter(Boolean).join(" • ");
 
@@ -137,7 +140,7 @@ function CharacterWidePanelShell({ character = null, renderTabs = null, onClose 
           "div",
           { className: "d-flex align-items-center gap-2 flex-wrap justify-content-end flex-shrink-0" },
           typeof renderTabs === "function" ? renderTabs() : null,
-          React.createElement(
+          hideClose ? null : React.createElement(
             "button",
             { type: "button", className: "btn btn-sm btn-outline-light", onClick: () => onClose?.(), "aria-label": "Close", title: "Close" },
             "✕"
@@ -195,14 +198,16 @@ function ScopedInteractionPanel({ scope, inventoryPreview = false, initialView =
   const hasCraftCapability = !!craftProfession;
   const hasShopCapability = isMerchantCharacter(panelCharacter) && panelCharacter.storefront_enabled === true;
   const hasAccountCapability = Boolean(accountContent);
+  const classDisplay = useInventoryClassCapability(scope, inventoryPreview && c33InventorySharedClassCandidate);
   const interactionTabs = React.useMemo(
     () => buildCharacterInteractionTabs({ hasCraftCapability, hasShopCapability, hasAccountCapability })
-      .filter(view => !inventoryPreview || ["profile", "sheet", "shop"].includes(view)),
-    [hasAccountCapability, hasCraftCapability, hasShopCapability, inventoryPreview]
+      .filter(view => !inventoryPreview || ["profile", "sheet", "shop"].includes(view) || (view === "class" && classDisplay)),
+    [hasAccountCapability, hasCraftCapability, hasShopCapability, inventoryPreview, classDisplay]
   );
   const requestedView = normalizeCharacterInteractionView(initialView);
   const safeInitialView = interactionTabs.includes(requestedView) ? requestedView : "profile";
   const [interactionView, setInteractionView] = React.useState(() => safeInitialView);
+  const visibleView = inventoryPreview && !interactionTabs.includes(interactionView) ? "profile" : interactionView;
 
   React.useEffect(() => {
     setInteractionView(safeInitialView);
@@ -217,9 +222,9 @@ function ScopedInteractionPanel({ scope, inventoryPreview = false, initialView =
 
   const renderInteractionTabs = React.useCallback(() => React.createElement(CharacterInteractionTabs, {
     tabs: interactionTabs,
-    activeView: interactionView,
+    activeView: visibleView,
     onSelectView: setSafeInteractionView,
-  }), [interactionTabs, interactionView, setSafeInteractionView]);
+  }), [interactionTabs, visibleView, setSafeInteractionView]);
 
   const renderCraftView = React.useCallback(() => {
     if (!hasCraftCapability) return null;
@@ -252,7 +257,17 @@ function ScopedInteractionPanel({ scope, inventoryPreview = false, initialView =
     node
   ), [canManageCharacter, effectiveIsAdmin, panelCharacterId]);
 
-  if (interactionView === "class") {
+  if (visibleView === "class" && inventoryPreview) {
+    // This branch never mounts the writable workspace, or uses its manager context.
+    return React.createElement(CharacterWidePanelShell, {
+      character: panelCharacter, renderTabs: renderInteractionTabs,
+      shellClassName: "character-class-shell", hideClose: true,
+    }, React.createElement(C33ReadOnlyClassView, {
+      client: supabase, actorId: scope.actorId, characterId: panelCharacterId,
+      scope, readScopedDisplay: readScopedInventoryClass,
+    }));
+  }
+  if (visibleView === "class") {
     return wrapWithContext(React.createElement(CharacterClassShell, {
       character: panelCharacter,
       isAdmin: effectiveIsAdmin,
@@ -291,7 +306,7 @@ function ScopedInteractionPanel({ scope, inventoryPreview = false, initialView =
   if (useCharacterInteractionShell) {
     return wrapWithContext(React.createElement(CharacterInteractionShell, {
       character: panelCharacter,
-      activeView: interactionView,
+      activeView: visibleView,
       renderTabs: renderInteractionTabs,
       renderCraftView,
     }));
@@ -303,8 +318,8 @@ function ScopedInteractionPanel({ scope, inventoryPreview = false, initialView =
     inventoryPreview,
     isAdmin: effectiveIsAdmin,
     npc: panelCharacter,
-    initialView: interactionView,
-    interactionView,
+    initialView: visibleView,
+    interactionView: visibleView,
     interactionTabs,
     setInteractionView: setSafeInteractionView,
     renderInteractionTabs,

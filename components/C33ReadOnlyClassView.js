@@ -19,7 +19,7 @@ function FeatureList({ title, features }) {
   );
 }
 
-export default function C33ReadOnlyClassView({ client, actorId, characterId, revision = 0, scope = null }) {
+export default function C33ReadOnlyClassView({ client, actorId, characterId, revision = 0, scope = null, readScopedDisplay = null }) {
   const requestSequence = useRef(0);
   const sessionGeneration = useRef(0);
   const [epoch, setEpoch] = useState(0);
@@ -53,18 +53,23 @@ export default function C33ReadOnlyClassView({ client, actorId, characterId, rev
     }
     // Canonical callers keep the original guarded reader. A selected-scope
     // consumer additionally requires its current manager/selection checks.
-    const read = scope === null
-      ? readActorPinnedProgression(client, actorId, characterId, isCurrent)
-      : scope.actorId === actorId && scope.profile?.id === characterId
-        ? readScopedClassProjection({ ...scope, isCurrent: () => isCurrent() && scope.isCurrent() === true },
-          client, readActorPinnedProgression)
-        : Promise.resolve(null);
+    const selected = scope !== null && scope.actorId === actorId && scope.profile?.id === characterId;
+    const scoped = selected ? { ...scope, isCurrent: () => isCurrent() && scope.isCurrent() === true } : null;
+    const read = readScopedDisplay !== null
+      ? selected && typeof readScopedDisplay === "function"
+        ? readScopedDisplay(scoped, client)
+        : Promise.resolve(null)
+      : scope === null
+        ? readActorPinnedProgression(client, actorId, characterId, isCurrent)
+        : selected
+          ? readScopedClassProjection(scoped, client, readActorPinnedProgression)
+          : Promise.resolve(null);
     read
       .then(value => { if (isCurrent()) setProjection(value); })
       .catch(() => { if (isCurrent()) setProjection(null); })
       .finally(() => { if (isCurrent()) setLoading(false); });
     return () => { requestSequence.current += 1; };
-  }, [client, actorId, characterId, revision, epoch, scope]);
+  }, [client, actorId, characterId, revision, epoch, scope, readScopedDisplay]);
 
   if (loading) return <p role="status" aria-label="Class progression loading">Loading class progression…</p>;
   if (!projection || (scope !== null && !scope.isCurrent())) return <p role="status" aria-label="Class progression unavailable">Class progression is unavailable to this account.</p>;

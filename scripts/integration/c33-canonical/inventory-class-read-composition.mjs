@@ -71,7 +71,7 @@ function fn(source,name,terminator="\n$$;"){
  const start=lower.indexOf(anchor),end=source.indexOf(terminator,start);
  assert.ok(end>start,name);return source.slice(start,end+terminator.length);
 }
-export async function verifyInventoryClassReadComposition({origin,buyer,gm,seller,other,sql,q,protectedRows,functionPrints,missingColumns}){
+export async function verifyInventoryClassReadComposition({origin,buyer,gm,seller,other,sql,q,protectedRows,functionPrints,missingColumns,verifyMount=null}){
  for(const [k,v] of Object.entries({CI:"true",GITHUB_ACTIONS:"true",PGHOST:"127.0.0.1",PGPORT:"54322",PGUSER:"postgres",PGDATABASE:"postgres",DNDNEXT_TRANCHE10D_CONFIRM:"DISPOSABLE_10D_PG17_ONLY",DNDNEXT_C33_SCOPE_CONFIRM:"C33_SHARED_SCOPE_LOCAL_ONLY",NEXT_PUBLIC_C33_PROGRESSION_READER:"0",NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE:"disposable"}))assert.equal(process.env[k],v,k);
  assert.equal(origin,"http://127.0.0.1:54321");
  assert.ok(!process.env.PGSERVICE&&!process.env.PGHOSTADDR&&process.env.VERCEL!=="1");
@@ -219,6 +219,24 @@ export async function verifyInventoryClassReadComposition({origin,buyer,gm,selle
   await displayDeny(gm);assert.equal(ok(await canManage(gm)),true);assert.equal(await token(gm),gmJwt);
   assert.deepEqual(functionPrints(),originalPrints);
   console.log("PASS C33INVENTORY-CLASS-DISPLAY-CONTRACT: signed narrow server projection, exact field allowlist, feature labels only, raw reader denied, same-JWT revocation and existing GM manager preserved");
+  if(verifyMount){
+   const mountedBefore=snapshot(),mountedProtected=protectedRows();
+   const updatePermission=(column,value)=>{
+    assert.ok(["can_edit","can_inventory"].includes(column));assert.equal(typeof value,"boolean");
+    sql("UPDATE public.character_permissions SET "+column+"="+value+" WHERE character_id="+selected+" AND user_id="+viewer+";");
+   };
+   await verifyMount({
+    setEdit:value=>updatePermission("can_edit",value),
+    setInventory:value=>updatePermission("can_inventory",value),
+    setDiscovery:value=>{assert.equal(typeof value,"boolean");sql("UPDATE "+discovery+" SET revealed="+value+" WHERE character_id="+selected+" AND viewer_user_id="+viewer+" AND field_key='class';");},
+    setRole:value=>{assert.ok(["admin","gm"].includes(value));sql("UPDATE public.user_profiles SET role="+q(value)+" WHERE id="+manager+";");},
+    marker
+   });
+   assert.equal(snapshot(),mountedBefore,"Mounted Class must not change progression rows, schema or original function state");
+   assert.equal(protectedRows(),mountedProtected);assert.deepEqual(functionPrints(),originalPrints);
+   assert.equal(ok(await canRead(buyer)),false);assert.equal(ok(await canRead(gm)),false);
+   assert.equal(ok(await canManage(gm)),true);
+  }
  }finally{
   if(installed)sql(["BEGIN;",
    "UPDATE public.user_profiles SET role='gm' WHERE id="+manager+";",
