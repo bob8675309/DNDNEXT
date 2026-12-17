@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `ea47f531bcbae93bb5fa3c48952d4770764b0cde` |
+| Exact source commit represented by this archive snapshot | `cd63c280ee1873dd764581ea72b1d1fdb9b2fb29` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | test(c33): rehearse server-minimized Class display contract |
-| Files changed relative to main | 201 (166 non-docs; 35 docs) |
-| Last source commit | 3 files (1 non-docs; 2 authored docs) |
+| Last source commit title | test(c33): prepare independently authorized Inventory Class display adapter |
+| Files changed relative to main | 203 (168 non-docs; 35 docs) |
+| Last source commit | 5 files (3 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,9 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/integration/c33-canonical/inventory-class-read-composition.mjs`
+- `scripts/integration/c33-canonical/test-inventory-class-display.mjs`
+- `scripts/integration/c33/prepare_checked_in_shared_scope.mjs`
+- `utils/c33InventoryClassDisplay.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
-- … 151 more
+- … 153 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
