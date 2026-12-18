@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `8a05fc1ad2f53e0e2356a3028dc0102645e0683f` |
+| Exact source commit represented by this archive snapshot | `ff5dc6d85bc79afa12f8e1252cbabe854d4822ef` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs: record exact C33 P18 acceptance and five-draft review |
-| Files changed relative to main | 206 (171 non-docs; 35 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit title | docs: reconcile original P19/P20 with primary signed inventory composition |
+| Files changed relative to main | 207 (171 non-docs; 36 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_P19_P20_PRIMARY_COMPOSITION_CROSSWALK_2026-12-18.md`
 
 ## Research-branch change inventory versus main
 
@@ -72,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
-- … 156 more
+- … 157 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
