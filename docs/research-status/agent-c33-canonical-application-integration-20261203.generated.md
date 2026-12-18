@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `373ed51a85677277c71c318837a5db51c121fd7b` |
+| Exact source commit represented by this archive snapshot | `8a05fc1ad2f53e0e2356a3028dc0102645e0683f` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | test(c33): preserve signed direct Forge package under existing inventory guards |
+| Last source commit title | docs: record exact C33 P18 acceptance and five-draft review |
 | Files changed relative to main | 206 (171 non-docs; 35 docs) |
-| Last source commit | 4 files (1 non-docs; 3 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,8 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_SCOPED_CLASS_PROJECTION_2026-12-14.md`
-- `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
 
 ## Research-branch change inventory versus main
 
