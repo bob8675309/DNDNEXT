@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/c34-ci-efficiency-independent-20261121` |
-| Exact source commit represented by this archive snapshot | `e34c63a07bd04838b9684607c11dd7ab696ec09f` |
+| Exact source commit represented by this archive snapshot | `83fb20d671559437f8db784777c4a4376c9231d5` |
 | Compared with | `6637b14f807ebec79542deb7eef4b2bc3abfb5fd` (main comparison base) |
-| Last source commit title | test(ci): package status-preserving C34 candidate for review |
+| Last source commit title | test(ci): require bound evidence for advisory candidates |
 | Files changed relative to main | 344 (267 non-docs; 77 docs) |
-| Last source commit | 3 files (2 non-docs; 1 authored docs) |
+| Last source commit | 6 files (3 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,9 +17,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c34-ci-efficiency-independent.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
 - `docs/research/C34_STATUS_PRESERVING_CI_CANDIDATE.md`
+- `scripts/audits/test_c34_ci_filter_current_independent.mjs`
 - `scripts/audits/test_c34_ci_status_candidate.mjs`
+- `scripts/audits/test_c34_dependency_manifest.mjs`
 
 ## Research-branch change inventory versus main
 
