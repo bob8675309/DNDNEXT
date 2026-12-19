@@ -2469,7 +2469,7 @@ function resolveDefaultReaderInventory(sourceBlob,readerKind,rows){
    recommendation: 'full', signedAcceptance: false, job: classifierJob, eligible: true,
  };
  const docsDiff = { ...pdfDiff, files: [{ path: 'docs/a.md', status: 'modified' }] };
- assert.deepEqual(classify(docsDiff), { ...fullPdfDecision, sourceOnlyCandidate: true });
+ assert.deepEqual(classify(docsDiff), fullPdfDecision);
  assert.deepEqual(classify({ ...pdfDiff, dependencyEvidence: pdfEvidence }), fullPdfDecision);
  assert.deepEqual(classify({ ...docsDiff, dependencyEvidence: pdfEvidence }), fullPdfDecision);
  assert.deepEqual(classify({ ...docsDiff, dependencyEvidence: wrongTreeGenerator }), fullPdfDecision);

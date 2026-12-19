@@ -36,14 +36,20 @@ function plan(input) {
   };
 }
 
+const { dependencyEvidence, ...eventWithoutEvidence } = event;
+assert.deepEqual(plan(eventWithoutEvidence), {
+  job, sourceOnlyCandidate: false, signedSteps: 'full', signedAcceptance: false, bypassAuthorized: false,
+}, 'omitted evidence');
+
 const cases = [
   ['same-repo PR observation', {}, 'full', true],
   ['research branch push observation', { event: 'push', ref }, 'full', true],
+  ['docs observation', { files: [{ path: 'docs/a.md', status: 'modified' }] }, 'full', true],
   ['manual dispatch', { event: 'workflow_dispatch' }, 'full', false],
   ['rerun', { attempt: 2 }, 'full', false],
   ['truncated or unverified diff', { complete: false }, 'full', false],
   ['base drift', { baseStable: false }, 'full', false],
-  ['missing evidence', { dependencyEvidence: undefined }, 'full', false],
+  ['explicit undefined evidence', { dependencyEvidence: undefined }, 'full', false],
   ['runtime closure unresolved', { dependencyEvidence: { ...verifiedFixture, closureProven: false } }, 'full', false],
   ['stale tree', { headTree: '3'.repeat(40) }, 'full', false],
   ['dependency edit', { files: [{ path: 'scripts/integration/c34/dependency.sql', status: 'modified' }] }, 'full', false],
@@ -57,4 +63,4 @@ for (const [label, changes, signedSteps, sourceOnlyCandidate] of cases) {
     job, sourceOnlyCandidate, signedSteps, signedAcceptance: false, bypassAuthorized: false,
   }, label);
 }
-console.log('Status-preserving research matrix passed: ' + cases.length + ' cases');
+console.log('Status-preserving research matrix passed: ' + (cases.length + 1) + ' cases');

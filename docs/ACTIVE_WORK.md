@@ -1,3 +1,9 @@
+## 2026-12-18 Central — Agent B, require revision-bound advisory evidence
+
+Preimage `e34c63a07bd04838b9684607c11dd7ab696ec09f`. Node 22.23.5 reproduced the omitted-evidence observation. The classifier now withholds the observation without explicit revision-bound closure evidence. The current classifier, status candidate and dependency manifest scripts and the candidate dossier were updated. Node 22.23.5 passed all three scripts, including the 16-case status matrix and the 2,392-file pinned tree comparison. Tests used source and synthetic inputs, with no database or services started. The dossier records the exact extraction blobs and rollback.
+
+Full signed fallback remains binding. Runtime closure and external required-status enforcement remain unresolved. Next action is primary review of the correction and exact-commit CI. Hold further research changes.
+
 ## 2026-12-14 Central — Agent B Cloud, same-tree replay matrix
 
 One labeled fixture matrix checks both cross-commit rejections and both matching-commit controls under a synthetic closure claim. Full signed validation remains the fallback with `bypassAuthorized=false`. Runtime closure and required-status policy (HTTP 403) remain unresolved.

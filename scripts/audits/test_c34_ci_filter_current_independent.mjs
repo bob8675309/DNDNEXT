@@ -22,25 +22,18 @@ export function classify(e = {}) {
       e.files.length >= 300 || e.total !== e.files.length) return result;
   if (!e.files.every(f => f && f.status === 'modified' &&
       (f.path === census || /^docs\/[A-Za-z0-9_/-]+\.md$/.test(f.path)))) return result;
-  // Explicit evidence must use own data properties. Accessors and proxies
-  // cannot establish a source-only candidate.
-  const evidenceField = Object.getOwnPropertyDescriptor(e, 'dependencyEvidence');
-  if (evidenceField) {
-    const evidence = evidenceField.value;
-    if (!evidence || typeof evidence !== 'object' || types.isProxy(evidence) || Array.isArray(evidence)) return result;
-    const issues = Object.getOwnPropertyDescriptor(evidence, 'issues')?.value;
-    for (const [diffField, evidenceKey] of [['head', 'commit'], ['headTree', 'tree']]) {
-      const oid = Object.getOwnPropertyDescriptor(e, diffField)?.value;
-      if (typeof oid !== 'string' || !/^[0-9a-f]{40}$/.test(oid) || /^0+$/.test(oid) ||
-          Object.getOwnPropertyDescriptor(evidence, evidenceKey)?.value !== oid) return result;
-    }
-    if (Object.getOwnPropertyDescriptor(evidence, 'inventoryValid')?.value !== true ||
-        Object.getOwnPropertyDescriptor(evidence, 'closureProven')?.value !== true ||
-        !issues || types.isProxy(issues) || !Array.isArray(issues) || issues.length !== 0) return result;
-  } else if (![Object.prototype, null].includes(Object.getPrototypeOf(e))) {
-    return result;
+  // Only explicit revision-bound evidence can support an advisory observation.
+  const evidence = Object.getOwnPropertyDescriptor(e, 'dependencyEvidence')?.value;
+  if (!evidence || typeof evidence !== 'object' || types.isProxy(evidence) || Array.isArray(evidence)) return result;
+  const issues = Object.getOwnPropertyDescriptor(evidence, 'issues')?.value;
+  for (const [diffField, evidenceKey] of [['head', 'commit'], ['headTree', 'tree']]) {
+    const oid = Object.getOwnPropertyDescriptor(e, diffField)?.value;
+    if (typeof oid !== 'string' || !/^[0-9a-f]{40}$/.test(oid) || /^0+$/.test(oid) ||
+        Object.getOwnPropertyDescriptor(evidence, evidenceKey)?.value !== oid) return result;
   }
-  // No dependency closure or required-check authorization established yet.
+  if (Object.getOwnPropertyDescriptor(evidence, 'inventoryValid')?.value !== true ||
+      Object.getOwnPropertyDescriptor(evidence, 'closureProven')?.value !== true ||
+      !issues || types.isProxy(issues) || !Array.isArray(issues) || issues.length !== 0) return result;
   return {...result, sourceOnlyCandidate:true};
 }
 const base = {event:'pull_request',sameRepo:true,attempt:1,cancelled:false,
@@ -78,6 +71,9 @@ const unexpectedRead = () => assert.fail('Ambiguous dependency evidence was eval
 const evidenceProxy = new Proxy(completeEvidenceFixture, {get:unexpectedRead, getOwnPropertyDescriptor:unexpectedRead});
 const issueProxy = new Proxy([], {get:unexpectedRead});
 const malformedEvidenceCases = [
+  evidenceBoundDiff,
+  {...evidenceBoundDiff, dependencyEvidence:undefined},
+  {...evidenceBoundDiff, dependencyEvidence:{...completeEvidenceFixture, inventoryValid:false}},
   {...evidenceBoundDiff, dependencyEvidence:null},
   {...evidenceBoundDiff, dependencyEvidence:{...completeEvidenceFixture, issues:{length:0}}},
   {...evidenceBoundDiff, dependencyEvidence:{...completeEvidenceFixture, issues:[,]}},
@@ -103,9 +99,9 @@ for (const patch of staleEvidenceCases) {
 }
 console.log('Dependency evidence revision binding: ' + staleEvidenceCases.length + ' stale or unbound cases retained full signed fallback');
 const cases = [
- ['census',{},'full',true],['docs',{files:[{path:'docs/a.md',status:'modified'}]},'full',true],
+ ['census without evidence',{},'full'],['docs without evidence',{files:[{path:'docs/a.md',status:'modified'}]},'full'],
  ['fork',{sameRepo:false},'preserve-trust-restriction'],['unknown trust',{sameRepo:undefined},'preserve-trust-restriction'],
- ['push',{event:'push',ref:pushRef},'full',true],['other push',{event:'push',ref:'refs/heads/main'},'preserve-trigger-restriction'],
+ ['push without evidence',{event:'push',ref:pushRef},'full'],['other push',{event:'push',ref:'refs/heads/main'},'preserve-trigger-restriction'],
  ['manual',{event:'workflow_dispatch'},'full'],['rerun',{attempt:2},'full'],
  ['cancelled',{cancelled:true},'full'],['missing',{files:undefined},'full'],
  ['truncated',{complete:false},'full'],['count mismatch',{total:2},'full'],
@@ -116,7 +112,7 @@ const cases = [
  ['delete',{files:[{path:census,status:'removed'}]},'full'],
  ...['sql/a.sql','scripts/fixtures/a.sql','.github/workflows/validate-c34-joint-local-auth.yml','package-lock.json','scripts/integration/c34/test_joint_pg17_local_auth.mjs'].map(path=>[path,{files:[{path,status:'modified'}]},'full']),
  ['mixed',{files:[...base.files,{path:'sql/a.sql',status:'modified'}],total:2},'full'],
- ['same-name success',{checkName:job,conclusion:'success'},'full',true]
+ ['same-name success',{checkName:job,conclusion:'success'},'full']
 ];
 for (const [name,patch,want,candidate] of cases) {
  const got=classify({...base,...patch});
