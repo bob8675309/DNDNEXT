@@ -5,19 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c684bab9c56c03a074aee5159b6fcf7557c1c383` |
+| Exact source commit represented by this archive snapshot | `bfaf9870ec83baf035f81b00ec642217e093d942` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs: preserve LOCAL-AI-QUAL-01 WSL2 qualification resume marker |
-| Files changed relative to main | 208 (171 non-docs; 37 docs) |
-| Last source commit | 1 files (0 non-docs; 1 authored docs) |
+| Last source commit title | Compose original disposable P20A and narrow atomic P20B after canonical signed witness |
+| Files changed relative to main | 209 (172 non-docs; 37 docs) |
+| Last source commit | 3 files (3 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `scripts/integration/c33-canonical/earned-inscribe-signed.mjs`
+- `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -71,7 +73,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 158 more
+- … 159 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
