@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `3756112ab87bfe54b72f88d4dc059c66129e8aa5` |
+| Exact source commit represented by this archive snapshot | `05d93f610f1a57bda3ddc6fea0b9104de5d51905` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs: append exact test and local agent handoff receipt |
-| Files changed relative to main | 207 (171 non-docs; 36 docs) |
+| Last source commit title | docs: record local Ollama and agent qualification gates |
+| Files changed relative to main | 208 (171 non-docs; 37 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
@@ -17,7 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/HANDOFF_LOG.md`
+- `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
 
 ## Research-branch change inventory versus main
 
@@ -57,6 +57,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/Crafting_Equipment_CharacterSheet_Tactical_Pipeline.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
 - `docs/archive/2026-12-10__MAIN_ACTIVE_WORK_BEFORE_C33_RECONCILIATION.md`
 - `docs/research/AGENT_DELIVERY_RESET_2026-12-14.md`
@@ -70,8 +71,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
-- … 157 more
+- … 158 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
