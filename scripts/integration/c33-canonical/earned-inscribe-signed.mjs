@@ -1,4 +1,5 @@
 // Called only by the loopback-only Stage 4/P16/P18 signed runner.
+import {exerciseManagerAssignments} from "./manager-assignment-signed.mjs";
 import assert from "node:assert/strict";
 import {createHash, randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
@@ -6,7 +7,7 @@ import path from "node:path";
 import {setTimeout as delay} from "node:timers/promises";
 import {pathToFileURL} from "node:url";
 
-export async function runEarnedInscribe({held,sql,q,accountActor,packageActor,accountProbe,ok,item}) {
+export async function runEarnedInscribe({writers,held,sql,q,accountActor,packageActor,accountProbe,ok,item}) {
   const env=process.env;
   assert.equal(env.C34_P20A_SIGNED_CONFIRM,"P20A_EARNED_RECEIPT_DISPOSABLE_PG17_ONLY");
   assert.equal(env.C34_P20B_SIGNED_CONFIRM,"P20B_ATOMIC_TOWN_INSCRIBE_DISPOSABLE_PG17_ONLY");
@@ -76,6 +77,7 @@ export async function runEarnedInscribe({held,sql,q,accountActor,packageActor,ac
     assert.equal(count(),"0");
     assert.equal(item(id),undefined);
     console.log("PASS C33-FORGE-EQUIP-P20A-CLAIM disposable seeded loot only, direct denial, recipient, concurrent claim and no remint");
+    await exerciseManagerAssignments({writers,recipient:accountActor,sql,q,ok});
     const actor=({id,client})=>({id,who:client});
     await runC34B14P20BAtomicTownInscribeSigned({env,sql,q,lit:q,
       roles:{OWNER:actor(accountActor),OUTSIDER:actor(packageActor)}});

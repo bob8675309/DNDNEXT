@@ -286,7 +286,7 @@ console.log("PASS C33-FORGE-EQUIP-P20A-EXPECTED-RED ordinary signed unearned acc
 
 // Only after the unmodified four-policy witness has completely restored its rows.
 const {runEarnedInscribe}=await import("./earned-inscribe-signed.mjs");
-await runEarnedInscribe({held,sql,q,accountActor,packageActor,accountProbe,ok,item});
+await runEarnedInscribe({writers:[owner,delegate,packageActor],held,sql,q,accountActor,packageActor,accountProbe,ok,item});
 assert.deepEqual(accountSnapshot(),accountBefore);
 assert.deepEqual(activeGuards(),accountGuards);
 assert.equal(policies(),initialPolicy);
