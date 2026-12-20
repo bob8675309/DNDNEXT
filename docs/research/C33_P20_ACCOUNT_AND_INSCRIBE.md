@@ -73,3 +73,28 @@ No gameplay slice is ready for main. Before retiring any draft, reconcile each r
 The existing merchant test runs after cleanup. Next, use a separate temporary P20A window once install-merchant-source.mjs has installed the original guarded buyer. Verify a single settlement across stock, wallet, goods or recipe and recipient readback. Distinguish duplicate retries from distinct purchases. Keep the original merchant RED and existing downstream gates. Do not issue a second receipt for settled goods.
 
 Still held are manager blank/self targets and destination validation, protected Town replacement before any restrictive rollout, trusted asynchronous loot issuance, general and Enchanting completion with owner-approved economic and resource rules, and coordinated Forge starting package, market and homebrew delivery under the restriction. Confirm any implicit trade writes privately. Existing signed evidence outside the restricted window cannot close these dependencies.
+
+## Guarded merchant settlement under temporary P20A — 2026-12-20 Central
+
+[Executable 4942ca87](https://github.com/bob8675309/DNDNEXT/commit/4942ca8768ba90d91af5648267b772c33748d2b8) closes the bounded purchase gate above. [Inventory job 156101626929](https://github.com/bob8675309/DNDNEXT/actions/runs/50589992472/job/156101626929) preserved the original hidden-seller RED before the eligibility guard. The unchanged installer at blob `0aecb3c5465c487da5cbbc6f473be26dd1c948e5` uses held tree `ce2e0cee3b33fa2c665db96b24189debe0d1947b`.
+
+| Held source | Git blob |
+|---|---|
+| Original buy_from_merchant | 72fd9f0f80a83adaec67caf80a762e238f1dcd8c |
+| C2B eligibility preface | bde3cb3bd79a20fa2777a902c8e091d591d56f28 |
+| Wallet source | 8928aaf6c90ce10cd2fad84d1bd1fae2a33b07f4 |
+| T29 wallet authorization | c87a71603feb81a50886a5a59b9a0036206818f8 |
+| Same P20A SQL as earned-inscribe-signed.mjs | 0e70e5271b16bf573103f0e71ece1f0e7383768c |
+
+The commerce browser opens a separate window after the guarded buyer and T29 are installed. The original four policies must match alongside the authenticated restrictive INSERT check referencing the P16 manager helper. Policy snapshots, enabled P16/P18 triggers and an empty earned ledger are checked repeatedly through the final contention case. A player direct INSERT with merchant and stock metadata failed with 42501 both before and after settlement. No historical P19 policy.
+
+* **DENY** — hidden and disabled merchants failed with 42501. Wrong merchant-stock association, insufficient funds and insufficient stock failed with the original P0001 messages. Each denial preserved the entire selected state.
+* **ROLLBACK** — a disposable AFTER INSERT trigger raised the expected exception only on seeing the buyer at 27 GP, stock at five and the inserted row present. The failed signed RPC restored all selected rows, including the initial 30 GP, six units, inventory and recipe state. The trigger and function were removed before successful orders.
+* **MOUNT** — actual Profile → Shop double-click made one purchase request. The first order left 27 GP and five units. An intentional second order left 24 GP and four units. Distinct rows matched player ownership, item, rarity, price, total, quantity, merchant and stock provenance. The recipient read through signed PostgREST and the unrelated player saw no matching IDs.
+* **RECIPE** — the unlimited buyer retained the exact wallet row at −1 and received one item. The finite buyer discovered one recipe for 4 GP, leaving 20 GP and one recipe stock. A duplicate failed without another debit or delivery. Discovery was checked in the fixture database because direct recipe access is revoked. This covers legacy player_id delivery only.
+* **LAST** — two signed buyers submitted concurrently for one unit. One paid 1 GP, the other retained their balance and received Stock not found. The stock row disappeared. Only the winner read the delivery. Four total new goods, zero earned receipts.
+* **RESTORE** — removed scoped goods, discovery and stock, restored the three synthetic wallet records, then compared wallets, stock, inventory, recipes, profiles, characters, four policies, public/private functions and noninternal triggers. The ledger was absent. Original mounted readback, lost-response, session, shared commerce and stack teardown passed separately.
+
+The RPC takes merchant, stock and quantity without a request key. A second accepted call is a second purchase. Do not automatically retry an uncertain response. Existing mounted lost-response handling is evidence outside this window. No general server idempotency, production eligibility or traveling merchant policy decision follows.
+
+Next verify the original Forge v3 direct package and deferred materialization inside a separate restrictive window with invalid-choice rollback, creator, currency, signed ownership, direct mint denial and restoration. Starting market and homebrew variants remain distinct gates. Preserve Town, trusted issuance, trade, manager default, recovery and release holds.
