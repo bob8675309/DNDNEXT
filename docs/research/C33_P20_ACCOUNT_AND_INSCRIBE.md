@@ -131,3 +131,42 @@ Reuse scripts/test_forge_immutable_creation_replay_local_auth.mjs (primary blob 
 3. J95 defaults to dndnext-homebrew. Its 30,000-copper floor leaves 28,200 after two ropes, one quantity-two character row and stock 3→1. Retain J99 over-budget denial and J102 separate account purchase. J105 authoritative pricing and J108 replay require J103 additional class and magic triggers. Prove these separately under restriction. Do not infer general grant or trigger parity from placeholder tables.
 
 Both market variants rely on locked merchant stock and character currency inside the deferred materializer. They do not use the account shop wallet RPC. Keep the merchant eligibility and economic policy holds separate.
+
+## Vanilla and homebrew starting markets — 2026-12-20 Central
+
+[Executable e2bb0133](https://github.com/bob8675309/DNDNEXT/commit/e2bb0133e570825ccdb2d1c683c7904abaacec4b) closes both bounded market gates above. [Signed Inventory job 156273539318](https://github.com/bob8675309/DNDNEXT/actions/runs/50645016516/job/156273539318) emitted each of the seven markers once for each prefix, C33-MARKET-VANILLA and C33-MARKET-HOMEBREW. Vanilla completed restoration before homebrew began. Both used separate synthetic actors, genuine GoTrue sessions, PostgREST and the existing create_player_character_v3 on disposable PG17. The market tests use direct signed calls after the existing Shop browser closes. They do not exercise the mounted Forge market UI.
+
+### Source and fixture order
+
+The Inventory job retains the Stage 4, P16/P18, immutable-intent and original materializer pins recorded above. The new runner verifies the following Git blobs before either setup. Paths are relative to scripts.
+
+| Original | Git blob |
+|---|---|
+| test_forge_immutable_creation_replay_local_auth.mjs, original Fighter, J94 seed and marketDraft excerpts | 0535c5d1d5a60ca5b027b3cd3b7e36f19b7e51bf |
+| fixtures/forge_equipment_validator_local_auth_extension_pg17.sql, J17 Soldier | ef7c25d2bb3c83708e80eed0b244ded500f78772 |
+| fixtures/forge_equipment_validator_original_pg17.sql | 01c0a4e5f7ff48266e3e41c3a500de4592d122fe |
+| fixtures/forge_v3_market_source_local_auth_extension_pg17.sql | 7b592be1c2f177c15051e9c2156c865ddb20902d |
+| fixtures/forge_market_cash_original_functions_pg17.sql | 6cf2e51820166bc88bb24ee544a8bb1403a6ea41 |
+| Held P20A SQL through loadP20Gate | 0e70e5271b16bf573103f0e71ece1f0e7383768c |
+
+Each window temporarily renames the two reduced helpers to preserve their identities and grants, then installs the unchanged J17 and J94 fixtures transactionally. J94 validates the original materializer and cash/formatter fingerprints under four policies. After checking the deferred progression and Sheet triggers and Fighter cash option C, the harness installs the restrictive overlay. ACTIVE verifies all four original policies alongside the authenticated restrictive INSERT predicate, enabled P16/P18 guards and empty ledger. Repeated checks cover creation, contention and the separate shop settlement.
+
+### Observed settlement
+
+| Rule set | Vanilla source | Active budget | Stock | Actual cost | Character remainder |
+|---|---:|---:|---|---:|---:|
+| vanilla | 15,500 cp | 15,500 cp | 3 → 1 | 1,800 cp | 13,700 cp |
+| dndnext-homebrew | 15,500 cp | 30,000 cp floor | 3 → 1 | 1,800 cp | 28,200 cp |
+
+* DENY — 350 GP armor, missing stock, ordering four of three, recipe stock and disabled storefront each failed with the corresponding original P0001 message and unchanged selected state. Disabled storefront is the suspension case. No additional merchant eligibility rule was introduced.
+* ROLLBACK — a temporary AFTER INSERT currency trigger observed the expected balance, quantity-two delivered row and decrement to one before raising its specific exception. The signed request rolled back, including the reservation. The harness removed the trigger and function and used the same request for the successful order.
+* CREATE — a zero client quote still paid 9 GP per rope. Verified one unequipped character-owned row, creator and completed request, merchant and stock identifiers, ruleset, quantity, price, Sheet summary, currency owner and full breakdown. Owner read succeeded and unrelated read returned no rows. Exact replay returned the original ID. Changed intent failed with 22023, foreign replay and both direct mint attempts with 42501. Selected state stayed identical.
+* LOCK — a separate transaction held one stock row until PostgreSQL reported both signed requests blocked in its lock chain with RowShareLock on character_stock. Releasing the lock yielded one delivery, deletion of depleted stock and one unavailable-stock denial. No losing character or intent survived. The complete account wallet snapshot remained unchanged.
+* WALLET — the separate J102 control used the existing guarded buy_from_merchant to acquire the remaining rope for the account. Only that purchase debited 20 → 11 GP. Character gear and currency were rechecked. No earned receipt was issued.
+* RESTORE — each window compared selected data across 20 tables including catalogs, stock, wallets, characters, roles, permissions, intents, creator, Story, progression, Sheet and inventory. It verified removal of its auth users and ledger, exact four policies, public/private functions and noninternal triggers. The downstream shared Profile cleanup and Supabase stop passed.
+
+### Remaining integration dependency
+
+Next reconcile J103–J108 original class-option, source-magic and starting-magic exactness triggers with the restricted Inventory fixture. The J103 installer (forge_high_risk_progression_local_auth_pg17.sql blob 27345348ff4587e7dbd8b26f4e3e7c6f3cc8f8bb) expects four policies and unused catalog names. Resolve the reduced option-grant schema against the original J-series grant prerequisites before installation. Retain J104–105 positives, J106–107 rollback negatives and J108 replay. Current market evidence covers the price and settlement behavior without asserting those three additional triggers or full production parity.
+
+Baseline unearned INSERT and historical hidden-merchant REDs remain preserved. Protected Town, trusted issuance, general crafting, trade, manager defaults, production eligibility, independent recovery and release approval remain held.
