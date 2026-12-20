@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/owner-crafting-policy-docs-20261220` |
-| Exact source commit represented by this archive snapshot | `a4a48a1fc43914529ffe63c2efe81fd22c844169` |
+| Exact source commit represented by this archive snapshot | `ce5788ddd11552278144558606738816dbf4c1e6` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs: record owner crafting, collection and grant policy decisions |
+| Last source commit title | docs: confirm crafting clock, collection and time DC rules |
 | Files changed relative to main | 1 (0 non-docs; 1 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
