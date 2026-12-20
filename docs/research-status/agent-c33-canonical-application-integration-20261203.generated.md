@@ -5,21 +5,22 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `36cf2ec34b9d9b4593796c77128726aa4f6aea52` |
+| Exact source commit represented by this archive snapshot | `4e19ba22d5dc2b23712295cfa6c9115cf3e6e92f` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Record signed P20 composition, account consumers and held draft exit gates |
-| Files changed relative to main | 210 (172 non-docs; 38 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit title | Exercise original signed manager assignment and revocation inside P20A |
+| Files changed relative to main | 211 (173 non-docs; 38 docs) |
+| Last source commit | 4 files (4 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_P20_ACCOUNT_AND_INSCRIBE.md`
+- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
+- `scripts/integration/c33-canonical/earned-inscribe-signed.mjs`
+- `scripts/integration/c33-canonical/forge-equipment-signed.mjs`
+- `scripts/integration/c33-canonical/manager-assignment-signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -73,7 +74,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 160 more
+- … 161 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
