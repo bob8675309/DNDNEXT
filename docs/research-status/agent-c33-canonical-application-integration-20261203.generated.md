@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `aaedb33021e68f08c82dce86fa9f6530396b3dea` |
+| Exact source commit represented by this archive snapshot | `3756112ab87bfe54b72f88d4dc059c66129e8aa5` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs: record integration gate and balanced local AI operating plan |
+| Last source commit title | docs: append exact test and local agent handoff receipt |
 | Files changed relative to main | 207 (171 non-docs; 36 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
@@ -17,7 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
 
 ## Research-branch change inventory versus main
 
