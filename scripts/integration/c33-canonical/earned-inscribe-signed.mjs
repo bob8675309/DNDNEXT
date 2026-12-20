@@ -7,6 +7,20 @@ import path from "node:path";
 import {setTimeout as delay} from "node:timers/promises";
 import {pathToFileURL} from "node:url";
 
+function pinned(file,hash) {
+  const bytes=readFileSync(file);
+  assert.equal(createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),hash,file);
+  return bytes.toString();
+}
+
+export function loadP20Gate(held) {
+  assert.equal(process.env.C34_P20A_SIGNED_CONFIRM,"P20A_EARNED_RECEIPT_DISPOSABLE_PG17_ONLY");
+  const root=path.join(held,"scripts/integration/c34");
+  const prefix="t46_p3_p4b_c2b14_";
+  return pinned(path.join(root,"candidates",prefix+"p20a_disposable_earned_receipt_gate_pg17.sql"),
+    "0e70e5271b16bf573103f0e71ece1f0e7383768c");
+}
+
 export async function runEarnedInscribe({writers,held,sql,q,accountActor,packageActor,accountProbe,ok,item}) {
   const env=process.env;
   assert.equal(env.C34_P20A_SIGNED_CONFIRM,"P20A_EARNED_RECEIPT_DISPOSABLE_PG17_ONLY");
@@ -14,13 +28,7 @@ export async function runEarnedInscribe({writers,held,sql,q,accountActor,package
   const root=path.join(held,"scripts/integration/c34");
   const prefix="t46_p3_p4b_c2b14_";
   const runner=path.join(root,"run_"+prefix+"p20b_atomic_town_inscribe_signed.mjs");
-  function pinned(file,hash) {
-    const bytes=readFileSync(file);
-    assert.equal(createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),hash,file);
-    return bytes.toString();
-  }
-  const gate=pinned(path.join(root,"candidates",prefix+"p20a_disposable_earned_receipt_gate_pg17.sql"),
-    "0e70e5271b16bf573103f0e71ece1f0e7383768c");
+  const gate=loadP20Gate(held);
   pinned(path.join(root,"candidates",prefix+"p20b_disposable_atomic_town_inscribe_pg17.sql"),
     "300db43749faa6910aa058c9f32daf42d825abf8");
   pinned(runner,"80b882c575a6ea8da852a270315d550de898045a");

@@ -219,7 +219,7 @@ const packageActor=await actor("player","P18 primary direct package witness");
 const packageTables=["public.characters","public.players","public.character_sheets","public.character_progression","public.character_level_events","public.character_currency","public.inventory_items","public.character_permissions","public.character_backstory_secrets","public.items_catalog","public.character_stock","public.user_profiles","private.character_creator_attribution","private.player_creation_intent_reservations_v1"];
 const packageSnapshot=()=>packageTables.map(table=>queryRows(table));
 const packageBefore=packageSnapshot();
-const directV3=(nonce,option)=>packageActor.client.rpc("create_player_character_v3",{
+const directV3=(nonce,option,who=packageActor)=>who.client.rpc("create_player_character_v3",{
  p_payload:{name:"P18 primary package "+nonce,creation_request_id:nonce,secret:null,sheet:{classKey:"fighter",level:1,startingEquipmentSelections:{mode:"package",ruleset:"vanilla",classOption:option,choices:{}}}},
  p_spell_choices:[],p_magic_selections:[]
 });
@@ -293,3 +293,10 @@ assert.equal(policies(),initialPolicy);
 assert.equal(fingerprint(p7),initialP7);
 assert.equal(fingerprint("private.character_equipment_effects_v1(uuid)"),initialReader);
 console.log("PASS C33-FORGE-EQUIP-P20-RESTORE selected rows, policies, guards and readers restored before browser/commerce");
+
+// Keep this after both original four-policy witnesses and the earned/Inscribe restore.
+const {runRestrictedPackage}=await import("./forge-package-p20-signed.mjs");
+await runRestrictedPackage({held,sql,q,ok,deny,actor,directV3,outsider:accountActor,
+  accountSnapshot,policies,initialPolicy,activeGuards,accountGuards,fingerprint,queryRows,gear});
+assert.deepEqual(accountSnapshot(),accountBefore);
+console.log("PASS C33-FORGE-EQUIP-P20-PACKAGE-RESTORE original selected rows, roles, intents, functions, guards and four policies restored");
