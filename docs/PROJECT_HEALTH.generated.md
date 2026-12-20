@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-20T14:17:11Z | agent/owner-crafting-policy-docs-20261220 (ce5788ddd11552278144558606738816dbf4c1e6) | 8e10a92d4969a2352421e02d1f2b29eca6bb26d8 |
+| 2026-12-20T15:22:21Z | agent/owner-crafting-policy-docs-20261220 (2b57307cc34ab93b5fdf458f47062a6c6312f174) | 8e10a92d4969a2352421e02d1f2b29eca6bb26d8 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

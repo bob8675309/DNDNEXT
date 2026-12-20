@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/owner-crafting-policy-docs-20261220` |
-| Exact source commit represented by this archive snapshot | `ce5788ddd11552278144558606738816dbf4c1e6` |
+| Exact source commit represented by this archive snapshot | `2b57307cc34ab93b5fdf458f47062a6c6312f174` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs: confirm crafting clock, collection and time DC rules |
+| Last source commit title | docs: capture crafting DC floors and artisan traits; preserve integration priority |
 | Files changed relative to main | 1 (0 non-docs; 1 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
