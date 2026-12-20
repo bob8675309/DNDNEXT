@@ -208,6 +208,14 @@ jobs:
         if: success()
         env:
           C33_FORGE_EQUIPMENT_CONFIRM: AFTER_CANONICAL_SHEET_ONLY
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C34_LOCAL_URL: http://127.0.0.1:54321
+          C34_P16_SIGNED_CONFIRM: P16_NO_BYPASS_DISPOSABLE_PG17_ONLY
+          C34_P18_SIGNED_CONFIRM: P18_CHARACTER_INSERT_DISPOSABLE_PG17_ONLY
+          # Original P20B requires this disposable confirmation. No P19 SQL runs.
+          C34_P19_SIGNED_CONFIRM: P19_MANAGER_ASSIGN_DISPOSABLE_PG17_ONLY
+          C34_P20A_SIGNED_CONFIRM: P20A_EARNED_RECEIPT_DISPOSABLE_PG17_ONLY
+          C34_P20B_SIGNED_CONFIRM: P20B_ATOMIC_TOWN_INSCRIBE_DISPOSABLE_PG17_ONLY
         run: |
           set -euo pipefail
           source "$INVENTORY_PROJECT/auth.env"
@@ -217,7 +225,7 @@ jobs:
             echo "::error title=Canonical Forge equipment::$summary"
             exit 1
           fi
-          for marker in SOURCE ACL CAS SLOT PRESERVATION CONSENT; do
+          for marker in SOURCE ACL CAS SLOT PRESERVATION CONSENT P18-DIRECT P20A-EXPECTED-RED P20A-CLAIM P20-RESTORE; do
             line="$(grep "^PASS C33-FORGE-EQUIP-$marker " "$INVENTORY_PROJECT/forge-equipment.out")"
             echo "::notice title=Canonical Forge equipment::$line"
           done

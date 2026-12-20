@@ -283,3 +283,13 @@ assert.equal(policies(),initialPolicy);
 assert.equal(fingerprint(p7),initialP7);
 assert.equal(fingerprint("private.character_equipment_effects_v1(uuid)"),initialReader);
 console.log("PASS C33-FORGE-EQUIP-P20A-EXPECTED-RED ordinary signed unearned account INSERT still accepted under both guards; exact probe read/delete and selected snapshots restored; entitlement RELEASE HOLD");
+
+// Only after the unmodified four-policy witness has completely restored its rows.
+const {runEarnedInscribe}=await import("./earned-inscribe-signed.mjs");
+await runEarnedInscribe({held,sql,q,accountActor,packageActor,accountProbe,ok,item});
+assert.deepEqual(accountSnapshot(),accountBefore);
+assert.deepEqual(activeGuards(),accountGuards);
+assert.equal(policies(),initialPolicy);
+assert.equal(fingerprint(p7),initialP7);
+assert.equal(fingerprint("private.character_equipment_effects_v1(uuid)"),initialReader);
+console.log("PASS C33-FORGE-EQUIP-P20-RESTORE selected rows, policies, guards and readers restored before browser/commerce");
