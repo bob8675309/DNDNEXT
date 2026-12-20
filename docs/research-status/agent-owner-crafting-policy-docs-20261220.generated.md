@@ -5,22 +5,23 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/owner-crafting-policy-docs-20261220` |
-| Exact source commit represented by this archive snapshot | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` |
+| Exact source commit represented by this archive snapshot | `a4a48a1fc43914529ffe63c2efe81fd22c844169` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Merge PR #400: hybrid development workflow and takeover continuity |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | docs: record owner crafting, collection and grant policy decisions |
+| Files changed relative to main | 1 (0 non-docs; 1 docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/CRAFTING_OWNER_DECISIONS_2026-12-20.md`
 
 ## Research-branch change inventory versus main
 
+- `docs/CRAFTING_OWNER_DECISIONS_2026-12-20.md`
 
 ## Forge source and authenticated evidence (branch-local only)
 
