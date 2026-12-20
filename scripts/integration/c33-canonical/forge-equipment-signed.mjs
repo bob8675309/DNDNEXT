@@ -249,3 +249,37 @@ assert.equal(policies(),initialPolicy);
 assert.equal(fingerprint(p7),initialP7);
 assert.equal(fingerprint("private.character_equipment_effects_v1(uuid)"),initialReader);
 console.log("PASS C33-FORGE-EQUIP-P18-DIRECT original direct v3 package, deferred invalid rollback, signed owner read, currency and direct mint denial under both guards; stack teardown remains required");
+
+// P20A characterization only: original account INSERT is not guarded by
+// character-owned mint protection. Do not install a receipt or policy overlay.
+// Independent real player, no receipt, manager grant, or character ownership.
+const accountActor=await actor("player","P20A primary unearned account probe");
+const accountProbeId=randomUUID();
+const accountProbe={id:accountProbeId,owner_type:"player",owner_id:accountActor.id,user_id:accountActor.id,item_id:"P20A_SOURCE_AUTH",item_name:"P20A primary unearned probe "+accountProbeId,item_type:"Misc",item_rarity:"Common",quantity:1,is_equipped:false,card_payload:{source_test:"P20A"}};
+const activeGuards=()=>queryRows("pg_trigger","tgrelid='public.inventory_items'::regclass AND tgname IN ('c34_b14_p16_guard_direct_inventory_dml','c34_b14_p18_guard_direct_character_item_creation') AND NOT tgisinternal AND tgenabled IN ('O','A')").map(t=>[t,fingerprint(sql("SELECT "+t.tgfoid+"::oid::regprocedure::text"))]);
+const accountGuards=activeGuards();
+assert.equal(accountGuards.length,2);
+assert.equal(policies(),initialPolicy);
+assert.equal(sql("SELECT count(*) FROM public.character_permissions WHERE user_id="+q(accountActor.id)),"0");
+const accountTables=[...new Set([...packageTables,...protectedTables,"public.character_permissions"])];
+const accountSnapshot=(excludeProbe=false)=>accountTables.map(table=>queryRows(table,excludeProbe&&table==="public.inventory_items"?"id<>"+q(accountProbeId):"true"));
+const accountBefore=accountSnapshot(),accountCount=queryRows("public.inventory_items").length;
+assert.equal(item(accountProbeId),undefined);
+const accountInsert=await accountActor.client.from("inventory_items").insert(accountProbe);
+assert.ifError(accountInsert.error); // Any different result is a composition drift, not a passed characterization.
+const accountRow=item(accountProbeId);
+assert.ok(accountRow,"Accepted signed INSERT must create the exact probe");
+for(const [key,value] of Object.entries(accountProbe))assert.deepEqual(accountRow[key],value,key);
+assert.equal(queryRows("public.inventory_items").length,accountCount+1);
+assert.deepEqual(accountSnapshot(true),accountBefore,"Unearned probe must be the only selected-row difference");
+const accountVisible=ok(await accountActor.client.from("inventory_items").select("id,owner_type,owner_id,user_id").eq("id",accountProbeId).single());
+assert.deepEqual(accountVisible,{id:accountProbeId,owner_type:"player",owner_id:accountActor.id,user_id:accountActor.id});
+const accountDeleted=ok(await accountActor.client.from("inventory_items").delete().eq("id",accountProbeId).select("id"));
+assert.deepEqual(accountDeleted,[{id:accountProbeId}]);
+assert.equal(queryRows("public.inventory_items").length,accountCount);
+assert.deepEqual(accountSnapshot(),accountBefore,"Signed cleanup must restore all selected rows");
+assert.deepEqual(activeGuards(),accountGuards);
+assert.equal(policies(),initialPolicy);
+assert.equal(fingerprint(p7),initialP7);
+assert.equal(fingerprint("private.character_equipment_effects_v1(uuid)"),initialReader);
+console.log("PASS C33-FORGE-EQUIP-P20A-EXPECTED-RED ordinary signed unearned account INSERT still accepted under both guards; exact probe read/delete and selected snapshots restored; entitlement RELEASE HOLD");
