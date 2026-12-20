@@ -1,0 +1,60 @@
+# Account issuance and atomic Inscribe review
+
+Owner branch `agent/c33-canonical-application-integration-20261203`, starting at `c684bab9c56c03a074aee5159b6fcf7557c1c383`. Main `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` is an ancestor (192 ahead, zero behind, 208 changed paths). Only ACTIVE_WORK, HANDOFF_LOG and LOCAL_WINDOWS_DEVELOPMENT differ from the previous executable checkpoint.
+
+## What the composition proves
+
+At `465f3748dafdaedaa7b998d016b6ea751a1b36f9`, [Inventory job 156011257675](https://github.com/bob8675309/DNDNEXT/actions/runs/50560984181/job/156011257675) emitted P18-DIRECT, P20A-EXPECTED-RED, CONSENT, BROWSER-PDF, Class DISPLAY-CONTRACT/MOUNT/COMPOSITION-RESTORE, shared commerce PRESERVATION/CLEANUP and actual Supabase stop. The signed ordinary player could create an unearned account item under Stage 4, P16 and P18. The exact read/delete and selected snapshots passed. **Release hold remains.** This supersedes the pending probe in the [P19/P20 crosswalk](C33_P19_P20_PRIMARY_COMPOSITION_CROSSWALK_2026-12-18.md).
+
+At `bfaf9870ec83baf035f81b00ec642217e093d942` the Inventory job retains that witness before exercising a temporary restrictive INSERT overlay. The test compares the same direct operation, then a card containing actual receipt identifiers, with a locked server claim. Only postgres seeds synthetic loot. A consumed receipt still names the original item after deletion. The original narrow signed Inscribe runner uses a different seeded input for each scenario. Neither path implements an issuer. The runner checks source text and calls RPCs, without mounting Town. The overlay is removed **before** downstream browser/commerce tests. They cannot establish compatibility under the overlay.
+
+### Source custody
+
+[Held #379 tree](https://github.com/bob8675309/DNDNEXT/tree/97d1bb430eda3c8f213667a769b81e3f577bdf48) and the existing CI worktree `ce2e0cee3b33fa2c665db96b24189debe0d1947b` share these blobs. The primary fixture remains `b05e5af6d4baecc423c787de4c6144019c7e69f7`.
+
+| Source under scripts/integration/c34 | Git blob | Use |
+|---|---|---|
+| P20A earned receipt SQL | 0e70e5271b16bf573103f0e71ece1f0e7383768c | exact_copy in held fixture |
+| Original P20A signed runner | 578e7f8967356af5d0ab6278c1991d22bbf79e2a | deferred_preserved. Its manager phase installs historical P19. Primary instead uses independent Stage 4 assignment/readback and selected P20A checks. |
+| P20B inscribe SQL | 300db43749faa6910aa058c9f32daf42d825abf8 | exact_copy in held fixture |
+| P20B signed runner | 80b882c575a6ea8da852a270315d550de898045a | exact_copy. Reuse C2B location 81247 only in an empty slot. P19 confirmation is required by this runner, no P19 SQL. |
+| P20C intent and offline preflight | c422aeed0d84136163d811c35e890363c606043b and b1e4263d25b5a28fe8c1396471e694ea9a54d373 | deferred_preserved. Shape validation and synthetic recovery negatives only. |
+
+The Town page differs between held `c66508b798645e189bb900e63bc17b85b8662e10` and primary `a4e790e5941afb16660a112ee9189e4a84d4afb7`. Extracted buildCraftedResult and handleCraftWorkshop match. TownSheet `5399097e48f548956807cd93476fefe03e4dee28`, town/TownCrafterInteractionPanel `345629409b45cd5da5bf305a8124fbbe46ec0d15` and CraftingWorkspace `e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba` are unchanged. See [original research](https://github.com/bob8675309/DNDNEXT/tree/97d1bb430eda3c8f213667a769b81e3f577bdf48/docs/research) C34_B14_P20, P20A, P20B and P20C.
+
+## Creation boundary and dependent callers
+
+The temporary policy affects **every authenticated direct INSERT owner type**. Keep it out of migrations. Source trace covers checked-in application writers and available SQL. Missing restored routines, external clients and effective deployed grants remain unresolved.
+
+| Path | Authority required before any cutover |
+|---|---|
+| pages/admin.js → AssignItemButton.js | Explicit manager reward to player, merchant or NPC needs live manager authorization, target validation, audit and independent readback. Empty selection defaults to self. Decide whether managers may self-award and require explicit intent. No ordinary catalogue self-grant. Repeat Admin/GM/DM, observer, revocation with unchanged token and blank-target mounted checks while restrictive overlay is active. |
+| pages/town/[id].js → TownSheet and crafter panel | DELETE at 1043 precedes result INSERT at 1049 and compensating INSERT at 1053. Both inserts would fail for a player. Never enable a gate while this sequence can commit the debit. Replace only with approval, using one atomic server completion or one durable receipt issued in the same debit transaction. No browser rollback grant. |
+| forge_mundane, reforge, imbue, brew, inscribe, socket | Server must verify actor, crafter presence/service, recipe/discovery, template, tier, permitted materials, inventory and plant quantities, wallet, output and provenance. Lock resources consistently, reject changed nonce intent and duplicate ingredients, roll back debit and output together. Current plant selection and price previews provide no debit evidence. P20B covers one plain gear row only. No stacks, scroll/book parity, optional inputs, full Smithing, Alchemy or Enchanting acceptance. |
+| /items CraftingWorkspace | Direct plan insert and submit_craft_plan fallback, attempt report and Admin/service completion remain distinct. June 17 SQL dispatches Enchanting to private.complete_enchanting_craft_plan_v1_impl with player or NPC/merchant delivery. General private.complete_craft_plan_v1_impl was recovered privately and remains outside public Git. June wrappers, v6 amendments, virtual stock hotfix and August normalization do not supply it. Require signed plan ownership, GM reason, recipe, material, plant, wallet, attempt, normalization and duplicate completion tests. |
+| Merchant buyer and shared Profile | buy_from_merchant derives buyer, debits wallet/stock and inserts goods or records recipe discovery. Preserve that single settlement. Verify effective definer grants, eligibility, hidden seller denials, concurrency, retry and no double delivery under the overlay. Keep manual stock and quantity commands distinct. |
+| Forge v3, starting market, homebrew budget and equipment projection | Character destination with deferred materialization, currency, nonce, creator and rollback is separate from account loot. Preserve P18 denial and direct package proof, owner equipment, sheet effects, Class, private Story and PDF. No second claim for already materialized goods. |
+| Loot, quest or other asynchronous award | Trusted event must fix recipient, unique source identity, quantity and authoritative item snapshot before claim. Require issuer retries, recipient isolation, immutable consumed mapping and no remint. No verified general issuer in this slice. |
+| Existing ownership and consumers | Inventory realtime, equip/slot/delete, NPC view, trade requests and accept_trade, P3 projection, P6/P7 equipment, P8 consent, P14 single/batch status and cancel, character effects and tactical equipped readers must retain identity and visibility. Transfers move existing items. Verify restored trade body for any implicit writes. Preserve P16 column limits and negative owner changes. Recheck structured traits, smithing polish, owner constraints, role ACLs and triggers with restored schema. |
+
+### Reconciliation with later primary evidence
+
+The November P20C search predates [private recovery](C33_CRAFT_RECIPIENT_ACCEPTANCE_AND_PRIVATE_SOURCE_RECOVERY_2026-12-06.md), [owner-run PG17.4 characterization](C33_PRIVATE_LOCAL_CRAFT_TRANSACTION_CHARACTERIZATION_2026-12-06.md) and the December 7 [receipts](../HANDOFF_LOG.md). Do not request source recovery again. The owner verified 550 manifest entries and 545 installed definitions and owners. This was a schema lab without campaign data. Full ACL equivalence and disaster recovery remain separate.
+
+* Preserve C33TX-01–19 original atomicity and replay evidence alongside client outcome acceptance, foreign material/base/catalyst use, legacy CHECK and surrogate delivery REDs. C33TX-20–23 subsequently accepted rollback-only Enchanting ACL rehearsal. C33TX-24–32 input validation, 33–52 Stage 4 completion/projection and 53–77 original profession calculations are owner-reported local evidence with synthetic fixtures. Do not reclassify those as signed HTTP evidence or ship the temporary projection.
+* Reuse the scoped craft recipient reader, profession and PC knowledge, immutable recipe revision, self intent, attempt and material reference tests through C33TX-363. In particular scripts/integration/c33/c33_craft_material_availability_pg17.sql rejects an existing quantity column and adds an integer default. The Inventory fixture already has nullable quantity. Do not transplant that fixture or infer that a material read reserves or consumes stock.
+* Before a general writer, privately bind the verified functions to current players, player_plants, plants, player_wallets, player_recipes, recipes, inventory_items, craft_plans and crafting_attempts, with canonical owner resolution and effective ACLs. Prove real signed completion, concurrency and rollback without publishing source. Resolve trusted rolls, legacy player-to-PC recipe mapping, provider eligibility, numeric GP or explicit DM adjudication, payer, overrides, gifting and material ownership with the owner. No assumed free craft, client result or automatic same-account sharing. The offline preflight alone cannot establish lineage. No hosted lookup or recovered material in Git.
+
+## Extraction order and retirement
+
+Re-fetched five open drafts. GitHub paginated paths matched the merge-base diffs, including rename sides. Counts below are paths, with renames split. Direct comparisons use live base tips, including current main for the three main-based PRs. Main-only changes are not deletion instructions. The inventory is source accounting. Broader semantic and release review remains open.
+
+| PR and pinned HEAD | Immediate / live base / main | Disposition and exit dependency |
+|---|---|---|
+| [345](../pr-integration/PR-345.md) 4f5f8ff7587aff1a68f21581ad68a4752789f54a | 94 / 234 / 234 | behavioral_successor_verified for bounded Stage 4 assignment/readback. Preserve Stages 1–3, reveal-only Profile, creator/GM private Story, signed-out clearing, sheet and PDF negatives. Freeze global role readers, protected routing and rollback before paired release. |
+| [379](https://github.com/bob8675309/DNDNEXT/pull/379) 97d1bb430eda3c8f213667a769b81e3f577bdf48 | 447 / 521 / 521 | P19 temporary policy superseded_with_source_test for covered assignment only. Keep historical manager read hold. Preserve original expected REDs, Forge, consent, merchant, stock and equipment evidence. P20 issuer and general completion unresolved_blocker. |
+| [309](../pr-integration/PR-309.md) a24006624380570bd693a768e97a0c689f1d42b5 | 47 / 47 / 440 | deferred_preserved against c0a498a9121b317440804a40189ee885c830842d. Reconcile P1 contract, Eldritch Blast planner, directional LOS, source eligibility, server rolls, action costs, locks and replay independently of inventory. Preserve all 19 deployed XPHB adapters. |
+| [312](../pr-integration/PR-312.md) 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254 | 65 / 65 / 502 | deferred_preserved atop #309. Require P2 shadow parity, per-attack results, delegated can_control, known/available-only v1/v2 profiles, hidden participants, conflicting controllers and same-token revocation. |
+| [325](../pr-integration/PR-325.md) 449f6871a1d2f630355a1d1f2d8cb9ba46060a3c | 27 / 401 / 401 | deferred_preserved last. Extract useful static audit, sanitization and patch restrictions separately. Keep opt-in paid workflows and automated agents off. |
+
+No gameplay slice is ready for main. Before retiring any draft, reconcile each remaining changed or excluded path with original positive and negative intent, run applicable signed, mounted and full-app gates, prove independent DB and 340-object Storage recovery, obtain owner release and separate retirement decisions. No wholesale merge.
