@@ -291,6 +291,7 @@ jobs:
           next_pid=$!
           trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
           curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3176/__c33_inventory_signin
+          export C34_P20A_SIGNED_CONFIRM=P20A_EARNED_RECEIPT_DISPOSABLE_PG17_ONLY
           if ! node scripts/integration/c33-canonical/merchant-commerce-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/commerce.out"; then
             summary=$(tail -24 "$INVENTORY_PROJECT/commerce.out" | tr '\n' ' ' | cut -c1-1800)
             summary=${summary//%/%25}
@@ -298,7 +299,7 @@ jobs:
             exit 1
           fi
           for marker in RED SOURCE; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce-source.out"; done
-          for marker in TRANSACTION MOUNT READS TRANSPORT SESSION PRESERVATION; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
+          for marker in P20-DENY P20-ROLLBACK P20-MOUNT P20-RECIPE P20-LAST P20-RESTORE TRANSACTION MOUNT READS TRANSPORT SESSION PRESERVATION; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
           echo '::notice title=Canonical Commerce signed::Source RED, T29 wallet, guarded B2 settlement, concurrent buyers, and actual Profile Shop with readback failure and transport uncertainty passed.'
       - name: Compose source-pinned B8 quantity authority with canonical commerce
         if: success()

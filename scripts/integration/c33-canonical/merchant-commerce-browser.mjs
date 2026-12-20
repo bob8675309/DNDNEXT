@@ -1,3 +1,4 @@
+import {verifyMerchantP20} from "./merchant-p20-signed.mjs";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -188,6 +189,23 @@ try {
   await signIn(page, buyer);
   await page.goto(next + "/inventory?ownerType=player&ownerId=" + buyer.id, { waitUntil: "domcontentloaded" });
   await page.getByRole("heading", { name: "Inventory List" }).waitFor();
+  await verifyMerchantP20({sql,q,ok,buy,stock,wallet,qty,buyer,other,poor,rival:walletReader,
+    seller,second,hidden,hiddenItem,disabled,closedItem,
+    mounted: async () => {
+      await open(seller);
+      await dialog.getByRole("option", { name: /P20 Market Sword/i }).click();
+      await dialog.getByRole("button", { name: "Buy for 3 gp", exact: true }).dblclick();
+      await dialog.getByText(/Purchase completed/).waitFor();
+      await dialog.getByRole("button", { name: "Close", exact: true }).click();
+      await dialog.waitFor({ state: "detached" });
+      assert.equal(purchases, 1);
+    },
+  });
+  // Start the original browser sequence with a fresh view of the restored fixture.
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: "Inventory List" }).waitFor();
+  assert.equal(purchases, 1);
+  purchases = 0;
   await open(seller);
   assert.equal(await dialog.getByRole("button", { name: "Merchant tools" }).count(), 0);
   await dialog.getByRole("option", { name: /Traveling Test Sword/i }).click();
