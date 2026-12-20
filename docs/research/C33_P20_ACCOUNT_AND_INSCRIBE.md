@@ -98,3 +98,36 @@ The commerce browser opens a separate window after the guarded buyer and T29 are
 The RPC takes merchant, stock and quantity without a request key. A second accepted call is a second purchase. Do not automatically retry an uncertain response. Existing mounted lost-response handling is evidence outside this window. No general server idempotency, production eligibility or traveling merchant policy decision follows.
 
 Next verify the original Forge v3 direct package and deferred materialization inside a separate restrictive window with invalid-choice rollback, creator, currency, signed ownership, direct mint denial and restoration. Starting market and homebrew variants remain distinct gates. Preserve Town, trusted issuance, trade, manager default, recovery and release holds.
+
+## Direct Forge v3 package under temporary P20A — 2026-12-20 Central
+
+[Executable ab386176](https://github.com/bob8675309/DNDNEXT/commit/ab3861762a11c1b635de0b81a1216bcb1de33ced) and [Inventory job 156106636988](https://github.com/bob8675309/DNDNEXT/actions/runs/50591635672/job/156106636988) close the bounded starting-package gate. The baseline P18-DIRECT and P20A-EXPECTED-RED and the earlier earned, assignment and Inscribe restore precede a fresh window. Baseline unearned account creation remains open.
+
+The P18 request builder from forge-equipment-signed.mjs blob `2e64cbc2194ea69256bbc152d51d8b4b446d9050` now accepts an independent actor. Its default caller and payload are unchanged. The existing 10D fixture at `b05e5af6d4baecc423c787de4c6144019c7e69f7` composes pinned originals from `ce2e0cee3b33fa2c665db96b24189debe0d1947b` and the preserved #345 preprivacy setup. This is a direct signed RPC with a reduced Fighter catalog and helper stubs. The Story-aware wrapper and mounted regressions remain separate.
+
+| Source | Git blob |
+|---|---|
+| PR351 replay fixture | aa701c679712475cd4f04d4e0a01fedc4616bafa |
+| #345 atomic preprivacy inventory | bab4b9f1ae5f923fcbebbe23d7ebd5df87b8387d |
+| Immutable intent, v3 wrapper and private source | 99bceee24c1718570237e70a65fe3172f4c9fbc9 |
+| Materializer local auth extension | dad4f97a1a9ba8a2ed99b8ba8b6ac6cdd534103e |
+| Original materializer, trigger and Sheet sync | d6f5ac4f0cfd571edaa926b4168847eb85e18640 |
+| Shared P20A receipt SQL | 0e70e5271b16bf573103f0e71ece1f0e7383768c |
+
+Actual C33-FORGE-EQUIP-P20-PACKAGE markers in order
+
+* ACTIVE — matched all four prior policies, authenticated restrictive INSERT referencing the P16 manager helper, both active guards, enabled DEFERRABLE INITIALLY DEFERRED progression trigger and original trigger and materializer fingerprints. Verified the new player had no prior character permissions.
+* ROLLBACK — option B failed at the original source-backed package validation with P0001. All selected rows matched the pre-call snapshot and no intent survived.
+* CREATE — corrected option A used the same request ID. One completed player-v3 intent, hidden tagged player character, creator, XPHB Fighter level 1 at zero XP, creation event, matching Sheet selection and summary. Exactly one unequipped character-owned Training Dagger with quantity one and class A provenance. Currency was zero copper, class, background and higher-level contributions zero, roll null and magic guide empty. Signed owner read matched and outsider read was empty.
+* REPLAY — identical request returned the original ID. Changed selection returned 22023 and another account received 42501. Both direct character and player INSERTs failed with 42501. Snapshots matched, the ledger stayed empty and no second claim was needed.
+* RESTORE — removed request-bound character records, synthetic player, profile, auth user, temporary policy, claim function and ledger. Compared selected rows including currency, stock, Sheet, Story, attribution, progression, grants, wallets, locations and intent, four original policies, public/private functions and noninternal triggers. Subsequent mounted equipment, PDF, commerce, Class, shared cleanup and disposable stop passed.
+
+### Separate market and homebrew gates
+
+Reuse scripts/test_forge_immutable_creation_replay_local_auth.mjs (primary blob `0535c5d1d5a60ca5b027b3cd3b7e36f19b7e51bf`) for J94–J102 and J105/J108 contracts. The Inventory stack already has the deferred materializer and Sheet sync. Its cash helper returns null, the reduced class data lacks the cash option and the option-grant table is a placeholder. Package success cannot substitute for the fuller J-series setup.
+
+1. Before installing P20A, verify J93 prerequisites including the four-policy count, removed legacy constraint and original materializer fingerprint. Use the J17 Soldier XPHB background (ID ending 9150), matching Sheet background/source and the original deferred equipment validator from forge_equipment_validator_local_auth_extension_pg17.sql and forge_equipment_validator_original_pg17.sql. Isolate these changes because the validator requires a background absent in the reduced package request. Respect the existing J-series order and restore prior helpers, catalog and trigger state.
+2. J94 forge_v3_market_source_local_auth_extension_pg17.sql (`7b592be1c2f177c15051e9c2156c865ddb20902d`) loads forge_market_cash_original_functions_pg17.sql (`6cf2e51820166bc88bb24ee544a8bb1403a6ea41`) and Fighter option C worth 15,500 copper. Its four-policy preflight must precede the restrictive window. Verify vanilla separately using marketDraft with explicit vanilla, J101 over-budget denial, J96–98 replay/stock cases and J100 recipe denial. Two 9 GP ropes would leave 13,700 copper. This is a prediction awaiting signed acceptance.
+3. J95 defaults to dndnext-homebrew. Its 30,000-copper floor leaves 28,200 after two ropes, one quantity-two character row and stock 3→1. Retain J99 over-budget denial and J102 separate account purchase. J105 authoritative pricing and J108 replay require J103 additional class and magic triggers. Prove these separately under restriction. Do not infer general grant or trigger parity from placeholder tables.
+
+Both market variants rely on locked merchant stock and character currency inside the deferred materializer. They do not use the account shop wallet RPC. Keep the merchant eligibility and economic policy holds separate.
