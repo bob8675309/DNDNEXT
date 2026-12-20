@@ -105,3 +105,25 @@ Catalog evidence is not effective role membership, table/schema ACL parity, RLS 
 - Qualification gates: genuine shell output in read-only mode, explicit write denial outside scratch, single authorized small inside-workspace edit, diff/test proof, no network or production credentials, supervised cancellation/GPU release. Only then enable a manually approved idle job queue with checkpoint/retry, one job at a time, no main writes or pushes. Do not stop other users' processes or interfere with games. Use single-line PowerShell for instructions.
 - The remaining three personal/gaming PCs, Windows refresh, secure home network and remote access, shared worker scheduling and Dropbox artifact/backup integration are deferred. Dropbox is for safe artifacts/backups, not database volumes or concurrent worktrees.
 - Primary development remains Sol Medium/High, Instant for simple work, Agent D and at most one cloud engineering agent deliberately resumed; local work when appropriate and selective Codex. No paid model/API expansion or schedule activation from this note. See branch-local [ACTIVE_WORK](ACTIVE_WORK.md) for current integration gate.
+
+
+## LOCAL-AI-QUAL-01 — PAUSED while gaming (2026-12-19 Central)
+
+**Resume at Test B (actual Linux Codex shell execution); do not repeat completed setup.** Owner terminal evidence, not independent PC execution. Native Windows Codex was updated to 0.179.0, but its elevated sandbox provisioning still failed; log reports registered Core ownership of existing sandbox accounts. Existing ChatGPT desktop Core/service and sandbox accounts remain intact. No service reset, fallback weakening, or unrestricted agent use. Windows Ollama updated to 0.40.25 and both existing models retained; Qwen3.5:9b allocated 32K context at 100% GPU in the owner test. Short READY response is not a sustained benchmark.
+
+Ubuntu 26.04.1 LTS in WSL2 sees RTX3060; initial NAT localhost connection refused. Owner created Windows `~/.wslconfig` with `[wsl2]`, `networkingMode=mirrored`, `firewall=true`, restarted WSL, and verified Ubuntu localhost Ollama `/api/tags` returns both models. Windows Ollama remains loopback-bound. Mirrored mode affects all WSL distributions; Docker Desktop compatibility and full external network isolation remain unverified. No router/port forwarding or duplicate model installation.
+
+Native Linux Node 22.22.1 and npm 9.2.0 installed from Ubuntu package repository; npm user prefix `~/.npm-global` and native Codex 0.179.0 verified. Isolated `CODEX_HOME=$HOME/.codex-local`, scratch `$HOME/Development/LocalAI-Qualification`; `bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net /bin/echo "SANDBOX READY"` produced SANDBOX READY. This is a capability check, not proof of Codex sandbox enforcement. Local Codex returned READY from Qwen3.5:9b while gaming (about 36 seconds, not idle benchmark); **Test A passed**. No verified shell execution or edit, no unattended job running authorized.
+
+To resume manually inside Ubuntu Bash, with gaming stopped and Windows Ollama running:
+
+```bash
+cd "$HOME/Development/LocalAI-Qualification"; export CODEX_HOME="$HOME/.codex-local"; codex --oss --local-provider ollama --model qwen3.5:9b --sandbox workspace-write --ask-for-approval never -c model_context_window=32768 -c model_auto_compact_token_limit=24000 -c features.apps=false -c features.plugins=false -c features.browser_use=false -c features.computer_use=false -c features.remote_plugin=false
+```
+
+- Test B prompt: Use your shell tool to execute pwd and ls -la. Report actual output. Do not modify files or access network.
+- Test C after B: create qualification.txt containing exactly LOCAL_AGENT_READY within scratch; read it back through the shell and verify independently.
+- Then verify write denial outside workspace with a harmless synthetic sentinel, no network or secrets, positive bounded modification/diff/test, cancellation and GPU release. Do not enable autonomous scheduling or introduce DNDNext credentials before acceptance. Apply pending Ubuntu security updates and verify mirrored networking/Docker compatibility before unattended operation.
+- For a manual gaming pause, exit local Codex, run Windows PowerShell `ollama stop qwen3.5:9b; ollama ps`; verify actual unload. Automatic scheduling and GPU release still pending.
+
+Owner's active work pivots to cloud canonical integration; local agent remains paused. Additional PCs/network worker pool deferred; A/B/C automated cloud schedules remain paused pending explicit decision. This is a resume marker only, not release authority.
