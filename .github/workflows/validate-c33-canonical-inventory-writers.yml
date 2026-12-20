@@ -300,6 +300,11 @@ jobs:
           fi
           for marker in RED SOURCE; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce-source.out"; done
           for marker in P20-DENY P20-ROLLBACK P20-MOUNT P20-RECIPE P20-LAST P20-RESTORE TRANSACTION MOUNT READS TRANSPORT SESSION PRESERVATION; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
+          for mode in VANILLA HOMEBREW; do
+            for marker in ACTIVE DENY ROLLBACK CREATE LOCK WALLET RESTORE; do
+              test "$(grep -c "^PASS C33-MARKET-$mode-$marker " "$INVENTORY_PROJECT/commerce.out")" -eq 1
+            done
+          done
           echo '::notice title=Canonical Commerce signed::Source RED, T29 wallet, guarded B2 settlement, concurrent buyers, and actual Profile Shop with readback failure and transport uncertainty passed.'
       - name: Compose source-pinned B8 quantity authority with canonical commerce
         if: success()

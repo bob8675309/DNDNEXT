@@ -347,3 +347,11 @@ try {
 } finally {
   await browser.close();
 }
+
+// J102 needs the original guarded shop RPC and a real wallet. Each market
+// window must restore the complete pre-window fixture before the next starts.
+const {runMarket}=await import("./forge-market-p20-signed.mjs");
+for(const ruleset of ["vanilla","dndnext-homebrew"]) {
+  await runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset});
+  assert.equal(baseline(),preserved);
+}
