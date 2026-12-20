@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `05d93f610f1a57bda3ddc6fea0b9104de5d51905` |
+| Exact source commit represented by this archive snapshot | `c684bab9c56c03a074aee5159b6fcf7557c1c383` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs: record local Ollama and agent qualification gates |
+| Last source commit title | docs: preserve LOCAL-AI-QUAL-01 WSL2 qualification resume marker |
 | Files changed relative to main | 208 (171 non-docs; 37 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
