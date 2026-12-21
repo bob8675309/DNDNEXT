@@ -13,6 +13,17 @@ env:
   READER: d459b2f5a163e0c0f2fff08aaab880f12787a9ba
   HARNESS: 96be04c5102a91e7b2aaf5e3a8c11bc27e0a0302
 jobs:
+  dormant-defaults:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - run: |
+          git fetch --no-tags origin "$CANDIDATE"
+          python3 scripts/release/c33_review_candidate.py > "$RUNNER_TEMP/review.patch"
+          node scripts/release/c33_dormant_defaults.mjs
   signed-profile-and-story:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -119,7 +130,7 @@ jobs:
           fi
           test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_story.jsx"
           echo 'No temporary route, project containers, or volumes remain.' >> "$GITHUB_STEP_SUMMARY"
-          git diff --exit-code HEAD -- components utils pages sql
+          git -C "$GITHUB_WORKSPACE" diff --exit-code HEAD -- components utils pages sql
           echo '::notice title=C3.3 teardown::No temporary route, project containers, or volumes remain.'
 
   official-pdf:
@@ -260,7 +271,7 @@ jobs:
           export DNDNEXT_I2J_STORY_LIFECYCLE=DISPOSABLE_I1H_ONLY
           git archive "$HARNESS" scripts/integration/c33-canonical/{ForgeFixturePage.jsx,prepare-forge-lifecycle.mjs,profile-role-fixture.sql,mount-forge-next.mjs,forge-timeout-acknowledgement.mjs,forge-timeout-characterization.mjs,test-forge-acknowledgement.mjs} | tar xf -
           # The main class guide renders a loading indicator and overview, without the later diagnostic attribute.
-          sed -i 's/\.npc-forge-class-guide\[data-class-catalog-ready="true"\]/.npc-forge-class-guide :is(.npc-forge-class-guide__overview-book,.npc-forge-class-guide__table-card)/' scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs
+          sed -i 's/\.npc-forge-class-guide\[data-class-catalog-ready="true"\]/.npc-forge-class-guide:not(:has(.npc-forge-class-guide__warning)) .npc-forge-class-guide__overview-book/' scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs
           export DNDNEXT_I2J_MOUNTED_LIFECYCLE=DISPOSABLE_I1H_BROWSER_ONLY
           export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
           export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
@@ -310,5 +321,5 @@ jobs:
           rm -rf "$PROJECT" "$FIXTURE" "$C33_BROWSER_TOOL_ROOT"
           test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_forge.jsx"
           test ! -e "$PROJECT" && test ! -e "$FIXTURE"
-          git diff --exit-code HEAD -- components utils pages sql
+          git -C "$GITHUB_WORKSPACE" diff --exit-code HEAD -- components utils pages sql
           echo '::notice title=Canonical Forge teardown::Temporary route, fixture source, test data, containers, and volumes removed.'
