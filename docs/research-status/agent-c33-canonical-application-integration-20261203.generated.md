@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5504225118da3bd9518ea3dfe2178b61a72d7162` |
+| Exact source commit represented by this archive snapshot | `b4249a8e47572505c6f1a371e24dc1d88b858117` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | docs: record dormant PR 401 landing |
+| Last source commit title | docs: clarify merged PR 401 status |
 | Files changed relative to main | 211 (172 non-docs; 39 docs) |
-| Last source commit | 4 files (0 non-docs; 4 authored docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,9 +18,6 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
-- `docs/research/C33_PRE_MAIN_345_379.md`
 
 ## Research-branch change inventory versus main
 
