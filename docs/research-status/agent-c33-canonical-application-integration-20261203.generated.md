@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `8dbeab12561309e166de17173828e2589bdbf52f` |
+| Exact source commit represented by this archive snapshot | `edcae8e25651dee49d1019f9c8735b8f29990811` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | docs: record previous production rollback candidate |
+| Last source commit title | docs: close PR 401 integration handoff |
 | Files changed relative to main | 211 (172 non-docs; 39 docs) |
 | Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
