@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `b4249a8e47572505c6f1a371e24dc1d88b858117` |
+| Exact source commit represented by this archive snapshot | `a9dec81554d54a069353c8fe414550fc0babffdc` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | docs: clarify merged PR 401 status |
+| Last source commit title | ci: accept reviewed Story workflow successor |
 | Files changed relative to main | 211 (172 non-docs; 39 docs) |
-| Last source commit | 1 files (0 non-docs; 1 authored docs) |
+| Last source commit | 5 files (1 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,6 +18,10 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_PRE_MAIN_345_379.md`
+- `scripts/integration/c33/verify_checked_in_story_actor_source.mjs`
 
 ## Research-branch change inventory versus main
 
