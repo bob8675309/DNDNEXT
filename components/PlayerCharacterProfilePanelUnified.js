@@ -1,6 +1,8 @@
 import dynamic from "next/dynamic";
 import { useRouter } from "next/router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import C33NpcProfileHost, { useC33Actor } from "./C33NpcProfileHost";
+import { c33ProfileCandidate } from "../utils/c33ProfileCandidate";
 import { supabase } from "../utils/supabaseClient";
 import { shouldAutoOpenPlayerCharacterPanel } from "../utils/playerCharacterForgeGuard";
 
@@ -25,6 +27,7 @@ function isEditableTarget(target) {
 }
 
 function characterSelectColumns() {
+  if (c33ProfileCandidate) return "id,name,kind,status,race,role,description,affiliation,location_id,tags";
   // Fallback account/legacy roster reads use only columns available to every
   // authenticated reader after the coordinated NPC private-lore column ACL.
   // Authorized editors still receive their full, sanitized details through
@@ -61,6 +64,7 @@ function playerCharacterLabel(character) {
 
 export default function PlayerCharacterProfilePanelUnified() {
   const router = useRouter();
+  const profileActorId = useC33Actor(c33ProfileCandidate);
   const [sessionUser, setSessionUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [characters, setCharacters] = useState([]);
@@ -111,7 +115,7 @@ export default function PlayerCharacterProfilePanelUnified() {
         supabase.from("players").select("id,user_id,name").eq("user_id", user.id).maybeSingle(),
         supabase.from("character_permissions").select("character_id,can_inventory,can_edit,can_convert,created_at").eq("user_id", user.id).order("created_at", { ascending: true }),
         supabase.from("locations").select("id,name").order("name"),
-        supabase.rpc("is_admin"),
+        c33ProfileCandidate ? null : supabase.rpc("is_admin"),
       ]);
 
       if (!isCurrentRequest()) return null;
@@ -371,7 +375,10 @@ export default function PlayerCharacterProfilePanelUnified() {
                 <button type="button" className="btn btn-sm btn-outline-light player-character-forge-toolbar__close" onClick={closePanel} aria-label="Close profile panel" title="Close">✕</button>
               </div>
             </div>
-            <CharacterInteractionPanel
+            {c33ProfileCandidate ? (
+              open && !showCreator && profileActorId === sessionUser.id &&
+                <C33NpcProfileHost actorId={profileActorId} characterId={character.id} onClose={closePanel} />
+            ) : <CharacterInteractionPanel
               key={character.id}
               character={character}
               isAdmin={isAdmin}
@@ -379,7 +386,7 @@ export default function PlayerCharacterProfilePanelUnified() {
               onClose={closePanel}
               initialView="profile"
               accountContent={accountContent}
-            />
+            />}
           </> : null}
         </div>
       </div>

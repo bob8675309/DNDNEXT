@@ -1,7 +1,7 @@
 // Private authored backstory remains separate from GM Secrets and public lore.
 // Adapted from original #345 blob 23b0e86aab7a80b7243365ba107c1d37a5ec5812.
 // Unmounted research candidate until the coordinated server/client release.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { supabase } from "../utils/supabaseClient";
 
@@ -57,6 +57,8 @@ export default function CreatorBackstoryPanel({ characterId }) {
 }
 
 function ScopedCreatorBackstoryPanel({ characterId, clientForScope, isActorCurrent }) {
+  // The manager and unified Profile can mount the same character simultaneously.
+  const fieldId = useId();
   const [authorized, setAuthorized] = useState(false);
   const [draft, setDraft] = useState("");
   const [saving, setSaving] = useState(false);
@@ -152,11 +154,11 @@ function ScopedCreatorBackstoryPanel({ characterId, clientForScope, isActorCurre
         Only the original creator (while permitted to edit) and the GM can read or change this.
         This is not a GM Secret, and it is not a published discovery.
       </div>
-      <label htmlFor={"creator-backstory-" + characterId} className="form-label small">
+      <label htmlFor={fieldId} className="form-label small">
         Personal history or private motivations
       </label>
       <textarea
-        id={"creator-backstory-" + characterId}
+        id={fieldId}
         className="form-control bg-dark text-light"
         rows={4}
         maxLength={16000}
