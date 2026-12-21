@@ -1505,3 +1505,8 @@ Vercel automatically created production deployment `dpl_Cw2mbsaWNLKPtE8672bFA7Ay
 Canonical integration branch reconciled main without dropping accepted work at merge commit `6226c865d7f0ea992a1ca44dcbc8b88b67c960d0`; this documentation successor records final integration checkpoint. Original #345, #379, #309, #312 and #325 remain open. No feature activation, hosted SQL, production database mutation, P20A deployment, or protected Town/map/tactical source change occurred.
 
 **Next bounded assignment** — implement and independently validate the smallest protected Town crafting completion replacement that uses the recovered atomic completion function and removes separate client debit, output creation and compensation writes. Confirm exact SQL/API dependency and recovery boundary first. Obtain owner review before protected Town runtime changes. Keep P20A disposable; do not merge or close original PRs.
+
+
+## 2026-12-21 Central — canonical Story validator successor pin
+
+Canonical branch run [50817708718](https://github.com/bob8675309/DNDNEXT/actions/runs/50817708718) failed before signed execution because `scripts/integration/c33/verify_checked_in_story_actor_source.mjs` treated the current Story workflow as the historical blob `3f2c174f02665dc12d22972272826abce85017cc`. Main has the exact PR-reviewed successor `406889eed5b9e4da1d7ce39b7b077f18fecb2645`. Updated the integration verifier to keep the original base/workflow pin, preserve the original runner/client checks, and accept exactly the historical workflow or the known merged successor as current. Local syntax and source validation pass. CI rerun is pending. This changes no application runtime or authorization.
