@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-21T02:27:56Z | agent/c33-dormant-profile-story-forge (4092a4b41b0d049a50826a7a4d5044a3f83246ae) | 8e10a92d4969a2352421e02d1f2b29eca6bb26d8 |
+| 2026-12-21T02:29:52Z | agent/c33-canonical-application-integration-20261203 (95a0757b1a15646cc7617ab54bf0b38ec7c4c9ce) | 8e10a92d4969a2352421e02d1f2b29eca6bb26d8 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

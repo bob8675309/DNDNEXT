@@ -5,25 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `96be04c5102a91e7b2aaf5e3a8c11bc27e0a0302` |
+| Exact source commit represented by this archive snapshot | `95a0757b1a15646cc7617ab54bf0b38ec7c4c9ce` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Package reversible Profile and Forge source candidate and bound Town cutover for review |
-| Files changed relative to main | 217 (178 non-docs; 39 docs) |
-| Last source commit | 7 files (1 non-docs; 6 authored docs) |
+| Last source commit title | Exercise the pinned 12-file PR tree with original signed reader, PDF and Forge gates |
+| Files changed relative to main | 218 (179 non-docs; 39 docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
-- `docs/research/C33_P19_P20_PRIMARY_COMPOSITION_CROSSWALK_2026-12-18.md`
-- `docs/research/C33_P20_ACCOUNT_AND_INSCRIBE.md`
-- `docs/research/C33_PRE_MAIN_345_379.md`
-- `scripts/release/c33_review_candidate.py`
+- `.github/workflows/validate-c33-dormant.yml`
 
 ## Research-branch change inventory versus main
 
@@ -33,6 +27,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-checked-in-g2.yml`
 - `.github/workflows/validate-c33-checked-in-shared-scope.yml`
 - `.github/workflows/validate-c33-checked-in-story-actor.yml`
+- `.github/workflows/validate-c33-dormant.yml`
 - `.github/workflows/validate-c33-reconciliation-baselines.yml`
 - `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
@@ -76,8 +71,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
-- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 167 more
+- … 168 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
