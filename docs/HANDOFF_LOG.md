@@ -1457,3 +1457,14 @@ Branch `agent/c33-canonical-application-integration-20261203` started clean at `
 - Baseline entitlement, Town, general completion, trusted loot, trade, manager defaults, recovery and release holds remain. Disposable CI SQL only. No hosted or production access, protected runtime edits, merges, closures, private publication, paid expansion or agent activation. Pre-main review gate.
 
 **One next task** — reconcile J103–J108 source-pinned class-option, source-magic and starting-magic exactness triggers with the canonical grant schema and separate restricted creation windows. Preserve original four-policy setup, negative rollback cases and replay.
+
+
+## 2026-12-20 Central — canonical J103–J108 signed acceptance
+
+Started at verified remote `10f6a6a6efb57173a3a0056ed36aedc02be730f7`. Executable `9f4327be9b960aa28d38c98f201259ce34e5915c` added forge-j103.mjs, composed it through forge-market-p20-signed.mjs and merchant-commerce-browser.mjs and required nine markers in validate-c33-canonical-inventory-writers.yml. Documentation successor updates this log, ACTIVE_WORK, the P19/P20 crosswalk and [source and acceptance evidence](research/C33_P20_ACCOUNT_AND_INSCRIBE.md).
+
+[Inventory job 156473125510](https://github.com/bob8675309/DNDNEXT/actions/runs/50708404863/job/156473125510), [application](https://github.com/bob8675309/DNDNEXT/actions/runs/50708404908), [Forge Story](https://github.com/bob8675309/DNDNEXT/actions/runs/50708404929) and [docs](https://github.com/bob8675309/DNDNEXT/actions/runs/50708404847) passed. Inspected actual jobs. C33-J103-ACTIVE, J103–108, C33-J103-ACCESS and C33-J103-RESTORE passed with four-policy preflight, temporary restriction, original Fighter package and 8 GP market, two rolled-back invalid groups and both inert replays. Selected rows, guards, functions, policies and placeholder restored. Disposable stack stopped. Local 21 command tests and tactical preservation and mutation checks passed.
+
+Baseline entitlement and merchant REDs, policy decisions, trusted issuance and recovery remain held. Crafting progression and artisan traits at 513d7c5a23046ba18b0ef6cdf1a6f97ed581d8cb deferred. No runtime change, hosted SQL, release, closure or agent activation.
+
+**One next task** — Prepare the coordinated #345/#379 pre-main candidate for owner review. Use the existing consumer inventory to pair the Stage 4 privacy readers and Forge writers with their SQL contracts, and isolate any still-incompatible Town writers from policy activation. The first protected change needing approval is atomic Town completion and removal of the separate client debit and compensating INSERT. Keep P20A disposable.
