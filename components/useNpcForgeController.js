@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
+import { c33ProfileCandidate } from "../utils/c33ProfileCandidate";
 import { PROFESSION_DEFINITIONS, PROFESSION_KEYS } from "../utils/craftingProfessions";
 import { ABILITY_KEYS, ABILITY_LABELS, CLASS_DEFINITIONS, FEAT_OPTIONS, SKILL_DEFINITIONS, SPECIES_DEFINITIONS, buildCharacterCreatePayload, clampAbilityScore, clampCharacterLevel, normalizeAbilityScores } from "../utils/characterCreation";
 import { normalizeRollAllocation } from "../utils/characterCreationGuidance";
@@ -319,13 +320,22 @@ export default function useNpcForgeController({ show, onClose, onCreated, locati
     const requestId = draft.creationRequestId;
     const spellChoices = spellChoicesForRpc(spellRows, draft.spellSelections);
     try {
+      let createdRow = null;
+      if (playerMode && c33ProfileCandidate && createCharacter) {
+        // The disposable Story path owns its bounded exact-intent acknowledgement.
+        // Do not race it against the legacy nonce-only fallback.
+        const result = await createCharacter(createPayload, spellChoices);
+        if (result?.error) throw result.error;
+        if (!result?.data) throw new Error("Character creation was not confirmed.");
+        createdRow = { id: result.data, kind: createPayload.kind, name: createPayload.name };
+      } else {
       let timedOut = false;
       const timeout = new Promise((resolve) => setTimeout(() => { timedOut = true; resolve({ timeout: true }); }, 12000));
       const rpcPromise = createCharacter ? createCharacter(createPayload, spellChoices) : supabase.rpc("create_character_v1", { p_payload: createPayload });
       const result = await Promise.race([rpcPromise, timeout]);
-      let createdRow = null;
       if (result?.timeout || timedOut) { createdRow = await recoverCreatedCharacter(requestId); if (!createdRow) { await new Promise((resolve) => setTimeout(resolve, 1200)); createdRow = await recoverCreatedCharacter(requestId); } if (!createdRow) throw new Error("Character creation is taking longer than expected. You can safely retry; this Forge uses the same creation request and will not duplicate a completed character."); }
       else { if (result?.error) throw result.error; const id = typeof result?.data === "string" ? result.data : result?.data?.id || result?.data?.character_id || null; createdRow = { id, kind: createPayload.kind, name: createPayload.name }; }
+      }
       const created = { id: createdRow?.id, kind: createdRow?.kind || createPayload.kind, name: createdRow?.name || createPayload.name };
       const callback = onCreated?.(created);
       if (!playerMode) resetForm();

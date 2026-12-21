@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
+import { c33ProfileCandidate } from "../utils/c33ProfileCandidate";
+import { acknowledgeC33ForgeCreation } from "../utils/c33ForgeAcknowledgement.mjs";
 import { activeClassFeatureGroups, classFeatureGroupsComplete, toggleClassFeatureSelection } from "../utils/classFeatureChoices";
 import { clampCharacterLevel } from "../utils/characterCreation";
 import { normalizeSkillKey } from "../utils/npcForgeCatalog";
@@ -304,11 +306,25 @@ export default function NewNpcModalV3(props) {
     if (!playerMode) return supabase.rpc("create_character_v1", { p_payload: payload });
     const magicSelections = Array.isArray(payload?.sheet?.startingMagicSelections) ? payload.sheet.startingMagicSelections : [];
     const proxySpellChoices = playerForgeProxySpellChoices(spellChoices, magicSelections);
-    return supabase.rpc("create_player_character_v3", {
+    const creationArgs = {
       p_payload: playerPayload(payload, proxySpellChoices, magicSelections),
       p_spell_choices: proxySpellChoices,
       p_magic_selections: magicSelections,
-    });
+    };
+    if (c33ProfileCandidate) {
+      return acknowledgeC33ForgeCreation({
+        auth: supabase.auth,
+        args: {
+          ...creationArgs,
+          p_payload: { ...creationArgs.p_payload, secret: null },
+          p_private_backstory: String(originalPayload.secret || ""),
+        },
+        send: (args, accessToken, signal) =>
+          supabase.rpc("create_player_character_with_private_backstory_v1", args)
+            .setHeader("Authorization", "Bearer " + accessToken).abortSignal(signal),
+      });
+    }
+    return supabase.rpc("create_player_character_v3", creationArgs);
   }, [playerMode]);
   useEffect(() => {
     if (!show || typeof document === "undefined") return undefined;
@@ -403,7 +419,8 @@ export default function NewNpcModalV3(props) {
     setClassChoiceState({ ...EMPTY_CLASS_CHOICE_STATE, options: [], featureGroups: [], featureSelections: {} });
     setSourceChoiceState({ ...EMPTY_SOURCE_CHOICE_STATE, groups: [], selections: {}, scopes: {}, defaultedGroups: {} });
   }
-  return <NpcForgeSpeciesChoiceContext.Provider value={speciesContextValue}><NpcForgeClassChoiceContext.Provider value={classContextValue}><NpcForgeSourceChoiceContext.Provider value={sourceContextValue}><div className={playerMode ? "unified-player-character-forge" : undefined}><NewNpcModalV3Refined {...props} mode={playerMode ? "player" : "npc"} createCharacter={createCharacter} onReset={resetChoiceState} onCreated={handleCreated} /></div></NpcForgeSourceChoiceContext.Provider></NpcForgeClassChoiceContext.Provider><style jsx global>{`
+  return <NpcForgeSpeciesChoiceContext.Provider value={speciesContextValue}><NpcForgeClassChoiceContext.Provider value={classContextValue}><NpcForgeSourceChoiceContext.Provider value={sourceContextValue}><div className={playerMode ? "unified-player-character-forge" : undefined}
+    data-forge-class-ready={c33ProfileCandidate && playerMode ? classStepChoiceStateComplete(classChoiceState) : undefined}><NewNpcModalV3Refined {...props} mode={playerMode ? "player" : "npc"} createCharacter={createCharacter} onReset={resetChoiceState} onCreated={handleCreated} /></div></NpcForgeSourceChoiceContext.Provider></NpcForgeClassChoiceContext.Provider><style jsx global>{`
     .npc-forge-context-row-details{width:100%!important;min-width:0!important;grid-template-columns:minmax(0,1fr)!important}.npc-forge-context-row.is-interactive:hover>.npc-forge-context-row-details,.npc-forge-context-row.is-interactive[open]>.npc-forge-context-row-details{display:flex!important;flex-direction:column!important}.npc-forge-context-row-details>*,.npc-forge-context-choice-grid,.npc-forge-context-choice-stack{width:100%!important;min-width:0!important;max-width:none!important}.player-character-forge-host .unified-player-character-forge .npc-forge-backdrop{position:static!important;inset:auto!important;display:block!important;width:100%!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important;backdrop-filter:none!important}.player-character-forge-host .unified-player-character-forge .npc-forge-modal-v2{width:100%!important;max-width:none!important}
   `}</style></NpcForgeSpeciesChoiceContext.Provider>;
 }

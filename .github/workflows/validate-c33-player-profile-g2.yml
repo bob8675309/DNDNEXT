@@ -31,11 +31,22 @@ jobs:
       PGPASSWORD: postgres
       PGDATABASE: postgres
       DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+    defaults:
+      run:
+        working-directory: .c33-control
     steps:
       - name: Checkout research code, no retained credentials
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verify successor bytes and isolate original pinned inputs
+        working-directory: .
+        run: |
+          baseline=8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git fetch --no-tags --depth=1 origin "$baseline"
+          git worktree add --detach .c33-control HEAD
+          test "$(git hash-object components/PlayerCharacterProfilePanelUnified.js)" = 40f0c1df5536bdd169758ec3ece5fd7e57d5a699
+          git -C .c33-control restore --source="$baseline" --worktree -- components/PlayerCharacterProfilePanelUnified.js
       - name: Pin Node 22
         uses: actions/setup-node@v4
         with:
@@ -122,3 +133,7 @@ jobs:
           test ! -e pages/__c34_t46_global_g2_probe.jsx
           test "$(git hash-object components/PlayerCharacterProfilePanelUnified.js)" = d4500ee5aacb11e69bb666b33d587fd8a4b4839a
           echo 'PASS C33G2 teardown: original global source restored, disposable containers, volumes and files removed'
+      - name: Verify successor checkout still pristine
+        if: always()
+        working-directory: .
+        run: git diff --exit-code HEAD -- components pages utils sql
