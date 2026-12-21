@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `95a0757b1a15646cc7617ab54bf0b38ec7c4c9ce` |
+| Exact source commit represented by this archive snapshot | `6f92b64efa9d5a001dbeda4c6ed4ec6698d7d963` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Exercise the pinned 12-file PR tree with original signed reader, PDF and Forge gates |
-| Files changed relative to main | 218 (179 non-docs; 39 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit title | Check default dispatch parity and correct the isolated guide selector and teardown cwd |
+| Files changed relative to main | 219 (180 non-docs; 39 docs) |
+| Last source commit | 2 files (2 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,6 +18,7 @@
 ## Latest source commit paths
 
 - `.github/workflows/validate-c33-dormant.yml`
+- `scripts/release/c33_dormant_defaults.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -71,7 +72,7 @@
 - `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
-- … 168 more
+- … 169 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
