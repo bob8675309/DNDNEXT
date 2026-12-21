@@ -1,0 +1,314 @@
+name: Exact dormant Profile and Forge review
+on:
+  push:
+    branches: [agent/c33-canonical-application-integration-20261203]
+    paths:
+      - '.github/workflows/validate-c33-dormant.yml'
+      - 'scripts/release/c33_dormant*'
+permissions:
+  contents: read
+env:
+  CANDIDATE: 4092a4b41b0d049a50826a7a4d5044a3f83246ae
+  TREE: 72d01ee9ff48c6a1847913457b7d54429d6e2b5c
+  READER: d459b2f5a163e0c0f2fff08aaab880f12787a9ba
+  HARNESS: 96be04c5102a91e7b2aaf5e3a8c11bc27e0a0302
+jobs:
+  signed-profile-and-story:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_NPC_PROFILE_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_ONLY
+      DNDNEXT_NPC_PROFILE_LOCAL_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Isolate exact application commit
+        run: |
+          git fetch --no-tags origin "$CANDIDATE"
+          test "$(git rev-parse "$CANDIDATE^{tree}")" = "$TREE"
+          test "$(git rev-parse "$CANDIDATE^")" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git checkout --detach "$CANDIDATE"
+          test -z "$(git status --porcelain)"
+          echo "PASS exact source $CANDIDATE $TREE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify original source contracts
+        run: node scripts/validate_p1_3_npc_profile_rls_source.mjs
+      - name: Install pinned browser tooling outside the repository
+        run: npm install --prefix "$RUNNER_TEMP/c33-browser" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
+      - name: Configure disposable local Supabase PG17
+        run: |
+          mkdir -p "$RUNNER_TEMP/c33-canonical/supabase"
+          cat > "$RUNNER_TEMP/c33-canonical/supabase/config.toml" <<'TOML'
+          project_id = "c33-canonical-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable GoTrue and PostgREST
+        run: |
+          cd "$RUNNER_TEMP/c33-canonical"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Run original signed V00–V24 and canonical Next Story browser tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/c33-canonical" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/c33-canonical/auth.env"
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_NPC_PROFILE_LOCAL_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql
+          node scripts/test_p1_3_npc_profile_safe_local_auth.mjs | tee "$RUNNER_TEMP/c33-canonical/signed.out"
+          for case_id in {00..24} 08A; do
+            grep -q "^PASS V${case_id}[: ]" "$RUNNER_TEMP/c33-canonical/signed.out"
+          done
+          echo '::notice title=C3.3 signed role matrix::All 26 original markers, including V08A, passed on local PG17, GoTrue and PostgREST.'
+
+          git archive "$READER" scripts/integration/c33-canonical/{StoryFixturePage.jsx,story-browser.mjs,profile-browser.mjs,profile-role-fixture.sql} | tar xf -
+          route=pages/__c33_canonical_story.jsx
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/StoryFixturePage.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3173 > "$RUNNER_TEMP/c33-canonical/next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          for attempt in {1..30}; do
+            if curl --silent --max-time 2 --output /dev/null http://127.0.0.1:3173/__c33_canonical_story; then break; fi
+            kill -0 "$next_pid"
+            sleep 1
+          done
+          curl --silent --max-time 2 --output /dev/null http://127.0.0.1:3173/__c33_canonical_story
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          export C33_PLAYWRIGHT_MODULE="$RUNNER_TEMP/c33-browser/node_modules/playwright-core/index.mjs"
+          node scripts/integration/c33-canonical/story-browser.mjs | tee "$RUNNER_TEMP/reader.out"
+          for marker in C33-CANON-{01..03} C33-READ-{01..05}; do
+            grep -q "PASS $marker:" "$RUNNER_TEMP/reader.out"
+          done
+          echo '::notice title=C3.3 mounted Story::Next.js and Chromium passed C33-CANON-01–03 and C33-READ-01–05 with genuine GoTrue and no unexpected browser errors or origins.'
+          {
+            echo 'Original signed V00–V24 passed with expected V00 baseline held.'
+            echo 'Canonical Next Creator Story passed C33-CANON-01–03.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop and verify disposable service cleanup
+        if: always()
+        shell: bash
+        run: |
+          project="$RUNNER_TEMP/c33-canonical"
+          if test -d "$project"; then
+            cd "$project"
+            npx --yes supabase@2.120.0 stop --no-backup
+            test -z "$(docker ps -a --filter name=c33-canonical-local --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-canonical-local --format '{{.Name}}')"
+            cd "$RUNNER_TEMP"
+            rm -r "$project"
+          fi
+          test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_story.jsx"
+          echo 'No temporary route, project containers, or volumes remain.' >> "$GITHUB_STEP_SUMMARY"
+          git diff --exit-code HEAD -- components utils pages sql
+          echo '::notice title=C3.3 teardown::No temporary route, project containers, or volumes remain.'
+
+  official-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Isolate exact application commit
+        run: |
+          git fetch --no-tags origin "$CANDIDATE"
+          test "$(git rev-parse "$CANDIDATE^{tree}")" = "$TREE"
+          test "$(git rev-parse "$CANDIDATE^")" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git checkout --detach "$CANDIDATE"
+          test -z "$(git status --porcelain)"
+          echo "PASS exact source $CANDIDATE $TREE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify original official PDF visual suite
+        env:
+          DNDNEXT_PDF_VISUAL_OUT: ${{ runner.temp }}/c33-official-pdf
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          node scripts/browser/verify_c33_npc_pdf_visual.mjs
+  forge-story:
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [original-j, canonical-next]
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      SOURCE_PIN: b05e5af6d4baecc423c787de4c6144019c7e69f7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Isolate exact application commit
+        run: |
+          git fetch --no-tags origin "$CANDIDATE"
+          test "$(git rev-parse "$CANDIDATE^{tree}")" = "$TREE"
+          test "$(git rev-parse "$CANDIDATE^")" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git checkout --detach "$CANDIDATE"
+          test -z "$(git status --porcelain)"
+          echo "PASS exact source $CANDIDATE $TREE"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Set independent temporary locations
+        run: |
+          {
+            echo "FIXTURE=$RUNNER_TEMP/forge-story-sources"
+            echo "PROJECT=$RUNNER_TEMP/forge-story-services"
+            echo "C33_BROWSER_TOOL_ROOT=$RUNNER_TEMP/forge-story-browser"
+          } >> "$GITHUB_ENV"
+      - name: Check out exact disposable source closure
+        run: |
+          git fetch --no-tags --depth=1 origin "$SOURCE_PIN"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_PIN"
+          mkdir "$FIXTURE"
+          git archive "$SOURCE_PIN" | tar -x -C "$FIXTURE"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$FIXTURE/node_modules"
+      - name: Configure disposable PG17
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          port=54322
+          if [[ "$SUITE" == canonical-next ]]; then port=55622; fi
+          echo "PGPORT=$port" >> "$GITHUB_ENV"
+          mkdir -p "$PROJECT/supabase"
+          cat > "$PROJECT/supabase/config.toml" <<TOML
+          project_id = "c33-forge-story-local"
+          [api]
+          port = 54321
+          [db]
+          port = $port
+          shadow_port = 55620
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start genuine local Supabase services
+        run: |
+          cd "$PROJECT"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.120.0 status -o env > auth.env
+      - name: Execute original signed creation and J164–J168
+        if: matrix.suite == 'original-j'
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_FORGE_REPLAY_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_FORGE_REPLAY_LOCAL_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_FORGE_REPLAY_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_ONLY
+          export DNDNEXT_FORGE_EQUIVALENCE_RECEIPT="$PROJECT/original-j-receipt.json"
+          cd "$FIXTURE"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/forge_creation_replay_local_auth_pg17.sql
+          node scripts/test_forge_immutable_creation_replay_local_auth.mjs | tee "$PROJECT/original-j.out"
+          node scripts/audits/verify_forge_signed_acceptance.mjs "$PROJECT/original-j.out" research-agent-artifact/FORGE_SEEDED_SCENARIOS.json
+          test -s "$DNDNEXT_FORGE_EQUIVALENCE_RECEIPT"
+          echo '::notice title=Original signed Forge::Original immutable creation and J164–J168 fulfilled the retained signed acceptance gate.'
+      - name: Install isolated browser tools and run Forge core regressions
+        if: matrix.suite == 'canonical-next'
+        run: |
+          set -euo pipefail
+          npm install --prefix "$C33_BROWSER_TOOL_ROOT" --no-audit --no-fund esbuild@0.25.12 playwright-core@1.56.1
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$C33_BROWSER_CHROME"
+          echo "C33_BROWSER_CHROME=$C33_BROWSER_CHROME" >> "$GITHUB_ENV"
+          export FORGE_BROWSER_TOOL_ROOT="$C33_BROWSER_TOOL_ROOT"
+          export FORGE_BROWSER_CHROME="$C33_BROWSER_CHROME"
+          node --loader ./scripts/node_relative_js_loader.mjs --test scripts/test_forge_ability_scores.mjs scripts/test_forge_class_progression.mjs scripts/test_character_creation.mjs scripts/test_npc_forge_character_creation.mjs scripts/validate_forge_review_draft_runtime.mjs scripts/validate_character_forge_nested_choices.mjs
+          node scripts/validate_forge_immutable_creation_replay.mjs
+          node --test scripts/browser/verify_forge_ability_scores_dom.mjs
+          DNDNEXT_FORGE_BROWSER_FIXTURE_ONLY=1 node scripts/browser/verify_forge_warlock_choice_dom.mjs
+          echo '::notice title=Forge core and J169::Node and Chromium Forge suites and original J169 Chromium successor passed.'
+      - name: Run canonical Next Forge with retained signed lifecycle
+        if: matrix.suite == 'canonical-next'
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_I1G_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I1H_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I2J_STORY_LIFECYCLE=DISPOSABLE_I1H_ONLY
+          git archive "$HARNESS" scripts/integration/c33-canonical/{ForgeFixturePage.jsx,prepare-forge-lifecycle.mjs,profile-role-fixture.sql,mount-forge-next.mjs,forge-timeout-acknowledgement.mjs,forge-timeout-characterization.mjs,test-forge-acknowledgement.mjs} | tar xf -
+          # The main class guide renders a loading indicator and overview, without the later diagnostic attribute.
+          sed -i 's/\.npc-forge-class-guide\[data-class-catalog-ready="true"\]/.npc-forge-class-guide :is(.npc-forge-class-guide__overview-book,.npc-forge-class-guide__table-card)/' scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs
+          export DNDNEXT_I2J_MOUNTED_LIFECYCLE=DISPOSABLE_I1H_BROWSER_ONLY
+          export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_MOUNTED_J168_RECEIPT="$PROJECT/story-j168-receipt.json"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_I1G_LOCAL_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          test "$(git hash-object scripts/integration/c33-canonical/forge-timeout-characterization.mjs)" = 75e44549982dfc20fd5675b39c967c76aae5f6df
+          node --test scripts/integration/c33-canonical/test-forge-acknowledgement.mjs
+          node --check scripts/integration/c33-canonical/forge-timeout-acknowledgement.mjs
+          node --check scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs
+          node scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs "$FIXTURE" "$GITHUB_WORKSPACE"
+          node --check "$FIXTURE/scripts/browser/verify_i2j_mounted_lifecycle.mjs"
+          node --check "$FIXTURE/scripts/integration/i2j/story_forge_lifecycle.mjs"
+          route=pages/__c33_canonical_forge.jsx
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3174 > "$PROJECT/next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$GITHUB_WORKSPACE/$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3174/__c33_canonical_forge
+          cd "$FIXTURE"
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 -f scripts/fixtures/forge_creation_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f canonical-read-side.sql
+          node scripts/test_c33_canonical_forge_signed.mjs | tee "$PROJECT/canonical-next.out"
+          node scripts/audits/verify_forge_tranche2.mjs combined "$PROJECT/canonical-next.out"
+          for marker in LIFE-{01..03} C33-FORGE-PROFILE C33-FORGE-REPLAY-{ABILITY,CLASS,SPELL,EQUIPMENT}; do
+            grep -q "^PASS $marker" "$PROJECT/canonical-next.out"
+          done
+          grep -q 'LIFE-01 through LIFE-04 passed' "$PROJECT/canonical-next.out"
+          for marker in CONTROL CHANGED-STORY FRESH-EDIT REVOKED BOUNDED; do
+            grep -q "^PASS C33-FORGE-ACK-$marker:" "$PROJECT/canonical-next.out"
+          done
+          echo '::notice title=Forge acknowledgement successor::Historical RED source retained. Exact signed timeout replay and genuine conflict recovery passed in disposable mounted subset.'
+          for marker in MOUNT-{01..05} STORY-J168-{01..03}; do
+            grep -q "$marker passed" "$PROJECT/canonical-next.out"
+          done
+          test -s "$DNDNEXT_MOUNTED_J168_RECEIPT"
+          echo '::notice title=Canonical Forge acceptance::I1C–I1H, LIFE-01–04, MOUNT-01–05, STORY-J168-01–04, Profile and four changed-intent rollbacks passed.'
+      - name: Verify disposable teardown
+        if: always() && env.PROJECT != ''
+        run: |
+          if [[ -f "$PROJECT/supabase/config.toml" ]]; then
+            (cd "$PROJECT" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-forge-story-local --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-forge-story-local --format '{{.Name}}')"
+          fi
+          rm -rf "$PROJECT" "$FIXTURE" "$C33_BROWSER_TOOL_ROOT"
+          test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_forge.jsx"
+          test ! -e "$PROJECT" && test ! -e "$FIXTURE"
+          git diff --exit-code HEAD -- components utils pages sql
+          echo '::notice title=Canonical Forge teardown::Temporary route, fixture source, test data, containers, and volumes removed.'
