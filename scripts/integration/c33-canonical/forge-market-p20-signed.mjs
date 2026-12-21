@@ -1,3 +1,4 @@
+import {prerequisites,cleanup,witness} from "./forge-j103.mjs";
 // Called after the original commerce browser closes, with its loopback-only clients.
 import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
@@ -30,7 +31,7 @@ function originalMarket() {
     "({marketMerchant,marketStock,excessiveStock,recipeStock,marketDraft,id})",
     {sql:statement=>seed.push(statement)});
   assert.equal(seed.length,1);
-  return {...fixture,seed:seed[0]};
+  return {...fixture,section,seed:seed[0]};
 }
 
 // Hold the last unit until BOTH independent signed requests are waiting in PG.
@@ -67,7 +68,7 @@ async function contend(sql,q,stock,submit) {
   return pending;
 }
 
-export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset}) {
+export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset,j103=false}) {
   assert.ok(["vanilla","dndnext-homebrew"].includes(ruleset));
   assert.equal(process.env.PGUSER,"postgres");
   assert.ok(!process.env.PGSERVICE && !process.env.PGHOSTADDR);
@@ -75,7 +76,7 @@ export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset}) {
   const vanilla=ruleset==="vanilla", budget=vanilla?15500:30000;
   const pass=(name,detail)=>console.log("PASS C33-MARKET-"+(vanilla?"VANILLA":"HOMEBREW")+"-"+name+" "+detail);
   const {marketMerchant:seller,marketStock:rope,excessiveStock:armor,recipeStock:recipe,
-    marketDraft,id,seed}=originalMarket();
+    marketDraft,id,seed,section}=originalMarket();
   const overlay=loadP20Gate(process.env.INVENTORY_HELD);
   const soldier=id(9150), scarce=randomUUID();
   const ledger="private.c34_b14_p20a_earned_item_receipts";
@@ -87,7 +88,7 @@ export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset}) {
     "character_sheets","character_backstory_secrets","character_currency","character_stock","inventory_items",
     "class_catalog","character_option_catalog","character_option_grant_instances","items_catalog",
     "players","user_profiles","player_wallets","player_recipes","locations"].map(t=>"public."+t);
-  tables.push(intents,"private.character_creator_attribution");
+  tables.push("public.character_spells","public.spells_catalog",intents,"private.character_creator_attribution");
   const rows=table=>" (SELECT jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text) FROM "+table+" t)";
   const data=()=>sql("SELECT jsonb_build_array("+tables.map(rows).join(",")+")");
   const schema=()=>sql(`SELECT jsonb_build_array(
@@ -109,6 +110,7 @@ export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset}) {
       ALTER FUNCTION ${format}(bigint) RENAME TO c33_saved_format;
       \\i scripts/fixtures/forge_equipment_validator_local_auth_extension_pg17.sql
       \\i scripts/fixtures/forge_v3_market_source_local_auth_extension_pg17.sql
+      ${j103?prerequisites(sql):""}
       ${seed}
       INSERT INTO public.character_stock(id,character_id,qty,display_name,card_payload,price_gp,item_id)
         SELECT ${q(scarce)},character_id,1,display_name,card_payload,price_gp,item_id
@@ -137,6 +139,15 @@ export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset}) {
       assert.equal(sql("SELECT count(*) FROM "+ledger),"0");
     }
     guarded();
+    if(j103) {
+      console.log("PASS C33-J103-ACTIVE four-policy preflight, P16/P18 and restrictive P20A");
+      for(const label of ["owner","foreign"]) actors.push(await actor("J103 "+label,20));
+      const wallets=sql("SELECT"+rows("public.player_wallets"));
+      await witness({section,sql,q,owner:actors[0],rival:actors[1],ok,guarded,data,rows,requests,
+        marketDraft,marketMerchant:seller,marketStock:rope,id});
+      assert.equal(sql("SELECT"+rows("public.player_wallets")),wallets);
+    } else await existingMarkets();
+    async function existingMarkets() {
     pass("ACTIVE","J17, J94 option C 15500, deferred triggers, four policies plus restrictive P20A");
     for(const label of ["creator","rival","contender"]) actors.push(await actor(ruleset+" "+label,20));
     const [owner,rival,third]=actors;
@@ -260,6 +271,7 @@ export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset}) {
     assert.deepEqual(await verify(owner,rival,character,order,rope,2),item);
     guarded();
     pass("WALLET","J102 separate shop debit 20 to 11 GP, unchanged character gear and currency, zero claims");
+    }
   } finally {
     if(installed) {
       const list=values=>values.map(q).join(",")||"NULL";
@@ -268,6 +280,8 @@ export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset}) {
       const children=["public.character_level_events","public.character_progression","public.character_currency",
         "public.character_backstory_secrets","private.character_creator_attribution","public.character_permissions","public.character_sheets"];
       sql(`BEGIN;
+        ${j103?cleanup:""}
+        ${j103?`DELETE FROM public.inventory_items WHERE owner_type='character' AND owner_id IN (SELECT id::text FROM ${selected} AS c);`:""}
         DELETE FROM public.inventory_items WHERE user_id IN (${users}) AND card_payload->>'stock_id' IN (${list([rope,scarce])});
         DELETE FROM ${intents} WHERE request_id IN (${nonces}) AND owner_user_id IN (${users});
         ${children.map(t=>"DELETE FROM "+t+" WHERE character_id IN "+selected+";").join("\n")}
@@ -297,5 +311,6 @@ export async function runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset}) {
     assert.equal(schema(),functions,"market function or trigger drift");
     assert.equal(sql("SELECT to_regclass("+q(ledger)+") IS NULL"),"t");
   }
-  pass("RESTORE","catalogs, stock, players, wallets, intents, gear, roles, guards, functions and four policies restored");
+  if(j103) console.log("PASS C33-J103-RESTORE selected rows, placeholder, grants, guards, functions and policies restored");
+  else pass("RESTORE","catalogs, stock, players, wallets, intents, gear, roles, guards, functions and four policies restored");
 }

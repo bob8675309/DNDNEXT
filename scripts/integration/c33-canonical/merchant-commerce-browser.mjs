@@ -355,3 +355,5 @@ for(const ruleset of ["vanilla","dndnext-homebrew"]) {
   await runMarket({sql,q,actor,buy,ok,wallet,qty,ruleset});
   assert.equal(baseline(),preserved);
 }
+await runMarket({sql,q,actor,ok,ruleset:"dndnext-homebrew",j103:true});
+assert.equal(baseline(),preserved);

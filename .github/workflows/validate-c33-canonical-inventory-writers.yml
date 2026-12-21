@@ -300,6 +300,9 @@ jobs:
           fi
           for marker in RED SOURCE; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce-source.out"; done
           for marker in P20-DENY P20-ROLLBACK P20-MOUNT P20-RECIPE P20-LAST P20-RESTORE TRANSACTION MOUNT READS TRANSPORT SESSION PRESERVATION; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
+          for marker in J103 J104 J105 J106 J107 J108 C33-J103-ACTIVE C33-J103-ACCESS C33-J103-RESTORE; do
+            test "$(grep -c "^PASS $marker " "$INVENTORY_PROJECT/commerce.out")" -eq 1
+          done
           for mode in VANILLA HOMEBREW; do
             for marker in ACTIVE DENY ROLLBACK CREATE LOCK WALLET RESTORE; do
               test "$(grep -c "^PASS C33-MARKET-$mode-$marker " "$INVENTORY_PROJECT/commerce.out")" -eq 1
