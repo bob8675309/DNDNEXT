@@ -5,33 +5,30 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-dormant-profile-story-forge` |
-| Exact source commit represented by this archive snapshot | `4092a4b41b0d049a50826a7a4d5044a3f83246ae` |
+| Exact source commit represented by this archive snapshot | `9412350151866e3f2e33d0a96e28553abf4b4a71` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Stage isolated Profile and private Story Forge consumers behind disposable loopback gate |
-| Files changed relative to main | 12 (12 non-docs; 0 docs) |
-| Last source commit | 12 files (12 non-docs; 0 authored docs) |
+| Last source commit title | Keep pinned C33 controls isolated and verify signed successor and default NPC editor on PR head |
+| Files changed relative to main | 18 (16 non-docs; 2 docs) |
+| Last source commit | 6 files (4 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `components/C33NpcManagerReader.js`
-- `components/C33NpcProfileHost.js`
-- `components/CharacterSheetPanel.js`
-- `components/CreatorBackstoryPanel.js`
-- `components/NewNpcModalV3.js`
-- `components/NpcForgeStepContent.js`
-- `components/PlayerCharacterProfilePanelUnified.js`
-- `components/c34/DiscoveredProgressionIntel.jsx`
-- `components/useNpcForgeController.js`
-- `pages/npcs.js`
-- `utils/c33ForgeAcknowledgement.mjs`
-- `utils/c33ProfileCandidate.js`
+- `.github/workflows/validate-c33-player-profile-g2.yml`
+- `.github/workflows/validate-c33-shared-scope.yml`
+- `.github/workflows/validate-c33-story-actor-scope.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `scripts/browser/verify_c33_default_npc.mjs`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/validate-c33-player-profile-g2.yml`
+- `.github/workflows/validate-c33-shared-scope.yml`
+- `.github/workflows/validate-c33-story-actor-scope.yml`
 - `components/C33NpcManagerReader.js`
 - `components/C33NpcProfileHost.js`
 - `components/CharacterSheetPanel.js`
@@ -41,7 +38,10 @@
 - `components/PlayerCharacterProfilePanelUnified.js`
 - `components/c34/DiscoveredProgressionIntel.jsx`
 - `components/useNpcForgeController.js`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
 - `pages/npcs.js`
+- `scripts/browser/verify_c33_default_npc.mjs`
 - `utils/c33ForgeAcknowledgement.mjs`
 - `utils/c33ProfileCandidate.js`
 
