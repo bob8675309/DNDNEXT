@@ -43,11 +43,24 @@ jobs:
       PGDATABASE: postgres
       DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
       DNDNEXT_C33_SCOPE_CONFIRM: C33_SHARED_SCOPE_LOCAL_ONLY
+    defaults:
+      run:
+        working-directory: .c33-control
     steps:
       - name: Checkout research code, no retained credentials
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Verify successor bytes and isolate original pinned inputs
+        working-directory: .
+        run: |
+          baseline=8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git fetch --no-tags --depth=1 origin "$baseline"
+          git worktree add --detach .c33-control HEAD
+          test "$(git hash-object components/CharacterSheetPanel.js)" = 338e23b5b3502416006b5f1879bc20087e22f571
+          git -C .c33-control restore --source="$baseline" --worktree -- components/CharacterSheetPanel.js
+          test "$(git hash-object components/CreatorBackstoryPanel.js)" = ae8a35a9f249472df3b913c5f40011f66fb2892f
+          git -C .c33-control restore --source="$baseline" --worktree -- components/CreatorBackstoryPanel.js
       - name: Pin Node 22
         uses: actions/setup-node@v4
         with:
@@ -147,3 +160,7 @@ jobs:
           test "$(git hash-object components/NpcPanel.js)" = e4cde1ae8bf8d9bb7b03fdf855cdb0ef9e6cb1db
           test "$(git hash-object components/CraftingWorkspace.js)" = e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba
           echo 'PASS C33NPC teardown: original global source restored, disposable containers, volumes and files removed'
+      - name: Verify successor checkout still pristine
+        if: always()
+        working-directory: .
+        run: git diff --exit-code HEAD -- components pages utils sql
