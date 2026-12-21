@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a3a735cdc7109ce7122b3c85d53da03fbf5fb5d0` |
+| Exact source commit represented by this archive snapshot | `96be04c5102a91e7b2aaf5e3a8c11bc27e0a0302` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Record signed J103–108 evidence and coordinated pre-main dependencies |
-| Files changed relative to main | 215 (177 non-docs; 38 docs) |
-| Last source commit | 4 files (0 non-docs; 4 authored docs) |
+| Last source commit title | Package reversible Profile and Forge source candidate and bound Town cutover for review |
+| Files changed relative to main | 217 (178 non-docs; 39 docs) |
+| Last source commit | 7 files (1 non-docs; 6 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,8 +19,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md`
 - `docs/research/C33_P19_P20_PRIMARY_COMPOSITION_CROSSWALK_2026-12-18.md`
 - `docs/research/C33_P20_ACCOUNT_AND_INSCRIBE.md`
+- `docs/research/C33_PRE_MAIN_345_379.md`
+- `scripts/release/c33_review_candidate.py`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 165 more
+- … 167 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
