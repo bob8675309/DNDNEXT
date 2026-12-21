@@ -9,6 +9,14 @@ MAIN = "8e10a92d4969a2352421e02d1f2b29eca6bb26d8"
 READER = "d459b2f5a163e0c0f2fff08aaab880f12787a9ba"
 SIGNED = "a3a735cdc7109ce7122b3c85d53da03fbf5fb5d0"
 PR401 = "4092a4b41b0d049a50826a7a4d5044a3f83246ae"
+REVIEW_HEAD = "9412350151866e3f2e33d0a96e28553abf4b4a71"
+REVIEW_FILES = {
+    ".github/workflows/validate-c33-player-profile-g2.yml",
+    ".github/workflows/validate-c33-shared-scope.yml",
+    ".github/workflows/validate-c33-story-actor-scope.yml",
+    "scripts/browser/verify_c33_default_npc.mjs",
+    "docs/ACTIVE_WORK.md", "docs/HANDOFF_LOG.md",
+}
 SOURCES = {
     READER: ["components/CharacterSheetPanel.js", "pages/npcs.js", "components/C33NpcManagerReader.js", "components/C33NpcProfileHost.js"],
     SIGNED: [
@@ -75,16 +83,19 @@ def inventory(ref):
 def ledger():
     # File custody only. Behavioral acceptance is scoped separately in the crosswalk.
     main, signed = inventory(MAIN), inventory(SIGNED)
-    candidate = inventory(PR401)
+    git("merge-base", "--is-ancestor", PR401, REVIEW_HEAD)
+    delta = git("diff", "--no-renames", "--name-only", "-z", PR401, REVIEW_HEAD)
+    check(set(delta.decode().split("\0")[:-1]) == REVIEW_FILES, "review scope")
+    candidate = inventory(REVIEW_HEAD)
     check(git("rev-parse", PR401+"^").strip().decode() == MAIN, "PR parent")
     scope = {path for files in SOURCES.values() for path in files}
-    check({p for p in main.keys() | candidate.keys() if candidate.get(p) != main.get(p)} == scope, "scope")
+    check({p for p in main.keys() | candidate.keys() if candidate.get(p) != main.get(p)} == scope | REVIEW_FILES, "scope")
     for ref, files in SOURCES.items():
         original_files = inventory(ref)
         for path in files:
             check(candidate[path] == original_files[path], path)
     print("draft", "comparison", "path", "original", "main", "signed", "disposition",
-          "pr401_source_blob", "pr401_delta", sep="\t")
+          "pr401_source_blob", "pr401_delta", "pr401_head", sep="\t")
     for number, (base, head, immediate, inherited) in DRAFTS.items():
         original = inventory(head)
         for label, ref, expected in [("base", base, immediate), ("main", MAIN, inherited)]:
@@ -102,7 +113,8 @@ def ledger():
                 print(number, label, path, blob or "-", main.get(path, "-"), signed.get(path, "-"), status,
                       candidate.get(path, "-"),
                       ("exact_copy" if candidate[path] == blob else "scoped_successor_review")
-                      if path in scope else "outside_delta", sep="\t")
+                      if path in scope else ("review_support" if path in REVIEW_FILES else "outside_delta"),
+                      REVIEW_HEAD, sep="\t")
 
 
 if __name__ == "__main__":

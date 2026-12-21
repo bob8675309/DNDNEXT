@@ -8,8 +8,8 @@ on:
 permissions:
   contents: read
 env:
-  CANDIDATE: 4092a4b41b0d049a50826a7a4d5044a3f83246ae
-  TREE: 72d01ee9ff48c6a1847913457b7d54429d6e2b5c
+  CANDIDATE: 9412350151866e3f2e33d0a96e28553abf4b4a71
+  TREE: 996aab5bb13dd5442df00294a3c7a2794accef3e
   READER: d459b2f5a163e0c0f2fff08aaab880f12787a9ba
   HARNESS: 96be04c5102a91e7b2aaf5e3a8c11bc27e0a0302
 jobs:
@@ -24,6 +24,7 @@ jobs:
           git fetch --no-tags origin "$CANDIDATE"
           python3 scripts/release/c33_review_candidate.py > "$RUNNER_TEMP/review.patch"
           node scripts/release/c33_dormant_defaults.mjs
+          git diff --exit-code 4092a4b41b0d049a50826a7a4d5044a3f83246ae "$CANDIDATE" -- components pages utils sql
   signed-profile-and-story:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
@@ -46,7 +47,9 @@ jobs:
         run: |
           git fetch --no-tags origin "$CANDIDATE"
           test "$(git rev-parse "$CANDIDATE^{tree}")" = "$TREE"
-          test "$(git rev-parse "$CANDIDATE^")" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git merge-base --is-ancestor 4092a4b41b0d049a50826a7a4d5044a3f83246ae "$CANDIDATE"
+          test "$(git rev-parse 4092a4b41b0d049a50826a7a4d5044a3f83246ae^)" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git diff --exit-code 4092a4b41b0d049a50826a7a4d5044a3f83246ae "$CANDIDATE" -- components pages utils sql
           git checkout --detach "$CANDIDATE"
           test -z "$(git status --porcelain)"
           echo "PASS exact source $CANDIDATE $TREE"
@@ -145,7 +148,9 @@ jobs:
         run: |
           git fetch --no-tags origin "$CANDIDATE"
           test "$(git rev-parse "$CANDIDATE^{tree}")" = "$TREE"
-          test "$(git rev-parse "$CANDIDATE^")" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git merge-base --is-ancestor 4092a4b41b0d049a50826a7a4d5044a3f83246ae "$CANDIDATE"
+          test "$(git rev-parse 4092a4b41b0d049a50826a7a4d5044a3f83246ae^)" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git diff --exit-code 4092a4b41b0d049a50826a7a4d5044a3f83246ae "$CANDIDATE" -- components pages utils sql
           git checkout --detach "$CANDIDATE"
           test -z "$(git status --porcelain)"
           echo "PASS exact source $CANDIDATE $TREE"
@@ -184,7 +189,9 @@ jobs:
         run: |
           git fetch --no-tags origin "$CANDIDATE"
           test "$(git rev-parse "$CANDIDATE^{tree}")" = "$TREE"
-          test "$(git rev-parse "$CANDIDATE^")" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git merge-base --is-ancestor 4092a4b41b0d049a50826a7a4d5044a3f83246ae "$CANDIDATE"
+          test "$(git rev-parse 4092a4b41b0d049a50826a7a4d5044a3f83246ae^)" = 8e10a92d4969a2352421e02d1f2b29eca6bb26d8
+          git diff --exit-code 4092a4b41b0d049a50826a7a4d5044a3f83246ae "$CANDIDATE" -- components pages utils sql
           git checkout --detach "$CANDIDATE"
           test -z "$(git status --porcelain)"
           echo "PASS exact source $CANDIDATE $TREE"
