@@ -5,20 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `6c8750acca4d09a8699465c0c6b6ebd1229a7c60` |
+| Exact source commit represented by this archive snapshot | `d600f8d649c25b78bb3d5fb5c64732f8ee34d225` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Bind exact application replay and contribution ledger to PR 401 compatibility head |
+| Last source commit title | Record green PR 401 compatibility controls and final dormant owner gate |
 | Files changed relative to main | 219 (180 non-docs; 39 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-dormant.yml`
-- `scripts/release/c33_review_candidate.py`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_PRE_MAIN_345_379.md`
 
 ## Research-branch change inventory versus main
 
