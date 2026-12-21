@@ -25,3 +25,8 @@ Next bounded engineering task: inspect retained mounted lifecycle test source fo
 
 ## Independent merge gate
 #396 remains draft at ab0aa6d6bd5177d4b1aa1a0e7aefbb046e8d91e0. Exact current-target ordinary CI green, atomic log verified; trusted source/handoff workflows fail before jobs. No waiver or workaround; source-only integration remains held. This crosswalk does not depend on merging #396 or change its branch. No new database execution in this audit.
+
+
+## December 20 Central — coordinated source review
+
+The [12-path candidate and dependency order](C33_PRE_MAIN_345_379.md) supersede earlier next steps and pending owner questions. Explicit audited manager self-awards are allowed. Blank targets are denied. Materials transfer first and completion reserves output with the crafter until collection. The owner record at 513d7c5a governs payer, pricing and world time. Keep P20A disposable. The mixed source tree requires its own signed acceptance before main review. Existing RED evidence stands.

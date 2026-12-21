@@ -1468,3 +1468,10 @@ Started at verified remote `10f6a6a6efb57173a3a0056ed36aedc02be730f7`. Executabl
 Baseline entitlement and merchant REDs, policy decisions, trusted issuance and recovery remain held. Crafting progression and artisan traits at 513d7c5a23046ba18b0ef6cdf1a6f97ed581d8cb deferred. No runtime change, hosted SQL, release, closure or agent activation.
 
 **One next task** — Prepare the coordinated #345/#379 pre-main candidate for owner review. Use the existing consumer inventory to pair the Stage 4 privacy readers and Forge writers with their SQL contracts, and isolate any still-incompatible Town writers from policy activation. The first protected change needing approval is atomic Town completion and removal of the separate client debit and compensating INSERT. Keep P20A disposable.
+
+
+**2026-12-20 Central — #345/#379 owner review.** [Candidate, contract order, Town proposal, recovery and dispositions](research/C33_PRE_MAIN_345_379.md). From verified a3a735cdc7109ce7122b3c85d53da03fbf5fb5d0, scripts/release/c33_review_candidate.py creates a reversible 12-path source patch on main 8e10a92d4969a2352421e02d1f2b29eca6bb26d8. Tree 72d01ee9ff48c6a1847913457b7d54429d6e2b5c built with Profile off and disposable loopback on. Eight acknowledgement tests passed. No signed claim for this extraction. Decisions 513d7c5a supersede manager defaults and delivery questions. Only explicit audited self-awards, no blank target, transfer-first materials and reserved crafter custody until local collection. Production, Town, policies, draft retirement and agents remain held.
+
+**One next task** — after owner review, run the extracted tree through the existing signed Profile and Story/Forge harnesses and default-route checks before a dormant source-only PR. Preserve all canonical regressions.
+
+Reused immediate and no-rename inherited comparisons for 345 (94 and 234 paths) and 379 (447 and 521). The original composer test and exact patch reversal passed. Historical private lab findings informed the proposed executor boundary only. No private body published, no hosted access, runtime change, SQL install, merge or closure.

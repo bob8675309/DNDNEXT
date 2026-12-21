@@ -184,3 +184,8 @@ The new forge-j103.mjs pins all ten prerequisites including nested originals. J1
 * C33-J103-ACCESS checked creator and grant attribution, owner and unrelated signed inventory reads and denied grant-table privileges. Grant contents were verified by the disposable SQL harness. C33-J103-RESTORE followed removal of temporary catalogs, fields, grants, triggers, functions and P20A, restoration of the placeholder, selected row equality, function and trigger snapshots, four policies and synthetic user cleanup.
 
 This covers the two Fighter paths. Positive Warlock and species magic in the original J lane do not establish full catalog or trigger parity in this window. See the [engineering crosswalk](C33_P19_P20_PRIMARY_COMPOSITION_CROSSWALK_2026-12-18.md) for the remaining cutover boundary.
+
+
+## December 20 Central — coordinated source review
+
+The [12-path candidate and dependency order](C33_PRE_MAIN_345_379.md) supersede earlier next steps and pending owner questions. Explicit audited manager self-awards are allowed. Blank targets are denied. Materials transfer first and completion reserves output with the crafter until collection. The owner record at 513d7c5a governs payer, pricing and world time. Keep P20A disposable. The mixed source tree requires its own signed acceptance before main review. Existing RED evidence stands.
