@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `d600f8d649c25b78bb3d5fb5c64732f8ee34d225` |
-| Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Record green PR 401 compatibility controls and final dormant owner gate |
-| Files changed relative to main | 219 (180 non-docs; 39 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Exact source commit represented by this archive snapshot | `5504225118da3bd9518ea3dfe2178b61a72d7162` |
+| Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
+| Last source commit title | docs: record dormant PR 401 landing |
+| Files changed relative to main | 211 (172 non-docs; 39 docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
 - `docs/research/C33_PRE_MAIN_345_379.md`
 
 ## Research-branch change inventory versus main
@@ -41,22 +42,16 @@ The latest source commit includes authored documentation. Verify correctness and
 - `components/C33NpcProfileHost.js`
 - `components/C33ReadOnlyClassView.js`
 - `components/CharacterSheetPanel.js`
-- `components/CreatorBackstoryPanel.js`
 - `components/GlobalNpcProfileOverlay.js`
 - `components/MerchantPanel.js`
-- `components/NewNpcModalV3.js`
 - `components/NewNpcModalV3Refined.js`
 - `components/NpcForgeClassGuide.js`
 - `components/NpcForgeClassGuideModel.js`
-- `components/NpcForgeStepContent.js`
 - `components/PlayerCharacterProfilePanel.js`
-- `components/PlayerCharacterProfilePanelUnified.js`
-- `components/c34/DiscoveredProgressionIntel.jsx`
 - `components/character/AdminCharacterPermissionsPanel.js`
 - `components/character/C33CombinedInteractionCandidate.jsx`
 - `components/character/C33InventoryClassMount.js`
 - `components/character/C33SharedProfileHost.jsx`
-- `components/useNpcForgeController.js`
 - `docs/ACTIVE_WORK.md`
 - `docs/Crafting_Equipment_CharacterSheet_Tactical_Pipeline.md`
 - `docs/HANDOFF_LOG.md`
@@ -73,7 +68,13 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
-- … 169 more
+- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
+- `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
+- `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
+- `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
+- `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
+- `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
+- … 161 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
