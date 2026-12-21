@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-21T20:09:15Z | agent/c33-canonical-application-integration-20261203 (06f41d60c39505fcf535e3f1c3f0d8f7b7c87d8f) | 39b39adfb34ac0aa530f6e2a828fd6256acdc1e8 |
+| 2026-12-21T20:18:37Z | agent/owner-crafting-policy-docs-20261220 (797cdef0171b45c4c8554e32a263488ce4bb50da) | 39b39adfb34ac0aa530f6e2a828fd6256acdc1e8 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
