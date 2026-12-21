@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `edcae8e25651dee49d1019f9c8735b8f29990811` |
+| Exact source commit represented by this archive snapshot | `06f41d60c39505fcf535e3f1c3f0d8f7b7c87d8f` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | docs: close PR 401 integration handoff |
-| Files changed relative to main | 211 (172 non-docs; 39 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit title | docs: prepare bounded Town craft completion candidate |
+| Files changed relative to main | 212 (172 non-docs; 40 docs) |
+| Last source commit | 5 files (0 non-docs; 5 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,8 +17,11 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
 - `docs/research/C33_PRE_MAIN_345_379.md`
+- `docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md`
 
 ## Research-branch change inventory versus main
 
@@ -72,7 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 161 more
+- … 162 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
