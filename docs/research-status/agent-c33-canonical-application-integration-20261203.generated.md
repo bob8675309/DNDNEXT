@@ -5,22 +5,22 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9f4327be9b960aa28d38c98f201259ce34e5915c` |
+| Exact source commit represented by this archive snapshot | `a3a735cdc7109ce7122b3c85d53da03fbf5fb5d0` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | Compose pinned J103–108 with original grant schema inside a separate P20A window |
+| Last source commit title | Record signed J103–108 evidence and coordinated pre-main dependencies |
 | Files changed relative to main | 215 (177 non-docs; 38 docs) |
-| Last source commit | 4 files (4 non-docs; 0 authored docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-c33-canonical-inventory-writers.yml`
-- `scripts/integration/c33-canonical/forge-j103.mjs`
-- `scripts/integration/c33-canonical/forge-market-p20-signed.mjs`
-- `scripts/integration/c33-canonical/merchant-commerce-browser.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/C33_P19_P20_PRIMARY_COMPOSITION_CROSSWALK_2026-12-18.md`
+- `docs/research/C33_P20_ACCOUNT_AND_INSCRIBE.md`
 
 ## Research-branch change inventory versus main
 
