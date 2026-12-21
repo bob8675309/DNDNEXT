@@ -1475,3 +1475,12 @@ Baseline entitlement and merchant REDs, policy decisions, trusted issuance and r
 **One next task** — after owner review, run the extracted tree through the existing signed Profile and Story/Forge harnesses and default-route checks before a dormant source-only PR. Preserve all canonical regressions.
 
 Reused immediate and no-rename inherited comparisons for 345 (94 and 234 paths) and 379 (447 and 521). The original composer test and exact patch reversal passed. Historical private lab findings informed the proposed executor boundary only. No private body published, no hosted access, runtime change, SQL install, merge or closure.
+
+
+## 2026-12-20 Central — dormant source PR and exact-tree receipts
+
+[Draft #401](https://github.com/bob8675309/DNDNEXT/pull/401) is open on agent/c33-dormant-profile-story-forge at `4092a4b41b0d049a50826a7a4d5044a3f83246ae`, a direct child of unchanged main `8e10a92d4969a2352421e02d1f2b29eca6bb26d8`. The 12-file tree `72d01ee9ff48c6a1847913457b7d54429d6e2b5c` passed [isolated signed validation](https://github.com/bob8675309/DNDNEXT/actions/runs/50715047037). Three historical blob checks and the in-PR handoff gate remain red. No merge or activation.
+
+From 96be04c5102a91e7b2aaf5e3a8c11bc27e0a0302 on agent/c33-canonical-application-integration-20261203. Added validate-c33-dormant.yml and c33_dormant_defaults.mjs on the integration branch only. The generator now binds --ledger to #401. [Full results](research/C33_PRE_MAIN_345_379.md#draft-401-evidence) include the first harness failures at 95a0757b, executable 6f92b64efa9d5a001dbeda4c6ed4ec6698d7d963, port conflict and successful retry. Actual jobs 156494153277, 156494153561, 156495226078 and PR 156492507918 passed. Canonical application 50715047055 and docs 50715047097 passed. No default feature activation, production access, hosted SQL, Town changes, paid use, agents, merges or closures. Separate integration documentation successor pending.
+
+**One next task** — Owner review of the four PR blockers. Preserve the historical source tests on their original inputs and require the successor checks separately. Obtain scope approval before adding CI and handoff files to the exact source-only draft.

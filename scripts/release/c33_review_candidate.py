@@ -8,6 +8,7 @@ from pathlib import Path
 MAIN = "8e10a92d4969a2352421e02d1f2b29eca6bb26d8"
 READER = "d459b2f5a163e0c0f2fff08aaab880f12787a9ba"
 SIGNED = "a3a735cdc7109ce7122b3c85d53da03fbf5fb5d0"
+PR401 = "4092a4b41b0d049a50826a7a4d5044a3f83246ae"
 SOURCES = {
     READER: ["components/CharacterSheetPanel.js", "pages/npcs.js", "components/C33NpcManagerReader.js", "components/C33NpcProfileHost.js"],
     SIGNED: [
@@ -74,7 +75,16 @@ def inventory(ref):
 def ledger():
     # File custody only. Behavioral acceptance is scoped separately in the crosswalk.
     main, signed = inventory(MAIN), inventory(SIGNED)
-    print("draft", "comparison", "path", "original", "main", "signed", "disposition", sep="\t")
+    candidate = inventory(PR401)
+    check(git("rev-parse", PR401+"^").strip().decode() == MAIN, "PR parent")
+    scope = {path for files in SOURCES.values() for path in files}
+    check({p for p in main.keys() | candidate.keys() if candidate.get(p) != main.get(p)} == scope, "scope")
+    for ref, files in SOURCES.items():
+        original_files = inventory(ref)
+        for path in files:
+            check(candidate[path] == original_files[path], path)
+    print("draft", "comparison", "path", "original", "main", "signed", "disposition",
+          "pr401_source_blob", "pr401_delta", sep="\t")
     for number, (base, head, immediate, inherited) in DRAFTS.items():
         original = inventory(head)
         for label, ref, expected in [("base", base, immediate), ("main", MAIN, inherited)]:
@@ -89,7 +99,10 @@ def ledger():
                     status = "unresolved_blocker"
                 else:
                     status = "deferred_preserved"
-                print(number, label, path, blob or "-", main.get(path, "-"), signed.get(path, "-"), status, sep="\t")
+                print(number, label, path, blob or "-", main.get(path, "-"), signed.get(path, "-"), status,
+                      candidate.get(path, "-"),
+                      ("exact_copy" if candidate[path] == blob else "scoped_successor_review")
+                      if path in scope else "outside_delta", sep="\t")
 
 
 if __name__ == "__main__":
