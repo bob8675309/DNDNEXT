@@ -6,6 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout, redirect_stderr
 import os, sys
 from adapter import lab
+from isolated import services
+from pathlib import Path
 
 def check(value):
     if not value:
@@ -82,8 +84,17 @@ def verify(lab):
 stage='private adapter unavailable'
 try:
     with open(os.devnull,'w') as sink, redirect_stdout(sink), redirect_stderr(sink):
-        check(sys.argv[1:]==['--reviewed-local'])
-        verify(lab)
+        check(len(sys.argv)==3 and sys.argv[1]=='--reviewed-local')
+        hooks=Path(sys.argv[2]).resolve(strict=True)
+        check(hooks.is_absolute() and Path(__file__).resolve().parents[3] not in hooks.parents)
+        source=hooks.read_text(encoding='utf-8-sig')
+        check(source.strip() and not any(line.lstrip().startswith(chr(92)) for line in source.splitlines()))
+        stage='private binding install'
+        with services(lab):
+            lab.sql(Path(__file__).with_name('custody.sql').read_text())
+            lab.sql(source)
+            lab.sql(Path(__file__).with_name('control.sql').read_text())
+            verify(lab)
 except BaseException:
     sys.exit('STOP '+stage+' or restoration incomplete')
 print('PASS local settlement driver and selected restoration')

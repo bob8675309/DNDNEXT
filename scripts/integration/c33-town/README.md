@@ -25,50 +25,54 @@ The script compares installed definitions in memory and leaves a successful
 copy offline for local work. Failure cleanup is best effort. Keep the local
 scratch name. After testing, remove only that generated container and volume.
 
-## Owner-local adapter
+## Owner-local signed probe
 
-The owner completed clone.py at 61bbf7dd. Keep the working clone and originals.
-Run readiness.py with C33_SCRATCH set to the disposable name. It emits counts
-and booleans only. Column matches and HTTP reachability do not certify semantics.
-For transport testing only run python -B smoke.py on the separate synthetic
-CLI project after signed.mjs and before stopping it. Never use a private archive
-with that CLI project.
+Use Docker Desktop Linux containers with ghcr.io/supabase/gotrue:v2.197.0
+and ghcr.io/supabase/postgrest:v16.4 cached. Set C33_SCRATCH to the approved
+writable clone. Close other sessions to dndnext_schema_lab. Run
+`py -3 -B scripts/integration/c33-town/isolated.py` from the checkout.
 
-adapter.py uses Docker exec, Unix socket /tmp and in-container loopback HTTP
-on ports 9999 and 3000. It needs curl, a local GoTrue signup/password service
-and matching PostgREST verifier, no port publication, and a synthetic-only
-database. The offline clone does not provide these services automatically.
-No bearer is written to argv. Keep service logs private.
+The script uses CREATE DATABASE TEMPLATE with a random temporary name.
+It copies the two service binaries and Auth migrations from stopped image
+containers into a private temporary directory in the scratch container.
+It uses the existing /tmp socket, postgres local login, supabase_auth_admin
+and authenticator, fresh signing material and network-none loopback.
+It checks independent GoTrue sessions through auth.uid(), stops the services,
+drops the temporary database and removes temporary files. No Docker network,
+port mapping or existing Supabase services are needed. A STOP or interruption
+requires local inspection of cleanup. Keep logs and paths private.
 
-### Missing local bindings
+## Qualified private work still required
 
-These are proposed fixture interfaces. They are absent from the public source.
-Review privately against the original functions before running settlement.py.
-Do not grant the fixture controller to any API role. It must be outside exposed
-schemas and run only from the local psql session. No simulated completion.
+Only after review run `py -3 -B scripts/integration/c33-town/settlement.py --reviewed-local PRIVATE_FILE`
+where PRIVATE_FILE is a vetted local SQL file outside Git. It executes as
+postgres in a new temporary database after custody.sql, before control.sql.
+No psql metacommands. Never pass unreviewed code. The following are proposed
+local interfaces, not verified production permissions or prices.
 
-* town_lab.control(jsonb) returns JSON. ready must validate the pinned original
-  execution path, absence of campaign rows, current permissions, tariff and
-  signed service isolation. actors binds synthetic manager, owner and foreign UUIDs.
-* seed(case) starts each named scenario in settlement.py with a real immutable
-  attempt, returning plan, attempt, expected denial SQLSTATE and reasons keyed
-  by SQLSTATE. Revocation must occur after manager sign-in. Use a real AFTER
-  trigger raising P3399 only after checking the debit, inputs, reserved output
-  and receipt in the same transaction. Success terms include fee, units,
-  target, crafter and item (owner_type, item_id, card_payload). duplicate_code
-  may specify P0001 only with its exact local reason.
-* observe(plan) reads balance, units, outputs as [id, owner] pairs, receipts and
-  transfers directly. presence(present) changes the synthetic location.
-  clear(case) restores the scenario. restore removes actors, grants and auth
-  fixtures. The snapshot compares all public/private/town_lab table rows and
-  selected catalogs, excluding auth internals, sequences and service state.
-* Existing complete_craft_plan_v1 takes p_plan_id and p_attempt_id. Local
-  completion and c33_reserved_output(p_plan_id) must agree on the receipt
-  including plan, attempt, output, custodian and status. Foreign lookup must
-  return null. c33_collect_reserved(p_plan_id) transfers that output and returns
-  its UUID or already_collected on replay. Reconcile real response shapes locally.
-  No helper is allowed to mint another item or report fabricated success.
+* Implement town_custody.lock_interaction(actor,plan,target,crafter) returning
+  boolean under locks for current permission, presence and actual interaction.
+  Verify the character owner_type, owner_id and user_id mapping against real
+  constraints and RLS. Self-crafting and alternative pickup remain held.
+* Bind the original dispatcher and both private executors locally. Require a
+  trusted immutable attempt, current scoped manager permission, audited overrides,
+  server tariff, payer authorization and canonical input locks. Insert the receipt
+  inside that transaction with the already reserved physical output. Return the
+  receipt shape from custody.sql. No client or controller can stand in for this.
+* Supply schema town_lab and the typed hooks called by control.sql. validate_bindings()
+  must reject any non-synthetic data, missing grants or wrong executor. bind_actors(jsonb)
+  uses signed ids. seed_case(text) returns JSONB plan, attempt, denial, reasons
+  keyed by SQLSTATE, and for success fee, units, crafter, target and item
+  (owner_type, item_id, card_payload). Revoke after sign-in. For late_failure
+  raise P3399 only after observing debit, consumption, output and receipt.
+  payer_balance(uuid), material_units(uuid) and physical_outputs(uuid) must read
+  real rows by plan including duplicates. Return outputs as JSON id/owner pairs.
+  set_presence(boolean), clear_case(text) and restore_actors() restore fixtures
+  including auth users. Private cleanup may truncate only the two new custody
+  tables together in this dedicated empty-baseline database. No API grants.
+* Test private changes locally before accepting the driver. Snapshots compare
+  application tables and selected catalogs. Auth internals, sequence state
+  and service metadata are discarded with the temporary database.
 
-Only after private review and service setup, use python -B settlement.py
---reviewed-local from this folder. The flag does not certify review.
-Never publish local SQL, response bodies or raw snapshot data.
+custody_test.py is for a separate synthetic PG17 installation with empty public
+schema only. It refuses a database with inventory_items. Never run it on the lab.
