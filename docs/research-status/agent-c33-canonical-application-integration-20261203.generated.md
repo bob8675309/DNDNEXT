@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `75202ed4d670663f62052b8367d2c0c5dc3105b4` |
+| Exact source commit represented by this archive snapshot | `a2b97745a0fe653557042abfc13401a656de4a9e` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Add Town signed HTTP adapter, isolated readiness inventory and settlement state checks |
-| Files changed relative to main | 222 (182 non-docs; 40 docs) |
-| Last source commit | 10 files (6 non-docs; 4 authored docs) |
+| Last source commit title | Run Town signed services inside offline scratch and test reserved output collection |
+| Files changed relative to main | 226 (186 non-docs; 40 docs) |
+| Last source commit | 11 files (7 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -22,10 +22,11 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_PRE_MAIN_345_379.md`
 - `docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md`
 - `scripts/integration/c33-town/README.md`
-- `scripts/integration/c33-town/adapter.py`
-- `scripts/integration/c33-town/readiness.py`
+- `scripts/integration/c33-town/control.sql`
+- `scripts/integration/c33-town/custody.sql`
+- `scripts/integration/c33-town/custody_test.py`
+- `scripts/integration/c33-town/isolated.py`
 - `scripts/integration/c33-town/settlement.py`
-- `scripts/integration/c33-town/smoke.py`
 - `scripts/integration/c33-town/snapshot.sql`
 
 ## Research-branch change inventory versus main
@@ -80,7 +81,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 172 more
+- … 176 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
