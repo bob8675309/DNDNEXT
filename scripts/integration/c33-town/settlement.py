@@ -4,7 +4,8 @@ dispatcher calls, fault injection and privileged snapshots. Never print payloads
 """
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stdout, redirect_stderr
-import os, runpy, sys
+import os, sys
+from adapter import lab
 
 def check(value):
     if not value:
@@ -45,22 +46,35 @@ def verify(lab):
             check(start==lab.snapshot())
         stage='settlement contention'
         with f.case('success') as c:
-            check(c.fee>0 and c.units>0)
-            balance,units=c.balance(),c.material_units()
-            first,second=race(c.complete,c.retry)
-            check(first==second and first==c.complete())
-            check(first==c.expected_receipt and first['attempt']==c.attempt)
-            check(c.balance()==balance-c.fee and c.material_units()==units-c.units)
-            check(c.outputs()==[(first['output'],c.crafter)] and c.receipt_count()==1)
-            check(f.reader.reservation(c.plan)==first and f.foreign.reservation(c.plan) is None)
+            t=c.terms
+            check(t["fee"]>0 and t["units"]>0 and t["crafter"]!=t["target"])
+            start=c.state()
+            check(start["outputs"]==[] and start["receipts"]==0)
+            results=race(c.complete,c.retry)
+            check(any(isinstance(x,dict) for x in results))
+            first=f.reader.reservation(c.plan)
+            check(first["attempt"]==c.attempt and first["plan"]==c.plan)
+            output=first["output"]
+            check(bool(output) and first["custodian"]==t["crafter"])
+            check(first["status"]=="reserved" and f.foreign.reservation(c.plan) is None)
+            def valid(result):
+                return result==first or (result=="P0001" and
+                    c.terms.get("duplicate_code")=="P0001" and f.reader.reservation(c.plan)==first)
+            check(all(valid(x) for x in results))
+            settled=c.state()
+            check(settled["balance"]==start["balance"]-t["fee"])
+            check(settled["units"]==start["units"]-t["units"])
+            check(settled["outputs"]==[[output,t["crafter"]]] and settled["receipts"]==1)
+            check(settled["transfers"]==0)
+            stable=lab.snapshot()
+            check(valid(c.complete()) and lab.snapshot()==stable)
             stage='collection'
             check(c.remote_collect()=='42501' and c.foreign_collect()=='42501')
-            check(c.outputs()==[(first['output'],c.crafter)])
+            check(c.state()==settled)
             results=race(c.collect,c.retry_collect)
-            check(first['output'] in results and all(x in (first['output'],'already_collected') for x in results))
-            check(c.outputs()==[(first['output'],c.target)] and c.transfer_count()==1)
-            check(f.reader.inventory(first['output'])==c.expected_item)
-            check(c.balance()==balance-c.fee and c.material_units()==units-c.units and c.receipt_count()==1)
+            check(output in results and all(x in (output,'already_collected') for x in results))
+            check(c.state()==dict(settled,outputs=[[output,t["target"]]],transfers=1))
+            check(f.reader.inventory(output)==dict(t["item"],id=output,owner_id=t["target"]))
     finally:
         lab.restore()
         check(before==lab.snapshot())
@@ -68,7 +82,8 @@ def verify(lab):
 stage='private adapter unavailable'
 try:
     with open(os.devnull,'w') as sink, redirect_stdout(sink), redirect_stderr(sink):
-        verify(runpy.run_path(sys.argv[1])['lab'])
+        check(sys.argv[1:]==['--reviewed-local'])
+        verify(lab)
 except BaseException:
     sys.exit('STOP '+stage+' or restoration incomplete')
 print('PASS local settlement driver and selected restoration')

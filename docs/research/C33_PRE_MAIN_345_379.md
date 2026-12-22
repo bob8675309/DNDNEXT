@@ -1,3 +1,7 @@
+## Town writable lab passed and signed adapter transport tested
+
+Owner confirmed an isolated writable PG17.12 clone and all three matching definitions at 61bbf7dd94cd76bb43a9f202b96899b8cddf4580. Preserve original and inspection containers. [Local adapter and prerequisites](/scripts/integration/c33-town/README.md). Separate synthetic GoTrue sessions passed PostgREST identity checks, including an independent login for the same owner. Signed fixture authority checks passed again. Synthetic stack removed. Snapshot SQL ran on empty PG17. No private settlement execution. Local signed services, reviewed control fixtures, real fee and material binding, executor custody and collection remain open. Next run the read-only readiness inventory against the writable clone. Keep P20A and release held.
+
 ## Town recovery and executable work
 
 [Owner receipt](https://github.com/bob8675309/DNDNEXT/blob/40262ab4e43f3e5554893fa42bbdea4bc40eed42/docs/CRAFTING_OWNER_DECISIONS_2026-12-20.md) supersedes the previous recovery hold at 55a60ab2bf7e643e079b64588e8b8fc516afbff9. Owner verified 550/550 files and three installed definitions on isolated read-only PG17.12. Source recovery passed locally. No private source transferred.
