@@ -111,3 +111,31 @@ local interfaces, not verified production permissions or prices.
 
 custody_test.py is for a separate synthetic PG17 installation with empty public
 schema only. It refuses a database with inventory_items. Never run it on the lab.
+
+## Diagnosing startup on the restored clone
+
+Run isolated.py once from the pinned checkout. Its output is limited to compatibility
+counts, public reference table labels, stage markers and sanitized failures.
+HTTP 000 means no usable response. An exited process reports its numeric status.
+A running process can still fail the readiness deadline. Curl 7 means connection
+failure and 28 means timeout. The operation label is inferred from known messages.
+Unknown or unavailable means the log did not establish the operation or SQLSTATE.
+Raw service output stays in the scratch directory and is discarded on cleanup.
+Never share Docker logs, database contents or environment files.
+
+The reference was produced from the public cached ghcr.io/supabase/gotrue:v2.197.0
+migrations on a blank synthetic PG17.11 Auth schema. auth_contract.sql records
+271 table columns including type name, nullability and presence of a default.
+The 75 identifiers are sorted versions from that fresh schema_migrations table.
+No historical private data was used. This is a partial compatibility comparison.
+It does not compare default expressions, function bodies or constraints. Empty
+migration history passed a schema-only restore with auth serve. Do not backfill
+the ledger or migrate the original. Temporary socket probes independently test
+database login, effective Auth role, reads and PostgREST role switching.
+
+A fresh Auth schema is useful as a control. Replacing auth in the clone can
+break existing object dependencies including foreign keys, auth.uid(), triggers
+and policies. Separate Auth storage also does not automatically create the
+matching local auth.users rows. Keep the in-place temporary copy for acceptance.
+Only consider a fresh control for a confirmed incompatibility, and verify the
+original application bindings and authorization separately before accepting it.

@@ -1,3 +1,15 @@
+## Town GoTrue startup diagnostics
+
+Owner PG17.12 at dd493742 reported GoTrue HTTP 000, unclassified, exit 1
+for the probe. Cleanup passed. The service exit status and cause remain unknown.
+[Diagnostic workflow](../scripts/integration/c33-town/README.md) compares the historical structure with a public
+GoTrue v2.197.0 reference, tests socket roles, and captures service exit,
+curl status and available SQLSTATE. Synthetic PG17.11 signed identities passed
+with 271 matching columns and empty migration history. Injected exit 19 and
+42P01 were classified without printing the test marker. A fresh Auth schema
+is a compatibility control only because application dependencies bind existing
+objects. Next run isolated.py once locally. No signed private settlement or release.
+
 ## Town Auth schema-only restoration
 
 Owner reported 27 postgres-owned Auth tables and no forced RLS at bcf255f3.

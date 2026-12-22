@@ -1,5 +1,5 @@
 """Short-lived signed probe inside a network-none scratch namespace."""
-import bootstrap
+import bootstrap, diagnostics
 from adapter import Lab, Session, require, docker
 import json, re, secrets, subprocess, sys, time
 from contextlib import contextmanager
@@ -16,36 +16,29 @@ class StartupFailure(Exception):
 
 def wait_ready(run, directory, binary, url):
     label = {'auth':'GoTrue', 'postgrest':'PostgREST'}[binary]
-    status = '000'
+    status='000'
+    curl='unavailable'
+    path=directory+'/'+binary
     for _ in range(60):
+        state=diagnostics.service_status(run,path)
+        if state.isdigit():
+            break
         try:
-            status = run('curl','-q','--noproxy','*','-s','--max-time','2',
-                         '-o','/dev/null','-w','%{http_code}',url)
-        except subprocess.CalledProcessError:
-            status = '000'
+            status=run('curl','-q','--noproxy','*','-s','--max-time','2',
+                       '-o','/dev/null','-w','%{http_code}',url)
+            curl=0
+        except subprocess.CalledProcessError as err:
+            status='000'
+            curl=err.returncode
         require(re.fullmatch('[0-9]{3}',status))
-        # A protected REST root may refuse anonymous discovery. The signed
-        # identity RPC below still must return the exact subject for each login.
         if status=='200' or (binary=='postgrest' and status in ('401','403')):
             return
         time.sleep(.5)
-    # Classify inside the scratch container. Never return log lines or SQL.
-    category=run('sh','-ec',r"""
-      log="$1.log"
-      if ! test -s "$log"; then echo no-log
-      elif grep -Eqi 'password authentication failed|peer authentication failed|no pg_hba' "$log"; then echo database-auth
-      elif grep -Eqi 'role .*does not exist|not permitted to log in' "$log"; then echo database-role
-      elif grep -Eqi 'must be owner|42501|permission denied for' "$log"; then echo database-permission
-      elif grep -Eqi 'already exists|42P07|42701' "$log"; then echo schema-conflict
-      elif grep -Eqi 'does not exist|42P01|42703' "$log"; then echo schema-missing
-      elif grep -Eqi 'migration' "$log"; then echo migration
-      elif grep -Eqi 'connection refused|could not connect|failed to connect' "$log"; then echo connection
-      elif grep -Eqi 'exec format|not found|permission denied' "$log"; then echo executable
-      else echo unclassified; fi
-    """,'classify',directory+'/'+binary)
-    require(category in ('no-log','database-auth','database-role','database-permission',
-            'schema-conflict','schema-missing','migration','connection','executable','unclassified'))
-    raise StartupFailure(f'{label} HTTP={status} category={category}')
+    # Read only into owner-local memory and discard after classification.
+    log=run('sh','-ec','test ! -f "$1.log" || tail -c 65536 "$1.log"','log',path)
+    state=diagnostics.service_status(run,path)
+    raise StartupFailure(f"{label} HTTP={status} curl={curl} "
+                         f"exit={state} {diagnostics.detail(log)}")
 
 
 @contextmanager
@@ -54,10 +47,19 @@ def services(lab):
     require(re.fullmatch('c33-town-[0-9a-f]{32}',name))
     meta=json.loads(docker('container','inspect',name))[0]
     require(meta['HostConfig']['NetworkMode']=='none' and not meta['HostConfig']['PortBindings'])
-    bootstrap.preflight(lab)
-    require(lab.sql('select not exists(select from auth.users)')=='t')
+    issues=diagnostics.prerequisites(lab)
+    try:
+        bootstrap.preflight(lab)
+    except bootstrap.BootstrapFailure as exc:
+        issues.append(str(exc))
     for port in (9999,3000):
-        require(run_port_free(name,port))
+        if not run_port_free(name,port):
+            issues.append(f'port-{port}-busy')
+    if 'network' not in issues:
+        diagnostics.compare(lab)
+    if issues:
+        raise bootstrap.BootstrapFailure(','.join(issues))
+    require(lab.sql('select not exists(select from auth.users)')=='t')
     source_state=bootstrap.metadata(lab,source=True)
     source=lab.db
     lab.db='postgres'
@@ -80,6 +82,10 @@ def services(lab):
             raise bootstrap.BootstrapFailure('role-setup') from None
         installed=True
         require(bootstrap.metadata(lab)==protected)
+        issues=diagnostics.check_connections(run,target)
+        if issues:
+            raise bootstrap.BootstrapFailure(','.join(issues))
+        print('PASS temporary Auth and REST socket roles and read checks')
         secret=secrets.token_hex(40)
         for image,paths,env in [
           ('gotrue:v2.197.0',['/usr/local/bin/auth'],dict(
@@ -104,9 +110,18 @@ def services(lab):
             binary=paths[0].split('/')[-1]
             run('sh','-ec','umask 077; cat > '+directory+'/'+binary+'.env',
                 data=''.join("export "+k+"='"+v+"'\n" for k,v in env.items()))
+            if binary=='auth':
+                try:
+                    version=run(directory+'/auth','version')
+                except subprocess.CalledProcessError as exc:
+                    raise StartupFailure(f'GoTrue operation=version exit={exc.returncode}') from None
+                if version!='v2.197.0':
+                    raise StartupFailure('GoTrue operation=version mismatch')
+                print('PASS cached GoTrue v2.197.0 executable')
             command='auth serve' if binary=='auth' else binary
             docker('exec','-d','-u','postgres','-w',directory,name,'sh','-ec',
-                   f'. ./{binary}.env; echo $$ > {binary}.pid; exec ./{command} > {binary}.log 2>&1')
+                   f'umask 077; . ./{binary}.env; set +e; ./{command} > {binary}.log 2>&1 & '
+                   f'pid=$!; echo "$pid" > {binary}.pid; wait "$pid"; echo $? > {binary}.exit')
             started.append(binary)
             url=lab.auth+'/health' if binary=='auth' else lab.rest+'/'
             wait_ready(run,directory,binary,url)
