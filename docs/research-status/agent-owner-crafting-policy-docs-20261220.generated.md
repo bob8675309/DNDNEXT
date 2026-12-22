@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/owner-crafting-policy-docs-20261220` |
-| Exact source commit represented by this archive snapshot | `797cdef0171b45c4c8554e32a263488ce4bb50da` |
+| Exact source commit represented by this archive snapshot | `40262ab4e43f3e5554893fa42bbdea4bc40eed42` |
 | Compared with | `8e10a92d4969a2352421e02d1f2b29eca6bb26d8` (main comparison base) |
-| Last source commit title | docs: record approved Town roll, fee and dispatcher authority |
+| Last source commit title | docs: record verified owner-local crafting executor recovery |
 | Files changed relative to main | 1 (0 non-docs; 1 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
