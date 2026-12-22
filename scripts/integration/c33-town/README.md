@@ -28,7 +28,19 @@ scratch name. After testing, remove only that generated container and volume.
 ## Owner-local signed probe
 
 Use Docker Desktop Linux containers with ghcr.io/supabase/gotrue:v2.197.0
-and ghcr.io/supabase/postgrest:v16.4 cached. Set C33_SCRATCH to the approved
+and ghcr.io/supabase/postgrest:v16.4 cached. The corresponding public.ecr.aws/supabase
+tags are also accepted. For each component prefer GHCR, then ECR. The probe
+prints the chosen reference and local image ID, uses that ID with --pull=never,
+and checks both executable versions before launching either service. These
+are local provenance checks, not publisher signature verification.
+
+The Python HTTP client uses nc and timeout from a short-lived, read-only,
+unprivileged helper using the cached Auth image. It shares only the network
+namespace of the offline scratch container, with no mounts, published ports,
+capabilities or Docker logging. HTTP requests use stdin and fixed loopback
+endpoints. No curl or software installation is required. A nonzero response
+from the helper or a service version mismatch blocks acceptance.
+ Set C33_SCRATCH to the approved
 writable clone. Close other sessions to dndnext_schema_lab. Run
 `py -3 -B scripts/integration/c33-town/isolated.py` from the checkout.
 
@@ -117,8 +129,7 @@ schema only. It refuses a database with inventory_items. Never run it on the lab
 Run isolated.py once from the pinned checkout. Its output is limited to compatibility
 counts, public reference table labels, stage markers and sanitized failures.
 HTTP 000 means no usable response. An exited process reports its numeric status.
-A running process can still fail the readiness deadline. Curl 7 means connection
-failure and 28 means timeout. The operation label is inferred from known messages.
+A running process can still fail the readiness deadline. Transport failures report an exception class. The operation label is inferred from known messages.
 Unknown or unavailable means the log did not establish the operation or SQLSTATE.
 Raw service output stays in the scratch directory and is discarded on cleanup.
 Never share Docker logs, database contents or environment files.

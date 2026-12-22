@@ -1,3 +1,15 @@
+## Town offline HTTP and image lookup
+
+Owner probe at 9fd1cfa0 matched 271 columns with an empty ledger and stopped
+on missing curl and the GHCR REST tag. [Tooling correction](../../scripts/integration/c33-town/README.md) uses a
+read-only helper in the scratch network namespace and resolves exact GHCR
+or ECR tags to local IDs with executable version checks. No Auth SQL changes.
+Synthetic PG17.11 without curl passed genuine signed identities, independent
+login and cleanup. ECR-only lookup was simulated with the cached GHCR binary.
+An early stdin close initially interrupted signup. The client now reads the
+response before closing stdin. Next run isolated.py on the owner PG17.12
+scratch. Original private settlement remains held pending local bindings.
+
 ## Town GoTrue startup diagnostics
 
 Owner PG17.12 at dd493742 reported GoTrue HTTP 000, unclassified, exit 1

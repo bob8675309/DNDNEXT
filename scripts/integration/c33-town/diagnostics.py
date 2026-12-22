@@ -28,17 +28,30 @@ def compare(lab):
               f'additional={len(versions-known)} empty={not versions}')
 
 
+def resolve(image):
+    for ref in (image,image.replace('ghcr.io/','public.ecr.aws/')):
+        try:
+            ident=docker('image','inspect','--format','{{.Id}}',ref)
+        except subprocess.CalledProcessError:
+            continue
+        if re.fullmatch('sha256:[0-9a-f]{64}',ident):
+            print(f'Cache {ref} id={ident}')
+            return ident
+    raise LookupError('no cached image')
+
+
 def prerequisites(lab):
     issues=[]
-    for tool in ('curl','tar','readlink','sh'):
+    lab.images={}
+    for tool in ('tar','readlink','sh','cat','tail','mkdir','rm','psql','kill','test'):
         try:
             docker('exec','-u','postgres',lab.container,'sh','-ec','command -v '+tool)
         except subprocess.CalledProcessError:
             issues.append('missing-'+tool)
     for service,image in [('auth',AUTH),('rest',REST)]:
         try:
-            docker('image','inspect','--format','{{.Id}}',image)
-        except subprocess.CalledProcessError:
+            lab.images[service]=resolve(image)
+        except LookupError:
             issues.append('missing-image-'+service)
     return issues
 

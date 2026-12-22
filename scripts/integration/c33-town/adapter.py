@@ -1,5 +1,6 @@
 """Owner-local transport. Only synthetic identities. Never log HTTP or SQL."""
 import contextlib
+import offline_http
 import json
 import os
 import re
@@ -37,13 +38,7 @@ class Session:
         if self.token:
             require(re.fullmatch(r"[A-Za-z0-9._-]+", self.token))
             headers.append("Authorization: Bearer "+self.token)
-        config = "".join("header = "+json.dumps(h)+"\n" for h in headers)
-        if body is not None:
-            config += "data = "+json.dumps(json.dumps(body))+"\n"
-        result = docker("exec", "-i", self.lab.container, "curl", "-q", "-s",
-                        "--noproxy", "*", "--max-time", "20", "-w", "\\n%{http_code}",
-                        "-K", "-", host+"/"+path, data=config)
-        raw, status = result.rsplit("\n", 1)
+        raw,status=offline_http.request(self.lab,host+"/"+path,headers,body)
         value = json.loads(raw)
         if 400 <= int(status) < 500 and value.get("code") in errors:
             if reasons is not None:

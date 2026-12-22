@@ -24,13 +24,15 @@ try:
     from information_schema.columns where table_schema in ('public','private');
     rollback;""")
     flags=json.loads(result)
-    for service,port,path in [('GoTrue',9999,'health'),('PostgREST',3000,'')]:
-        try:
-            status=docker('exec',lab.container,'curl','-q','--noproxy','*','-s','-o','/dev/null',
-                          '-w','%{http_code}','--max-time','3',f'http://127.0.0.1:{port}/{path}')
-            flags[service]=status in ('200','401','403')
-        except Exception:
-            flags[service]=False
-    print(json.dumps(flags,sort_keys=True))
+    import offline_http, diagnostics
+    with offline_http.transport(lab,diagnostics.resolve(diagnostics.AUTH)):
+        for service,port,path in [('GoTrue',9999,'health'),('PostgREST',3000,'')]:
+            try:
+                _,code=offline_http.request(lab,f'http://127.0.0.1:{port}/{path}',timeout=3)
+                status=str(code)
+                flags[service]=status in ('200','401','403')
+            except Exception:
+                flags[service]=False
+        print(json.dumps(flags,sort_keys=True))
 except Exception:
-    sys.exit("STOP local inventory unavailable")
+    sys.exit('STOP local inventory unavailable')

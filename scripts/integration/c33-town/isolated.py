@@ -1,5 +1,5 @@
 """Short-lived signed probe inside a network-none scratch namespace."""
-import bootstrap, diagnostics
+import bootstrap, diagnostics, offline_http, http.client
 from adapter import Lab, Session, require, docker
 import json, re, secrets, subprocess, sys, time
 from contextlib import contextmanager
@@ -14,30 +14,29 @@ class StartupFailure(Exception):
     """Only fixed labels and validated HTTP status codes may leave the lab."""
 
 
-def wait_ready(run, directory, binary, url):
+def wait_ready(lab, run, directory, binary, url):
     label = {'auth':'GoTrue', 'postgrest':'PostgREST'}[binary]
     status='000'
-    curl='unavailable'
+    transport='pending'
     path=directory+'/'+binary
     for _ in range(60):
         state=diagnostics.service_status(run,path)
         if state.isdigit():
             break
         try:
-            status=run('curl','-q','--noproxy','*','-s','--max-time','2',
-                       '-o','/dev/null','-w','%{http_code}',url)
-            curl=0
-        except subprocess.CalledProcessError as err:
+            _,code=offline_http.request(lab,url,timeout=3)
+            status=str(code)
+            transport='ok'
+        except (subprocess.SubprocessError,http.client.HTTPException,OSError) as err:
             status='000'
-            curl=err.returncode
-        require(re.fullmatch('[0-9]{3}',status))
+            transport=type(err).__name__
         if status=='200' or (binary=='postgrest' and status in ('401','403')):
             return
         time.sleep(.5)
     # Read only into owner-local memory and discard after classification.
     log=run('sh','-ec','test ! -f "$1.log" || tail -c 65536 "$1.log"','log',path)
     state=diagnostics.service_status(run,path)
-    raise StartupFailure(f"{label} HTTP={status} curl={curl} "
+    raise StartupFailure(f"{label} HTTP={status} transport={transport} "
                          f"exit={state} {diagnostics.detail(log)}")
 
 
@@ -60,6 +59,13 @@ def services(lab):
     if issues:
         raise bootstrap.BootstrapFailure(','.join(issues))
     require(lab.sql('select not exists(select from auth.users)')=='t')
+    with offline_http.transport(lab,lab.images['auth']):
+        with started_services(lab,name):
+            yield
+
+
+@contextmanager
+def started_services(lab,name):
     source_state=bootstrap.metadata(lab,source=True)
     source=lab.db
     lab.db='postgres'
@@ -87,19 +93,20 @@ def services(lab):
             raise bootstrap.BootstrapFailure(','.join(issues))
         print('PASS temporary Auth and REST socket roles and read checks')
         secret=secrets.token_hex(40)
+        prepared=[]
         for image,paths,env in [
-          ('gotrue:v2.197.0',['/usr/local/bin/auth'],dict(
+          ('auth',['/usr/local/bin/auth'],dict(
              GOTRUE_API_HOST='127.0.0.1',GOTRUE_API_PORT='9999',API_EXTERNAL_URL='http://127.0.0.1:9999',
              GOTRUE_SITE_URL='http://127.0.0.1',GOTRUE_DB_DRIVER='postgres',
              GOTRUE_DB_DATABASE_URL='postgres://'+target+'_auth@/'+target+'?host=/tmp&sslmode=disable',
              GOTRUE_JWT_SECRET=secret,
              GOTRUE_JWT_AUD='authenticated',GOTRUE_JWT_DEFAULT_GROUP_NAME='authenticated',
              GOTRUE_MAILER_AUTOCONFIRM='true',GOTRUE_EXTERNAL_EMAIL_ENABLED='true')),
-          ('postgrest:v16.4',['/bin/postgrest'],dict(
+          ('rest',['/bin/postgrest'],dict(
              PGRST_DB_URI='postgres://'+target+'_rest@/'+target+'?host=/tmp',
              PGRST_DB_ANON_ROLE='anon',PGRST_DB_SCHEMAS='public',PGRST_SERVER_HOST='127.0.0.1',
              PGRST_SERVER_PORT='3000',PGRST_JWT_SECRET=secret,PGRST_DB_CONFIG='false'))]:
-            tmp=docker('create','--pull=never','--network','none','ghcr.io/supabase/'+image)
+            tmp=docker('create','--pull=never','--network','none',lab.images[image])
             try:
                 for path in paths:
                     stream=subprocess.check_output(['docker','cp',tmp+':'+path,'-'],stderr=subprocess.DEVNULL)
@@ -110,21 +117,23 @@ def services(lab):
             binary=paths[0].split('/')[-1]
             run('sh','-ec','umask 077; cat > '+directory+'/'+binary+'.env',
                 data=''.join("export "+k+"='"+v+"'\n" for k,v in env.items()))
-            if binary=='auth':
-                try:
-                    version=run(directory+'/auth','version')
-                except subprocess.CalledProcessError as exc:
-                    raise StartupFailure(f'GoTrue operation=version exit={exc.returncode}') from None
-                if version!='v2.197.0':
-                    raise StartupFailure('GoTrue operation=version mismatch')
-                print('PASS cached GoTrue v2.197.0 executable')
+            try:
+                version=run(directory+'/'+binary,'version' if binary=='auth' else '--version')
+            except subprocess.CalledProcessError as exc:
+                raise StartupFailure(f'{binary} version exit={exc.returncode}') from None
+            expected='v2.197.0' if binary=='auth' else 'PostgREST 16.4'
+            if version!=expected:
+                raise StartupFailure(f'{binary} version mismatch')
+            print(f'PASS {binary} {expected}')
+            prepared.append(binary)
+        for binary in prepared:
             command='auth serve' if binary=='auth' else binary
             docker('exec','-d','-u','postgres','-w',directory,name,'sh','-ec',
                    f'umask 077; . ./{binary}.env; set +e; ./{command} > {binary}.log 2>&1 & '
                    f'pid=$!; echo "$pid" > {binary}.pid; wait "$pid"; echo $? > {binary}.exit')
             started.append(binary)
             url=lab.auth+'/health' if binary=='auth' else lab.rest+'/'
-            wait_ready(run,directory,binary,url)
+            wait_ready(lab,run,directory,binary,url)
         yield
     finally:
         lab.db='postgres'
