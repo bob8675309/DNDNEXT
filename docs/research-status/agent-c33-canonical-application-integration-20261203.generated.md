@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `55a60ab2bf7e643e079b64588e8b8fc516afbff9` |
+| Exact source commit represented by this archive snapshot | `61bbf7dd94cd76bb43a9f202b96899b8cddf4580` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | docs: record approved Town crafting authority |
-| Files changed relative to main | 212 (172 non-docs; 40 docs) |
-| Last source commit | 4 files (0 non-docs; 4 authored docs) |
+| Last source commit title | Prepare isolated Town completion callers, signed authority fixture and private lab tools |
+| Files changed relative to main | 218 (178 non-docs; 40 docs) |
+| Last source commit | 10 files (6 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -21,6 +21,12 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_PRE_MAIN_345_379.md`
 - `docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md`
+- `scripts/integration/c33-town/README.md`
+- `scripts/integration/c33-town/authority.sql`
+- `scripts/integration/c33-town/candidate.mjs`
+- `scripts/integration/c33-town/clone.py`
+- `scripts/integration/c33-town/settlement.py`
+- `scripts/integration/c33-town/signed.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +80,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 162 more
+- … 168 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
