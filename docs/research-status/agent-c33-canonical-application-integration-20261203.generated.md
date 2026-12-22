@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `638111a1d5d156908d6ebb1ed3ce939b1c52e0b1` |
+| Exact source commit represented by this archive snapshot | `b7174d2171e53f41f9c6701983c07cf49ef5e9be` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Use offline isolated HTTP transport and verified cached PostgREST alternatives for Town probes |
-| Files changed relative to main | 237 (197 non-docs; 40 docs) |
-| Last source commit | 11 files (8 non-docs; 3 authored docs) |
+| Last source commit title | Record owner PG17.12 authentication and gate both Town settlement routes on local review |
+| Files changed relative to main | 240 (200 non-docs; 40 docs) |
+| Last source commit | 11 files (6 non-docs; 5 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,15 +19,15 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/research/C33_PRE_MAIN_345_379.md`
 - `docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md`
+- `scripts/integration/c33-town/BINDING.md`
 - `scripts/integration/c33-town/README.md`
-- `scripts/integration/c33-town/adapter.py`
-- `scripts/integration/c33-town/diagnostics.py`
-- `scripts/integration/c33-town/isolated.py`
-- `scripts/integration/c33-town/offline_http.py`
-- `scripts/integration/c33-town/readiness.py`
-- `scripts/integration/c33-town/smoke.py`
-- `scripts/integration/c33-town/tooling_test.py`
+- `scripts/integration/c33-town/control.sql`
+- `scripts/integration/c33-town/prepare_review.py`
+- `scripts/integration/c33-town/review_test.py`
+- `scripts/integration/c33-town/settlement.py`
 
 ## Research-branch change inventory versus main
 
@@ -81,7 +81,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 187 more
+- … 190 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
