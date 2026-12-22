@@ -1,5 +1,6 @@
 """Disposable cluster logins. Existing roles and the source database stay untouched."""
 import re
+from pathlib import Path
 from adapter import require
 
 STATE = """
@@ -14,31 +15,21 @@ class BootstrapFailure(Exception):
     pass
 
 
+def preflight(lab):
+    issues=lab.sql(Path(__file__).with_name('preflight.sql').read_text()).splitlines()
+    if issues:
+        require(all(re.fullmatch('[a-z_-]+', label) for label in issues))
+        raise BootstrapFailure(','.join(issues))
+
+
 def install(lab, target):
     require(re.fullmatch('town_[0-9a-f]{16}', target) and lab.db==target)
-    status=lab.sql("""select case
-      when current_setting('listen_addresses')<>'' then 'network'
-      when (select count(*) from pg_roles where rolname in
-        ('anon','authenticated','supabase_auth_admin','authenticator') and not rolcanlogin)<>4
-        then 'role-baseline'
-      when exists(select from pg_roles r cross join pg_roles parent
-        where r.rolname in ('anon','authenticated','supabase_auth_admin')
-        and pg_has_role(r.oid,parent.oid,'MEMBER')
-        and (parent.rolsuper or parent.rolbypassrls or parent.rolcreaterole
-          or parent.rolcreatedb or parent.rolreplication or parent.rolname='service_role'))
-        then 'elevated-role'
-      when to_regclass('auth.schema_migrations') is null or to_regprocedure('auth.uid()') is null
-        then 'auth-schema'
-      when exists(select from pg_class where oid='auth.users'::regclass
-        and (relowner<>'supabase_auth_admin'::regrole or relforcerowsecurity))
-        then 'auth-owner-or-force-rls'
-      else 'ready' end""")
-    if status!='ready':
-        require(status in ('network','role-baseline','elevated-role','auth-schema','auth-owner-or-force-rls'))
-        raise BootstrapFailure(status)
+    preflight(lab)
+    normalize=Path(__file__).with_name('normalize.sql').read_text()
     # One transaction so a failed prerequisite cannot leave partial roles.
     lab.sql(f"""
     begin;
+    {normalize}
     create role {target}_auth login noinherit nosuperuser nobypassrls nocreatedb nocreaterole noreplication;
     create role {target}_rest login noinherit nosuperuser nobypassrls nocreatedb nocreaterole noreplication;
     grant connect on database {target} to {target}_auth,{target}_rest;
@@ -53,3 +44,24 @@ def install(lab, target):
 def remove(lab,target):
     require(re.fullmatch('town_[0-9a-f]{16}', target) and lab.db=='postgres')
     lab.sql(f'drop role {target}_auth,{target}_rest')
+
+# Compare internally. Only a mismatch label may be reported.
+def metadata(lab, source=False):
+    relations = """
+      select jsonb_build_array(c.oid,c.relname,c.relrowsecurity,c.relforcerowsecurity,
+             case when n.nspname<>'auth' or %s then c.relowner end,
+             case when n.nspname<>'auth' or %s then c.relacl end)
+      from pg_class c join pg_namespace n on n.oid=c.relnamespace
+      where n.nspname in ('auth','public','private') order by c.oid;
+    """ % (source, source)
+    return lab.sql(relations + """
+      select to_jsonb(p) from pg_policy p order by oid;
+      select jsonb_build_array(p.oid,p.proowner,p.proacl,md5(to_jsonb(p)::text))
+      from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+      where n.nspname in ('auth','public','private') order by p.oid;
+      select to_jsonb(t) from pg_trigger t order by oid;
+      select count(*) from auth.users;
+    """ + ("""
+      select to_jsonb(n) from pg_namespace n where nspname in ('auth','public','private') order by oid;
+      select count(*) from auth.schema_migrations;
+    """ if source else ''))

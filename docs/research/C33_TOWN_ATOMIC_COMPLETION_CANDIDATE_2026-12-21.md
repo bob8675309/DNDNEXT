@@ -1,3 +1,16 @@
+## Town Auth schema-only restoration
+
+Owner reported 27 postgres-owned Auth tables and no forced RLS at bcf255f3.
+The old owner check stopped before sign-in. The disposable bootstrap now
+normalizes eight password-flow tables according to ownership and RLS in the
+temporary database only. See [permissions and cleanup](../../scripts/integration/c33-town/README.md).
+Synthetic PG17.11 with 27 postgres-owned Auth tables and empty migration
+history passed signed GoTrue and PostgREST identities, owner-set verification,
+combined forced-RLS rejection, startup failure cleanup, authority tests and
+source metadata comparisons. No private transaction acceptance. Next run
+isolated.py on the existing owner PG17.12 scratch. Keep settlement held
+pending private fee, attempt, executor and interaction bindings.
+
 ## Town isolated service bootstrap regression
 
 At 485ffea2 the owner saw database-role then database-permission after temporarily enabling LOGIN. Both roles were returned to NOLOGIN. The private error category alone does not identify the failed statement. Synthetic PG17.11 reproduced Auth migration schema and ownership failures. A separate DML-only login hit Auth users RLS. [Bootstrap and cleanup](../../scripts/integration/c33-town/README.md) now run GoTrue serve with existing Auth owner authority and PostgREST with only anon/authenticated switching through disposable NOINHERIT logins. Existing service logins stay disabled.

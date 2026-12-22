@@ -54,9 +54,11 @@ def services(lab):
     require(re.fullmatch('c33-town-[0-9a-f]{32}',name))
     meta=json.loads(docker('container','inspect',name))[0]
     require(meta['HostConfig']['NetworkMode']=='none' and not meta['HostConfig']['PortBindings'])
-    require(lab.sql("select current_setting('listen_addresses')='' and not exists(select from auth.users)")=='t')
+    bootstrap.preflight(lab)
+    require(lab.sql('select not exists(select from auth.users)')=='t')
     for port in (9999,3000):
         require(run_port_free(name,port))
+    source_state=bootstrap.metadata(lab,source=True)
     source=lab.db
     lab.db='postgres'
     target='town_'+secrets.token_hex(8)
@@ -71,11 +73,13 @@ def services(lab):
         lab.sql('create database '+target+' template '+source)
         created=True
         lab.db=target
+        protected=bootstrap.metadata(lab)
         try:
             bootstrap.install(lab,target)
         except subprocess.CalledProcessError:
             raise bootstrap.BootstrapFailure('role-setup') from None
         installed=True
+        require(bootstrap.metadata(lab)==protected)
         secret=secrets.token_hex(40)
         for image,paths,env in [
           ('gotrue:v2.197.0',['/usr/local/bin/auth'],dict(
@@ -131,6 +135,7 @@ def services(lab):
         cleanup('role-baseline',lambda: require(lab.sql(bootstrap.STATE)==baseline))
         cleanup('temporary-files',lambda: run('rm','-rf',directory))
         lab.db=source
+        cleanup('source-metadata',lambda: require(bootstrap.metadata(lab,source=True)==source_state))
         cleanup('ports',lambda: require(all(run_port_free(name,p) for p in (9999,3000))))
         if failures:
             raise CleanupFailure(','.join(failures))
@@ -139,7 +144,7 @@ class CleanupFailure(Exception):
     pass
 
 def probe(lab):
-    lab.sql("""create function public.c33_identity() returns uuid language sql stable as 'select auth.uid()';
+    lab.sql("""create function public.c33_identity() returns uuid language sql stable return auth.uid();
     revoke execute on function public.c33_identity() from public,anon;
     grant execute on function public.c33_identity() to authenticated;
     notify pgrst,'reload schema';""")
@@ -159,10 +164,12 @@ if __name__=='__main__':
         require(lab.sql('select count(*) from auth.users')=='0')
     except CleanupFailure as exc:
         sys.exit(f'STOP cleanup incomplete {exc}')
-    except (StartupFailure, bootstrap.BootstrapFailure) as exc:
-        sys.exit(f'STOP {exc} temporary database removed, role baseline restored and ports clear')
+    except bootstrap.BootstrapFailure as exc:
+        sys.exit(f'STOP bootstrap {exc}')
+    except StartupFailure as exc:
+        sys.exit(f'STOP {exc} temporary database removed, roles and source metadata restored and ports clear')
     except Exception as exc:
         import traceback
         lines=[str(f.lineno) for f in traceback.extract_tb(exc.__traceback__) if f.filename.endswith(('isolated.py','adapter.py'))]
         sys.exit('STOP isolated probe lines '+','.join(lines))
-    print('PASS isolated signed identities and temporary database teardown, role baseline restored')
+    print('PASS isolated signed identities and temporary database teardown, roles and source metadata restored')

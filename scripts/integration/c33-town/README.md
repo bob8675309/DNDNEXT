@@ -48,18 +48,31 @@ authenticator, anon and authenticated NOLOGIN. No manual role changes. The
 pre-existing local postgres administrator creates and drops temporary resources.
 GoTrue v2.197.0 runs auth serve against an initialized Auth schema. The random
 Auth login has CONNECT, database-local search_path auth and SET ROLE to the
-existing supabase_auth_admin owner. USAGE on auth is granted to that owner
+existing supabase_auth_admin role. USAGE on auth is granted to that role
 only in the disposable copy. PostgREST v16.4 uses CONNECT and non-inherited
 SET memberships for anon and authenticated only. No service_role, schema CREATE,
-ownership transfer, application grants or policy edits. The probe alone
+application grants or policy edits. The probe alone
 grants authenticated execution of its temporary auth.uid() projection.
+
+For schema-only restores normalize.sql runs inside the random temporary
+database transaction. The password flow uses users, identities, sessions,
+refresh_tokens, audit_log_entries, mfa_amr_claims, mfa_factors and one_time_tokens.
+Only postgres-owned RLS tables on that list change owner to the Auth service.
+Non-RLS tables retain ownership and get operation-specific grants. PostgreSQL
+moves dependent indexes and owned sequences with their table. Check the
+refresh id sequence for USAGE. No Auth routines, migration rows or policies
+are rewritten. Empty migration history is supported. Preflight checks role
+safety, required relations, ownership, forced RLS, refresh id generation,
+session compatibility and auth.uid() access. Failures report fixed labels.
+restored_test.py is restricted to a synthetic 27-table schema-only fixture.
+It verifies the exact owner set, independent sessions and combined failures.
 
 Role memberships are cluster-wide within the isolated scratch. Run exclusively.
 Cleanup disables the random logins, stops both binaries, drops the disposable
 database and roles and compares existing roles, memberships and role settings.
 This covers handled exceptions. If killed externally or cleanup reports STOP,
 keep the scratch isolated for inspection before retrying. A role-baseline,
-elevated-role or auth-owner-or-force-rls stop requires local review. Do not
+elevated-role, owner or forced-RLS stop requires local review. Do not
 change role flags, ownership or RLS to force a pass. bootstrap_test.py and
 custody_test.py require a separate synthetic fixture with initialized Auth
 and no inventory table.
