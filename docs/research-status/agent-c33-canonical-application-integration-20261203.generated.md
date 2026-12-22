@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `dd493742c1f3f67aab03e5f3016f5d09b2d76a40` |
+| Exact source commit represented by this archive snapshot | `9fd1cfa02e66eac7ec295737cb11e41db2d52523` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Support postgres-owned historical Auth tables in isolated Town login tests |
-| Files changed relative to main | 231 (191 non-docs; 40 docs) |
+| Last source commit title | Diagnose isolated Auth startup with service exit, socket checks and pinned schema comparison |
+| Files changed relative to main | 235 (195 non-docs; 40 docs) |
 | Last source commit | 9 files (6 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
@@ -21,11 +21,11 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/HANDOFF_LOG.md`
 - `docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md`
 - `scripts/integration/c33-town/README.md`
-- `scripts/integration/c33-town/bootstrap.py`
+- `scripts/integration/c33-town/auth_contract.sql`
+- `scripts/integration/c33-town/diagnostics.py`
+- `scripts/integration/c33-town/diagnostics_test.py`
+- `scripts/integration/c33-town/gotrue-2.197.0.json`
 - `scripts/integration/c33-town/isolated.py`
-- `scripts/integration/c33-town/normalize.sql`
-- `scripts/integration/c33-town/preflight.sql`
-- `scripts/integration/c33-town/restored_test.py`
 
 ## Research-branch change inventory versus main
 
@@ -79,7 +79,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 181 more
+- … 185 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
