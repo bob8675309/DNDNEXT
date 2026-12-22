@@ -22,7 +22,8 @@ begin
  elsif a in ('seed','clear') then
    if n is null or n not in ('foreign_material','wrong_actor','insufficient_fee',
      'insufficient_material','changed_attempt','missing_tariff','unauthorized_payer',
-     'revoked_manager','late_failure','success') then raise invalid_parameter_value; end if;
+     'revoked_manager','late_failure','late_enchanting','success',
+     'gm_enchanting','dm_override','wrong_scope','fee_drift','untrusted_roll') then raise invalid_parameter_value; end if;
    if a='seed' then
      j:=town_lab.seed_case(n);
      if not exists(select from public.craft_plans where id=(j->>'plan')::uuid)
@@ -32,9 +33,13 @@ begin
      return j;
    end if;
    perform town_lab.clear_case(n);
+ elsif a in ('revoke_scope','restore_scope') then
+   perform town_lab.set_scope((q->>'plan')::uuid,a='restore_scope');
  elsif a='observe' then
    p:=(q->>'plan')::uuid;
-   return jsonb_build_object('balance',town_lab.payer_balance(p),'units',town_lab.material_units(p),
+   return jsonb_build_object('balance',town_lab.payer_balance(p),
+     'authority',town_lab.authority_evidence(p),
+     'charge',(select jsonb_build_array(payer,fee) from town_custody.receipt where plan=p),'units',town_lab.material_units(p),
      'outputs',town_lab.physical_outputs(p),
      'receipts',(select count(*) from town_custody.receipt where plan=p),
      'transfers',(select count(*) from town_custody.transfer where plan=p));

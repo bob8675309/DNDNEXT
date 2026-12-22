@@ -1,5 +1,7 @@
 # Town disposable candidate
 
+Current owner-local step is [private binding review](BINDING.md). Authentication passed at 638111a1. Skip earlier standalone qualification steps. The reviewed SQL must be beside ORIGINALS.local.txt in the private packet.
+
 Use Node 22+, Docker Desktop Linux containers and Python 3.10+. No migration.
 Run candidate.mjs with a fresh output directory from the integration checkout.
 The two files are for scratch review only. The parent must eventually supply

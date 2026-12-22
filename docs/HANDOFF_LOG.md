@@ -1595,3 +1595,21 @@ login and cleanup. ECR-only lookup was simulated with the cached GHCR binary.
 An early stdin close initially interrupted signup. The client now reads the
 response before closing stdin. Next run isolated.py on the owner PG17.12
 scratch. Original private settlement remains held pending local bindings.
+
+## Town authentication accepted locally at 638111a1
+
+Owner reported PROBE_EXIT=0 at 638111a1d5d156908d6ebb1ed3ce939b1c52e0b1 on
+the actual isolated PG17.12 scratch. GoTrue v2.197.0, cached ECR PostgREST
+16.4, 271 matching Auth columns, temporary socket roles and reads, independent
+signed identities, temporary database teardown, role and source metadata
+restoration passed. Authentication troubleshooting is closed.
+
+Next complete the [private binding review](/scripts/integration/c33-town/BINDING.md).
+The local packet reads three originals without installing SQL. A qualified
+human must review the private candidate outside Git before settlement.py.
+The driver now requires both executor routes, scoped Admin/GM/DM, persisted
+roll and override evidence, default and alternative charges, same-token
+revocation on replay, both late faults, collection contention and restoration.
+Controller compilation and API grant exclusions on disposable PG17.11 are
+limited engineering checks. No signed original settlement result yet.
+Preserve P20 and tactical evidence. No activation, PR retirement or merge.
