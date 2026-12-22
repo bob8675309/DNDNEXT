@@ -1,3 +1,9 @@
+## Town isolated service bootstrap regression
+
+At 485ffea2 the owner saw database-role then database-permission after temporarily enabling LOGIN. Both roles were returned to NOLOGIN. The private error category alone does not identify the failed statement. Synthetic PG17.11 reproduced Auth migration schema and ownership failures. A separate DML-only login hit Auth users RLS. [Bootstrap and cleanup](../scripts/integration/c33-town/README.md) now run GoTrue serve with existing Auth owner authority and PostgREST with only anon/authenticated switching through disposable NOINHERIT logins. Existing service logins stay disabled.
+
+Passed synthetic independent signed identities, injected startup failure cleanup, scoped authority, collection contention, rollback and replay. Zero leftover temporary roles, databases, service sessions or source auth users. Original calculations 30/30 and Town static checks passed. Owner PG17.12 retry of isolated.py remains necessary. No private settlement run, release or activation.
+
 ## Town signed probe startup held
 
 Owner reported STOP lines 98,69 at a2b97745. A service health check expired before sign-in. The service and cause were lost in the original error handling. Retry the updated isolated.py once for a sanitized service, HTTP status and category. Signed identity checks remain required. No settlement acceptance.

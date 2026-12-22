@@ -33,14 +33,36 @@ writable clone. Close other sessions to dndnext_schema_lab. Run
 `py -3 -B scripts/integration/c33-town/isolated.py` from the checkout.
 
 The script uses CREATE DATABASE TEMPLATE with a random temporary name.
-It copies the two service binaries and Auth migrations from stopped image
+It copies the two service binaries from stopped image
 containers into a private temporary directory in the scratch container.
-It uses the existing /tmp socket, postgres local login, supabase_auth_admin
-and authenticator, fresh signing material and network-none loopback.
+It uses the existing /tmp socket, postgres local bootstrap and two temporary NOINHERIT logins, fresh signing material and network-none loopback.
 It checks independent GoTrue sessions through auth.uid(), stops the services,
 drops the temporary database and removes temporary files. No Docker network,
 port mapping or existing Supabase services are needed. A STOP or interruption
 requires local inspection of cleanup. Keep logs and paths private.
+
+### Service permissions and restoration
+
+Use isolated.py only on the dedicated offline scratch. Keep supabase_auth_admin,
+authenticator, anon and authenticated NOLOGIN. No manual role changes. The
+pre-existing local postgres administrator creates and drops temporary resources.
+GoTrue v2.197.0 runs auth serve against an initialized Auth schema. The random
+Auth login has CONNECT, database-local search_path auth and SET ROLE to the
+existing supabase_auth_admin owner. USAGE on auth is granted to that owner
+only in the disposable copy. PostgREST v16.4 uses CONNECT and non-inherited
+SET memberships for anon and authenticated only. No service_role, schema CREATE,
+ownership transfer, application grants or policy edits. The probe alone
+grants authenticated execution of its temporary auth.uid() projection.
+
+Role memberships are cluster-wide within the isolated scratch. Run exclusively.
+Cleanup disables the random logins, stops both binaries, drops the disposable
+database and roles and compares existing roles, memberships and role settings.
+This covers handled exceptions. If killed externally or cleanup reports STOP,
+keep the scratch isolated for inspection before retrying. A role-baseline,
+elevated-role or auth-owner-or-force-rls stop requires local review. Do not
+change role flags, ownership or RLS to force a pass. bootstrap_test.py and
+custody_test.py require a separate synthetic fixture with initialized Auth
+and no inventory table.
 
 ## Qualified private work still required
 

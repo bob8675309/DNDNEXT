@@ -1,4 +1,5 @@
 """Short-lived signed probe inside a network-none scratch namespace."""
+import bootstrap
 from adapter import Lab, Session, require, docker
 import json, re, secrets, subprocess, sys, time
 from contextlib import contextmanager
@@ -64,22 +65,28 @@ def services(lab):
         return docker('exec','-i','-u','postgres',name,*args,data=data)
     run('mkdir','-m','700',directory)
     started=[]
-    created=False
+    created=installed=False
+    baseline=lab.sql(bootstrap.STATE)
     try:
         lab.sql('create database '+target+' template '+source)
         created=True
         lab.db=target
+        try:
+            bootstrap.install(lab,target)
+        except subprocess.CalledProcessError:
+            raise bootstrap.BootstrapFailure('role-setup') from None
+        installed=True
         secret=secrets.token_hex(40)
         for image,paths,env in [
-          ('gotrue:v2.197.0',['/usr/local/bin/auth','/usr/local/etc/auth/migrations'],dict(
+          ('gotrue:v2.197.0',['/usr/local/bin/auth'],dict(
              GOTRUE_API_HOST='127.0.0.1',GOTRUE_API_PORT='9999',API_EXTERNAL_URL='http://127.0.0.1:9999',
              GOTRUE_SITE_URL='http://127.0.0.1',GOTRUE_DB_DRIVER='postgres',
-             GOTRUE_DB_DATABASE_URL='postgres://supabase_auth_admin@/'+target+'?host=/tmp&sslmode=disable',
-             GOTRUE_DB_MIGRATIONS_PATH=directory+'/migrations',GOTRUE_JWT_SECRET=secret,
+             GOTRUE_DB_DATABASE_URL='postgres://'+target+'_auth@/'+target+'?host=/tmp&sslmode=disable',
+             GOTRUE_JWT_SECRET=secret,
              GOTRUE_JWT_AUD='authenticated',GOTRUE_JWT_DEFAULT_GROUP_NAME='authenticated',
              GOTRUE_MAILER_AUTOCONFIRM='true',GOTRUE_EXTERNAL_EMAIL_ENABLED='true')),
           ('postgrest:v16.4',['/bin/postgrest'],dict(
-             PGRST_DB_URI='postgres://authenticator@/'+target+'?host=/tmp',
+             PGRST_DB_URI='postgres://'+target+'_rest@/'+target+'?host=/tmp',
              PGRST_DB_ANON_ROLE='anon',PGRST_DB_SCHEMAS='public',PGRST_SERVER_HOST='127.0.0.1',
              PGRST_SERVER_PORT='3000',PGRST_JWT_SECRET=secret,PGRST_DB_CONFIG='false'))]:
             tmp=docker('create','--pull=never','--network','none','ghcr.io/supabase/'+image)
@@ -93,22 +100,43 @@ def services(lab):
             binary=paths[0].split('/')[-1]
             run('sh','-ec','umask 077; cat > '+directory+'/'+binary+'.env',
                 data=''.join("export "+k+"='"+v+"'\n" for k,v in env.items()))
+            command='auth serve' if binary=='auth' else binary
             docker('exec','-d','-u','postgres','-w',directory,name,'sh','-ec',
-                   f'. ./{binary}.env; echo $$ > {binary}.pid; exec ./{binary} > {binary}.log 2>&1')
+                   f'. ./{binary}.env; echo $$ > {binary}.pid; exec ./{command} > {binary}.log 2>&1')
             started.append(binary)
             url=lab.auth+'/health' if binary=='auth' else lab.rest+'/'
             wait_ready(run,directory,binary,url)
         yield
     finally:
         lab.db='postgres'
-        for binary in reversed(started):
+        failures=[]
+        def cleanup(label, action):
+            try:
+                action()
+            except Exception:
+                failures.append(label)
+        if installed:
+            cleanup('disable-logins',lambda: lab.sql(
+                f'alter role {target}_auth nologin; alter role {target}_rest nologin;'))
+        def stop(binary):
             run('sh','-ec',f'cd {directory}; if test -s {binary}.pid; then pid=$(cat {binary}.pid); if test "$(readlink /proc/$pid/exe)" = "{directory}/{binary}"; then kill "$pid"; fi; fi')
+        for binary in reversed(started):
+            cleanup('stop-'+binary,lambda: stop(binary))
         if created:
-            lab.sql('drop database '+target+' with (force)')
-            require(lab.sql("select count(*) from pg_database where datname='"+target+"'")=='0')
-        run('rm','-rf',directory)
+            cleanup('database',lambda: lab.sql('drop database '+target+' with (force)'))
+            cleanup('database-check',lambda: require(lab.sql(
+                "select count(*) from pg_database where datname='"+target+"'")=='0'))
+        if installed:
+            cleanup('roles',lambda: bootstrap.remove(lab,target))
+        cleanup('role-baseline',lambda: require(lab.sql(bootstrap.STATE)==baseline))
+        cleanup('temporary-files',lambda: run('rm','-rf',directory))
         lab.db=source
-        require(all(run_port_free(name,p) for p in (9999,3000)))
+        cleanup('ports',lambda: require(all(run_port_free(name,p) for p in (9999,3000))))
+        if failures:
+            raise CleanupFailure(','.join(failures))
+
+class CleanupFailure(Exception):
+    pass
 
 def probe(lab):
     lab.sql("""create function public.c33_identity() returns uuid language sql stable as 'select auth.uid()';
@@ -129,10 +157,12 @@ if __name__=='__main__':
         with services(lab):
             probe(lab)
         require(lab.sql('select count(*) from auth.users')=='0')
-    except StartupFailure as exc:
-        sys.exit(f'STOP {exc} temporary database removed and ports clear')
+    except CleanupFailure as exc:
+        sys.exit(f'STOP cleanup incomplete {exc}')
+    except (StartupFailure, bootstrap.BootstrapFailure) as exc:
+        sys.exit(f'STOP {exc} temporary database removed, role baseline restored and ports clear')
     except Exception as exc:
         import traceback
         lines=[str(f.lineno) for f in traceback.extract_tb(exc.__traceback__) if f.filename.endswith(('isolated.py','adapter.py'))]
         sys.exit('STOP isolated probe lines '+','.join(lines))
-    print('PASS isolated signed identities and temporary database teardown')
+    print('PASS isolated signed identities and temporary database teardown, role baseline restored')
