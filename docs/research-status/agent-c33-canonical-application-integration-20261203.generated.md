@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `485ffea240e54e7d54928f5351942d9a7b2e22e5` |
+| Exact source commit represented by this archive snapshot | `bcf255f3c7e84c8715d1180ba4451ffac90c9d1f` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Diagnose offline Town service startup without exposing private logs |
-| Files changed relative to main | 226 (186 non-docs; 40 docs) |
-| Last source commit | 3 files (1 non-docs; 2 authored docs) |
+| Last source commit title | Serve existing Town Auth schema with disposable service logins and verify restoration |
+| Files changed relative to main | 228 (188 non-docs; 40 docs) |
+| Last source commit | 7 files (4 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md`
+- `scripts/integration/c33-town/README.md`
+- `scripts/integration/c33-town/bootstrap.py`
+- `scripts/integration/c33-town/bootstrap_test.py`
 - `scripts/integration/c33-town/isolated.py`
 
 ## Research-branch change inventory versus main
@@ -73,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 176 more
+- … 178 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
