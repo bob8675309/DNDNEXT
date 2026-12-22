@@ -1,3 +1,13 @@
+## Town recovery and executable work
+
+[Owner receipt](https://github.com/bob8675309/DNDNEXT/blob/40262ab4e43f3e5554893fa42bbdea4bc40eed42/docs/CRAFTING_OWNER_DECISIONS_2026-12-20.md) supersedes the previous recovery hold at 55a60ab2bf7e643e079b64588e8b8fc516afbff9. Owner verified 550/550 files and three installed definitions on isolated read-only PG17.12. Source recovery passed locally. No private source transferred.
+
+[Disposable tools](/scripts/integration/c33-town/README.md) generate two scratch files. TownSheet retired the legacy modal. The shared Craft tab needs both CraftingWorkspace completion callers guarded. The scratch files remove split writes and reported attempt fallback and block completion without a reviewed binding. JSX parsing and original Town and normalization checks passed. No mounted acceptance.
+
+PG17.11 GoTrue/PostgREST signed Admin, GM, DM and player fixture sessions passed concurrent single roll, replay, changed identity, scoped denial, fee drift, payer denial, override audit and same-session permission removal. Fixture schema and RPC removed, disposable containers and volumes gone. Owner rules require server rolls, audited overrides, configured success-only fees and current scoped manager checks. Real permissions, tariff, original dispatcher adaptation, debit, material locks, reservation, collection, late rollback and exact restoration remain open. The settlement driver stopped without a private adapter. Next run clone.py locally and bind the private transaction and signed adapter there. No release, P20A or main change.
+
+## Historical record before owner recovery
+
 # Town atomic craft completion candidate — 2026-12-21
 
 Status: **owner policy approved; exact-source implementation and signed transaction acceptance blocked on private recovery**. This records the smallest safe replacement boundary for `pages/town/[id].js::handleCraftWorkshop`. It does not install or expose private SQL, change Town runtime, apply a database migration, activate P20A, or authorize release.
