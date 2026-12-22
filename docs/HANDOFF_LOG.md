@@ -1548,3 +1548,7 @@ Owner confirmed an isolated writable PG17.12 clone and all three matching defini
 ## Town isolated services and collection candidate
 
 Owner results at 75202ed4 establish empty auth, existing plans, attempts and inventory, one possible fee and currency column each, no collection, receipt, control or signed services. [Isolated workflow and missing local hooks](/scripts/integration/c33-town/README.md). A synthetic PG17.11 network-none test passed GoTrue independent sessions and PostgREST identity, separate from the owner PG17.12 database. Initial empty-schema Auth migration ownership and identity setup failures were resolved in the synthetic fixture. Signed synthetic custody tested missing interaction denial, foreign isolation, reserved row protection, transfer rollback, contention and replay. Controller installation and API exclusions checked. Temporary databases and services removed. No settlement.py execution. Actual tariff and currency semantics, trusted attempts, private executor integration, scoped interaction and fixture hooks still require owner-local review. Next run isolated.py only. Release held.
+
+## Town signed probe startup held
+
+Owner reported STOP lines 98,69 at a2b97745. A service health check expired before sign-in. The service and cause were lost in the original error handling. Retry the updated isolated.py once for a sanitized service, HTTP status and category. Signed identity checks remain required. No settlement acceptance.

@@ -9,6 +9,44 @@ def run_port_free(name,port):
     return not any(line.split()[1].endswith(f":{port:04X}") and line.split()[3]=="0A"
                    for line in rows.splitlines() if len(line.split())>=4)
 
+class StartupFailure(Exception):
+    """Only fixed labels and validated HTTP status codes may leave the lab."""
+
+
+def wait_ready(run, directory, binary, url):
+    label = {'auth':'GoTrue', 'postgrest':'PostgREST'}[binary]
+    status = '000'
+    for _ in range(60):
+        try:
+            status = run('curl','-q','--noproxy','*','-s','--max-time','2',
+                         '-o','/dev/null','-w','%{http_code}',url)
+        except subprocess.CalledProcessError:
+            status = '000'
+        require(re.fullmatch('[0-9]{3}',status))
+        # A protected REST root may refuse anonymous discovery. The signed
+        # identity RPC below still must return the exact subject for each login.
+        if status=='200' or (binary=='postgrest' and status in ('401','403')):
+            return
+        time.sleep(.5)
+    # Classify inside the scratch container. Never return log lines or SQL.
+    category=run('sh','-ec',r"""
+      log="$1.log"
+      if ! test -s "$log"; then echo no-log
+      elif grep -Eqi 'password authentication failed|peer authentication failed|no pg_hba' "$log"; then echo database-auth
+      elif grep -Eqi 'role .*does not exist|not permitted to log in' "$log"; then echo database-role
+      elif grep -Eqi 'must be owner|42501|permission denied for' "$log"; then echo database-permission
+      elif grep -Eqi 'already exists|42P07|42701' "$log"; then echo schema-conflict
+      elif grep -Eqi 'does not exist|42P01|42703' "$log"; then echo schema-missing
+      elif grep -Eqi 'migration' "$log"; then echo migration
+      elif grep -Eqi 'connection refused|could not connect|failed to connect' "$log"; then echo connection
+      elif grep -Eqi 'exec format|not found|permission denied' "$log"; then echo executable
+      else echo unclassified; fi
+    """,'classify',directory+'/'+binary)
+    require(category in ('no-log','database-auth','database-role','database-permission',
+            'schema-conflict','schema-missing','migration','connection','executable','unclassified'))
+    raise StartupFailure(f'{label} HTTP={status} category={category}')
+
+
 @contextmanager
 def services(lab):
     name=lab.container
@@ -59,14 +97,7 @@ def services(lab):
                    f'. ./{binary}.env; echo $$ > {binary}.pid; exec ./{binary} > {binary}.log 2>&1')
             started.append(binary)
             url=lab.auth+'/health' if binary=='auth' else lab.rest+'/'
-            for _ in range(40):
-                try:
-                    run('curl','-q','--noproxy','*','-sf','--max-time','2','-o','/dev/null',url)
-                    break
-                except subprocess.CalledProcessError:
-                    time.sleep(.3)
-            else:
-                raise RuntimeError(binary)
+            wait_ready(run,directory,binary,url)
         yield
     finally:
         lab.db='postgres'
@@ -98,6 +129,8 @@ if __name__=='__main__':
         with services(lab):
             probe(lab)
         require(lab.sql('select count(*) from auth.users')=='0')
+    except StartupFailure as exc:
+        sys.exit(f'STOP {exc} temporary database removed and ports clear')
     except Exception as exc:
         import traceback
         lines=[str(f.lineno) for f in traceback.extract_tb(exc.__traceback__) if f.filename.endswith(('isolated.py','adapter.py'))]
