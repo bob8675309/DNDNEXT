@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `bcf255f3c7e84c8715d1180ba4451ffac90c9d1f` |
+| Exact source commit represented by this archive snapshot | `dd493742c1f3f67aab03e5f3016f5d09b2d76a40` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Serve existing Town Auth schema with disposable service logins and verify restoration |
-| Files changed relative to main | 228 (188 non-docs; 40 docs) |
-| Last source commit | 7 files (4 non-docs; 3 authored docs) |
+| Last source commit title | Support postgres-owned historical Auth tables in isolated Town login tests |
+| Files changed relative to main | 231 (191 non-docs; 40 docs) |
+| Last source commit | 9 files (6 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -22,8 +22,10 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md`
 - `scripts/integration/c33-town/README.md`
 - `scripts/integration/c33-town/bootstrap.py`
-- `scripts/integration/c33-town/bootstrap_test.py`
 - `scripts/integration/c33-town/isolated.py`
+- `scripts/integration/c33-town/normalize.sql`
+- `scripts/integration/c33-town/preflight.sql`
+- `scripts/integration/c33-town/restored_test.py`
 
 ## Research-branch change inventory versus main
 
@@ -77,7 +79,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
 - `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 178 more
+- … 181 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
