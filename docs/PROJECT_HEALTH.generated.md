@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-23T02:52:09Z | agent/eb309-312-assertions (a117400c4442557622d89070fb621fbfebb5be12) | 39b39adfb34ac0aa530f6e2a828fd6256acdc1e8 |
+| 2026-12-23T02:53:09Z | agent/eb309-312-assertions (9625d70be6dc9d211b4778dc3cc4cbae5c7603e3) | 39b39adfb34ac0aa530f6e2a828fd6256acdc1e8 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

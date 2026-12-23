@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/eb309-312-assertions` |
-| Exact source commit represented by this archive snapshot | `a117400c4442557622d89070fb621fbfebb5be12` |
+| Exact source commit represented by this archive snapshot | `9625d70be6dc9d211b4778dc3cc4cbae5c7603e3` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Append dated draft #402 executable receipt |
+| Last source commit title | Connect shared test credit to the historical original PR register |
 | Files changed relative to main | 6 (3 non-docs; 3 docs) |
-| Last source commit | 1 files (0 non-docs; 1 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,6 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 
 ## Research-branch change inventory versus main
