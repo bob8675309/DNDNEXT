@@ -4,12 +4,13 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-23T23:54:45Z | `31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e` | `42e1314d2610ff0e0a1cf226c553dfec33c8c923` | 6 |
+| 2026-12-23T23:56:13Z | `31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e` | `d4296663b66affbc2b1ee2f047de760c3e5ec763` | 7 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
 | PR / title | Exact HEAD | Branch → base | Draft? | GitHub updated UTC |
 |---|---|---|---|---|
+| [#406 — P2-MECH-03 — Shadow shared area membership and saving throws](https://github.com/bob8675309/DNDNEXT/pull/406) | `d4296663b66affbc2b1ee2f047de760c3e5ec763` | `agent/p2-mech-03` → `agent/p2-mech-02` | yes | 2026-12-23T23:55:57Z |
 | [#405 — P2-MECH-02 — Exercise bounded repeat attacks and roll scopes in P1 shadow tests](https://github.com/bob8675309/DNDNEXT/pull/405) | `42e1314d2610ff0e0a1cf226c553dfec33c8c923` | `agent/p2-mech-02` → `main` | yes | 2026-12-23T23:54:20Z |
 | [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `97d1bb430eda3c8f213667a769b81e3f577bdf48` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-15T00:50:59Z |
 | [#345 — C3.3 research: unified secure NPC reader/GM secrets/creator backstory and centered Profile-first UI](https://github.com/bob8675309/DNDNEXT/pull/345) | `4f5f8ff7587aff1a68f21581ad68a4752789f54a` | `feature/c3-3-npc-secure-profile-candidate-20261107` → `main` | yes | 2026-11-09T06:21:50Z |
