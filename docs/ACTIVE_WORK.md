@@ -1,3 +1,18 @@
+## 2026-12-23 UTC — #312 Fire Bolt shadow validation
+
+Executable d5575a68af3bc3eebf514d9b324c75ddf446553d reproduced the approved
+preview tree 783094d78f6bdb79f41eb13b5f38d8810f6ce1c9 on ea05a235. The
+source-original fixture and validator passed 12 level cases and 10 controlled
+attacks, retaining four level and three damage discrepancies. The broader
+seven-route test passed on #312 and failed on main at the held Eldritch Blast
+staging flag assertion. See the [contribution ledger](pr-integration/README.md#p2-fire-bolt-shadow-contribution).
+
+The historical 2026-11-12 register of 45 open drafts preserved through #375
+continues to account for the original #312 contribution.
+
+**Next task** — review the test-only draft and its read-only preservation job.
+Keep the original #312 staging dependencies held. Gameplay acceptance remains separate.
+
 ## Eldritch Blast assertion package pending owner review
 
 From main 39b39adf, preserve the [two shared #309 and #312 test files](pr-integration/README.md#pending-partial-extraction-from-309-and-312)
