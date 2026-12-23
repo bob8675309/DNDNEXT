@@ -5,25 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-02` |
-| Exact source commit represented by this archive snapshot | `1f887b7a17135397a1fb8b9310b12bf09180b991` |
-| Compared with | `1ead819fbd93542e1b72824a0f0adf346b09eb23` (main comparison base) |
-| Last source commit title | Exercise reusable P1 repeat allocation and controlled roll scopes under D7–D9 |
+| Exact source commit represented by this archive snapshot | `42e1314d2610ff0e0a1cf226c553dfec33c8c923` |
+| Compared with | `31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e` (main comparison base) |
+| Last source commit title | Reconcile #405 with merged inventory and reject incompatible cached rolls |
 | Files changed relative to main | 7 (3 non-docs; 4 docs) |
-| Last source commit | 7 files (3 non-docs; 4 authored docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/SPELL_ENGINE_DECISIONS.md`
-- `docs/pr-integration/README.md`
-- `scripts/lib/repeatShadow.mjs`
-- `scripts/validate_repeat_shadow.mjs`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
