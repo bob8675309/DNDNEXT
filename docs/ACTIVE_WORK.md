@@ -8,6 +8,19 @@ register of 45 open drafts through #375. #404 remains independently gated.
 
 Next task — review deterministic traces before extending impact geometry.
 
+## 2026-12-23 UTC — P2-MECH-01 read-only inventory
+
+The [#309 contribution ledger](pr-integration/README.md#p2-mech-01) records
+the 31 families and 39 XPHB examples from canonical checkpoint 44837f8e.
+The original audit passes on its own combat text and reaches the expected
+RED on main at the historical beam preview marker. The independent check
+verifies the 19 adapter keys and keeps the Acid Splash and Fire Bolt gaps
+visible. The 2026-11-12 register of 45 open drafts through #375 remains
+the historical accounting baseline.
+
+Next task — review this draft before a synthetic repeat and roll-scope proof
+across Eldritch Blast and Scorching Ray. Hold activation and original retirement.
+
 ## 2026-12-23 UTC — #312 Fire Bolt shadow validation
 
 Executable d5575a68af3bc3eebf514d9b324c75ddf446553d reproduced the approved

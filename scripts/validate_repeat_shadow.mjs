@@ -68,3 +68,29 @@ const perTarget = {...cold,dice:{...cold.dice,rollScope:"once-per-target"}};
 const separate = controlledRolls([[2,5],[1,3]]);
 assert.deepEqual(allocate(3,input.targets,eligible,false).map(row => separate(perTarget,row)),[7,4,7]);
 console.log("PASS repeat shadow: 20 levels, 8 slots, independent attacks, repeat/distinct allocation, critical, miss, cast/target scopes, Ice Knife convergence and rejection controls");
+
+// Count underlying draws independently of the returned totals.
+const drawIndices = [];
+const watched = new Proxy([[2],[2],[3,4]], {
+  get(faces,key) {
+    if (/^\d+$/.test(String(key))) drawIndices.push(Number(key));
+    return Reflect.get(faces,key);
+  },
+});
+const diceStep = beam.steps.find(step => step.op === "damage");
+const rolls = controlledRolls(watched);
+const first = {target:"A",index:0};
+assert.equal(rolls(diceStep,first),2);
+assert.equal(rolls(diceStep,first),2);
+assert.equal(rolls(diceStep,{target:"A",index:1}),2);
+assert.deepEqual(drawIndices,[0,1]);
+for (const dice of [{...diceStep.dice,sides:8},
+  {...diceStep.dice,quantity:{kind:"fixed",value:2}}]) {
+  assert.throws(() => rolls({...diceStep,dice},first),/Incompatible dice/);
+}
+assert.throws(() => rolls(diceStep,first,2),/Incompatible dice/);
+assert.equal(rolls(diceStep,{target:"A",index:2},2),7);
+assert.deepEqual(drawIndices,[0,1,2]);
+assert.equal(controlledRolls([[9]])(diceStep,first),9);
+assert.equal(rolls(diceStep,first),2);
+console.log("PASS independent draw counts, cast cache isolation and incompatible dice rejection");

@@ -22,11 +22,20 @@ export function controlledRolls(faces) {
     assert.equal(quantity.kind, "fixed");
     assert.ok(Number.isInteger(quantity.value) && quantity.value >= 1 && quantity.value <= 32);
     assert.ok(multiplier === 1 || multiplier === 2);
+    assert.ok(Number.isInteger(sides) && sides >= 2 && sides <= 100);
+    assert.ok(typeof step.rollGroup === "string" && step.rollGroup.length > 0);
     const partition = { "once-per-attack": row.index, "once-per-target": row.target,
       "once-per-cast": "cast" }[rollScope];
-    assert.notEqual(partition, undefined);
+    assert.ok(rollScope === "once-per-attack" ? Number.isInteger(partition) && partition >= 0
+      : typeof partition === "string" && partition.length > 0);
     const key = JSON.stringify([step.rollGroup, rollScope, partition]);
-    if (!cache.has(key)) {
+    const shape = [quantity.value, sides, multiplier];
+    const previous = cache.get(key);
+    if (previous) {
+      assert.deepEqual(shape, previous.shape, "Incompatible dice for cached roll");
+      return previous.total;
+    }
+    {
       assert.ok(cache.size < 256);
       const dice = faces[cache.size];
       assert.equal(dice?.length, quantity.value * multiplier);
@@ -35,9 +44,9 @@ export function controlledRolls(faces) {
         assert.ok(Number.isInteger(face) && face >= 1 && face <= sides);
         total += face;
       }
-      cache.set(key, total);
+      cache.set(key, { shape, total });
+      return total;
     }
-    return cache.get(key);
   };
 }
 

@@ -2,6 +2,29 @@
 
 # DNDNext — Full open-PR preservation catalog
 
+## P2-MECH-01
+
+Pending partial #309 contribution from `a24006624380570bd693a768e97a0c689f1d42b5`.
+The classifier and original audit match #309 blobs dd4bf8c2b67fab7fcfbd19c0e8ea4bd733a8f2a9
+and cbc3fef651fb4581ab4cd107693a0bc34602ceee. CI supplies historical combat
+blob 477ac308ef2753188686b849f4b5a09518a5bd96 as isolated text for the PASS.
+On main 1ead819f the same validator fails at line 94 on the absent beam
+preview marker. The independent coverage validator checks current keys.
+
+[Coverage source](https://github.com/bob8675309/DNDNEXT/blob/44837f8e225d91f1e0e58baaf935f4fc69cedf68/docs/research/SPELL_MECHANICS_COVERAGE_2026-12-23.md)
+(blob 5d5ea9b8d6f33eebba98ee5f378fdb0108685b8d) supplies the 31 families
+and 39 distinguishing mappings in scripts/data/spell_mechanics_coverage.json.
+R denotes reviewed adapter evidence, S a synthetic shape, H historical or held
+research and G a gap. Common targeting and authority obligations apply across
+the cohort. Publication and execution require separate approval. Acid Splash
+keeps the historical selected-target label alongside M03 point-sphere coverage.
+Fire Bolt retains four level and three damage discrepancies.
+
+Next exercise independent attack rolls, ordered repeated targets and distinct
+scaling sources using existing P1 repeat shapes. Follow with Ice Knife hit
+and miss secondary geometry. Keep the full catalogue, trusted executor,
+publication registry, Creator and #312 staging gates open.
+
 ## P2 Fire Bolt shadow contribution
 
 Pending source-exact test-only extraction from #312 at 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254.
