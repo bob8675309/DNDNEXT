@@ -1,0 +1,588 @@
+{
+  "source": "44837f8e225d91f1e0e58baaf935f4fc69cedf68:docs/research/SPELL_MECHANICS_COVERAGE_2026-12-23.md",
+  "executable": false,
+  "mechanics": [
+    {
+      "id": "M01",
+      "family": "Target identity and selection: creature/self/object/point; eligible/friendly/chosen; count/repeated vs distinct",
+      "evidence": "R/S; object shape only S; held distinct multiattack H",
+      "gap": "Source/participant/hidden eligibility, exact cardinality; no truncation of eligible area members"
+    },
+    {
+      "id": "M02",
+      "family": "Range, LOS, cover and origin; caster/selected point/impact",
+      "evidence": "R/S, hybrid H",
+      "gap": "Authoritative hex targeting; distinct attack AC / Dex save / ignore-cover semantics, legal object and close-quarters handling"
+    },
+    {
+      "id": "M03",
+      "family": "Point sphere, all eligible targets",
+      "evidence": "R/S; Fireball S/H",
+      "gap": "Geometry membership + independent saves, hidden result masking; not limited selectable targets"
+    },
+    {
+      "id": "M04",
+      "family": "Caster emanation, chosen targets",
+      "evidence": "R/S",
+      "gap": "Selection vs automatic inclusion, origin and eligible member validation"
+    },
+    {
+      "id": "M05",
+      "family": "Directional cone/line",
+      "evidence": "R/S",
+      "gap": "Direction and distance/width, exact server-derived set, shared damage/half save"
+    },
+    {
+      "id": "M06",
+      "family": "Ranged/melee spell attacks, attack bonus, crit, cover, advantage/disadvantage",
+      "evidence": "R/S",
+      "gap": "Use existing roll authority; controlled d20 and legal target checks; nearby-hostile limitations remain explicit"
+    },
+    {
+      "id": "M07",
+      "family": "Saving throw: ability, DC, independent target outcomes, cover/advantage",
+      "evidence": "R/S",
+      "gap": "Six-ability support independently established; save profile and consumed modifiers; no duplicate calculation"
+    },
+    {
+      "id": "M08",
+      "family": "Auto-hit / allocated projectiles (no attack roll)",
+      "evidence": "R/S; reaction gap",
+      "gap": "Exact allocation, repeated targets, resource spend and Shield interruption gate before full automation"
+    },
+    {
+      "id": "M09",
+      "family": "Bounded repeat: independent attacks/dice, repeated/distinct targets",
+      "evidence": "S/H; #402 synthetic",
+      "gap": "One repeat contract, per-attack RNG/mitigation and sequential HP/temp HP; character vs slot count; no duplicate spend"
+    },
+    {
+      "id": "M10",
+      "family": "Branch and sequence: onHit/onMiss/save success/fail; secondary area",
+      "evidence": "R/S, Ice Knife shape S/H",
+      "gap": "Branch join, hit-or-miss explosion, per-target results, no duplicate execution"
+    },
+    {
+      "id": "M11",
+      "family": "Typed damage and mitigation: dice, bonus, full/half/zero, critical, resistance/immunity/vulnerability/flat reduction/temp HP",
+      "evidence": "R/S",
+      "gap": "Existing damage and equipped mitigation authority; ordering/floor/overkill/zero HP; never implement rival damage engine"
+    },
+    {
+      "id": "M12",
+      "family": "Roll scope/group: once per cast, target, attack, projectile",
+      "evidence": "R/S, H repeat",
+      "gap": "Actual cache, independent saves, shared cast rolls, compatible shape, no reroll on replay"
+    },
+    {
+      "id": "M13",
+      "family": "Healing; target HP bounds, casting modifier, healing lock, damage-derived heal",
+      "evidence": "R/S; mass and linked heal H/G",
+      "gap": "Actual healing helper and anti-heal gate; healing modifier and mass/linked behavior absent from P1 examples"
+    },
+    {
+      "id": "M14",
+      "family": "Temporary HP grant/replacement (not healing)",
+      "evidence": "R; G in P1",
+      "gap": "Existing temp HP authority, replacement choice and upcast; separate typed operation"
+    },
+    {
+      "id": "M15",
+      "family": "Scaling: fixed, total character level tiers, slot upcast, source/class-specific feature",
+      "evidence": "R/S/H; Fire Bolt discrepancy",
+      "gap": "Distinguish character/class/slot, cap counts, spell-specific invocation entitlement, never copy legacy bug"
+    },
+    {
+      "id": "M16",
+      "family": "Conditional dice type/count and damage type selection",
+      "evidence": "R wounded check; H/G chosen damage, conditional leaps/exploding dice",
+      "gap": "Server predicate allowlist and bounded extra rolls, not arbitrary user expressions; no inferred feature modifiers"
+    },
+    {
+      "id": "M17",
+      "family": "Apply/remove named condition with source, immunity, stacking and expiry",
+      "evidence": "R shared condition infrastructure; G recipe nodes",
+      "gap": "Review actual mechanical condition consumers, apply/refresh/remove semantics, immunity and no mode bypass"
+    },
+    {
+      "id": "M18",
+      "family": "Timed movement modifier (speed)",
+      "evidence": "R; G in P1",
+      "gap": "Source next turn start, effective speed, stacking/cleanup and revalidation of movement"
+    },
+    {
+      "id": "M19",
+      "family": "Timed action/reaction restriction",
+      "evidence": "R suppression; G general reaction windows",
+      "gap": "Opportunity attacks only until target turn start; other reactions not disabled; event continuation"
+    },
+    {
+      "id": "M20",
+      "family": "Timed healing denial",
+      "evidence": "R; G",
+      "gap": "Source next turn end; every healing path including 0 HP, expiry and restore"
+    },
+    {
+      "id": "M21",
+      "family": "One-shot roll modification and consumption",
+      "evidence": "R; G recipe",
+      "gap": "Ally/source scope; next qualifying roll only; advantage/disadvantage cancellation; distinct source/target expiry; save die penalty"
+    },
+    {
+      "id": "M22",
+      "family": "Forced movement, teleport, grapple and position validation",
+      "evidence": "H/G spell composition; existing tactical position authority",
+      "gap": "Occupancy, distance/destination, size/legal movement and triggers; do not change map runtime in audit"
+    },
+    {
+      "id": "M23",
+      "family": "Light/reveal/visibility and environmental effects",
+      "evidence": "H/G",
+      "gap": "Visibility and hidden-information filter, qualifying target, duration; ignition/objects require explicit review"
+    },
+    {
+      "id": "M24",
+      "family": "Later-turn trigger/delayed damage and conditional repeat",
+      "evidence": "H/G; timed hooks R",
+      "gap": "Turn-event source/target, miss rider, later action cost, bounded persistent work"
+    },
+    {
+      "id": "M25",
+      "family": "Concentration/duration/lifecycle (start, maintain, break, expire, source removal)",
+      "evidence": "H/G; existing timed state R",
+      "gap": "Lifecycle and concentration authority incl. interruption, cleanup, recipe revision pinned; not a P1 operation"
+    },
+    {
+      "id": "M26",
+      "family": "Persistent entity/zone/modes, summons, repeated actions",
+      "evidence": "H/G",
+      "gap": "Legal subsequent actions, ownership, spawn/cleanup, mode selection, ongoing events"
+    },
+    {
+      "id": "M27",
+      "family": "Chain/rebound target eligibility, bounded extra dice",
+      "evidence": "H/G",
+      "gap": "Trigger condition, repeat cap, distance and target exclusions; no unbounded RNG"
+    },
+    {
+      "id": "M28",
+      "family": "Source-qualified assignment, known/prepared, grant and feature filters",
+      "evidence": "C/R/H",
+      "gap": "Admin/GM/delegated authority and current availability; distinguish levels, source and entitlement; held #312 profile v1/v2"
+    },
+    {
+      "id": "M29",
+      "family": "Action/bonus/reaction, slot/charge, resource bridge",
+      "evidence": "C/R/S limited cost shape/H",
+      "gap": "Server validates turn, slot pool and one slotted-spell rule, persistent ledger, no client resource spending"
+    },
+    {
+      "id": "M30",
+      "family": "Atomic transaction, request identity/replay, locking, log/version/independent readback",
+      "evidence": "C/R/H",
+      "gap": "Same-token revocation, stale turn, cross-command contention, fail-closed replay, late-failure rollback, shared encounter-first lock contract and exact teardown"
+    },
+    {
+      "id": "M31",
+      "family": "Legal-action discovery, presentation/visibility, versioning/review",
+      "evidence": "C/R limited controls; S fingerprint; H/G",
+      "gap": "Server-issued legal options, current authorization and feature flags; immutable published recipe ID + campaign overlay; no arbitrary SQL/JS, no AI rules authority"
+    }
+  ],
+  "spells": [
+    {
+      "key": "acid-splash|XPHB",
+      "mechanics": [
+        "M03",
+        "M07",
+        "M11",
+        "M12",
+        "M15"
+      ],
+      "evidence": "R/S/H; incorrect #309 limited-number tag preserved"
+    },
+    {
+      "key": "bigbys-hand|XPHB",
+      "mechanics": [
+        "M06",
+        "M07",
+        "M22",
+        "M25",
+        "M26"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "burning-hands|XPHB",
+      "mechanics": [
+        "M05",
+        "M07",
+        "M10",
+        "M11",
+        "M12",
+        "M15"
+      ],
+      "evidence": "R/S"
+    },
+    {
+      "key": "chill-touch|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M20"
+      ],
+      "evidence": "R"
+    },
+    {
+      "key": "chromatic-orb|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M16",
+        "M27"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "cure-wounds|XPHB",
+      "mechanics": [
+        "M13",
+        "M15",
+        "M29"
+      ],
+      "evidence": "R"
+    },
+    {
+      "key": "eldritch-blast|XPHB",
+      "mechanics": [
+        "M06",
+        "M09",
+        "M11",
+        "M12",
+        "M15",
+        "M28"
+      ],
+      "evidence": "S/H; held staged candidate, #402 synthetic only"
+    },
+    {
+      "key": "false-life|XPHB",
+      "mechanics": [
+        "M14",
+        "M15"
+      ],
+      "evidence": "R"
+    },
+    {
+      "key": "fire-bolt|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M12",
+        "M15"
+      ],
+      "evidence": "R/S; #403 controlled shadow and known class-level discrepancies"
+    },
+    {
+      "key": "fireball|XPHB",
+      "mechanics": [
+        "M03",
+        "M07",
+        "M10",
+        "M11",
+        "M12",
+        "M15"
+      ],
+      "evidence": "S/H; catalog area metadata null; P1 fixed dice shape incomplete"
+    },
+    {
+      "key": "flame-blade|XPHB",
+      "mechanics": [
+        "M06",
+        "M24",
+        "M25"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "grasping-vine|XPHB",
+      "mechanics": [
+        "M17",
+        "M22",
+        "M24",
+        "M25",
+        "M26"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "guiding-bolt|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M21"
+      ],
+      "evidence": "R"
+    },
+    {
+      "key": "healing-word|XPHB",
+      "mechanics": [
+        "M13",
+        "M15",
+        "M29"
+      ],
+      "evidence": "R/S (P1 omits casting modifier)"
+    },
+    {
+      "key": "ice-knife|XPHB",
+      "mechanics": [
+        "M03",
+        "M06",
+        "M07",
+        "M10",
+        "M11",
+        "M12"
+      ],
+      "evidence": "S/H; explosion hit or miss"
+    },
+    {
+      "key": "inflict-wounds|XPHB",
+      "mechanics": [
+        "M07",
+        "M10",
+        "M11",
+        "M15"
+      ],
+      "evidence": "R; touch/save half/upcast"
+    },
+    {
+      "key": "lightning-bolt|XPHB",
+      "mechanics": [
+        "M05",
+        "M07",
+        "M10",
+        "M11",
+        "M12",
+        "M15"
+      ],
+      "evidence": "R/S"
+    },
+    {
+      "key": "magic-missile|XPHB",
+      "mechanics": [
+        "M08",
+        "M09",
+        "M11",
+        "M12",
+        "M15",
+        "M19"
+      ],
+      "evidence": "R/S; Shield GM-assisted"
+    },
+    {
+      "key": "mass-healing-word|XPHB",
+      "mechanics": [
+        "M01",
+        "M13",
+        "M15",
+        "M29"
+      ],
+      "evidence": "H; target/action/cost parity needed"
+    },
+    {
+      "key": "melfs-acid-arrow|XPHB",
+      "mechanics": [
+        "M06",
+        "M10",
+        "M11",
+        "M24"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "mind-sliver|XPHB",
+      "mechanics": [
+        "M07",
+        "M11",
+        "M21"
+      ],
+      "evidence": "R"
+    },
+    {
+      "key": "mordenkainens-sword|XPHB",
+      "mechanics": [
+        "M06",
+        "M24",
+        "M25",
+        "M26"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "poison-spray|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M15"
+      ],
+      "evidence": "R; ordinary attack in historical list"
+    },
+    {
+      "key": "produce-flame|XPHB",
+      "mechanics": [
+        "M06",
+        "M23",
+        "M24",
+        "M29"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "ray-of-frost|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M18"
+      ],
+      "evidence": "R"
+    },
+    {
+      "key": "ray-of-sickness|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M17"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "sacred-flame|XPHB",
+      "mechanics": [
+        "M07",
+        "M10",
+        "M11",
+        "M12",
+        "M15"
+      ],
+      "evidence": "R/S; cover exception"
+    },
+    {
+      "key": "scorching-ray|XPHB",
+      "mechanics": [
+        "M06",
+        "M09",
+        "M11",
+        "M12",
+        "M15"
+      ],
+      "evidence": "S/H; slot-scaled, no inherited Warlock modifier"
+    },
+    {
+      "key": "shocking-grasp|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M19"
+      ],
+      "evidence": "R; opportunity attack suppression, not blanket reaction denial"
+    },
+    {
+      "key": "sorcerous-burst|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M16",
+        "M27"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "spiritual-weapon|XPHB",
+      "mechanics": [
+        "M06",
+        "M24",
+        "M25",
+        "M26"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "starry-wisp|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M23"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "steel-wind-strike|XPHB",
+      "mechanics": [
+        "M06",
+        "M09",
+        "M11",
+        "M22"
+      ],
+      "evidence": "H; distinct targets and teleport"
+    },
+    {
+      "key": "thorn-whip|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M22"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "toll-the-dead|XPHB",
+      "mechanics": [
+        "M07",
+        "M11",
+        "M15",
+        "M16"
+      ],
+      "evidence": "R; wounded predicate"
+    },
+    {
+      "key": "vampiric-touch|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M13",
+        "M24",
+        "M25"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "vicious-mockery|XPHB",
+      "mechanics": [
+        "M07",
+        "M11",
+        "M21"
+      ],
+      "evidence": "R; hearing rule GM-assisted"
+    },
+    {
+      "key": "witch-bolt|XPHB",
+      "mechanics": [
+        "M06",
+        "M11",
+        "M24",
+        "M25"
+      ],
+      "evidence": "H"
+    },
+    {
+      "key": "word-of-radiance|XPHB",
+      "mechanics": [
+        "M04",
+        "M07",
+        "M11",
+        "M12",
+        "M15"
+      ],
+      "evidence": "R/S"
+    }
+  ]
+}
