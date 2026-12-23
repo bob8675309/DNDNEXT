@@ -5,22 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a588c249cf75f88d0dc8008e27397ca1ddba0204` |
-| Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Record supervised Qwen scope and isolate shared #309/#312 assertion package |
-| Files changed relative to main | 240 (200 non-docs; 40 docs) |
-| Last source commit | 4 files (0 non-docs; 4 authored docs) |
+| Exact source commit represented by this archive snapshot | `ec0d4136e24329837800be5a575082e88cfe4082` |
+| Compared with | `ea05a2353372c152ab410193c4d5eb83ed904ec3` (main comparison base) |
+| Last source commit title | Reconcile main after #402 and record isolated #312 shadow results |
+| Files changed relative to main | 241 (200 non-docs; 41 docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
-- `docs/research/C33_PRE_MAIN_345_379.md`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
@@ -58,6 +55,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
 - `docs/archive/2026-12-10__MAIN_ACTIVE_WORK_BEFORE_C33_RECONCILIATION.md`
+- `docs/pr-integration/README.md`
 - `docs/research/AGENT_DELIVERY_RESET_2026-12-14.md`
 - `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
 - `docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md`
@@ -73,8 +71,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
-- `docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md`
-- … 190 more
+- … 191 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
