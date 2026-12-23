@@ -1,3 +1,20 @@
+## Eldritch Blast assertion package pending owner review
+
+From main 39b39adf, preserve the [two shared #309 and #312 test files](pr-integration/README.md#pending-partial-extraction-from-309-and-312)
+identified at canonical checkpoint a588c249. Run
+`node scripts/validate_eldritch_blast_signed_in_assertions.mjs` in the existing
+read-only preservation workflow. Synthetic records exercise repeated targets,
+temporary HP, Action, version, log identity, replay and corrupted results.
+No signed cast, gameplay change, database access or activation is included.
+
+For scope accounting, #309 and #312 belong to the 20 original drafts in the
+2026-11-12 register of 45 open drafts preserved through #375. These historical
+counts predate this extraction. Credit the shared pair once and retain both
+original head inventories for the remaining work.
+
+**One next task** — review the draft diff and preservation job with the owner.
+Keep both originals open. Reverting the test package requires no data changes.
+
 > **2026-12-20 Central — draft #401, dormant application only.** The 12 application files at 4092a4b41b0d049a50826a7a4d5044a3f83246ae are unchanged from [signed review](https://github.com/bob8675309/DNDNEXT/actions/runs/50715047037). Original G2, Story and shared regression inputs are isolated from the signed successor reader. Default /npcs editing passed locally with synthetic transport. Exact-head CI pending. No production activation or database change.
 >
 > **One next task** — verify the final #401 checks and retain the draft for owner approval. Do not merge or activate.

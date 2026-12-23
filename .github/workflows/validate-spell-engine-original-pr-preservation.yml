@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/eldritchBlastSignedInAssertions.mjs'
+      - 'scripts/validate_eldritch_blast_signed_in_assertions.mjs'
       - '.github/workflows/validate-spell-engine-original-pr-preservation.yml'
       - 'docs/audits/SPELL_ENGINE_AND_ORIGINAL_PR_NO_LOST_WORK_AUDIT_2026-11-12.md'
       - 'docs/audits/SPELL_ENGINE_PR309_PR312_EXACT_SOURCE_MANIFEST_2026-11-12.json'
@@ -35,3 +37,5 @@ jobs:
         run: |
           node scripts/validate_tactical_spell_preservation.mjs
           node scripts/test_tactical_spell_preservation.mjs
+      - name: Verify synthetic Eldritch Blast settlement and replay assertions
+        run: node scripts/validate_eldritch_blast_signed_in_assertions.mjs

@@ -679,3 +679,30 @@ agent/c33-dormant-profile-story-forge is based directly on 8e10a92d4969a2352421e
 With owner authorization the three workflows now check successor bytes and supply only the old pinned inputs in detached control worktrees. All original tests and assertions remain. The actual checkout separately runs the original signed reader fixture and scripts/browser/verify_c33_default_npc.mjs. Chromium exercised default NPC selection, role edit, separate secret dispatch and Sheet save with synthetic transport. Signed authorization and browser controls are separate evidence. Final SHA and CI pending. No changes to application blobs, production configuration, SQL, protected gameplay, agents or paid use. No merge or closure.
 
 **One next task** — verify the final #401 checks and retain the draft for owner approval. Do not merge or activate.
+
+## Eldritch Blast assertion package pending owner review
+
+From main 39b39adf, preserve the [two shared #309 and #312 test files](pr-integration/README.md#pending-partial-extraction-from-309-and-312)
+identified at canonical checkpoint a588c249. Run
+`node scripts/validate_eldritch_blast_signed_in_assertions.mjs` in the existing
+read-only preservation workflow. Synthetic records exercise repeated targets,
+temporary HP, Action, version, log identity, replay and corrupted results.
+No signed cast, gameplay change, database access or activation is included.
+
+**One next task** — review the draft diff and preservation job with the owner.
+Keep both originals open. Reverting the test package requires no data changes.
+
+## 2026-12-23 UTC — Draft #402 source receipt
+
+Executable f45136aaf1f6e1c8bdef1c1005cb2e0d7897a9d3 passed the standalone
+synthetic validator, P1 gates, original preservation audit, tactical controls
+and mutation tests locally. The initial handoff lacked a dated heading.
+This receipt corrects that omission without changing executable inputs.
+Next task — check final CI logs and submit the six paths for owner review.
+
+## 2026-12-23 UTC — #402 scope accounting
+
+The optional local register check requires the historical inventory context
+at the top of ACTIVE_WORK. Main had it below the checked range. Restored the
+reference without changing the register, validator or any test inputs.
+Next action — verify the final draft checks before owner review.
