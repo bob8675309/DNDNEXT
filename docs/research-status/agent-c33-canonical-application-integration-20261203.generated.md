@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5636744726f8a8fad3e3d40c247af6c0f1d57ddc` |
+| Exact source commit represented by this archive snapshot | `48795e6ae1f6817300cc461f1494798cb4834878` |
 | Compared with | `1ead819fbd93542e1b72824a0f0adf346b09eb23` (main comparison base) |
-| Last source commit title | Record owner-approved modular creators, ruleset configuration and legacy policy |
+| Last source commit title | Record #404 readiness and #405 bounded shadow acceptance under D7–D9 |
 | Files changed relative to main | 243 (200 non-docs; 43 docs) |
-| Last source commit | 1 files (0 non-docs; 1 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,7 +17,9 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/SPELL_ENGINE_DECISIONS.md`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 
