@@ -2,6 +2,9 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/repeatShadow.mjs'
+      - 'scripts/validate_repeat_shadow.mjs'
+      - 'docs/SPELL_ENGINE_DECISIONS.md'
       - 'scripts/fixtures/fire_bolt_p2_shadow_cases.mjs'
       - 'scripts/validate_spell_recipe_p2_fire_bolt_shadow.mjs'
       - 'scripts/fixtures/spell_recipe_p1_examples.mjs'
@@ -49,3 +52,5 @@ jobs:
         run: node scripts/validate_eldritch_blast_signed_in_assertions.mjs
       - name: Preserve original P2 Fire Bolt shadow discrepancies
         run: node scripts/validate_spell_recipe_p2_fire_bolt_shadow.mjs
+      - name: Verify bounded repeat allocation and controlled roll scopes
+        run: node scripts/validate_repeat_shadow.mjs

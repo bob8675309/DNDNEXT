@@ -10,6 +10,27 @@ On main, the validator passed 12 level cases and 10 controlled attacks and retai
 The original broader validator, blob 118b80aa27e1d1fb8a94f99a8a0bfdddda5d93b3, passed on #312. It failed on main at the missing Eldritch Blast staging flag. The held RPC route and atomic and bridge SQL remain separate dependencies.
 The Fire Bolt check reads the existing combat and SQL sources as text and uses the existing P1 modules and examples. Signed casting remains a separate gate.
 
+## P2-MECH-02
+
+Independent main-based research using the existing P1 recipes and preflight.
+Owner D7–D9 come directly from 5636744726f8a8fad3e3d40c247af6c0f1d57ddc.
+Legacy and Future Tech default off and Homebrew defaults on. Content
+eligibility, acquired-content transitions and casting remain server concerns.
+The shadow accepts XPHB 2024 examples and supplied synthetic eligibility.
+
+Run `node scripts/validate_repeat_shadow.mjs`. Local results cover all 20
+character levels for Eldritch Blast and slots 2–9 for Scorching Ray. D&D
+scaling and hit resolution consume reusable ordered allocations and per-cast
+roll caches. The same target can receive independent attacks. Controlled
+faces cover miss, hit and critical branches. Steel Wind Strike coverage ends
+at distinct allocation. Ice Knife checks both paths reach impact and uses
+shared cold dice for preselected failed saves. A synthetic variant exercises
+per-target caching. Geometry, movement and signed execution remain open.
+
+Preserve #309 and #312 original source and #404's separate inventory review.
+Next prove shared area membership and independent saves with Ice Knife and
+Acid Splash, including the historical selected-target discrepancy.
+
 ## Pending partial extraction from #309 and #312
 
 Both heads carry the same two mode 100644 files. Count each contribution once.

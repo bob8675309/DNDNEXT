@@ -1,3 +1,13 @@
+## 2026-12-23 UTC — P2-MECH-02 repeat and roll scopes
+
+The [repeat shadow](pr-integration/README.md#p2-mech-02) passed locally for
+20 character levels and eight slot levels. D7 gives 2024 definitions priority,
+D8 separates ruleset selection from content eligibility and D9 shares mechanics
+across creators and combat. Original scope accounting follows the 2026-11-12
+register of 45 open drafts through #375. #404 remains independently gated.
+
+Next task — review deterministic traces before extending impact geometry.
+
 ## 2026-12-23 UTC — #312 Fire Bolt shadow validation
 
 Executable d5575a68af3bc3eebf514d9b324c75ddf446553d reproduced the approved
