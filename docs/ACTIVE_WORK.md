@@ -1,3 +1,11 @@
+## 2026-12-23 UTC — Composable spell mechanics inventory (P2-MECH-01)
+
+Owner reaffirmed the October 31 mechanics-first Spell & Effect Creator direction: one reusable primitive per behavior, not a new bespoke adapter per spell. Main `1ead819fbd93542e1b72824a0f0adf346b09eb23` and original #309/#312 heads verified unchanged. [Coverage baseline](research/SPELL_MECHANICS_COVERAGE_2026-12-23.md) maps 39 distinct XPHB examples to 31 reusable mechanic families; not a complete 391-spell or executable-coverage claim. The 2026-11-12 historical inventory of 45 drafts through #375 remains preserved.
+
+Four main source-only validators passed (P1 schema, P1 preflight, #402 EB assertions, #403 Fire Bolt shadow); the two original #309/#312 research validators passed on their exact historical source inputs and reproduced expected REDs on main at the absent historic EB preview marker and staging flag. No SQL, DB, signed cast or browser ran. Structural inventory check passed 31 IDs/39 entries/no dangling references.
+
+**Next task — P2-MECH-01:** prepare the independently reviewable read-only classifier/coverage package described in the baseline. Preserve original tests and Acid Splash/multiclass discrepancy evidence; use a current-main successor that cannot grant cast authority. Keep the 16-file dormant EB candidate as repeat-mechanic reference, signed acceptance pending; no combat mount, SQL or activation. #345/#379 privacy/inventory/Town dependencies unchanged; #325 last/OFF. No main merge or original retirement.
+
 ## 2026-12-23 UTC — #403 landed and Eldritch Blast staging review
 
 GitHub merged #403 at 18:44:53 UTC as
