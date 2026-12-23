@@ -33,6 +33,18 @@ On main, the validator passed 12 level cases and 10 controlled attacks and retai
 The original broader validator, blob 118b80aa27e1d1fb8a94f99a8a0bfdddda5d93b3, passed on #312. It failed on main at the missing Eldritch Blast staging flag. The held RPC route and atomic and bridge SQL remain separate dependencies.
 The Fire Bolt check reads the existing combat and SQL sources as text and uses the existing P1 modules and examples. Signed casting remains a separate gate.
 
+## P2-MECH-03
+
+Dependent on the reconciled #405 roll cache and ordered trace foundation.
+D7–D9 guide the shared primitives and D&D 2024 save policy. The existing hex
+distance and feet conversion derive point or impact membership. The harness
+accepts synthetic eligibility and effective save bonuses. It covers full or
+zero damage for Acid Splash and Ice Knife, and half rounded down for the
+existing Fireball recipe using the same raw dice across save outcomes.
+Ice Knife receives the attack outcome as input and checks both branches
+converge at impact. The historical selected-target discrepancy and live
+authority, cover calculation and signed parity retain their separate gates.
+
 ## P2-MECH-02
 
 Independent main-based research using the existing P1 recipes and preflight.
