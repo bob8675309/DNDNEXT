@@ -1,6 +1,15 @@
 # DNDNext — Spell Engine Owner Decisions and Non-Negotiable Contracts
 _Last confirmed by campaign owner: 2026-10-31. These are product decisions, not evidence that implementation exists._
 
+## Owner reaffirmation and expansion — 2026-12-23 (authoritative clarification)
+
+These decisions supplement D1–D6 and supersede conflicting older wording. They are product direction, not implementation or release authorization.
+
+- **D7 — Edition precedence and content eligibility:** Within the D&D 2024 ruleset, the 2024 definition is authoritative whenever available. Preserve superseded 2014 definitions and historical tests as evidence, never as competing executable defaults. Older official content without a 2024 replacement may be explicitly labeled Legacy. DM-controlled campaign content permissions: Legacy OFF by default, Future Tech OFF by default, Homebrew ON by default. Enforce eligibility server-side across selection and gameplay; preserve provenance and do not silently delete acquired content when a toggle changes. Existing content transition behavior requires separate review.
+- **D8 — Campaign configuration:** Separate versioned ruleset selection and house-rule overlays from content eligibility. Long-term support D&D-based, Pathfinder and original/custom systems, with reusable world/content templates and independent campaign instances. D&D 2024 remains the initial reference implementation. No immediate alternate-ruleset implementation or rewrite.
+- **D9 — Modular creation and execution:** Continue the existing modular architecture toward Spell & Effect Creator, Item Creator and authoritative Combat Engine, followed by abilities, feats, species, classes and creatures. Share typed geometry, targeting, rolls, damage/healing, conditions, modifiers, triggers, duration, resources and lifecycle primitives across creators and engines. Separate mechanical operations from ruleset-specific resolution policies (action economy, proficiency, success degrees, mitigation, scaling and resource rules). Reuse existing authority; do not create parallel executors or a bespoke RPC per spell. Preserve 19 tactical adapters as golden references until individually proven parity. Spell-first remains the initial integration focus; tracks may overlap where dependencies justify it. Manual authoring remains available; optional AI is later and subject to the same validation and authority.
+- **Delivery discipline:** Preserve original PR contributions and current functionality. Continue P2 mechanics-first work, then P3 hybrid/lifecycle and P4 guarded execution, toward P5 visual authoring. Avoid speculative abstractions, broad refactors and repeated research. All automated agents remain paused; conserve usage with bounded consolidated assignments. No production SQL, gameplay activation, protected map changes or main merge without explicit authorization.
+
 ## Approval record — six questions answered
 
 The owner explicitly accepted the proposed composable spell architecture and answered all six pre-pivot questions. Do **not** ask these again in a new chat unless proposing a material change or the owner reverses a decision.
