@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-23T18:06:47Z | agent/p2-fire-bolt-shadow (34bb2eb222a33573d52b6f60efc71ba615825e43) | ea05a2353372c152ab410193c4d5eb83ed904ec3 |
+| 2026-12-23T18:49:49Z | agent/c33-canonical-application-integration-20261203 (6914ca41846903dfb3d9eb70830c28b4642fee18) | 1ead819fbd93542e1b72824a0f0adf346b09eb23 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

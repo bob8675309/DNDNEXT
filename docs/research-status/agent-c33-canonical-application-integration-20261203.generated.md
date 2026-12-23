@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `ec0d4136e24329837800be5a575082e88cfe4082` |
-| Compared with | `ea05a2353372c152ab410193c4d5eb83ed904ec3` (main comparison base) |
-| Last source commit title | Reconcile main after #402 and record isolated #312 shadow results |
+| Exact source commit represented by this archive snapshot | `6914ca41846903dfb3d9eb70830c28b4642fee18` |
+| Compared with | `1ead819fbd93542e1b72824a0f0adf346b09eb23` (main comparison base) |
+| Last source commit title | Reconcile #403 and record dormant Eldritch Blast integration boundary |
 | Files changed relative to main | 241 (200 non-docs; 41 docs) |
 | Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
