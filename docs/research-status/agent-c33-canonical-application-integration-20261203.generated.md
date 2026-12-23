@@ -5,21 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `48795e6ae1f6817300cc461f1494798cb4834878` |
-| Compared with | `1ead819fbd93542e1b72824a0f0adf346b09eb23` (main comparison base) |
-| Last source commit title | Record #404 readiness and #405 bounded shadow acceptance under D7–D9 |
+| Exact source commit represented by this archive snapshot | `501483e08ed9bb6bbcaad5d13c96b67f6b2bda33` |
+| Compared with | `31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e` (main comparison base) |
+| Last source commit title | Reconcile #404 and record repeat cache and area shadow review gates |
 | Files changed relative to main | 243 (200 non-docs; 43 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
