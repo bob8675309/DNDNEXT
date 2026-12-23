@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `44837f8e225d91f1e0e58baaf935f4fc69cedf68` |
+| Exact source commit represented by this archive snapshot | `5636744726f8a8fad3e3d40c247af6c0f1d57ddc` |
 | Compared with | `1ead819fbd93542e1b72824a0f0adf346b09eb23` (main comparison base) |
-| Last source commit title | Document mechanics-first spell recipe coverage and next bounded contribution |
-| Files changed relative to main | 242 (200 non-docs; 42 docs) |
-| Last source commit | 4 files (0 non-docs; 4 authored docs) |
+| Last source commit title | Record owner-approved modular creators, ruleset configuration and legacy policy |
+| Files changed relative to main | 243 (200 non-docs; 43 docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
-- `docs/research/SPELL_MECHANICS_COVERAGE_2026-12-23.md`
+- `docs/SPELL_ENGINE_DECISIONS.md`
 
 ## Research-branch change inventory versus main
 
@@ -57,6 +54,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/HANDOFF_LOG.md`
 - `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
+- `docs/SPELL_ENGINE_DECISIONS.md`
 - `docs/archive/2026-12-10__MAIN_ACTIVE_WORK_BEFORE_C33_RECONCILIATION.md`
 - `docs/pr-integration/README.md`
 - `docs/research/AGENT_DELIVERY_RESET_2026-12-14.md`
@@ -73,8 +71,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
-- `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
-- … 192 more
+- … 193 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
