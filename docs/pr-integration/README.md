@@ -32,6 +32,81 @@ signed reads, concurrent casting, damage resolution and rollback remain separate
 gates. Hold #309 planner and executor integration and #312 P2 shadow work,
 delegated control and encounter permissions. Neither draft is retired.
 
+## P2 Fire Bolt shadow contribution
+
+Landed in [#403](https://github.com/bob8675309/DNDNEXT/pull/403) at 1ead819fbd93542e1b72824a0f0adf346b09eb23. This source-exact test-only extraction from #312 at 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254.
+The fixture blob is 001ade5cab8248c5c63aac58371d17ada1096116 and the validator blob is 16e1c9344f61823dadf73164f4aca67a07f670f9.
+On main, the validator passed 12 level cases and 10 controlled attacks and retained four level and three attack damage divergences.
+The original broader validator, blob 118b80aa27e1d1fb8a94f99a8a0bfdddda5d93b3, passed on #312. It failed on main at the missing Eldritch Blast staging flag. The held RPC route and atomic and bridge SQL remain separate dependencies.
+The Fire Bolt check reads the existing combat and SQL sources as text and uses the existing P1 modules and examples. Signed casting remains a separate gate.
+
+## Eldritch Blast dormant preview
+
+Base is main `1ead819fbd93542e1b72824a0f0adf346b09eb23`. The 16-file,
+source-exact preview yields tree `3a21448c67e2ad47658b0544b7f7815fdf45efde`.
+Each blob is identical at #309 `a24006624380570bd693a768e97a0c689f1d42b5`
+and #312 `26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254`. The preview adds no
+combat-page import. Candidate SQL remains under sql/candidates. The only
+execution path proposed for this tranche is the original disposable harness.
+Town crafting is outside the import and SQL dependency graph.
+
+### Integration order
+
+1. Preserve the planner component and its pure planner, rule and staging
+   request modules as unmounted source. Review the known-spell metadata
+   adapter separately before any route can verify a matching assignment.
+2. In the disposable database, load the exact fixture contract, the Warlock
+   damage helper and private atomic executor, followed by the damage
+   snapshot and public bridge. The bridge revokes execute from all web
+   roles. Only the fixture grants authenticated access. The private
+   executor owns the permission, lock, action and request-ledger boundary.
+   Run the original targeting and canonical profile phases against snapshots
+   and verify ownership, grant scope, revocation, replay and independent
+   reads. Reuse the original signed and contention harnesses.
+3. Require signed two-user results, last-action and lock contention,
+   late-failure rollback and teardown before review of a mounted candidate.
+   A fresh runner must have space for isolated PG17, GoTrue and PostgREST.
+   This attempt generated the original fixture but Docker reported ENOSPC
+   while initializing a fresh container. Signed RPCs were not exercised.
+4. Treat mounting as a separate review. Compose the route on current combat
+   without transplanting the historical page. Gate the planner mount and
+   callback, preserve normal spell dispatch, and review explicit known-spell
+   metadata and mounted replay and role revocation. The original flag
+   requires an exact non-production HTTPS project and rejects the deployed
+   project and Vercel production. The original signed harness uses loopback
+   and calls the bridge directly. A mounted disposable witness needs an
+   explicitly reviewed adapter with production refusal intact.
+5. Keep the original broader validator on the #312 source tree as the green
+   control and keep its expected RED on main. It requires the staging flag,
+   route and two SQL candidate text inputs. Add the unchanged validator to a
+   mounted scratch composition only after those inputs are present.
+
+Original #312 planner, candidate, staging guard, known-spell and seven-route
+static checks passed. The dormant preview passed Fire Bolt (12 levels,
+10 attacks, four level and three damage divergences), #402 and tactical
+preservation (19 adapters and 48 pinned identities). Candidate SQL and
+browser staging require independent acceptance. No production grants or
+feature configuration are included.
+
+| Exact path | Shared Git blob |
+| --- | --- |
+| components/encounter/EldritchBlastPlanner.js | `602b952365625f283418a674448917f8be67c5ba` |
+| utils/eldritchBlastPlanner.mjs | `7e4d7f2f56319eb548357c1845b1e07d540425d3` |
+| utils/eldritchBlastRules.mjs | `794a0206ff18ceda3a6724d5f3e970c68a89cfe2` |
+| utils/eldritchBlastStagingCast.mjs | `3bd57db29a373d947f21abaf81016cf84b158eec` |
+| sql/candidates/20261029_eldritch_blast_atomic_candidate.sql | `a41e34c545e7c84c607b383061847b048fa1a764` |
+| sql/candidates/20261030_eldritch_blast_authenticated_bridge_candidate.sql | `26f26401b7e2e0522f85b25e1293e00a252a0c7a` |
+| sql/candidates/20261030_warlock_cantrip_damage_bonus_candidate.sql | `6530385a146685bfd58bc1d2bf4659729d600dce` |
+| sql/candidates/20261031_tactical_spell_profile_known_metadata_candidate.sql | `c5eb49b26b1bc1b84f3a23f177d01e8998ef58e5` |
+| scripts/fixtures/eldritch_blast_candidate_pg16.sql | `847bceefaf32c7160a9bb8f56b693c390bda2214` |
+| scripts/fixtures/eldritch_blast_activate_profile_pg17.sql | `e9a17e5a053ef90337160495f08b4e00404022d2` |
+| scripts/fixtures/eldritch_blast_activate_targeting_pg17.sql | `a6f4376c92eeb5945c545eef6896a4b1c51f2c77` |
+| scripts/fixtures/eldritch_blast_production_damage_pg17.sql | `46651a2fc13b0b5471d58b57ef9ce654611da7c2` |
+| scripts/fixtures/eldritch_blast_production_profile_pg17.sql | `bfb719792e36729d4693de33f77011f9eaec8773` |
+| scripts/fixtures/eldritch_blast_production_targeting_pg17.sql | `3d862dd2d13207dcc953698fc9b32bff2889655e` |
+| scripts/fixtures/generate_eldritch_blast_local_auth_fixture.mjs | `068915cbb42ec53a238b7b8782171d4cea70fbd6` |
+| scripts/test_eldritch_blast_local_auth.mjs | `18a1add79e10876332ecb7febd39085dabce42ea` |
+
 ## P2 Fire Bolt preview
 
 Source is #312 at `26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254`. Only the first

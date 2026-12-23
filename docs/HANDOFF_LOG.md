@@ -1675,3 +1675,35 @@ Rollback via review branch with `git revert -m 1 ea05a2353372c152ab410193c4d5eb8
 **Next task** — owner review of the [Fire Bolt preview](pr-integration/README.md#p2-fire-bolt-preview).
 Keep the broader shadow validator RED on main. No feature activation, private
 lab access or retirement of originals. All prior authority holds stand.
+
+## 2026-12-23 UTC — #312 Fire Bolt shadow validation
+
+Executable d5575a68af3bc3eebf514d9b324c75ddf446553d reproduced the approved
+preview tree 783094d78f6bdb79f41eb13b5f38d8810f6ce1c9 on ea05a235. The
+source-original fixture and validator passed 12 level cases and 10 controlled
+attacks, retaining four level and three damage discrepancies. The broader
+seven-route test passed on #312 and failed on main at the held Eldritch Blast
+staging flag assertion. See the [contribution ledger](pr-integration/README.md#p2-fire-bolt-shadow-contribution).
+
+The historical 2026-11-12 register of 45 open drafts preserved through #375
+continues to account for the original #312 contribution.
+
+**Next task** — review the test-only draft and its read-only preservation job.
+Keep the original #312 staging dependencies held. Gameplay acceptance remains separate.
+
+## 2026-12-23 UTC — #403 landed and Eldritch Blast staging review
+
+GitHub merged #403 at 18:44:53 UTC as
+1ead819fbd93542e1b72824a0f0adf346b09eb23. Parents are
+ea05a2353372c152ab410193c4d5eb83ed904ec3 and
+34bb2eb222a33573d52b6f60efc71ba615825e43. Tree
+47c72d7e2ec9f1ea2b0cfc91ead903686551d5bf equals the approved tree.
+Six paths, 206 additions and zero deletions. Main's two Actions workflows
+and automatic Vercel deployment passed. An isolated index reversal reproduced
+the exact first-parent tree. Source rollback on a review branch is
+`git revert -m 1 1ead819fbd93542e1b72824a0f0adf346b09eb23`.
+
+**Next task** — review the [dormant Eldritch Blast package](pr-integration/README.md#eldritch-blast-dormant-preview)
+and run its original signed acceptance harness on a fresh disposable runner.
+The 2026-11-12 historical inventory of 45 open drafts through #375
+continues to account for the held originals.

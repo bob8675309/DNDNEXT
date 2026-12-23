@@ -2,6 +2,14 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/fixtures/fire_bolt_p2_shadow_cases.mjs'
+      - 'scripts/validate_spell_recipe_p2_fire_bolt_shadow.mjs'
+      - 'scripts/fixtures/spell_recipe_p1_examples.mjs'
+      - 'utils/spellRecipes/preflightSpellRecipe.mjs'
+      - 'utils/spellRecipes/validateSpellRecipe.mjs'
+      - 'pages/encounters/combat.js'
+      - 'sql/20260729_04_tactical_guiding_bolt.sql'
+      - 'sql/20260730_01_tactical_legacy_attack_spell_hardening.sql'
       - 'scripts/lib/eldritchBlastSignedInAssertions.mjs'
       - 'scripts/validate_eldritch_blast_signed_in_assertions.mjs'
       - '.github/workflows/validate-spell-engine-original-pr-preservation.yml'
@@ -39,3 +47,5 @@ jobs:
           node scripts/test_tactical_spell_preservation.mjs
       - name: Verify synthetic Eldritch Blast settlement and replay assertions
         run: node scripts/validate_eldritch_blast_signed_in_assertions.mjs
+      - name: Preserve original P2 Fire Bolt shadow discrepancies
+        run: node scripts/validate_spell_recipe_p2_fire_bolt_shadow.mjs
