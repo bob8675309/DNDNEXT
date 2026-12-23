@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/eb309-312-assertions` |
-| Exact source commit represented by this archive snapshot | `f45136aaf1f6e1c8bdef1c1005cb2e0d7897a9d3` |
+| Exact source commit represented by this archive snapshot | `a117400c4442557622d89070fb621fbfebb5be12` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Preserve shared #309 and #312 Eldritch Blast assertions in read-only CI |
+| Last source commit title | Append dated draft #402 executable receipt |
 | Files changed relative to main | 6 (3 non-docs; 3 docs) |
-| Last source commit | 6 files (3 non-docs; 3 authored docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,12 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
-- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
-- `scripts/lib/eldritchBlastSignedInAssertions.mjs`
-- `scripts/validate_eldritch_blast_signed_in_assertions.mjs`
 
 ## Research-branch change inventory versus main
 
