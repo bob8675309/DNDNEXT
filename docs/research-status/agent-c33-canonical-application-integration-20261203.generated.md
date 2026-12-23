@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `b7174d2171e53f41f9c6701983c07cf49ef5e9be` |
+| Exact source commit represented by this archive snapshot | `a588c249cf75f88d0dc8008e27397ca1ddba0204` |
 | Compared with | `39b39adfb34ac0aa530f6e2a828fd6256acdc1e8` (main comparison base) |
-| Last source commit title | Record owner PG17.12 authentication and gate both Town settlement routes on local review |
+| Last source commit title | Record supervised Qwen scope and isolate shared #309/#312 assertion package |
 | Files changed relative to main | 240 (200 non-docs; 40 docs) |
-| Last source commit | 11 files (6 non-docs; 5 authored docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,15 +19,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv`
+- `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
 - `docs/research/C33_PRE_MAIN_345_379.md`
-- `docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md`
-- `scripts/integration/c33-town/BINDING.md`
-- `scripts/integration/c33-town/README.md`
-- `scripts/integration/c33-town/control.sql`
-- `scripts/integration/c33-town/prepare_review.py`
-- `scripts/integration/c33-town/review_test.py`
-- `scripts/integration/c33-town/settlement.py`
 
 ## Research-branch change inventory versus main
 
