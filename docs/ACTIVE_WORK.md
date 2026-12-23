@@ -1,3 +1,36 @@
+## 2026-12-23 UTC — #402 landed and #312 Fire Bolt proposed
+
+GitHub merged [#402](https://github.com/bob8675309/DNDNEXT/pull/402) at 03:55:11 UTC.
+Merge ea05a2353372c152ab410193c4d5eb83ed904ec3 joins main
+39b39adfb34ac0aa530f6e2a828fd6256acdc1e8 and reviewed
+9625d70be6dc9d211b4778dc3cc4cbae5c7603e3 with identical reviewed tree
+e40cc86d97087bf25e2b2dcbbdb3d3cd3105e338. Six files, +197/-0, zero inherited.
+The original PR inventory preserved through #375 records 45 open drafts on
+2026-11-12. These historical counts are unchanged by partial extraction.
+Both main jobs and Vercel passed. Only synthetic assertions landed.
+Rollback via review branch with `git revert -m 1 ea05a2353372c152ab410193c4d5eb83ed904ec3`.
+
+**Next task** — owner review of the [Fire Bolt preview](pr-integration/README.md#p2-fire-bolt-preview).
+Keep the broader shadow validator RED on main. No feature activation, private
+lab access or retirement of originals. All prior authority holds stand.
+
+## Eldritch Blast assertion package pending owner review
+
+From main 39b39adf, preserve the [two shared #309 and #312 test files](pr-integration/README.md#pending-partial-extraction-from-309-and-312)
+identified at canonical checkpoint a588c249. Run
+`node scripts/validate_eldritch_blast_signed_in_assertions.mjs` in the existing
+read-only preservation workflow. Synthetic records exercise repeated targets,
+temporary HP, Action, version, log identity, replay and corrupted results.
+No signed cast, gameplay change, database access or activation is included.
+
+For scope accounting, #309 and #312 belong to the 20 original drafts in the
+2026-11-12 register of 45 open drafts preserved through #375. These historical
+counts predate this extraction. Credit the shared pair once and retain both
+original head inventories for the remaining work.
+
+**One next task** — review the draft diff and preservation job with the owner.
+Keep both originals open. Reverting the test package requires no data changes.
+
 ## Local AI qualification closed and next independent contribution
 
 Owner-reported [LOCAL-AI-QUAL-01](LOCAL_WINDOWS_DEVELOPMENT.md#local-ai-qual-01-outcome)
