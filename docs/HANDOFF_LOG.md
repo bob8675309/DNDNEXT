@@ -699,3 +699,10 @@ synthetic validator, P1 gates, original preservation audit, tactical controls
 and mutation tests locally. The initial handoff lacked a dated heading.
 This receipt corrects that omission without changing executable inputs.
 Next task — check final CI logs and submit the six paths for owner review.
+
+## 2026-12-23 UTC — #402 scope accounting
+
+The optional local register check requires the historical inventory context
+at the top of ACTIVE_WORK. Main had it below the checked range. Restored the
+reference without changing the register, validator or any test inputs.
+Next action — verify the final draft checks before owner review.

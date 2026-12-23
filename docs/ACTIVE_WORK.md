@@ -7,6 +7,11 @@ read-only preservation workflow. Synthetic records exercise repeated targets,
 temporary HP, Action, version, log identity, replay and corrupted results.
 No signed cast, gameplay change, database access or activation is included.
 
+For scope accounting, #309 and #312 belong to the 20 original drafts in the
+2026-11-12 register of 45 open drafts preserved through #375. These historical
+counts predate this extraction. Credit the shared pair once and retain both
+original head inventories for the remaining work.
+
 **One next task** — review the draft diff and preservation job with the owner.
 Keep both originals open. Reverting the test package requires no data changes.
 
