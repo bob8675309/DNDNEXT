@@ -1613,3 +1613,22 @@ revocation on replay, both late faults, collection contention and restoration.
 Controller compilation and API grant exclusions on disposable PG17.11 are
 limited engineering checks. No signed original settlement result yet.
 Preserve P20 and tactical evidence. No activation, PR retirement or merge.
+
+## Local AI qualification closed and next independent contribution
+
+Owner-reported [LOCAL-AI-QUAL-01](LOCAL_WINDOWS_DEVELOPMENT.md#local-ai-qual-01-outcome)
+supersedes the paused marker. Qwen3.5 9B is limited to supervised lower-risk work.
+Python passed 5/5 with unchanged tests. External reads remain possible. Both
+PostgreSQL attempts failed. Neither candidate ran. The worker received no private source.
+No autonomous database authority changes or agent activation.
+
+From `b7174d2171e53f41f9c6701983c07cf49ef5e9be`, preserve the PG17.12 lab,
+550/550 archive and three original definitions (receipt 40262ab4), signed
+authentication at 638111a1 and private packet. Next Town gate is qualified
+offline human review of the local diff under decisions 513d7c5a and 797cdef0.
+Original settlement remains unaccepted. Preserve P20, tactical, privacy and
+authority gates and historical RED evidence.
+
+Next prepare the [#309/#312 test-only package](research/C33_PRE_MAIN_345_379.md#next-development-assignment).
+Two exact shared files passed isolated synthetic validation. Add read-only CI
+coverage and verify a main-based draft. Keep #345/#379 held and #325 last.

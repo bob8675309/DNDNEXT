@@ -97,6 +97,36 @@ Catalog evidence is not effective role membership, table/schema ACL parity, RLS 
 **Normal next task:** return to the owner-selected primary engineering branch through [NEXT_CHAT_START_HERE](NEXT_CHAT_START_HERE.md). Keep local Supabase stopped until a concrete task needs it (stop command above; no reset/delete). When local work is useful, first confirm exact branch/head and clean worktree, resource ownership, local-only env, isolation and test fixture requirements. Prefer disposable test projects over persistent sandbox for destructive fixtures. Use synthetic accounts only if a future signed-local task requires them; no local signup/seed/Storage reconstruction now. Local Codex is owner-mediated; provide scoped assignments and one-line PowerShell as needed, do not claim direct PC access. GitHub Actions remains exact-head authority. No new agent scope or release authority.
 
 
+## LOCAL-AI-QUAL-01 outcome
+
+This owner-reported qualification supersedes the paused setup notes below.
+Qwen3.5 9B is a **supervised, lower-risk development worker**. Leave it
+stopped until separately assigned. No unattended scheduling or autonomous
+database authority changes.
+
+| Owner observation | Engineering boundary |
+| --- | --- |
+| RTX 3060 12 GB ran the model fully on GPU at 32K context. Native WSL Codex connected to Ollama. Offline operation demonstrated. | Local execution is feasible. This gives no assurance of data confinement. |
+| Autonomous synthetic Python correction passed all five independently verified tests with unchanged test checksum. | Suitable for bounded work on public or synthetic code with human diff review and independent tests. |
+| Workspace write restrictions and the outbound TCP restrictions tested passed. External filesystem reads remain possible. | Use a separate environment without accessible secrets, private mounts, backups or review packets. A workspace boundary alone cannot protect those files. |
+| PostgreSQL qualification failed on the initial attempt and supervised correction. Neither SQL candidate was installed or executed. The agent received no private executor source. | Keep both candidates out of settlement. No autonomous SQL, grants, RLS, role or payment authority work. |
+
+### Owner-local Town review
+
+Use the existing private packet and [binding instructions](../scripts/integration/c33-town/BINDING.md)
+on the qualified owner machine. A PostgreSQL engineer authorized for local
+custody should review the dispatcher and both originals in an offline editor,
+trace actual authorization, tariff, character currency and interaction records,
+and write the minimal private diff and fixture hooks outside Git. Obtain human
+review of the exact diff before removing the stop. Run the reviewed driver only
+in the disposable clone. Require signed role revocation, override audit, atomic
+charge and consumption, reserved output, single-transfer collection, contention,
+replay, late rollback, independent reads and restoration on both routes.
+Return only sanitized stage outcomes and exit code. Keep SQL, hashes, logs and
+identifiers local. Stop on unsupported authority or unresolved owner rules.
+
+## Historical qualification notes
+
 ## 2026-12-19 — local AI worker qualification (owner-reported)
 
 - Main workstation: Windows 11 Home, i7-11700F, RTX 3060 12 GiB, 16 GB RAM. Ollama models qwen3.5:9b and qwen2.5-coder:7b both reported 100% GPU at 8192 context; short-prompt generation about 43–48 and 59 tokens/s respectively. Larger context performance is not long-context correctness evidence.
