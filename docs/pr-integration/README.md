@@ -2,6 +2,14 @@
 
 # DNDNext — Full open-PR preservation catalog
 
+## P2 Fire Bolt shadow contribution
+
+Pending source-exact test-only extraction from #312 at 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254.
+The fixture blob is 001ade5cab8248c5c63aac58371d17ada1096116 and the validator blob is 16e1c9344f61823dadf73164f4aca67a07f670f9.
+On main, the validator passed 12 level cases and 10 controlled attacks and retained four level and three attack damage divergences.
+The original broader validator, blob 118b80aa27e1d1fb8a94f99a8a0bfdddda5d93b3, passed on #312. It failed on main at the missing Eldritch Blast staging flag. The held RPC route and atomic and bridge SQL remain separate dependencies.
+The Fire Bolt check reads the existing combat and SQL sources as text and uses the existing P1 modules and examples. Signed casting remains a separate gate.
+
 ## Pending partial extraction from #309 and #312
 
 Both heads carry the same two mode 100644 files. Count each contribution once.
