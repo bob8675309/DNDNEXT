@@ -1728,3 +1728,52 @@ through #375 remains intact.
 
 Next task — await explicit #404 merge authorization. Then reconcile #405
 workflow triggers and steps and both handoff records before rerunning CI.
+
+## 2026-12-23 UTC — P2-MECH-01 read-only inventory
+
+The [#309 contribution ledger](pr-integration/README.md#p2-mech-01) records
+the 31 families and 39 XPHB examples from canonical checkpoint 44837f8e.
+The original audit passes on its own combat text and reaches the expected
+RED on main at the historical beam preview marker. The independent check
+verifies the 19 adapter keys and keeps the Acid Splash and Fire Bolt gaps
+visible. The 2026-11-12 register of 45 open drafts through #375 remains
+the historical accounting baseline.
+
+Next task — review this draft before a synthetic repeat and roll-scope proof
+across Eldritch Blast and Scorching Ray. Hold activation and original retirement.
+
+## 2026-12-24 UTC — #404 landed, #405 and #406 at owner review
+
+#404 merged 2026-12-23 23:51:26 UTC at
+31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e. Parents 1ead819f and 046a3178,
+reviewed tree eff900d74002c08540ce33124b4cb3c7d199fccd.
+[Main tactical preservation](https://github.com/bob8675309/DNDNEXT/actions/runs/51467410065/job/159047716619),
+[registry](https://github.com/bob8675309/DNDNEXT/actions/runs/51467410223/job/159047717169)
+and [Vercel](https://vercel.com/pauls-projects-2016aa54/dndnext/FY5TuMjkMnmW3ByGGoUkZKb2saa4)
+passed. The historical 2026-11-12 inventory of 45 open drafts through #375
+still governs original contribution accounting.
+
+[#405](https://github.com/bob8675309/DNDNEXT/pull/405) at
+42e1314d2610ff0e0a1cf226c553dfec33c8c923 reconciles both workflow registrations
+and preserves D7–D9. Eight checks passed and three skipped. Independent
+draw counts, cast cache isolation, and rejection of incompatible sides,
+quantity or critical multiplier passed in the
+[repeat job](https://github.com/bob8675309/DNDNEXT/actions/runs/51467871675/job/159049275432).
+
+[#406](https://github.com/bob8675309/DNDNEXT/pull/406) at
+d4296663b66affbc2b1ee2f047de760c3e5ec763 targets #405. Eight checks passed
+and three skipped. Its [area job](https://github.com/bob8675309/DNDNEXT/actions/runs/51468121875/job/159050122664)
+passed point and impact membership on the existing hex grid, independent
+saves, one shared roll, full/half/zero outcomes, boundary and invalid
+targets, and empty spheres. Ice Knife checks splash after either attack
+outcome. Fireball supplies the half-damage witness. Existing fixtures supply
+eligibility, cover-adjusted bonuses and attack outcomes. The scope audit
+reported seven immediate paths and two inherited from the parent package.
+
+Next task — review #405 and the dependent #406. Keep signed parity,
+server cover and eligibility, authoritative damage and Ice Knife primary
+attack settlement separate. Preserve the #309 expected RED, Acid Splash
+classification discrepancy, Fire Bolt discrepancies, 19 adapters, 48
+validator identities and the P1/#402/#403 acceptance. D&D 2024 resolution
+policies stay separate from shared targeting and roll primitives for the
+Spell Creator, Item Creator and Combat Engine.

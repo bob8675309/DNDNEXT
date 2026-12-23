@@ -23,6 +23,65 @@ impact membership and independent saves with Acid Splash. Keep signed
 casting, publication and lifecycle gates open.
 
 
+## P2-MECH-01
+
+Landed partial #309 contribution via #404 from `a24006624380570bd693a768e97a0c689f1d42b5`.
+The classifier and original audit match #309 blobs dd4bf8c2b67fab7fcfbd19c0e8ea4bd733a8f2a9
+and cbc3fef651fb4581ab4cd107693a0bc34602ceee. CI supplies historical combat
+blob 477ac308ef2753188686b849f4b5a09518a5bd96 as isolated text for the PASS.
+On main 1ead819f the same validator fails at line 94 on the absent beam
+preview marker. The independent coverage validator checks current keys.
+
+[Coverage source](https://github.com/bob8675309/DNDNEXT/blob/44837f8e225d91f1e0e58baaf935f4fc69cedf68/docs/research/SPELL_MECHANICS_COVERAGE_2026-12-23.md)
+(blob 5d5ea9b8d6f33eebba98ee5f378fdb0108685b8d) supplies the 31 families
+and 39 distinguishing mappings in scripts/data/spell_mechanics_coverage.json.
+R denotes reviewed adapter evidence, S a synthetic shape, H historical or held
+research and G a gap. Common targeting and authority obligations apply across
+the cohort. Publication and execution require separate approval. Acid Splash
+keeps the historical selected-target label alongside M03 point-sphere coverage.
+Fire Bolt retains four level and three damage discrepancies.
+
+Next exercise independent attack rolls, ordered repeated targets and distinct
+scaling sources using existing P1 repeat shapes. Follow with Ice Knife hit
+and miss secondary geometry. Keep the full catalogue, trusted executor,
+publication registry, Creator and #312 staging gates open.
+
+## 2026-12-24 UTC — #404 landed, #405 and #406 at owner review
+
+#404 merged 2026-12-23 23:51:26 UTC at
+31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e. Parents 1ead819f and 046a3178,
+reviewed tree eff900d74002c08540ce33124b4cb3c7d199fccd.
+[Main tactical preservation](https://github.com/bob8675309/DNDNEXT/actions/runs/51467410065/job/159047716619),
+[registry](https://github.com/bob8675309/DNDNEXT/actions/runs/51467410223/job/159047717169)
+and [Vercel](https://vercel.com/pauls-projects-2016aa54/dndnext/FY5TuMjkMnmW3ByGGoUkZKb2saa4)
+passed. The historical 2026-11-12 inventory of 45 open drafts through #375
+still governs original contribution accounting.
+
+[#405](https://github.com/bob8675309/DNDNEXT/pull/405) at
+42e1314d2610ff0e0a1cf226c553dfec33c8c923 reconciles both workflow registrations
+and preserves D7–D9. Eight checks passed and three skipped. Independent
+draw counts, cast cache isolation, and rejection of incompatible sides,
+quantity or critical multiplier passed in the
+[repeat job](https://github.com/bob8675309/DNDNEXT/actions/runs/51467871675/job/159049275432).
+
+[#406](https://github.com/bob8675309/DNDNEXT/pull/406) at
+d4296663b66affbc2b1ee2f047de760c3e5ec763 targets #405. Eight checks passed
+and three skipped. Its [area job](https://github.com/bob8675309/DNDNEXT/actions/runs/51468121875/job/159050122664)
+passed point and impact membership on the existing hex grid, independent
+saves, one shared roll, full/half/zero outcomes, boundary and invalid
+targets, and empty spheres. Ice Knife checks splash after either attack
+outcome. Fireball supplies the half-damage witness. Existing fixtures supply
+eligibility, cover-adjusted bonuses and attack outcomes. The scope audit
+reported seven immediate paths and two inherited from the parent package.
+
+Next task — review #405 and the dependent #406. Keep signed parity,
+server cover and eligibility, authoritative damage and Ice Knife primary
+attack settlement separate. Preserve the #309 expected RED, Acid Splash
+classification discrepancy, Fire Bolt discrepancies, 19 adapters, 48
+validator identities and the P1/#402/#403 acceptance. D&D 2024 resolution
+policies stay separate from shared targeting and roll primitives for the
+Spell Creator, Item Creator and Combat Engine.
+
 ## Landed partial extraction from #309 and #312
 
 [PR #402](https://github.com/bob8675309/DNDNEXT/pull/402) landed on main at
