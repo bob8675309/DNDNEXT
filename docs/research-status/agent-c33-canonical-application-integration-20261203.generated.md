@@ -5,19 +5,22 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `6914ca41846903dfb3d9eb70830c28b4642fee18` |
+| Exact source commit represented by this archive snapshot | `44837f8e225d91f1e0e58baaf935f4fc69cedf68` |
 | Compared with | `1ead819fbd93542e1b72824a0f0adf346b09eb23` (main comparison base) |
-| Last source commit title | Reconcile #403 and record dormant Eldritch Blast integration boundary |
-| Files changed relative to main | 241 (200 non-docs; 41 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Document mechanics-first spell recipe coverage and next bounded contribution |
+| Files changed relative to main | 242 (200 non-docs; 42 docs) |
+| Last source commit | 4 files (0 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
+- `docs/research/SPELL_MECHANICS_COVERAGE_2026-12-23.md`
 
 ## Research-branch change inventory versus main
 
@@ -71,7 +74,7 @@ The latest commit did not change non-docs source files. Do not infer a technical
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
 - `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
-- … 191 more
+- … 192 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
