@@ -1,3 +1,18 @@
+## 2026-12-23 UTC — P2-MECH-02 owner review
+
+[Draft #405](https://github.com/bob8675309/DNDNEXT/pull/405) at 1f887b7a17135397a1fb8b9310b12bf09180b991
+and #404 at 046a3178477fe0b74ef5b6c3bc974c9cedf2a3ce each passed eight checks
+with three skips on main 1ead819f. [Repeat job](https://github.com/bob8675309/DNDNEXT/actions/runs/51462159101/job/159029961248)
+passed 20 levels and eight slots. [Scope](https://github.com/bob8675309/DNDNEXT/actions/runs/51462158838/job/159029960750)
+confirmed seven files and zero inherited changes. D7–D9 govern edition priority,
+separate campaign eligibility and shared operations with D&D 2024 policies.
+Both validators also passed together locally with #309 historical PASS and
+the expected main RED. Historical 2026-11-12 accounting of 45 open drafts
+through #375 remains intact.
+
+Next task — await explicit #404 merge authorization. Then reconcile #405
+workflow triggers and steps and both handoff records before rerunning CI.
+
 ## 2026-12-23 UTC — Composable spell mechanics inventory (P2-MECH-01)
 
 Owner reaffirmed the October 31 mechanics-first Spell & Effect Creator direction: one reusable primitive per behavior, not a new bespoke adapter per spell. Main `1ead819fbd93542e1b72824a0f0adf346b09eb23` and original #309/#312 heads verified unchanged. [Coverage baseline](research/SPELL_MECHANICS_COVERAGE_2026-12-23.md) maps 39 distinct XPHB examples to 31 reusable mechanic families; not a complete 391-spell or executable-coverage claim. The 2026-11-12 historical inventory of 45 drafts through #375 remains preserved.

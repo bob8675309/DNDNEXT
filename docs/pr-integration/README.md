@@ -2,6 +2,27 @@
 
 # DNDNext — Full open-PR preservation catalog
 
+## 2026-12-23 UTC — P2-MECH-02 owner review
+
+[Draft #405](https://github.com/bob8675309/DNDNEXT/pull/405) at 1f887b7a17135397a1fb8b9310b12bf09180b991
+and #404 at 046a3178477fe0b74ef5b6c3bc974c9cedf2a3ce each passed eight checks
+with three skips on main 1ead819f. [Repeat job](https://github.com/bob8675309/DNDNEXT/actions/runs/51462159101/job/159029961248)
+passed 20 levels and eight slots. [Scope](https://github.com/bob8675309/DNDNEXT/actions/runs/51462158838/job/159029960750)
+confirmed seven files and zero inherited changes. D7–D9 govern edition priority,
+separate campaign eligibility and shared operations with D&D 2024 policies.
+Both validators also passed together locally with #309 historical PASS and
+the expected main RED. Historical 2026-11-12 accounting of 45 open drafts
+through #375 remains intact.
+
+Next task — await explicit #404 merge authorization. Then reconcile #405
+workflow triggers and steps and both handoff records before rerunning CI.
+
+Steel Wind Strike covers distinct allocation only. Ice Knife covers hit and
+miss convergence and shared damage on supplied failed saves. Next evaluate
+impact membership and independent saves with Acid Splash. Keep signed
+casting, publication and lifecycle gates open.
+
+
 ## Landed partial extraction from #309 and #312
 
 [PR #402](https://github.com/bob8675309/DNDNEXT/pull/402) landed on main at

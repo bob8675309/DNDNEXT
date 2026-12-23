@@ -1713,3 +1713,18 @@ continues to account for the held originals.
 Owner approved resuming the unique-effect/condition inventory rather than prioritizing new per-spell adapters. Read the original owner decisions, pre-pivot, P1 schema, tactical catalog audit, common-effects and #312 P2 source documents; rechecked main `1ead819fbd93542e1b72824a0f0adf346b09eb23`, canonical starting head `6914ca41846903dfb3d9eb70830c28b4642fee18`, and held PR #309 `a24006624380570bd693a768e97a0c689f1d42b5`/#312 `26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254` (open drafts). [Coverage baseline](research/SPELL_MECHANICS_COVERAGE_2026-12-23.md) consolidates 31 mechanic families and an initial 39-spell XPHB subset, with source paths, reference evidence, gaps, discrepancies and PR contribution dispositions. It is scoped, not a full inherited-tree re-audit or 391-spell rules certification. Four P1/#402/#403 main validators passed on exact fetched source text. The original held classifier and seven-route validators passed on historical inputs, each reproduced its missing-EB-marker/flag RED on current main. Local structural validation passed unique IDs, distinct spell entries and reference integrity. No hosted DB read/write, no live or signed cast, no gameplay code, no browser, no production configuration, no merge, no agent changes or private-source transfer. Prior canonical push workflow statuses all success; this documentation checkpoint CI pending at authoring.
 
 **One next task — P2-MECH-01:** preserve classifier/test originals and prepare a separate main-based read-only coverage candidate, actual original + successor verification and scoped CI, then stop at owner review. Keep dormant EB signed proof held for reusable multiattack parity; leave all prior privacy/Town/authority/recovery gates and original PR closures held. No source rollback beyond reverting these documentation changes on a review branch.
+
+## 2026-12-23 UTC — P2-MECH-02 owner review
+
+[Draft #405](https://github.com/bob8675309/DNDNEXT/pull/405) at 1f887b7a17135397a1fb8b9310b12bf09180b991
+and #404 at 046a3178477fe0b74ef5b6c3bc974c9cedf2a3ce each passed eight checks
+with three skips on main 1ead819f. [Repeat job](https://github.com/bob8675309/DNDNEXT/actions/runs/51462159101/job/159029961248)
+passed 20 levels and eight slots. [Scope](https://github.com/bob8675309/DNDNEXT/actions/runs/51462158838/job/159029960750)
+confirmed seven files and zero inherited changes. D7–D9 govern edition priority,
+separate campaign eligibility and shared operations with D&D 2024 policies.
+Both validators also passed together locally with #309 historical PASS and
+the expected main RED. Historical 2026-11-12 accounting of 45 open drafts
+through #375 remains intact.
+
+Next task — await explicit #404 merge authorization. Then reconcile #405
+workflow triggers and steps and both handoff records before rerunning CI.
