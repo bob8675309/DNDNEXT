@@ -1,3 +1,43 @@
+## 2026-12-24 UTC — #405 landed; #406 reconciled; P2-MECH-04 research
+
+Owner-authorized #405 merged at 3e7c4e76da81b894884130b2fc5d1d726041a142.
+Main tree 6e99a6ab74c49a7c7524d5f55e136611bce250b7 equals reviewed #405.
+Post-merge tactical and registry CI passed; deployment not checked here.
+#406 retargeted to main and reconciled at cb68fd5b91557a8d046b3de311ef8e55bf623af3,
+parents d4296663 and 3e7c4e76, unchanged tree ac6f91529318a437812bf978bad40f5857f3649d.
+Fresh CI and owner merge authorization required.
+
+### Timed effects: pinned main source review, not live DB acceptance
+
+Existing encounter_timed_effects is unique by participant_id/effect_key.
+Reuse existing authority. Reviewed these source files at 3e7c4e76:
+
+| XPHB witness | Source SQL | Expiry and operation |
+| --- | --- | --- |
+| Shocking Grasp | sql/20260728_05_tactical_shocking_grasp.sql | target next start; opportunity attack gate only |
+| Ray of Frost | sql/20260728_06_tactical_ray_of_frost.sql | source next start; maximum speed penalty, clamp zero |
+| Chill Touch | sql/20260728_07_tactical_chill_touch.sql | source next end; healing internal helper |
+| Mind Sliver | sql/20260728_08_tactical_mind_sliver.sql | source next end or next actual save; consume d4 penalty |
+| Guiding Bolt | sql/20260729_04_tactical_guiding_bolt.sql | source next end or next attack against bearer |
+| Vicious Mockery | sql/20260730_02_tactical_vicious_mockery.sql | target next end or next attack by bearer |
+
+The last file contains attack resolver consuming both riders even when advantage
+and disadvantage cancel. Source-end apply defaults to two matching ends,
+including current source turn end. Ray speed helper takes maximum, not sum.
+Mind Sliver save profile helper itself consumes and rolls d4: previews must
+not invoke a consuming path. Cross-source cast guards can reject conflicting
+effects despite upsert behavior; do not generalize refresh without parity.
+
+Next bounded shadow: typed modifier/restriction, source and bearer, expiry actor
+and phase, matching event count, qualifying consumption direction, explicit
+stacking policy. Separate definition from active instance. Test unrelated turns,
+round wrap, current vs next end, refresh/cross-source conflicts, zero speed,
+non-opportunity reactions, healing vs temp HP, preview nonconsumption, wrong
+actor/target, d4 bounds, cancellation and repeat consumption. Verify latest
+SQL overrides and original validators before implementation. Generic conditions,
+concentration, authorization, transaction rollback and replay remain separate.
+No production SQL or gameplay changes.
+
 ## 2026-12-24 UTC — #404 landed, #405 and #406 at owner review
 
 #404 merged 2026-12-23 23:51:26 UTC at
