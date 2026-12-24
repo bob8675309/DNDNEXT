@@ -5,30 +5,24 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-04-instant` |
-| Exact source commit represented by this archive snapshot | `1a9a622d17f19036acfa504e88139023a7960177` |
-| Compared with | `3e7c4e76da81b894884130b2fc5d1d726041a142` (main comparison base) |
-| Last source commit title | Add deterministic timed-effect shadow acceptance cases |
-| Files changed relative to main | 9 (6 non-docs; 3 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Exact source commit represented by this archive snapshot | `3f1e7663817a366ef539b5c28486d4734fa011d8` |
+| Compared with | `8596a9db69199566e44f05382284009ebd7d3727` (main comparison base) |
+| Last source commit title | Reconcile timed-effect shadow with merged area mechanics |
+| Files changed relative to main | 3 (3 non-docs; 0 docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `scripts/validate_timed_effect_shadow.mjs`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
-- `scripts/lib/areaSaveShadow.mjs`
-- `scripts/lib/repeatShadow.mjs`
 - `scripts/lib/timedEffectShadow.mjs`
-- `scripts/validate_area_save_shadow.mjs`
 - `scripts/validate_timed_effect_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
