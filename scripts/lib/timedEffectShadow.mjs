@@ -37,6 +37,10 @@ export function attackProjection(rows,attacker,target,{baseAdvantage=false,baseD
   validateEffects(rows);
   assert(id(attacker)&&id(target)&&[baseAdvantage,baseDisadvantage,commit].every(v=>typeof v==='boolean'));
   const matches=r=>(r.kind==='incomingAdvantage'&&r.bearer===target)||(r.kind==='outgoingDisadvantage'&&r.bearer===attacker);
+  // The original resolver consumes one rider per direction. Do not invent
+  // generalized stacking semantics for multiple qualifying one-shot effects.
+  assert(rows.filter(r=>matches(r)&&r.kind==='incomingAdvantage').length<=1,'multiple incoming riders outside bounded proof');
+  assert(rows.filter(r=>matches(r)&&r.kind==='outgoingDisadvantage').length<=1,'multiple outgoing riders outside bounded proof');
   const adv=baseAdvantage||rows.some(r=>matches(r)&&r.kind==='incomingAdvantage');
   const dis=baseDisadvantage||rows.some(r=>matches(r)&&r.kind==='outgoingDisadvantage');
   return {mode:adv===dis?'normal':adv?'advantage':'disadvantage',
