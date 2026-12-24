@@ -5,19 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `501483e08ed9bb6bbcaad5d13c96b67f6b2bda33` |
+| Exact source commit represented by this archive snapshot | `d5202d564a289365adaff7230ce08ee996edbe27` |
 | Compared with | `31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e` (main comparison base) |
-| Last source commit title | Reconcile #404 and record repeat cache and area shadow review gates |
+| Last source commit title | Record reconciled area shadow and timed-effect source contract |
 | Files changed relative to main | 243 (200 non-docs; 43 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
 
 ## Research-branch change inventory versus main
 
