@@ -734,3 +734,21 @@ the historical accounting baseline.
 
 Next task — review this draft before a synthetic repeat and roll-scope proof
 across Eldritch Blast and Scorching Ray. Hold activation and original retirement.
+
+## 2026-12-23 UTC — P2-MECH-02 repeat and roll scopes
+
+The [repeat shadow](pr-integration/README.md#p2-mech-02) passed locally for
+20 character levels and eight slot levels. D7 gives 2024 definitions priority,
+D8 separates ruleset selection from content eligibility and D9 shares mechanics
+across creators and combat. Original scope accounting follows the 2026-11-12
+register of 45 open drafts through #375. #404 remains independently gated.
+
+Next task — review deterministic traces before extending impact geometry.
+
+## 2026-12-24 UTC — #405 reconciliation and roll cache
+
+#404 landed at 31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e with its reviewed
+tree. Reconciled #405 with both CI registrations and handoff histories.
+Each cached roll now checks quantity, sides and critical multiplier.
+Local tests count controlled draws and prove cache isolation and rejection.
+Next task — inspect both preservation steps and review #405 separately.

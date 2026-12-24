@@ -2,6 +2,9 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/repeatShadow.mjs'
+      - 'scripts/validate_repeat_shadow.mjs'
+      - 'docs/SPELL_ENGINE_DECISIONS.md'
       - 'scripts/data/spell_mechanics_coverage.json'
       - 'scripts/validate_spell_mechanics_coverage.mjs'
       - 'scripts/validate_tactical_spell_mechanics_review.mjs'
@@ -64,3 +67,5 @@ jobs:
           sparse-checkout: pages/encounters/combat.js
       - name: Verify current mechanics inventory and both historical outcomes
         run: node scripts/validate_spell_mechanics_coverage.mjs historical-309
+      - name: Verify bounded repeat allocation and controlled roll scopes
+        run: node scripts/validate_repeat_shadow.mjs
