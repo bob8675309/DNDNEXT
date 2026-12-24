@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/timedEffectShadow.mjs'
+      - 'scripts/validate_timed_effect_shadow.mjs'
       - 'scripts/lib/areaSaveShadow.mjs'
       - 'scripts/validate_area_save_shadow.mjs'
       - 'utils/encounterHex.js'
@@ -74,3 +76,6 @@ jobs:
         run: node scripts/validate_repeat_shadow.mjs
       - name: Verify shared tactical area and controlled saving throws
         run: node scripts/validate_area_save_shadow.mjs
+
+      - name: Verify bounded timed-effect projection
+        run: node scripts/validate_timed_effect_shadow.mjs
