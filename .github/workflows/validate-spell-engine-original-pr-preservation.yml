@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/effectApplicationShadow.mjs'
+      - 'scripts/validate_effect_application_shadow.mjs'
       - 'scripts/lib/timedEffectShadow.mjs'
       - 'scripts/validate_timed_effect_shadow.mjs'
       - 'scripts/lib/areaSaveShadow.mjs'
@@ -79,3 +81,6 @@ jobs:
 
       - name: Verify bounded timed-effect projection
         run: node scripts/validate_timed_effect_shadow.mjs
+
+      - name: Verify isolated effect application and removal policy
+        run: node scripts/validate_effect_application_shadow.mjs
