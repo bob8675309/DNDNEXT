@@ -5,19 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-04-instant` |
-| Exact source commit represented by this archive snapshot | `3f1e7663817a366ef539b5c28486d4734fa011d8` |
+| Exact source commit represented by this archive snapshot | `17ad19929fe839d7356fdcf6870bd9aa568e15aa` |
 | Compared with | `8596a9db69199566e44f05382284009ebd7d3727` (main comparison base) |
-| Last source commit title | Reconcile timed-effect shadow with merged area mechanics |
+| Last source commit title | Fail closed on unsupported multiple one-shot attack riders |
 | Files changed relative to main | 3 (3 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `scripts/lib/timedEffectShadow.mjs`
 
 ## Research-branch change inventory versus main
 
