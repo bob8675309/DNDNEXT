@@ -5,19 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-04-instant` |
-| Exact source commit represented by this archive snapshot | `cb68fd5b91557a8d046b3de311ef8e55bf623af3` |
+| Exact source commit represented by this archive snapshot | `1a9a622d17f19036acfa504e88139023a7960177` |
 | Compared with | `3e7c4e76da81b894884130b2fc5d1d726041a142` (main comparison base) |
-| Last source commit title | Reconcile P2-MECH-03 with merged P2-MECH-02 without source changes |
-| Files changed relative to main | 7 (4 non-docs; 3 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Add deterministic timed-effect shadow acceptance cases |
+| Files changed relative to main | 9 (6 non-docs; 3 docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `scripts/validate_timed_effect_shadow.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -27,7 +27,9 @@ The latest commit did not change non-docs source files. Do not infer a technical
 - `docs/pr-integration/README.md`
 - `scripts/lib/areaSaveShadow.mjs`
 - `scripts/lib/repeatShadow.mjs`
+- `scripts/lib/timedEffectShadow.mjs`
 - `scripts/validate_area_save_shadow.mjs`
+- `scripts/validate_timed_effect_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 

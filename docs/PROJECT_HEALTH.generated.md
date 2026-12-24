@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-24T15:16:41Z | agent/p2-mech-04-instant (cb68fd5b91557a8d046b3de311ef8e55bf623af3) | 3e7c4e76da81b894884130b2fc5d1d726041a142 |
+| 2026-12-24T15:17:09Z | agent/p2-mech-04-instant (1a9a622d17f19036acfa504e88139023a7960177) | 3e7c4e76da81b894884130b2fc5d1d726041a142 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
