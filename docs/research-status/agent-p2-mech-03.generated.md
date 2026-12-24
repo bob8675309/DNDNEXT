@@ -5,37 +5,29 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-03` |
-| Exact source commit represented by this archive snapshot | `d4296663b66affbc2b1ee2f047de760c3e5ec763` |
-| Compared with | `31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e` (main comparison base) |
-| Last source commit title | Shadow shared sphere membership and independent saves on tactical hex geometry |
-| Files changed relative to main | 9 (5 non-docs; 4 docs) |
-| Last source commit | 7 files (4 non-docs; 3 authored docs) |
+| Exact source commit represented by this archive snapshot | `cb68fd5b91557a8d046b3de311ef8e55bf623af3` |
+| Compared with | `3e7c4e76da81b894884130b2fc5d1d726041a142` (main comparison base) |
+| Last source commit title | Reconcile P2-MECH-03 with merged P2-MECH-02 without source changes |
+| Files changed relative to main | 7 (4 non-docs; 3 docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
-- `scripts/lib/areaSaveShadow.mjs`
-- `scripts/lib/repeatShadow.mjs`
-- `scripts/validate_area_save_shadow.mjs`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/SPELL_ENGINE_DECISIONS.md`
 - `docs/pr-integration/README.md`
 - `scripts/lib/areaSaveShadow.mjs`
 - `scripts/lib/repeatShadow.mjs`
 - `scripts/validate_area_save_shadow.mjs`
-- `scripts/validate_repeat_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 
