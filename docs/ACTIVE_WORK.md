@@ -1,3 +1,15 @@
+## 2026-12-24 UTC — P2-MECH-03 area and saving throws
+
+The dependent shadow uses the existing tactical hex helpers and P1 recipes.
+Acid Splash includes eligible creatures automatically in the selected sphere.
+Ice Knife resolves the same impact area on hit and miss. Controlled saves
+share damage rolls and exercise full, zero and Fireball's rounded-down half
+damage. Boundary, empty area and invalid target cases passed locally.
+
+Next task — review alongside #405, then review signed parity separately.
+The historical 2026-11-12 register of 45 open drafts through #375 remains
+the reference for accounting across the original PRs.
+
 ## 2026-12-23 UTC — P2-MECH-02 repeat and roll scopes
 
 The [repeat shadow](pr-integration/README.md#p2-mech-02) passed locally for

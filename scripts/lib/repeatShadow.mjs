@@ -51,7 +51,8 @@ export function controlledRolls(faces) {
 }
 
 // D&D 2024 policy for the P1 repeat -> selected attack -> fixed damage subset.
-function count2024(q, {characterLevel, slotLevel}, minimum) {
+export function quantity2024(q, {characterLevel, slotLevel}, minimum) {
+  if (q.kind === "fixed") return q.value;
   if (q.kind === "character-level-tiers") {
     assert.ok(Number.isInteger(characterLevel) && characterLevel >= 1 && characterLevel <= 20);
     return q.tiers.findLast(t => characterLevel >= t.minLevel).value;
@@ -78,7 +79,7 @@ export function shadowRepeat2024(recipe, input) {
   assert.equal(damage.fraction, "full");
   assert.equal(damage.dice.rollScope, "once-per-attack");
   assert.deepEqual([loop.after, attack.onMiss, damage.next], ["$end","$end","$end"]);
-  const count = count2024(loop.count, input, recipe.cost.resource.minimumLevel);
+  const count = quantity2024(loop.count, input, recipe.cost.resource.minimumLevel);
   assert.ok(count <= recipe.targeting.maxTargets && 1 + 2 * count <= manifest.worstCaseOperations);
   const rows = allocate(count, input.targets, input.eligible,
     loop.targetPolicy === "distinct" || !recipe.targeting.allowRepeatedTargets);
