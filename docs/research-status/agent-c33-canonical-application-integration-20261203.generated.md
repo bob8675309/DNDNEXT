@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `41a850aefef0beedcbc30b25b2bc4bbe0ed00408` |
+| Exact source commit represented by this archive snapshot | `b5c08a189cd39503dcf3981e4d16244a07741844` |
 | Compared with | `31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e` (main comparison base) |
-| Last source commit title | Record area merge and fail-closed timed-effect review |
+| Last source commit title | Record confirmed timed-effect CI and new dependent effect application proof |
 | Files changed relative to main | 243 (200 non-docs; 43 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
