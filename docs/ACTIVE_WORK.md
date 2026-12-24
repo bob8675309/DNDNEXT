@@ -1,3 +1,16 @@
+## 2026-12-24 UTC — P2-MECH-04 bounded draft
+
+#406 reconciled head cb68fd5b91557a8d046b3de311ef8e55bf623af3: four PR workflow
+runs succeeded; mergeable, owner authorization pending.
+#407 draft https://github.com/bob8675309/DNDNEXT/pull/407 at
+d948eee9ceb13d24c567db7cb9b1e611a70d8319, dependent on #406.
+Three paths, 104 additions: timedEffectShadow.mjs, validate_timed_effect_shadow.mjs,
+existing preservation workflow. Pure fixture projections only; CI not yet
+accepted. No runtime imports, application/refresh policy, full stacking,
+general condition handling, trusted event boundaries, authorization, replay
+or signed parity. Multiple save penalties rejected. Verify original validators
+and later overrides before runtime integration. No main merge or SQL.
+
 ## 2026-12-24 UTC — #405 landed; #406 reconciled; P2-MECH-04 research
 
 Owner-authorized #405 merged at 3e7c4e76da81b894884130b2fc5d1d726041a142.
