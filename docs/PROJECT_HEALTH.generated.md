@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-24T15:17:09Z | agent/p2-mech-04-instant (1a9a622d17f19036acfa504e88139023a7960177) | 3e7c4e76da81b894884130b2fc5d1d726041a142 |
+| 2026-12-24T15:17:47Z | agent/c33-canonical-application-integration-20261203 (59ab7db13126522d50b1d5011b8f15cec90e3fd9) | 3e7c4e76da81b894884130b2fc5d1d726041a142 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

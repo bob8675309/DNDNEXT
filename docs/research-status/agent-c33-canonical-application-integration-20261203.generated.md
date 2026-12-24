@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `d5202d564a289365adaff7230ce08ee996edbe27` |
+| Exact source commit represented by this archive snapshot | `59ab7db13126522d50b1d5011b8f15cec90e3fd9` |
 | Compared with | `31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e` (main comparison base) |
-| Last source commit title | Record reconciled area shadow and timed-effect source contract |
+| Last source commit title | Record timed-effect draft and reconciled area CI checkpoint |
 | Files changed relative to main | 243 (200 non-docs; 43 docs) |
 | Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
