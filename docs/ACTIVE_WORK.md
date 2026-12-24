@@ -1,3 +1,25 @@
+## 2026-12-24 UTC — Verified #407 and opened dependent P2-MECH-05
+
+#407 at 53d58592c49dc55798b779fb56de680ca105daf8 passed
+full Spell Engine preservation (run 51620843220, job 159555996752,
+including timed-effect step) and Class browser polish (51620843257);
+three paths, 111 additions, mergeable research-only draft. No merge authorized
+or executed. Main remains 8596a9db69199566e44f05382284009ebd7d3727.
+
+Opened draft #408 https://github.com/bob8675309/DNDNEXT/pull/408 at
+7a85c4b0c4aab0cf59b709b94ed22209129ea0ae, based on #407. Three
+new/updated paths, 64 additions: effectApplicationShadow.mjs,
+validate_effect_application_shadow.mjs, original preservation workflow.
+No live imports or SQL. Strict same-source refresh, fail-closed cross-source
+conflict by default, explicitly selected hypothetical replace policy,
+source-matched removal and idempotent absence. No policy change approved:
+historical cast-specific guards and deployed SQL remain authoritative.
+The source-match bypass is test-only and must never be wired to an
+untrusted caller; production removal needs permission enforcement.
+CI/owner review pending. Main, map, gameplay, production SQL and agents
+unchanged. Before future integration, inspect all newer SQL overrides,
+verify 2024 spell-source behavior, and signed concurrency/replay acceptance.
+
 ## 2026-12-24 UTC — #406 merged; #407 strengthened
 
 #406 merged at 8596a9db69199566e44f05382284009ebd7d3727; tree
