@@ -1,3 +1,21 @@
+## 2026-12-24 UTC — #406 merged; #407 strengthened
+
+#406 merged at 8596a9db69199566e44f05382284009ebd7d3727; tree
+ac6f91529318a437812bf978bad40f5857f3649d matches reviewed source.
+Post-merge tactical run 51614157578 and registry run 51614157515 passed.
+#407 reconciled at 3f1e7663817a366ef539b5c28486d4734fa011d8; preservation
+job 159533675140 passed all steps including timed-effect projection.
+Further review found unsupported multiple qualifying attack riders could
+be consumed together. Fail closed on multiple incoming or outgoing riders
+and test those plus multiple save penalties. New draft head
+53d58592c49dc55798b779fb56de680ca105daf8; fresh CI required.
+Area shadow follow-up: enforce recipe maxTargets and manifest operation
+bounds in addition to global cap; no runtime activation.
+Next: bounded application/refresh/removal policy proof with explicit
+cross-source conflict behavior, after verifying original cast guards.
+No #407 merge, production SQL, gameplay or map changes. Deployment
+not independently verified.
+
 ## 2026-12-24 UTC — P2-MECH-04 bounded draft
 
 #406 reconciled head cb68fd5b91557a8d046b3de311ef8e55bf623af3: four PR workflow
