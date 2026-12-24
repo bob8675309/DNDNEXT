@@ -40,5 +40,8 @@ assert.throws(()=>validateEffects([...rows,speed]));
 assert.throws(()=>validateEffects([row('unknown')]));
 assert.throws(()=>validateEffects([row('healingBlock','source','end',0)]));
 assert.throws(()=>advanceBoundary(rows,'S','middle'));
+assert.throws(()=>attackProjection([...rows,{...adv,key:'other-adv'}],'A','T',{commit:true}));
+assert.throws(()=>attackProjection([...rows,{...dis,key:'other-dis'}],'A','T'));
+assert.throws(()=>saveProjection([...rows,{...save,key:'other-save'}],'T'));
 assert.equal(JSON.stringify(rows),snapshot);
 console.log('PASS timed-effect shadow: boundaries, max speed, restrictions, preview, directional consumption, cancellation, d4, rejection and immutable input');
