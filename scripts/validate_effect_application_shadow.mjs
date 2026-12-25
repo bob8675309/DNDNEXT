@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {applyEffectShadow,removeEffectShadow} from './lib/effectApplicationShadow.mjs';
+const effect=(source='S',remaining=2,kind='speedPenalty')=>({source,bearer:'T',key:'ray_of_frost_speed_reduction',kind,expiryActor:'source',phase:'start',remaining,amount:10});
+const a=effect();
+const original=[a];const frozen=JSON.stringify(original);
+const one=applyEffectShadow([] ,a);assert.equal(one.status,'applied');
+assert.equal(one.active.length,1);
+const refresh=applyEffectShadow(original,effect('S',1));
+assert.equal(refresh.status,'refreshed');assert.equal(refresh.active[0].remaining,1);assert.equal(refresh.replaced.remaining,2);
+const blocked=applyEffectShadow(original,effect('Other'));
+assert.equal(blocked.status,'conflict');assert.deepEqual(blocked.active,original);
+const replaced=applyEffectShadow(original,effect('Other'),{crossSource:'replace-cross-source'});
+assert.equal(replaced.status,'replaced');assert.equal(replaced.active[0].source,'Other');assert.equal(replaced.replaced.source,'S');
+const absent=removeEffectShadow(original,{bearer:'T',key:'other',source:'S'});
+assert.equal(absent.status,'absent');assert.deepEqual(absent.active,original);
+const denied=removeEffectShadow(original,{bearer:'T',key:a.key,source:'Other'});
+assert.equal(denied.status,'source-mismatch');assert.deepEqual(denied.active,original);
+const removal=removeEffectShadow(original,{bearer:'T',key:a.key,source:'S'});
+assert.equal(removal.status,'removed');assert.equal(removal.active.length,0);assert.equal(removal.removed.source,'S');
+const admin=removeEffectShadow(original,{bearer:'T',key:a.key,requireSourceMatch:false});
+assert.equal(admin.status,'removed'); // Authorization is intentionally external.
+assert.throws(()=>removeEffectShadow(original,{bearer:'T',key:a.key}));
+assert.throws(()=>applyEffectShadow(original,effect('Other'),{crossSource:'unknown'}));
+assert.throws(()=>applyEffectShadow(original,{...a,remaining:0}));
+assert.throws(()=>applyEffectShadow([a,a],a));
+assert.equal(JSON.stringify(original),frozen);
+assert.equal(applyEffectShadow(one.active,a).active.length,1);
+assert.equal(removeEffectShadow(removal.active,{bearer:'T',key:a.key,source:'S'}).status,'absent');
+console.log('PASS effect application shadow: insert, refresh, cross-source conflict/explicit replacement, source-guarded removal, idempotent absence, invalid policy, immutable input');
+
+const full=Array.from({length:128},(_,i)=>({...a,bearer:'B'+i}));
+assert.throws(()=>applyEffectShadow(full,a));
+assert.equal(applyEffectShadow(full,{...full[0],remaining:1}).active.length,128);
+assert.throws(()=>applyEffectShadow(original,{...a,kind:'healingBlock'}));
+assert.equal(full.length,128);
+console.log('PASS collection capacity and immutable mechanical identity');

@@ -764,3 +764,12 @@ damage. Boundary, empty area and invalid target cases passed locally.
 Next task — review alongside #405, then review signed parity separately.
 The historical 2026-11-12 register of 45 open drafts through #375 remains
 the reference for accounting across the original PRs.
+
+## 2026-12-25 Central — #408 P2-MECH-05 effect application shadow, reconciliation
+
+Main `f694cda48b55340ea4b26c205a8a57ebedcf3e68` includes #407. #408's reconciled executable `68366bb599c98ec9a787c6a75fca67855840b42d` retains exact tree `e3dcafc173982efd64a3d3356cbebfb59479cb16` from the reviewed head `c1a8c2569a767b4a16ba0998e76d93e26b64a7ff`. Three executable paths, 73 additions, zero inherited extras; [source job](https://github.com/bob8675309/DNDNEXT/actions/runs/51862754564/job/160341334229) passed source-scoped application, refresh, rejection, hypothetical cross-source replacement, removal, idempotent absence, 128-effect capacity and immutable mechanical identity. Original 19 tactical adapters and 48 pinned validators preserved.
+
+The fresh source inventory and handoff gates rejected missing PR body sections and fresh handoff documents; this receipt and the written scope fix those process omissions only. Final exact-head CI remains pending. No authorization surface, gameplay, SQL, hosted data, activation, signed cast or original PR retirement. Keep the historical 2026-11-12 register of 45 open drafts through #375 as dated accounting, not a live count.
+
+**Next task:** verify every exact-head check on #408, then normal owner-authorized source/test-only merge if all applicable gates pass; reconcile canonical records before the separate area cap/operation-budget correction and concentration research.
+
