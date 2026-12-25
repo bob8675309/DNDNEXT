@@ -14,8 +14,10 @@ export function applyEffectShadow(active, incoming, {crossSource='reject-cross-s
   if(before && before.source!==incoming.source && crossSource==='reject-cross-source')
     return {status:'conflict',active:active.map(clone),replaced:null};
   const next=active.map(clone);
-  if(found<0) {next.push(clone(incoming));return {status:'applied',active:next,replaced:null};}
+  if(found<0) {next.push(clone(incoming));validateEffects(next);return {status:'applied',active:next,replaced:null};}
+  assert.equal(before.kind,incoming.kind,'effect identity cannot change mechanical kind');
   next[found]=clone(incoming);
+  validateEffects(next);
   return {status:before.source===incoming.source?'refreshed':'replaced',active:next,replaced:clone(before)};
 }
 export function removeEffectShadow(active, {bearer,key,source,requireSourceMatch=true}={}) {
