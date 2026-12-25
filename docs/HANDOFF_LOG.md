@@ -773,3 +773,14 @@ The fresh source inventory and handoff gates rejected missing PR body sections a
 
 **Next task:** verify every exact-head check on #408, then normal owner-authorized source/test-only merge if all applicable gates pass; reconcile canonical records before the separate area cap/operation-budget correction and concentration research.
 
+
+## 2026-12-25 Central — P2-MECH-03 bounded sphere correction
+
+Main `aca7e14a87da0286b2a44f4fd92306cfb3c87527` includes #407/#408. Executable `4aa1908e3e784452eb2adddc608c9612837827fb` changes only `scripts/lib/areaSaveShadow.mjs` and `scripts/validate_area_save_shadow.mjs`; blobs 22b62bd264a4fbc244d871f1e0f792fa67324339 / ec9219d39dfa781d3a3b969ecefc7fd79ca96ef0. Original P1 schema, compiler, fixtures, repeat/timed/effect shadows, 19 tactical adapters, 48 pinned validators, and historic Fire Bolt/Acid Splash discrepancies remain preserved. No new workflow change: existing preservation job covers the area validator.
+
+The new regression reproduced the original RED (over-cap recipe reached controlled dice access). The successor enforces authored point-area maxTargets before rolling, preserves Ice Knife's one selected primary and separate research-only 20-member secondary splash ceiling (P1 has no secondary max field), rejects rather than truncates, and validates the graph worst-case count before deriving an expanded per-member budget at compile time. One save plus at most one damage visit/member, shared raw dice do not remove work. Point cap 20 => 41 operations; impact cap 20 => 43 including primary hit path; capped point 2 => 5; global 256 candidate/operation guard retained. No gameplay balance/cap decision implied. Future generalized recipe schema should distinguish selected vs affected caps.
+
+Local exact-main input materialization (14 Git blob hashes checked) and Node v24.24.0 RED/GREEN: area exact/over-cap cases, both impact paths, no dice access on rejection, ineligible/out-of-area exclusion, 256/257 candidate boundary, graph/expanded budget and empty damage branch passed. P1 schema/preflight (12 synthetic families), repeat, timed, application regression validators passed locally. CI on final branch pending; no signed casts, DB, RPC, production activation or original PR retirement. Historical 2026-11-12 register of 45 open drafts through #375 remains dated accounting.
+
+**Next task:** verify final exact-head preservation, scope and handoff gates then owner review; after accepted integration, proceed to concentration/persistent effect lifecycle design with selected/affected budget distinction preserved.
+
