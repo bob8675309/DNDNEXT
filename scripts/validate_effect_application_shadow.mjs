@@ -27,3 +27,10 @@ assert.equal(JSON.stringify(original),frozen);
 assert.equal(applyEffectShadow(one.active,a).active.length,1);
 assert.equal(removeEffectShadow(removal.active,{bearer:'T',key:a.key,source:'S'}).status,'absent');
 console.log('PASS effect application shadow: insert, refresh, cross-source conflict/explicit replacement, source-guarded removal, idempotent absence, invalid policy, immutable input');
+
+const full=Array.from({length:128},(_,i)=>({...a,bearer:'B'+i}));
+assert.throws(()=>applyEffectShadow(full,a));
+assert.equal(applyEffectShadow(full,{...full[0],remaining:1}).active.length,128);
+assert.throws(()=>applyEffectShadow(original,{...a,kind:'healingBlock'}));
+assert.equal(full.length,128);
+console.log('PASS collection capacity and immutable mechanical identity');
