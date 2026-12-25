@@ -5,23 +5,28 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-05-application-shadow-20261224` |
-| Exact source commit represented by this archive snapshot | `68366bb599c98ec9a787c6a75fca67855840b42d` |
+| Exact source commit represented by this archive snapshot | `8cea323b6b83b0b7fc00a417c8770beaec665e4a` |
 | Compared with | `f694cda48b55340ea4b26c205a8a57ebedcf3e68` (main comparison base) |
-| Last source commit title | Reconcile effect application research with merged timed effects |
-| Files changed relative to main | 3 (3 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | docs: record #408 exact-source validation and handoff |
+| Files changed relative to main | 6 (3 non-docs; 3 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 - `scripts/lib/effectApplicationShadow.mjs`
 - `scripts/validate_effect_application_shadow.mjs`
 
