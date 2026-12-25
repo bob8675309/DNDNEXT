@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-05-application-shadow-20261224` |
-| Exact source commit represented by this archive snapshot | `9c1fab0af69816bbfb6a8a6d3e9a1a2af2542d0f` |
+| Exact source commit represented by this archive snapshot | `c1a8c2569a767b4a16ba0998e76d93e26b64a7ff` |
 | Compared with | `8596a9db69199566e44f05382284009ebd7d3727` (main comparison base) |
-| Last source commit title | Preserve effect collection bounds and mechanical identity on application |
+| Last source commit title | Cover full collection and incompatible effect identity refresh |
 | Files changed relative to main | 5 (5 non-docs; 0 docs) |
 | Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
@@ -17,7 +17,7 @@
 
 ## Latest source commit paths
 
-- `scripts/lib/effectApplicationShadow.mjs`
+- `scripts/validate_effect_application_shadow.mjs`
 
 ## Research-branch change inventory versus main
 

@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-25T03:20:28Z | agent/p2-mech-05-application-shadow-20261224 (9c1fab0af69816bbfb6a8a6d3e9a1a2af2542d0f) | 8596a9db69199566e44f05382284009ebd7d3727 |
+| 2026-12-25T03:20:58Z | agent/p2-mech-05-application-shadow-20261224 (c1a8c2569a767b4a16ba0998e76d93e26b64a7ff) | 8596a9db69199566e44f05382284009ebd7d3727 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
