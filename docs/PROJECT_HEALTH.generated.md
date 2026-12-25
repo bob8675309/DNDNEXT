@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-25T23:25:41Z | agent/p2-mech-03-area-bounds-20261225 (aca7e14a87da0286b2a44f4fd92306cfb3c87527) | aca7e14a87da0286b2a44f4fd92306cfb3c87527 |
+| 2026-12-25T23:26:06Z | agent/p2-mech-03-area-bounds-20261225 (2cfce14c18bab7a4d35fc189396378df47e9adc0) | aca7e14a87da0286b2a44f4fd92306cfb3c87527 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
