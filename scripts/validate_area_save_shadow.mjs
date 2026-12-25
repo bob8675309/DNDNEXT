@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { P1_SYNTHETIC_RECIPES } from "./fixtures/spell_recipe_p1_examples.mjs";
-import { shadowSphere2024, sphereMembers } from "./lib/areaSaveShadow.mjs";
+import { shadowSphere2024, sphereMembers, sphereOperationBudget } from "./lib/areaSaveShadow.mjs";
 
 const recipe = name => P1_SYNTHETIC_RECIPES.find(r => r.spell.key === name+"|XPHB");
 const hex = (q,r) => ({q,r});
@@ -51,3 +51,49 @@ const half = shadowSphere2024(fireball,{...input,participants:participants.filte
   damageFaces:[[2,2,2,2,2,2,2,3]]});
 assert.deepEqual(half.saves.map(s => s.damage),[8,17,17]);
 console.log("PASS area shadow: point and hit/miss impact, automatic hex membership, independent saves, shared roll, full/half/zero, boundaries and empty areas");
+
+// Capacity regression: recipe point cap is not a selected-target override.
+const capped=structuredClone(acid);
+capped.targeting.maxTargets=2;
+let rejectedDraws=0;
+const forbiddenDice=new Proxy([],{get(){rejectedDraws++;throw Error("unexpected dice access");}});
+assert.throws(()=>shadowSphere2024(capped,{...input,damageFaces:forbiddenDice}),/area target cap/i);
+assert.equal(rejectedDraws,0);
+const stacked=n=>Array.from({length:n},(_,i)=>creature("member-"+String(i).padStart(3,"0"),0,0));
+const populated=n=>({ ...input,participants:stacked(n),saveFaces:new Map(stacked(n).map(p=>[p.id,1])),
+  saveBonuses:new Map(stacked(n).map(p=>[p.id,0])) });
+assert.equal(shadowSphere2024(acid,populated(20)).saves.length,20);
+assert.throws(()=>shadowSphere2024(acid,{...populated(21),damageFaces:forbiddenDice}),/area target cap/i);
+assert.equal(rejectedDraws,0);
+for(const hit of [true,false]){
+  const splash=n=>({...populated(n),point:undefined,caster:hex(-4,0),primary:"member-000",hit});
+  assert.equal(shadowSphere2024(knife,splash(20)).saves.length,20);
+  assert.throws(()=>shadowSphere2024(knife,{...splash(21),damageFaces:forbiddenDice}),/area target cap/i);
+}
+assert.equal(rejectedDraws,0);
+console.log("PASS point recipe target cap, impact fan-out cap and pre-roll rejection");
+
+assert.deepEqual(sphereOperationBudget(acid),{graphOperations:3,maxMembers:20,prefix:1,perMember:2,worstCaseOperations:41});
+assert.deepEqual(sphereOperationBudget(capped),{graphOperations:3,maxMembers:2,prefix:1,perMember:2,worstCaseOperations:5});
+assert.deepEqual(sphereOperationBudget(knife),{graphOperations:5,maxMembers:20,prefix:3,perMember:2,worstCaseOperations:43});
+assert.deepEqual(sphereOperationBudget(fireball),sphereOperationBudget(acid));
+assert.ok(Object.isFrozen(sphereOperationBudget(acid)));
+const saveOnly=structuredClone(acid);
+saveOnly.steps[1].onFailure="$end";
+saveOnly.steps.pop();
+assert.deepEqual(sphereOperationBudget(saveOnly),{graphOperations:2,maxMembers:20,prefix:1,perMember:1,worstCaseOperations:21});
+assert.equal(shadowSphere2024(saveOnly,{...populated(20),damageFaces:forbiddenDice}).saves.length,20);
+assert.equal(rejectedDraws,0);
+// Cap applies to eligible in-sphere membership, not total participant count.
+const allowedTwo={...populated(2),participants:[...stacked(2),creature("out-of-sphere",2,0),
+  creature("ineligible",0,0,false)]};
+assert.equal(shadowSphere2024(capped,allowedTwo).saves.length,2);
+const fullCandidateSet={...populated(20),participants:[...stacked(20),
+  ...Array.from({length:236},(_,i)=>creature("outside-"+i,2,0))]};
+assert.equal(shadowSphere2024(acid,fullCandidateSet).saves.length,20);
+assert.throws(()=>shadowSphere2024(acid,{...fullCandidateSet,participants:[
+  ...fullCandidateSet.participants,creature("outside-extra",2,0)],damageFaces:forbiddenDice}));
+assert.throws(()=>shadowSphere2024(fireball,{...populated(21),damageFaces:forbiddenDice}),/area target cap/i);
+assert.equal(rejectedDraws,0);
+assert.throws(()=>sphereOperationBudget(recipe("fire-bolt")));
+console.log("PASS compiled graph-to-area budget, shared-roll per-member work, empty branch and candidate cap");
