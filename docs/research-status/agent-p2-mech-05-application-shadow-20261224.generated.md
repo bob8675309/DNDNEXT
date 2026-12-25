@@ -5,27 +5,25 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-05-application-shadow-20261224` |
-| Exact source commit represented by this archive snapshot | `c1a8c2569a767b4a16ba0998e76d93e26b64a7ff` |
-| Compared with | `8596a9db69199566e44f05382284009ebd7d3727` (main comparison base) |
-| Last source commit title | Cover full collection and incompatible effect identity refresh |
-| Files changed relative to main | 5 (5 non-docs; 0 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Exact source commit represented by this archive snapshot | `68366bb599c98ec9a787c6a75fca67855840b42d` |
+| Compared with | `f694cda48b55340ea4b26c205a8a57ebedcf3e68` (main comparison base) |
+| Last source commit title | Reconcile effect application research with merged timed effects |
+| Files changed relative to main | 3 (3 non-docs; 0 docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `scripts/validate_effect_application_shadow.mjs`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
 - `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
 - `scripts/lib/effectApplicationShadow.mjs`
-- `scripts/lib/timedEffectShadow.mjs`
 - `scripts/validate_effect_application_shadow.mjs`
-- `scripts/validate_timed_effect_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 
