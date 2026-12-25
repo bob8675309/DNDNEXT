@@ -2,6 +2,13 @@
 
 # DNDNext — Full open-PR preservation catalog
 
+## P2-MECH-04 / P2-MECH-05 — timed projection and source-scoped application (2026-12-25)
+
+#407 landed at main f694cda48b55340ea4b26c205a8a57ebedcf3e68, tree fdef1717cd47dd369ae94be2cb11ad3b6202eb9d. #408 executable reconciliation is 68366bb599c98ec9a787c6a75fca67855840b42d, tree e3dcafc173982efd64a3d3356cbebfb59479cb16, identical to c1a8c2569a767b4a16ba0998e76d93e26b64a7ff. Three changed executable blobs: effectApplicationShadow.mjs a5e38462e3a5f6c78836ecdb40f7e16aea120eca; validate_effect_application_shadow.mjs b320fe2cc991de895e204de532261ad69a7c7911; preservation workflow cc06c51cb87b39dab9915b3e2e0955faa78f9999. [Actual preservation job](https://github.com/bob8675309/DNDNEXT/actions/runs/51862754564/job/160341334229) passed the bounded synthetic effect cases, capacity and immutable kind as well as inherited shadows, 19 adapters and 48 validator identities.
+
+#408 still pending final exact-head scope/handoff checks; source-inventory originally found zero inherited extras and missing written sections, continuity lacked fresh docs. Three documentation paths close those omissions without altering executable blobs. The 45-open-draft register through #375 is historical. Both original #309 and #312 remain held: live authorized execution, delegated control, concentration/persistent lifecycle, area target/operation bounds, full recipe and authoring coverage remain separate. Cross-source replacement and source-match bypass are synthetic policy inputs only, never production authorization. No production activation or PR retirement.
+
+
 ## P2-MECH-01
 
 Pending partial #309 contribution from `a24006624380570bd693a768e97a0c689f1d42b5`.
