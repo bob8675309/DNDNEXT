@@ -2,6 +2,58 @@
 
 # DNDNext — Full open-PR preservation catalog
 
+## 2026-12-25 Central — #407 and #408 merged; canonical source reconciliation
+
+Main #407 `f694cda48b55340ea4b26c205a8a57ebedcf3e68` (tree fdef1717cd47dd369ae94be2cb11ad3b6202eb9d) and #408 `aca7e14a87da0286b2a44f4fd92306cfb3c87527` (tree 6d8ba219a726fad534fe641b4e41144c8b8266e0) are merged through GitHub's normal merge path. #408 approved executable tree e3dcafc173982efd64a3d3356cbebfb59479cb16 was preserved; final head 8cea323b6b83b0b7fc00a417c8770beaec665e4a differs only by three documentation paths. Six files, 97 additions, no deletions or inherited extras. Eight checks passed, three skipped (two conditional self-tests and Supabase Preview). [Effect acceptance](https://github.com/bob8675309/DNDNEXT/actions/runs/51863189944/job/160342727442), [scope](https://github.com/bob8675309/DNDNEXT/actions/runs/51863186322/job/160342715927), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/51863186311/job/160342715905). Actual eight job logs inspected. Initial missing written scope and handoff failures are retained as historical evidence, corrected without changing validators. Post-merge main [tactical](https://github.com/bob8675309/DNDNEXT/actions/runs/51863299564/job/160343077284) and [registry](https://github.com/bob8675309/DNDNEXT/actions/runs/51863299606/job/160343077855) passed; Vercel and Supabase Preview pending at this receipt. #407 Vercel status success.
+
+Canonical starting head b5c08a189cd39503dcf3981e4d16244a07741844; common ancestor 31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e. Adopt exact new main source blobs for all eight new shadows/validators and the preservation workflow; spell decisions already match. Three documentation conflicts resolved by retaining canonical history in full and carrying main's insertion-only records below as dated evidence, followed by this current checkpoint in the log. No other paths changed. Final canonical CI pending. Rollback #408: review-branch git revert -m 1 aca7e14a87da0286b2a44f4fd92306cfb3c87527. No database rollback. No hosted SQL, signed casts, live effects or feature activation, private-source disclosure, original PR retirement or agent activation.
+
+**Next task — P2-MECH-03 bounded correction:** implement and test recipe maxTargets and compiled manifest operation-budget enforcement in synthetic area shadow, rejecting over-cap rather than truncating or spending resources. Keep 19 tactical adapters/48 validators and historical Fire Bolt/Acid Splash gaps, then return to concentration and persistent-effect lifecycle. #345/#379 Town/authority/recovery, #309/#312 signed casting/delegation, and #325 last/off remain held.
+
+### Main branch historical contribution receipts
+
+## P2-MECH-04 / P2-MECH-05 — timed projection and source-scoped application (2026-12-25)
+
+#407 landed at main f694cda48b55340ea4b26c205a8a57ebedcf3e68, tree fdef1717cd47dd369ae94be2cb11ad3b6202eb9d. #408 executable reconciliation is 68366bb599c98ec9a787c6a75fca67855840b42d, tree e3dcafc173982efd64a3d3356cbebfb59479cb16, identical to c1a8c2569a767b4a16ba0998e76d93e26b64a7ff. Three changed executable blobs: effectApplicationShadow.mjs a5e38462e3a5f6c78836ecdb40f7e16aea120eca; validate_effect_application_shadow.mjs b320fe2cc991de895e204de532261ad69a7c7911; preservation workflow cc06c51cb87b39dab9915b3e2e0955faa78f9999. [Actual preservation job](https://github.com/bob8675309/DNDNEXT/actions/runs/51862754564/job/160341334229) passed the bounded synthetic effect cases, capacity and immutable kind as well as inherited shadows, 19 adapters and 48 validator identities.
+
+#408 still pending final exact-head scope/handoff checks; source-inventory originally found zero inherited extras and missing written sections, continuity lacked fresh docs. Three documentation paths close those omissions without altering executable blobs. The 45-open-draft register through #375 is historical. Both original #309 and #312 remain held: live authorized execution, delegated control, concentration/persistent lifecycle, area target/operation bounds, full recipe and authoring coverage remain separate. Cross-source replacement and source-match bypass are synthetic policy inputs only, never production authorization. No production activation or PR retirement.
+
+
+## P2-MECH-03
+
+Dependent on the reconciled #405 roll cache and ordered trace foundation.
+D7–D9 guide the shared primitives and D&D 2024 save policy. The existing hex
+distance and feet conversion derive point or impact membership. The harness
+accepts synthetic eligibility and effective save bonuses. It covers full or
+zero damage for Acid Splash and Ice Knife, and half rounded down for the
+existing Fireball recipe using the same raw dice across save outcomes.
+Ice Knife receives the attack outcome as input and checks both branches
+converge at impact. The historical selected-target discrepancy and live
+authority, cover calculation and signed parity retain their separate gates.
+
+## P2-MECH-02
+
+Independent main-based research using the existing P1 recipes and preflight.
+Owner D7–D9 come directly from 5636744726f8a8fad3e3d40c247af6c0f1d57ddc.
+Legacy and Future Tech default off and Homebrew defaults on. Content
+eligibility, acquired-content transitions and casting remain server concerns.
+The shadow accepts XPHB 2024 examples and supplied synthetic eligibility.
+
+Run `node scripts/validate_repeat_shadow.mjs`. Local results cover all 20
+character levels for Eldritch Blast and slots 2–9 for Scorching Ray. D&D
+scaling and hit resolution consume reusable ordered allocations and per-cast
+roll caches. The same target can receive independent attacks. Controlled
+faces cover miss, hit and critical branches. Steel Wind Strike coverage ends
+at distinct allocation. Ice Knife checks both paths reach impact and uses
+shared cold dice for preselected failed saves. A synthetic variant exercises
+per-target caching. Geometry, movement and signed execution remain open.
+
+Preserve #309 and #312 original source and #404's separate inventory review.
+Next prove shared area membership and independent saves with Ice Knife and
+Acid Splash, including the historical selected-target discrepancy.
+
+
+
 ## 2026-12-23 UTC — P2-MECH-02 owner review
 
 [Draft #405](https://github.com/bob8675309/DNDNEXT/pull/405) at 1f887b7a17135397a1fb8b9310b12bf09180b991

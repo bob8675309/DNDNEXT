@@ -2,6 +2,16 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/effectApplicationShadow.mjs'
+      - 'scripts/validate_effect_application_shadow.mjs'
+      - 'scripts/lib/timedEffectShadow.mjs'
+      - 'scripts/validate_timed_effect_shadow.mjs'
+      - 'scripts/lib/areaSaveShadow.mjs'
+      - 'scripts/validate_area_save_shadow.mjs'
+      - 'utils/encounterHex.js'
+      - 'scripts/lib/repeatShadow.mjs'
+      - 'scripts/validate_repeat_shadow.mjs'
+      - 'docs/SPELL_ENGINE_DECISIONS.md'
       - 'scripts/data/spell_mechanics_coverage.json'
       - 'scripts/validate_spell_mechanics_coverage.mjs'
       - 'scripts/validate_tactical_spell_mechanics_review.mjs'
@@ -64,3 +74,13 @@ jobs:
           sparse-checkout: pages/encounters/combat.js
       - name: Verify current mechanics inventory and both historical outcomes
         run: node scripts/validate_spell_mechanics_coverage.mjs historical-309
+      - name: Verify bounded repeat allocation and controlled roll scopes
+        run: node scripts/validate_repeat_shadow.mjs
+      - name: Verify shared tactical area and controlled saving throws
+        run: node scripts/validate_area_save_shadow.mjs
+
+      - name: Verify bounded timed-effect projection
+        run: node scripts/validate_timed_effect_shadow.mjs
+
+      - name: Verify isolated effect application and removal policy
+        run: node scripts/validate_effect_application_shadow.mjs

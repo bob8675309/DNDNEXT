@@ -1777,3 +1777,54 @@ classification discrepancy, Fire Bolt discrepancies, 19 adapters, 48
 validator identities and the P1/#402/#403 acceptance. D&D 2024 resolution
 policies stay separate from shared targeting and roll primitives for the
 Spell Creator, Item Creator and Combat Engine.
+
+
+## Main branch historical receipts imported during December 25 reconciliation
+
+## 2026-12-23 UTC — P2-MECH-02 repeat and roll scopes
+
+The [repeat shadow](pr-integration/README.md#p2-mech-02) passed locally for
+20 character levels and eight slot levels. D7 gives 2024 definitions priority,
+D8 separates ruleset selection from content eligibility and D9 shares mechanics
+across creators and combat. Original scope accounting follows the 2026-11-12
+register of 45 open drafts through #375. #404 remains independently gated.
+
+Next task — review deterministic traces before extending impact geometry.
+
+## 2026-12-24 UTC — #405 reconciliation and roll cache
+
+#404 landed at 31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e with its reviewed
+tree. Reconciled #405 with both CI registrations and handoff histories.
+Each cached roll now checks quantity, sides and critical multiplier.
+Local tests count controlled draws and prove cache isolation and rejection.
+Next task — inspect both preservation steps and review #405 separately.
+
+## 2026-12-24 UTC — P2-MECH-03 area and saving throws
+
+The dependent shadow uses the existing tactical hex helpers and P1 recipes.
+Acid Splash includes eligible creatures automatically in the selected sphere.
+Ice Knife resolves the same impact area on hit and miss. Controlled saves
+share damage rolls and exercise full, zero and Fireball's rounded-down half
+damage. Boundary, empty area and invalid target cases passed locally.
+
+Next task — review alongside #405, then review signed parity separately.
+The historical 2026-11-12 register of 45 open drafts through #375 remains
+the reference for accounting across the original PRs.
+
+## 2026-12-25 Central — #408 P2-MECH-05 effect application shadow, reconciliation
+
+Main `f694cda48b55340ea4b26c205a8a57ebedcf3e68` includes #407. #408's reconciled executable `68366bb599c98ec9a787c6a75fca67855840b42d` retains exact tree `e3dcafc173982efd64a3d3356cbebfb59479cb16` from the reviewed head `c1a8c2569a767b4a16ba0998e76d93e26b64a7ff`. Three executable paths, 73 additions, zero inherited extras; [source job](https://github.com/bob8675309/DNDNEXT/actions/runs/51862754564/job/160341334229) passed source-scoped application, refresh, rejection, hypothetical cross-source replacement, removal, idempotent absence, 128-effect capacity and immutable mechanical identity. Original 19 tactical adapters and 48 pinned validators preserved.
+
+The fresh source inventory and handoff gates rejected missing PR body sections and fresh handoff documents; this receipt and the written scope fix those process omissions only. Final exact-head CI remains pending. No authorization surface, gameplay, SQL, hosted data, activation, signed cast or original PR retirement. Keep the historical 2026-11-12 register of 45 open drafts through #375 as dated accounting, not a live count.
+
+**Next task:** verify every exact-head check on #408, then normal owner-authorized source/test-only merge if all applicable gates pass; reconcile canonical records before the separate area cap/operation-budget correction and concentration research.
+
+
+## 2026-12-25 Central — #407 and #408 merged; canonical source reconciliation
+
+Main #407 `f694cda48b55340ea4b26c205a8a57ebedcf3e68` (tree fdef1717cd47dd369ae94be2cb11ad3b6202eb9d) and #408 `aca7e14a87da0286b2a44f4fd92306cfb3c87527` (tree 6d8ba219a726fad534fe641b4e41144c8b8266e0) are merged through GitHub's normal merge path. #408 approved executable tree e3dcafc173982efd64a3d3356cbebfb59479cb16 was preserved; final head 8cea323b6b83b0b7fc00a417c8770beaec665e4a differs only by three documentation paths. Six files, 97 additions, no deletions or inherited extras. Eight checks passed, three skipped (two conditional self-tests and Supabase Preview). [Effect acceptance](https://github.com/bob8675309/DNDNEXT/actions/runs/51863189944/job/160342727442), [scope](https://github.com/bob8675309/DNDNEXT/actions/runs/51863186322/job/160342715927), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/51863186311/job/160342715905). Actual eight job logs inspected. Initial missing written scope and handoff failures are retained as historical evidence, corrected without changing validators. Post-merge main [tactical](https://github.com/bob8675309/DNDNEXT/actions/runs/51863299564/job/160343077284) and [registry](https://github.com/bob8675309/DNDNEXT/actions/runs/51863299606/job/160343077855) passed; Vercel and Supabase Preview pending at this receipt. #407 Vercel status success.
+
+Canonical starting head b5c08a189cd39503dcf3981e4d16244a07741844; common ancestor 31a3d3a7e7695ae1569bb88ec876c5b8d3b27f7e. Adopt exact new main source blobs for all eight new shadows/validators and the preservation workflow; spell decisions already match. Three documentation conflicts resolved by retaining canonical history in full and carrying main's insertion-only records below as dated evidence, followed by this current checkpoint in the log. No other paths changed. Final canonical CI pending. Rollback #408: review-branch git revert -m 1 aca7e14a87da0286b2a44f4fd92306cfb3c87527. No database rollback. No hosted SQL, signed casts, live effects or feature activation, private-source disclosure, original PR retirement or agent activation.
+
+**Next task — P2-MECH-03 bounded correction:** implement and test recipe maxTargets and compiled manifest operation-budget enforcement in synthetic area shadow, rejecting over-cap rather than truncating or spending resources. Keep 19 tactical adapters/48 validators and historical Fire Bolt/Acid Splash gaps, then return to concentration and persistent-effect lifecycle. #345/#379 Town/authority/recovery, #309/#312 signed casting/delegation, and #325 last/off remain held.
+
