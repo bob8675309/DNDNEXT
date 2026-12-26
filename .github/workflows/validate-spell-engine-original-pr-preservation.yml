@@ -2,6 +2,9 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - '.github/workflows/validate-p2-transaction-recovery.yml'
+      - 'scripts/validate_p2_transaction_recovery_pins.mjs'
+      - 'docs/research/SPELL_TRANSACTION_AUTHORITY_RECOVERY_2026-12-26.md'
       - '.github/workflows/validate-eldritch-blast-disposable-recovery.yml'
       - 'scripts/validate_eldritch_blast_signed_composition.mjs'
       - 'docs/research/SPELL_SIGNED_COMPOSITION_2026-12-26.md'

@@ -1,3 +1,11 @@
+## 2026-12-26 Central — P2 Fire Bolt and shared encounter authority recovery
+
+Owner-approved #423 merged normally into main `d06630c63d244d874fe72cfeb1e094d9b9fccb97`; exact reviewed tree `a8261ea2d22bba41ef2b6d3a9ed4943e71dcd090`. Canonical reconciliation `2afb78a59c99948d64ace9e92499167691e4b4e1`. No runtime or SQL change.
+
+Direct-main draft recovers 26 exact original #312 fixture blobs in two isolated CI jobs. PG16 executes original v11 insecure baseline, guarded and integrated private candidate, duplicate and competing requests, shared resource/lock miniatures, delegation and core actions using mock identities. PG17 runs original three-account local GoTrue signed NPC/Fire Bolt/core-action differential and visibility suite. Both require actual exact-head logs; no acceptance claimed before execution. No SQL or fixture bytes copied to main, no hosted operation. Historical REDs remain required.
+
+**Next:** verify logs, retain the original unsafe baseline, and stop for owner review. Full-schema lock-order convergence, cross-encounter resource concurrency under genuine Auth, total-level authority, reactions, typed intent and runtime activation remain held.
+
 ## 2026-12-26 Central — P2 signed execution recovery
 
 Owner-approved #422 merged normally into main `a46f635c74fa82de59e479affa2ebe64c8d86205`, exact tree `607c4cc7d5200881541d54220a8f6351fb9f2648`, seven paths, 281 additions, zero deletions, eight PASS/three skips. Canonical reconciliation `804e091c8559e489ae419122afa24d1f3c28e892`. No runtime or SQL change.
