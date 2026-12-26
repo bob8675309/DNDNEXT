@@ -29,6 +29,8 @@ on:
       - 'scripts/lib/repeatShadow.mjs'
       - 'scripts/validate_repeat_shadow.mjs'
       - 'docs/SPELL_ENGINE_DECISIONS.md'
+      - 'docs/research/SPELL_MECHANICS_RECONCILIATION_2026-12-25.md'
+      - 'scripts/validate_spell_mechanics_reconciliation.mjs'
       - 'scripts/data/spell_mechanics_coverage.json'
       - 'scripts/validate_spell_mechanics_coverage.mjs'
       - 'scripts/validate_tactical_spell_mechanics_review.mjs'
@@ -128,3 +130,6 @@ jobs:
 
       - name: Verify ordered movement paths and zone trigger frequency
         run: node scripts/validate_zone_movement_path_shadow.mjs
+
+      - name: Reconcile complete baseline mechanics and representative spell matrix
+        run: node scripts/validate_spell_mechanics_reconciliation.mjs
