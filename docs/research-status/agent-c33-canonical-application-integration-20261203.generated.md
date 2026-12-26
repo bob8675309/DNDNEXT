@@ -5,21 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `b02fdf9b5ede48804d92281615f4515eced2bd7d` |
-| Compared with | `9d52380a2fb1acde67a771428dc660f5d370d0e0` (main comparison base) |
-| Last source commit title | Record #425 original lock and genuine signed reaction composition acceptance |
+| Exact source commit represented by this archive snapshot | `637c1afbfce9aa6569176fc2bac4953f9d1b46bd` |
+| Compared with | `d58a3e155fd5abf5c01d8b80da7ef45f08879f3a` (main comparison base) |
+| Last source commit title | Reconcile owner-approved #425 reaction composition and preserve both branch handoffs |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
