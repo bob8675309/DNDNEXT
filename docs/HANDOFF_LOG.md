@@ -2055,3 +2055,11 @@ Recovered canonical parent `9a4939dde1b5598af3bccae7d77df70e15e13f42`, main `53f
 
 **Next bounded task:** reconcile the gameplay and resource writer coverage with original signed fixtures; validate the approved paused-reservation lifecycle in an isolated fixture, preserving historic TC1 results. Keep the common ledger, existing 19 adapters and 48 original validators. No production activation or held PR retirement.
 
+
+
+## 2026-12-26 Central — TC2 paused-reservation reference acceptance
+
+Parent `28918cb83a785e4c6a48d9ad50c30c69f64d7402` passed all five applicable canonical push jobs: [signed Profile/Story](https://github.com/bob8675309/DNDNEXT/actions/runs/52018528675/job/160837158715) (actual cleanup and disposable stop), [crafting](https://github.com/bob8675309/DNDNEXT/actions/runs/52018528675/job/160837158450), [PDF](https://github.com/bob8675309/DNDNEXT/actions/runs/52018528675/job/160837158672), [tactical preservation](https://github.com/bob8675309/DNDNEXT/actions/runs/52018528608/job/160837158318), [documentation](https://github.com/bob8675309/DNDNEXT/actions/runs/52018528671/job/160837158630). Main remains `53f70cc10a5f5b39067ac73deb7fdb383310eb51`. [TC2 paused reservation policy](research/TC2_PAUSED_RESERVATION_POLICY_2026-12-26.md) binds the owner-approved pause/retain rule to the existing lifecycle, resource and UI source. Node 24.24.0 PASS: 16 reference tests (15 behavior plus thirteen original source blob pins in one test); three separate deliberate local mutation runs rejected and restored. New narrow read-only CI workflow, exact-head run pending. Existing TC1 historical active-only behavior is intentionally unchanged. No runtime SQL, UI, source validator or map modifications.
+
+**Next bounded task:** extend the preserved disposable PostgreSQL fixture to test the approved paused reservation and ordinary resource hold together, including current eligibility and rejection without partial state; resolve the GM current-turn removal/continuation policy before implementing it. Verify actual signed and resource-boundary evidence before any release. No hosted SQL, gameplay activation, original draft retirement, additional agents or merges.
+

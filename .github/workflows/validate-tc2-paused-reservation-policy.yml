@@ -1,0 +1,55 @@
+name: TC2 paused reservation reference policy
+on:
+  push:
+    branches:
+      - agent/c33-canonical-application-integration-20261203
+    paths:
+      - '.github/workflows/validate-tc2-paused-reservation-policy.yml'
+      - 'scripts/fixtures/tc2_paused_reservation_policy.mjs'
+      - 'scripts/validate_tc2_paused_reservation_policy.mjs'
+      - 'sql/20260727_03_live_encounter_sessions.sql'
+      - 'sql/20260730_08_tactical_durable_encounter_start.sql'
+      - 'sql/20260730_09_tactical_encounter_lifecycle_guard.sql'
+      - 'sql/20260802_03_character_sheet_spell_resources.sql'
+      - 'sql/20260802_04_tactical_character_resource_bridge_core.sql'
+      - 'sql/20260802_05_tactical_character_resource_bridge_profile.sql'
+      - 'sql/20260802_06_character_resource_active_encounter_lock.sql'
+      - 'pages/encounters/live.js'
+      - 'components/CharacterSheetResourceTracker.js'
+      - 'components/TacticalCharacterResourceBridge.js'
+      - 'scripts/fixtures/tc1_admission_candidate.sql'
+      - 'scripts/fixtures/test_tc1_admission.py'
+      - 'scripts/validate_tactical_character_resource_bridge.mjs'
+  pull_request:
+    paths:
+      - '.github/workflows/validate-tc2-paused-reservation-policy.yml'
+      - 'scripts/fixtures/tc2_paused_reservation_policy.mjs'
+      - 'scripts/validate_tc2_paused_reservation_policy.mjs'
+      - 'sql/20260727_03_live_encounter_sessions.sql'
+      - 'sql/20260730_08_tactical_durable_encounter_start.sql'
+      - 'sql/20260730_09_tactical_encounter_lifecycle_guard.sql'
+      - 'sql/20260802_03_character_sheet_spell_resources.sql'
+      - 'sql/20260802_04_tactical_character_resource_bridge_core.sql'
+      - 'sql/20260802_05_tactical_character_resource_bridge_profile.sql'
+      - 'sql/20260802_06_character_resource_active_encounter_lock.sql'
+      - 'pages/encounters/live.js'
+      - 'components/CharacterSheetResourceTracker.js'
+      - 'components/TacticalCharacterResourceBridge.js'
+      - 'scripts/fixtures/tc1_admission_candidate.sql'
+      - 'scripts/fixtures/test_tc1_admission.py'
+      - 'scripts/validate_tactical_character_resource_bridge.mjs'
+permissions:
+  contents: read
+jobs:
+  reference-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate reference policy and source continuity
+        run: node --test scripts/validate_tc2_paused_reservation_policy.mjs
