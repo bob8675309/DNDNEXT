@@ -2,6 +2,13 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/conditionalEffectsShadow.mjs'
+      - 'scripts/validate_conditional_effects_shadow.mjs'
+      - 'docs/research/SPELL_CONDITIONAL_EFFECTS_SHADOW_2026-12-26.md'
+      - 'sql/20260728_01_tactical_toll_the_dead.sql'
+      - 'docs/Tactical_Encounter_Phase1K_Toll_the_Dead_Status.md'
+      - 'scripts/validate_tactical_toll_the_dead.mjs'
+      - 'docs/Tactical_Spell_Mechanics_Review_2026-10-31.md'
       - 'scripts/lib/areaAllocationShadow.mjs'
       - 'scripts/validate_area_allocation_shadow.mjs'
       - 'docs/research/SPELL_AREA_ALLOCATION_SHADOW_2026-12-26.md'
@@ -157,3 +164,6 @@ jobs:
 
       - name: Verify directional and chosen area, auto-hit allocation and reaction refusal
         run: node scripts/validate_area_allocation_shadow.mjs
+
+      - name: Verify conditional dice, selected damage and bounded extra dice and rebound
+        run: node scripts/validate_conditional_effects_shadow.mjs
