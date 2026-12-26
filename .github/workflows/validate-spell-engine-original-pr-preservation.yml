@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/concentrationCheckShadow.mjs'
+      - 'scripts/validate_concentration_check_shadow.mjs'
       - 'scripts/lib/concentrationShadow.mjs'
       - 'scripts/validate_concentration_shadow.mjs'
       - 'scripts/lib/effectApplicationShadow.mjs'
@@ -89,3 +91,6 @@ jobs:
 
       - name: Verify bounded concentration ownership and cleanup
         run: node scripts/validate_concentration_shadow.mjs
+
+      - name: Verify concentration damage check rules and controlled rolls
+        run: node scripts/validate_concentration_check_shadow.mjs
