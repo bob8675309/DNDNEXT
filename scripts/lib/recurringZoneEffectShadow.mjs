@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {initPersistentAreas,validatePersistentAreas,applyPersistentAreaEvent} from './persistentAreaShadow.mjs';
 import {sphereMembers} from './areaSaveShadow.mjs';
 import {controlledRolls} from './repeatShadow.mjs';
+import {resolveZoneSave,zoneSaveAbilities as abilities} from './zoneSaveShadow.mjs';
 const clone=structuredClone;
 const plain=(v,keys)=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype&&
   Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
@@ -13,12 +14,15 @@ const identity=['zoneId','caster','castId','recipeFingerprint'];
 const same=(a,b)=>identity.every(k=>a[k]===b[k]);
 const conditionKinds=['blinded','deafened','poisoned','restrained'];
 const damageKinds=['acid','bludgeoning','cold','fire','force','lightning','necrotic','piercing','poison','psychic','radiant','slashing','thunder'];
-const abilities=['str','dex','con','int','wis','cha'];
 
 function validatePolicy(zone,p){
-  assert(plain(p,[...identity,'conditions','damage'])&&same(zone,p),'zone policy identity mismatch');
+  const saveOnly=Object.hasOwn(p??{},'conditionSave');
+  assert(plain(p,[...identity,'conditions','damage',...(saveOnly?['conditionSave']:[])])&&same(zone,p),'zone policy identity mismatch');
   assert(Array.isArray(p.conditions)&&p.conditions.length<=conditionKinds.length&&unique(p.conditions)&&p.conditions.every(c=>conditionKinds.includes(c)));
-  assert(p.conditions.length>0||p.damage!==null,'empty zone policy');
+  if(saveOnly){
+    assert(p.damage===null&&p.conditions.length===0&&plain(p.conditionSave,['ability','dc'])&&abilities.includes(p.conditionSave.ability)&&int(p.conditionSave.dc,1,100),'invalid condition-only save policy');
+  }
+  assert(p.conditions.length>0||p.damage!==null||saveOnly,'empty zone policy');
   if(p.damage===null)return;
   const d=p.damage;
   assert(plain(d,['type','quantity','sides','scope','save'])&&damageKinds.includes(d.type)&&int(d.quantity,1,32)&&int(d.sides,2,100));
@@ -77,23 +81,17 @@ export function applyRecurringZoneEvent(state,event,concentration,inputs){
   if(event.kind==='create-zone')next.policies.push(clone(inputs.policy));
   validate(next);
   const policyByZone=new Map(next.policies.map(p=>[p.zoneId,p]));
-  const candidates=projected.candidates.filter(c=>policyByZone.get(c.zoneId).damage!==null);
-  const expectedSaves=new Set(candidates.filter(c=>policyByZone.get(c.zoneId).damage.save!==null).map(candidateKey));
+  // Both effect branches use the same authoritative fixture candidate set.
+  // A condition-only trigger supplies a save but never a damage roll.
+  const saveSpec=c=>{const p=policyByZone.get(c.zoneId);return p.conditionSave??p.damage?.save??null;};
+  const expectedSaves=new Set(projected.candidates.filter(c=>saveSpec(c)!==null).map(candidateKey));
   const saves=exactRows(inputs.saves,expectedSaves,candidateKey,['zoneId','actor','ability','mode','faces','bonus'],'save');
-  const pending=candidates.map(c=>{
+  const resolvedSaves=projected.candidates.filter(c=>saveSpec(c)!==null).map(c=>({...c,save:resolveZoneSave(saveSpec(c),saves.get(candidateKey(c)))}));
+  const byCandidate=new Map(resolvedSaves.map(r=>[candidateKey(r),r.save]));
+  const pending=projected.candidates.filter(c=>policyByZone.get(c.zoneId).damage!==null).map(c=>{
     const d=policyByZone.get(c.zoneId).damage;
-    let save=null,fraction='full';
-    if(d.save){
-      const r=saves.get(candidateKey(c));
-      assert.equal(r.ability,d.save.ability,'save ability mismatch');
-      assert(['normal','advantage','disadvantage'].includes(r.mode)&&int(r.bonus,-100,100),'invalid resolved save modifier');
-      assert(Array.isArray(r.faces)&&r.faces.length===(r.mode==='normal'?1:2)&&r.faces.every(f=>int(f,1,20)),'invalid controlled d20');
-      const face=r.mode==='advantage'?Math.max(...r.faces):Math.min(...r.faces);
-      const total=face+r.bonus,passed=total>=d.save.dc;
-      save={ability:r.ability,mode:r.mode,faces:[...r.faces],kept:face,bonus:r.bonus,total,dc:d.save.dc,passed};
-      if(passed)fraction=d.save.success;
-    }
-    return {c,d,save,fraction};
+    const save=byCandidate.get(candidateKey(c))??null;
+    return {c,d,save,fraction:save?.passed?d.save.success:'full'};
   });
   const expectedRolls=new Set(pending.filter(r=>r.fraction!=='none').map(r=>damageKey(r.c,r.d)));
   const rolls=exactRows(inputs.damageRolls,expectedRolls,r=>JSON.stringify([r.zoneId,r.actor]),['zoneId','actor','faces'],'damage');
@@ -113,6 +111,6 @@ export function applyRecurringZoneEvent(state,event,concentration,inputs){
     return {...c,type:d.type,save,fraction,raw,amount:fraction==='none'?0:fraction==='half'?Math.floor(raw/2):raw};
   });
   const after=projectZoneGrants(next),oldKeys=new Set(before.map(grantKey)),newKeys=new Set(after.map(grantKey));
-  return {state:next,damage,removedZones:projected.removed,grants:after,
+  return {state:next,damage,resolvedSaves,removedZones:projected.removed,grants:after,
     addedGrants:after.filter(g=>!oldKeys.has(grantKey(g))),removedGrants:before.filter(g=>!newKeys.has(grantKey(g)))};
 }
