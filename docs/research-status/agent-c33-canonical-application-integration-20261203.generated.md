@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `324718565767a507c1287c1a0afa20ad09fa2cee` |
-| Compared with | `c778a7f46b217e8c63b0aca372bd37a9f636dff8` (main comparison base) |
-| Last source commit title | Reconcile #413 persistent area lifecycle and engineering handoff |
+| Exact source commit represented by this archive snapshot | `572fb8610dde013a398f21b3c26e59d83a9972a9` |
+| Compared with | `169a30f19c6b64e72dd600113c9311071d43d185` (main comparison base) |
+| Last source commit title | Reconcile merged #414 recurring zone effects and engineering handoff |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
 | Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
