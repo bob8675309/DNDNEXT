@@ -1871,3 +1871,9 @@ Owner-approved normal merge #413: previous main `2cc89acc52a50e8fe393c61fe78c8b3
 
 **Next task:** isolate recurring damage/save projection and persistent condition lifetime handling, with candidate identity, deterministic validation and explicit overlap/cleanup semantics. Preserve gap register; actual damage settlement and live authority remain held.
 
+## 2026-12-25 Central — #414 recurring area effect projection merged
+
+Owner-approved normal merge #414: previous main `c778a7f46b217e8c63b0aca372bd37a9f636dff8`, reviewed head `189302425595377aaf63764169462c7418275f10`, main `169a30f19c6b64e72dd600113c9311071d43d185`, exact reviewed tree `89e542541bc031c7d94280d1d18d27d953a8ed9c`. Six paths, 218 additions, no deletions or inherited extras. Eight applicable checks passed, three conditional skips; prior canonical application run 51882293189 passed. Exact source and canonical history retained. No production SQL, protected runtime, direct database writes, paid agents, private lab or original PR retirement.
+
+**Next task:** save-gated lingering condition lifecycle, explicit repeat-save and expiry boundaries, source-scoped overlap cleanup, and separate moving-zone follow-up. Actual settlement, immunity and authoritative event ordering remain held.
+
