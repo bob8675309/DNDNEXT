@@ -1,3 +1,9 @@
+## 2026-12-25 Central — #412 concentration cast initiation merged
+
+Owner-approved normal merge #412: previous main `e3ca92448e585fd53142029266d1d7e56cf39998`, reviewed head `c424feefd5bf878e53081aaa0a56abb11277364e`, main `2cc89acc52a50e8fe393c61fe78c8b3eb37bd8bb`, exact reviewed tree `4c956f2fc099c17dabbb32b1178113d3025a198c`. Six paths, 197 additions, no deletions or inherited extras. All eight applicable checks passed, three conditional skips; prior canonical application run 51874195411 passed. Exact source and canonical history retained. No production SQL, gameplay activation, private lab, paid agents, or original PR retirement.
+
+**Next task:** review area geometry, timing, caster ownership and effect application interfaces and develop isolated persistent area lifecycle/trigger shadow. Defer true damage settlement, movement authority, moving-zone geometry, ruleset-specific trigger limits and live deployment until separately tested.
+
 ## 2026-12-25 Central — #411 concentration damage-check shadow merged
 
 Owner-approved normal merge #411: previous main `0a354f30e7eb034d7db45913ef0ca788a0c8317a`, reviewed head `238c9f6fea33f523d3b87a4260931a8e2e7f5047`, merged main `e3ca92448e585fd53142029266d1d7e56cf39998`, exact reviewed tree `13988ac2eda51e65e46cd8e17ceb774820f084ea`. Six paths, 127 additions, zero deletions, no inherited extras. Eight successful checks, three conditional skips. Initial handoff wording rejection corrected through documentation only. No deployment configuration, live SQL, feature activation, paid agents or original PR closure. Prior canonical application run 51873564827 still in progress when merge began; do not claim its acceptance. Exact new source blobs and canonical history retained.
