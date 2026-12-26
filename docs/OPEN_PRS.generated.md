@@ -4,13 +4,12 @@
 
 | Captured UTC | GitHub main (not deployment verified) | Trigger source SHA | Open PRs |
 |---|---|---|---|
-| 2026-12-26T06:34:25Z | `6c3d7a5f8c68e4314ec1123463f87c1072ce9ade` | `b9fad136fee57c66663b29c6ce2e83d943f8875f` | 6 |
+| 2026-12-26T06:39:10Z | `a46f635c74fa82de59e479affa2ebe64c8d86205` | `804e091c8559e489ae419122afa24d1f3c28e892` | 5 |
 
 Every open PR returned by **all pages** of the GitHub open-pulls API at capture time appears below, including draft and stacked research PRs. **Closed/merged PRs, unassociated branches and later PR activity are not included.**
 
 | PR / title | Exact HEAD | Branch → base | Draft? | GitHub updated UTC |
 |---|---|---|---|---|
-| [#422 — P2-MECH-17: conditional dice, damage selection and bounded rebound shadow](https://github.com/bob8675309/DNDNEXT/pull/422) | `b9fad136fee57c66663b29c6ce2e83d943f8875f` | `agent/p2-mech-conditional-effects-shadow-20261226` → `main` | yes | 2026-12-26T06:34:14Z |
 | [#379 — C34 T28-P2 HOLD: nonmap original merchant/wallet guard after T28-P1 signed PASS](https://github.com/bob8675309/DNDNEXT/pull/379) | `97d1bb430eda3c8f213667a769b81e3f577bdf48` | `research/c34-clean-main-privacy-forge-joint-source-20261112` → `main` | yes | 2026-12-15T00:50:59Z |
 | [#345 — C3.3 research: unified secure NPC reader/GM secrets/creator backstory and centered Profile-first UI](https://github.com/bob8675309/DNDNEXT/pull/345) | `4f5f8ff7587aff1a68f21581ad68a4752789f54a` | `feature/c3-3-npc-secure-profile-candidate-20261107` → `main` | yes | 2026-11-09T06:21:50Z |
 | [#325 — Draft: supervised research agent + DNDNext agent opportunities audit](https://github.com/bob8675309/DNDNEXT/pull/325) | `449f6871a1d2f630355a1d1f2d8cb9ba46060a3c` | `agent/research-orchestrator-20261105` → `main` | yes | 2026-11-06T21:44:07Z |
