@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9d501fb6a451107a9c207e8be15122b7cda2d9fe` |
-| Compared with | `53c91850b7d9b31121f6c28419d8a55f09e7d478` (main comparison base) |
-| Last source commit title | Reconcile approved #420 vitality shadow merge and receipts |
+| Exact source commit represented by this archive snapshot | `98edac6faaf39440124da57e98c572f71f86367b` |
+| Compared with | `6c3d7a5f8c68e4314ec1123463f87c1072ce9ade` (main comparison base) |
+| Last source commit title | Reconcile approved #421 area allocation shadow and handoff |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
 | Last source commit | 0 files (0 non-docs; 0 authored docs) |
 

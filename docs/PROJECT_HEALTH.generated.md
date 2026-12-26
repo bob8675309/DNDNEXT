@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T06:12:52Z | agent/p2-mech-area-allocation-shadow-20261226 (aa615c0c2ca0f2ec8889af71e5cef1391080dfdd) | 53c91850b7d9b31121f6c28419d8a55f09e7d478 |
+| 2026-12-26T06:31:46Z | agent/c33-canonical-application-integration-20261203 (98edac6faaf39440124da57e98c572f71f86367b) | 6c3d7a5f8c68e4314ec1123463f87c1072ce9ade |
 
 ## Exact PR heads and latest captured GitHub Actions
 
