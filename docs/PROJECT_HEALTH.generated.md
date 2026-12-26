@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T05:29:08Z | agent/p2-mech-coverage-reconciliation-20261225 (ebbb6c3d1271b22c56fe79f2b2b3511a2e0923a7) | 5113f289ea4b61d5d6a11fab9958763bc46b745f |
+| 2026-12-26T05:34:51Z | agent/c33-canonical-application-integration-20261203 (f9a45793a7a490033e968cb5fa587982610d5b40) | 046d47ba46187c2919fb3367340300ab95aa8c32 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
