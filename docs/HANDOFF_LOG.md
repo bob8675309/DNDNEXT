@@ -800,3 +800,9 @@ Source: [2024 Basic Rules, Concentration glossary](https://www.dndbeyond.com/sou
 
 The new check expects already-resolved damage taken and resolved synthetic save bonus/roll mode, not raw HP loss, user authority, RNG, mitigation, additional dice modifiers, ordered damage receipts, or persistent replay. ±100 bonus is a synthetic bound, not a game rule. No actual server-authoritative casting or persistent zone activation. Historical 2026-11-12 register of 45 open drafts through #375 remains dated accounting. Next: exact-head CI and owner review; separately model cast initiation/cancellation, then recurring/persistent zones and trusted combat event sequencing. No original PR retirement, production changes or private lab access.
 
+
+## 2026-12-25 Central — explicit P2-MECH-07 next-task receipt
+
+Executable source `9a0b5d27f5603edd02266b08d3f3ec7368b7e8e8` unchanged. Initial exact-head CI at `e1fb9510d0fd6579f864aa397c9f525c3fe3443f` passed the spell preservation job 160376791314, including the new damage-check markers. Handoff continuity job 160376791447 rejected the wording because the next action was not labeled “Next task”. This documentation-only correction preserves the original receipt and all tests.
+
+**Next task:** verify all exact-head CI checks and request owner merge review. Then model concentration cast initiation and cancellation before persistent area and real authority work.
