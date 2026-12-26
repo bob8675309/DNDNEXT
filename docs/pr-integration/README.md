@@ -489,3 +489,7 @@ Owner-approved test-only merge 6c3d7a5f8c68e4314ec1123463f87c1072ce9ade; approve
 
 ### 2026-12-26 — #422 merged
 Owner-approved test-only merge a46f635c74fa82de59e479affa2ebe64c8d86205; approved head b9fad136fee57c66663b29c6ce2e83d943f8875f, exact tree 607c4cc7d5200881541d54220a8f6351fb9f2648. Eight PASS/three conditional skips. Next: original signed spell execution and authority recovery; no production SQL or activation.
+
+
+### 2026-12-26 — #423 merged
+Owner-approved dormant CI-only merge d06630c63d244d874fe72cfeb1e094d9b9fccb97; approved head f4fb4c1f1d52473498b78c85014e5171bf7114ed and identical reviewed tree a8261ea2d22bba41ef2b6d3a9ed4943e71dcd090. Seven paths, 388 additions, zero deletions. Ten successful checks and three conditional skips at review. Genuine signed original Eldritch Blast and shared vitality receipt comparison preserved; Fire Bolt transaction, resource authority and shared lock ordering next. No hosted SQL, gameplay activation or held PR retirement.
