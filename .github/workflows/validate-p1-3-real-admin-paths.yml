@@ -2,6 +2,8 @@ name: P1.3 exact-source admin activation and resume PG16
 on:
   pull_request:
     paths:
+      - 'scripts/validate_p1_3_reaction_composition.mjs'
+      - 'docs/research/SPELL_REACTION_AUTHORITY_COMPOSITION_2026-12-26.md'
       - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
       - 'scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql'
       - 'scripts/fixtures/p1_3_live_admin_source_pg16.sh'

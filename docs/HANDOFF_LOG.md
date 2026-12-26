@@ -938,3 +938,12 @@ Direct-main draft recovers 26 exact original #312 fixture blobs in two isolated 
 
 - **Source:** exact held #312 checkout and seven-path direct-main draft #424; reviewed parent d06630c63d244d874fe72cfeb1e094d9b9fccb97. Local fixture generation passed. PG16 workflow completed; exact-head rerun required after this documentation correction. No deployment or production authority changes.
 - **Next task:** inspect both PG16 and PG17 exact-head job logs, verify scope and all preservation/continuity checks, then request owner approval before merging the CI-only contribution.
+
+## 2026-12-26 — P1.3 reaction and shared authority composition
+
+Owner-approved #424 merged into main `9d52380a2fb1acde67a771428dc660f5d370d0e0`, exact tree `da4717c192bc4c47655d43a4dbb16ae75a35bc99`, seven paths / 312 additions / zero deletions, ten PASS / three skips. Canonical reconciliation `e9b3edffedcd3d00e0b3c3729cd167bc189c65c5`. No live change.
+
+Prior #343 already retained the original P1.3 tests from #317. Do not duplicate them or port a spell-specific reaction route. This direct-main research-only candidate adds read-only independent receipt crosschecks after the existing signed unarmed reaction suite, runs the original PG16 command/lock regressions, pins ten original reaction fixture blobs, and compares the current shared vitality primitive with exactly six resolved and two denied windows (controlled attack roll and stats). Synthetic verifier passed ten negative controls locally; signed acceptance pending exact-head CI.
+
+**Next task:** inspect exact-head PG16/PG17 and scope logs; if successful seek separate owner merge approval. TC1 Option A (one canonical character per active encounter), complete compatible lock discipline, typed intent migration, real full-schema permission/resource parity, rollback/recovery and activation remain held.
+
