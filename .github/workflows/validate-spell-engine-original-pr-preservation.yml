@@ -2,6 +2,14 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/areaAllocationShadow.mjs'
+      - 'scripts/validate_area_allocation_shadow.mjs'
+      - 'docs/research/SPELL_AREA_ALLOCATION_SHADOW_2026-12-26.md'
+      - 'sql/20260729_02_tactical_word_of_radiance.sql'
+      - 'sql/20260730_05_tactical_magic_missile.sql'
+      - 'sql/20260730_06_tactical_burning_hands.sql'
+      - 'sql/20260730_07_tactical_lightning_bolt.sql'
+      - 'sql/20260727_10_reaction_opportunity_windows.sql'
       - 'sql/20260727_11_generic_effects_conditions.sql'
       - 'sql/20260727_13_tactical_spell_casting_slice.sql'
       - 'sql/20260728_03_tactical_false_life.sql'
@@ -146,3 +154,6 @@ jobs:
 
       - name: Verify shared vitality amount and settlement projections against original sources
         run: node scripts/validate_vitality_shadow.mjs
+
+      - name: Verify directional and chosen area, auto-hit allocation and reaction refusal
+        run: node scripts/validate_area_allocation_shadow.mjs

@@ -1,3 +1,11 @@
+## 2026-12-26 Central — P2-MECH-16 directional/chosen area and auto-hit allocation
+
+Owner-approved #420 merged normally into main `53c91850b7d9b31121f6c28419d8a55f09e7d478`, exact tree `117546cb75bf6c2b13178e771e1f608a2a9eda4d`, seven paths, 303 additions, zero deletions, eight PASS/three conditional skips. Canonical `9d501fb6a451107a9c207e8be15122b7cda2d9fe`. Post-merge main tactical preservation and handoff registry passed; no runtime or SQL change.
+
+This direct-main candidate groups M04/M05/M08 and explicit M19 refusal in one pure module, validator, read-only workflow and [source review](../research/SPELL_AREA_ALLOCATION_SHADOW_2026-12-26.md), with 46 positive cases, 42 negative controls, 11 blob pins and eight mutations rejected locally. All six cone/line directions, chosen emanation, shared saves and damage, exact allocation and independent projectile rolls. P1 fixed directional dice corrected only in copied fixtures; Word of Radiance class-level versus character-level distinction documented, not changed. No signed casting, actual settlement, Shield automation, SQL, gameplay changes, original closures or additional agents. Original 19 adapters, 48 validator identities, historic REDs and dated 45-draft register preserved.
+
+**Next task:** exact-head CI and owner review; source-qualified bounded conditional dice/type/branch and chain, then combined signed authority preparation, not new per-spell adapters.
+
 ## 2026-12-25 Central — P2-MECH-15 shared vitality projection
 
 Owner-approved #419 merged normally into main `046d47ba46187c2919fb3367340300ab95aa8c32`, exact tree `73aadc3e5692b52cde7e877ffa31eb9f74dfc1ed`, six paths, 213 insertions, zero deletions, eight PASS/three skips. Canonical `f9a45793a7a490033e968cb5fa587982610d5b40`. No runtime or SQL changed; prior source and dated 45-draft register through #375 preserved.
@@ -460,3 +468,7 @@ The owner reaffirmed [D1–D6](../SPELL_ENGINE_DECISIONS.md): map reusable effec
 
 ### 2026-12-26 — #420 merged
 Owner-approved test-only merge 53c91850b7d9b31121f6c28419d8a55f09e7d478; approved head feb2fa5fe45ca72fed32fe7769b060a04bdf1f68, exact reviewed tree 117546cb75bf6c2b13178e771e1f608a2a9eda4d. Eight checks passed, three conditional skips. No production SQL or activation. Next: bounded area/dart allocation shadow; signed execution and reactions remain held.
+
+
+### 2026-12-26 — #421 merged
+Owner-approved test-only merge 6c3d7a5f8c68e4314ec1123463f87c1072ce9ade; approved head aa615c0c2ca0f2ec8889af71e5cef1391080dfdd, exact reviewed tree 44fe7e7e505ccd961178d48e4ec9673edb690a75. Eight checks passed, three conditional skips. No production SQL or activation. Next: source-qualified bounded conditional dice, selectable damage and chains; signed execution remains held.
