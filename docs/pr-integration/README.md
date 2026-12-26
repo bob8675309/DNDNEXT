@@ -1,3 +1,11 @@
+## 2026-12-26 Central — P2-MECH-17 conditional effects
+
+Owner-approved #421 merged normally into main `6c3d7a5f8c68e4314ec1123463f87c1072ce9ade`, exact tree `44fe7e7e505ccd961178d48e4ec9673edb690a75`, seven paths, 354 additions, zero deletions, eight PASS/three conditional skips. Canonical reconciliation `98edac6faaf39440124da57e98c572f71f86367b`. No runtime/SQL changes.
+
+Direct-main candidate groups M16/M27 in one pure module, validator, read-only workflow and [source review](../research/SPELL_CONDITIONAL_EFFECTS_SHADOW_2026-12-26.md). Local 38 positive cases, 59 negative controls, nine exact pins, ten mutations rejected. Toll the Dead historical class-level and wounded-state source semantics are projected. Selected damage, recursive extra dice and bounded rebound are synthetic research policies only; Chromatic Orb/Sorcerous Burst source-qualified casting remains held. Prior 19 adapters, 48 original validator identities and historic REDs preserved. No signed settlement, production SQL, feature activation or original draft closure.
+
+**Next task:** exact-head CI and owner review, then prepare coordinated disposable signed acceptance of validated mechanics using original held source/authority before any runtime promotion.
+
 ## 2026-12-26 Central — P2-MECH-16 directional/chosen area and auto-hit allocation
 
 Owner-approved #420 merged normally into main `53c91850b7d9b31121f6c28419d8a55f09e7d478`, exact tree `117546cb75bf6c2b13178e771e1f608a2a9eda4d`, seven paths, 303 additions, zero deletions, eight PASS/three conditional skips. Canonical `9d501fb6a451107a9c207e8be15122b7cda2d9fe`. Post-merge main tactical preservation and handoff registry passed; no runtime or SQL change.
