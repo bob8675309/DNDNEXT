@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T15:09:28Z | agent/p13-reaction-composition-20261226 (6b5eaa089d48f51f2197e37d25f7697f2e7aa677) | 9d52380a2fb1acde67a771428dc660f5d370d0e0 |
+| 2026-12-26T15:13:10Z | agent/c33-canonical-application-integration-20261203 (b02fdf9b5ede48804d92281615f4515eced2bd7d) | 9d52380a2fb1acde67a771428dc660f5d370d0e0 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
