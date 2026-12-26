@@ -1,3 +1,8 @@
+
+
+### 2026-12-26 — #423 exact-head signed acceptance
+Draft #423 head `f4fb4c1f1d52473498b78c85014e5171bf7114ed`, tree `a8261ea2d22bba41ef2b6d3a9ed4943e71dcd090`, seven paths / 388 additions / zero deletions / zero inherited. Ten successful checks, three conditional skips. [PG16 real database mock-claim contention](https://github.com/bob8675309/DNDNEXT/actions/runs/51910725525/job/160495140703): identical request single settlement, target/encounter lock rollback, held-caster/request 55P03 no writes, mock editor grant/revoke. [PG17 genuine signed JWT suite](https://github.com/bob8675309/DNDNEXT/actions/runs/51910725525/job/160495140436): signed RLS, foreign denial, unchanged-token grant/revoke, cover/LOS and effect consumption, actual profile and invocation recomputation, exact replay and intent denial, damage immunity/mitigation, one action/version/HP/log/ledger write. Current vitality projection matched two signed casts/four sequential beams and exact ledger/log parity. Verified disposable teardown. [Scope audit](https://github.com/bob8675309/DNDNEXT/actions/runs/51910725385/job/160495135905) (job ID 160495135905). No held SQL copied, no hosted SQL, no runtime activation or original PR retirement. Owner approval for CI-only merge remains required; actual general spell interpreter, Fire Bolt resource authority, live permissions and independent recovery remain held.
+
 ## 2026-12-26 Central — P2-MECH-17 conditional effects
 
 Owner-approved #421 merged normally into main `6c3d7a5f8c68e4314ec1123463f87c1072ce9ade`, exact tree `44fe7e7e505ccd961178d48e4ec9673edb690a75`, seven paths, 354 additions, zero deletions, eight PASS/three conditional skips. Canonical reconciliation `98edac6faaf39440124da57e98c572f71f86367b`. No runtime/SQL changes.
