@@ -2,6 +2,8 @@ name: P1.3 legacy spell real local GoTrue/JWT (disposable)
 on:
   pull_request:
     paths:
+      - 'scripts/validate_p1_3_reaction_composition.mjs'
+      - 'docs/research/SPELL_REACTION_AUTHORITY_COMPOSITION_2026-12-26.md'
       - '.github/workflows/validate-p1-3-legacy-real-auth.yml'
       - 'scripts/fixtures/p1_3_legacy_real_jwt_local_pg17.sql'
       - 'scripts/fixtures/p1_3_legacy_v9_to_v1_live_source_pg16.sql'
@@ -54,6 +56,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verify original reaction source pins and pure negative controls
+        run: |
+          node scripts/validate_p1_3_reaction_composition.mjs --verify
+          node scripts/validate_p1_3_reaction_composition.mjs --self-test
       - name: Install pinned project dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Configure ephemeral Supabase project
@@ -78,6 +84,8 @@ jobs:
           test "$PGHOST" = '127.0.0.1'
           test "$PGPORT" = '54322'
           test "$PGDATABASE" = 'postgres'
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/p13-local-env"' EXIT
           (cd "$RUNNER_TEMP/p13-real-auth" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/p13-local-env"
           set -a
           source "$RUNNER_TEMP/p13-local-env"
@@ -103,6 +111,7 @@ jobs:
           node --check scripts/test_p1_3_unarmed_reaction_attack_local_jwt.mjs
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_unarmed_reaction_attack_research_pg17.sql
           node scripts/test_p1_3_unarmed_reaction_attack_local_jwt.mjs
+          node scripts/validate_p1_3_reaction_composition.mjs --signed
           node --check scripts/test_p1_3_original_roll_timed_effect_local_jwt.mjs
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_original_roll_timed_effect_pg17.sql
           node scripts/test_p1_3_original_roll_timed_effect_local_jwt.mjs
@@ -118,5 +127,12 @@ jobs:
       - name: Destroy disposable services and discard test users
         if: always()
         run: |
-          cd "$RUNNER_TEMP/p13-real-auth"
-          npx --yes supabase@2.120.0 stop --no-backup || true
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/p13-local-env"
+          if test -d "$RUNNER_TEMP/p13-real-auth/supabase"; then
+            (cd "$RUNNER_TEMP/p13-real-auth" && npx --yes supabase@2.120.0 stop --no-backup)
+          fi
+          if docker ps -a --format '{{.Names}}' | grep -F 'p13-legacy-real-auth-ci'; then
+            echo "Disposable service still exists"; exit 1
+          fi
+          echo "PASS disposable P1.3 project teardown"
