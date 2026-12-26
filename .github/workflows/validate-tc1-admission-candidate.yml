@@ -1,0 +1,67 @@
+name: TC1 isolated source-backed admission research
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-tc1-admission-candidate.yml'
+      - 'scripts/fixtures/tc1_admission_candidate.sql'
+      - 'scripts/fixtures/test_tc1_admission.py'
+      - 'scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql'
+      - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
+      - 'scripts/fixtures/p1_3_staging_lock_race_pg16_live_source.sql'
+      - 'sql/20260727_03_live_encounter_sessions.sql'
+      - 'docs/research/TC1_ADMISSION_CANDIDATE_2026-12-26.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-admission:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: ['16', '17']
+    services:
+      postgres:
+        image: postgres:${{ matrix.pg }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: p13_tc1_admission_sandbox
+      TC1_DISPOSABLE_CI: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify client and fresh database
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_database WHERE datname='p13_tc1_admission_sandbox'")" = 0
+          createdb p13_tc1_admission_sandbox
+      - name: Run source-backed mock-claim differential
+        run: python3 -B scripts/fixtures/test_tc1_admission.py
+      - name: Verify scratch database and role removal
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          dropdb --if-exists p13_tc1_admission_sandbox
+          psql -X -d postgres -v ON_ERROR_STOP=1 -c 'DROP ROLE IF EXISTS tc1_fixture_caller'
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_database WHERE datname='p13_tc1_admission_sandbox'")" = 0
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_roles WHERE rolname='tc1_fixture_caller'")" = 0
+          echo 'PASS TC1 scratch DB and role removed'

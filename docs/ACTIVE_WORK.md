@@ -1,3 +1,8 @@
+
+## 2026-12-26 — TC1 source-backed admission candidate
+
+Canonical checkpoint `5793f41c2b302c4083ac343727ea633531f74a5b` passed all five applicable jobs, Supabase Preview skipped. Main base `d58a3e155fd5abf5c01d8b80da7ef45f08879f3a`. Research only: private scratch wrappers call historical Start/Status and exact Add/Remove/Staging source, four pinned files, explicit mock-role admission; no live SQL or runtime changes. [TC1 candidate](research/TC1_ADMISSION_CANDIDATE_2026-12-26.md) defines PG16/17 differential, actual blocking, rollback, staged roster/activation, mock revocation and bypass refusal. Python compilation and YAML parse passed locally (no local PG). Matrix exact-head acceptance pending. **Next task:** inspect actual matrix and preservation logs, then resolve all-writer lock graph and versioned typed command envelope; no production or original PR retirement.
+
 ## 2026-12-26 Central — P1.3 reaction and shared authority composition
 
 Owner-approved #424 merged into main `9d52380a2fb1acde67a771428dc660f5d370d0e0`, exact tree `da4717c192bc4c47655d43a4dbb16ae75a35bc99`, seven paths / 312 additions / zero deletions, ten PASS / three skips. Canonical reconciliation `e9b3edffedcd3d00e0b3c3729cd167bc189c65c5`. No live change.
