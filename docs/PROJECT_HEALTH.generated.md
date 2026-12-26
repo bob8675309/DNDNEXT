@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T05:14:27Z | agent/p2-mech-13-moving-zones-20261225 (de1ed1327f75e96ae5e9dbb920a878c34ab9393b) | d763333165e958b12206225906251a1849097c31 |
+| 2026-12-26T05:19:02Z | agent/c33-canonical-application-integration-20261203 (d8b53b872568b5358e0a8c3eb852a51d5a44a171) | f4d64fe39b6390680b39c903008065d01d7b4fee |
 
 ## Exact PR heads and latest captured GitHub Actions
 
