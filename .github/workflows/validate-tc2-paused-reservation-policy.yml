@@ -7,6 +7,12 @@ on:
       - '.github/workflows/validate-tc2-paused-reservation-policy.yml'
       - 'scripts/fixtures/tc2_paused_reservation_policy.mjs'
       - 'scripts/validate_tc2_paused_reservation_policy.mjs'
+      - 'scripts/fixtures/tc2_turn_timer_policy.mjs'
+      - 'scripts/validate_tc2_turn_timer_policy.mjs'
+      - 'sql/20260727_04_authoritative_encounter_turn_movement.sql'
+      - 'sql/20260727_10_reaction_opportunity_windows.sql'
+      - 'pages/encounters/play.js'
+      - 'scripts/validate_tactical_turn_reconciliation.mjs'
       - 'sql/20260727_03_live_encounter_sessions.sql'
       - 'sql/20260730_08_tactical_durable_encounter_start.sql'
       - 'sql/20260730_09_tactical_encounter_lifecycle_guard.sql'
@@ -25,6 +31,12 @@ on:
       - '.github/workflows/validate-tc2-paused-reservation-policy.yml'
       - 'scripts/fixtures/tc2_paused_reservation_policy.mjs'
       - 'scripts/validate_tc2_paused_reservation_policy.mjs'
+      - 'scripts/fixtures/tc2_turn_timer_policy.mjs'
+      - 'scripts/validate_tc2_turn_timer_policy.mjs'
+      - 'sql/20260727_04_authoritative_encounter_turn_movement.sql'
+      - 'sql/20260727_10_reaction_opportunity_windows.sql'
+      - 'pages/encounters/play.js'
+      - 'scripts/validate_tactical_turn_reconciliation.mjs'
       - 'sql/20260727_03_live_encounter_sessions.sql'
       - 'sql/20260730_08_tactical_durable_encounter_start.sql'
       - 'sql/20260730_09_tactical_encounter_lifecycle_guard.sql'
@@ -53,3 +65,5 @@ jobs:
           node-version: '22'
       - name: Validate reference policy and source continuity
         run: node --test scripts/validate_tc2_paused_reservation_policy.mjs
+      - name: Validate turn timer and paused removal reference
+        run: node --test scripts/validate_tc2_turn_timer_policy.mjs
