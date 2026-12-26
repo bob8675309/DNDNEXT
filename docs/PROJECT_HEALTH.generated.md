@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T00:53:46Z | agent/p2-mech-07-concentration-check-20261225 (0a354f30e7eb034d7db45913ef0ca788a0c8317a) | 0a354f30e7eb034d7db45913ef0ca788a0c8317a |
+| 2026-12-26T00:54:34Z | agent/p2-mech-07-concentration-check-20261225 (e1fb9510d0fd6579f864aa397c9f525c3fe3443f) | 0a354f30e7eb034d7db45913ef0ca788a0c8317a |
 
 ## Exact PR heads and latest captured GitHub Actions
 
