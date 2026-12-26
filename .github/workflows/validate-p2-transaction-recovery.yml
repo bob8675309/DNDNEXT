@@ -1,0 +1,214 @@
+name: Verify recovered Fire Bolt and shared encounter authority
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-p2-transaction-recovery.yml'
+      - 'scripts/validate_p2_transaction_recovery_pins.mjs'
+      - 'docs/research/SPELL_TRANSACTION_AUTHORITY_RECOVERY_2026-12-26.md'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pg16-spell-and-shared-resource:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover exact historical fixture (not a merge)
+        uses: actions/checkout@v4
+        with:
+          ref: 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254
+          path: historical-312
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/fixtures/fire_bolt_p2_disposable_pg16.sql
+            /scripts/fixtures/fire_bolt_p2_disposable_pg16_checks.sql
+            /scripts/fixtures/fire_bolt_p2_guarded_candidate_pg16_checks.sql
+            /scripts/fixtures/fire_bolt_p2_transaction_candidate_pg16_checks.sql
+            /scripts/fixtures/fire_bolt_p2_transaction_candidate_race.sh
+            /scripts/fixtures/encounter_global_lock_order_p2_pg16.sh
+            /scripts/fixtures/encounter_shared_character_slot_p2_pg16.sh
+            /scripts/fixtures/npc_delegated_control_p2_pg16_checks.sql
+            /scripts/fixtures/npc_delegated_control_attack_race_p2_pg16.sh
+            /scripts/fixtures/encounter_core_action_candidate_pg16_checks.sql
+            /sql/20260729_04_tactical_guiding_bolt.sql
+            /sql/candidates/20261031_fire_bolt_guarded_replay_candidate.sql
+            /sql/candidates/20261031_fire_bolt_transaction_integrated_candidate.sql
+            /sql/candidates/20261101_npc_delegated_control_candidate.sql
+            /sql/candidates/20261101_core_action_encounter_first_private_candidate.sql
+            /scripts/fixtures/generate_npc_delegated_local_auth_fixture.mjs
+            /scripts/test_npc_delegated_control_local_auth.mjs
+            /scripts/fixtures/npc_control_source_visibility_pg17.sql
+            /sql/candidates/20261101_npc_spell_profile_visibility_candidate.sql
+            /sql/candidates/20261101_npc_spell_profile_v2_visibility_candidate.sql
+            /scripts/fixtures/npc_spell_profile_v2_source_shape_pg17.sql
+            /scripts/fixtures/npc_source_read_rpc_parity_pg17.sql
+            /scripts/fixtures/npc_indirect_resource_read_rpc_parity_pg17.sql
+            /scripts/fixtures/encounter_core_action_live_replay_pg17.sql
+            /scripts/fixtures/encounter_core_action_candidate_pg17.sql
+            /scripts/fixtures/npc_spell_profile_source_shape_pg17.sql
+      - name: Verify historical source identities
+        run: node scripts/validate_p2_transaction_recovery_pins.mjs historical-312
+      - name: Original v11 baseline and guarded/integrated candidates (mock identity)
+        working-directory: historical-312
+        run: |
+          set -euo pipefail
+          test "$(psql -X -qAt -c "select to_regclass('public.encounter_participants') is null")" = t
+          createdb fire_bolt_p2
+          psql -X -v ON_ERROR_STOP=1 -d fire_bolt_p2 -f scripts/fixtures/fire_bolt_p2_disposable_pg16.sql
+          psql -X -v ON_ERROR_STOP=1 -d fire_bolt_p2 -f scripts/fixtures/fire_bolt_p2_disposable_pg16_checks.sql
+          psql -X -v ON_ERROR_STOP=1 -d fire_bolt_p2 -f scripts/fixtures/fire_bolt_p2_guarded_candidate_pg16_checks.sql
+          psql -X -v ON_ERROR_STOP=1 -d fire_bolt_p2 -f scripts/fixtures/fire_bolt_p2_transaction_candidate_pg16_checks.sql
+      - name: Original transaction races and shared resource miniatures
+        working-directory: historical-312
+        env:
+          PGDATABASE: fire_bolt_p2
+        run: |
+          set -euo pipefail
+          bash scripts/fixtures/fire_bolt_p2_transaction_candidate_race.sh
+          bash scripts/fixtures/encounter_global_lock_order_p2_pg16.sh
+          bash scripts/fixtures/encounter_shared_character_slot_p2_pg16.sh
+      - name: Original NPC delegation and core action candidates (mock identity)
+        working-directory: historical-312
+        env:
+          PGDATABASE: fire_bolt_p2
+        run: |
+          set -euo pipefail
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/npc_delegated_control_p2_pg16_checks.sql
+          bash scripts/fixtures/npc_delegated_control_attack_race_p2_pg16.sh
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/encounter_core_action_candidate_pg16_checks.sql
+      - name: Remove disposable database
+        if: always()
+        run: |
+          dropdb --if-exists fire_bolt_p2
+          test "$(psql -X -qAt -c "select count(*) from pg_database where datname='fire_bolt_p2'")" = 0
+          echo "PASS disposable PG16 database removed"
+  pg17-delegated-signed-authority:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_NPC_LOCAL_CI_CONFIRM: CI_DISPOSABLE_NPC_GOTRUE_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover exact historical fixture (not a merge)
+        uses: actions/checkout@v4
+        with:
+          ref: 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254
+          path: historical-312
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/fixtures/fire_bolt_p2_disposable_pg16.sql
+            /scripts/fixtures/fire_bolt_p2_disposable_pg16_checks.sql
+            /scripts/fixtures/fire_bolt_p2_guarded_candidate_pg16_checks.sql
+            /scripts/fixtures/fire_bolt_p2_transaction_candidate_pg16_checks.sql
+            /scripts/fixtures/fire_bolt_p2_transaction_candidate_race.sh
+            /scripts/fixtures/encounter_global_lock_order_p2_pg16.sh
+            /scripts/fixtures/encounter_shared_character_slot_p2_pg16.sh
+            /scripts/fixtures/npc_delegated_control_p2_pg16_checks.sql
+            /scripts/fixtures/npc_delegated_control_attack_race_p2_pg16.sh
+            /scripts/fixtures/encounter_core_action_candidate_pg16_checks.sql
+            /sql/20260729_04_tactical_guiding_bolt.sql
+            /sql/candidates/20261031_fire_bolt_guarded_replay_candidate.sql
+            /sql/candidates/20261031_fire_bolt_transaction_integrated_candidate.sql
+            /sql/candidates/20261101_npc_delegated_control_candidate.sql
+            /sql/candidates/20261101_core_action_encounter_first_private_candidate.sql
+            /scripts/fixtures/generate_npc_delegated_local_auth_fixture.mjs
+            /scripts/test_npc_delegated_control_local_auth.mjs
+            /scripts/fixtures/npc_control_source_visibility_pg17.sql
+            /sql/candidates/20261101_npc_spell_profile_visibility_candidate.sql
+            /sql/candidates/20261101_npc_spell_profile_v2_visibility_candidate.sql
+            /scripts/fixtures/npc_spell_profile_v2_source_shape_pg17.sql
+            /scripts/fixtures/npc_source_read_rpc_parity_pg17.sql
+            /scripts/fixtures/npc_indirect_resource_read_rpc_parity_pg17.sql
+            /scripts/fixtures/encounter_core_action_live_replay_pg17.sql
+            /scripts/fixtures/encounter_core_action_candidate_pg17.sql
+            /scripts/fixtures/npc_spell_profile_source_shape_pg17.sql
+      - name: Verify historical source identities
+        run: node scripts/validate_p2_transaction_recovery_pins.mjs historical-312
+      - name: Install current locked test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Create separate disposable project
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/npc-local/supabase"
+          cat > "$RUNNER_TEMP/npc-local/supabase/config.toml" <<'TOML'
+          project_id = "npc-jwt-disposable-gha"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start local PostgreSQL, GoTrue and PostgREST
+        working-directory: ${{ runner.temp }}/npc-local
+        run: npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original signed NPC, Fire Bolt and core action differential suite
+        run: |
+          set -euo pipefail
+          umask 077
+          env_file="$RUNNER_TEMP/npc-env"
+          trap 'rm -f "$env_file" "$RUNNER_TEMP/npc-fixture.sql"' EXIT
+          (cd "$RUNNER_TEMP/npc-local" && npx --yes supabase@2.120.0 status -o env) > "$env_file"
+          set -a
+          source "$env_file"
+          set +a
+          export DNDNEXT_NPC_LOCAL_URL="http://127.0.0.1:54321"
+          export DNDNEXT_NPC_LOCAL_ANON_KEY="$ANON_KEY"
+          test "$(psql -X -qAt -c "select to_regclass('public.encounter_participants') is null")" = t
+          test "$(psql -X -qAt -c "select count(*) from auth.users")" = 0
+          (cd historical-312 &&
+            node --check scripts/test_npc_delegated_control_local_auth.mjs &&
+            node scripts/fixtures/generate_npc_delegated_local_auth_fixture.mjs "$RUNNER_TEMP/npc-fixture.sql" &&
+            psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/npc-fixture.sql" &&
+            node scripts/test_npc_delegated_control_local_auth.mjs)
+      - name: Destroy only disposable local project and verify teardown
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/npc-env" "$RUNNER_TEMP/npc-fixture.sql"
+          if test -d "$RUNNER_TEMP/npc-local/supabase"; then
+            (cd "$RUNNER_TEMP/npc-local" && npx --yes supabase@2.120.0 stop --no-backup)
+          fi
+          if docker ps -a --format '{{.Names}}' | grep -F 'npc-jwt-disposable-gha'; then
+            echo "Disposable service still exists"; exit 1
+          fi
+          echo "PASS disposable project teardown"
