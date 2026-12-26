@@ -1,3 +1,9 @@
+## 2026-12-26 Central — TC2 source inventory preflight
+
+Recovered canonical parent `9a4939dde1b5598af3bccae7d77df70e15e13f42`, main `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (zero behind); all five canonical parent push jobs passed, including actual signed Profile/Story restoration and disposable cleanup. Main post-#426 handoff and tactical preservation passed. [TC2 source inventory](research/TC2_GAMEPLAY_SURFACE_INVENTORY_2026-12-26.md) reuses P1.2/P1.3 and preserves the owner decisions below. Local Node 24.24.0 inventory validator passed seven UI surfaces, 40 distinct versioned names, 15 groups, five negative drift controls. This is bounded lexical source evidence, not signed gameplay proof or a complete database writer census. No existing runtime/SQL, maps, agent schedules, held branches or production settings changed.
+
+**Next bounded task:** reconcile the gameplay and resource writer coverage with original signed fixtures; validate the approved paused-reservation lifecycle in an isolated fixture, preserving historic TC1 results. Keep the common ledger, existing 19 adapters and 48 original validators. No production activation or held PR retirement.
+
 ## 2026-12-26 Central — Owner-approved tactical policy decisions
 
 - Paused encounters retain character reservations until encounter termination or explicit participant removal. Resume retains the reservation and revalidates current eligibility.
