@@ -5,22 +5,32 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-12-condition-only-save-20261225` |
-| Exact source commit represented by this archive snapshot | `7b653d4ed43cd03ce6df85f1823ce99cb9c8249a` |
+| Exact source commit represented by this archive snapshot | `8cf6d950d2114f1304c2c53b72595d7c46d746e4` |
 | Compared with | `7b653d4ed43cd03ce6df85f1823ce99cb9c8249a` (main comparison base) |
-| Last source commit title | Merge pull request #415 from bob8675309/agent/p2-mech-11-lingering-zone-20261225 |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Record #415 merge, shared zone save scope and remaining integration gates |
+| Files changed relative to main | 8 (5 non-docs; 3 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
+- `scripts/lib/lingeringZoneConditionShadow.mjs`
+- `scripts/lib/recurringZoneEffectShadow.mjs`
+- `scripts/lib/zoneSaveShadow.mjs`
+- `scripts/validate_zone_save_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 

@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T05:04:29Z | agent/p2-mech-12-condition-only-save-20261225 (7b653d4ed43cd03ce6df85f1823ce99cb9c8249a) | 7b653d4ed43cd03ce6df85f1823ce99cb9c8249a |
+| 2026-12-26T05:04:54Z | agent/p2-mech-12-condition-only-save-20261225 (8cf6d950d2114f1304c2c53b72595d7c46d746e4) | 7b653d4ed43cd03ce6df85f1823ce99cb9c8249a |
 
 ## Exact PR heads and latest captured GitHub Actions
 
