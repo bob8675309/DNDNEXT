@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T00:55:08Z | agent/p2-mech-07-concentration-check-20261225 (238c9f6fea33f523d3b87a4260931a8e2e7f5047) | 0a354f30e7eb034d7db45913ef0ca788a0c8317a |
+| 2026-12-26T00:58:22Z | agent/c33-canonical-application-integration-20261203 (a98a47d3b8ee13ecbdfb29049d8ab5d1b2bd818c) | e3ca92448e585fd53142029266d1d7e56cf39998 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
