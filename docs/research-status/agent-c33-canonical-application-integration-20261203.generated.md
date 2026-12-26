@@ -5,19 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `804e091c8559e489ae419122afa24d1f3c28e892` |
+| Exact source commit represented by this archive snapshot | `0983e0faf80c26e99b98877ee19190f20ba7ea06` |
 | Compared with | `a46f635c74fa82de59e479affa2ebe64c8d86205` (main comparison base) |
-| Last source commit title | Reconcile approved #422 conditional effects shadow and receipts |
+| Last source commit title | Record exact-head genuine signed spell composition and contention evidence for #423 |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 

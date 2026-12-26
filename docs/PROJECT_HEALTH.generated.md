@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T06:42:24Z | agent/p2-signed-composition-20261226 (f4fb4c1f1d52473498b78c85014e5171bf7114ed) | a46f635c74fa82de59e479affa2ebe64c8d86205 |
+| 2026-12-26T06:45:45Z | agent/c33-canonical-application-integration-20261203 (0983e0faf80c26e99b98877ee19190f20ba7ea06) | a46f635c74fa82de59e479affa2ebe64c8d86205 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
