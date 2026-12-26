@@ -1828,3 +1828,22 @@ Canonical starting head b5c08a189cd39503dcf3981e4d16244a07741844; common ancesto
 
 **Next task — P2-MECH-03 bounded correction:** implement and test recipe maxTargets and compiled manifest operation-budget enforcement in synthetic area shadow, rejecting over-cap rather than truncating or spending resources. Keep 19 tactical adapters/48 validators and historical Fire Bolt/Acid Splash gaps, then return to concentration and persistent-effect lifecycle. #345/#379 Town/authority/recovery, #309/#312 signed casting/delegation, and #325 last/off remain held.
 
+
+
+## 2026-12-25 Central — P2-MECH-03 bounded sphere correction
+
+Main `aca7e14a87da0286b2a44f4fd92306cfb3c87527` includes #407/#408. Executable `4aa1908e3e784452eb2adddc608c9612837827fb` changes only `scripts/lib/areaSaveShadow.mjs` and `scripts/validate_area_save_shadow.mjs`; blobs 22b62bd264a4fbc244d871f1e0f792fa67324339 / ec9219d39dfa781d3a3b969ecefc7fd79ca96ef0. Original P1 schema, compiler, fixtures, repeat/timed/effect shadows, 19 tactical adapters, 48 pinned validators, and historic Fire Bolt/Acid Splash discrepancies remain preserved. No new workflow change: existing preservation job covers the area validator.
+
+The new regression reproduced the original RED (over-cap recipe reached controlled dice access). The successor enforces authored point-area maxTargets before rolling, preserves Ice Knife's one selected primary and separate research-only 20-member secondary splash ceiling (P1 has no secondary max field), rejects rather than truncates, and validates the graph worst-case count before deriving an expanded per-member budget at compile time. One save plus at most one damage visit/member, shared raw dice do not remove work. Point cap 20 => 41 operations; impact cap 20 => 43 including primary hit path; capped point 2 => 5; global 256 candidate/operation guard retained. No gameplay balance/cap decision implied. Future generalized recipe schema should distinguish selected vs affected caps.
+
+Local exact-main input materialization (14 Git blob hashes checked) and Node v24.24.0 RED/GREEN: area exact/over-cap cases, both impact paths, no dice access on rejection, ineligible/out-of-area exclusion, 256/257 candidate boundary, graph/expanded budget and empty damage branch passed. P1 schema/preflight (12 synthetic families), repeat, timed, application regression validators passed locally. CI on final branch pending; no signed casts, DB, RPC, production activation or original PR retirement. Historical 2026-11-12 register of 45 open drafts through #375 remains dated accounting.
+
+**Next task:** verify final exact-head preservation, scope and handoff gates then owner review; after accepted integration, proceed to concentration/persistent effect lifecycle design with selected/affected budget distinction preserved.
+
+
+## 2026-12-25 Central — #409 merged; concentration research next
+
+Owner approved #409; normal GitHub merge `9b63986e19082b60b7dadf63555bec2c48006fdb` reproduces reviewed tree 49750edb0ae8630513c45e78674b08b270db249e from head 2cfce14c18bab7a4d35fc189396378df47e9adc0 on aca7e14a87da0286b2a44f4fd92306cfb3c87527. Five paths, 143 additions/19 deletions and zero inherited extras. Eight checks passed, three conditional/preview skips; all eight logs inspected. [Area and original preservation](https://github.com/bob8675309/DNDNEXT/actions/runs/51864030133/job/160345397354), [scope](https://github.com/bob8675309/DNDNEXT/actions/runs/51864030034/job/160345397030), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/51864030022/job/160345397157). Canonical prior head 0745bbbb5527a904ce67c9046aa1be8e00cb5a51; #408 canonical application, tactical and docs completed successfully. Exact two corrected area source/test blobs adopted from main; canonical documentation history retained and new main receipts imported. Post-merge checks/deployment and canonical reconciliation CI pending at authoring. Rollback #409 on review branch: git revert -m 1 9b63986e19082b60b7dadf63555bec2c48006fdb; no database rollback.
+
+**Next task — P2-MECH-06:** bounded research-only concentration ownership, lifecycle transitions and source-scoped cleanup; preserve timed-effect and application shadows. Distinguish selected and affected limits; no production cap approval. Keep recurring damage, persistent area entry, authoritative server interruption/permissions, signed transactions, original PR retirement, and live gameplay separate. #345/#379 Town/authority and #325 last/off remain held.
+
