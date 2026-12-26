@@ -925,3 +925,16 @@ Direct-main candidate restores disposable original signed and mock-claim content
 
 **Next task:** inspect both disposable workflow logs, resolve any setup or behavioral blockers without weakening checks, obtain owner approval before source-only integration, then qualify the next source-bound route and resource authority.
 
+## 2026-12-26 Central — P2 Fire Bolt and shared encounter authority recovery
+
+Owner-approved #423 merged normally into main `d06630c63d244d874fe72cfeb1e094d9b9fccb97`; exact reviewed tree `a8261ea2d22bba41ef2b6d3a9ed4943e71dcd090`. Canonical reconciliation `2afb78a59c99948d64ace9e92499167691e4b4e1`. No runtime or SQL change.
+
+Direct-main draft recovers 26 exact original #312 fixture blobs in two isolated CI jobs. PG16 executes original v11 insecure baseline, guarded and integrated private candidate, duplicate and competing requests, shared resource/lock miniatures, delegation and core actions using mock identities. PG17 runs original three-account local GoTrue signed NPC/Fire Bolt/core-action differential and visibility suite. Both require actual exact-head logs; no acceptance claimed before execution. No SQL or fixture bytes copied to main, no hosted operation. Historical REDs remain required.
+
+**Next task:** verify logs, retain the original unsafe baseline, and stop for owner review. Full-schema lock-order convergence, cross-encounter resource concurrency under genuine Auth, total-level authority, reactions, typed intent and runtime activation remain held.
+
+
+## 2026-12-26 — P2 transaction recovery draft #424
+
+- **Source:** exact held #312 checkout and seven-path direct-main draft #424; reviewed parent d06630c63d244d874fe72cfeb1e094d9b9fccb97. Local fixture generation passed. PG16 workflow completed; exact-head rerun required after this documentation correction. No deployment or production authority changes.
+- **Next task:** inspect both PG16 and PG17 exact-head job logs, verify scope and all preservation/continuity checks, then request owner approval before merging the CI-only contribution.
