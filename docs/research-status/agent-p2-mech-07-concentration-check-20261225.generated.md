@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-07-concentration-check-20261225` |
-| Exact source commit represented by this archive snapshot | `e1fb9510d0fd6579f864aa397c9f525c3fe3443f` |
+| Exact source commit represented by this archive snapshot | `238c9f6fea33f523d3b87a4260931a8e2e7f5047` |
 | Compared with | `0a354f30e7eb034d7db45913ef0ca788a0c8317a` (main comparison base) |
-| Last source commit title | Record D&D 2024 check evidence and cast initiation boundary |
+| Last source commit title | Append explicit next-task handoff receipt after CI wording check |
 | Files changed relative to main | 6 (3 non-docs; 3 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,9 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 
