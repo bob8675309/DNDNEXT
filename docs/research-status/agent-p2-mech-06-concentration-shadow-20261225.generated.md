@@ -5,22 +5,30 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-06-concentration-shadow-20261225` |
-| Exact source commit represented by this archive snapshot | `9b63986e19082b60b7dadf63555bec2c48006fdb` |
+| Exact source commit represented by this archive snapshot | `9864a32dfd1ac7a02b173c8a9425a7e3267988ca` |
 | Compared with | `9b63986e19082b60b7dadf63555bec2c48006fdb` (main comparison base) |
-| Last source commit title | Merge pull request #409 from bob8675309/agent/p2-mech-03-area-bounds-20261225 |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Record concentration shadow evidence and integration boundaries |
+| Files changed relative to main | 6 (3 non-docs; 3 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
+- `scripts/lib/concentrationShadow.mjs`
+- `scripts/validate_concentration_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 

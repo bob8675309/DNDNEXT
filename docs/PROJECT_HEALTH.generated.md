@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T00:20:12Z | agent/p2-mech-06-concentration-shadow-20261225 (9b63986e19082b60b7dadf63555bec2c48006fdb) | 9b63986e19082b60b7dadf63555bec2c48006fdb |
+| 2026-12-26T00:21:30Z | agent/p2-mech-06-concentration-shadow-20261225 (9864a32dfd1ac7a02b173c8a9425a7e3267988ca) | 9b63986e19082b60b7dadf63555bec2c48006fdb |
 
 ## Exact PR heads and latest captured GitHub Actions
 
