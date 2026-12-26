@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-transaction-authority-recovery-20261226` |
-| Exact source commit represented by this archive snapshot | `4bad6242b1c5e388e5259d991f0b6b980f9bb6e4` |
+| Exact source commit represented by this archive snapshot | `0c2338ec62d3909ddfd9218d71a24f78ecd9319c` |
 | Compared with | `d06630c63d244d874fe72cfeb1e094d9b9fccb97` (main comparison base) |
-| Last source commit title | Recover original P2 spell transaction, NPC and shared resource acceptance in isolated CI |
+| Last source commit title | Record dated #424 transaction recovery handoff and next task |
 | Files changed relative to main | 7 (3 non-docs; 4 docs) |
-| Last source commit | 7 files (3 non-docs; 4 authored docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,13 +17,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-p2-transaction-recovery.yml`
-- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
-- `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
-- `docs/research/SPELL_TRANSACTION_AUTHORITY_RECOVERY_2026-12-26.md`
-- `scripts/validate_p2_transaction_recovery_pins.mjs`
 
 ## Research-branch change inventory versus main
 

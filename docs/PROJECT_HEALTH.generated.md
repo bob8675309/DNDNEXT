@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T15:00:03Z | agent/p2-transaction-authority-recovery-20261226 (4bad6242b1c5e388e5259d991f0b6b980f9bb6e4) | d06630c63d244d874fe72cfeb1e094d9b9fccb97 |
+| 2026-12-26T15:01:34Z | agent/p2-transaction-authority-recovery-20261226 (0c2338ec62d3909ddfd9218d71a24f78ecd9319c) | d06630c63d244d874fe72cfeb1e094d9b9fccb97 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
