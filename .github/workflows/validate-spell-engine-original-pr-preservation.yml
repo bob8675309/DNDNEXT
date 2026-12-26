@@ -2,6 +2,16 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'sql/20260727_11_generic_effects_conditions.sql'
+      - 'sql/20260727_13_tactical_spell_casting_slice.sql'
+      - 'sql/20260728_03_tactical_false_life.sql'
+      - 'sql/20260728_07_tactical_chill_touch.sql'
+      - 'sql/20260730_03_tactical_healing_word.sql'
+      - 'sql/20261016_07_equipped_item_damage_mitigation.sql'
+      - 'sql/20261016_08_resistance_before_flat_reduction.sql'
+      - 'scripts/lib/vitalityShadow.mjs'
+      - 'scripts/validate_vitality_shadow.mjs'
+      - 'docs/research/SPELL_VITALITY_SHADOW_2026-12-25.md'
       - 'scripts/lib/zoneMovementPathShadow.mjs'
       - 'scripts/validate_zone_movement_path_shadow.mjs'
       - 'scripts/validate_moving_zone_shadow.mjs'
@@ -133,3 +143,6 @@ jobs:
 
       - name: Reconcile complete baseline mechanics and representative spell matrix
         run: node scripts/validate_spell_mechanics_reconciliation.mjs
+
+      - name: Verify shared vitality amount and settlement projections against original sources
+        run: node scripts/validate_vitality_shadow.mjs

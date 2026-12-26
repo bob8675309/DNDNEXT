@@ -886,3 +886,12 @@ The direct-main review adds [complete 31-family / 39-spell crosswalk](research/S
 
 **Next task:** exact-head CI and owner review. Prioritize shared healing/temp HP source consumers and typed plan proof, then missing P2 geometry/auto-hit/branch/conditions, while recovering original #309/#312 permission/lock and signed evidence on a fresh disposable runner. Group related proofs; no new spell-specific executor, production activation, held original draft retirement, Town changes or new agent activation.
 
+
+## 2026-12-25 Central — P2-MECH-15 shared vitality projection
+
+Owner-approved #419 merged normally into main `046d47ba46187c2919fb3367340300ab95aa8c32`, exact tree `73aadc3e5692b52cde7e877ffa31eb9f74dfc1ed`, six paths, 213 insertions, zero deletions, eight PASS/three skips. Canonical `f9a45793a7a490033e968cb5fa587982610d5b40`. No runtime or SQL changed; prior source and dated 45-draft register through #375 preserved.
+
+Direct-main candidate [vitality source review](research/SPELL_VITALITY_SHADOW_2026-12-25.md) groups M11/M13/M14/M20 and partial M15 in one pure test module, validator, original read-only CI and this handoff. Eleven exact source pins, all nine slot levels, distinct structured healing/temp HP/damage, source-end heal block, positive zero-HP recovery, keep/replace without stacking, corrected resistance-before-flat campaign order, overkill, repeated damage and immutable input. Local Node v24.24.0 PASS; nine deliberately broken implementations rejected. Existing 19 tactical adapters, 48 pinned validators, P1 and historic REDs untouched. Source-level zero-unblocked-healing defeat flag discrepancy retained, not yet a database witness or patch; legacy occupied-temp-HP False Life remains GM-assisted. No signed cast, actual database, runtime, production configuration, original draft retirement or additional agents.
+
+**Next task:** exact-head CI and owner review, then common directional/chosen-area/auto-hit proofs and original authority preparation for a signed vitality acceptance; do not build a second damage engine. Explicit signed/rollback/permission and source-qualified parity remain release gates.
+
