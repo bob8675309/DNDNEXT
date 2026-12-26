@@ -24,7 +24,7 @@ function validateZone(state,z,live){
   assert(plain(z,[...zoneFields,...(motion?['motion']:[]),...(live?['fired']:[])]),'invalid zone fields');
   assert(id(z.zoneId)&&id(z.caster)&&id(z.castId)&&recipeId(z.recipeFingerprint)&&state.actors.some(a=>a.id===z.caster));
   assert(hex(z.origin,state.mapRadius)&&int(z.radiusFeet,1,1280)&&int(z.maxMembers,1,MAX_ACTORS)&&int(z.remaining,1,32));
-  assert(typeof z.concentration==='boolean'&&['each-event','once-per-turn'].includes(z.repeat));
+  assert(typeof z.concentration==='boolean'&&['each-event','once-per-turn','once-per-zone-lifetime'].includes(z.repeat));
   assert(Array.isArray(z.excluded)&&z.excluded.length<=MAX_ACTORS&&unique(z.excluded)&&z.excluded.every(x=>state.actors.some(a=>a.id===x)));
   if(motion){
     assert(z.motion?.kind==='movable'||z.motion?.kind==='attached','invalid motion kind');
@@ -39,7 +39,7 @@ function validateZone(state,z,live){
   assert(members(state,z).length<=z.maxMembers,'zone member cap exceeded');
   if(live){
     assert(Array.isArray(z.fired)&&unique(z.fired)&&z.fired.every(x=>state.actors.some(a=>a.id===x)));
-    assert(z.repeat==='once-per-turn'||z.fired.length===0);
+    assert(z.repeat!=='each-event'||z.fired.length===0);
   }
 }
 export function validatePersistentAreas(state){
@@ -85,8 +85,8 @@ export function applyPersistentAreaEvent(state,event,concentration){
   next.zones=next.zones.filter(z=>{if(liveConcentration(z,concentration))return true;removed.push({zoneId:z.zoneId,reason:'concentration-ended'});return false;});
   const fire=(z,actor,trigger)=>{
     if(!z.triggers.includes(trigger))return;
-    if(z.repeat==='once-per-turn'&&z.fired.includes(actor))return;
-    if(z.repeat==='once-per-turn')z.fired.push(actor);
+    if(z.repeat!=='each-event'&&z.fired.includes(actor))return;
+    if(z.repeat!=='each-event')z.fired.push(actor);
     candidates.push({zoneId:z.zoneId,castId:z.castId,caster:z.caster,recipeFingerprint:z.recipeFingerprint,actor,trigger,
       sequence:event.sequence,turn:next.turnNumber});
   };
@@ -95,7 +95,7 @@ export function applyPersistentAreaEvent(state,event,concentration){
     case 'start-turn':
       assert(actor&&next.turn===null,'invalid turn start');
       next.turn=actor.id;next.turnNumber++;
-      for(const z of next.zones){z.fired=[];if(members(next,z).includes(actor.id))fire(z,actor.id,'start');}
+      for(const z of next.zones){if(z.repeat==='once-per-turn')z.fired=[];if(members(next,z).includes(actor.id))fire(z,actor.id,'start');}
       break;
     case 'end-turn':
       assert(actor&&next.turn===actor.id,'invalid turn end');
