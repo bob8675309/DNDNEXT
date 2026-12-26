@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `71054fb1222037d9c7b510ecc431ed7bae14600b` |
-| Compared with | `7b653d4ed43cd03ce6df85f1823ce99cb9c8249a` (main comparison base) |
-| Last source commit title | Reconcile owner-approved #415 and preserve canonical handoff |
+| Exact source commit represented by this archive snapshot | `e41ae48b6b256c7d541291e7bac6008fd81dd0be` |
+| Compared with | `d763333165e958b12206225906251a1849097c31` (main comparison base) |
+| Last source commit title | Reconcile owner-approved #416 and preserve canonical handoff |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
 | Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
