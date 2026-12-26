@@ -5,22 +5,30 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-10-recurring-zone-effects-20261225` |
-| Exact source commit represented by this archive snapshot | `c778a7f46b217e8c63b0aca372bd37a9f636dff8` |
+| Exact source commit represented by this archive snapshot | `189302425595377aaf63764169462c7418275f10` |
 | Compared with | `c778a7f46b217e8c63b0aca372bd37a9f636dff8` (main comparison base) |
-| Last source commit title | Merge pull request #413 from bob8675309/agent/p2-mech-09-persistent-area-20261225 |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Record recurring zone effect evidence and live authority gaps |
+| Files changed relative to main | 6 (3 non-docs; 3 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
+- `scripts/lib/recurringZoneEffectShadow.mjs`
+- `scripts/validate_recurring_zone_effect_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 

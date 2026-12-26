@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T02:14:38Z | agent/p2-mech-10-recurring-zone-effects-20261225 (c778a7f46b217e8c63b0aca372bd37a9f636dff8) | c778a7f46b217e8c63b0aca372bd37a9f636dff8 |
+| 2026-12-26T02:15:10Z | agent/p2-mech-10-recurring-zone-effects-20261225 (189302425595377aaf63764169462c7418275f10) | c778a7f46b217e8c63b0aca372bd37a9f636dff8 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
