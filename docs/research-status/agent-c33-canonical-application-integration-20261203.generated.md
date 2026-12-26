@@ -5,19 +5,23 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `637c1afbfce9aa6569176fc2bac4953f9d1b46bd` |
+| Exact source commit represented by this archive snapshot | `5793f41c2b302c4083ac343727ea633531f74a5b` |
 | Compared with | `d58a3e155fd5abf5c01d8b80da7ef45f08879f3a` (main comparison base) |
-| Last source commit title | Reconcile owner-approved #425 reaction composition and preserve both branch handoffs |
-| Files changed relative to main | 242 (200 non-docs; 42 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | docs: reconcile original spell PRs against current main and signed authority evidence |
+| Files changed relative to main | 244 (200 non-docs; 44 docs) |
+| Last source commit | 5 files (0 non-docs; 5 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/audits/SPELL_PR309_PR312_RECONCILIATION_2026-12-26.json`
+- `docs/pr-integration/README.md`
+- `docs/research/SPELL_PR309_PR312_RECONCILIATION_2026-12-26.md`
 
 ## Research-branch change inventory versus main
 
@@ -55,6 +59,7 @@ The latest commit did not change non-docs source files. Do not infer a technical
 - `docs/LOCAL_WINDOWS_DEVELOPMENT.md`
 - `docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md`
 - `docs/archive/2026-12-10__MAIN_ACTIVE_WORK_BEFORE_C33_RECONCILIATION.md`
+- `docs/audits/SPELL_PR309_PR312_RECONCILIATION_2026-12-26.json`
 - `docs/pr-integration/README.md`
 - `docs/research/AGENT_DELIVERY_RESET_2026-12-14.md`
 - `docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md`
@@ -70,8 +75,7 @@ The latest commit did not change non-docs source files. Do not infer a technical
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
-- `docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md`
-- … 192 more
+- … 194 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
