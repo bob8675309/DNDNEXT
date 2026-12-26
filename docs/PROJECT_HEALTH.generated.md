@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T00:59:33Z | agent/p2-mech-08-cast-initiation-20261225 (e3ca92448e585fd53142029266d1d7e56cf39998) | e3ca92448e585fd53142029266d1d7e56cf39998 |
+| 2026-12-26T01:00:11Z | agent/p2-mech-08-cast-initiation-20261225 (c424feefd5bf878e53081aaa0a56abb11277364e) | e3ca92448e585fd53142029266d1d7e56cf39998 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
