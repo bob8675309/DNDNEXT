@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/validate_p1_3_reaction_composition.mjs'
+      - 'docs/research/SPELL_REACTION_AUTHORITY_COMPOSITION_2026-12-26.md'
       - '.github/workflows/validate-p2-transaction-recovery.yml'
       - 'scripts/validate_p2_transaction_recovery_pins.mjs'
       - 'docs/research/SPELL_TRANSACTION_AUTHORITY_RECOVERY_2026-12-26.md'
@@ -176,3 +178,9 @@ jobs:
 
       - name: Verify synthetic signed-receipt checker without database access
         run: node scripts/validate_eldritch_blast_signed_composition.mjs --self-test
+
+      - name: Preserve P1.3 lock graph and original reaction sources; verify bounded receipt checker
+        run: |
+          node scripts/validate_p1_3_lock_graph.mjs
+          node scripts/validate_p1_3_reaction_composition.mjs --verify
+          node scripts/validate_p1_3_reaction_composition.mjs --self-test
