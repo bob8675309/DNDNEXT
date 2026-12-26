@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T18:24:54Z | agent/tc1-admission-differential-20261226 (d58a3e155fd5abf5c01d8b80da7ef45f08879f3a) | d58a3e155fd5abf5c01d8b80da7ef45f08879f3a |
+| 2026-12-26T18:25:52Z | agent/tc1-admission-differential-20261226 (faae103347accf86bba2d9df808c69f2dd9d7d0a) | d58a3e155fd5abf5c01d8b80da7ef45f08879f3a |
 
 ## Exact PR heads and latest captured GitHub Actions
 

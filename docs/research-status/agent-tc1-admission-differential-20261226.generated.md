@@ -5,22 +5,35 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/tc1-admission-differential-20261226` |
-| Exact source commit represented by this archive snapshot | `d58a3e155fd5abf5c01d8b80da7ef45f08879f3a` |
+| Exact source commit represented by this archive snapshot | `faae103347accf86bba2d9df808c69f2dd9d7d0a` |
 | Compared with | `d58a3e155fd5abf5c01d8b80da7ef45f08879f3a` (main comparison base) |
-| Last source commit title | Merge pull request #425 from bob8675309/agent/p13-reaction-composition-20261226 |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | test: preserve original TC1 admission failures and exercise isolated coordinated wrappers |
+| Files changed relative to main | 7 (3 non-docs; 4 docs) |
+| Last source commit | 7 files (3 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `.github/workflows/validate-tc1-admission-candidate.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
+- `docs/research/TC1_ADMISSION_CANDIDATE_2026-12-26.md`
+- `scripts/fixtures/tc1_admission_candidate.sql`
+- `scripts/fixtures/test_tc1_admission.py`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/validate-tc1-admission-candidate.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
+- `docs/research/TC1_ADMISSION_CANDIDATE_2026-12-26.md`
+- `scripts/fixtures/tc1_admission_candidate.sql`
+- `scripts/fixtures/test_tc1_admission.py`
 
 ## Forge source and authenticated evidence (branch-local only)
 
