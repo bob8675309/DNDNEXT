@@ -1,0 +1,182 @@
+name: Verify recovered spell execution in disposable labs
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-eldritch-blast-disposable-recovery.yml'
+      - 'scripts/validate_eldritch_blast_signed_composition.mjs'
+      - 'docs/research/SPELL_SIGNED_COMPOSITION_2026-12-26.md'
+      - 'scripts/lib/eldritchBlastSignedInAssertions.mjs'
+      - 'scripts/lib/vitalityShadow.mjs'
+      - 'scripts/lib/timedEffectShadow.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pg16-original-contention:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover exact historical fixture (not a merge)
+        uses: actions/checkout@v4
+        with:
+          ref: 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254
+          path: historical-312
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/fixtures/generate_eldritch_blast_local_auth_fixture.mjs
+            /scripts/test_eldritch_blast_local_auth.mjs
+            /scripts/lib/eldritchBlastSignedInAssertions.mjs
+            /scripts/fixtures/eldritch_blast_candidate_pg16.sql
+            /scripts/fixtures/eldritch_blast_production_damage_pg17.sql
+            /scripts/fixtures/eldritch_blast_production_targeting_pg17.sql
+            /scripts/fixtures/eldritch_blast_production_profile_pg17.sql
+            /scripts/fixtures/eldritch_blast_activate_profile_pg17.sql
+            /scripts/fixtures/eldritch_blast_activate_targeting_pg17.sql
+            /sql/candidates/20261029_eldritch_blast_atomic_candidate.sql
+            /sql/candidates/20261030_warlock_cantrip_damage_bonus_candidate.sql
+            /sql/candidates/20261030_eldritch_blast_authenticated_bridge_candidate.sql
+            /sql/candidates/20261031_tactical_spell_profile_known_metadata_candidate.sql
+            /scripts/fixtures/eldritch_blast_candidate_race.sh
+            /scripts/fixtures/eldritch_blast_lock_contention.sh
+            /scripts/fixtures/eldritch_blast_pending_lock_timeout.sh
+            /scripts/fixtures/eldritch_blast_auth_bridge_pg16.sql
+      - name: Verify source identities and current assertion parity
+        run: |
+          test "$(git -C historical-312 rev-parse HEAD)" = "26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254"
+          node scripts/validate_eldritch_blast_signed_composition.mjs --verify historical-312
+          node scripts/validate_eldritch_blast_signed_composition.mjs --self-test
+      - name: Original disposable PG16 candidate, contention, rollback and mock authorization
+        working-directory: historical-312
+        run: |
+          set -euo pipefail
+          test "$(psql -X -qAt -c "select to_regclass('public.encounter_participants') is null")" = t
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/eldritch_blast_candidate_pg16.sql
+          bash scripts/fixtures/eldritch_blast_candidate_race.sh
+          bash scripts/fixtures/eldritch_blast_lock_contention.sh
+          bash scripts/fixtures/eldritch_blast_pending_lock_timeout.sh
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/eldritch_blast_auth_bridge_pg16.sql
+  pg17-real-signed-composition:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_EB_LOCAL_CI_CONFIRM: CI_DISPOSABLE_LOCAL_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Recover exact historical fixture (not a merge)
+        uses: actions/checkout@v4
+        with:
+          ref: 26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254
+          path: historical-312
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/fixtures/generate_eldritch_blast_local_auth_fixture.mjs
+            /scripts/test_eldritch_blast_local_auth.mjs
+            /scripts/lib/eldritchBlastSignedInAssertions.mjs
+            /scripts/fixtures/eldritch_blast_candidate_pg16.sql
+            /scripts/fixtures/eldritch_blast_production_damage_pg17.sql
+            /scripts/fixtures/eldritch_blast_production_targeting_pg17.sql
+            /scripts/fixtures/eldritch_blast_production_profile_pg17.sql
+            /scripts/fixtures/eldritch_blast_activate_profile_pg17.sql
+            /scripts/fixtures/eldritch_blast_activate_targeting_pg17.sql
+            /sql/candidates/20261029_eldritch_blast_atomic_candidate.sql
+            /sql/candidates/20261030_warlock_cantrip_damage_bonus_candidate.sql
+            /sql/candidates/20261030_eldritch_blast_authenticated_bridge_candidate.sql
+            /sql/candidates/20261031_tactical_spell_profile_known_metadata_candidate.sql
+            /scripts/fixtures/eldritch_blast_candidate_race.sh
+            /scripts/fixtures/eldritch_blast_lock_contention.sh
+            /scripts/fixtures/eldritch_blast_pending_lock_timeout.sh
+            /scripts/fixtures/eldritch_blast_auth_bridge_pg16.sql
+      - name: Verify source identities and current assertion parity
+        run: |
+          test "$(git -C historical-312 rev-parse HEAD)" = "26d2f278b9e85e8fc0b0c04307b7a87bdd2e8254"
+          node scripts/validate_eldritch_blast_signed_composition.mjs --verify historical-312
+          node scripts/validate_eldritch_blast_signed_composition.mjs --self-test
+      - name: Install current locked test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Create separate disposable project
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/eb-local/supabase"
+          cat > "$RUNNER_TEMP/eb-local/supabase/config.toml" <<'TOML'
+          project_id = "eb-jwt-disposable-gha"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start local PostgreSQL, GoTrue and PostgREST
+        working-directory: ${{ runner.temp }}/eb-local
+        run: npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Original genuine signed JWT suite and current shared vitality comparison
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          env_file="$RUNNER_TEMP/eb-env"
+          trap 'rm -f "$env_file" "$RUNNER_TEMP/eb-fixture.sql"' EXIT
+          (cd "$RUNNER_TEMP/eb-local" && npx --yes supabase@2.120.0 status -o env) > "$env_file"
+          set -a
+          source "$env_file"
+          set +a
+          export DNDNEXT_EB_LOCAL_URL="http://127.0.0.1:54321"
+          export DNDNEXT_EB_LOCAL_ANON_KEY="${ANON_KEY}"
+          test "$(psql -X -qAt -c "select to_regclass('public.encounter_participants') is null")" = t
+          test "$(psql -X -qAt -c "select count(*) from auth.users")" = 0
+          (cd historical-312 && node scripts/fixtures/generate_eldritch_blast_local_auth_fixture.mjs "$RUNNER_TEMP/eb-fixture.sql" &&
+            psql -X -v ON_ERROR_STOP=1 -f "$RUNNER_TEMP/eb-fixture.sql" &&
+            node scripts/test_eldritch_blast_local_auth.mjs)
+          node scripts/validate_eldritch_blast_signed_composition.mjs --signed
+      - name: Destroy only disposable local project and verify teardown
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -f "$RUNNER_TEMP/eb-env" "$RUNNER_TEMP/eb-fixture.sql"
+          if test -d "$RUNNER_TEMP/eb-local/supabase"; then
+            (cd "$RUNNER_TEMP/eb-local" && npx --yes supabase@2.120.0 stop --no-backup)
+          fi
+          if docker ps -a --format '{{.Names}}' | grep -F 'eb-jwt-disposable-gha'; then
+            echo "Disposable service still exists"; exit 1
+          fi
+          echo "PASS disposable project teardown"
