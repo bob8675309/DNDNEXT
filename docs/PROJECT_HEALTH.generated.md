@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T05:37:50Z | agent/p2-mech-vitality-shadow-20261225 (feb2fa5fe45ca72fed32fe7769b060a04bdf1f68) | 046d47ba46187c2919fb3367340300ab95aa8c32 |
+| 2026-12-26T06:09:54Z | agent/c33-canonical-application-integration-20261203 (9d501fb6a451107a9c207e8be15122b7cda2d9fe) | 53c91850b7d9b31121f6c28419d8a55f09e7d478 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
