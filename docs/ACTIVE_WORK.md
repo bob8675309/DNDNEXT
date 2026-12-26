@@ -1,3 +1,13 @@
+## 2026-12-26 Central — Owner-approved tactical policy decisions
+
+- Paused encounters retain character reservations until encounter termination or explicit participant removal. Resume retains the reservation and revalidates current eligibility.
+- Automated gameplay commands are permitted only through explicitly scoped, authorized and audited automation. This policy does not activate AI, agents or service credentials.
+- GM intervention may explicitly override normal gameplay restrictions with an audited reason. This is not permission to bypass identity, campaign isolation, transaction integrity or audit requirements.
+
+These decisions supersede the unresolved paused-reservation policy in earlier TC1 receipts. They authorize design and isolated acceptance work only, not production activation.
+
+Next coordinated package: inventory existing command contracts and reuse the shared ledger; define typed command and resource boundaries, reservation lifecycle and override audit requirements; validate ordinary and exceptional gameplay transitions in disposable tests; retain original regression evidence; require signed acceptance, recovery rehearsal and separate owner approval before runtime promotion. Keep D&D 2024 policy distinct from reusable mechanics. No new per-spell adapters, production SQL, world-map changes, additional agents or original PR retirement.
+
 
 ## 2026-12-26 Central — #426 merged (TC1 disposable admission)
 
