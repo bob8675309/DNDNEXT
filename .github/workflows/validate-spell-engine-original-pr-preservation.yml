@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/zoneMovementPathShadow.mjs'
+      - 'scripts/validate_zone_movement_path_shadow.mjs'
       - 'scripts/validate_moving_zone_shadow.mjs'
       - 'scripts/lib/zoneSaveShadow.mjs'
       - 'scripts/validate_zone_save_shadow.mjs'
@@ -123,3 +125,6 @@ jobs:
 
       - name: Verify moving and attached zone geometry and sweep boundaries
         run: node scripts/validate_moving_zone_shadow.mjs
+
+      - name: Verify ordered movement paths and zone trigger frequency
+        run: node scripts/validate_zone_movement_path_shadow.mjs
