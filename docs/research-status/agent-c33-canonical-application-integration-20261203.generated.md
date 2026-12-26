@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `0983e0faf80c26e99b98877ee19190f20ba7ea06` |
+| Exact source commit represented by this archive snapshot | `3b2a3ca4a47d548df953052b5a963828b8be39ef` |
 | Compared with | `a46f635c74fa82de59e479affa2ebe64c8d86205` (main comparison base) |
-| Last source commit title | Record exact-head genuine signed spell composition and contention evidence for #423 |
+| Last source commit title | Correct exact scope audit run link in signed evidence receipt |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
 | Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
