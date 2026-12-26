@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T02:24:30Z | agent/p2-mech-11-lingering-zone-20261225 (169a30f19c6b64e72dd600113c9311071d43d185) | 169a30f19c6b64e72dd600113c9311071d43d185 |
+| 2026-12-26T02:24:55Z | agent/p2-mech-11-lingering-zone-20261225 (f9ab5cf4e7c637f9d18bad0c6179fc5cd32af7ca) | 169a30f19c6b64e72dd600113c9311071d43d185 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
