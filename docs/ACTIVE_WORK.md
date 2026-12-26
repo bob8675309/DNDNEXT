@@ -1,3 +1,9 @@
+## 2026-12-25 Central — #411 concentration damage-check shadow merged
+
+Owner-approved normal merge #411: previous main `0a354f30e7eb034d7db45913ef0ca788a0c8317a`, reviewed head `238c9f6fea33f523d3b87a4260931a8e2e7f5047`, merged main `e3ca92448e585fd53142029266d1d7e56cf39998`, exact reviewed tree `13988ac2eda51e65e46cd8e17ceb774820f084ea`. Six paths, 127 additions, zero deletions, no inherited extras. Eight successful checks, three conditional skips. Initial handoff wording rejection corrected through documentation only. No deployment configuration, live SQL, feature activation, paid agents or original PR closure. Prior canonical application run 51873564827 still in progress when merge began; do not claim its acceptance. Exact new source blobs and canonical history retained.
+
+**Next task:** research-only casting initiation and cancellation lifecycle, including no restoration of expired concentration if new casting fails, then separate persistent area work. Real game clock, damage event authorization, settlement and recovery remain unverified.
+
 ## 2026-12-25 Central — #410 concentration shadow merged
 
 Owner-authorized normal GitHub merge #410: prior main `9b63986e19082b60b7dadf63555bec2c48006fdb`, approved head `9864a32dfd1ac7a02b173c8a9425a7e3267988ca`, merged main `0a354f30e7eb034d7db45913ef0ca788a0c8317a`, exact reviewed tree `ae05cd92f3b4959d671d0bc02c6f5d372e771d68`. Six paths, 194 additions, no deletions, no inherited extras. Eight successful checks and three conditional skips. Original P1, 19 tactical adapters, 48 pinned validators and earlier expected RED witnesses retained. Main tactical and registry passed; Preview and automatic Vercel checks pending at this receipt. Previous canonical application run 51869757738 passed. No live SQL, gameplay activation, original PR retirement or private laboratory access.

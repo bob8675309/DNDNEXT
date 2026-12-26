@@ -1853,3 +1853,9 @@ Owner-authorized normal GitHub merge #410: prior main `9b63986e19082b60b7dadf635
 
 Reconcile exact concentration helper, validator and workflow blobs; keep canonical-only history and documentation. Next: source-qualified D&D 2024 concentration damage-check computation, trusted event identity and repeat handling as research-only tests; authority and live settlement remain separate.
 
+## 2026-12-25 Central — #411 concentration damage-check shadow merged
+
+Owner-approved normal merge #411: previous main `0a354f30e7eb034d7db45913ef0ca788a0c8317a`, reviewed head `238c9f6fea33f523d3b87a4260931a8e2e7f5047`, merged main `e3ca92448e585fd53142029266d1d7e56cf39998`, exact reviewed tree `13988ac2eda51e65e46cd8e17ceb774820f084ea`. Six paths, 127 additions, zero deletions, no inherited extras. Eight successful checks, three conditional skips. Initial handoff wording rejection corrected through documentation only. No deployment configuration, live SQL, feature activation, paid agents or original PR closure. Prior canonical application run 51873564827 still in progress when merge began; do not claim its acceptance. Exact new source blobs and canonical history retained.
+
+**Next task:** research-only casting initiation and cancellation lifecycle, including no restoration of expired concentration if new casting fails, then separate persistent area work. Real game clock, damage event authorization, settlement and recovery remain unverified.
+
