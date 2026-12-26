@@ -1,3 +1,11 @@
+## 2026-12-25 Central — P2-MECH-15 shared vitality projection
+
+Owner-approved #419 merged normally into main `046d47ba46187c2919fb3367340300ab95aa8c32`, exact tree `73aadc3e5692b52cde7e877ffa31eb9f74dfc1ed`, six paths, 213 insertions, zero deletions, eight PASS/three skips. Canonical `f9a45793a7a490033e968cb5fa587982610d5b40`. No runtime or SQL changed; prior source and dated 45-draft register through #375 preserved.
+
+Direct-main candidate [vitality source review](research/SPELL_VITALITY_SHADOW_2026-12-25.md) groups M11/M13/M14/M20 and partial M15 in one pure test module, validator, original read-only CI and this handoff. Eleven exact source pins, all nine slot levels, distinct structured healing/temp HP/damage, source-end heal block, positive zero-HP recovery, keep/replace without stacking, corrected resistance-before-flat campaign order, overkill, repeated damage and immutable input. Local Node v24.24.0 PASS; nine deliberately broken implementations rejected. Existing 19 tactical adapters, 48 pinned validators, P1 and historic REDs untouched. Source-level zero-unblocked-healing defeat flag discrepancy retained, not yet a database witness or patch; legacy occupied-temp-HP False Life remains GM-assisted. No signed cast, actual database, runtime, production configuration, original draft retirement or additional agents.
+
+**Next task:** exact-head CI and owner review, then common directional/chosen-area/auto-hit proofs and original authority preparation for a signed vitality acceptance; do not build a second damage engine. Explicit signed/rollback/permission and source-qualified parity remain release gates.
+
 ## 2026-12-25 Central — #419 merged coverage reconciliation
 
 Owner-approved #419 merged normally into main `046d47ba46187c2919fb3367340300ab95aa8c32`; exact reviewed tree `73aadc3e5692b52cde7e877ffa31eb9f74dfc1ed`, six paths, 213 additions, zero deletions, no inherited extras. Eight checks passed, three conditional skips, zero failures. Full source/continuity and preservation logs inspected; [coverage proof](https://github.com/bob8675309/DNDNEXT/actions/runs/51903075335/job/160470862044). Previous canonical application signed Profile/Story and cleanup [PASS](https://github.com/bob8675309/DNDNEXT/actions/runs/51902695141/job/160469613643). Docs archive publisher emitted nonfatal base64 diagnostic; workflow completed, warning unresolved. Original 31-family/39-spell inventory, 15 pinned witnesses, 19 adapters, 48 pinned validator identities, historical REDs and 45-draft dated register preserved.
@@ -941,3 +949,7 @@ Canonical resume and policy: [NEXT_CHAT_START_HERE.md](NEXT_CHAT_START_HERE.md) 
 ## Release and closeout gates
 
 Existing S0–S7, PR write procedure and owner approval boundaries still apply. The 20 historical drafts stay OPEN until each original unique asset is retained and owner separately approves retirement. A green disposable fixture proves its own limited case, not production Auth/RLS/complete source rules or a recoverable backup. Production release requires verified recovery, dependency-complete migrations, role/browser and game content preservation, paired client compatibility and explicit separate user go/no-go.
+
+
+### 2026-12-26 — #420 merged
+Owner-approved test-only merge 53c91850b7d9b31121f6c28419d8a55f09e7d478; approved head feb2fa5fe45ca72fed32fe7769b060a04bdf1f68, exact reviewed tree 117546cb75bf6c2b13178e771e1f608a2a9eda4d. Eight checks passed, three conditional skips. No production SQL or activation. Next: bounded area/dart allocation shadow; signed execution and reactions remain held.
