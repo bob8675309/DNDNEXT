@@ -1,4 +1,4 @@
-// Research-only fixed sphere zones. Emits trigger candidates, never damage or live effects.
+// Research-only fixed, attached and independently movable sphere zones. Emits trigger candidates, never damage or live effects.
 import assert from 'node:assert/strict';
 import {sphereMembers} from './areaSaveShadow.mjs';
 import {hexDistance} from '../../utils/encounterHex.js';
@@ -10,6 +10,7 @@ const plain=(v,keys)=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===
   Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const unique=(rows)=>new Set(rows).size===rows.length;
 const phaseNames=['create','enter','exit','start','end'];
+const motionPhases=['zone-enter','zone-exit'];
 const zoneFields=['zoneId','caster','castId','recipeFingerprint','origin','radiusFeet','maxMembers','remaining','concentration','excluded','triggers','repeat'];
 const stateFields=['mapRadius','actors','zones','usedIds','sequence','turnNumber','turn'];
 const clone=s=>structuredClone(s);
@@ -19,12 +20,22 @@ function members(state,z){
   return sphereMembers(z.origin,z.radiusFeet,state.actors.map(a=>({...a,eligible:a.eligible&&!z.excluded.includes(a.id)})),state.mapRadius);
 }
 function validateZone(state,z,live){
-  assert(plain(z,live?[...zoneFields,'fired']:zoneFields),'invalid zone fields');
+  const motion=Object.hasOwn(z??{},'motion');
+  assert(plain(z,[...zoneFields,...(motion?['motion']:[]),...(live?['fired']:[])]),'invalid zone fields');
   assert(id(z.zoneId)&&id(z.caster)&&id(z.castId)&&recipeId(z.recipeFingerprint)&&state.actors.some(a=>a.id===z.caster));
   assert(hex(z.origin,state.mapRadius)&&int(z.radiusFeet,1,1280)&&int(z.maxMembers,1,MAX_ACTORS)&&int(z.remaining,1,32));
   assert(typeof z.concentration==='boolean'&&['each-event','once-per-turn'].includes(z.repeat));
   assert(Array.isArray(z.excluded)&&z.excluded.length<=MAX_ACTORS&&unique(z.excluded)&&z.excluded.every(x=>state.actors.some(a=>a.id===x)));
-  assert(Array.isArray(z.triggers)&&z.triggers.length>0&&unique(z.triggers)&&z.triggers.every(x=>phaseNames.includes(x)));
+  if(motion){
+    assert(z.motion?.kind==='movable'||z.motion?.kind==='attached','invalid motion kind');
+    if(z.motion.kind==='movable')assert(plain(z.motion,['kind']),'invalid movable policy');
+    else {
+      assert(plain(z.motion,['kind','anchor']),'invalid attached policy');
+      const anchor=state.actors.find(a=>a.id===z.motion.anchor);
+      assert(anchor&&z.origin.q===anchor.q&&z.origin.r===anchor.r,'attached origin must match anchor');
+    }
+  }
+  assert(Array.isArray(z.triggers)&&z.triggers.length>0&&unique(z.triggers)&&z.triggers.every(x=>phaseNames.includes(x)||(motion&&motionPhases.includes(x))));
   assert(members(state,z).length<=z.maxMembers,'zone member cap exceeded');
   if(live){
     assert(Array.isArray(z.fired)&&unique(z.fired)&&z.fired.every(x=>state.actors.some(a=>a.id===x)));
@@ -63,7 +74,7 @@ function liveConcentration(z,snapshot){
 }
 const eventFields={
   'start-turn':['actor'], 'end-turn':['actor'], 'move':['actor','to'],
-  'create-zone':['zone'], 'tick-zone':['zoneId','caster','castId'], 'sync':[]
+  'create-zone':['zone'], 'move-zone':['zoneId','caster','castId','to'], 'tick-zone':['zoneId','caster','castId'], 'sync':[]
 };
 export function applyPersistentAreaEvent(state,event,concentration){
   validatePersistentAreas(state);validateConcentrationShadow(concentration);
@@ -94,14 +105,36 @@ export function applyPersistentAreaEvent(state,event,concentration){
     case 'move': {
       assert(actor&&next.turn!==null&&hex(event.to,next.mapRadius),'invalid movement');
       assert.equal(hexDistance(actor,event.to),1,'only adjacent fixture movement supported');
-      const prior=new Map(next.zones.map(z=>[z.zoneId,members(next,z).includes(actor.id)]));
+      const prior=new Map(next.zones.map(z=>[z.zoneId,new Set(members(next,z))]));
       Object.assign(actor,event.to);
-      // Recheck all budgets before emitting any candidate; do not truncate membership.
+      // Simultaneous anchor and zone movement: compare membership only after both move.
+      for(const z of next.zones)if(z.motion?.kind==='attached'&&z.motion.anchor===actor.id)z.origin=clone(event.to);
       for(const z of next.zones)validateZone(next,z,true);
       for(const z of next.zones){
-        const was=prior.get(z.zoneId),now=members(next,z).includes(actor.id);
-        if(!was&&now)fire(z,actor.id,'enter');
-        else if(was&&!now)fire(z,actor.id,'exit');
+        const before=prior.get(z.zoneId),after=new Set(members(next,z));
+        const attached=z.motion?.kind==='attached'&&z.motion.anchor===actor.id;
+        // The moved anchor retains its relative position; other bearers are crossed
+        // by zone motion, not creature movement. Fixed zones retain old semantics.
+        const ids=attached?[...new Set([...before,...after])].sort():[actor.id];
+        for(const a of ids){
+          if(!before.has(a)&&after.has(a))fire(z,a,attached?'zone-enter':'enter');
+          else if(before.has(a)&&!after.has(a))fire(z,a,attached?'zone-exit':'exit');
+        }
+      }
+      break;
+    }
+    case 'move-zone': {
+      const z=next.zones.find(z=>z.zoneId===event.zoneId);
+      assert(z&&z.caster===event.caster&&z.castId===event.castId,'unknown or foreign zone movement');
+      assert(z.motion?.kind==='movable'&&next.turn===z.caster,'zone movement requires movable policy and caster fixture turn');
+      assert(hex(event.to,next.mapRadius)&&hexDistance(z.origin,event.to)===1,'only adjacent fixture zone movement supported');
+      const before=new Set(members(next,z));
+      z.origin=clone(event.to);
+      validateZone(next,z,true);
+      const after=new Set(members(next,z));
+      for(const a of [...new Set([...before,...after])].sort()){
+        if(!before.has(a)&&after.has(a))fire(z,a,'zone-enter');
+        else if(before.has(a)&&!after.has(a))fire(z,a,'zone-exit');
       }
       break;
     }
