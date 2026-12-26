@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T02:24:55Z | agent/p2-mech-11-lingering-zone-20261225 (f9ab5cf4e7c637f9d18bad0c6179fc5cd32af7ca) | 169a30f19c6b64e72dd600113c9311071d43d185 |
+| 2026-12-26T05:02:58Z | agent/c33-canonical-application-integration-20261203 (71054fb1222037d9c7b510ecc431ed7bae14600b) | 7b653d4ed43cd03ce6df85f1823ce99cb9c8249a |
 
 ## Exact PR heads and latest captured GitHub Actions
 
