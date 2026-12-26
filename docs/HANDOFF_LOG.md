@@ -1877,3 +1877,18 @@ Owner-approved normal merge #414: previous main `c778a7f46b217e8c63b0aca372bd37a
 
 **Next task:** save-gated lingering condition lifecycle, explicit repeat-save and expiry boundaries, source-scoped overlap cleanup, and separate moving-zone follow-up. Actual settlement, immunity and authoritative event ordering remain held.
 
+
+## 2026-12-25 Central — P2-MECH-11 lingering zone condition projection
+
+Owner-approved #414 merged normally into main `169a30f19c6b64e72dd600113c9311071d43d185` (reviewed head `189302425595377aaf63764169462c7418275f10`, six paths, 218 additions, no deletions); exact reviewed tree `89e542541bc031c7d94280d1d18d27d953a8ed9c`. Canonical reconciled checkpoint `572fb8610dde013a398f21b3c26e59d83a9972a9`. Direct-main executable `5ec38cb454dcd2f83f38ecd07ea771291cde1364` adds only a pure lingering condition shadow, validator and read-only CI wiring. Exact blobs `d14486be15e8cf5337345b3c4dca82de10f7bc28` and `cabdc397818ededefcdb92a86c046c2199ed1ef0`.
+
+Local Node 24.24.0 PASS: reuse #414 exact candidate-bound damage saves; failure-only application, exit persistence, per-source overlap with while-inside flags, explicit remove/retain on zone ending, independent bearer start/end duration, final expiry before recovery, normal/advantage/disadvantage repeat recovery, keep/refresh, successful trigger not refreshing, immutable projections, exact recovery identity/cardinality, stale sequence and foreign source denial. Five deliberate mutants rejected (save gate, zone cleanup, duration decrement, refresh, source identity). Prior persistent zone and recurring effect validators PASS. Preserve P1, 19 tactical adapters, 48 pinned validators, historical REDs, and the dated 2026-11-12 45-draft register through #375.
+
+This is a synthetic single-condition-per-policy proof with trusted inputs and bounds, not source-qualified spell rules, a production condition service or signed execution. Zone-end retain and expiry/recovery-before-application are explicit fixture policies, not universal concentration or timing rules. Recovery input is pre-resolved context; no permissions, immunity, mitigation, external condition reconciliation, HP changes, or actual condition writes are implemented. Condition-only saves require separate common-save extraction; moving/attached zones, source-qualified duration/stacking/refresh/recovery and concentration cascade ordering remain open. No production SQL, feature activation, protected runtime, private lab or original draft changes.
+
+**Next task:** exact-head CI, owner review, then common save-only condition path and moving/attached-zone geometry as independently bounded mechanics; reconcile the original P2 coverage and signed authority gaps before runtime routing.
+
+## 2026-12-25 Central — #415 merged (lingering zone shadow)
+
+Owner-approved normal merge `7b653d4ed43cd03ce6df85f1823ce99cb9c8249a`: exact reviewed tree `7819098e2191aecc497c968f6a79714f5c8e9229`, head `f9ab5cf4e7c637f9d18bad0c6179fc5cd32af7ca`, six paths, 225 added, zero deleted. All latest per-job checks passed or conditionally skipped; original scope-check failure was corrected by supplying required written PR sections without touching code. [Mechanical acceptance](https://github.com/bob8675309/DNDNEXT/actions/runs/51883616493/job/160408550205), [scope audit](https://github.com/bob8675309/DNDNEXT/actions/runs/51883616069/job/160408865607), [continuity](https://github.com/bob8675309/DNDNEXT/actions/runs/51883711197/job/160408858390). Previous canonical signed Profile regression passed. Test-only; no live condition, SQL or permission change. **Next task:** shared condition-only saving throw resolution, preserving damage-save behavior and explicit source policy boundaries.
+
