@@ -5,19 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `05a563c4d5d46f287b5b36e32a3f561f449eff2b` |
+| Exact source commit represented by this archive snapshot | `9a4939dde1b5598af3bccae7d77df70e15e13f42` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Merge reviewed TC1 admission research main and preserve canonical receipts |
+| Last source commit title | docs: record owner-approved tactical reservation and intervention policies |
 | Files changed relative to main | 244 (200 non-docs; 44 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit | 1 files (0 non-docs; 1 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
 
 ## Research-branch change inventory versus main
 
