@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `28918cb83a785e4c6a48d9ad50c30c69f64d7402` |
+| Exact source commit represented by this archive snapshot | `7c58bb074e244b31ff690e8f43bda40eed4b367d` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: inventory TC2 tactical gameplay surfaces and preserve handoff |
-| Files changed relative to main | 247 (202 non-docs; 45 docs) |
-| Last source commit | 5 files (2 non-docs; 3 authored docs) |
+| Last source commit title | research: validate TC2 paused reservation reference policy |
+| Files changed relative to main | 251 (205 non-docs; 46 docs) |
+| Last source commit | 6 files (3 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-tc2-paused-reservation-policy.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/TC2_GAMEPLAY_SURFACE_INVENTORY_2026-12-26.md`
-- `scripts/fixtures/tc2_gameplay_surface_inventory.json`
-- `scripts/validate_tc2_gameplay_surfaces.mjs`
+- `docs/research/TC2_PAUSED_RESERVATION_POLICY_2026-12-26.md`
+- `scripts/fixtures/tc2_paused_reservation_policy.mjs`
+- `scripts/validate_tc2_paused_reservation_policy.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -35,6 +36,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-reconciliation-baselines.yml`
 - `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
+- `.github/workflows/validate-tc2-paused-reservation-policy.yml`
 - `components/C33CombinedPlayerProfileCandidate.js`
 - `components/C33CombinedScopedNpc.jsx`
 - `components/C33CombinedScopedSheet.jsx`
@@ -74,8 +76,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
-- `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
-- … 197 more
+- … 201 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
