@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T01:47:48Z | agent/p2-mech-09-persistent-area-20261225 (2cc89acc52a50e8fe393c61fe78c8b3eb37bd8bb) | 2cc89acc52a50e8fe393c61fe78c8b3eb37bd8bb |
+| 2026-12-26T01:48:14Z | agent/p2-mech-09-persistent-area-20261225 (c53a9a8f7c6309e50cab73905851fee1f4c9d134) | 2cc89acc52a50e8fe393c61fe78c8b3eb37bd8bb |
 
 ## Exact PR heads and latest captured GitHub Actions
 

@@ -5,22 +5,30 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-09-persistent-area-20261225` |
-| Exact source commit represented by this archive snapshot | `2cc89acc52a50e8fe393c61fe78c8b3eb37bd8bb` |
+| Exact source commit represented by this archive snapshot | `c53a9a8f7c6309e50cab73905851fee1f4c9d134` |
 | Compared with | `2cc89acc52a50e8fe393c61fe78c8b3eb37bd8bb` (main comparison base) |
-| Last source commit title | Merge pull request #412 from bob8675309/agent/p2-mech-08-cast-initiation-20261225 |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Record persistent zone validation and unresolved engine gap register |
+| Files changed relative to main | 6 (3 non-docs; 3 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
+- `scripts/lib/persistentAreaShadow.mjs`
+- `scripts/validate_persistent_area_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 
