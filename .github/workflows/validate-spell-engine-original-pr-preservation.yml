@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/recurringZoneEffectShadow.mjs'
+      - 'scripts/validate_recurring_zone_effect_shadow.mjs'
       - 'scripts/lib/persistentAreaShadow.mjs'
       - 'scripts/validate_persistent_area_shadow.mjs'
       - 'scripts/lib/concentrationCastingShadow.mjs'
@@ -104,3 +106,6 @@ jobs:
 
       - name: Verify persistent area membership and recurring trigger projection
         run: node scripts/validate_persistent_area_shadow.mjs
+
+      - name: Verify recurring area save damage and condition grant projection
+        run: node scripts/validate_recurring_zone_effect_shadow.mjs
