@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/persistentAreaShadow.mjs'
+      - 'scripts/validate_persistent_area_shadow.mjs'
       - 'scripts/lib/concentrationCastingShadow.mjs'
       - 'scripts/validate_concentration_casting_shadow.mjs'
       - 'scripts/lib/concentrationCheckShadow.mjs'
@@ -99,3 +101,6 @@ jobs:
 
       - name: Verify concentration casting initiation and cancellation
         run: node scripts/validate_concentration_casting_shadow.mjs
+
+      - name: Verify persistent area membership and recurring trigger projection
+        run: node scripts/validate_persistent_area_shadow.mjs

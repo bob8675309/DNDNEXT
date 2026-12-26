@@ -1865,3 +1865,9 @@ Owner-approved normal merge #412: previous main `e3ca92448e585fd53142029266d1d7e
 
 **Next task:** review area geometry, timing, caster ownership and effect application interfaces and develop isolated persistent area lifecycle/trigger shadow. Defer true damage settlement, movement authority, moving-zone geometry, ruleset-specific trigger limits and live deployment until separately tested.
 
+## 2026-12-25 Central — #413 persistent area trigger shadow merged
+
+Owner-approved normal merge #413: previous main `2cc89acc52a50e8fe393c61fe78c8b3eb37bd8bb`, reviewed head `c53a9a8f7c6309e50cab73905851fee1f4c9d134`, main `c778a7f46b217e8c63b0aca372bd37a9f636dff8`, exact tree `961bda8d3004a0bd79bb0d40039ead0368e7707f`. Six paths, 234 additions, no deletions or inherited extras. Eight applicable checks passed, three conditional skips; previous canonical application run 51879387122 passed. Exact source and canonical history retained; no production SQL, protected runtime, paid agents, private lab or original PR closure.
+
+**Next task:** isolate recurring damage/save projection and persistent condition lifetime handling, with candidate identity, deterministic validation and explicit overlap/cleanup semantics. Preserve gap register; actual damage settlement and live authority remain held.
+
