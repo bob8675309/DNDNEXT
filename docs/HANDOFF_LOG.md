@@ -784,3 +784,11 @@ Local exact-main input materialization (14 Git blob hashes checked) and Node v24
 
 **Next task:** verify final exact-head preservation, scope and handoff gates then owner review; after accepted integration, proceed to concentration/persistent effect lifecycle design with selected/affected budget distinction preserved.
 
+## 2026-12-25 Central — P2-MECH-06 concentration lifecycle shadow
+
+Main `9b63986e19082b60b7dadf63555bec2c48006fdb` includes merged #409 (bounded area correction). Canonical reconciliation checkpoint `97d61ef876bb5361d3dfe36d109b7636ce305e70`. The new executable `0b9eea0a5a8a879387ebefd787e340f4f1be4525` is a directly main-based, test-only contribution: `scripts/lib/concentrationShadow.mjs`, `scripts/validate_concentration_shadow.mjs`, and read-only preservation workflow path/step wiring. Source blobs `db44f69e7fbd82166dd45a4f80e2a070e6572089` and `f1cbbaf79bb356833baf9cc84a4d788f66f1ed02`.
+
+Local Node 24.24.0 validation PASS: unique active concentration per caster and active cast identity, pinned recipe identity, replacement, interruption, cast-scoped cleanup, independent timed effect expiry, stale and foreign event handling, conflicts and immutable input. Disposable mutation controls rejected caster-wide cleanup, absent foreign-event guard, and duplicate active cast acceptance. Limits (32 sessions, 128 effects, 1–32 abstract ticks) are provisional fixture bounds, not gameplay rules. Damage-save outcome is a trusted synthetic input; no real roll/DC, authorization, event ordering, ever-unique cast receipt, recurring/persistent areas, or mounted/signed execution is established. No gameplay, SQL, RPC, feature activation, protected runtime, paid agents or original PR retirement. Preserve P1 and all original regression witnesses, 19 tactical adapters and 48 validator identities. Historical 2026-11-12 register of 45 open drafts through #375 remains dated accounting.
+
+**Next task:** verify exact-head CI and owner review before merge. Then model authoritative concentration check policy and recurring/persistent area lifecycle as separate test-only slices. Production activation and original PR retirement remain held.
+
