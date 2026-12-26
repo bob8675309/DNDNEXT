@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T05:14:00Z | agent/p2-mech-13-moving-zones-20261225 (d763333165e958b12206225906251a1849097c31) | d763333165e958b12206225906251a1849097c31 |
+| 2026-12-26T05:14:27Z | agent/p2-mech-13-moving-zones-20261225 (de1ed1327f75e96ae5e9dbb920a878c34ab9393b) | d763333165e958b12206225906251a1849097c31 |
 
 ## Exact PR heads and latest captured GitHub Actions
 

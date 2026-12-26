@@ -5,22 +5,30 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/p2-mech-13-moving-zones-20261225` |
-| Exact source commit represented by this archive snapshot | `d763333165e958b12206225906251a1849097c31` |
+| Exact source commit represented by this archive snapshot | `de1ed1327f75e96ae5e9dbb920a878c34ab9393b` |
 | Compared with | `d763333165e958b12206225906251a1849097c31` (main comparison base) |
-| Last source commit title | Merge pull request #416 from bob8675309/agent/p2-mech-12-condition-only-save-20261225 |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Record #416 merge and moving-zone review evidence |
+| Files changed relative to main | 6 (3 non-docs; 3 docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 
+- `.github/workflows/validate-spell-engine-original-pr-preservation.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
+- `scripts/lib/persistentAreaShadow.mjs`
+- `scripts/validate_moving_zone_shadow.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 
