@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5793f41c2b302c4083ac343727ea633531f74a5b` |
+| Exact source commit represented by this archive snapshot | `4e6f9255770bd64a3e4fef3d4dab5b67e376ba60` |
 | Compared with | `d58a3e155fd5abf5c01d8b80da7ef45f08879f3a` (main comparison base) |
-| Last source commit title | docs: reconcile original spell PRs against current main and signed authority evidence |
+| Last source commit title | docs: record exact-head TC1 admission draft acceptance |
 | Files changed relative to main | 244 (200 non-docs; 44 docs) |
-| Last source commit | 5 files (0 non-docs; 5 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,9 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/audits/SPELL_PR309_PR312_RECONCILIATION_2026-12-26.json`
 - `docs/pr-integration/README.md`
-- `docs/research/SPELL_PR309_PR312_RECONCILIATION_2026-12-26.md`
 
 ## Research-branch change inventory versus main
 
