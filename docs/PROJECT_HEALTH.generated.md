@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-25T23:26:06Z | agent/p2-mech-03-area-bounds-20261225 (2cfce14c18bab7a4d35fc189396378df47e9adc0) | aca7e14a87da0286b2a44f4fd92306cfb3c87527 |
+| 2026-12-26T00:18:29Z | agent/c33-canonical-application-integration-20261203 (97d61ef876bb5361d3dfe36d109b7636ce305e70) | 9b63986e19082b60b7dadf63555bec2c48006fdb |
 
 ## Exact PR heads and latest captured GitHub Actions
 

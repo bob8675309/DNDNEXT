@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `0745bbbb5527a904ce67c9046aa1be8e00cb5a51` |
-| Compared with | `aca7e14a87da0286b2a44f4fd92306cfb3c87527` (main comparison base) |
-| Last source commit title | Merge main through #408 and reconcile canonical engineering receipts |
+| Exact source commit represented by this archive snapshot | `97d61ef876bb5361d3dfe36d109b7636ce305e70` |
+| Compared with | `9b63986e19082b60b7dadf63555bec2c48006fdb` (main comparison base) |
+| Last source commit title | Merge main through #409 and preserve concentration research handoff |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
 | Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
