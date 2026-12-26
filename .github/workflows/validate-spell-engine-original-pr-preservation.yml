@@ -2,6 +2,8 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/zoneSaveShadow.mjs'
+      - 'scripts/validate_zone_save_shadow.mjs'
       - 'scripts/lib/lingeringZoneConditionShadow.mjs'
       - 'scripts/validate_lingering_zone_condition_shadow.mjs'
       - 'scripts/lib/recurringZoneEffectShadow.mjs'
@@ -114,3 +116,6 @@ jobs:
 
       - name: Verify lingering zone conditions and recovery boundaries
         run: node scripts/validate_lingering_zone_condition_shadow.mjs
+
+      - name: Verify common zone saves and condition-only trigger effects
+        run: node scripts/validate_zone_save_shadow.mjs

@@ -1,6 +1,7 @@
-// Synthetic lingering grants linked to #414 damage-save candidates. No live condition writes.
+// Synthetic lingering grants linked to damage-save or condition-only candidates. No live condition writes.
 import assert from 'node:assert/strict';
 import {initRecurringZoneEffects,applyRecurringZoneEvent,projectZoneGrants} from './recurringZoneEffectShadow.mjs';
+import {resolveZoneSave,zoneSaveAbilities as abilities} from './zoneSaveShadow.mjs';
 const clone=structuredClone;
 const plain=(v,keys)=>v!==null&&typeof v==='object'&&Object.getPrototypeOf(v)===Object.prototype&&
   Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
@@ -9,7 +10,6 @@ const id=v=>typeof v==='string'&&v.trim()===v&&v.length>0&&v.length<=128;
 const identities=['zoneId','caster','castId','recipeFingerprint'];
 const fields=[...identities,'condition','duration','phase','refresh','zoneEnd','recovery'];
 const conditions=['blinded','deafened','poisoned','restrained'];
-const abilities=['str','dex','con','int','wis','cha'];
 const same=(a,b)=>identities.every(k=>a[k]===b[k]);
 const key=r=>JSON.stringify([r.zoneId,r.castId,r.actor,r.condition]);
 const unique=arr=>new Set(arr).size===arr.length;
@@ -28,8 +28,9 @@ function validate(state){
     validatePolicy(p);
     const z=state.recurring.area.zones.find(z=>z.zoneId===p.zoneId);
     const base=state.recurring.policies.find(b=>b.zoneId===p.zoneId);
-    assert(z&&same(z,p)&&base?.damage?.save,'lingering policy must bind a live damage-save zone');
+    assert(z&&same(z,p)&&(base?.damage?.save||base?.conditionSave),'lingering policy must bind a live save zone');
   }
+  for(const base of state.recurring.policies)if(base.conditionSave)assert(state.policies.some(p=>same(p,base)),'condition-only save requires effect policy');
   for(const g of state.lingering){
     assert(plain(g,[...fields,'actor','remaining'])&&id(g.actor)&&state.recurring.area.actors.some(a=>a.id===g.actor));
     const {actor,remaining,...p}=g;validatePolicy(p);
@@ -45,12 +46,8 @@ export function initLingeringZoneConditions(mapRadius,actors){
 }
 function resolvedRecovery(input,g){
   assert(plain(input,['zoneId','castId','actor','condition','ability','mode','faces','bonus'])&&key(input)===key(g));
-  assert.equal(input.ability,g.recovery.ability,'recovery ability mismatch');
-  assert(['normal','advantage','disadvantage'].includes(input.mode)&&int(input.bonus,-100,100));
-  assert(Array.isArray(input.faces)&&input.faces.length===(input.mode==='normal'?1:2)&&input.faces.every(f=>int(f,1,20)));
-  const kept=input.mode==='advantage'?Math.max(...input.faces):Math.min(...input.faces);
-  const total=kept+input.bonus;
-  return {zoneId:g.zoneId,castId:g.castId,actor:g.actor,condition:g.condition,ability:input.ability,kept,total,dc:g.recovery.dc,passed:total>=g.recovery.dc};
+  const {ability,kept,total,dc,passed}=resolveZoneSave(g.recovery,input);
+  return {zoneId:g.zoneId,castId:g.castId,actor:g.actor,condition:g.condition,ability,kept,total,dc,passed};
 }
 // Project effective flags as union of source contributions; no external source state is read or changed.
 export function projectLingeringFlags(state){
@@ -70,8 +67,9 @@ export function applyLingeringZoneEvent(state,event,concentration,inputs){
   if(inputs.lingeringPolicy!==null){
     assert.equal(event.kind,'create-zone','unexpected lingering policy');
     validatePolicy(inputs.lingeringPolicy);
-    assert(same(event.zone,inputs.lingeringPolicy)&&inputs.recurring?.policy?.damage?.save,'lingering application requires damage-save policy');
+    assert(same(event.zone,inputs.lingeringPolicy)&&(inputs.recurring?.policy?.damage?.save||inputs.recurring?.policy?.conditionSave),'lingering application requires save policy');
   }
+  if(event.kind==='create-zone'&&inputs.recurring?.policy?.conditionSave)assert(inputs.lingeringPolicy!==null,'condition-only save requires effect policy');
   const result=applyRecurringZoneEvent(state.recurring,event,concentration,inputs.recurring);
   const removedIds=new Set(result.removedZones.map(r=>r.zoneId));
   const next={recurring:result.state,policies:clone(state.policies.filter(p=>!removedIds.has(p.zoneId))),lingering:[]};
@@ -99,7 +97,7 @@ export function applyLingeringZoneEvent(state,event,concentration,inputs){
     }
     next.lingering.push(g);
   }
-  for(const r of result.damage){
+  for(const r of result.resolvedSaves){
     const p=next.policies.find(p=>p.zoneId===r.zoneId);
     if(!p||r.save?.passed!==false)continue;
     assert(same(r,p));
@@ -109,6 +107,6 @@ export function applyLingeringZoneEvent(state,event,concentration,inputs){
     else if(p.refresh==='refresh'){next.lingering[index]=grant;applied.push({grant:clone(grant),status:'refreshed'});}
   }
   validate(next);
-  return {state:next,damage:result.damage,removedZones:result.removedZones,whileInside:result.grants,
+  return {state:next,damage:result.damage,resolvedSaves:result.resolvedSaves,removedZones:result.removedZones,whileInside:result.grants,
     addedGrants:result.addedGrants,removedGrants:result.removedGrants,applied,removals,recoveries,flags:projectLingeringFlags(next)};
 }
