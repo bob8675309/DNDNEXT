@@ -931,5 +931,10 @@ Owner-approved #423 merged normally into main `d06630c63d244d874fe72cfeb1e094d9b
 
 Direct-main draft recovers 26 exact original #312 fixture blobs in two isolated CI jobs. PG16 executes original v11 insecure baseline, guarded and integrated private candidate, duplicate and competing requests, shared resource/lock miniatures, delegation and core actions using mock identities. PG17 runs original three-account local GoTrue signed NPC/Fire Bolt/core-action differential and visibility suite. Both require actual exact-head logs; no acceptance claimed before execution. No SQL or fixture bytes copied to main, no hosted operation. Historical REDs remain required.
 
-**Next:** verify logs, retain the original unsafe baseline, and stop for owner review. Full-schema lock-order convergence, cross-encounter resource concurrency under genuine Auth, total-level authority, reactions, typed intent and runtime activation remain held.
+**Next task:** verify logs, retain the original unsafe baseline, and stop for owner review. Full-schema lock-order convergence, cross-encounter resource concurrency under genuine Auth, total-level authority, reactions, typed intent and runtime activation remain held.
 
+
+## 2026-12-26 — P2 transaction recovery draft #424
+
+- **Source:** exact held #312 checkout and seven-path direct-main draft #424; reviewed parent d06630c63d244d874fe72cfeb1e094d9b9fccb97. Local fixture generation passed. PG16 workflow completed; exact-head rerun required after this documentation correction. No deployment or production authority changes.
+- **Next task:** inspect both PG16 and PG17 exact-head job logs, verify scope and all preservation/continuity checks, then request owner approval before merging the CI-only contribution.
