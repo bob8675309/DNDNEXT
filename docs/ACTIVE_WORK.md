@@ -1,3 +1,11 @@
+## 2026-12-25 Central — P2-MECH-15 shared vitality projection
+
+Owner-approved #419 merged normally into main `046d47ba46187c2919fb3367340300ab95aa8c32`, exact tree `73aadc3e5692b52cde7e877ffa31eb9f74dfc1ed`, six paths, 213 insertions, zero deletions, eight PASS/three skips. Canonical `f9a45793a7a490033e968cb5fa587982610d5b40`. No runtime or SQL changed; prior source and dated 45-draft register through #375 preserved.
+
+Direct-main candidate [vitality source review](research/SPELL_VITALITY_SHADOW_2026-12-25.md) groups M11/M13/M14/M20 and partial M15 in one pure test module, validator, original read-only CI and this handoff. Eleven exact source pins, all nine slot levels, distinct structured healing/temp HP/damage, source-end heal block, positive zero-HP recovery, keep/replace without stacking, corrected resistance-before-flat campaign order, overkill, repeated damage and immutable input. Local Node v24.24.0 PASS; nine deliberately broken implementations rejected. Existing 19 tactical adapters, 48 pinned validators, P1 and historic REDs untouched. Source-level zero-unblocked-healing defeat flag discrepancy retained, not yet a database witness or patch; legacy occupied-temp-HP False Life remains GM-assisted. No signed cast, actual database, runtime, production configuration, original draft retirement or additional agents.
+
+**Next task:** exact-head CI and owner review, then common directional/chosen-area/auto-hit proofs and original authority preparation for a signed vitality acceptance; do not build a second damage engine. Explicit signed/rollback/permission and source-qualified parity remain release gates.
+
 ## 2026-12-25 Central — P2 mechanics-first coverage reconciliation (post-#418)
 
 Owner-approved #418 merged normally into main `5113f289ea4b61d5d6a11fab9958763bc46b745f`, exact approved tree `a256d0e9bd6ac11291105d1ac8ff2d21d5ff70d8`, seven paths, 187 additions, five deletions; 8 PASS / 3 conditional skips. Canonical reconciliation `496f377b416c74000fedb25056c6908189761f2b`. Post-merge main tactical and handoff checks PASS. Existing original #309/#312 source and evidence remain held; original 19 adapters, 48 pinned validator identities, historic REDs and dated 2026-11-12 45-draft register through #375 remain preserved.
