@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9a4939dde1b5598af3bccae7d77df70e15e13f42` |
+| Exact source commit represented by this archive snapshot | `28918cb83a785e4c6a48d9ad50c30c69f64d7402` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | docs: record owner-approved tactical reservation and intervention policies |
-| Files changed relative to main | 244 (200 non-docs; 44 docs) |
-| Last source commit | 1 files (0 non-docs; 1 authored docs) |
+| Last source commit title | research: inventory TC2 tactical gameplay surfaces and preserve handoff |
+| Files changed relative to main | 247 (202 non-docs; 45 docs) |
+| Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,6 +18,10 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/TC2_GAMEPLAY_SURFACE_INVENTORY_2026-12-26.md`
+- `scripts/fixtures/tc2_gameplay_surface_inventory.json`
+- `scripts/validate_tc2_gameplay_surfaces.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -71,7 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
 - `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
 - `docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md`
-- … 194 more
+- … 197 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
