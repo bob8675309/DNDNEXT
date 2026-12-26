@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a98a47d3b8ee13ecbdfb29049d8ab5d1b2bd818c` |
-| Compared with | `e3ca92448e585fd53142029266d1d7e56cf39998` (main comparison base) |
-| Last source commit title | Reconcile merged #411 concentration damage check and handoff |
+| Exact source commit represented by this archive snapshot | `37b8d171e8bfb2c9c4f5de21dd128a055adc68c8` |
+| Compared with | `2cc89acc52a50e8fe393c61fe78c8b3eb37bd8bb` (main comparison base) |
+| Last source commit title | Reconcile merged #412 casting lifecycle and preserve handoff |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
 | Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
