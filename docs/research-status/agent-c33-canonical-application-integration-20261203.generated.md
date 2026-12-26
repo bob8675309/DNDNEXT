@@ -5,21 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `4e6f9255770bd64a3e4fef3d4dab5b67e376ba60` |
-| Compared with | `d58a3e155fd5abf5c01d8b80da7ef45f08879f3a` (main comparison base) |
-| Last source commit title | docs: record exact-head TC1 admission draft acceptance |
+| Exact source commit represented by this archive snapshot | `05a563c4d5d46f287b5b36e32a3f561f449eff2b` |
+| Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
+| Last source commit title | Merge reviewed TC1 admission research main and preserve canonical receipts |
 | Files changed relative to main | 244 (200 non-docs; 44 docs) |
-| Last source commit | 3 files (0 non-docs; 3 authored docs) |
+| Last source commit | 0 files (0 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+The latest commit did not change non-docs source files. Do not infer a technical behavior change.
 
 ## Latest source commit paths
 
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
-- `docs/pr-integration/README.md`
+- No changed paths found
 
 ## Research-branch change inventory versus main
 
