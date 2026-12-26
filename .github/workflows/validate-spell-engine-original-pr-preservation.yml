@@ -2,6 +2,9 @@ name: Audit full original PR Spell Engine preservation (read-only)
 on:
   pull_request:
     paths:
+      - '.github/workflows/validate-eldritch-blast-disposable-recovery.yml'
+      - 'scripts/validate_eldritch_blast_signed_composition.mjs'
+      - 'docs/research/SPELL_SIGNED_COMPOSITION_2026-12-26.md'
       - 'scripts/lib/conditionalEffectsShadow.mjs'
       - 'scripts/validate_conditional_effects_shadow.mjs'
       - 'docs/research/SPELL_CONDITIONAL_EFFECTS_SHADOW_2026-12-26.md'
@@ -167,3 +170,6 @@ jobs:
 
       - name: Verify conditional dice, selected damage and bounded extra dice and rebound
         run: node scripts/validate_conditional_effects_shadow.mjs
+
+      - name: Verify synthetic signed-receipt checker without database access
+        run: node scripts/validate_eldritch_blast_signed_composition.mjs --self-test

@@ -915,3 +915,13 @@ Direct-main candidate groups M16/M27 in one pure module, validator, read-only wo
 
 **Next task:** exact-head CI and owner review, then prepare coordinated disposable signed acceptance of validated mechanics using original held source/authority before any runtime promotion.
 
+
+
+## 2026-12-26 Central — P2 signed execution recovery
+
+Owner-approved #422 merged normally into main `a46f635c74fa82de59e479affa2ebe64c8d86205`, exact tree `607c4cc7d5200881541d54220a8f6351fb9f2648`, seven paths, 281 additions, zero deletions, eight PASS/three skips. Canonical reconciliation `804e091c8559e489ae419122afa24d1f3c28e892`. No runtime or SQL change.
+
+Direct-main candidate restores disposable original signed and mock-claim contention regression through a pinned 17-file historical checkout plus [signed composition review](research/SPELL_SIGNED_COMPOSITION_2026-12-26.md). Original SQL and grants are not added to the reviewed tree. Current assertion helper is byte-identical; fixture generation and synthetic receipt validation pass locally. CI compares real signed damage receipts against the current shared vitality primitive after original harness acceptance. No local database test claimed, exact-head job evidence required. Original 19 adapters, 48 validator identities and held PRs preserved.
+
+**Next task:** inspect both disposable workflow logs, resolve any setup or behavioral blockers without weakening checks, obtain owner approval before source-only integration, then qualify the next source-bound route and resource authority.
+
