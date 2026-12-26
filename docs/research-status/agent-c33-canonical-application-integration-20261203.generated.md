@@ -5,19 +5,21 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `2afb78a59c99948d64ace9e92499167691e4b4e1` |
+| Exact source commit represented by this archive snapshot | `47796c462622f63fbc2b73806b43606b91ac1681` |
 | Compared with | `d06630c63d244d874fe72cfeb1e094d9b9fccb97` (main comparison base) |
-| Last source commit title | Reconcile approved #423 signed execution validation and record merge |
+| Last source commit title | Record exact-head #424 Fire Bolt, resource and signed authority evidence |
 | Files changed relative to main | 242 (200 non-docs; 42 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/pr-integration/README.md`
 
 ## Research-branch change inventory versus main
 

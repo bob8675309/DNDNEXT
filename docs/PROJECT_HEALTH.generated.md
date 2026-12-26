@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2026-12-26T15:01:34Z | agent/p2-transaction-authority-recovery-20261226 (0c2338ec62d3909ddfd9218d71a24f78ecd9319c) | d06630c63d244d874fe72cfeb1e094d9b9fccb97 |
+| 2026-12-26T15:04:04Z | agent/c33-canonical-application-integration-20261203 (47796c462622f63fbc2b73806b43606b91ac1681) | d06630c63d244d874fe72cfeb1e094d9b9fccb97 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
