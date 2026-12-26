@@ -1847,3 +1847,9 @@ Owner approved #409; normal GitHub merge `9b63986e19082b60b7dadf63555bec2c48006f
 
 **Next task — P2-MECH-06:** bounded research-only concentration ownership, lifecycle transitions and source-scoped cleanup; preserve timed-effect and application shadows. Distinguish selected and affected limits; no production cap approval. Keep recurring damage, persistent area entry, authoritative server interruption/permissions, signed transactions, original PR retirement, and live gameplay separate. #345/#379 Town/authority and #325 last/off remain held.
 
+## 2026-12-25 Central — #410 concentration shadow merged
+
+Owner-authorized normal GitHub merge #410: prior main `9b63986e19082b60b7dadf63555bec2c48006fdb`, approved head `9864a32dfd1ac7a02b173c8a9425a7e3267988ca`, merged main `0a354f30e7eb034d7db45913ef0ca788a0c8317a`, exact reviewed tree `ae05cd92f3b4959d671d0bc02c6f5d372e771d68`. Six paths, 194 additions, no deletions, no inherited extras. Eight successful checks and three conditional skips. Original P1, 19 tactical adapters, 48 pinned validators and earlier expected RED witnesses retained. Main tactical and registry passed; Preview and automatic Vercel checks pending at this receipt. Previous canonical application run 51869757738 passed. No live SQL, gameplay activation, original PR retirement or private laboratory access.
+
+Reconcile exact concentration helper, validator and workflow blobs; keep canonical-only history and documentation. Next: source-qualified D&D 2024 concentration damage-check computation, trusted event identity and repeat handling as research-only tests; authority and live settlement remain separate.
+
