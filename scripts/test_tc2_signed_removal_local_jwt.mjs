@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import {randomUUID,createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
-import {spawnSync} from "node:child_process";
+import {spawn,spawnSync} from "node:child_process";
 import {createClient} from "@supabase/supabase-js";
 const e=process.env;
 for(const [k,v] of Object.entries({GITHUB_ACTIONS:"true",CI:"true",DNDNEXT_P13_LOCAL_CI_CONFIRM:"P13_DISPOSABLE_REAL_GOTRUE_ONLY",PGHOST:"127.0.0.1",PGPORT:"54322",PGDATABASE:"postgres"}))assert.equal(e[k],v);
@@ -437,7 +437,7 @@ for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,
  INSERT INTO private.tc2_catalog(id,class_key,class_name,source,ruleset) VALUES
  ('${K}','fighter','Fighter','XPHB','2024'),('${L}','fighter','Fighter','PHB','2014');`);
  assert.equal(db("SELECT has_function_privilege('authenticated','private.tc2_enroll(uuid)','EXECUTE') OR has_table_privilege('authenticated','private.tc2_progression','UPDATE')"),"f");
- for(const [index,limit] of [1,1,1,2,3].entries()){
+ for(const [index,limit] of [1,1,1,2,3,3,4].entries()){
   const base=870100+index*10,E=id(base),A=id(base+1),B=id(base+2);
   if(index===1)db(`INSERT INTO private.tc2_progression(character_id,class_id,class_level) VALUES('${X}','${L}',20)`);
   if(index===2)db(`UPDATE private.tc2_progression SET class_id='${K}',class_level=4 WHERE character_id='${X}'`);
@@ -447,11 +447,45 @@ for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,
   VALUES('${A}','${E}','${X}','Enrollment actor',100,100,100,false,'${actor.uid}',20,0,0,'players'),
   ('${B}','${E}','${Y}','Enrollment target',100,100,100,false,'${ally.uid}',10,1,0,'enemy');`);
   const enroll=()=>Number(db(`SELECT private.tc2_enroll('${A}')`));
-  assert.equal(enroll(),limit);
+  db(`INSERT INTO private.tc2_auto_scope VALUES('${E}')`);
+  if(index<5)assert.equal(enroll(),limit);
   if(index===2)db(`UPDATE private.tc2_progression SET class_level=5 WHERE character_id='${X}'`);
-  assert.equal(enroll(),limit);
+  if(index<5)assert.equal(enroll(),limit);
   const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
-  ok(await life("start"));
+  const snapshots=()=>db(`SELECT string_agg(strikes::text,',' ORDER BY actor) FROM private.tc2_enrolled WHERE actor IN ('${A}','${B}')`);
+  if(index<5)ok(await life("start"));
+  else {
+   assert.equal(snapshots(),"");
+   fail(await actor.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:"start",p_epoch:null,p_seconds:90}),/GM required/);
+   assert.equal(snapshots(),"");
+   const tag="tc2_writer_"+index;
+   const writer=spawn("psql",["-X","-qAt","-v","ON_ERROR_STOP=1"],{env:{...e,PGUSER:"postgres",PGAPPNAME:tag},timeout:15000});
+   const closed=new Promise(resolve=>writer.once("close",resolve));
+   const until=async condition=>{
+    for(let n=0;n<80;n++){
+     if(db(`SELECT EXISTS(SELECT FROM pg_stat_activity w WHERE w.application_name='${tag}' AND ${condition})`)==="t")return;
+     await new Promise(resolve=>setTimeout(resolve,30));
+    }
+    assert.fail("Writer barrier failed "+condition);
+   };
+   let start;
+   try{
+    writer.stdin.write(`BEGIN; UPDATE private.tc2_progression SET class_level=20 WHERE character_id='${X}' AND class_level=11;\n`);
+    await until("w.state='idle in transaction'");
+    start=Promise.resolve(life("start"));
+    await until("EXISTS(SELECT FROM pg_stat_activity s WHERE w.pid=ANY(pg_blocking_pids(s.pid)) AND s.query LIKE '%tc2_signed_bridge_lifecycle_v1%')");
+    assert.equal(snapshots(),"");
+    assert.equal(db(`SELECT status FROM public.encounters WHERE id='${E}'`),"draft");
+    writer.stdin.end(index===5?"ROLLBACK;\n":"COMMIT;\n");
+   }finally{
+    if(!writer.stdin.writableEnded)writer.stdin.end("ROLLBACK;\n");
+    assert.equal(await closed,0);
+   }
+   ok(await start);
+   assert.equal(db(`SELECT class_level FROM private.tc2_progression WHERE character_id='${X}'`),index===5?"11":"20");
+   fail(await life("start"),/already initialized/);
+  }
+  assert.equal(snapshots(),limit+",1");
   assert.throws(enroll,/query returned no rows/);
   const strike=(epoch,req=randomUUID())=>actor.who.rpc("tc2_signed_weapon_receipt_v1",
    {p_actor:A,p_target:B,p_item:I,p_epoch:epoch,p_request:req});
@@ -466,5 +500,6 @@ for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,
   assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='weapon_attack'`),String(limit*2));
   ok(await life("finish",3));
  }
+ console.log("PASS TC2 automatic enrollment observed writer blocking, rollback 3, commit 4, GM gate, duplicate start and preserved draft");
  console.log("PASS TC2 enrollment pinned progression DDL, missing and legacy fallback, draft freeze, active denial, fresh encounter 1/2/3, replay and round reset");
 }

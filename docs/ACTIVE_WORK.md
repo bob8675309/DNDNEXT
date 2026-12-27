@@ -1,3 +1,9 @@
+## 2026-12-27 — Signed Start and concurrent progression
+
+Parent `4abfd4240a4680d9bf77681d217b4cfdd1312fc9` passed four workflows including [signed enrollment](https://github.com/bob8675309/DNDNEXT/actions/runs/52168962938). Disposable opt-in Start now takes ordered share locks on existing progression rows after roster locking, then captures unplanned characters together. Preserve prior draft decisions and explicit plans. Exercise a second psql session updating a private progression copy from Fighter 11 to 20. Require observed blocking, no partial publication, then three strikes on rollback or four on commit across two rounds. Node syntax passed. Verify automatic enrollment marker and teardown.
+
+This models the progression row writer only. Missing rows use statement visibility. Full sheet and level-up transactions, concurrent inserts, deadlock review and production adoption remain open. No hosted SQL or live activation.
+
 ## 2026-12-27 — Single-class combat enrollment experiment
 
 Parent `337fd778da3724d0fae0ba5208e6addb848e094f` passed four checks including [signed progression](https://github.com/bob8675309/DNDNEXT/actions/runs/52164271476). Extract only the class_catalog and character_progression table declarations from pinned 20260710_02 into private scratch tables. Character ID is the progression primary key. Keep multiclass probes separate. Test a draft-only snapshot per participant across five encounters with the same synthetic character. Missing or unsupported progression retains a single attack. Repeated enrollment preserves the original allowance, including one. Refresh on next encounter is experimental policy. No production migration, scheduler or live enrollment. Node syntax passed. Check signed enrollment marker and teardown. Next verify lifecycle integration and concurrent progression writers before adoption.

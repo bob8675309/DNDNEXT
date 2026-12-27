@@ -429,3 +429,37 @@ BEGIN
  RETURN n;
 END $$;
 REVOKE ALL ON FUNCTION private.tc2_enroll(uuid) FROM PUBLIC,anon,authenticated;
+
+-- Opt-in disposable scope only. Existing clock start has locked E, C and P.
+CREATE TABLE private.tc2_auto_scope(encounter_id uuid PRIMARY KEY REFERENCES public.encounters(id));
+REVOKE ALL ON private.tc2_auto_scope FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION private.tc2_start_snapshots(e uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ IF NOT EXISTS(SELECT FROM private.tc2_auto_scope WHERE encounter_id=e) THEN RETURN; END IF;
+ -- Wait for existing progression writers in character order. Capture all
+ -- new decisions in one statement, including absent progression rows.
+ PERFORM r.character_id FROM private.tc2_progression r
+ JOIN public.encounter_participants p ON p.character_id=r.character_id
+ WHERE p.encounter_id=e AND NOT p.tc2_removed ORDER BY r.character_id FOR SHARE OF r;
+ WITH captured AS (
+  INSERT INTO private.tc2_enrolled(actor,strikes)
+  SELECT p.id,CASE WHEN k.id IS NULL THEN 1 ELSE private.tc2_class_limit(k.class_key,r.class_level) END
+  FROM public.encounter_participants p
+  LEFT JOIN private.tc2_progression r ON r.character_id=p.character_id
+  LEFT JOIN private.tc2_catalog k ON k.id=r.class_id AND k.source='XPHB' AND k.ruleset='2024'
+  WHERE p.encounter_id=e AND NOT p.tc2_removed AND p.character_id IS NOT NULL
+  AND NOT EXISTS(SELECT FROM private.tc2_enrolled x WHERE x.actor=p.id)
+  AND NOT EXISTS(SELECT FROM private.tc2_attack_plan m WHERE m.actor=p.id)
+  RETURNING actor,strikes
+ )
+ INSERT INTO private.tc2_attack_plan(actor,strikes) SELECT actor,strikes FROM captured WHERE strikes>1;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_start_snapshots(uuid) FROM PUBLIC,anon,authenticated;
+DO $auto$
+DECLARE src text:=pg_get_functiondef('public.tc2_signed_bridge_lifecycle_v1(uuid,text,bigint,integer)'::regprocedure);
+ anchor text:='PERFORM private.tc2_bridge_clock_start(p_e,p_seconds);';
+BEGIN
+ IF cardinality(string_to_array(src,anchor))<>2 THEN RAISE EXCEPTION 'start anchor drift'; END IF;
+ EXECUTE replace(src,anchor,anchor||' PERFORM private.tc2_start_snapshots(p_e);');
+END $auto$;
