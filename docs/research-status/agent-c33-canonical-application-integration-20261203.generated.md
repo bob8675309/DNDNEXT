@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `d37179aae8858387faa824563a23edb01c311a37` |
+| Exact source commit represented by this archive snapshot | `82e5e99f0858fe2df0cc3a9598471bf0ac4b7f16` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Add shared spell and item previews for condition immunity and illumination |
+| Last source commit title | Exclude removed combatants from signed movement, targeting and reaction previews |
 | Files changed relative to main | 289 (233 non-docs; 56 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,10 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-tactical-spell-preservation.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/validate_creator_effect_preview.mjs`
-- `utils/spellRecipes/previewCreatorEffect.mjs`
+- `scripts/fixtures/tc2_signed_removal_pg17.sql`
+- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
