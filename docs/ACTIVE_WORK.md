@@ -1,3 +1,7 @@
+## 2026-12-27 — Deferred successor initialization
+
+Parent `82e5e99f0858fe2df0cc3a9598471bf0ac4b7f16` passed all four workflows including [signed roster checks](https://github.com/bob8675309/DNDNEXT/actions/runs/52132271186). In disposable signed research, initialize movement, speed, action, bonus action, reaction, stance and turn timestamp only after successful resume with a deferred successor. Preserve spent actions on ordinary resume. Keep clocks off for disabled timers and pending GM control decisions. Local Node syntax passed. Verify signed tests and teardown. Defeat while moving and end-of-turn effect processing on removal remain separate.
+
 ## 2026-12-27 — Removed participant eligibility
 
 Parent `d37179aae8858387faa824563a23edb01c311a37` passed canonical, documentation and tactical validation including shared creator previews. Extended the disposable signed removal stage with actor and target rejection before cached results, opaque replay when the former reactor leaves, and a derived movement function excluding removed participants from occupancy and opportunity attacks. Original source remains intact. Test a distinct exit edge and traversal of the former occupied hex. Node syntax checked. Verify signed workflow and teardown. Existing direct legacy routes, full successor initialization and lethal reactions remain open. No production changes.

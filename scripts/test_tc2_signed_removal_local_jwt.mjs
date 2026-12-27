@@ -91,3 +91,31 @@ fail(await life("resume",4),/GM resolution required/);
 assert.equal(db(`SELECT count(*) FROM private.tc2_removal_audit WHERE encounter_id='${E}' AND gm='${gm.uid}'`),"3");
 assert.equal(reserved(2),"t");ok(await life("finish",4));assert.equal(reserved(2),"f");
 console.log("PASS TC2 removal skipped removed and defeated actors, current and deferred removal, audited no-eligible resolution and release");
+
+for(const [i,seconds] of [90,null,90].entries()){
+ const E=id(820000+i*10),A=id(820001+i*10),B=id(820002+i*10);
+ const life=(op,epoch=null,duration=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:duration});
+ const timer=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+ db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${id(810011)}','Outgoing',20,20,false,'${actor.uid}',20,0,0,'players'),
+ ('${B}','${E}','${id(810012)}','Successor',20,20,false,'${ally.uid}',10,1,0,'enemy');`);
+ ok(await life("start",null,seconds));ok(await life("pause",1));
+ db(`UPDATE public.encounter_participants SET movement_spent_ft=15,movement_bonus_ft=10,action_available=false,
+ bonus_action_available=false,reaction_available=false,disengaged=true,dodging=true,speed_ft=1 WHERE id='${B}'`);
+ if(i===2)db(`INSERT INTO private.tc2_misses_research VALUES('${B}',2,true)`);
+ ok(await gm.who.rpc("tc2_signed_remove_v1",{p_e:E,p_p:A,p_epoch:1}));
+ const fresh=()=>db(`SELECT action_available AND bonus_action_available AND reaction_available AND NOT dodging AND NOT disengaged
+ AND movement_spent_ft=0 AND movement_bonus_ft=0 AND speed_ft>1 AND turn_started_at IS NOT NULL FROM public.encounter_participants WHERE id='${B}'`);
+ assert.equal(fresh(),"f");fail(await life("resume",1),/stale lifecycle/);assert.equal(fresh(),"f");
+ ok(await life("resume",2));assert.equal(fresh(),"t");assert.equal(timer().acted,false);
+ assert.equal(Boolean(timer().deadline),i===0);assert.equal(timer().held_remaining_ms,null);
+ if(i===2)fail(await finish(ally,B,2),/GM decision pending/);
+ else {
+  ok(await ally.who.rpc("tc2_clock_core_research_v1",{p_actor:B,p_epoch:2,p_action:"dodge",p_request:randomUUID()}));
+  ok(await life("pause",2));ok(await life("resume",2));assert.equal(fresh(),"f");assert.equal(timer().acted,true);
+ }
+ ok(await life("finish",2));
+}
+console.log("PASS TC2 successor fresh budgets on resume, same-turn Dodge retained, disabled and takeover clocks stopped");

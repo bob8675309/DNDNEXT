@@ -62,3 +62,26 @@ BEGIN
  EXECUTE replace(src,k,k||' AND NOT p.tc2_removed');
 END $roster$;
 REVOKE ALL ON FUNCTION private.tc2_roster_move_v1(uuid,jsonb,uuid) FROM PUBLIC,anon,authenticated;
+
+-- A deferred successor starts a new turn only on successful GM resume.
+CREATE OR REPLACE FUNCTION private.tc2_bridge_clock_resume(p_e uuid) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE successor uuid;
+BEGIN
+ PERFORM private.tc2_bridge_clock_lock(p_e);
+ SELECT tc2_next_id INTO successor FROM public.encounters WHERE id=p_e;
+ PERFORM private.tc2_bridge_resume(p_e);
+ IF successor IS NOT NULL THEN
+  UPDATE public.encounter_participants SET movement_spent_ft=0,movement_bonus_ft=0,
+   action_available=true,bonus_action_available=true,reaction_available=true,
+   disengaged=false,dodging=false,
+   speed_ft=greatest(0,public.encounter_canonical_speed_ft_v1(character_id)-private.encounter_timed_speed_penalty_ft_v1(id)),
+   turn_started_at=timezone('utc',now()),updated_at=timezone('utc',now())
+  WHERE id=successor AND encounter_id=p_e AND NOT tc2_removed AND NOT is_defeated;
+  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 invalid successor'; END IF;
+ END IF;
+ PERFORM private.tc2_clock_reconcile_research(p_e);
+ IF EXISTS(SELECT FROM public.encounters e JOIN private.tc2_misses_research m
+ ON m.participant_id=e.active_participant_id WHERE e.id=p_e AND m.takeover_pending)
+ THEN UPDATE private.tc2_turn_research SET deadline=NULL,held_remaining_ms=NULL WHERE encounter_id=p_e;
+ END IF;
+END $$;
