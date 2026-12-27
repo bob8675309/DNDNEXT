@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `24a18d8ddc09d1b7c2b8a6225471268706259a7b` |
+| Exact source commit represented by this archive snapshot | `9521fdb2a7b9f7df998c6000050c105434f6a789` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Assert the active clock hold before checking the signed weapon rejection |
+| Last source commit title | Use named PostgreSQL delimiters for the disposable log failure trigger |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
