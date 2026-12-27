@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `f2021a5f013b187836df42f1c763c12aca042056` |
+| Exact source commit represented by this archive snapshot | `9500348cac9df29c156abb313258de1ae9343cbd` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: compose signed TC2 clock holds and accepted action receipts |
+| Last source commit title | research: preserve TC2 hidden movement viewer projection and signed replay tests |
 | Files changed relative to main | 269 (218 non-docs; 51 docs) |
-| Last source commit | 7 files (3 non-docs; 4 authored docs) |
+| Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-p1-3-legacy-real-auth.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/TC2_SIGNED_TURN_AUTHORITY_2026-12-26.md`
 - `docs/research/TC2_SIGNED_TURN_CLOCK_2026-12-26.md`
 - `scripts/fixtures/tc2_turn_clock_signed_pg17.sql`
 - `scripts/test_tc2_turn_clock_local_jwt.mjs`
