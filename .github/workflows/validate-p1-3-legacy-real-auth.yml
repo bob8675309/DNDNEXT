@@ -1,7 +1,16 @@
 name: P1.3 legacy spell real local GoTrue/JWT (disposable)
 on:
+  push:
+    branches:
+      - agent/c33-canonical-application-integration-20261203
+    paths:
+      - 'scripts/fixtures/tc2_turn_authority_signed_pg17.sql'
+      - 'scripts/test_tc2_turn_authority_local_jwt.mjs'
+      - '.github/workflows/validate-p1-3-legacy-real-auth.yml'
   pull_request:
     paths:
+      - 'scripts/fixtures/tc2_turn_authority_signed_pg17.sql'
+      - 'scripts/test_tc2_turn_authority_local_jwt.mjs'
       - 'scripts/validate_p1_3_reaction_composition.mjs'
       - 'docs/research/SPELL_REACTION_AUTHORITY_COMPOSITION_2026-12-26.md'
       - '.github/workflows/validate-p1-3-legacy-real-auth.yml'
@@ -38,7 +47,7 @@ permissions:
   contents: read
 jobs:
   disposable-real-auth:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
@@ -124,6 +133,10 @@ jobs:
           node --check scripts/test_p1_3_permission_controller_rls_local_jwt.mjs
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_permission_controller_rls_parity_pg17.sql
           node scripts/test_p1_3_permission_controller_rls_local_jwt.mjs
+          # TC2 follows all preserved P1.3 signed tests; no source changes.
+          node --check scripts/test_tc2_turn_authority_local_jwt.mjs
+          psql -X -v ON_ERROR_STOP=1 -c "SET tc2.signed_disposable='yes'" -f scripts/fixtures/tc2_turn_authority_signed_pg17.sql
+          node scripts/test_tc2_turn_authority_local_jwt.mjs
       - name: Destroy disposable services and discard test users
         if: always()
         run: |

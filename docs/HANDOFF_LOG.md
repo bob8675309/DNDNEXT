@@ -2081,3 +2081,9 @@ Parent `a62fb964a202ee886d188fdb6b7b99401ba354b9` all four applicable exact-head
 
 **Next bounded task:** inspect exact-head actual SQL matrix logs and teardown. Then signed controller/audit and actual all-writer progression/sync/command envelope integration; no release on reduced fixture.
 
+## 2026-12-26 Central — TC2 signed authority candidate
+
+Parent `44461d0941dc8fb7061a235e49e6b133e9314aeb` all four workflows PASS; [PG16/17 matrix](https://github.com/bob8675309/DNDNEXT/actions/runs/52032053453) actual four original migrations, baseline and bridge parity, six blocking cases per version, DB/role cleanup. [Canonical](https://github.com/bob8675309/DNDNEXT/actions/runs/52032053373), [tactical](https://github.com/bob8675309/DNDNEXT/actions/runs/52032053367), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/52032053407). [Signed authority candidate](research/TC2_SIGNED_TURN_AUTHORITY_2026-12-26.md) extends existing signed P1.3 suite after preserved tests: exact End Turn, typed epoch/reason, explicit GM-only expiry, two misses, audited encounter-only delegate, stale/replay and concurrency, reaction rejection. No live scheduler or full freeze/accepted-action receipt/cutover proof. Local Node syntax and YAML passed; exact-head signed execution pending. Owner reminded to use Codex: CLI installed/logged in, fourteen public file pins checked, attempted read-only review failed before execution due read-only state; no paid task or Windows execution. No production changes, map edits or merges.
+
+**Next bounded task:** verify signed P1.3/TC2 logs and teardown, then meaningful-action receipt and freeze integration with real resource/progression writer boundaries. No release on partial evidence.
+
