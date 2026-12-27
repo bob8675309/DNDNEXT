@@ -12,3 +12,10 @@ One narrow source-qualified Cure Wounds (2024) receipt via original v9: validate
 
 ## Test gate
 New genuine signed identities GM, actor/editor, reactor, outsider. Original start and actual resource snapshot, GM/outsider and old-direct denials, conflicting start, reservation, actual hidden-aware Move/Pass nested pause, actual parity mismatch rollback on resume, unchanged slot snapshot, original Cure Wounds self target with real mirrored decrement and no false strike, duplicate/changed/stale requests, End Turn epoch, finish resource release and default-off contender. Node syntax and YAML trigger/read-only checks passed; actual PG17/JWT pending. No local PostgreSQL/Docker or direct Windows execution. Verify signed workflow logs/teardown; if failure fix narrow candidate. No production SQL, merges, deployments, map changes or paid agent assignments.
+
+
+## Exact-head signed joined acceptance
+
+Exact parent `cc013693177ae0f653b23866c13b973cf75fea6d`: [canonical](https://github.com/bob8675309/DNDNEXT/actions/runs/52061602174), [tactical](https://github.com/bob8675309/DNDNEXT/actions/runs/52061602159), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/52061602122), [signed PG17](https://github.com/bob8675309/DNDNEXT/actions/runs/52061602130) all SUCCESS. Actual signed job 160975685865 logs confirm nine source pins/four original migrations, genuine GM Start/Pause/Resume with real Move/Pass hold and resource rollback, actual Cure Wounds slot mirror/receipt/immutable replay/timeout without strike, source resolution/release, and disposable teardown. Reduced dependencies; not full production acceptance.
+
+Next: [direct weapon receipt](TC2_SIGNED_WEAPON_RECEIPT_2026-12-26.md).
