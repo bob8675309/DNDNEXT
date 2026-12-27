@@ -1,4 +1,4 @@
-DO $ BEGIN IF current_database()<>'postgres' OR current_setting('server_version_num')::int<170000 OR current_setting('tc2.signed_disposable',true) IS DISTINCT FROM 'yes' THEN RAISE EXCEPTION 'scratch only'; END IF; END $;
+DO $$ BEGIN IF current_database()<>'postgres' OR current_setting('server_version_num')::int<170000 OR current_setting('tc2.signed_disposable',true) IS DISTINCT FROM 'yes' THEN RAISE EXCEPTION 'scratch only'; END IF; END $$;
 -- Final disposable signed stage. Preserve original End Turn and derive a scoped copy.
 CREATE TABLE private.tc2_removal_audit(
  encounter_id uuid, participant_id uuid, gm uuid NOT NULL, epoch bigint NOT NULL,
