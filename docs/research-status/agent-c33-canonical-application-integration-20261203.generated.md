@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c748eaa832051a5b6d3191db2b90201de4f551c0` |
+| Exact source commit represented by this archive snapshot | `cc013693177ae0f653b23866c13b973cf75fea6d` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: compose signed clock state with source-backed resource lifecycle |
-| Files changed relative to main | 271 (219 non-docs; 52 docs) |
-| Last source commit | 7 files (3 non-docs; 4 authored docs) |
+| Last source commit title | research: join signed combat clock to original resource lifecycle and cure receipt |
+| Files changed relative to main | 275 (222 non-docs; 53 docs) |
+| Last source commit | 8 files (4 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,13 +17,14 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-tc2-disposable-reservation.yml`
+- `.github/workflows/validate-p1-3-legacy-real-auth.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/TC2_BRIDGE_CLOCK_LIFECYCLE_2026-12-26.md`
-- `docs/research/TC2_SIGNED_TURN_CLOCK_2026-12-26.md`
-- `scripts/fixtures/tc2_bridge_clock_candidate.sql`
-- `scripts/fixtures/test_tc2_bridge.py`
+- `docs/research/TC2_SIGNED_BRIDGE_JOIN_2026-12-26.md`
+- `scripts/fixtures/tc2_signed_bridge_candidate_pg17.sql`
+- `scripts/fixtures/tc2_signed_bridge_setup_pg17.sql`
+- `scripts/test_tc2_signed_bridge_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -77,7 +78,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 221 more
+- … 225 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
