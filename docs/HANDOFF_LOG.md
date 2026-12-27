@@ -2160,3 +2160,7 @@ Parent `82e5e99f0858fe2df0cc3a9598471bf0ac4b7f16` passed all four workflows incl
 ## 2026-12-27 — Defeat during an opportunity attack
 
 Parent `bbd718552a795cf287852d606278963e09b95ab3` passed all four workflows including [signed successor verification](https://github.com/bob8675309/DNDNEXT/actions/runs/52133795011). Disposable test assumes a GM review pause on mover defeat, pending owner preference. Only after a resolved equipped reaction, preserve damage, reserve defeated participant, invalidate old turn, defer eligible successor and hold its timer until GM resume. One test actor has a forced natural 20 in the last scratch stage. Node syntax passed. Verify CI. Multiple unresolved reactions fail closed. Death saves, revival during review, outgoing effect expiry and full gameplay cutover remain open.
+
+## 2026-12-27 — Owner chose brief pause then automatic continuation
+
+Supersedes provisional mandatory GM review in `64ae92d5710f42683361a62457a28513f8b87c2a` (all four passed). Three seconds is a proposed default. Private disposable worker checks database time, epoch, roster, resource parity, outstanding reactions and takeover before resuming. GM can extend pause. Test simulates a worker invocation after the delay. No scheduler installed, no browser announcement yet. Existing manual resume remains available. Check CI and teardown. Further work includes manual hold races, cleanup of obsolete delay rows, revival and death saves.

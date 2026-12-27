@@ -161,9 +161,15 @@ assert.equal(db(`SELECT count(*) FROM private.tc2_misses_research WHERE particip
 assert.deepEqual(ok(await attack(reactor,opened.reactionWindowId,1,req)),result);assert.equal(count(),"1");
 fail(await finish(gm,A,1,"timeout"),/stale or inactive/);
 fail(await reactor.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:"resume",p_epoch:2,p_seconds:null}),/GM required/);
-ok(await life("resume",2));assert.ok(state().deadline);
+const tick=epoch=>db(`SELECT private.tc2_defeat_tick('${E}',${epoch})`);
+assert.equal(tick(2),"f");
+fail(await reactor.who.rpc("tc2_hold_defeat_v1",{p_e:E,p_epoch:2}),/GM required/);
+assert.equal(db(`SELECT has_function_privilege('authenticated','private.tc2_defeat_tick(uuid,bigint)','EXECUTE')`),"f");
+await new Promise(resolve=>setTimeout(resolve,3100));
+assert.equal(tick(1),"f");assert.equal(tick(2),"t");assert.equal(tick(2),"f");
+assert.ok(state().deadline);assert.equal(db(`SELECT active_participant_id FROM public.encounters WHERE id='${E}'`),B);
 assert.equal(db(`SELECT reaction_available AND action_available AND bonus_action_available FROM public.encounter_participants WHERE id='${B}'`),"t");
 assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='fixture_defeat_hold'`),"1");
 ok(await life("finish",2));
-console.log("PASS TC2 defeat committed once, GM hold, reserved mover, no strike, successor initialized");
+console.log("PASS TC2 defeat committed once, three-second worker advance, reserved mover, no strike, successor initialized");
 }

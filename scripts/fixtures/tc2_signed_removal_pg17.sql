@@ -86,6 +86,8 @@ BEGIN
  END IF;
 END $$;
 
+CREATE TABLE private.tc2_defeat_delay(encounter_id uuid PRIMARY KEY, epoch bigint, mover uuid, successor uuid, due_at timestamptz, held boolean DEFAULT false);
+REVOKE ALL ON private.tc2_defeat_delay FROM PUBLIC,anon,authenticated;
 -- Disposable defeat review. Preserve the mover and its reservation.
 CREATE FUNCTION private.tc2_defeat_hold(p_e uuid,p_m uuid,p_request uuid) RETURNS void
 LANGUAGE plpgsql SET search_path=pg_catalog,public,private AS $$
@@ -111,6 +113,11 @@ BEGIN
  held_remaining_ms=CASE WHEN nxt IS NOT NULL THEN duration_seconds::bigint*1000 END WHERE encounter_id=p_e;
  INSERT INTO public.encounter_combat_log(encounter_id,round,turn_index,actor_participant_id,event_type,summary,detail)
  VALUES(p_e,enc.round,enc.turn_index,p_m,'fixture_defeat_hold','Paused for GM review',jsonb_build_object('requestId',p_request));
+ IF nxt IS NOT NULL THEN
+  INSERT INTO private.tc2_defeat_delay(encounter_id,epoch,mover,successor,due_at)
+  SELECT p_e,epoch,p_m,nxt,clock_timestamp()+interval '3 seconds' FROM private.tc2_turn_research WHERE encounter_id=p_e
+  ON CONFLICT(encounter_id) DO UPDATE SET epoch=excluded.epoch,mover=excluded.mover,successor=excluded.successor,due_at=excluded.due_at,held=false;
+ END IF;
 END $$;
 REVOKE ALL ON FUNCTION private.tc2_defeat_hold(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
 DO $patch$
@@ -120,3 +127,58 @@ BEGIN
  IF position(k IN src)=0 THEN RAISE EXCEPTION 'defeat anchor drift'; END IF;
  EXECUTE replace(src,k,'PERFORM private.tc2_defeat_hold(e,m,p_request);');
 END $patch$;
+
+-- Disposable worker entry only. No public scheduler or user-supplied timestamps.
+CREATE FUNCTION private.tc2_defeat_tick(p_e uuid,p_epoch bigint) RETURNS boolean
+LANGUAGE plpgsql SET search_path=pg_catalog,public,private AS $$
+DECLARE successor uuid; p record;
+BEGIN
+ PERFORM private.tc2_bridge_clock_lock(p_e);
+ SELECT d.successor INTO successor FROM private.tc2_defeat_delay d
+ JOIN public.encounters e ON e.id=d.encounter_id
+ JOIN private.tc2_turn_research t ON t.encounter_id=e.id
+ JOIN public.encounter_participants m ON m.id=d.mover AND m.encounter_id=e.id
+ JOIN public.encounter_participants n ON n.id=d.successor AND n.encounter_id=e.id
+ WHERE e.id=p_e AND d.epoch=p_epoch AND t.epoch=d.epoch AND NOT d.held AND d.due_at<=clock_timestamp()
+ AND e.status='paused' AND e.active_participant_id IS NULL AND e.tc2_next_id=d.successor AND NOT e.tc2_resolution
+ AND m.is_defeated AND NOT m.tc2_removed AND NOT n.is_defeated AND NOT n.tc2_removed AND n.initiative IS NOT NULL
+ AND NOT EXISTS(SELECT FROM public.encounter_reaction_windows WHERE encounter_id=p_e AND status='pending')
+ AND NOT EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=n.id AND takeover_pending);
+ IF NOT FOUND THEN RETURN false; END IF;
+ PERFORM private.tc2_bridge_check_conflict(p_e);
+ FOR p IN SELECT id,character_id FROM public.encounter_participants WHERE encounter_id=p_e
+ AND NOT tc2_removed AND character_id IS NOT NULL ORDER BY id LOOP
+  PERFORM private.tc2_bridge_assert_parity(p.id,p.character_id);
+ END LOOP;
+  UPDATE public.encounter_participants SET movement_spent_ft=0,movement_bonus_ft=0,
+   action_available=true,bonus_action_available=true,reaction_available=true,
+   disengaged=false,dodging=false,
+   speed_ft=greatest(0,public.encounter_canonical_speed_ft_v1(character_id)-private.encounter_timed_speed_penalty_ft_v1(id)),
+   turn_started_at=timezone('utc',now()),updated_at=timezone('utc',now())
+  WHERE id=successor AND encounter_id=p_e AND NOT tc2_removed AND NOT is_defeated;
+  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 invalid successor'; END IF;
+
+ UPDATE public.encounters SET status='active',phase='turns',active_participant_id=successor,
+ round=tc2_next_round,turn_index=tc2_next_index,tc2_next_id=NULL,tc2_next_round=NULL,tc2_next_index=NULL,
+ version=version+1,updated_at=now() WHERE id=p_e;
+ DELETE FROM private.tc2_defeat_delay WHERE encounter_id=p_e;
+ PERFORM private.tc2_clock_reconcile_research(p_e);
+ RETURN true;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_defeat_tick(uuid,bigint) FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION public.tc2_hold_defeat_v1(p_e uuid,p_epoch bigint) RETURNS boolean
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+BEGIN
+ IF auth.role() IS DISTINCT FROM 'authenticated' OR public.is_admin(auth.uid()) IS NOT TRUE THEN RAISE EXCEPTION 'TC2 GM required'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(p_e);
+ UPDATE private.tc2_defeat_delay d SET held=true WHERE d.encounter_id=p_e AND d.epoch=p_epoch AND NOT d.held
+ AND EXISTS(SELECT FROM public.encounters e JOIN private.tc2_turn_research t ON t.encounter_id=e.id
+ WHERE e.id=p_e AND e.status='paused' AND t.epoch=p_epoch AND e.tc2_next_id=d.successor);
+ IF NOT FOUND THEN RETURN false; END IF;
+ INSERT INTO public.encounter_combat_log(encounter_id,round,turn_index,event_type,summary,detail)
+ SELECT id,round,turn_index,'fixture_manual_hold','GM extended pause',jsonb_build_object('gm',auth.uid()) FROM public.encounters WHERE id=p_e;
+ RETURN true;
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_hold_defeat_v1(uuid,bigint) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_hold_defeat_v1(uuid,bigint) TO authenticated;
+NOTIFY pgrst,'reload schema';
