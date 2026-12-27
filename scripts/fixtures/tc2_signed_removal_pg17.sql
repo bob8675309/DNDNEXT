@@ -85,3 +85,38 @@ BEGIN
  THEN UPDATE private.tc2_turn_research SET deadline=NULL,held_remaining_ms=NULL WHERE encounter_id=p_e;
  END IF;
 END $$;
+
+-- Disposable defeat review. Preserve the mover and its reservation.
+CREATE FUNCTION private.tc2_defeat_hold(p_e uuid,p_m uuid,p_request uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog,public,private AS $$
+DECLARE enc public.encounters%rowtype; nxt uuid; wraps boolean; idx integer;
+BEGIN
+ SELECT * INTO enc FROM public.encounters WHERE id=p_e FOR UPDATE;
+ IF enc.status IS DISTINCT FROM 'active' OR enc.active_participant_id IS DISTINCT FROM p_m
+ OR NOT EXISTS(SELECT FROM public.encounter_participants WHERE id=p_m AND encounter_id=p_e AND is_defeated AND NOT tc2_removed)
+ OR EXISTS(SELECT FROM public.encounter_reaction_windows WHERE encounter_id=p_e AND status='pending')
+ THEN RAISE EXCEPTION 'TC2 defeat requires a resolved active mover'; END IF;
+ WITH roster AS (
+ SELECT id,is_defeated,row_number() OVER(ORDER BY initiative DESC,initiative_tiebreaker DESC NULLS LAST,created_at,id) rn
+ FROM public.encounter_participants WHERE encounter_id=p_e AND NOT tc2_removed AND initiative IS NOT NULL
+ ), eligible AS (
+ SELECT id,rn,(rn<(SELECT rn FROM roster WHERE id=p_m)) rolled,
+ row_number() OVER(ORDER BY rn)-1 pos FROM roster WHERE NOT is_defeated
+ )
+ SELECT id,rolled,pos INTO nxt,wraps,idx FROM eligible ORDER BY rolled,rn LIMIT 1;
+ UPDATE public.encounters SET status='paused',phase='paused',active_participant_id=NULL,
+ tc2_next_id=nxt,tc2_next_index=idx,tc2_next_round=CASE WHEN nxt IS NOT NULL THEN enc.round+CASE WHEN wraps THEN 1 ELSE 0 END END,
+ tc2_resolution=(nxt IS NULL),version=version+1,updated_at=now() WHERE id=p_e;
+ UPDATE private.tc2_turn_research SET epoch=epoch+1,acted=false,deadline=NULL,
+ held_remaining_ms=CASE WHEN nxt IS NOT NULL THEN duration_seconds::bigint*1000 END WHERE encounter_id=p_e;
+ INSERT INTO public.encounter_combat_log(encounter_id,round,turn_index,actor_participant_id,event_type,summary,detail)
+ VALUES(p_e,enc.round,enc.turn_index,p_m,'fixture_defeat_hold','Paused for GM review',jsonb_build_object('requestId',p_request));
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_defeat_hold(uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
+DO $patch$
+DECLARE src text:=pg_get_functiondef('public.tc2_signed_reaction_receipt_v1(uuid,uuid,bigint,uuid)'::regprocedure);
+ k text:='RAISE EXCEPTION ''TC2 defeated mover not supported in this research slice'';';
+BEGIN
+ IF position(k IN src)=0 THEN RAISE EXCEPTION 'defeat anchor drift'; END IF;
+ EXECUTE replace(src,k,'PERFORM private.tc2_defeat_hold(e,m,p_request);');
+END $patch$;

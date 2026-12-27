@@ -119,3 +119,51 @@ for(const [i,seconds] of [90,null,90].entries()){
  ok(await life("finish",2));
 }
 console.log("PASS TC2 successor fresh budgets on resume, same-turn Dodge retained, disabled and takeover clocks stopped");
+
+{
+const mover=actor,reactor=ally;
+const E=id(830001),A=id(830002),B=id(830003),C=id(830004),D=id(830005),I=id(830006),F=id(830007);
+// Final scratch case fixes one d20 to exercise the lethal branch deterministically.
+db(`DO $roll$
+DECLARE src text:=pg_get_functiondef('private.encounter_resolve_attack_roll_v1(uuid,uuid,boolean)'::regprocedure);
+ k text:='v_roll1:=floor(random()*20)::integer+1;';
+BEGIN
+ IF position(k IN src)=0 THEN RAISE EXCEPTION 'roll anchor drift'; END IF;
+ EXECUTE replace(src,k,'IF p_attacker_id=''${B}''::uuid THEN v_roll1:=20; ELSE '||k||' END IF;');
+END $roll$;`);
+db(` INSERT INTO public.characters(id,name,kind) VALUES('${C}','Timer mover','npc'),('${D}','Timer reactor','npc');
+ INSERT INTO public.character_sheets(character_id,sheet) VALUES('${D}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}');
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${C}','Timer mover',1,100,10,false,'${mover.uid}',20,0,0,'players'),
+ ('${B}','${E}','${D}','Timer reactor',20,20,10,false,'${reactor.uid}',10,1,0,'enemy');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
+ VALUES('${I}','test-blade','Fixture Blade','Melee Weapon','npc','${D}',true,'{}','weapon_1'),
+ ('${F}','test-blade','Fixture Blade','Melee Weapon','npc','${C}',true,'{}','weapon_1');`);
+const ok=r=>{assert.ifError(r.error);return r.data},fail=(r,p)=>{assert.ok(r.error);assert.match(r.error.message,p)};
+const life=(op,epoch=null,seconds=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:seconds});
+const finish=(who,p,epoch,reason="manual")=>who.who.rpc("tc2_finish_turn_research_v1",{p_actor:p,p_epoch:epoch,p_reason:reason,p_request:randomUUID()});
+const move=epoch=>mover.who.rpc("tc2_clock_move_research_v1",{p_actor:A,p_epoch:epoch,p_path:[{q:-1,r:0}],p_request:randomUUID()});
+const attack=(who,w,epoch=1,req=randomUUID(),item=I)=>who.who.rpc("tc2_signed_reaction_receipt_v1",{p_window:w,p_item:item,p_epoch:epoch,p_request:req});
+const state=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+const hp=()=>db(`SELECT current_hp FROM public.encounter_participants WHERE id='${A}'`);
+const count=()=>db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='opportunity_attack'`);
+
+ok(await life("start",null,90));
+const opened=ok(await move(1)),req=randomUUID();
+const result=ok(await attack(reactor,opened.reactionWindowId,1,req));
+assert.equal(result.attack.hit,true);assert.equal(hp(),"0");assert.equal(count(),"1");
+assert.equal(state().epoch,2);assert.equal(state().deadline,null);assert.equal(state().held_remaining_ms,90000);
+assert.equal(db(`SELECT status='paused' AND active_participant_id IS NULL AND tc2_next_id='${B}' FROM public.encounters WHERE id='${E}'`),"t");
+assert.equal(db(`SELECT private.tc2_reserved('${C}',NULL)`),"t");
+assert.equal(db(`SELECT count(*) FROM private.tc2_misses_research WHERE participant_id='${A}'`),"0");
+assert.deepEqual(ok(await attack(reactor,opened.reactionWindowId,1,req)),result);assert.equal(count(),"1");
+fail(await finish(gm,A,1,"timeout"),/stale or inactive/);
+fail(await reactor.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:"resume",p_epoch:2,p_seconds:null}),/GM required/);
+ok(await life("resume",2));assert.ok(state().deadline);
+assert.equal(db(`SELECT reaction_available AND action_available AND bonus_action_available FROM public.encounter_participants WHERE id='${B}'`),"t");
+assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='fixture_defeat_hold'`),"1");
+ok(await life("finish",2));
+console.log("PASS TC2 defeat committed once, GM hold, reserved mover, no strike, successor initialized");
+}

@@ -2156,3 +2156,7 @@ Parent `d37179aae8858387faa824563a23edb01c311a37` passed canonical, documentatio
 ## 2026-12-27 — Deferred successor initialization
 
 Parent `82e5e99f0858fe2df0cc3a9598471bf0ac4b7f16` passed all four workflows including [signed roster checks](https://github.com/bob8675309/DNDNEXT/actions/runs/52132271186). In disposable signed research, initialize movement, speed, action, bonus action, reaction, stance and turn timestamp only after successful resume with a deferred successor. Preserve spent actions on ordinary resume. Keep clocks off for disabled timers and pending GM control decisions. Local Node syntax passed. Verify signed tests and teardown. Defeat while moving and end-of-turn effect processing on removal remain separate.
+
+## 2026-12-27 — Defeat during an opportunity attack
+
+Parent `bbd718552a795cf287852d606278963e09b95ab3` passed all four workflows including [signed successor verification](https://github.com/bob8675309/DNDNEXT/actions/runs/52133795011). Disposable test assumes a GM review pause on mover defeat, pending owner preference. Only after a resolved equipped reaction, preserve damage, reserve defeated participant, invalidate old turn, defer eligible successor and hold its timer until GM resume. One test actor has a forced natural 20 in the last scratch stage. Node syntax passed. Verify CI. Multiple unresolved reactions fail closed. Death saves, revival during review, outgoing effect expiry and full gameplay cutover remain open.
