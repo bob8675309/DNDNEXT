@@ -1,3 +1,11 @@
+## 2026-12-27 — Owner-approved zero-HP defaults
+
+Players, player-controlled companions and named or important NPCs get death saves. Ordinary hostile creatures are defeated immediately. Bosses and legendary creatures are DM-configurable. Summons follow their summoning rules. Allow individual DM overrides and mid-combat designation of important NPCs.
+
+Reference implementation assumes an authorized individual choice first, then summon rules, player identity, boss/legendary review, companion or important/named status, and ordinary hostility. Unclassified nonhostiles require review. Classification is explicit encounter metadata. Controller changes never determine identity. A policy choice does not resurrect the dead. The reference consumes a previously authorized choice. Signed authorization, persistence, audit, initiative integration and UI remain open.
+
+Parent `6e12342ddac9edce65f35bf92b2f056b1eebd68f` passed all four workflows including [recovery probes](https://github.com/bob8675309/DNDNEXT/actions/runs/52136214896). Run node scripts/validate_turn_recovery.mjs and verify tactical workflow.
+
 ## 2026-12-27 — Character recovery and attack budgets
 
 Parent `790ed1f515df46004ac52f8b2475f94654e7c310` passed all four workflows including [delayed continuation](https://github.com/bob8675309/DNDNEXT/actions/runs/52135248794). Added transaction rollback probes for mover recovery, defeated successor, takeover and extended hold. These inject alternate states into the disposable worker test. Actual healing and manual hold races remain open.

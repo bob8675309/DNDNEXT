@@ -2172,3 +2172,11 @@ Parent `790ed1f515df46004ac52f8b2475f94654e7c310` passed all four workflows incl
 Pure reference tests in scripts/validate_turn_recovery.mjs pass locally. Character states separate death saves, stable unconsciousness and death from the existing zero-HP flag. See [2024 rules](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game). Stabilization requires externally adjudicated success. Natural recovery timing, independent conditions, modified saves and monster policies are outside this model. The original initiative selector still skips zero-HP actors. Integrate a death-save boundary before regular turn selection and never infer inactivity from a mandatory save.
 
 Attack projection takes trusted earned limits (1–4 for these fixtures) and accepted receipts only. No class inference or monster routine. Original weapon source still consumes the whole Action. Do not reopen the Action to implement follow-ups. Signed persistence, authoritative permissions and concurrency remain open. Verify CI.
+
+## 2026-12-27 — Owner-approved zero-HP defaults
+
+Players, player-controlled companions and named or important NPCs get death saves. Ordinary hostile creatures are defeated immediately. Bosses and legendary creatures are DM-configurable. Summons follow their summoning rules. Allow individual DM overrides and mid-combat designation of important NPCs.
+
+Reference implementation assumes an authorized individual choice first, then summon rules, player identity, boss/legendary review, companion or important/named status, and ordinary hostility. Unclassified nonhostiles require review. Classification is explicit encounter metadata. Controller changes never determine identity. A policy choice does not resurrect the dead. The reference consumes a previously authorized choice. Signed authorization, persistence, audit, initiative integration and UI remain open.
+
+Parent `6e12342ddac9edce65f35bf92b2f056b1eebd68f` passed all four workflows including [recovery probes](https://github.com/bob8675309/DNDNEXT/actions/runs/52136214896). Run node scripts/validate_turn_recovery.mjs and verify tactical workflow.

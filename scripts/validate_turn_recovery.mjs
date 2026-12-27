@@ -35,3 +35,31 @@ for(const change of [{target:'U'},{epoch:2},{actor:'Q'},{kind:'reaction'},{kind:
 assert.throws(()=>attackBudget(scope,[a,b,{...b,request:'c'}]));
 assert.throws(()=>attackBudget({...scope,limit:1},[a,b]));
 console.log('PASS earned attack budget, miss and replay, changed target, wrong actor, stale turn, reaction and bonus isolation');
+
+import {zeroHpPolicy,rosterDecision} from './lib/turnRecoveryShadow.mjs';
+const ordinary=Object.freeze({player:false,companion:false,named:false,important:false,
+  hostile:true,boss:false,legendary:false,summoned:false});
+for(const key of ['player','companion','named','important']) {
+  const p={...ordinary,[key]:true};
+  assert.equal(rosterDecision(down,p),'death-save');
+  assert.equal(rosterDecision(down,p,'defeated'),'skip-defeated');
+}
+for(const key of ['boss','legendary']){
+  const p={...ordinary,[key]:true,named:true};
+  assert.equal(rosterDecision(down,p),'dm-review');
+  assert.equal(rosterDecision(down,p,'death-saves'),'death-save');
+}
+assert.equal(rosterDecision(down,ordinary),'skip-defeated');
+assert.equal(rosterDecision(down,{...ordinary,important:true}),'death-save');
+assert.equal(rosterDecision(down,{...ordinary,hostile:false}),'dm-review');
+const summon={...ordinary,companion:true,summoned:true};
+assert.equal(rosterDecision(down,summon),'summoning-rules');
+assert.equal(rosterDecision(down,summon,'death-saves'),'death-save');
+assert.equal(rosterDecision(ready,ordinary,'defeated'),'regular-turn');
+assert.equal(rosterDecision(dead,ordinary,'death-saves'),'skip-dead');
+assert.equal(rosterDecision(stable,ordinary,'death-saves'),'skip-stable');
+assert.equal(rosterDecision(roll(down,20),ordinary),'regular-turn');
+assert.throws(()=>zeroHpPolicy({...ordinary,important:'false'}));
+assert.throws(()=>zeroHpPolicy({...ordinary,controller:'GM'}));
+assert.throws(()=>zeroHpPolicy(ordinary,'resurrect'));
+console.log('PASS zero HP defaults, promotion, summon and boss precedence, override and recovery boundaries');

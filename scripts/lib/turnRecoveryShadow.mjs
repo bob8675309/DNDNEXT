@@ -66,3 +66,30 @@ export function attackBudget(scope,receipts) {
   }
   return {spentAction:seen.size>0,remaining:limit-seen.size};
 }
+
+// Trusted encounter metadata only. Never infer importance from a display name
+// or infer PC status from whoever currently controls a token.
+export function zeroHpPolicy(profile, override=null) {
+  const flags=['player','companion','named','important','hostile','boss','legendary','summoned'];
+  assert(profile && Object.getPrototypeOf(profile)===Object.prototype);
+  assert.deepEqual(Object.keys(profile).sort(),flags.sort());
+  for(const key of flags) assert.equal(typeof profile[key],'boolean');
+  if(override!==null) {
+    assert(['death-saves','defeated'].includes(override));
+    return override;
+  }
+  if(profile.summoned) return 'summoning-rules';
+  if(profile.player) return 'death-saves';
+  if(profile.boss||profile.legendary) return 'dm-review';
+  if(profile.companion||profile.named||profile.important) return 'death-saves';
+  return profile.hostile?'defeated':'dm-review';
+}
+
+// The caller supplies encounter-local decisions already authorized by the GM.
+// No timer or missed-turn strike for a mandatory roll or unresolved ruling.
+export function rosterDecision(state,profile,override=null) {
+  const step=startDecision(state);
+  if(step==='regular-turn'||step==='skip-dead'||step==='skip-stable') return step;
+  const policy=zeroHpPolicy(profile,override);
+  return policy==='death-saves'?'death-save':policy==='defeated'?'skip-defeated':policy;
+}
