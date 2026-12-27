@@ -4,6 +4,9 @@ on:
     paths:
       - ".github/workflows/validate-tactical-spell-preservation.yml"
       - "pages/encounters/combat.js"
+      - "utils/spellRecipes/previewCreatorEffect.mjs"
+      - "scripts/validate_creator_effect_preview.mjs"
+      - "scripts/data/spell_mechanics_coverage.json"
       - "scripts/validate_tactical_spell_*.mjs"
       - "scripts/test_tactical_spell_preservation.mjs"
       - "scripts/data/tactical_spell_preservation_20261107.json"
@@ -18,6 +21,9 @@ on:
     paths:
       - ".github/workflows/validate-tactical-spell-preservation.yml"
       - "pages/encounters/combat.js"
+      - "utils/spellRecipes/previewCreatorEffect.mjs"
+      - "scripts/validate_creator_effect_preview.mjs"
+      - "scripts/data/spell_mechanics_coverage.json"
       - "scripts/validate_tactical_spell_*.mjs"
       - "scripts/test_tactical_spell_preservation.mjs"
       - "scripts/data/tactical_spell_preservation_20261107.json"
@@ -46,3 +52,5 @@ jobs:
         run: node scripts/validate_tactical_spell_preservation.mjs
       - name: Verify drift fails closed, including historical negative evidence
         run: node scripts/test_tactical_spell_preservation.mjs
+      - name: Check shared spell and item effect previews
+        run: node scripts/validate_creator_effect_preview.mjs

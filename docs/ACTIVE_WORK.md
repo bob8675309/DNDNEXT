@@ -1,3 +1,9 @@
+## 2026-12-27 Central — signed removal evidence and creator preview
+
+The first removal run failed during SQL setup because the anonymous block lost its double dollar delimiters. Commit `90a1c937db5d338225f5b3be491a6807d95eebef` corrected quoting. [Signed PG17 job](https://github.com/bob8675309/DNDNEXT/actions/runs/52125817756/job/161180983909) passed both removal markers and teardown. Verified GM authority, pending-window denial, competing requests, selective release, preservation of noncurrent timer and receipt, skip of removed and defeated participants, current and deferred removal, and audited resolution with no eligible successor. Canonical workflow was still running when recorded.
+
+Shared preview in `utils/spellRecipes/previewCreatorEffect.mjs` supports spell and item sources. Reviewed crosswalk references include Grasping Vine and Ray of Sickness for M17, Produce Flame and Starry Wisp for M23. These references identify families only. Conditions require explicit trusted immunity input. Light uses a bright radius plus additional dim distance. The 1000-foot preview cap is an engineering choice. Reveal remains subject to visibility review. Node validation passed locally. No creator UI wiring, schema expansion, gameplay grants or named spell execution. Next cover removed actors in targeting and movement, then successor initialization and lethal reactions.
+
 ## 2026-12-27 Central — signed paused removal and initiative
 
 Healing Word parent `e42dd9d2231ddece8c5240975a06892c9dde009c` passed all four workflows. [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/52124499551/job/161176786632) verified both spell orders, concurrent replay, resource mirror, timeout, Dodge and teardown.
