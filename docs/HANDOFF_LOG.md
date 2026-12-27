@@ -2186,3 +2186,9 @@ Parent `6e12342ddac9edce65f35bf92b2f056b1eebd68f` passed all four workflows incl
 Parent `782f96d784276fd863cf7b1b61338c82f8504161` passed all three workflows. Disposable signed roster End Turn now visits explicitly enrolled zero-HP actors in initiative order before selecting the next conscious actor. Private counters, one event per actor and outgoing epoch, revision-checked GM policy with reason and identity. Fixed faces for three test IDs only. Controlled outcomes include stability, death and recovery to one HP. Local Node syntax checked. Inspect signed CI and teardown.
 
 Enrollment and classification remain synthetic. No general turn-start or death-save modifier processing, normal healing synchronization, post-stability damage, all-down parties, scheduled defeat-path scan or browser support. Natural 20 with active timed effects requires review. Unresolved summon and boss policies reject the transition. No hosted changes.
+
+## 2026-12-27 — Healing and damage at zero HP
+
+Parent `bd1ea28648979dc7f97ad4178167237464e4e0fd` passed all four workflows including [signed recovery scan](https://github.com/bob8675309/DNDNEXT/actions/runs/52142963483). Final scratch stage loads the pinned historical Chill Touch healing function under a private name. Wrapper preserves zero-HP defeat, rejects ordinary healing for recorded deaths, strips prevention identifiers and resets counters only on actual recovery. Signed Healing Word tests cover blocked cast spend, death rollback, healing, replay and initiative. Private damage probes use original mitigation with controlled critical input. Node syntax passed. Check signed logs and teardown.
+
+No verified tactical potion handler identified in the filename inventory. Potion consumption, actual critical receipt binding, normal damage writer integration, full status lifecycle and general enrollment remain open. No production changes.

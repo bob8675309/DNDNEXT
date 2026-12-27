@@ -269,3 +269,52 @@ BEGIN
  EXECUTE overlay(src placing 'PERFORM private.tc2_scan_saves(v_e.id,v_p.id); ' from position(k IN src) for 0);
 END $patch$;
 NOTIFY pgrst,'reload schema';
+
+-- Recovery-aware scratch adapter. The pinned original healing body is loaded
+-- under a private name by the harness before this stage.
+ALTER TABLE public.encounter_timed_effects ADD COLUMN IF NOT EXISTS created_at timestamptz DEFAULT now();
+CREATE OR REPLACE FUNCTION public.encounter_apply_healing_internal_v1(p_target uuid,p_requested integer)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private AS $$
+DECLARE prior_hp integer; final_hp integer; response jsonb; status_before text;
+BEGIN
+ SELECT current_hp INTO prior_hp FROM public.encounter_participants WHERE id=p_target AND NOT tc2_removed FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 unavailable healing target'; END IF;
+ SELECT outcome INTO status_before FROM private.tc2_recovery WHERE participant=p_target FOR UPDATE;
+ IF status_before='dead' THEN RAISE EXCEPTION 'TC2 resurrection required'; END IF;
+ response:=private.tc2_original_heal(p_target,p_requested);
+ SELECT current_hp INTO final_hp FROM public.encounter_participants WHERE id=p_target;
+ IF prior_hp=0 AND final_hp>0 THEN
+  UPDATE private.tc2_recovery SET successes=0,failures=0,outcome=NULL WHERE participant=p_target;
+ ELSIF final_hp=0 THEN
+  UPDATE public.encounter_participants SET is_defeated=true WHERE id=p_target;
+  response:=response||jsonb_build_object('targetDefeated',true);
+ END IF;
+ -- Keep source identifiers out of the returned spell receipt.
+ RETURN response-'preventionSourceId'-'preventionEffectId';
+END $$;
+
+-- Critical status is trusted fixture input only. No browser grant.
+CREATE FUNCTION private.tc2_zero_damage(p uuid,amount integer,kind text,critical boolean)
+RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,public,private AS $$
+DECLARE r private.tc2_recovery%rowtype; v jsonb; maximum integer; loss integer; n integer;
+BEGIN
+ IF critical IS NULL OR amount IS NULL OR amount<0 THEN RAISE EXCEPTION 'invalid damage'; END IF;
+ SELECT max_hp INTO maximum FROM public.encounter_participants WHERE id=p AND current_hp=0 AND is_defeated AND NOT tc2_removed FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'expected downed participant'; END IF;
+ SELECT * INTO r FROM private.tc2_recovery WHERE participant=p FOR UPDATE;
+ IF NOT FOUND OR r.outcome='dead' OR coalesce(r.decision,r.baseline)<>'death-saves' THEN RAISE EXCEPTION 'invalid recovery scope'; END IF;
+ v:=public.encounter_apply_damage_internal_v1(p,amount,kind);
+ loss:=(v->>'damage')::integer;
+ IF loss IS NULL THEN RAISE EXCEPTION 'damage receipt missing'; END IF;
+ IF loss>0 THEN
+  n:=r.failures+CASE WHEN critical THEN 2 ELSE 1 END;
+  IF n>=3 OR loss>=maximum THEN
+   UPDATE private.tc2_recovery SET outcome='dead',successes=0,failures=0 WHERE participant=p;
+  ELSE
+   UPDATE private.tc2_recovery SET outcome=NULL,failures=n WHERE participant=p;
+  END IF;
+ END IF;
+ RETURN v;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_zero_damage(uuid,integer,text,boolean),private.tc2_original_heal(uuid,integer),
+ public.encounter_apply_healing_internal_v1(uuid,integer) FROM PUBLIC,anon,authenticated;

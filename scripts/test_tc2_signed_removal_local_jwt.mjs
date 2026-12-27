@@ -16,7 +16,13 @@ const fragment=(file,sha,name)=>{
  const src=b.toString(),i=src.indexOf("CREATE FUNCTION private."+name+"("),j=src.indexOf("END $$;",i);
  assert.ok(i>=0&&j>i);return src.slice(i,j+7);
 };
-psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
+const healSource=readFileSync("sql/20260728_07_tactical_chill_touch.sql");
+assert.equal(createHash("sha1").update("blob "+healSource.length+"\0").update(healSource).digest("hex"),"dee0539d8f5401af0ed8cdb08891a1db135db1cb");
+const raw=healSource.toString(),startHeal=raw.indexOf("create or replace function public.encounter_apply_healing_internal_v1(");
+const stopHeal=raw.indexOf("$function$;",startHeal);
+assert.ok(startHeal>=0&&stopHeal>startHeal);
+const healing=raw.slice(startHeal,stopHeal+11).replace("public.encounter_apply_healing_internal_v1","private.tc2_original_heal");
+psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
  "-c",fragment("tc2_bridge_clock_candidate","f9555b68c5c7a087ccb7446ea4a509c49a22fb97","tc2_bridge_clock_remove"),
  "-f","scripts/fixtures/tc2_signed_removal_pg17.sql"]);
 const id=n=>"00000000-0000-0000-0000-"+String(n).padStart(12,"0");
@@ -220,4 +226,53 @@ console.log("PASS TC2 defeat committed once, three-second worker advance, reserv
  fail(await policy(gm,1),/policy unavailable/);
  ok(await life("finish",4));
  console.log("PASS TC2 saves signed GM revision race, duplicate End Turn, eight rolls, stable/dead/natural 20 recovery, no strike");
+}
+
+{
+ const E=id(850000),A=id(850001),B=id(850002),C=id(850003),HW=id(850004);
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${C}','Recovery healer','npc');
+ INSERT INTO public.character_progression VALUES('${C}','${id(800006)}',3);
+ INSERT INTO public.character_spells(id,character_id,spell_id,source_type,source_label,prepared,always_available,casting_stat)
+ VALUES('${HW}','${C}','${id(800009)}','class','cleric',true,false,'wis');
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${C}','Healer',20,20,false,'${actor.uid}',20,0,0,'players'),
+ ('${B}','${E}','${id(810012)}','Patient',20,20,false,'${ally.uid}',10,1,0,'players');`);
+ const life=(op,epoch=null,seconds=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:seconds});
+ ok(await life("start",null,90));
+ db(`UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${B}';
+ INSERT INTO private.tc2_recovery(participant,baseline,outcome) VALUES('${B}','death-saves','stable');`);
+ const state=()=>JSON.parse(db(`SELECT to_jsonb(r) FROM private.tc2_recovery r WHERE participant='${B}'`));
+ const cast=(req,epoch)=>actor.who.rpc("tc2_signed_bonus_receipt_v1",{p_actor:A,p_target:B,p_assignment:HW,p_level:1,p_epoch:epoch,p_request:req});
+ const slots=()=>db(`SELECT slots_remaining FROM public.character_spell_slots WHERE character_id='${C}' AND slot_level=1`);
+ db(`SELECT public.encounter_apply_healing_internal_v1('${B}',0)`);
+ assert.equal(db(`SELECT is_defeated FROM public.encounter_participants WHERE id='${B}'`),"t");
+ db(`UPDATE public.encounter_participants SET damage_immunities=ARRAY['fire'] WHERE id='${B}';
+ SELECT private.tc2_zero_damage('${B}',10,'fire',true)`);
+ assert.equal(state().outcome,"stable");
+ for(const [amount,crit] of [[20,false],[1,true]]){
+  const outcome=db(`BEGIN; SELECT private.tc2_zero_damage('${B}',${amount},'force',${crit});
+  SELECT coalesce(outcome,failures::text) FROM private.tc2_recovery WHERE participant='${B}'; ROLLBACK;`);
+  assert.equal(outcome.split("\n").at(-1),crit?"2":"dead");
+ }
+ db(`SELECT private.tc2_zero_damage('${B}',1,'force',false)`);
+ assert.equal(state().outcome,null);assert.equal(state().failures,1);
+ db(`INSERT INTO public.encounter_timed_effects(encounter_id,participant_id,source_participant_id,effect_key,remaining_target_turn_starts,expiry_trigger)
+ VALUES('${E}','${B}','${A}','chill_touch_no_healing',1,'source_turn_end')`);
+ const blocked=ok(await cast(randomUUID(),1));assert.equal(blocked.healing.healingPrevented,true);
+ assert.ok(!('preventionSourceId' in blocked.healing));assert.equal(state().failures,1);assert.equal(slots(),"2");
+ db(`DELETE FROM public.encounter_timed_effects WHERE participant_id='${B}';
+ UPDATE private.tc2_recovery SET outcome='stable',failures=0 WHERE participant='${B}'`);
+ ok(await finish(actor,A,1));
+ db(`UPDATE private.tc2_recovery SET outcome='dead' WHERE participant='${B}'`);
+ fail(await cast(randomUUID(),2),/resurrection required/);assert.equal(slots(),"2");
+ db(`UPDATE private.tc2_recovery SET outcome=NULL,failures=2,successes=1 WHERE participant='${B}'`);
+ const req=randomUUID(),healed=ok(await cast(req,2));
+ assert.ok(healed.healing.healing>0);assert.equal(state().failures,0);assert.equal(state().successes,0);
+ assert.deepEqual(ok(await cast(req,2)),healed);assert.equal(slots(),"1");
+ ok(await finish(actor,A,2));assert.equal(db(`SELECT active_participant_id FROM public.encounters WHERE id='${E}'`),B);
+ ok(await life("finish",3));
+ console.log("PASS TC2 vitality original Healing Word and Chill Touch helper, blocked and zero healing, death rollback, counter reset, replay and initiative");
+ console.log("PASS TC2 vitality private zero-HP damage probes for immunity, destabilization, critical and massive damage");
 }
