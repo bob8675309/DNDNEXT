@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `6a0c089f60156255fe39e682f3dd737549a21511` |
+| Exact source commit represented by this archive snapshot | `e42dd9d2231ddece8c5240975a06892c9dde009c` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: join signed equipped reaction receipt to combat clock |
-| Files changed relative to main | 281 (226 non-docs; 55 docs) |
+| Last source commit title | research: compose original Healing Word bonus receipt with signed turn clock |
+| Files changed relative to main | 284 (228 non-docs; 56 docs) |
 | Last source commit | 7 files (3 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
@@ -20,10 +20,10 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-p1-3-legacy-real-auth.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/TC2_SIGNED_BONUS_RECEIPT_2026-12-27.md`
 - `docs/research/TC2_SIGNED_REACTION_RECEIPT_2026-12-26.md`
-- `docs/research/TC2_SIGNED_WEAPON_RECEIPT_2026-12-26.md`
-- `scripts/fixtures/tc2_signed_reaction_receipt_pg17.sql`
-- `scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs`
+- `scripts/fixtures/tc2_signed_bonus_receipt_pg17.sql`
+- `scripts/test_tc2_signed_bonus_receipt_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -77,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 231 more
+- … 234 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
