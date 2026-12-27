@@ -13,6 +13,8 @@ on:
       - 'scripts/test_tc2_signed_bridge_local_jwt.mjs'
       - 'scripts/fixtures/tc2_signed_weapon_receipt_pg17.sql'
       - 'scripts/test_tc2_signed_weapon_receipt_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_signed_reaction_receipt_pg17.sql'
+      - 'scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs'
       - 'scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql'
       - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
       - 'scripts/fixtures/tc2_reservation_candidate.sql'
@@ -35,6 +37,8 @@ on:
       - 'scripts/test_tc2_signed_bridge_local_jwt.mjs'
       - 'scripts/fixtures/tc2_signed_weapon_receipt_pg17.sql'
       - 'scripts/test_tc2_signed_weapon_receipt_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_signed_reaction_receipt_pg17.sql'
+      - 'scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs'
       - 'scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql'
       - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
       - 'scripts/fixtures/tc2_reservation_candidate.sql'
@@ -178,6 +182,8 @@ jobs:
           node scripts/test_tc2_signed_bridge_local_jwt.mjs
           node --check scripts/test_tc2_signed_weapon_receipt_local_jwt.mjs
           node scripts/test_tc2_signed_weapon_receipt_local_jwt.mjs
+          node --check scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs
+          node scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs
       - name: Destroy disposable services and discard test users
         if: always()
         run: |

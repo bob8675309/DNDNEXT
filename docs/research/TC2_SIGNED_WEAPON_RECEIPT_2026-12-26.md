@@ -12,3 +12,7 @@ An accepted original source result with matching request/actor/target/item and a
 Genuine signed GM/direct controller (no permanent permission)/target/inventory manager/outsider. Direct source RPC denied, outsider/foreign/player-owned/hidden/expired fresh request no effect; original inventory manager unequip races with receipt, observed actual PG blocking behind writer via pg_blocking_pids, denied after commit without source/guard row or participation, re-equip and accepted attack, original log exactly once, immutable replay, changed item/stale epoch, hidden target and unequipped item replay denied, GM timeout no strike, new epoch no credit from old receipt, source finish. Local Node syntax and YAML paths/contents-read passed; signed PG17/JWT exact-head pending. No direct Windows workstation or local PG/Docker execution. No production SQL, map edits, deployments, merges or paid agent jobs.
 
 Next: inspect signed test results and cleanup, expand next bonus/spell/weapon modes with source-qualified receipts, address real signed removal and all-writer/permission scope before automation or cutover.
+
+
+## Verified successor checkpoint
+Exact head `269e6870bd89aa2008e193913ebe9867a431d0c2`, all four workflows success; [signed log job](https://github.com/bob8675309/DNDNEXT/actions/runs/52063203451/job/160980776803) actual accepted outcome miss, original inventory race observed, no strike, cleanup. See [reaction receipt successor](TC2_SIGNED_REACTION_RECEIPT_2026-12-26.md).
