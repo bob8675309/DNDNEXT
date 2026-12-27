@@ -200,3 +200,107 @@ race("rollback",call("bridge_start",607),call("bridge_start",608),rollback=True)
 yes(f"(SELECT status='draft' AND version=0 FROM public.encounters WHERE id={uid(607)}) AND (SELECT status='active' FROM public.encounters WHERE id={uid(608)})")
 yes(f"NOT EXISTS(SELECT 1 FROM public.encounter_spell_slots WHERE participant_id={uid(1607)})")
 print("PASS TC2 actual bridge source-backed candidate only; signed grants, full writer graph and live timer not tested",flush=True)
+
+# Compose exact already-signed timer storage and reconcile body into the
+# previously validated reduced bridge DB. No JWT, real reaction W or End Turn
+# integration is claimed here; all transition calls are scratch-only.
+PINS.update({
+    "scripts/fixtures/tc2_turn_authority_signed_pg17.sql": "0056b12003a6c0bb41aba88b831487b66c545e4e",
+    "scripts/fixtures/tc2_turn_clock_signed_pg17.sql": "327f20ad5f2de2fc0915eb09e32068abd34f88eb",
+})
+authority=blob("scripts/fixtures/tc2_turn_authority_signed_pg17.sql")
+clock=blob("scripts/fixtures/tc2_turn_clock_signed_pg17.sql")
+a=authority.index("CREATE TABLE private.tc2_turn_research(")
+b=authority.index("\n);",a)+3
+run(authority[a:b])
+a=clock.index("ALTER TABLE private.tc2_turn_research ADD COLUMN")
+b=clock.index(";",a)+1
+run(clock[a:b])
+a=clock.index("CREATE FUNCTION private.tc2_clock_reconcile_research(")
+b=clock.index("END $$;",a)+len("END $$;")
+run(clock[a:b])
+run("SET tc2.bridge_disposable='yes';\n"+(ROOT/"scripts/fixtures/tc2_bridge_clock_candidate.sql").read_text())
+print("PASS TC2 bridge clock two exact signed source pins and shared storage/reconcile loaded",flush=True)
+
+def timer(e):
+    return run(f"SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id={uid(e)};")
+
+def clock_denied(sql,reason):
+    before=snap()
+    clocks=run("SELECT jsonb_agg(to_jsonb(t) ORDER BY encounter_id) FROM private.tc2_turn_research t")
+    run(sql,reject=reason)
+    assert snap()==before and run("SELECT jsonb_agg(to_jsonb(t) ORDER BY encounter_id) FROM private.tc2_turn_research t")==clocks
+
+def clock_check(e,condition):
+    yes(f"(SELECT {condition} FROM private.tc2_turn_research WHERE encounter_id={uid(e)})")
+
+def mark_reaction(e,pending):
+    # Trusted stand-in for source reaction-window reconciliation; not an RPC.
+    run("BEGIN; "+call("bridge_clock_lock",e)+
+        f"UPDATE public.encounters SET tc2_reaction_pending={'true' if pending else 'false'} WHERE id={uid(e)}; "+
+        fn("private.tc2_clock_reconcile_research",e)+" COMMIT;")
+
+run(f"INSERT INTO public.encounters(id,map_id,status) SELECT public.fixture_uuid(i),{uid(1)},'draft' FROM generate_series(610,613)i; "
+    f"INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,initiative,q,r) "
+    "SELECT public.fixture_uuid(p),public.fixture_uuid(e),public.fixture_uuid(c),'Clock bridge fixture',i,q,0 "
+    "FROM (VALUES(1610,610,46,30,0),(1710,610,47,20,1),(1810,610,48,10,2),"
+    "(1611,611,46,10,0),(1612,612,48,10,0),(1613,613,49,10,0))v(p,e,c,i,q);")
+clock_denied(call("bridge_clock_start",610,"0"),"TC2 bridge clock invalid duration")
+run(call("bridge_clock_start",610,"90"))
+clock_check(610,"epoch=1 AND duration_seconds=90 AND deadline>clock_timestamp() AND held_remaining_ms IS NULL AND NOT acted")
+clock_denied(call("bridge_clock_start",610,"90"),"TC2 bridge clock already initialized")
+run(spend(610,1610)); slot(46,1610,2)
+# Trusted setup for state-retention witness, not an accepted spell receipt.
+run(f"UPDATE private.tc2_turn_research SET acted=true,deadline=clock_timestamp()+interval '30 seconds' WHERE encounter_id={uid(610)}")
+mark_reaction(610,True)
+held=timer(610)
+clock_check(610,"epoch=1 AND acted AND deadline IS NULL AND held_remaining_ms>0 AND held_remaining_ms<=30000")
+race("clock_pause_vs_start",call("bridge_clock_pause",610),call("bridge_clock_start",611,"90"),"TC2 bridge reservation conflict")
+assert timer(610)==held
+clock_denied(call("bridge_clock_remove",610,1610),"TC2 paused without pending reaction required")
+clock_denied(sheet(46,"rest","long_rest"),"TC2 bridge reserved resource")
+# Historical paused mismatch must roll back both real resources and clock.
+run(f"UPDATE public.encounter_spell_slots SET slots_remaining=1 WHERE participant_id={uid(1610)} AND slot_level=1")
+clock_denied(call("bridge_clock_resume",610),"TC2 bridge resource mismatch")
+run(f"UPDATE public.encounter_spell_slots SET slots_remaining=2 WHERE participant_id={uid(1610)} AND slot_level=1")
+retained=run(f"SELECT jsonb_agg(to_jsonb(t) ORDER BY participant_id,pool_key,slot_level) FROM public.encounter_spell_slots t WHERE participant_id IN ({uid(1610)},{uid(1710)},{uid(1810)})")
+run(call("bridge_clock_resume",610))
+assert timer(610)==held
+yes(f"(SELECT status='active' AND tc2_reaction_pending AND active_participant_id={uid(1610)} FROM public.encounters WHERE id={uid(610)})")
+assert run(f"SELECT jsonb_agg(to_jsonb(t) ORDER BY participant_id,pool_key,slot_level) FROM public.encounter_spell_slots t WHERE participant_id IN ({uid(1610)},{uid(1710)},{uid(1810)})")==retained
+mark_reaction(610,False)
+clock_check(610,"epoch=1 AND acted AND deadline>clock_timestamp() AND deadline<clock_timestamp()+interval '35 seconds' AND held_remaining_ms IS NULL")
+slot(46,1610,2)
+print("PASS TC2 bridge clock nested pause and reaction, reservation race, resource mismatch rollback and no resume refresh",flush=True)
+
+run(call("bridge_clock_pause",610))
+held=timer(610)
+run(call("bridge_clock_remove",610,1810))
+assert timer(610)==held
+run(sheet(48,"rest","long_rest"))
+run(call("bridge_clock_remove",610,1610))
+clock_check(610,"epoch=2 AND NOT acted AND deadline IS NULL AND held_remaining_ms=90000")
+yes(f"(SELECT active_participant_id IS NULL AND tc2_next_id={uid(1710)} FROM public.encounters WHERE id={uid(610)})")
+run(sheet(46,"rest","long_rest"))
+run(call("bridge_clock_start",611,"90"))
+run(call("bridge_clock_resume",610))
+yes(f"(SELECT active_participant_id={uid(1710)} AND round=1 FROM public.encounters WHERE id={uid(610)})")
+clock_check(610,"epoch=2 AND NOT acted AND held_remaining_ms IS NULL AND deadline>clock_timestamp()+interval '85 seconds'")
+slot(47,1710,3)
+run(call("bridge_clock_finish",610))
+clock_check(610,"epoch=3 AND deadline IS NULL AND held_remaining_ms IS NULL AND NOT acted")
+run(sheet(47,"rest","long_rest"))
+run(call("bridge_clock_finish",611))
+print("PASS TC2 bridge clock noncurrent removal retains budget; current removal invalidates old epoch and gives successor full budget; finish releases resources",flush=True)
+
+run(call("bridge_clock_start",612,"90"))
+run(call("bridge_clock_pause",612))
+run(call("bridge_clock_remove",612,1612))
+clock_check(612,"epoch=2 AND deadline IS NULL AND held_remaining_ms IS NULL")
+clock_denied(call("bridge_clock_resume",612),"TC2 bridge GM resolution required")
+run(call("bridge_clock_finish",612))
+run(call("bridge_clock_start",613,"NULL"))
+clock_check(613,"duration_seconds IS NULL AND deadline IS NULL AND held_remaining_ms IS NULL")
+run(call("bridge_clock_pause",613)); run(call("bridge_clock_resume",613)); run(call("bridge_clock_finish",613))
+clock_check(613,"duration_seconds IS NULL AND deadline IS NULL AND held_remaining_ms IS NULL")
+print("PASS TC2 bridge clock no eligible remains paused and disabled timer never starts, even on resume",flush=True)
