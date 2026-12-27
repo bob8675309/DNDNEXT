@@ -13,3 +13,7 @@ Reaction resolves without changing acted or either missed-turn streak. Reconcile
 Signed GM, mover, reactor, outsider through real local GoTrue. Original Move opens W; verify hold, GM timeout denied, legacy standalone attack denied, foreign item, outsider, hidden mover, stale epoch, nested pause and spent reaction rollback. Two simultaneous identical signed attacks converge on one original source attack/log, actual reaction spent, timer resumes remaining budget, reactor's previously seeded missed streak retained, mover's seeded prior miss becomes second after GM timeout without any committed movement or action. Old replay does not credit next turn; revocation denies retrieval. Source resolution cleans up. Node syntax passed locally; actual SQL/JWT and teardown require exact-head CI. Test fixture uses high-HP/high-AC target; real roll may hit or miss. No claim of full production stats or geometry, lethal reaction lifecycle, unarmed/player-owned association, all-writer coverage, automated timer or UI.
 
 Next: exact-head CI and logs; source-qualified bonus-action receipt or signed removal. Full scheduler and client cutover remain gated.
+
+
+## Verified successor checkpoint
+Exact head `6a0c089f60156255fe39e682f3dd737549a21511`, all four workflows SUCCESS; [signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/52065586488/job/160988320130) actual Move hold/reaction concurrency, reactor streak unchanged, mover second missed turn, stale replay/revocation and teardown. See [bonus successor](TC2_SIGNED_BONUS_RECEIPT_2026-12-27.md).

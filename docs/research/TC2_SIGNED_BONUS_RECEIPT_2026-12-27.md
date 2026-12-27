@@ -1,0 +1,13 @@
+# TC2 — signed Healing Word bonus-action receipt
+
+Disposable signed PG17 research, parent `6a0c089f60156255fe39e682f3dd737549a21511` all four exact-head workflows succeeded. No production changes.
+
+## Source custody and scope
+Preserved original deployed v13 and one-slot-per-turn guard in `scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql` (Git blob `81fe579c2053725cc6526538a7c46d81c2c98a7f`, live export MD5s in file). Pin before loading. Only source-qualified `healing-word|xphb` is admitted; no v12 delegation or other bonus action implied. The scratch class-list column and reduced profile explicitly add the class name from the synthetic progression catalog for original class membership checks. Existing geometry, ability scores, and healing helper are reduced dependencies, not full production mechanics. Four already-loaded actual resource migrations remain unchanged.
+
+E/C/P/T clock and authority first, then lock assignment/catalog identity, typed L guard current target visibility, epoch, assignment, target, level and spell key. On fresh execution require active ready clock, exact original v13 source result, true-to-false bonus action, unchanged regular action, one slot decrease and matching persistent/tactical ledgers. Only accepted source receipt sets acted; replays return immutable stored result on current authorized scope/identity without re-crediting. Original v13 direct browser EXECUTE revoked in final disposable stage; no full cutover claim.
+
+## Signed evidence gate
+Four real local JWTs, direct controller without permanent permission, source RPC unavailable to authenticated, outsider/hidden/stale/paused/unsupported/unprepared/slot mismatch reject with no spend. Synthetic slot corruption only deliberately disables mirror within isolated SQL session, then restores parity. Concurrent identical bonus requests spend once; Healing Word first prevents Cure Wounds through original shared positive-slot guard, Cure Wounds first prevents Healing Word while retaining the bonus action. Bonus-only successful turn expires without strike and clears a seeded prior miss; stale replay no new credit, hidden target or revoked controller replay denied. Later fresh turn permits Healing Word plus original core Dodge, showing distinct budgets. Actual signed SQL/JWT and cleanup pending; local Node syntax and workflow sequence checked.
+
+Next: verify exact-head CI/logs; signed participant removal and defeat invalidation, remaining multiattack/bonus actions, one-slot rule with cantrip combinations, complete privacy and writer graph, scheduler and UI. No Windows workstation execution; no local Docker/PG17 service here.
