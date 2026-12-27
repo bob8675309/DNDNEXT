@@ -5,10 +5,10 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `1f82f70dea9391b957cd09de2e44878b6f03d640` |
+| Exact source commit represented by this archive snapshot | `f2021a5f013b187836df42f1c763c12aca042056` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: add signed TC2 turn identity and audited GM delegation candidate |
-| Files changed relative to main | 266 (216 non-docs; 50 docs) |
+| Last source commit title | research: compose signed TC2 clock holds and accepted action receipts |
+| Files changed relative to main | 269 (218 non-docs; 51 docs) |
 | Last source commit | 7 files (3 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
@@ -21,9 +21,9 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/TC2_SIGNED_TURN_AUTHORITY_2026-12-26.md`
-- `docs/research/TC2_SOURCE_BACKED_RESOURCE_BRIDGE_2026-12-26.md`
-- `scripts/fixtures/tc2_turn_authority_signed_pg17.sql`
-- `scripts/test_tc2_turn_authority_local_jwt.mjs`
+- `docs/research/TC2_SIGNED_TURN_CLOCK_2026-12-26.md`
+- `scripts/fixtures/tc2_turn_clock_signed_pg17.sql`
+- `scripts/test_tc2_turn_clock_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -77,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 216 more
+- … 219 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
