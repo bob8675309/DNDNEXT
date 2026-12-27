@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `82e5e99f0858fe2df0cc3a9598471bf0ac4b7f16` |
+| Exact source commit represented by this archive snapshot | `bbd718552a795cf287852d606278963e09b95ab3` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Exclude removed combatants from signed movement, targeting and reaction previews |
+| Last source commit title | Initialize deferred successor resources on signed GM resume and preserve takeover holds |
 | Files changed relative to main | 289 (233 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
