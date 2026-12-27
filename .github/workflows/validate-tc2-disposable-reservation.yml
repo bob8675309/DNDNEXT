@@ -1,0 +1,87 @@
+name: TC2 disposable reservation and continuation research
+on:
+  push:
+    branches:
+      - agent/c33-canonical-application-integration-20261203
+    paths:
+      - '.github/workflows/validate-tc2-disposable-reservation.yml'
+      - 'scripts/fixtures/tc2_reservation_candidate.sql'
+      - 'scripts/fixtures/test_tc2_reservation.py'
+      - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
+      - 'scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql'
+      - 'scripts/fixtures/tc1_admission_candidate.sql'
+      - 'scripts/fixtures/tc2_paused_reservation_policy.mjs'
+      - 'scripts/fixtures/tc2_turn_timer_policy.mjs'
+      - 'scripts/fixtures/test_tc1_admission.py'
+      - 'sql/20260727_04_authoritative_encounter_turn_movement.sql'
+      - 'sql/20260730_08_tactical_durable_encounter_start.sql'
+      - 'sql/20260730_09_tactical_encounter_lifecycle_guard.sql'
+      - 'sql/20260802_06_character_resource_active_encounter_lock.sql'
+  pull_request:
+    paths:
+      - '.github/workflows/validate-tc2-disposable-reservation.yml'
+      - 'scripts/fixtures/tc2_reservation_candidate.sql'
+      - 'scripts/fixtures/test_tc2_reservation.py'
+      - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
+      - 'scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql'
+      - 'scripts/fixtures/tc1_admission_candidate.sql'
+      - 'scripts/fixtures/tc2_paused_reservation_policy.mjs'
+      - 'scripts/fixtures/tc2_turn_timer_policy.mjs'
+      - 'scripts/fixtures/test_tc1_admission.py'
+      - 'sql/20260727_04_authoritative_encounter_turn_movement.sql'
+      - 'sql/20260730_08_tactical_durable_encounter_start.sql'
+      - 'sql/20260730_09_tactical_encounter_lifecycle_guard.sql'
+      - 'sql/20260802_06_character_resource_active_encounter_lock.sql'
+permissions:
+  contents: read
+jobs:
+  isolated-reservation:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        pg: ['16', '17']
+    services:
+      postgres:
+        image: postgres:${{ matrix.pg }}
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: p13_tc2_reservation_sandbox
+      TC2_DISPOSABLE_CI: 'yes'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify client and fresh database
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_database WHERE datname='p13_tc2_reservation_sandbox'")" = 0
+          createdb p13_tc2_reservation_sandbox
+          echo 'TC2_DB_CREATED=yes' >> "$GITHUB_ENV"
+      - name: Validate scoped TCP-local disposable candidate
+        run: python3 -B scripts/fixtures/test_tc2_reservation.py
+      - name: Verify scratch database removal
+        if: always() && env.TC2_DB_CREATED == 'yes'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dropdb p13_tc2_reservation_sandbox
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_database WHERE datname='p13_tc2_reservation_sandbox'")" = 0
+          echo 'PASS TC2 scratch database removed'

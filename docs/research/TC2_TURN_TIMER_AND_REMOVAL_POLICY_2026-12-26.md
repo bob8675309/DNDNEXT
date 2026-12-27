@@ -29,3 +29,7 @@ New reference: `scripts/fixtures/tc2_turn_timer_policy.mjs`, `scripts/validate_t
 ## Next bounded checkpoint
 
 Preserve the TC1 historical fixture and add disposable PostgreSQL TC2 cases for paused reservation/resource-lock parity, explicit participant removal and all-or-nothing continuation. Design timer persistence and configuration, single-transition idempotency and concurrency, reaction/paused holds, accepted-action classification, signed GM/delegated controller scope and audit, disconnect/restart handling, and deliberate failure/rollback cases before touching runtime paths. Verify actual signed acceptance and resource boundaries; separate activation authorization required. Do not change hosted SQL, public deployment, protected map systems, original drafts or existing permissions from this reference.
+
+## Owner clarification — 2026-12-26 Central
+
+The owner agreed to the recommended countdown freeze while combat is paused or another participant's blocking reaction is resolved, and that a meaningful accepted on-turn action avoids a missed-turn strike even when remaining time expires. This is approved gameplay behavior; definitive server receipt classification, concurrency, permission and UI implementation remain acceptance gates. The timer remains disabled by default with two consecutive misses and explicit GM intervention. No production activation approved. See [disposable database candidate](TC2_DISPOSABLE_RESERVATION_CANDIDATE_2026-12-26.md).
