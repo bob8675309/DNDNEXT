@@ -12,3 +12,10 @@ New scratch-only lifecycle composition uses existing bridge Start, pause, resume
 PG16/17 workflow extends existing isolated bridge test after previous cases: exact two signed source pins, invalid/duplicate initialization rollback, default-off start/pause/resume/finish, preserved actual slot spending, nested pending marker + pause/resume, actual competing admission blocking, reserved sheet denial, actual resource mismatch rollback including clock, no slot snapshot refresh, explicit removal release, current-turn epoch reset and successor full time, no eligible pause, resolution releases and clears clock. Local Python compile, environment refusal and YAML matrix/path/permission verified; PostgreSQL or Docker not present locally and exact-head CI pending. Original signed suite not changed. Full clock writer proof, campaign authorization, real reaction/lifecycle join, autonomous timeout processing and UI remain open.
 
 Next: verify both PostgreSQL logs and scratch role/DB cleanup, reconcile real signed scopes with lifecycle and progression/sync graph, then extend action families. No live SQL, merge, deployment, protected map edits or paid agents.
+
+
+## Exact-head matrix receipt
+
+Exact parent `c748eaa832051a5b6d3191db2b90201de4f551c0`: [canonical](https://github.com/bob8675309/DNDNEXT/actions/runs/52056818434), [tactical](https://github.com/bob8675309/DNDNEXT/actions/runs/52056818345), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/52056818416), [PG16/17 resource matrix](https://github.com/bob8675309/DNDNEXT/actions/runs/52056818459) all SUCCESS. Actual [PG16 job](https://github.com/bob8675309/DNDNEXT/actions/runs/52056818459/job/160960453095) and [PG17 job](https://github.com/bob8675309/DNDNEXT/actions/runs/52056818459/job/160960452806) logs verify exact clock source pins, nested hold, reservation blocking, parity rollback/no refresh, removal epoch and budget, finish, no eligible/default off and scratch DB/roles removal. Reduced reaction marker, not real signed lifecycle.
+
+Next: [joined signed bridge lifecycle](TC2_SIGNED_BRIDGE_JOIN_2026-12-26.md).
