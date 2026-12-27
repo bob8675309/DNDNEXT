@@ -5,23 +5,19 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `a9d92cc12cc5ea0eac376174eab09f2585ac3b9a` |
+| Exact source commit represented by this archive snapshot | `90a1c937db5d338225f5b3be491a6807d95eebef` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Test audited GM removal, reservations and turn selection in signed combat suite |
+| Last source commit title | Restore PostgreSQL dollar quoting in disposable removal guard |
 | Files changed relative to main | 286 (230 non-docs; 56 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
-The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
+**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-p1-3-legacy-real-auth.yml`
-- `docs/ACTIVE_WORK.md`
-- `docs/HANDOFF_LOG.md`
 - `scripts/fixtures/tc2_signed_removal_pg17.sql`
-- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
