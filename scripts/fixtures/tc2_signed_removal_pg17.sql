@@ -318,3 +318,55 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION private.tc2_zero_damage(uuid,integer,text,boolean),private.tc2_original_heal(uuid,integer),
  public.encounter_apply_healing_internal_v1(uuid,integer) FROM PUBLIC,anon,authenticated;
+
+-- Disposable, fixed server plans only. Never refresh the general action.
+CREATE TABLE private.tc2_attack_plan(
+ actor uuid PRIMARY KEY REFERENCES public.encounter_participants(id),
+ strikes integer NOT NULL CHECK(strikes BETWEEN 2 AND 4),
+ -- NULL means Extra Attack. Multiattack must have a complete ordered list.
+ weapons uuid[] CHECK(weapons IS NULL OR
+ (array_ndims(weapons)=1 AND array_lower(weapons,1)=1 AND cardinality(weapons)=strikes
+ AND array_position(weapons,NULL) IS NULL))
+);
+CREATE TABLE private.tc2_strike(
+ actor uuid REFERENCES private.tc2_attack_plan(actor), epoch bigint, ordinal integer,
+ request uuid NOT NULL UNIQUE, PRIMARY KEY(actor,epoch,ordinal)
+);
+REVOKE ALL ON private.tc2_attack_plan,private.tc2_strike FROM PUBLIC,anon,authenticated;
+
+-- Caller holds the encounter lock and has already handled authorized replay.
+CREATE FUNCTION private.tc2_claim_strike(a uuid,t bigint,i uuid,r uuid,available boolean)
+RETURNS void LANGUAGE plpgsql AS $$
+DECLARE plan private.tc2_attack_plan%rowtype; n integer;
+BEGIN
+ SELECT * INTO plan FROM private.tc2_attack_plan WHERE actor=a FOR UPDATE;
+ IF NOT FOUND THEN
+  IF available IS NOT TRUE THEN RAISE EXCEPTION 'Action already spent'; END IF;
+  RETURN;
+ END IF;
+ SELECT count(*) INTO n FROM private.tc2_strike WHERE actor=a AND epoch=t;
+ IF available IS DISTINCT FROM (n=0) OR n>=plan.strikes THEN RAISE EXCEPTION 'Action already spent'; END IF;
+ IF plan.weapons IS NOT NULL AND plan.weapons[n+1] IS DISTINCT FROM i THEN
+  RAISE EXCEPTION 'Wrong Multiattack step';
+ END IF;
+ INSERT INTO private.tc2_strike VALUES(a,t,n+1,r);
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_claim_strike(uuid,bigint,uuid,uuid,boolean) FROM PUBLIC,anon,authenticated;
+
+DO $sequence$
+DECLARE
+ src text:=pg_get_functiondef('public.encounter_weapon_attack_v1(uuid,uuid,uuid,uuid)'::regprocedure);
+ wrapper text:=pg_get_functiondef('public.tc2_signed_weapon_receipt_v1(uuid,uuid,uuid,bigint,uuid)'::regprocedure);
+ original text:='public.encounter_weapon_attack_v1(';
+ internal text:='private.tc2_sequence_attack(';
+ budget text:='if not v_a.action_available then raise exception ''Action already spent''; end if;';
+ guard text:='IF NOT available THEN RAISE EXCEPTION ''Action already spent''; END IF;';
+BEGIN
+ IF cardinality(string_to_array(src,budget))<>2 OR cardinality(string_to_array(wrapper,guard))<>2
+ OR cardinality(string_to_array(src,original))<>2 OR cardinality(string_to_array(wrapper,original))<>2
+ THEN RAISE EXCEPTION 'TC2 sequence anchor drift'; END IF;
+ EXECUTE replace(replace(src,original,internal),budget,'');
+ REVOKE ALL ON FUNCTION private.tc2_sequence_attack(uuid,uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
+ EXECUTE replace(replace(wrapper,original,internal),guard,
+ 'PERFORM private.tc2_claim_strike(p_actor,p_epoch,p_item,p_request,available);');
+END $sequence$;

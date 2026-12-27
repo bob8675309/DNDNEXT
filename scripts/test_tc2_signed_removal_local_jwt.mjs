@@ -276,3 +276,50 @@ console.log("PASS TC2 defeat committed once, three-second worker advance, reserv
  console.log("PASS TC2 vitality original Healing Word and Chill Touch helper, blocked and zero healing, death rollback, counter reset, replay and initiative");
  console.log("PASS TC2 vitality private zero-HP damage probes for immunity, destabilization, critical and massive damage");
 }
+
+for(const multi of [false,true]){
+ const base=multi?861000:860000;
+ const [E,A,B,C,I,J,X,Y,Z]=Array.from({length:9},(_,i)=>id(base+i));
+ db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');`);
+ for(const [i,p] of [A,B,C].entries()){
+  const c=[X,Y,Z][i];
+  db(`INSERT INTO public.characters(id,name,kind) VALUES('${c}','Sequence ${i}','npc');
+  INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,is_hidden,controller_user_id,initiative,q,r,team)
+  VALUES('${p}','${E}','${c}','Sequence ${i}',100,100,100,false,'${i?ally.uid:actor.uid}',${20-i},${i===1?1:0},${i===2?1:0},'${i?"enemy":"players"}');`);
+ }
+ db(`INSERT INTO public.character_sheets(character_id,sheet) VALUES('${X}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}');
+ INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
+ VALUES('${I}','test-blade','Fixture Blade','Melee Weapon','npc','${X}',true,'{}','weapon_1'),
+ ('${J}','test-blade','Fixture Blade','Melee Weapon','npc','${X}',true,'{}','weapon_2');
+ INSERT INTO private.tc2_attack_plan VALUES('${A}',2,${multi?`ARRAY['${I}','${J}']::uuid[]`:"NULL"});`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+ const strike=(item=I,target=B,req=randomUUID(),epoch=1,who=actor)=>who.who.rpc("tc2_signed_weapon_receipt_v1",
+  {p_actor:A,p_target:target,p_item:item,p_epoch:epoch,p_request:req});
+ const dodge=epoch=>actor.who.rpc("tc2_clock_core_research_v1",{p_actor:A,p_epoch:epoch,p_action:"dodge",p_request:randomUUID()});
+ const verify=n=>{
+  assert.equal(db(`SELECT count(*) FROM private.tc2_strike WHERE actor='${A}'`),String(n));
+  assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='weapon_attack'`),String(n));
+ };
+ ok(await life("start"));
+ fail(await strike(I,B,randomUUID(),1,outsider),/controller required/);
+ if(multi)fail(await strike(J),/Wrong Multiattack step/);
+ verify(0);
+ const req=randomUUID();
+ const [first,repeated]=await Promise.all([strike(I,B,req),strike(I,B,req)]);
+ assert.deepEqual(ok(first),ok(repeated));verify(1);
+ assert.equal(db(`SELECT action_available FROM public.encounter_participants WHERE id='${A}'`),"f");
+ assert.ok((await dodge(1)).error);
+ if(multi)fail(await strike(I),/Wrong Multiattack step/);
+ const item=multi?J:I;
+ const race=await Promise.all([strike(item,B),strike(item,C)]);
+ assert.equal(race.filter(x=>!x.error).length,1,JSON.stringify(race.map(x=>x.error)));
+ fail(race.find(x=>x.error),/Action already spent/);
+ fail(await strike(item),/Action already spent/);verify(2);
+ ok(await finish(actor,A,1));ok(await finish(ally,B,2));ok(await finish(ally,C,3));
+ assert.deepEqual(ok(await strike(I,B,req)),first.data);
+ ok(await dodge(4));
+ fail(await strike(I,B,randomUUID(),4),/Action already spent/);verify(2);
+ ok(await life("finish",4));
+ console.log("PASS TC2 sequence",multi?"ordered Multiattack":"Extra Attack","duplicate, final strike race, replay and Dodge exclusion");
+}

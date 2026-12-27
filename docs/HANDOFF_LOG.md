@@ -1,3 +1,9 @@
+## 2026-12-27 — Signed attack sequences
+
+Parent `7225f3fd719b6f8ee65cedd9b323202eb0682728` passed four workflows including [signed recovery](https://github.com/bob8675309/DNDNEXT/actions/runs/52145145761). Disposable removal suite now exercises separate fixed Extra Attack and ordered Multiattack plans under the joined lock. A private copy of the weapon function delegates action validation to the wrapper and retains the original spend. Synthetic directly equipped NPC fixtures only. No class or stat block derivation, live grants, production changes or gameplay activation. Node syntax passed. Verify both sequence markers and teardown on this head.
+
+Next cover source failure rollback and fresh round continuation. No consumption handler surfaced in the InventoryGrid, AlchemyPanel, c33InventoryCommands and 20260802_01 inventory action file keyword check. Trace actual use paths before potion integration.
+
 # DNDNext — Append-only Development Handoff Log
 
 > See [PHASED_DEVELOPMENT_CHECKLIST.md](PHASED_DEVELOPMENT_CHECKLIST.md) for S0–S7 gate reporting and P0–P6 milestones. P0.1–P0.7 are recorded as complete on dated evidence below; repeat verification before any new deployment.

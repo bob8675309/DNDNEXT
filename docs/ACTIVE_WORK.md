@@ -1,3 +1,9 @@
+## 2026-12-27 — Signed attack sequences
+
+Parent `7225f3fd719b6f8ee65cedd9b323202eb0682728` passed four workflows including [signed recovery](https://github.com/bob8675309/DNDNEXT/actions/runs/52145145761). Disposable removal suite now exercises separate fixed Extra Attack and ordered Multiattack plans under the joined lock. A private copy of the weapon function delegates action validation to the wrapper and retains the original spend. Synthetic directly equipped NPC fixtures only. No class or stat block derivation, live grants, production changes or gameplay activation. Node syntax passed. Verify both sequence markers and teardown on this head.
+
+Next cover source failure rollback and fresh round continuation. No consumption handler surfaced in the InventoryGrid, AlchemyPanel, c33InventoryCommands and 20260802_01 inventory action file keyword check. Trace actual use paths before potion integration.
+
 ## 2026-12-27 — Healing and damage at zero HP
 
 Parent `bd1ea28648979dc7f97ad4178167237464e4e0fd` passed all four workflows including [signed recovery scan](https://github.com/bob8675309/DNDNEXT/actions/runs/52142963483). Final scratch stage loads the pinned historical Chill Touch healing function under a private name. Wrapper preserves zero-HP defeat, rejects ordinary healing for recorded deaths, strips prevention identifiers and resets counters only on actual recovery. Signed Healing Word tests cover blocked cast spend, death rollback, healing, replay and initiative. Private damage probes use original mitigation with controlled critical input. Node syntax passed. Check signed logs and teardown.
