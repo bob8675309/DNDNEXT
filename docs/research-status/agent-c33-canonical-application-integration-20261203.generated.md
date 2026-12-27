@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `44461d0941dc8fb7061a235e49e6b133e9314aeb` |
+| Exact source commit represented by this archive snapshot | `1f82f70dea9391b957cd09de2e44878b6f03d640` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: exercise TC2 reservation against original resource bridge migrations |
-| Files changed relative to main | 262 (213 non-docs; 49 docs) |
-| Last source commit | 8 files (4 non-docs; 4 authored docs) |
+| Last source commit title | research: add signed TC2 turn identity and audited GM delegation candidate |
+| Files changed relative to main | 266 (216 non-docs; 50 docs) |
+| Last source commit | 7 files (3 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,14 +17,13 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-tc2-disposable-reservation.yml`
+- `.github/workflows/validate-p1-3-legacy-real-auth.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/TC2_DISPOSABLE_RESERVATION_CANDIDATE_2026-12-26.md`
+- `docs/research/TC2_SIGNED_TURN_AUTHORITY_2026-12-26.md`
 - `docs/research/TC2_SOURCE_BACKED_RESOURCE_BRIDGE_2026-12-26.md`
-- `scripts/fixtures/tc2_bridge_candidate.sql`
-- `scripts/fixtures/tc2_bridge_stub.sql`
-- `scripts/fixtures/test_tc2_bridge.py`
+- `scripts/fixtures/tc2_turn_authority_signed_pg17.sql`
+- `scripts/test_tc2_turn_authority_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -38,6 +37,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-reconciliation-baselines.yml`
 - `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
+- `.github/workflows/validate-p1-3-legacy-real-auth.yml`
 - `.github/workflows/validate-tc2-disposable-reservation.yml`
 - `.github/workflows/validate-tc2-paused-reservation-policy.yml`
 - `components/C33CombinedPlayerProfileCandidate.js`
@@ -77,8 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
-- … 212 more
+- … 216 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
