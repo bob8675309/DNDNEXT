@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `4abfd4240a4680d9bf77681d217b4cfdd1312fc9` |
+| Exact source commit represented by this archive snapshot | `5b42b44287622ed4c961f694a38cfd37f5ce360f` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Test draft combat enrollment against pinned single-class progression tables |
+| Last source commit title | Test signed automatic enrollment against committing and rolling back progression writers |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
