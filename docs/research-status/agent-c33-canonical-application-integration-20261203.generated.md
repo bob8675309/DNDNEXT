@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `5b42b44287622ed4c961f694a38cfd37f5ce360f` |
+| Exact source commit represented by this archive snapshot | `36afb1f3e948eecb46550922a33b2fce8007364c` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Test signed automatic enrollment against committing and rolling back progression writers |
+| Last source commit title | Test signed Action Surge and Haste weapon budgets with source-bound replay |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
