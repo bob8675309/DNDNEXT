@@ -329,7 +329,8 @@ for(const multi of [false,true]){
  const walk=()=>actor.who.rpc("tc2_clock_move_research_v1",{p_actor:A,p_epoch:epoch,p_path:[{q:-1,r:0}],p_request:randomUUID()});
  const opened=ok(await walk());assert.ok(opened.reactionRequired);
  const retry=randomUUID();
- fail(await strike(item,C,retry,epoch),/reaction pending/);verify(3);
+ assert.equal(db(`SELECT held_remaining_ms IS NOT NULL AND epoch=7 FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"t");
+ fail(await strike(item,C,retry,epoch),/^TC2 clock held, expired, or stale$/);verify(3);
  const response=ok(await ally.who.rpc("tc2_signed_reaction_receipt_v1",
   {p_window:opened.reactionWindowId,p_item:weapon,p_epoch:epoch,p_request:randomUUID()}));
  assert.equal(response.reactionSpent,true);
