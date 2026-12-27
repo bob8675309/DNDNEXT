@@ -382,13 +382,50 @@ CREATE TABLE private.tc2_class_snapshot(
 );
 REVOKE ALL ON private.tc2_class_snapshot FROM PUBLIC,anon,authenticated;
 
-CREATE FUNCTION private.tc2_attack_count(c uuid) RETURNS integer
-LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
- SELECT CASE WHEN sum(class_level) BETWEEN 1 AND 20 THEN max(CASE
+CREATE FUNCTION private.tc2_class_limit(class_key text,class_level integer) RETURNS integer
+LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $$
+ SELECT CASE
   WHEN class_key='fighter' AND class_level=20 THEN 4
   WHEN class_key='fighter' AND class_level>=11 THEN 3
   WHEN class_key IN ('fighter','barbarian','monk','paladin','ranger') AND class_level>=5 THEN 2
-  ELSE 1 END) ELSE 1 END
+  ELSE 1 END
+$$;
+REVOKE ALL ON FUNCTION private.tc2_class_limit(text,integer) FROM PUBLIC,anon,authenticated;
+
+CREATE FUNCTION private.tc2_attack_count(c uuid) RETURNS integer
+LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT CASE WHEN sum(class_level) BETWEEN 1 AND 20 THEN max(private.tc2_class_limit(class_key,class_level)) ELSE 1 END
  FROM private.tc2_class_snapshot WHERE character_id=c
 $$;
 REVOKE ALL ON FUNCTION private.tc2_attack_count(uuid) FROM PUBLIC,anon,authenticated;
+
+-- Single-class enrollment. Capture even a one-strike decision so that an
+-- intervening level change cannot add a plan during the same encounter.
+CREATE TABLE private.tc2_enrolled(
+ actor uuid PRIMARY KEY REFERENCES public.encounter_participants(id),
+ strikes integer NOT NULL CHECK(strikes BETWEEN 1 AND 4)
+);
+REVOKE ALL ON private.tc2_enrolled,private.tc2_progression,private.tc2_catalog FROM PUBLIC,anon,authenticated;
+
+CREATE FUNCTION private.tc2_enroll(a uuid) RETURNS integer
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE c uuid; n integer;
+BEGIN
+ SELECT p.character_id INTO STRICT c FROM public.encounter_participants p
+ JOIN public.encounters e ON e.id=p.encounter_id
+ JOIN private.tc2_signed_bridge_scope b ON b.encounter_id=e.id
+ WHERE p.id=a AND e.status='draft' FOR UPDATE OF e;
+ SELECT strikes INTO n FROM private.tc2_enrolled WHERE actor=a;
+ IF FOUND THEN RETURN n; END IF;
+ IF EXISTS(SELECT FROM private.tc2_attack_plan WHERE actor=a) THEN
+  RAISE EXCEPTION 'Conflicting attack plan';
+ END IF;
+ SELECT private.tc2_class_limit(k.class_key,r.class_level) INTO n
+ FROM private.tc2_progression r JOIN private.tc2_catalog k ON k.id=r.class_id
+ WHERE r.character_id=c AND k.source='XPHB' AND k.ruleset='2024';
+ n:=coalesce(n,1);
+ INSERT INTO private.tc2_enrolled VALUES(a,n);
+ IF n>1 THEN INSERT INTO private.tc2_attack_plan VALUES(a,n,NULL); END IF;
+ RETURN n;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_enroll(uuid) FROM PUBLIC,anon,authenticated;

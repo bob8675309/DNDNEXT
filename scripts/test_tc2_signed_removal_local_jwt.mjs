@@ -22,8 +22,19 @@ const raw=healSource.toString(),startHeal=raw.indexOf("create or replace functio
 const stopHeal=raw.indexOf("$function$;",startHeal);
 assert.ok(startHeal>=0&&stopHeal>startHeal);
 const healing=raw.slice(startHeal,stopHeal+11).replace("public.encounter_apply_healing_internal_v1","private.tc2_original_heal");
+const foundation=readFileSync("sql/20260710_02_character_progression_foundation.sql");
+assert.equal(createHash("sha1").update("blob "+foundation.length+"\0").update(foundation).digest("hex"),"b1b9781e06e9210a30c520b7f531bce7cbdbd82a");
+const contract=name=>{
+ const source=foundation.toString(),start=source.indexOf("create table if not exists public."+name+" (");
+ const end=source.indexOf("\n);",start);
+ assert.ok(start>=0&&end>start);
+ return source.slice(start,end+3).replace("if not exists ","")
+  .replaceAll("public.class_catalog","private.tc2_catalog")
+  .replace("public.character_progression","private.tc2_progression");
+};
 psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
  "-c",fragment("tc2_bridge_clock_candidate","f9555b68c5c7a087ccb7446ea4a509c49a22fb97","tc2_bridge_clock_remove"),
+ "-c",contract("class_catalog"),"-c",contract("character_progression"),
  "-f","scripts/fixtures/tc2_signed_removal_pg17.sql"]);
 const id=n=>"00000000-0000-0000-0000-"+String(n).padStart(12,"0");
 const E=id(810000),A=id(810001),B=id(810002),C=id(810003),D=id(810004);
@@ -415,4 +426,45 @@ for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,
  console.log("PASS TC2 progression signed",JSON.stringify(levels),limit);
  console.log("PASS TC2 sequence",multi?"Multiattack":"Extra Attack","fresh round, reaction hold, movement, late rollback and same-key retry");
  console.log("PASS TC2 sequence",multi?"ordered Multiattack":"Extra Attack","duplicate, final strike race, replay and Dodge exclusion");
+}
+
+{
+ const [X,Y,I,K,L]=[870001,870002,870003,870004,870005].map(id);
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Enrollment actor','npc'),('${Y}','Enrollment target','npc');
+ INSERT INTO public.character_sheets(character_id,sheet) VALUES('${X}','{"meta":{"classKey":"fighter","level":20},"proficiencyBonus":2}');
+ INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
+ VALUES('${I}','test-blade','Fixture Blade','Melee Weapon','npc','${X}',true,'{}','weapon_1');
+ INSERT INTO private.tc2_catalog(id,class_key,class_name,source,ruleset) VALUES
+ ('${K}','fighter','Fighter','XPHB','2024'),('${L}','fighter','Fighter','PHB','2014');`);
+ assert.equal(db("SELECT has_function_privilege('authenticated','private.tc2_enroll(uuid)','EXECUTE') OR has_table_privilege('authenticated','private.tc2_progression','UPDATE')"),"f");
+ for(const [index,limit] of [1,1,1,2,3].entries()){
+  const base=870100+index*10,E=id(base),A=id(base+1),B=id(base+2);
+  if(index===1)db(`INSERT INTO private.tc2_progression(character_id,class_id,class_level) VALUES('${X}','${L}',20)`);
+  if(index===2)db(`UPDATE private.tc2_progression SET class_id='${K}',class_level=4 WHERE character_id='${X}'`);
+  db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+  INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+  INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,is_hidden,controller_user_id,initiative,q,r,team)
+  VALUES('${A}','${E}','${X}','Enrollment actor',100,100,100,false,'${actor.uid}',20,0,0,'players'),
+  ('${B}','${E}','${Y}','Enrollment target',100,100,100,false,'${ally.uid}',10,1,0,'enemy');`);
+  const enroll=()=>Number(db(`SELECT private.tc2_enroll('${A}')`));
+  assert.equal(enroll(),limit);
+  if(index===2)db(`UPDATE private.tc2_progression SET class_level=5 WHERE character_id='${X}'`);
+  assert.equal(enroll(),limit);
+  const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+  ok(await life("start"));
+  assert.throws(enroll,/query returned no rows/);
+  const strike=(epoch,req=randomUUID())=>actor.who.rpc("tc2_signed_weapon_receipt_v1",
+   {p_actor:A,p_target:B,p_item:I,p_epoch:epoch,p_request:req});
+  for(const epoch of [1,3]){
+   const req=randomUUID(),first=ok(await strike(epoch,req));
+   if(index===3&&epoch===1)db(`UPDATE private.tc2_progression SET class_level=11 WHERE character_id='${X}'`);
+   assert.deepEqual(ok(await strike(epoch,req)),first);
+   for(let n=1;n<limit;n++)ok(await strike(epoch));
+   fail(await strike(epoch),/Action already spent/);
+   if(epoch===1){ok(await finish(actor,A,1));ok(await finish(ally,B,2));}
+  }
+  assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='weapon_attack'`),String(limit*2));
+  ok(await life("finish",3));
+ }
+ console.log("PASS TC2 enrollment pinned progression DDL, missing and legacy fallback, draft freeze, active denial, fresh encounter 1/2/3, replay and round reset");
 }
