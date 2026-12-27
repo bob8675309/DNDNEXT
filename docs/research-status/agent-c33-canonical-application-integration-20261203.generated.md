@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9521fdb2a7b9f7df998c6000050c105434f6a789` |
+| Exact source commit represented by this archive snapshot | `45dc7eb12184a3074a16cf28c861e342d85767af` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Use named PostgreSQL delimiters for the disposable log failure trigger |
+| Last source commit title | Check interrupted Extra Attack and Multiattack across lethal reaction handoff |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
