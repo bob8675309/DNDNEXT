@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `64ae92d5710f42683361a62457a28513f8b87c2a` |
+| Exact source commit represented by this archive snapshot | `790ed1f515df46004ac52f8b2475f94654e7c310` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Test GM review and successor handoff when an opportunity attack defeats the mover |
+| Last source commit title | Exercise delayed automatic continuation after mover defeat in disposable combat tests |
 | Files changed relative to main | 289 (233 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
