@@ -286,7 +286,7 @@ for(const multi of [false,true]){
   const c=[X,Y,Z][i];
   db(`INSERT INTO public.characters(id,name,kind) VALUES('${c}','Sequence ${i}','npc');
   INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,is_hidden,controller_user_id,initiative,q,r,team)
-  VALUES('${p}','${E}','${c}','Sequence ${i}',100,100,100,false,'${i?ally.uid:actor.uid}',${20-i},${i===1?1:0},${i===2?1:0},'${i?"enemy":"players"}');`);
+  VALUES('${p}','${E}','${c}','Sequence ${i}',100,100,100,false,'${i?ally.uid:actor.uid}',${20-i},${i===1?1:i===2?-1:0},${i===2?1:0},'${i?"enemy":"players"}');`);
  }
  db(`INSERT INTO public.character_sheets(character_id,sheet) VALUES('${X}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}');
  INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
@@ -320,6 +320,44 @@ for(const multi of [false,true]){
  assert.deepEqual(ok(await strike(I,B,req)),first.data);
  ok(await dodge(4));
  fail(await strike(I,B,randomUUID(),4),/Action already spent/);verify(2);
- ok(await life("finish",4));
+
+ ok(await finish(actor,A,4));ok(await finish(ally,B,5));ok(await finish(ally,C,6));
+ const epoch=7,weapon=id(base+9);
+ db(`INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
+ VALUES('${weapon}','test-blade','Fixture Blade','Melee Weapon','npc','${Y}',true,'{}','weapon_1');`);
+ ok(await strike(I,B,randomUUID(),epoch));verify(3);
+ const walk=()=>actor.who.rpc("tc2_clock_move_research_v1",{p_actor:A,p_epoch:epoch,p_path:[{q:-1,r:0}],p_request:randomUUID()});
+ const opened=ok(await walk());assert.ok(opened.reactionRequired);
+ const retry=randomUUID();
+ fail(await strike(item,C,retry,epoch),/reaction pending/);verify(3);
+ const response=ok(await ally.who.rpc("tc2_signed_reaction_receipt_v1",
+  {p_window:opened.reactionWindowId,p_item:weapon,p_epoch:epoch,p_request:randomUUID()}));
+ assert.equal(response.reactionSpent,true);
+ const position=()=>db(`SELECT q FROM public.encounter_participants WHERE id='${A}'`);
+ if(position()==="0")assert.equal(ok(await walk()).reactionRequired,false);
+ assert.equal(position(),"-1");
+ assert.equal(db(`SELECT acted FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"t");
+ // Inject a late failure after the source has written its budget and log.
+ const snapshot=()=>db(`SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM public.encounter_participants p WHERE encounter_id='${E}';
+ SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}';
+ SELECT version FROM public.encounters WHERE id='${E}'`);
+ const before=snapshot();
+ db(`CREATE FUNCTION private.tc2_abort_log() RETURNS trigger LANGUAGE plpgsql AS $
+ BEGIN RAISE EXCEPTION 'TC2 injected log failure'; END $;
+ CREATE TRIGGER tc2_abort_log AFTER INSERT ON public.encounter_combat_log FOR EACH ROW
+ WHEN (NEW.event_type='weapon_attack' AND NEW.encounter_id='${E}') EXECUTE FUNCTION private.tc2_abort_log();`);
+ try{
+  fail(await strike(item,C,retry,epoch),/TC2 injected log failure/);
+  assert.equal(snapshot(),before);verify(3);
+  for(const table of ["private.p13_guarded_commands","public.encounter_command_requests"])
+   assert.equal(db(`SELECT count(*) FROM ${table} WHERE request_id='${retry}'`),"0");
+ }finally{
+  db("DROP TRIGGER tc2_abort_log ON public.encounter_combat_log; DROP FUNCTION private.tc2_abort_log()");
+ }
+ const last=ok(await strike(item,C,retry,epoch));
+ assert.equal(last.targetId,C);assert.deepEqual(ok(await strike(item,C,retry,epoch)),last);
+ fail(await strike(item,C,randomUUID(),epoch),/Action already spent/);verify(4);
+ ok(await life("finish",epoch));
+ console.log("PASS TC2 sequence",multi?"Multiattack":"Extra Attack","fresh round, reaction hold, movement, late rollback and same-key retry");
  console.log("PASS TC2 sequence",multi?"ordered Multiattack":"Extra Attack","duplicate, final strike race, replay and Dodge exclusion");
 }

@@ -1,3 +1,7 @@
+## 2026-12-27 — Attack continuation across reactions
+
+Parent `6500c7af76708c0701dbfe8b36edd58f3d8d867b` passed all four workflows including [signed sequences](https://github.com/bob8675309/DNDNEXT/actions/runs/52146120656). Extend both fixed plans through a Dodge round and a fresh attack round. Require an opportunity attack hold, completed movement, a second target and rollback after an injected combat log failure. Compare roster, clock, version, strikes, requests and log count before retrying the same UUID. Node syntax passed. Verify both continuation markers and teardown. Surviving movers only. Next verify interrupted sequences cannot resume after defeat. Disposable CI only.
+
 ## 2026-12-27 — Signed attack sequences
 
 Parent `7225f3fd719b6f8ee65cedd9b323202eb0682728` passed four workflows including [signed recovery](https://github.com/bob8675309/DNDNEXT/actions/runs/52145145761). Disposable removal suite now exercises separate fixed Extra Attack and ordered Multiattack plans under the joined lock. A private copy of the weapon function delegates action validation to the wrapper and retains the original spend. Synthetic directly equipped NPC fixtures only. No class or stat block derivation, live grants, production changes or gameplay activation. Node syntax passed. Verify both sequence markers and teardown on this head.
