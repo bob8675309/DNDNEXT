@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `782f96d784276fd863cf7b1b61338c82f8504161` |
+| Exact source commit represented by this archive snapshot | `bd1ea28648979dc7f97ad4178167237464e4e0fd` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Record approved zero-HP defaults and test encounter recovery decisions |
+| Last source commit title | Exercise signed GM recovery policy and initiative death saves in disposable PostgreSQL |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
@@ -19,8 +19,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/lib/turnRecoveryShadow.mjs`
-- `scripts/validate_turn_recovery.mjs`
+- `scripts/fixtures/tc2_signed_removal_pg17.sql`
+- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
