@@ -1,3 +1,7 @@
+## 2026-12-27 — Removed participant eligibility
+
+Parent `d37179aae8858387faa824563a23edb01c311a37` passed canonical, documentation and tactical validation including shared creator previews. Extended the disposable signed removal stage with actor and target rejection before cached results, opaque replay when the former reactor leaves, and a derived movement function excluding removed participants from occupancy and opportunity attacks. Original source remains intact. Test a distinct exit edge and traversal of the former occupied hex. Node syntax checked. Verify signed workflow and teardown. Existing direct legacy routes, full successor initialization and lethal reactions remain open. No production changes.
+
 ## 2026-12-27 Central — signed removal evidence and creator preview
 
 The first removal run failed during SQL setup because the anonymous block lost its double dollar delimiters. Commit `90a1c937db5d338225f5b3be491a6807d95eebef` corrected quoting. [Signed PG17 job](https://github.com/bob8675309/DNDNEXT/actions/runs/52125817756/job/161180983909) passed both removal markers and teardown. Verified GM authority, pending-window denial, competing requests, selective release, preservation of noncurrent timer and receipt, skip of removed and defeated participants, current and deferred removal, and audited resolution with no eligible successor. Canonical workflow was still running when recorded.

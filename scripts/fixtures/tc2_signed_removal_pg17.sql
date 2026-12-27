@@ -35,3 +35,30 @@ BEGIN
 END $patch$;
 REVOKE ALL ON FUNCTION private.tc2_roster_end_v1(uuid,uuid) FROM PUBLIC,anon,authenticated;
 NOTIFY pgrst,'reload schema';
+
+-- Final scratch stage only. Keep the original movement source intact.
+DO $roster$
+DECLARE src text; k text:='p.id<>v_participant.id and not p.is_defeated';
+BEGIN
+ src:=pg_get_functiondef('public.encounter_move_active_participant_v1(uuid,jsonb,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,k))<>3 THEN RAISE EXCEPTION 'movement source drift'; END IF;
+ EXECUTE replace(replace(src,'FUNCTION public.encounter_move_active_participant_v1(','FUNCTION private.tc2_roster_move_v1('),k,k||' and not p.tc2_removed');
+ src:=pg_get_functiondef('public.tc2_clock_move_research_v1(uuid,bigint,jsonb,uuid)'::regprocedure);
+ k:='public.encounter_move_active_participant_v1(';
+ IF position(k IN src)=0 THEN RAISE EXCEPTION 'move wrapper drift'; END IF;
+ EXECUTE replace(src,k,'private.tc2_roster_move_v1(');
+ src:=pg_get_functiondef('private.p13_guard_enter_v1(uuid,uuid,uuid,text,jsonb)'::regprocedure);
+ IF position('IF v_actor.encounter_id IS DISTINCT' IN src)=0 OR position('IF NOT FOUND OR v_target.encounter_id IS DISTINCT' IN src)=0
+ THEN RAISE EXCEPTION 'guard drift'; END IF;
+ EXECUTE replace(replace(src,'IF v_actor.encounter_id IS DISTINCT','IF v_actor.tc2_removed OR v_actor.encounter_id IS DISTINCT'),
+ 'IF NOT FOUND OR v_target.encounter_id IS DISTINCT','IF NOT FOUND OR v_target.tc2_removed OR v_target.encounter_id IS DISTINCT');
+ src:=pg_get_functiondef('private.tc2_clock_scope_research(uuid)'::regprocedure);
+ k:='IF NOT FOUND OR (NOT public.is_admin(auth.uid())';
+ IF position(k IN src)=0 THEN RAISE EXCEPTION 'scope drift'; END IF;
+ EXECUTE replace(src,k,'IF NOT FOUND OR p.tc2_removed OR (NOT public.is_admin(auth.uid())');
+ src:=pg_get_functiondef('private.tc2_clock_project_move_research(uuid,jsonb)'::regprocedure);
+ k:='AND p.encounter_id=p_e';
+ IF position(k IN src)=0 THEN RAISE EXCEPTION 'projection drift'; END IF;
+ EXECUTE replace(src,k,k||' AND NOT p.tc2_removed');
+END $roster$;
+REVOKE ALL ON FUNCTION private.tc2_roster_move_v1(uuid,jsonb,uuid) FROM PUBLIC,anon,authenticated;
