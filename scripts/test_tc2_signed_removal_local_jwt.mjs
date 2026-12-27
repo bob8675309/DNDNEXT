@@ -489,16 +489,50 @@ for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,
   assert.throws(enroll,/query returned no rows/);
   const strike=(epoch,req=randomUUID())=>actor.who.rpc("tc2_signed_weapon_receipt_v1",
    {p_actor:A,p_target:B,p_item:I,p_epoch:epoch,p_request:req});
-  for(const epoch of [1,3]){
+  const extra=(source,epoch,req=randomUUID(),who=actor)=>who.who.rpc("tc2_signed_extra_attack_v1",
+   {p_actor:A,p_target:B,p_item:I,p_epoch:epoch,p_request:req,p_source:source});
+  const charges=()=>Number(db(`SELECT surges FROM private.tc2_grant_pool WHERE actor='${A}'`));
+  if(index===6){
+   db(`INSERT INTO private.tc2_grant_pool VALUES('${A}',2,3)`);
+   fail(await extra("surge",1),/unsupported additional action/);
+   assert.equal(charges(),2);
+  }
+  let extraCount=0;
+  for(const epoch of (index===6?[1,3,5]:[1,3])){
    const req=randomUUID(),first=ok(await strike(epoch,req));
    if(index===3&&epoch===1)db(`UPDATE private.tc2_progression SET class_level=11 WHERE character_id='${X}'`);
    assert.deepEqual(ok(await strike(epoch,req)),first);
    for(let n=1;n<limit;n++)ok(await strike(epoch));
    fail(await strike(epoch),/Action already spent/);
-   if(epoch===1){ok(await finish(actor,A,1));ok(await finish(ally,B,2));}
+   if(index===0)fail(await extra("surge",epoch),/grant missing/);
+   if(index===6&&epoch<5){
+    fail(await extra("surge",epoch,randomUUID(),outsider),/controller required/);
+    fail(await extra("magic",epoch),/unsupported additional action/);
+    const key=randomUUID();
+    const pair=await Promise.all([extra("surge",epoch,key),extra("surge",epoch,key)]);
+    assert.deepEqual(ok(pair[0]),ok(pair[1]));
+    assert.equal(charges(),epoch===1?1:0);
+    fail(await extra("haste",epoch,key),/P13_REQUEST_CONFLICT/);
+    fail(await strike(epoch,key),/P13_REQUEST_CONFLICT/);
+    const race=await Promise.all([extra("haste",epoch),extra("haste",epoch)]);
+    assert.equal(race.filter(x=>!x.error).length,1);
+    fail(race.find(x=>x.error),/additional attack spent/);
+    for(let n=1;n<limit;n++)ok(await extra("surge",epoch));
+    fail(await extra("surge",epoch),/additional attack spent/);
+    assert.equal(charges(),epoch===1?1:0);
+    fail(await strike(epoch),/Action already spent/);
+    extraCount+=limit+1;
+   }
+   if(epoch===5){
+    fail(await extra("surge",epoch),/surge depleted/);
+    fail(await extra("haste",epoch),/haste inactive/);
+    assert.equal(db(`SELECT count(*) FROM private.tc2_grant_use WHERE actor='${A}'`),"10");
+   }
+   if(epoch===1||(index===6&&epoch===3)){ok(await finish(actor,A,epoch));ok(await finish(ally,B,epoch+1));}
   }
-  assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='weapon_attack'`),String(limit*2));
-  ok(await life("finish",3));
+  assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='weapon_attack'`),String(limit*(index===6?3:2)+extraCount));
+  ok(await life("finish",index===6?5:3));
+  if(index===6)console.log("PASS TC2 grants signed 4+4+1 twice, then 4, replay isolation, Haste race, expiry and Surge depletion");
  }
  console.log("PASS TC2 automatic enrollment observed writer blocking, rollback 3, commit 4, GM gate, duplicate start and preserved draft");
  console.log("PASS TC2 enrollment pinned progression DDL, missing and legacy fallback, draft freeze, active denial, fresh encounter 1/2/3, replay and round reset");

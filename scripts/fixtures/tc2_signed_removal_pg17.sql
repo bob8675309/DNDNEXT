@@ -463,3 +463,58 @@ BEGIN
  IF cardinality(string_to_array(src,anchor))<>2 THEN RAISE EXCEPTION 'start anchor drift'; END IF;
  EXECUTE replace(src,anchor,anchor||' PERFORM private.tc2_start_snapshots(p_e);');
 END $auto$;
+
+-- Private synthetic grants. Attack-only, following expenditure of the normal action.
+CREATE TABLE private.tc2_grant_pool(
+ actor uuid PRIMARY KEY REFERENCES private.tc2_enrolled(actor),
+ surges integer NOT NULL CHECK(surges BETWEEN 0 AND 2),
+ haste_through bigint
+);
+CREATE TABLE private.tc2_grant_use(
+ actor uuid REFERENCES private.tc2_grant_pool(actor), epoch bigint,
+ source text CHECK(source IN ('surge','haste')), ordinal integer CHECK(ordinal BETWEEN 1 AND 4),
+ request uuid NOT NULL UNIQUE, PRIMARY KEY(actor,epoch,source,ordinal)
+);
+REVOKE ALL ON private.tc2_grant_pool,private.tc2_grant_use FROM PUBLIC,anon,authenticated;
+
+CREATE FUNCTION private.tc2_claim_extra(a uuid,t bigint,r uuid,s text,available boolean)
+RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE pool private.tc2_grant_pool%rowtype; n integer; allowance integer;
+BEGIN
+ IF available IS DISTINCT FROM false OR s IS NULL OR s NOT IN ('haste','surge')
+ THEN RAISE EXCEPTION 'TC2 unsupported additional action'; END IF;
+ SELECT * INTO pool FROM private.tc2_grant_pool WHERE actor=a FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 grant missing'; END IF;
+ SELECT count(*) INTO n FROM private.tc2_grant_use WHERE actor=a AND epoch=t AND source=s;
+ IF s='haste' THEN
+  IF pool.haste_through IS NULL OR t>pool.haste_through THEN RAISE EXCEPTION 'TC2 haste inactive'; END IF;
+  allowance:=1;
+ ELSE
+  SELECT strikes INTO STRICT allowance FROM private.tc2_enrolled WHERE actor=a;
+  IF n=0 THEN
+   UPDATE private.tc2_grant_pool SET surges=surges-1 WHERE actor=a AND surges>0;
+   IF NOT FOUND THEN RAISE EXCEPTION 'TC2 surge depleted'; END IF;
+  END IF;
+ END IF;
+ IF n>=allowance THEN RAISE EXCEPTION 'TC2 additional attack spent'; END IF;
+ INSERT INTO private.tc2_grant_use VALUES(a,t,s,n+1,r);
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_claim_extra(uuid,bigint,uuid,text,boolean) FROM PUBLIC,anon,authenticated;
+
+-- Retain the signed command's existing authorization, clock, equipment and receipt checks.
+DO $extra$
+DECLARE
+ src text:=pg_get_functiondef('public.tc2_signed_weapon_receipt_v1(uuid,uuid,uuid,bigint,uuid)'::regprocedure);
+ signature text:='public.tc2_signed_weapon_receipt_v1(';
+ intent text:='''weaponInstanceId'',p_item';
+ claim text:='PERFORM private.tc2_claim_strike(p_actor,p_epoch,p_item,p_request,available);';
+BEGIN
+ IF cardinality(string_to_array(src,signature))<>2 OR cardinality(string_to_array(src,intent))<>2
+ OR cardinality(string_to_array(src,claim))<>2 THEN RAISE EXCEPTION 'additional action source drift'; END IF;
+ src:=replace(src,signature,'public.tc2_signed_extra_attack_v1(p_source text, ');
+ src:=replace(src,intent,intent||',''additionalSource'',p_source');
+ EXECUTE replace(src,claim,'PERFORM private.tc2_claim_extra(p_actor,p_epoch,p_request,p_source,available);');
+END $extra$;
+REVOKE ALL ON FUNCTION public.tc2_signed_extra_attack_v1(text,uuid,uuid,uuid,bigint,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_signed_extra_attack_v1(text,uuid,uuid,uuid,bigint,uuid) TO authenticated;
+NOTIFY pgrst,'reload schema';

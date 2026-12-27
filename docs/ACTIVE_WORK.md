@@ -1,3 +1,9 @@
+## 2026-12-27 — Additional Attack actions
+
+Parent `5b42b44287622ed4c961f694a38cfd37f5ce360f` passed four workflows including [signed enrollment races](https://github.com/bob8675309/DNDNEXT/actions/runs/52184021617). Disposable Attack-only grants use the existing signed weapon wrapper with source-bound replay. Test Fighter 20 with two synthetic Surge charges and Haste through epoch 3. Require 4+4+1 twice then 4. Node syntax passed. Check grants marker and teardown.
+
+Experimental ordering requires spending the ordinary action first. No live grants, sheet writes, rest recovery, spell lifecycle, lethargy, nonattack options or creator wiring. Next test cancellation and rollback before connecting trusted grant sources. See [2024 classes](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes) and [spells](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions).
+
 ## 2026-12-27 — Signed Start and concurrent progression
 
 Parent `4abfd4240a4680d9bf77681d217b4cfdd1312fc9` passed four workflows including [signed enrollment](https://github.com/bob8675309/DNDNEXT/actions/runs/52168962938). Disposable opt-in Start now takes ordered share locks on existing progression rows after roster locking, then captures unplanned characters together. Preserve prior draft decisions and explicit plans. Exercise a second psql session updating a private progression copy from Fighter 11 to 20. Require observed blocking, no partial publication, then three strikes on rollback or four on commit across two rounds. Node syntax passed. Verify automatic enrollment marker and teardown.
