@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `27b4580d1be3fe9ac12281b36c8fbee06c717425` |
+| Exact source commit represented by this archive snapshot | `a62fb964a202ee886d188fdb6b7b99401ba354b9` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: validate TC2 opt-in turn timer and paused removal policy |
-| Files changed relative to main | 254 (207 non-docs; 47 docs) |
-| Last source commit | 6 files (3 non-docs; 3 authored docs) |
+| Last source commit title | research: add isolated TC2 PostgreSQL reservation and continuation candidate |
+| Files changed relative to main | 258 (210 non-docs; 48 docs) |
+| Last source commit | 7 files (3 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,12 +17,13 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-tc2-paused-reservation-policy.yml`
+- `.github/workflows/validate-tc2-disposable-reservation.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/TC2_DISPOSABLE_RESERVATION_CANDIDATE_2026-12-26.md`
 - `docs/research/TC2_TURN_TIMER_AND_REMOVAL_POLICY_2026-12-26.md`
-- `scripts/fixtures/tc2_turn_timer_policy.mjs`
-- `scripts/validate_tc2_turn_timer_policy.mjs`
+- `scripts/fixtures/tc2_reservation_candidate.sql`
+- `scripts/fixtures/test_tc2_reservation.py`
 
 ## Research-branch change inventory versus main
 
@@ -36,6 +37,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-c33-reconciliation-baselines.yml`
 - `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
+- `.github/workflows/validate-tc2-disposable-reservation.yml`
 - `.github/workflows/validate-tc2-paused-reservation-policy.yml`
 - `components/C33CombinedPlayerProfileCandidate.js`
 - `components/C33CombinedScopedNpc.jsx`
@@ -75,8 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
 - `docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md`
-- `docs/research/C33_CHECKED_IN_G2_2026-12-13.md`
-- … 204 more
+- … 208 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
