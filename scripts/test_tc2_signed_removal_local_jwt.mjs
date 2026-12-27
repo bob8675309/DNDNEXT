@@ -126,9 +126,9 @@ for(const [i,seconds] of [90,null,90].entries()){
 }
 console.log("PASS TC2 successor fresh budgets on resume, same-turn Dodge retained, disabled and takeover clocks stopped");
 
-{
+for(const [base,plan] of [[830000,null],[862000,"extra"],[863000,"multi"]]){
 const mover=actor,reactor=ally;
-const E=id(830001),A=id(830002),B=id(830003),C=id(830004),D=id(830005),I=id(830006),F=id(830007);
+const [E,A,B,C,D,I,F,G]=Array.from({length:8},(_,i)=>id(base+1+i));
 // Final scratch case fixes one d20 to exercise the lethal branch deterministically.
 db(`DO $roll$
 DECLARE src text:=pg_get_functiondef('private.encounter_resolve_attack_roll_v1(uuid,uuid,boolean)'::regprocedure);
@@ -142,7 +142,7 @@ db(` INSERT INTO public.characters(id,name,kind) VALUES('${C}','Timer mover','np
  INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
  INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,is_hidden,controller_user_id,initiative,q,r,team)
  VALUES('${A}','${E}','${C}','Timer mover',1,100,10,false,'${mover.uid}',20,0,0,'players'),
- ('${B}','${E}','${D}','Timer reactor',20,20,10,false,'${reactor.uid}',10,1,0,'enemy');
+ ('${B}','${E}','${D}','Timer reactor',100,100,10,false,'${reactor.uid}',10,1,0,'enemy');
  INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
  INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
  VALUES('${I}','test-blade','Fixture Blade','Melee Weapon','npc','${D}',true,'{}','weapon_1'),
@@ -157,6 +157,30 @@ const hp=()=>db(`SELECT current_hp FROM public.encounter_participants WHERE id='
 const count=()=>db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='opportunity_attack'`);
 
 ok(await life("start",null,90));
+const first=randomUUID(),pending=randomUUID();
+const strike=(epoch,request,item=plan==="multi"?G:F)=>mover.who.rpc("tc2_signed_weapon_receipt_v1",
+ {p_actor:A,p_target:B,p_item:item,p_request:request,p_epoch:epoch});
+const checkClosed=async()=>{
+ const before=db(`SELECT current_hp,action_available FROM public.encounter_participants WHERE id='${B}'`);
+ for(const epoch of [1,2]){
+  const denied=await strike(epoch,pending);
+  fail(denied,/TC2 clock held, expired, or stale|P13_REQUEST_REJECTED|Defeated participants cannot attack/);
+ }
+ assert.equal(db(`SELECT current_hp,action_available FROM public.encounter_participants WHERE id='${B}'`),before);
+ assert.equal(db(`SELECT count(*) FROM private.tc2_strike WHERE actor='${A}' AND epoch=1 AND request='${first}'`),"1");
+ assert.equal(db(`SELECT count(*) FROM private.tc2_strike WHERE actor='${A}'`),"1");
+ assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='weapon_attack'`),"1");
+ for(const table of ["private.p13_guarded_commands","public.encounter_command_requests"])
+  assert.equal(db(`SELECT count(*) FROM ${table} WHERE request_id='${pending}'`),"0");
+};
+if(plan){
+ db(`INSERT INTO public.character_sheets(character_id,sheet) VALUES('${C}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}');
+ INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
+ VALUES('${G}','test-blade','Fixture Blade','Melee Weapon','npc','${C}',true,'{}','weapon_2');
+ INSERT INTO private.tc2_attack_plan VALUES('${A}',2,${plan==="multi"?`ARRAY['${F}','${G}']::uuid[]`:"NULL"});`);
+ assert.equal(ok(await strike(1,first,F)).requestId,first);
+ assert.equal(state().acted,true);
+}
 const opened=ok(await move(1)),req=randomUUID();
 const result=ok(await attack(reactor,opened.reactionWindowId,1,req));
 assert.equal(result.attack.hit,true);assert.equal(hp(),"0");assert.equal(count(),"1");
@@ -169,6 +193,7 @@ fail(await finish(gm,A,1,"timeout"),/stale or inactive/);
 fail(await reactor.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:"resume",p_epoch:2,p_seconds:null}),/GM required/);
 const tick=epoch=>db(`SELECT private.tc2_defeat_tick('${E}',${epoch})`);
 assert.equal(tick(2),"f");
+if(plan)await checkClosed();
 fail(await reactor.who.rpc("tc2_hold_defeat_v1",{p_e:E,p_epoch:2}),/GM required/);
 assert.equal(db(`SELECT has_function_privilege('authenticated','private.tc2_defeat_tick(uuid,bigint)','EXECUTE')`),"f");
 await new Promise(resolve=>setTimeout(resolve,3100));
@@ -187,6 +212,12 @@ assert.equal(tick(1),"f");assert.equal(tick(2),"t");assert.equal(tick(2),"f");
 assert.ok(state().deadline);assert.equal(db(`SELECT active_participant_id FROM public.encounters WHERE id='${E}'`),B);
 assert.equal(db(`SELECT reaction_available AND action_available AND bonus_action_available FROM public.encounter_participants WHERE id='${B}'`),"t");
 assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='fixture_defeat_hold'`),"1");
+if(plan){
+ await checkClosed();
+ assert.equal(state().acted,false);
+ assert.equal(count(),"1");
+ console.log("PASS TC2 lethal",plan,"remaining strike rejected during delay and after handoff for old and successor epochs");
+}
 ok(await life("finish",2));
 console.log("PASS TC2 defeat committed once, three-second worker advance, reserved mover, no strike, successor initialized");
 }
