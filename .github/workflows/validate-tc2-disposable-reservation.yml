@@ -7,6 +7,14 @@ on:
       - '.github/workflows/validate-tc2-disposable-reservation.yml'
       - 'scripts/fixtures/tc2_reservation_candidate.sql'
       - 'scripts/fixtures/test_tc2_reservation.py'
+      - 'scripts/fixtures/tc2_bridge_stub.sql'
+      - 'scripts/fixtures/tc2_bridge_candidate.sql'
+      - 'scripts/fixtures/test_tc2_bridge.py'
+      - 'sql/20260727_12_tactical_spell_foundation.sql'
+      - 'sql/20260802_03_character_sheet_spell_resources.sql'
+      - 'sql/20260802_04_tactical_character_resource_bridge_core.sql'
+      - 'sql/20260802_05_tactical_character_resource_bridge_profile.sql'
+      - 'scripts/validate_tactical_character_resource_bridge.mjs'
       - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
       - 'scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql'
       - 'scripts/fixtures/tc1_admission_candidate.sql'
@@ -22,6 +30,14 @@ on:
       - '.github/workflows/validate-tc2-disposable-reservation.yml'
       - 'scripts/fixtures/tc2_reservation_candidate.sql'
       - 'scripts/fixtures/test_tc2_reservation.py'
+      - 'scripts/fixtures/tc2_bridge_stub.sql'
+      - 'scripts/fixtures/tc2_bridge_candidate.sql'
+      - 'scripts/fixtures/test_tc2_bridge.py'
+      - 'sql/20260727_12_tactical_spell_foundation.sql'
+      - 'sql/20260802_03_character_sheet_spell_resources.sql'
+      - 'sql/20260802_04_tactical_character_resource_bridge_core.sql'
+      - 'sql/20260802_05_tactical_character_resource_bridge_profile.sql'
+      - 'scripts/validate_tactical_character_resource_bridge.mjs'
       - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
       - 'scripts/fixtures/p1_3_live_admin_stub_schema_pg16.sql'
       - 'scripts/fixtures/tc1_admission_candidate.sql'
@@ -85,3 +101,25 @@ jobs:
           dropdb p13_tc2_reservation_sandbox
           test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_database WHERE datname='p13_tc2_reservation_sandbox'")" = 0
           echo 'PASS TC2 scratch database removed'
+      - name: Verify fresh bridge database and roles
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_database WHERE datname='p13_tc2_bridge_sandbox'")" = 0
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')")" = 0
+          createdb p13_tc2_bridge_sandbox
+          echo 'TC2_BRIDGE_DB_CREATED=yes' >> "$GITHUB_ENV"
+      - name: Execute original migrations and isolated bridge candidate
+        env:
+          PGDATABASE: p13_tc2_bridge_sandbox
+        run: python3 -B scripts/fixtures/test_tc2_bridge.py
+      - name: Verify bridge scratch database and role removal
+        if: always() && env.TC2_BRIDGE_DB_CREATED == 'yes'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dropdb p13_tc2_bridge_sandbox
+          psql -X -d postgres -v ON_ERROR_STOP=1 -c 'DROP ROLE IF EXISTS anon, authenticated, service_role'
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_database WHERE datname='p13_tc2_bridge_sandbox'")" = 0
+          test "$(psql -X -d postgres -qAtc "SELECT count(*) FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role')")" = 0
+          echo 'PASS TC2 bridge scratch database and roles removed'

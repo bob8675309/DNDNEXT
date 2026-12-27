@@ -18,3 +18,7 @@ Local Python 3.12 compile, incorrect-environment refusal, YAML path/matrix/permi
 
 ## Next gate
 Inspect both PG job logs, actual row and blocking checks and teardown. Fix disposable-only defects on the same branch if required. After successful matrix, extend acceptance to actual resource bridge writer/lock graph and signed GM/eligible delegate control, coordinated End Turn and timer transition, durable configuration, reaction and pause holds, audit and requests. No production or merge authorization implied.
+
+## Exact-head matrix receipt — 2026-12-26 Central
+
+Commit `a62fb964a202ee886d188fdb6b7b99401ba354b9`: actual [PG16](https://github.com/bob8675309/DNDNEXT/actions/runs/52029140722/job/160871092144) and [PG17](https://github.com/bob8675309/DNDNEXT/actions/runs/52029140722/job/160871092554) logs passed all listed acceptance groups, three actual blocking cases, and scratch DB removal. All other applicable workflows passed, including signed Profile/Story cleanup. This proves the bounded synthetic candidate only. [Next source-backed bridge candidate](TC2_SOURCE_BACKED_RESOURCE_BRIDGE_2026-12-26.md) retains the original fixture.
