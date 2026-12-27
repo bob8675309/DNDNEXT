@@ -1,0 +1,77 @@
+// After the joined source-backed reaction suite. Genuine local JWTs only.
+import assert from "node:assert/strict";
+import {randomUUID,createHash} from "node:crypto";
+import {readFileSync} from "node:fs";
+import {spawnSync} from "node:child_process";
+import {createClient} from "@supabase/supabase-js";
+const e=process.env;
+for(const [k,v] of Object.entries({GITHUB_ACTIONS:"true",CI:"true",DNDNEXT_P13_LOCAL_CI_CONFIRM:"P13_DISPOSABLE_REAL_GOTRUE_ONLY",PGHOST:"127.0.0.1",PGPORT:"54322",PGDATABASE:"postgres"}))assert.equal(e[k],v);
+assert.match(e.DNDNEXT_P13_LOCAL_URL||"",/^http:\/\/127\.0\.0\.1:54321\/?$/);assert.ok(e.DNDNEXT_P13_LOCAL_ANON_KEY);
+for(const key of ["PGSERVICE","PGSERVICEFILE","PGHOSTADDR","PGOPTIONS"])assert.ok(!e[key]);
+function psql(args){const p=spawnSync("psql",["-X","-qAt","-v","ON_ERROR_STOP=1",...args],{encoding:"utf8",timeout:20000,env:{...e,PGUSER:"postgres"}});if(p.status!==0)throw Error("Disposable SQL: "+p.stderr);return p.stdout.trim()}
+const db=sql=>psql(["-c",sql]);
+const fragment=(file,sha,name)=>{
+ const b=readFileSync("scripts/fixtures/"+file+".sql");
+ assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha);
+ const src=b.toString(),i=src.indexOf("CREATE FUNCTION private."+name+"("),j=src.indexOf("END $$;",i);
+ assert.ok(i>=0&&j>i);return src.slice(i,j+7);
+};
+psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
+ "-c",fragment("tc2_bridge_clock_candidate","f9555b68c5c7a087ccb7446ea4a509c49a22fb97","tc2_bridge_clock_remove"),
+ "-f","scripts/fixtures/tc2_signed_removal_pg17.sql"]);
+const id=n=>"00000000-0000-0000-0000-"+String(n).padStart(12,"0");
+const E=id(810000),A=id(810001),B=id(810002),C=id(810003),D=id(810004);
+const accounts=[];
+for(let i=0;i<4;i++){
+ const who=createClient(e.DNDNEXT_P13_LOCAL_URL,e.DNDNEXT_P13_LOCAL_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ const email="tc2-removal-"+randomUUID()+"@example.invalid",password="Temp-"+randomUUID()+"-X9!";
+ assert.ifError((await who.auth.signUp({email,password})).error);assert.ifError((await who.auth.signInWithPassword({email,password})).error);
+ const u=await who.auth.getUser(),claims=await who.auth.getClaims();assert.ifError(u.error);assert.ifError(claims.error);
+ assert.equal(u.data.user.id,claims.data.claims.sub);assert.equal(claims.data.claims.role,"authenticated");accounts.push({who,uid:u.data.user.id});
+}
+const [gm,actor,ally,outsider]=accounts;
+assert.equal(new Set(accounts.map(a=>a.uid)).size,4);
+const ok=r=>{assert.ifError(r.error);return r.data},fail=(r,p)=>{assert.ok(r.error);assert.match(r.error.message,p)};
+const life=(op,epoch=null,seconds=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:seconds});
+const finish=(who,p,epoch,reason="manual")=>who.who.rpc("tc2_finish_turn_research_v1",{p_actor:p,p_epoch:epoch,p_reason:reason,p_request:randomUUID()});
+
+db(`INSERT INTO public.p13_auth_admins VALUES('${gm.uid}');
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');`);
+for(const [i,p] of [A,B,C,D].entries()){
+ const c=id(810011+i);
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${c}','Roster ${i}','npc');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${p}','${E}','${c}','Roster ${i}',20,20,false,'${i?ally.uid:actor.uid}',${20-i},${i},0,'${i?"enemy":"players"}');`);
+}
+const remove=(who,p,epoch)=>who.who.rpc("tc2_signed_remove_v1",{p_e:E,p_p:p,p_epoch:epoch});
+const timer=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+const reserved=i=>db(`SELECT private.tc2_reserved('${id(810011+i)}',NULL)`);
+const active=()=>db(`SELECT active_participant_id FROM public.encounters WHERE id='${E}'`);
+ok(await life("start",null,90));
+fail(await remove(gm,B,1),/paused/);
+const opened=ok(await actor.who.rpc("tc2_clock_move_research_v1",{p_actor:A,p_epoch:1,p_path:[{q:-1,r:0}],p_request:randomUUID()}));
+assert.ok(opened.reactionRequired);ok(await life("pause",1));
+fail(await remove(gm,B,1),/reaction pending/);
+ok(await life("resume",1));
+ok(await ally.who.rpc("tc2_clock_pass_research_v1",{p_window:opened.reactionWindowId,p_epoch:1,p_request:randomUUID()}));
+ok(await actor.who.rpc("tc2_clock_core_research_v1",{p_actor:A,p_epoch:1,p_action:"dodge",p_request:randomUUID()}));
+ok(await life("pause",1));const held=timer();assert.equal(held.acted,true);assert.ok(held.held_remaining_ms>0);
+fail(await remove(actor,B,1),/GM required/);fail(await remove(outsider,B,1),/GM required/);
+fail(await remove(gm,B,2),/stale removal/);fail(await remove(gm,id(800002),1),/participant missing/);
+const race=await Promise.all([remove(gm,B,1),remove(gm,B,1)]);
+assert.equal(race.filter(r=>!r.error).length,1);fail(race.find(r=>r.error),/participant missing/);
+assert.deepEqual(timer(),held);assert.equal(reserved(1),"f");assert.equal(reserved(0),"t");
+console.log("PASS TC2 removal signed authority, real pending reaction, stale and foreign denial, competing removals preserve active receipt and clock");
+db(`UPDATE public.encounter_participants SET is_defeated=true WHERE id='${C}'`);
+ok(await life("resume",1));ok(await finish(actor,A,1));assert.equal(active(),D);
+assert.equal(reserved(2),"t");
+ok(await life("pause",2));ok(await remove(gm,D,2));
+assert.equal(timer().epoch,3);assert.equal(timer().held_remaining_ms,90000);assert.equal(timer().acted,false);
+assert.equal(db(`SELECT tc2_next_id FROM public.encounters WHERE id='${E}'`),A);
+fail(await life("resume",2),/stale lifecycle/);
+ok(await remove(gm,A,3));assert.equal(timer().epoch,4);assert.equal(timer().held_remaining_ms,null);
+fail(await life("resume",4),/GM resolution required/);
+assert.equal(db(`SELECT count(*) FROM private.tc2_removal_audit WHERE encounter_id='${E}' AND gm='${gm.uid}'`),"3");
+assert.equal(reserved(2),"t");ok(await life("finish",4));assert.equal(reserved(2),"f");
+console.log("PASS TC2 removal skipped removed and defeated actors, current and deferred removal, audited no-eligible resolution and release");

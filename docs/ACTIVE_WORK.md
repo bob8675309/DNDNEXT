@@ -1,3 +1,9 @@
+## 2026-12-27 Central — signed paused removal and initiative
+
+Healing Word parent `e42dd9d2231ddece8c5240975a06892c9dde009c` passed all four workflows. [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/52124499551/job/161176786632) verified both spell orders, concurrent replay, resource mirror, timeout, Dodge and teardown.
+
+Disposable PG17 suite adds authenticated GM removal with audit, pending reaction and stale epoch checks. Reuses pinned private removal helpers. Both original End Turn selection queries only excluded defeated actors. A scratch copy excludes removed actors in both queries and preserves the archived original. Test competing removals, current and deferred removal, skipped defeated and removed actors, selective release and no eligible successor. Node syntax passed. Check signed CI and teardown before acceptance. Still open are lethal reaction handling, removal checks for targeting and movement, full successor turn initialization and production integration. No hosted changes.
+
 ## 2026-12-27 Central — TC2 signed Healing Word bonus-action receipt candidate
 
 Exact parent `6a0c089f60156255fe39e682f3dd737549a21511`: [canonical](https://github.com/bob8675309/DNDNEXT/actions/runs/52065586305), [tactical](https://github.com/bob8675309/DNDNEXT/actions/runs/52065586413), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/52065586331), [signed PG17](https://github.com/bob8675309/DNDNEXT/actions/runs/52065586488) all SUCCESS. Actual job 160988320130 logs verify real Move hold through GM pause/resume, foreign/hidden/stale/unauthorized denial, concurrent reaction one receipt, preserved clock, reactor streak unchanged, mover second missed turn, stale replay/revocation and disposable teardown. Lethal mover path and all-writer cutover still open.
