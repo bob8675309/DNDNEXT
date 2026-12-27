@@ -343,8 +343,8 @@ for(const multi of [false,true]){
  SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}';
  SELECT version FROM public.encounters WHERE id='${E}'`);
  const before=snapshot();
- db(`CREATE FUNCTION private.tc2_abort_log() RETURNS trigger LANGUAGE plpgsql AS $
- BEGIN RAISE EXCEPTION 'TC2 injected log failure'; END $;
+ db(`CREATE FUNCTION private.tc2_abort_log() RETURNS trigger LANGUAGE plpgsql AS $fault$
+ BEGIN RAISE EXCEPTION 'TC2 injected log failure'; END $fault$;
  CREATE TRIGGER tc2_abort_log AFTER INSERT ON public.encounter_combat_log FOR EACH ROW
  WHEN (NEW.event_type='weapon_attack' AND NEW.encounter_id='${E}') EXECUTE FUNCTION private.tc2_abort_log();`);
  try{
