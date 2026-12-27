@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9500348cac9df29c156abb313258de1ae9343cbd` |
+| Exact source commit represented by this archive snapshot | `c748eaa832051a5b6d3191db2b90201de4f551c0` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: preserve TC2 hidden movement viewer projection and signed replay tests |
-| Files changed relative to main | 269 (218 non-docs; 51 docs) |
-| Last source commit | 5 files (2 non-docs; 3 authored docs) |
+| Last source commit title | research: compose signed clock state with source-backed resource lifecycle |
+| Files changed relative to main | 271 (219 non-docs; 52 docs) |
+| Last source commit | 7 files (3 non-docs; 4 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,11 +17,13 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-tc2-disposable-reservation.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `docs/research/TC2_BRIDGE_CLOCK_LIFECYCLE_2026-12-26.md`
 - `docs/research/TC2_SIGNED_TURN_CLOCK_2026-12-26.md`
-- `scripts/fixtures/tc2_turn_clock_signed_pg17.sql`
-- `scripts/test_tc2_turn_clock_local_jwt.mjs`
+- `scripts/fixtures/tc2_bridge_clock_candidate.sql`
+- `scripts/fixtures/test_tc2_bridge.py`
 
 ## Research-branch change inventory versus main
 
@@ -75,7 +77,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 219 more
+- … 221 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
