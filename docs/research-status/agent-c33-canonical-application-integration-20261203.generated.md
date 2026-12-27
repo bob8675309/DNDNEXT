@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `e42dd9d2231ddece8c5240975a06892c9dde009c` |
+| Exact source commit represented by this archive snapshot | `a9d92cc12cc5ea0eac376174eab09f2585ac3b9a` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | research: compose original Healing Word bonus receipt with signed turn clock |
-| Files changed relative to main | 284 (228 non-docs; 56 docs) |
-| Last source commit | 7 files (3 non-docs; 4 authored docs) |
+| Last source commit title | Test audited GM removal, reservations and turn selection in signed combat suite |
+| Files changed relative to main | 286 (230 non-docs; 56 docs) |
+| Last source commit | 5 files (3 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -20,10 +20,8 @@ The latest source commit includes authored documentation. Verify correctness and
 - `.github/workflows/validate-p1-3-legacy-real-auth.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `docs/research/TC2_SIGNED_BONUS_RECEIPT_2026-12-27.md`
-- `docs/research/TC2_SIGNED_REACTION_RECEIPT_2026-12-26.md`
-- `scripts/fixtures/tc2_signed_bonus_receipt_pg17.sql`
-- `scripts/test_tc2_signed_bonus_receipt_local_jwt.mjs`
+- `scripts/fixtures/tc2_signed_removal_pg17.sql`
+- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -77,7 +75,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 234 more
+- … 236 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
