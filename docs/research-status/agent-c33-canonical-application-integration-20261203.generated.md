@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `790ed1f515df46004ac52f8b2475f94654e7c310` |
+| Exact source commit represented by this archive snapshot | `6e12342ddac9edce65f35bf92b2f056b1eebd68f` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Exercise delayed automatic continuation after mover defeat in disposable combat tests |
-| Files changed relative to main | 289 (233 non-docs; 56 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit title | Test recovery and attack budgets with delayed combat transition safeguards |
+| Files changed relative to main | 291 (235 non-docs; 56 docs) |
+| Last source commit | 6 files (4 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,10 +17,12 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
+- `.github/workflows/validate-tactical-spell-preservation.yml`
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/fixtures/tc2_signed_removal_pg17.sql`
+- `scripts/lib/turnRecoveryShadow.mjs`
 - `scripts/test_tc2_signed_removal_local_jwt.mjs`
+- `scripts/validate_turn_recovery.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -74,7 +76,7 @@ The latest source commit includes authored documentation. Verify correctness and
 - `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
-- … 239 more
+- … 241 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
