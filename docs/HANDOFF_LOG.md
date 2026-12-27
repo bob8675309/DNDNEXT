@@ -2087,3 +2087,10 @@ Parent `44461d0941dc8fb7061a235e49e6b133e9314aeb` all four workflows PASS; [PG16
 
 **Next bounded task:** verify signed P1.3/TC2 logs and teardown, then meaningful-action receipt and freeze integration with real resource/progression writer boundaries. No release on partial evidence.
 
+
+
+## 2026-12-26 Central — TC2 signed clock and participation candidate
+
+Exact parent `1f82f70dea9391b957cd09de2e44878b6f03d640`: [canonical](https://github.com/bob8675309/DNDNEXT/actions/runs/52032854490), [tactical](https://github.com/bob8675309/DNDNEXT/actions/runs/52032854510), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/52032855254), [signed P1.3](https://github.com/bob8675309/DNDNEXT/actions/runs/52032854482), all SUCCESS. Signed job 160883234555 logs verified prior PASS 75, 140–159, TC2 default-off/direct-control/concurrent End Turn/exact effects, GM-only timeout/reaction hold/replay/stale/streak/two misses/audited scoped delegation, and disposable P1.3 project teardown. No production acceptance implied.
+
+New [clock dossier](research/TC2_SIGNED_TURN_CLOCK_2026-12-26.md): disposable local signed fixture composes original core action, Move, reaction Pass and prior TC2 End Turn. Persisted milliseconds during nested pause/reaction, accepted core and positive committed movement receipts only, epoch-bound typed replay. GM pause is a reduced fixture status transition, not lifecycle/resource parity. No spell/weapon/all-writer cutover, scheduler, live SQL, main merge or map/deployment changes. Node syntax verified; SQL and JWT behavior pending exact-head CI. Next: read signed logs and teardown; repair any failure; then close resource/lifecycle and writer graph gaps.

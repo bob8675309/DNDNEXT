@@ -6,11 +6,15 @@ on:
     paths:
       - 'scripts/fixtures/tc2_turn_authority_signed_pg17.sql'
       - 'scripts/test_tc2_turn_authority_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_turn_clock_signed_pg17.sql'
+      - 'scripts/test_tc2_turn_clock_local_jwt.mjs'
       - '.github/workflows/validate-p1-3-legacy-real-auth.yml'
   pull_request:
     paths:
       - 'scripts/fixtures/tc2_turn_authority_signed_pg17.sql'
       - 'scripts/test_tc2_turn_authority_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_turn_clock_signed_pg17.sql'
+      - 'scripts/test_tc2_turn_clock_local_jwt.mjs'
       - 'scripts/validate_p1_3_reaction_composition.mjs'
       - 'docs/research/SPELL_REACTION_AUTHORITY_COMPOSITION_2026-12-26.md'
       - '.github/workflows/validate-p1-3-legacy-real-auth.yml'
@@ -137,6 +141,9 @@ jobs:
           node --check scripts/test_tc2_turn_authority_local_jwt.mjs
           psql -X -v ON_ERROR_STOP=1 -c "SET tc2.signed_disposable='yes'" -f scripts/fixtures/tc2_turn_authority_signed_pg17.sql
           node scripts/test_tc2_turn_authority_local_jwt.mjs
+          node --check scripts/test_tc2_turn_clock_local_jwt.mjs
+          psql -X -v ON_ERROR_STOP=1 -c "SET tc2.signed_disposable='yes'" -f scripts/fixtures/tc2_turn_clock_signed_pg17.sql
+          node scripts/test_tc2_turn_clock_local_jwt.mjs
       - name: Destroy disposable services and discard test users
         if: always()
         run: |

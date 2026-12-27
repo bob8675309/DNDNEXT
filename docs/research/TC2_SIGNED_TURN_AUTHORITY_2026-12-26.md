@@ -15,3 +15,10 @@ Reuse P1.2 typed intent and current-authorized replay contract, P1.3 historical 
 
 ## Next gate
 Inspect exact-head signed runner actual results including original case markers, new TC2 markers and disposable service teardown; local JS/YAML checks passed but SQL and signed execution not yet verified. Fix only bounded fixture if needed. Then integrate authoritative meaningful-action receipts and pause/reaction freeze with the complete resource/progression writer graph and current signed delegation rules. No production SQL, scheduler, merge, deployment, map or gameplay activation.
+
+
+## Exact-head acceptance receipt
+
+Exact parent `1f82f70dea9391b957cd09de2e44878b6f03d640`: [canonical](https://github.com/bob8675309/DNDNEXT/actions/runs/52032854490), [tactical](https://github.com/bob8675309/DNDNEXT/actions/runs/52032854510), [handoff](https://github.com/bob8675309/DNDNEXT/actions/runs/52032855254), [signed P1.3](https://github.com/bob8675309/DNDNEXT/actions/runs/52032854482), all SUCCESS. Signed job 160883234555 logs verified prior PASS 75, 140–159, TC2 default-off/direct-control/concurrent End Turn/exact effects, GM-only timeout/reaction hold/replay/stale/streak/two misses/audited scoped delegation, and disposable P1.3 project teardown. No production acceptance implied.
+
+Next: [signed clock composition](TC2_SIGNED_TURN_CLOCK_2026-12-26.md).
