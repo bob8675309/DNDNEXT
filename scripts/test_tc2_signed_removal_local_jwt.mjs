@@ -184,3 +184,40 @@ assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounte
 ok(await life("finish",2));
 console.log("PASS TC2 defeat committed once, three-second worker advance, reserved mover, no strike, successor initialized");
 }
+
+{
+ const E=id(840000),A=id(840001),B=id(840002),C=id(840003),D=id(840004);
+ db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');`);
+ for(const [i,p] of [A,B,C,D].entries()){
+  db(`INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+  VALUES('${p}','${E}','${id(810011+i)}','Save ${i}',20,20,false,'${i?ally.uid:actor.uid}',${20-i},${i},0,'players');`);
+ }
+ const life=(op,epoch=null,seconds=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:seconds});
+ const policy=(who,revision)=>who.who.rpc("tc2_recovery_policy_v1",{p_actor:B,p_revision:revision,p_choice:"death-saves",p_reason:"Promoted during encounter"});
+ const end=(epoch,req)=>actor.who.rpc("tc2_finish_turn_research_v1",{p_actor:A,p_epoch:epoch,p_reason:"manual",p_request:req});
+ const row=p=>JSON.parse(db(`SELECT to_jsonb(r) FROM private.tc2_recovery r WHERE participant='${p}'`));
+ ok(await life("start",null,90));
+ db(`INSERT INTO private.tc2_recovery(participant,baseline) VALUES('${B}','defeated'),('${C}','death-saves'),('${D}','death-saves');
+ UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE encounter_id='${E}' AND id<>'${A}';
+ INSERT INTO private.tc2_misses_research(participant_id,misses) VALUES('${B}',1);`);
+ fail(await policy(ally,0),/GM required/);
+ const edits=await Promise.all([policy(gm,0),policy(gm,0)]);
+ assert.equal(edits.filter(x=>!x.error).length,1);fail(edits.find(x=>x.error),/policy unavailable/);
+ assert.equal(db(`SELECT count(*) FROM private.tc2_policy_history WHERE participant='${B}' AND gm='${gm.uid}'`),"1");
+ const req=randomUUID();const pair=await Promise.all([end(1,req),end(1,req)]);
+ assert.deepEqual(ok(pair[0]),ok(pair[1]));
+ assert.equal(row(B).successes,1);assert.equal(row(C).failures,2);assert.equal(row(D).failures,1);
+ fail(await end(1,randomUUID()),/stale or inactive/);
+ ok(await end(2,randomUUID()));assert.equal(row(C).outcome,"dead");assert.equal(row(B).successes,2);
+ ok(await end(3,randomUUID()));assert.equal(row(B).outcome,"stable");assert.equal(row(B).successes,0);
+ assert.equal(row(D).failures,0);
+ assert.equal(db(`SELECT count(*) FROM private.tc2_recovery_events WHERE participant IN ('${B}','${C}','${D}')`),"8");
+ assert.equal(db(`SELECT misses FROM private.tc2_misses_research WHERE participant_id='${B}'`),"1");
+ assert.equal(db(`SELECT active_participant_id FROM public.encounters WHERE id='${E}'`),D);
+ assert.equal(db(`SELECT current_hp=1 AND NOT is_defeated AND action_available FROM public.encounter_participants WHERE id='${D}'`),"t");
+ assert.equal(db(`SELECT deadline IS NOT NULL AND NOT acted FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"t");
+ fail(await policy(gm,1),/policy unavailable/);
+ ok(await life("finish",4));
+ console.log("PASS TC2 saves signed GM revision race, duplicate End Turn, eight rolls, stable/dead/natural 20 recovery, no strike");
+}

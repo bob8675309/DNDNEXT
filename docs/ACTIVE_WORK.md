@@ -1,3 +1,9 @@
+## 2026-12-27 — Signed recovery scan
+
+Parent `782f96d784276fd863cf7b1b61338c82f8504161` passed all three workflows. Disposable signed roster End Turn now visits explicitly enrolled zero-HP actors in initiative order before selecting the next conscious actor. Private counters, one event per actor and outgoing epoch, revision-checked GM policy with reason and identity. Fixed faces for three test IDs only. Controlled outcomes include stability, death and recovery to one HP. Local Node syntax checked. Inspect signed CI and teardown.
+
+Enrollment and classification remain synthetic. No general turn-start or death-save modifier processing, normal healing synchronization, post-stability damage, all-down parties, scheduled defeat-path scan or browser support. Natural 20 with active timed effects requires review. Unresolved summon and boss policies reject the transition. No hosted changes.
+
 ## 2026-12-27 — Owner-approved zero-HP defaults
 
 Players, player-controlled companions and named or important NPCs get death saves. Ordinary hostile creatures are defeated immediately. Bosses and legendary creatures are DM-configurable. Summons follow their summoning rules. Allow individual DM overrides and mid-combat designation of important NPCs.

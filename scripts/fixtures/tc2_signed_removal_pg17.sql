@@ -182,3 +182,90 @@ END $$;
 REVOKE ALL ON FUNCTION public.tc2_hold_defeat_v1(uuid,bigint) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_hold_defeat_v1(uuid,bigint) TO authenticated;
 NOTIFY pgrst,'reload schema';
+
+-- Disposable, explicitly enrolled recovery fixtures only.
+CREATE TABLE private.tc2_recovery(
+ participant uuid PRIMARY KEY, baseline text NOT NULL CHECK(baseline IN ('death-saves','defeated','dm-review','summoning-rules')),
+ decision text CHECK(decision IN ('death-saves','defeated')), revision integer NOT NULL DEFAULT 0,
+ successes integer NOT NULL DEFAULT 0 CHECK(successes BETWEEN 0 AND 2),
+ failures integer NOT NULL DEFAULT 0 CHECK(failures BETWEEN 0 AND 2),
+ outcome text CHECK(outcome IN ('stable','dead')));
+CREATE TABLE private.tc2_recovery_events(
+ participant uuid, epoch bigint, face integer CHECK(face BETWEEN 1 AND 20), outcome text,
+ PRIMARY KEY(participant,epoch));
+CREATE TABLE private.tc2_policy_history(
+ participant uuid, revision integer, gm uuid NOT NULL, prior text, decision text, reason text, changed_at timestamptz DEFAULT clock_timestamp(),
+ PRIMARY KEY(participant,revision));
+REVOKE ALL ON private.tc2_recovery,private.tc2_recovery_events,private.tc2_policy_history FROM PUBLIC,anon,authenticated;
+
+CREATE FUNCTION public.tc2_recovery_policy_v1(p_actor uuid,p_revision integer,p_choice text,p_reason text)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE e uuid; r private.tc2_recovery%rowtype;
+BEGIN
+ IF auth.uid() IS NULL OR auth.role() IS DISTINCT FROM 'authenticated' OR public.is_admin(auth.uid()) IS NOT TRUE
+ THEN RAISE EXCEPTION 'TC2 GM required'; END IF;
+ IF p_choice IS NULL OR p_choice NOT IN ('death-saves','defeated','default') OR coalesce(length(trim(p_reason)),0) NOT BETWEEN 1 AND 240
+ THEN RAISE EXCEPTION 'TC2 invalid policy'; END IF;
+ SELECT encounter_id INTO e FROM public.encounter_participants WHERE id=p_actor;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ SELECT x.* INTO r FROM private.tc2_recovery x JOIN public.encounter_participants p ON p.id=x.participant
+ JOIN public.encounters a ON a.id=p.encounter_id JOIN private.tc2_signed_bridge_scope s ON s.encounter_id=a.id
+ WHERE a.id=e AND a.status IN ('active','paused') AND p.id=p_actor AND NOT p.tc2_removed FOR UPDATE OF x;
+ IF NOT FOUND OR r.revision IS DISTINCT FROM p_revision OR r.outcome IS NOT NULL THEN RAISE EXCEPTION 'TC2 policy unavailable'; END IF;
+ INSERT INTO private.tc2_policy_history(participant,revision,gm,prior,decision,reason)
+ VALUES(p_actor,r.revision+1,auth.uid(),r.decision,nullif(p_choice,'default'),trim(p_reason));
+ UPDATE private.tc2_recovery SET revision=revision+1,decision=nullif(p_choice,'default') WHERE participant=p_actor;
+ RETURN r.revision+1;
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_recovery_policy_v1(uuid,integer,text,text) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_recovery_policy_v1(uuid,integer,text,text) TO authenticated;
+
+-- Only the database supplies faces. Fixed faces for dedicated synthetic IDs.
+CREATE FUNCTION private.tc2_save_face(p uuid,n bigint) RETURNS integer LANGUAGE sql VOLATILE AS $$
+ SELECT CASE p
+ WHEN '00000000-0000-0000-0000-000000840002'::uuid THEN 10
+ WHEN '00000000-0000-0000-0000-000000840003'::uuid THEN CASE WHEN n=1 THEN 1 ELSE 9 END
+ WHEN '00000000-0000-0000-0000-000000840004'::uuid THEN CASE WHEN n=3 THEN 20 ELSE 8 END
+ ELSE floor(random()*20)::integer+1 END
+$$;
+
+CREATE FUNCTION private.tc2_scan_saves(e uuid,a uuid) RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog,public,private AS $$
+DECLARE p record; r private.tc2_recovery%rowtype; n bigint; d integer; result text;
+BEGIN
+ SELECT epoch INTO n FROM private.tc2_turn_research WHERE encounter_id=e FOR UPDATE;
+ FOR p IN WITH roster AS (
+ SELECT id,is_defeated,current_hp,row_number() OVER(ORDER BY initiative DESC NULLS LAST,initiative_tiebreaker DESC NULLS LAST,created_at,id) pos
+ FROM public.encounter_participants WHERE encounter_id=e AND NOT tc2_removed)
+ SELECT * FROM roster ORDER BY (pos <= (SELECT pos FROM roster WHERE id=a)),pos LOOP
+  EXIT WHEN NOT p.is_defeated OR p.id=a;
+  IF p.current_hp<>0 THEN CONTINUE; END IF;
+  SELECT * INTO r FROM private.tc2_recovery WHERE participant=p.id FOR UPDATE;
+  IF NOT FOUND OR r.outcome IS NOT NULL OR coalesce(r.decision,r.baseline)='defeated' THEN CONTINUE; END IF;
+  IF coalesce(r.decision,r.baseline)<>'death-saves' THEN RAISE EXCEPTION 'TC2 recovery adjudication required'; END IF;
+  d:=private.tc2_save_face(p.id,n); result:='dying';
+  IF d=20 THEN
+   IF EXISTS(SELECT FROM public.encounter_timed_effects WHERE participant_id=p.id)
+   THEN RAISE EXCEPTION 'TC2 healing review required'; END IF;
+   PERFORM public.encounter_apply_healing_internal_v1(p.id,1);
+   UPDATE public.encounter_participants SET is_defeated=false WHERE id=p.id AND current_hp=1;
+   IF NOT FOUND THEN RAISE EXCEPTION 'TC2 healing not confirmed'; END IF;
+   result:='recovered';
+  ELSIF d>=10 THEN r.successes:=r.successes+1;
+  ELSE r.failures:=r.failures+CASE WHEN d=1 THEN 2 ELSE 1 END; END IF;
+  IF r.successes>=3 THEN result:='stable'; ELSIF r.failures>=3 THEN result:='dead'; END IF;
+  UPDATE private.tc2_recovery SET successes=CASE WHEN result='dying' THEN r.successes ELSE 0 END,
+   failures=CASE WHEN result='dying' THEN r.failures ELSE 0 END,
+   outcome=CASE WHEN result IN ('stable','dead') THEN result END WHERE participant=p.id;
+  INSERT INTO private.tc2_recovery_events VALUES(p.id,n,d,result);
+  EXIT WHEN result='recovered';
+ END LOOP;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_save_face(uuid,bigint),private.tc2_scan_saves(uuid,uuid) FROM PUBLIC,anon,authenticated;
+DO $patch$
+DECLARE src text:=pg_get_functiondef('private.tc2_roster_end_v1(uuid,uuid)'::regprocedure);
+ k text:='with ordered as (';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>3 THEN RAISE EXCEPTION 'save scan anchor drift'; END IF;
+ EXECUTE overlay(src placing 'PERFORM private.tc2_scan_saves(v_e.id,v_p.id); ' from position(k IN src) for 0);
+END $patch$;
+NOTIFY pgrst,'reload schema';

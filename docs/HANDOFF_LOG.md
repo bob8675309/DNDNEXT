@@ -2180,3 +2180,9 @@ Players, player-controlled companions and named or important NPCs get death save
 Reference implementation assumes an authorized individual choice first, then summon rules, player identity, boss/legendary review, companion or important/named status, and ordinary hostility. Unclassified nonhostiles require review. Classification is explicit encounter metadata. Controller changes never determine identity. A policy choice does not resurrect the dead. The reference consumes a previously authorized choice. Signed authorization, persistence, audit, initiative integration and UI remain open.
 
 Parent `6e12342ddac9edce65f35bf92b2f056b1eebd68f` passed all four workflows including [recovery probes](https://github.com/bob8675309/DNDNEXT/actions/runs/52136214896). Run node scripts/validate_turn_recovery.mjs and verify tactical workflow.
+
+## 2026-12-27 — Signed recovery scan
+
+Parent `782f96d784276fd863cf7b1b61338c82f8504161` passed all three workflows. Disposable signed roster End Turn now visits explicitly enrolled zero-HP actors in initiative order before selecting the next conscious actor. Private counters, one event per actor and outgoing epoch, revision-checked GM policy with reason and identity. Fixed faces for three test IDs only. Controlled outcomes include stability, death and recovery to one HP. Local Node syntax checked. Inspect signed CI and teardown.
+
+Enrollment and classification remain synthetic. No general turn-start or death-save modifier processing, normal healing synchronization, post-stability damage, all-down parties, scheduled defeat-path scan or browser support. Natural 20 with active timed effects requires review. Unresolved summon and boss policies reject the transition. No hosted changes.
