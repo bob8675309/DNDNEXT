@@ -370,3 +370,25 @@ BEGIN
  EXECUTE replace(replace(wrapper,original,internal),guard,
  'PERFORM private.tc2_claim_strike(p_actor,p_epoch,p_item,p_request,available);');
 END $sequence$;
+
+-- Synthetic XPHB class-level snapshots for disposable enrollment only.
+-- No sheet metadata, subclass grants, item actions or monster steps here.
+CREATE TABLE private.tc2_class_snapshot(
+ character_id uuid NOT NULL,
+ class_key text NOT NULL CHECK(class_key IN ('fighter','barbarian','monk','paladin','ranger',
+ 'bard','cleric','druid','rogue','sorcerer','warlock','wizard')),
+ class_level integer NOT NULL CHECK(class_level BETWEEN 1 AND 20),
+ PRIMARY KEY(character_id,class_key)
+);
+REVOKE ALL ON private.tc2_class_snapshot FROM PUBLIC,anon,authenticated;
+
+CREATE FUNCTION private.tc2_attack_count(c uuid) RETURNS integer
+LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT CASE WHEN sum(class_level) BETWEEN 1 AND 20 THEN max(CASE
+  WHEN class_key='fighter' AND class_level=20 THEN 4
+  WHEN class_key='fighter' AND class_level>=11 THEN 3
+  WHEN class_key IN ('fighter','barbarian','monk','paladin','ranger') AND class_level>=5 THEN 2
+  ELSE 1 END) ELSE 1 END
+ FROM private.tc2_class_snapshot WHERE character_id=c
+$$;
+REVOKE ALL ON FUNCTION private.tc2_attack_count(uuid) FROM PUBLIC,anon,authenticated;

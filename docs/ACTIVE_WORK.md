@@ -1,3 +1,9 @@
+## 2026-12-27 — Class-level Attack action budgets
+
+Parent `45dc7eb12184a3074a16cf28c861e342d85767af` passed four workflows including [signed lethal interruptions](https://github.com/bob8675309/DNDNEXT/actions/runs/52148359034). Disposable XPHB snapshots model character_progression.class_level joined to class_catalog.class_key from 20260808_11. Multiple rows are hypothetical. Use the highest qualifying class allowance. Compare scripts/research/c33-fighter-source-projection.mjs and [2024 classes](https://www.dndbeyond.com/sources/dnd/br-2024/character-classes). No subclass, invocation, item or additional action grants. Ordered Multiattack remains separate. No hosted changes.
+
+Node syntax passed. Check 24 probes, signed limits 2/3/4 and teardown. Next verify enrollment against real progression contracts, including single strikes without a plan and snapshot refresh policy. Never trust displayed sheet level.
+
 ## 2026-12-27 — Lethal opportunity attack during attack sequences
 
 Parent `9521fdb2a7b9f7df998c6000050c105434f6a789` passed four workflows including [signed movement and rollback](https://github.com/bob8675309/DNDNEXT/actions/runs/52147565238). Exercise the original defeat case plus fixed Extra Attack and ordered Multiattack on separate synthetic encounters. After the first strike and a forced lethal reaction, retry the remaining attack under both epochs during the delay and after the private tick. Check receipts, log, HP and successor budget. Node syntax passed. Verify both lethal markers and teardown. This exercises a manually invoked worker in disposable CI only. Next trace real entitlement sources before replacing fixed plans.

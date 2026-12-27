@@ -308,8 +308,27 @@ console.log("PASS TC2 defeat committed once, three-second worker advance, reserv
  console.log("PASS TC2 vitality private zero-HP damage probes for immunity, destabilization, critical and massive damage");
 }
 
-for(const multi of [false,true]){
- const base=multi?861000:860000;
+// Test boundaries independently from the signed encounter scenarios.
+const probe=id(869999);
+const cases=[
+ [{},1],[{fighter:4,wizard:16},1],[{fighter:5},2],[{fighter:10},2],
+ [{fighter:11},3],[{fighter:19},3],[{fighter:20},4],
+ [{fighter:4,barbarian:4},1],[{fighter:5,paladin:5},2],
+ [{fighter:11,ranger:5},3],[{fighter:20,monk:1},1],[{wizard:20},1]
+];
+for(const key of ["barbarian","monk","paladin","ranger"])
+ cases.push([{[key]:4},1],[{[key]:5},2],[{[key]:20},2]);
+const seed=(c,levels)=>Object.entries(levels).map(([k,v])=>
+ `INSERT INTO private.tc2_class_snapshot VALUES('${c}','${k}',${v});`).join("\n");
+const actual=db(cases.map(([levels])=>
+ `BEGIN; ${seed(probe,levels)} SELECT private.tc2_attack_count('${probe}'); ROLLBACK;`).join("\n"));
+assert.deepEqual(actual.split("\n").map(Number),cases.map(([,n])=>n));
+assert.equal(db("SELECT has_table_privilege('authenticated','private.tc2_class_snapshot','INSERT') OR has_function_privilege('authenticated','private.tc2_attack_count(uuid)','EXECUTE')"),"f");
+console.log("PASS TC2 progression",cases.length,"boundaries, class-local levels, nonstacking and private access");
+
+for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,2],
+ [864000,{fighter:11,ranger:5},3],[865000,{fighter:20},4]]){
+ const multi=levels===null;
  const [E,A,B,C,I,J,X,Y,Z]=Array.from({length:9},(_,i)=>id(base+i));
  db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
  INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');`);
@@ -319,11 +338,12 @@ for(const multi of [false,true]){
   INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,is_hidden,controller_user_id,initiative,q,r,team)
   VALUES('${p}','${E}','${c}','Sequence ${i}',100,100,100,false,'${i?ally.uid:actor.uid}',${20-i},${i===1?1:i===2?-1:0},${i===2?1:0},'${i?"enemy":"players"}');`);
  }
- db(`INSERT INTO public.character_sheets(character_id,sheet) VALUES('${X}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}');
+ db(`INSERT INTO public.character_sheets(character_id,sheet) VALUES('${X}','{"meta":{"classKey":"fighter","level":20},"proficiencyBonus":2}');
  INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
  VALUES('${I}','test-blade','Fixture Blade','Melee Weapon','npc','${X}',true,'{}','weapon_1'),
  ('${J}','test-blade','Fixture Blade','Melee Weapon','npc','${X}',true,'{}','weapon_2');
- INSERT INTO private.tc2_attack_plan VALUES('${A}',2,${multi?`ARRAY['${I}','${J}']::uuid[]`:"NULL"});`);
+ ${seed(X,levels??{})}
+ INSERT INTO private.tc2_attack_plan SELECT id,${multi?'2':'private.tc2_attack_count(character_id)'},${multi?`ARRAY['${I}','${J}']::uuid[]`:"NULL::uuid[]"} FROM public.encounter_participants WHERE id='${A}';`);
  const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
  const strike=(item=I,target=B,req=randomUUID(),epoch=1,who=actor)=>who.who.rpc("tc2_signed_weapon_receipt_v1",
   {p_actor:A,p_target:target,p_item:item,p_epoch:epoch,p_request:req});
@@ -343,25 +363,26 @@ for(const multi of [false,true]){
  assert.ok((await dodge(1)).error);
  if(multi)fail(await strike(I),/Wrong Multiattack step/);
  const item=multi?J:I;
+ for(let n=2;n<limit;n++)ok(await strike(I,C));
  const race=await Promise.all([strike(item,B),strike(item,C)]);
  assert.equal(race.filter(x=>!x.error).length,1,JSON.stringify(race.map(x=>x.error)));
  fail(race.find(x=>x.error),/Action already spent/);
- fail(await strike(item),/Action already spent/);verify(2);
+ fail(await strike(item),/Action already spent/);verify(limit);
  ok(await finish(actor,A,1));ok(await finish(ally,B,2));ok(await finish(ally,C,3));
  assert.deepEqual(ok(await strike(I,B,req)),first.data);
  ok(await dodge(4));
- fail(await strike(I,B,randomUUID(),4),/Action already spent/);verify(2);
+ fail(await strike(I,B,randomUUID(),4),/Action already spent/);verify(limit);
 
  ok(await finish(actor,A,4));ok(await finish(ally,B,5));ok(await finish(ally,C,6));
  const epoch=7,weapon=id(base+9);
  db(`INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
  VALUES('${weapon}','test-blade','Fixture Blade','Melee Weapon','npc','${Y}',true,'{}','weapon_1');`);
- ok(await strike(I,B,randomUUID(),epoch));verify(3);
+ ok(await strike(I,B,randomUUID(),epoch));verify(limit+1);
  const walk=()=>actor.who.rpc("tc2_clock_move_research_v1",{p_actor:A,p_epoch:epoch,p_path:[{q:-1,r:0}],p_request:randomUUID()});
  const opened=ok(await walk());assert.ok(opened.reactionRequired);
  const retry=randomUUID();
  assert.equal(db(`SELECT held_remaining_ms IS NOT NULL AND epoch=7 FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"t");
- fail(await strike(item,C,retry,epoch),/^TC2 clock held, expired, or stale$/);verify(3);
+ fail(await strike(item,C,retry,epoch),/^TC2 clock held, expired, or stale$/);verify(limit+1);
  const response=ok(await ally.who.rpc("tc2_signed_reaction_receipt_v1",
   {p_window:opened.reactionWindowId,p_item:weapon,p_epoch:epoch,p_request:randomUUID()}));
  assert.equal(response.reactionSpent,true);
@@ -380,7 +401,7 @@ for(const multi of [false,true]){
  WHEN (NEW.event_type='weapon_attack' AND NEW.encounter_id='${E}') EXECUTE FUNCTION private.tc2_abort_log();`);
  try{
   fail(await strike(item,C,retry,epoch),/TC2 injected log failure/);
-  assert.equal(snapshot(),before);verify(3);
+  assert.equal(snapshot(),before);verify(limit+1);
   for(const table of ["private.p13_guarded_commands","public.encounter_command_requests"])
    assert.equal(db(`SELECT count(*) FROM ${table} WHERE request_id='${retry}'`),"0");
  }finally{
@@ -388,8 +409,10 @@ for(const multi of [false,true]){
  }
  const last=ok(await strike(item,C,retry,epoch));
  assert.equal(last.targetId,C);assert.deepEqual(ok(await strike(item,C,retry,epoch)),last);
- fail(await strike(item,C,randomUUID(),epoch),/Action already spent/);verify(4);
+ for(let n=2;n<limit;n++)ok(await strike(I,B,randomUUID(),epoch));
+ fail(await strike(item,C,randomUUID(),epoch),/Action already spent/);verify(2*limit);
  ok(await life("finish",epoch));
+ console.log("PASS TC2 progression signed",JSON.stringify(levels),limit);
  console.log("PASS TC2 sequence",multi?"Multiattack":"Extra Attack","fresh round, reaction hold, movement, late rollback and same-key retry");
  console.log("PASS TC2 sequence",multi?"ordered Multiattack":"Extra Attack","duplicate, final strike race, replay and Dodge exclusion");
 }
