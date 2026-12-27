@@ -4,6 +4,10 @@ on:
     paths:
       - ".github/workflows/validate-tactical-spell-preservation.yml"
       - "pages/encounters/combat.js"
+      - "scripts/lib/turnRecoveryShadow.mjs"
+      - "scripts/lib/vitalityShadow.mjs"
+      - "scripts/lib/timedEffectShadow.mjs"
+      - "scripts/validate_turn_recovery.mjs"
       - "utils/spellRecipes/previewCreatorEffect.mjs"
       - "scripts/validate_creator_effect_preview.mjs"
       - "scripts/data/spell_mechanics_coverage.json"
@@ -21,6 +25,10 @@ on:
     paths:
       - ".github/workflows/validate-tactical-spell-preservation.yml"
       - "pages/encounters/combat.js"
+      - "scripts/lib/turnRecoveryShadow.mjs"
+      - "scripts/lib/vitalityShadow.mjs"
+      - "scripts/lib/timedEffectShadow.mjs"
+      - "scripts/validate_turn_recovery.mjs"
       - "utils/spellRecipes/previewCreatorEffect.mjs"
       - "scripts/validate_creator_effect_preview.mjs"
       - "scripts/data/spell_mechanics_coverage.json"
@@ -54,3 +62,5 @@ jobs:
         run: node scripts/test_tactical_spell_preservation.mjs
       - name: Check shared spell and item effect previews
         run: node scripts/validate_creator_effect_preview.mjs
+      - name: Verify character recovery and attack budget projections
+        run: node scripts/validate_turn_recovery.mjs

@@ -166,6 +166,17 @@ assert.equal(tick(2),"f");
 fail(await reactor.who.rpc("tc2_hold_defeat_v1",{p_e:E,p_epoch:2}),/GM required/);
 assert.equal(db(`SELECT has_function_privilege('authenticated','private.tc2_defeat_tick(uuid,bigint)','EXECUTE')`),"f");
 await new Promise(resolve=>setTimeout(resolve,3100));
+// Probe alternate outcomes inside rolled-back transactions before normal advancement.
+for(const change of [
+ `UPDATE public.encounter_participants SET current_hp=1,is_defeated=false WHERE id='${A}'`,
+ `UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${B}'`,
+ `INSERT INTO private.tc2_misses_research VALUES('${B}',2,true)`,
+ `UPDATE private.tc2_defeat_delay SET held=true WHERE encounter_id='${E}'`
+]){
+ assert.equal(db(`BEGIN; ${change}; SELECT private.tc2_defeat_tick('${E}',2); ROLLBACK;`),"f");
+ assert.equal(state().deadline,null);
+}
+console.log("PASS TC2 recovery worker suppresses advance after revival, successor defeat, takeover or GM hold");
 assert.equal(tick(1),"f");assert.equal(tick(2),"t");assert.equal(tick(2),"f");
 assert.ok(state().deadline);assert.equal(db(`SELECT active_participant_id FROM public.encounters WHERE id='${E}'`),B);
 assert.equal(db(`SELECT reaction_available AND action_available AND bonus_action_available FROM public.encounter_participants WHERE id='${B}'`),"t");

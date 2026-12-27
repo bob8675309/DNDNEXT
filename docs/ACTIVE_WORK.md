@@ -1,3 +1,11 @@
+## 2026-12-27 — Character recovery and attack budgets
+
+Parent `790ed1f515df46004ac52f8b2475f94654e7c310` passed all four workflows including [delayed continuation](https://github.com/bob8675309/DNDNEXT/actions/runs/52135248794). Added transaction rollback probes for mover recovery, defeated successor, takeover and extended hold. These inject alternate states into the disposable worker test. Actual healing and manual hold races remain open.
+
+Pure reference tests in scripts/validate_turn_recovery.mjs pass locally. Character states separate death saves, stable unconsciousness and death from the existing zero-HP flag. See [2024 rules](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game). Stabilization requires externally adjudicated success. Natural recovery timing, independent conditions, modified saves and monster policies are outside this model. The original initiative selector still skips zero-HP actors. Integrate a death-save boundary before regular turn selection and never infer inactivity from a mandatory save.
+
+Attack projection takes trusted earned limits (1–4 for these fixtures) and accepted receipts only. No class inference or monster routine. Original weapon source still consumes the whole Action. Do not reopen the Action to implement follow-ups. Signed persistence, authoritative permissions and concurrency remain open. Verify CI.
+
 ## 2026-12-27 — Owner chose brief pause then automatic continuation
 
 Supersedes provisional mandatory GM review in `64ae92d5710f42683361a62457a28513f8b87c2a` (all four passed). Three seconds is a proposed default. Private disposable worker checks database time, epoch, roster, resource parity, outstanding reactions and takeover before resuming. GM can extend pause. Test simulates a worker invocation after the delay. No scheduler installed, no browser announcement yet. Existing manual resume remains available. Check CI and teardown. Further work includes manual hold races, cleanup of obsolete delay rows, revival and death saves.
