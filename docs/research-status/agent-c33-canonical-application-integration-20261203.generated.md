@@ -5,19 +5,23 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `90a1c937db5d338225f5b3be491a6807d95eebef` |
+| Exact source commit represented by this archive snapshot | `d37179aae8858387faa824563a23edb01c311a37` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Restore PostgreSQL dollar quoting in disposable removal guard |
-| Files changed relative to main | 286 (230 non-docs; 56 docs) |
-| Last source commit | 1 files (1 non-docs; 0 authored docs) |
+| Last source commit title | Add shared spell and item previews for condition immunity and illumination |
+| Files changed relative to main | 289 (233 non-docs; 56 docs) |
+| Last source commit | 5 files (3 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/fixtures/tc2_signed_removal_pg17.sql`
+- `.github/workflows/validate-tactical-spell-preservation.yml`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
+- `scripts/validate_creator_effect_preview.mjs`
+- `utils/spellRecipes/previewCreatorEffect.mjs`
 
 ## Research-branch change inventory versus main
 
@@ -32,6 +36,7 @@
 - `.github/workflows/validate-c33-reconciliation-host-on.yml`
 - `.github/workflows/validate-c33-reconciliation-shared-scope.yml`
 - `.github/workflows/validate-p1-3-legacy-real-auth.yml`
+- `.github/workflows/validate-tactical-spell-preservation.yml`
 - `.github/workflows/validate-tc2-disposable-reservation.yml`
 - `.github/workflows/validate-tc2-paused-reservation-policy.yml`
 - `components/C33CombinedPlayerProfileCandidate.js`
@@ -70,8 +75,7 @@
 - `docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md`
 - `docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md`
-- `docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md`
-- … 236 more
+- … 239 more
 
 ## Forge source and authenticated evidence (branch-local only)
 
