@@ -101,3 +101,59 @@ console.log("PASS TC2 accepted core receipt, timeout without strike, next-turn r
 const solo=ok(await core(actor,A,3,"dodge"));assert.equal(solo.actionAvailable,false);assert.equal(state().acted,true);
 expire();const soloTimeout=ok(await finish(gm,A,3,"timeout"));assert.equal(soloTimeout.missed,false);assert.equal(soloTimeout.misses,0);
 console.log("PASS TC2 standalone accepted core action prevents a missed-turn strike");
+
+// Same real clock path, separate synthetic encounters with hidden reactors.
+// The existing P1.3 "Unknown Events" projection is a research policy, not a
+// finalized player-visible timing or concealment policy.
+function hiddenEncounter(n){
+ const encounter=id(n),mover=id(n+1),hidden=id(n+2),c=id(n+3),d=id(n+4);
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${c}','Hidden-clock mover','npc'),('${d}','Hidden-clock reactor','npc');
+ INSERT INTO public.encounters(id,status,round,turn_index,active_participant_id,map_id)
+ VALUES('${encounter}','active',1,0,'${mover}','${id(333)}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team,action_available)
+ VALUES('${mover}','${encounter}','${c}','Hidden-clock mover',20,20,false,'${actor.uid}',20,0,0,'players',true),
+ ('${hidden}','${encounter}','${d}','Hidden-clock reactor',20,20,true,'${reactor.uid}',10,1,0,'enemy',true);
+ INSERT INTO private.tc2_turn_research(encounter_id,duration_seconds,deadline)
+ VALUES('${encounter}',90,clock_timestamp()+interval '90 seconds');`);
+ return {encounter,mover,hidden};
+}
+const hidden=hiddenEncounter(750001),hreq=randomUUID();
+const hstate=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${hidden.encounter}'`));
+const hiddenCall=(who=actor,req=hreq,step=path)=>move(who,hidden.mover,1,step,req);
+const opaque=r=>assert.deepEqual(ok(r),{requestId:hreq,notice:"Unknown Events"});
+assert.deepEqual(ok(await actor.who.from("encounter_participants").select("id").eq("id",hidden.hidden)),[]);
+opaque(await hiddenCall());
+const hwindow=db(`SELECT id FROM public.encounter_reaction_windows WHERE encounter_id='${hidden.encounter}' AND status='pending'`);
+assert.match(hwindow,/^[0-9a-f-]{36}$/i);
+assert.equal(db(`SELECT result->>'reactorParticipantId' FROM private.p13_guarded_commands WHERE request_id='${hreq}'`),hidden.hidden);
+const hheld=hstate().held_remaining_ms;
+assert.ok(hheld>0);assert.equal(hstate().deadline,null);assert.equal(hstate().acted,false);
+opaque(await hiddenCall());assert.equal(hstate().held_remaining_ms,hheld);
+fail(await hiddenCall(outsider),/controller required/);
+fail(await hiddenCall(actor,hreq,[{q:0,r:-1}]),/P13_REQUEST_CONFLICT/);
+fail(await finish(gm,hidden.mover,1,"timeout"),/reaction pending/);
+assert.equal(db(`SELECT count(*) FROM public.encounter_reaction_windows WHERE encounter_id='${hidden.encounter}'`),"1");
+console.log("PASS TC2 hidden first execution and replay project existing opaque notice, preserve one real W and held clock");
+// Current visibility, not visibility at first execution, determines the reply.
+db(`UPDATE public.encounter_participants SET is_hidden=false WHERE id='${hidden.hidden}'`);
+const revealed=ok(await hiddenCall());assert.equal(revealed.reactorParticipantId,hidden.hidden);assert.equal(revealed.reactionWindowId,hwindow);
+db(`UPDATE public.encounter_participants SET is_hidden=true WHERE id='${hidden.hidden}'`);opaque(await hiddenCall());
+db(`UPDATE public.encounter_participants SET controller_user_id=NULL WHERE id='${hidden.mover}'`);
+fail(await hiddenCall(),/controller required/);
+db(`UPDATE public.encounter_participants SET controller_user_id='${actor.uid}' WHERE id='${hidden.mover}'`);
+opaque(await hiddenCall());
+const rawLedger=await actor.who.from("encounter_command_requests").select("result").eq("request_id",hreq);
+assert.ok(rawLedger.error,"player unexpectedly read raw source result");
+ok(await reaction(reactor,hwindow,1));
+assert.equal(hstate().held_remaining_ms,null);assert.ok(hstate().deadline);assert.equal(hstate().acted,false);
+opaque(await hiddenCall());assert.equal(hstate().acted,false);
+const hmove=ok(await hiddenCall(actor,randomUUID()));
+assert.equal(hmove.reactionRequired,false);assert.equal(hstate().acted,true);
+assert.equal(db(`SELECT q FROM public.encounter_participants WHERE id='${hidden.mover}'`),"-1");
+console.log("PASS TC2 visibility changes and revocation rechecked; hidden Pass resumes and committed Move earns credit");
+const gmHidden=hiddenEncounter(760001),gmRequest=randomUUID();
+const gmResult=ok(await move(gm,gmHidden.mover,1,path,gmRequest));
+assert.equal(gmResult.reactorParticipantId,gmHidden.hidden);assert.ok(gmResult.reactionWindowId);
+assert.deepEqual(ok(await move(gm,gmHidden.mover,1,path,gmRequest)),gmResult);
+fail(await move(actor,gmHidden.mover,1,path,gmRequest),/P13_REQUEST_REJECTED/);
+console.log("PASS TC2 GM retains authorized hidden reactor details without exposing them through player replay");

@@ -75,6 +75,18 @@ BEGIN
  RETURN v_result;
 END $$;
 
+-- Preserve the existing P1.3 viewer projection, including on authorized replay.
+-- Missing or moved-away reactor rows cannot establish current visibility.
+CREATE FUNCTION private.tc2_clock_project_move_research(p_e uuid,p_result jsonb)
+RETURNS jsonb LANGUAGE plpgsql SET search_path=pg_catalog,public,private,auth AS $$
+BEGIN
+ IF coalesce((p_result->>'reactionRequired')::boolean,false) AND NOT EXISTS(
+   SELECT 1 FROM public.encounter_participants p
+   WHERE p.id=nullif(p_result->>'reactorParticipantId','')::uuid AND p.encounter_id=p_e)
+ THEN RETURN jsonb_build_object('requestId',p_result->>'requestId','notice','Unknown Events'); END IF;
+ RETURN private.p13_project_hidden_activity_v1('move',p_result);
+END $$;
+
 CREATE FUNCTION public.tc2_clock_move_research_v1(p_actor uuid,p_epoch bigint,p_path jsonb,p_request uuid)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
 DECLARE e uuid; g jsonb; v_result jsonb; step jsonb; before_ft integer; after_ft integer;
@@ -95,7 +107,7 @@ BEGIN
  e:=private.tc2_clock_scope_research(p_actor);
  g:=private.p13_guard_enter_v1(p_request,p_actor,NULL,'move',
  jsonb_build_object('family','move','version','tc2-clock-v1','turnEpoch',p_epoch,'path',p_path));
- IF g->>'kind'='replay' THEN RETURN g->'result'; END IF;
+ IF g->>'kind'='replay' THEN RETURN private.tc2_clock_project_move_research(e,g->'result'); END IF;
  PERFORM private.tc2_clock_ready_research(e,p_actor,p_epoch);
  SELECT movement_spent_ft INTO before_ft FROM public.encounter_participants WHERE id=p_actor;
  v_result:=public.encounter_move_active_participant_v1(p_actor,p_path,p_request);
@@ -103,7 +115,7 @@ BEGIN
  IF after_ft>before_ft THEN UPDATE private.tc2_turn_research SET acted=true WHERE encounter_id=e; END IF;
  PERFORM private.tc2_clock_reconcile_research(e);
  UPDATE private.p13_guarded_commands SET result=v_result WHERE request_id=p_request;
- RETURN v_result;
+ RETURN private.tc2_clock_project_move_research(e,v_result);
 END $$;
 
 -- Use the already-signed P1.3 Pass path and actual reaction window authority.
@@ -151,7 +163,8 @@ BEGIN
  EXECUTE replace(src,anchor,' IF t.held_remaining_ms IS NOT NULL THEN RAISE EXCEPTION ''TC2 clock held''; END IF;'||chr(10)||anchor);
 END $patch$;
 REVOKE ALL ON FUNCTION private.tc2_clock_reconcile_research(uuid),private.tc2_clock_scope_research(uuid),
- private.tc2_clock_ready_research(uuid,uuid,bigint) FROM PUBLIC,anon,authenticated;
+ private.tc2_clock_ready_research(uuid,uuid,bigint),private.tc2_clock_project_move_research(uuid,jsonb)
+ FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON FUNCTION public.tc2_clock_core_research_v1(uuid,bigint,text,uuid),
  public.tc2_clock_move_research_v1(uuid,bigint,jsonb,uuid),public.tc2_clock_pass_research_v1(uuid,bigint,uuid),
  public.tc2_clock_pause_research_v1(uuid,bigint,boolean) FROM PUBLIC,anon,authenticated;
