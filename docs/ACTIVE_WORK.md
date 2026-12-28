@@ -1,3 +1,9 @@
+## 2026-12-27 — Signed saving throw and concentration event composition
+
+Parent `d8824309c4061f35b2773cbdaeebf6c97b30de92` passed four workflows including [Haste modifier integration](https://github.com/bob8675309/DNDNEXT/actions/runs/52206651847). Load pinned encounter_roll_save_v1 from 20260727_09 privately. Test private issued save events with controlled dice and bonus because the earlier fixture profile is a stub. Signed caller supplies event UUID only. Haste and Dodge contribute Dexterity advantage, disadvantage cancels, other abilities remain independent. Bind synthetic resolved damage to exact current cast and caster, apply the 2024 DC formula, terminate Haste atomically on failed CON save. Test concurrent replay, no-damage, stale cast, cross-controller denial and access revocation. Node syntax passed. Verify signed saves marker and teardown.
+
+No live event issuer, damage receipt binding, authoritative dice/profile, visibility of sourced saves, other spell/save paths, or actual concentration persistence. No production changes.
+
 ## 2026-12-27 — Haste speed and armor class projection
 
 Parent `c3a8fb53faab9807afb3fdb271d16ee6a26afc03` passed four workflows including [signed expiry and reactions](https://github.com/bob8675309/DNDNEXT/actions/runs/52197584178). Disposable private source copies derive +2 AC in ordinary, granted and opportunity weapon attacks, and double canonical speed after the existing flat timed penalty in movement and Dash. During lethargy effective speed is zero. Test signed Dash, movement, opportunity attack, ordinary and granted hits/misses with a base AC edit while active, expiration, recovery and unchanged base stats. Node syntax passed. Verify modifier marker and teardown.

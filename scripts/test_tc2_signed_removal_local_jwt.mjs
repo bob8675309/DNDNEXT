@@ -22,6 +22,11 @@ const raw=healSource.toString(),startHeal=raw.indexOf("create or replace functio
 const stopHeal=raw.indexOf("$function$;",startHeal);
 assert.ok(startHeal>=0&&stopHeal>startHeal);
 const healing=raw.slice(startHeal,stopHeal+11).replace("public.encounter_apply_healing_internal_v1","private.tc2_original_heal");
+const saveSource=readFileSync("sql/20260727_09_los_cover_saves_damage.sql");
+assert.equal(createHash("sha1").update("blob "+saveSource.length+"\0").update(saveSource).digest("hex"),"711c3fee3138450b184cd95096138fca31de7e0e");
+const saveRaw=saveSource.toString(),saveStart=saveRaw.indexOf("create or replace function public.encounter_roll_save_v1("),saveEnd=saveRaw.indexOf("$function$;",saveStart);
+assert.ok(saveStart>=0&&saveEnd>saveStart);
+const save=saveRaw.slice(saveStart,saveEnd+11).replace("public.encounter_roll_save_v1","private.tc2_original_save");
 const foundation=readFileSync("sql/20260710_02_character_progression_foundation.sql");
 assert.equal(createHash("sha1").update("blob "+foundation.length+"\0").update(foundation).digest("hex"),"b1b9781e06e9210a30c520b7f531bce7cbdbd82a");
 const contract=name=>{
@@ -32,7 +37,7 @@ const contract=name=>{
   .replaceAll("public.class_catalog","private.tc2_catalog")
   .replace("public.character_progression","private.tc2_progression");
 };
-psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
+psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",save,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
  "-c",fragment("tc2_bridge_clock_candidate","f9555b68c5c7a087ccb7446ea4a509c49a22fb97","tc2_bridge_clock_remove"),
  "-c",contract("class_catalog"),"-c",contract("character_progression"),
  "-f","scripts/fixtures/tc2_signed_removal_pg17.sql"]);
@@ -710,4 +715,54 @@ for(const [i,reason] of ["expired","dispelled","concentration-lost","dismissed",
  assert.equal(db(`SELECT armor_class FROM public.encounter_participants WHERE id='${A}'`),"101");
  ok(await life("finish",5));
  console.log("PASS TC2 haste modifiers signed Dash and Move double then base, opportunity and ordinary/granted AC, base edits retained");
+}
+
+{
+ const [E,A,B,X,Y,cast]=Array.from({length:6},(_,n)=>id(873000+n));
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Haste save target','npc'),('${Y}','Concentrating caster','npc');
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${X}','Haste save target',100,100,false,'${actor.uid}',20,0,0,'players'),
+ ('${B}','${E}','${Y}','Concentrating caster',100,100,false,'${ally.uid}',10,1,0,'players');
+ INSERT INTO private.tc2_enrolled VALUES('${A}',1);
+ INSERT INTO private.tc2_grant_pool VALUES('${A}',0,99);
+ INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${A}','${cast}','${B}');`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+ const resolve=(who,event)=>who.who.rpc("tc2_signed_save_event_v1",{p_event:event});
+ const issue=({a=A,ability="dex",dc=12,damage=null,castId=null,adv=false,disadv=false,epoch=1,die1=4,die2=17}={})=>{
+  const event=randomUUID();
+  db(`INSERT INTO private.tc2_save_event(id,actor,epoch,ability,dc,damage,cast_id,bonus,adv,disadv,die1,die2)
+  VALUES('${event}','${a}',${epoch},'${ability}',${dc??"NULL"},${damage??"NULL"},${castId?"'"+castId+"'":"NULL"},0,${adv},${disadv},${die1},${die2})`);
+  return event;
+ };
+ const count=()=>Number(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='saving_throw'`));
+ const active=()=>db(`SELECT private.tc2_haste_active('${A}')`);
+ ok(await life("start"));
+ const event=issue();
+ fail(await resolve(outsider,event),/controller required/);
+ fail(await resolve(actor,randomUUID()),/save event unavailable/);
+ const race=await Promise.all([resolve(actor,event),resolve(actor,event)]);
+ const first=ok(race[0]);assert.deepEqual(first,ok(race[1]));
+ assert.equal(first.dice.mode,"advantage");assert.equal(first.roll,17);assert.equal(first.success,true);assert.equal(count(),1);
+ for(const [opts,mode,kept] of [[{adv:true},"advantage",17],[{disadv:true},"normal",4],[{ability:"wis"},"normal",4],[{ability:"wis",disadv:true,die1:17,die2:4},"disadvantage",4]]){
+  const result=ok(await resolve(actor,issue(opts)));
+  assert.equal(result.dice.mode,mode);assert.equal(result.roll,kept);
+  if(mode==="normal")assert.equal(result.dice.second,null);
+ }
+ const concentration=(damage,castId=cast,die1=17)=>issue({a:B,ability:"con",dc:null,damage,castId,die1});
+ const zero=concentration(0);assert.equal(ok(await resolve(ally,zero)).noCheck,true);assert.equal(count(),5);
+ const pass=ok(await resolve(ally,concentration(21)));assert.equal(pass.dc,10);assert.equal(pass.success,true);assert.equal(active(),"t");
+ fail(await resolve(ally,concentration(80,randomUUID())),/stale concentration/);
+ const loss=concentration(80),results=await Promise.all([resolve(ally,loss),resolve(ally,loss)]);
+ const failed=ok(results[0]);assert.deepEqual(ok(results[1]),failed);assert.equal(failed.dc,30);assert.equal(failed.success,false);assert.equal(active(),"f");
+ assert.equal(db(`SELECT ended_reason FROM private.tc2_haste_instance WHERE actor='${A}'`),"concentration-lost");
+ assert.equal(db(`SELECT acted FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"f");
+ fail(await resolve(ally,concentration(10)),/stale concentration/);
+ const after=ok(await resolve(actor,issue()));assert.equal(after.dice.mode,"normal");assert.equal(after.roll,4);
+ assert.equal(count(),8);assert.deepEqual(ok(await resolve(actor,event)),first);
+ db(`UPDATE public.encounter_participants SET controller_user_id='${outsider.uid}' WHERE id='${A}'`);
+ fail(await resolve(actor,event),/controller required/);
+ ok(await life("finish",1));
+ console.log("PASS TC2 signed saves Haste Dex advantage, cancellation, non-Dex independence, concentration no-damage/passed/failed and receipt access");
 }

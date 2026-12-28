@@ -660,3 +660,84 @@ BEGIN
  EXECUTE replace(src,resolve,'private.tc2_modifier_resolve(');
 END $modifiers$;
 REVOKE ALL ON FUNCTION private.tc2_modifier_core(uuid,text,uuid),private.tc2_modifier_opportunity(uuid,uuid,uuid),private.tc2_modifier_resolve(uuid,text,uuid,uuid) FROM PUBLIC,anon,authenticated;
+
+-- Scoped test event issuance. The caller supplies only an opaque event ID.
+-- Dice and save modifiers are controlled synthetic inputs, never RPC operands.
+ALTER TABLE private.tc2_haste_instance ADD COLUMN concentration_caster uuid REFERENCES public.encounter_participants(id);
+CREATE TABLE private.tc2_save_event(
+ id uuid PRIMARY KEY, actor uuid NOT NULL REFERENCES public.encounter_participants(id),
+ epoch bigint NOT NULL, ability text NOT NULL CHECK(ability IN ('str','dex','con','int','wis','cha')),
+ dc integer CHECK(dc BETWEEN 1 AND 40),
+ damage integer CHECK(damage>=0), cast_id uuid,
+ bonus integer NOT NULL CHECK(bonus BETWEEN -100 AND 100),
+ adv boolean NOT NULL DEFAULT false, disadv boolean NOT NULL DEFAULT false,
+ die1 integer NOT NULL CHECK(die1 BETWEEN 1 AND 20), die2 integer NOT NULL CHECK(die2 BETWEEN 1 AND 20),
+ result jsonb,
+ CHECK((damage IS NULL AND dc IS NOT NULL AND cast_id IS NULL)
+ OR (damage IS NOT NULL AND dc IS NULL AND cast_id IS NOT NULL AND ability='con'))
+);
+REVOKE ALL ON private.tc2_save_event FROM PUBLIC,anon,authenticated;
+
+CREATE FUNCTION private.tc2_save_dice(r uuid) RETURNS jsonb LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT jsonb_build_object('mode',CASE WHEN a=disadv THEN 'normal' WHEN a THEN 'advantage' ELSE 'disadvantage' END,
+ 'first',die1,'second',CASE WHEN a<>disadv THEN die2 END,
+ 'kept',CASE WHEN a=disadv THEN die1 WHEN a THEN greatest(die1,die2) ELSE least(die1,die2) END)
+ FROM (SELECT *, (adv OR (ability='dex' AND (private.tc2_haste_active(actor) OR
+ coalesce((SELECT dodging FROM public.encounter_participants WHERE id=actor),false)))) AS a
+ FROM private.tc2_save_event WHERE id=r) d
+$$;
+REVOKE ALL ON FUNCTION private.tc2_save_dice(uuid) FROM PUBLIC,anon,authenticated;
+
+DO $save$
+DECLARE src text:=pg_get_functiondef('private.tc2_original_save(uuid,text,integer,uuid,uuid)'::regprocedure);
+ roll text:='v_roll:=floor(random()*20)::integer+1;';
+ profile text:='v_profile:=public.encounter_saving_throw_profile_internal_v1(v_p.id,p_ability);';
+ outcome text:='''roll'',v_roll';
+BEGIN
+ IF cardinality(string_to_array(src,roll))<>2 OR cardinality(string_to_array(src,profile))<>2
+ OR cardinality(string_to_array(src,outcome))<>2 THEN RAISE EXCEPTION 'save source drift'; END IF;
+ -- Profile stub in this CI is not authoritative. Bind the synthetic event bonus.
+ src:=replace(src,profile,'SELECT jsonb_build_object(''saveBonus'',bonus,''ability'',ability) INTO STRICT v_profile FROM private.tc2_save_event WHERE id=p_request_id;');
+ src:=replace(src,roll,'v_roll:=(private.tc2_save_dice(p_request_id)->>''kept'')::integer;');
+ EXECUTE replace(src,outcome,outcome||',''dice'',private.tc2_save_dice(p_request_id)');
+END $save$;
+REVOKE ALL ON FUNCTION private.tc2_original_save(uuid,text,integer,uuid,uuid) FROM PUBLIC,anon,authenticated;
+
+CREATE FUNCTION public.tc2_signed_save_event_v1(p_event uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE ev private.tc2_save_event%rowtype; h private.tc2_haste_instance%rowtype; e uuid; a uuid; dc integer; v jsonb;
+BEGIN
+ SELECT actor INTO a FROM private.tc2_save_event WHERE id=p_event;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 save event unavailable'; END IF;
+ e:=private.tc2_clock_scope_research(a);
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e) THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
+ SELECT * INTO STRICT ev FROM private.tc2_save_event WHERE id=p_event FOR UPDATE;
+ IF ev.actor IS DISTINCT FROM a THEN RAISE EXCEPTION 'TC2 save actor changed'; END IF;
+ IF ev.result IS NOT NULL THEN RETURN ev.result; END IF;
+ IF NOT EXISTS(SELECT FROM public.encounters n JOIN private.tc2_turn_research t ON t.encounter_id=n.id
+ WHERE n.id=e AND n.status='active' AND t.epoch=ev.epoch)
+ THEN RAISE EXCEPTION 'TC2 stale save event'; END IF;
+ IF EXISTS(SELECT FROM private.p13_guarded_commands WHERE request_id=p_event)
+ OR EXISTS(SELECT FROM public.encounter_command_requests WHERE request_id=p_event)
+ THEN RAISE EXCEPTION 'TC2 save request conflict'; END IF;
+ dc:=ev.dc;
+ IF ev.damage IS NOT NULL THEN
+  SELECT x.* INTO h FROM private.tc2_haste_instance x JOIN public.encounter_participants p ON p.id=x.actor
+  WHERE x.cast_id=ev.cast_id AND x.concentration_caster=a AND p.encounter_id=e AND x.ended_epoch IS NULL;
+  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 stale concentration event'; END IF;
+  dc:=least(30,greatest(10,ev.damage/2));
+ END IF;
+ IF ev.damage=0 THEN
+  v:=jsonb_build_object('requestId',p_event,'noCheck',true);
+ ELSE
+  v:=private.tc2_original_save(a,ev.ability,dc,p_event,NULL);
+  IF ev.damage IS NOT NULL AND NOT (v->>'success')::boolean THEN
+   IF NOT private.tc2_end_haste(h.actor,h.cast_id,'concentration-lost') THEN RAISE EXCEPTION 'TC2 concentration termination failed'; END IF;
+  END IF;
+ END IF;
+ UPDATE private.tc2_save_event SET result=v WHERE id=p_event;
+ RETURN v;
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_signed_save_event_v1(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_signed_save_event_v1(uuid) TO authenticated;
+NOTIFY pgrst,'reload schema';
