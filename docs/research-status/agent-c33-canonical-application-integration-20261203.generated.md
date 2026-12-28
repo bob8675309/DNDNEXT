@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `06208d0d9e83207a9a61c5b9a63dee3fb7d75ca4` |
+| Exact source commit represented by this archive snapshot | `67554a6c08216b6454a798a0eb51703880a9b67f` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Record verified typed mandatory ability registry and death-save continuation checkpoint |
+| Last source commit title | Research: stage typed death saves and atomic source initiative continuation |
 | Files changed relative to main | 292 (236 non-docs; 56 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `scripts/fixtures/tc2_signed_removal_pg17.sql`
+- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
