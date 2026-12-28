@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `13d8bf986af89ef7daf917b618a765ee43883479` |
+| Exact source commit represented by this archive snapshot | `1580e0e00a7310f294700df014fc69b362333b38` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Research: preserve unresolved saves in audited all-down DM review hold |
+| Last source commit title | Docs: record verified chained death saves and all-down review policy |
 | Files changed relative to main | 292 (236 non-docs; 56 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,9 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/fixtures/tc2_signed_removal_pg17.sql`
-- `scripts/lib/tc2DueSaveWorker.mjs`
-- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
