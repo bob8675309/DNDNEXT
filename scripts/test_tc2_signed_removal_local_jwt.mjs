@@ -35,7 +35,7 @@ const boltPart=(name,renamed)=>{
 };
 const boltEffect=boltPart("private.encounter_apply_source_turn_end_effect_v1","private.tc2_bolt_effect");
 const bolt=boltPart("public.encounter_cast_spell_v11_pre_1v","private.tc2_bolt_original")
- .replace("private.encounter_apply_source_turn_end_effect_v1(","private.tc2_bolt_effect(");
+ .replaceAll("private.encounter_apply_source_turn_end_effect_v1(","private.tc2_bolt_effect(");
 const foundation=readFileSync("sql/20260710_02_character_progression_foundation.sql");
 assert.equal(createHash("sha1").update("blob "+foundation.length+"\0").update(foundation).digest("hex"),"b1b9781e06e9210a30c520b7f531bce7cbdbd82a");
 const contract=name=>{
