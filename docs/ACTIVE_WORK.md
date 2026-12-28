@@ -1,3 +1,9 @@
+## 2026-12-27 — Haste speed and armor class projection
+
+Parent `c3a8fb53faab9807afb3fdb271d16ee6a26afc03` passed four workflows including [signed expiry and reactions](https://github.com/bob8675309/DNDNEXT/actions/runs/52197584178). Disposable private source copies derive +2 AC in ordinary, granted and opportunity weapon attacks, and double canonical speed after the existing flat timed penalty in movement and Dash. During lethargy effective speed is zero. Test signed Dash, movement, opportunity attack, ordinary and granted hits/misses with a base AC edit while active, expiration, recovery and unchanged base stats. Node syntax passed. Verify modifier marker and teardown.
+
+The penalty/multiplier ordering is a research choice. No live modifiers, full speed cache reconciliation, Dexterity save pipeline, concentration writer or creator integration. No production changes.
+
 ## 2026-12-27 — Haste turn-bound expiry and reactions
 
 Parent `9ac1cac80d5bf9a53a961df3d62a1e9da4cece6c` passed four workflows including [signed termination](https://github.com/bob8675309/DNDNEXT/actions/runs/52195057322). Private synthetic expiry at signed End Turn before epoch advances. Pause/resume must retain effect. Filter lethargic reactors from the original movement threat query without modifying occupancy. Recheck signed weapon reaction at resolution, including an existing pending window; allow Pass to clear the hold. Test suppression and recovery across five termination reasons. Node syntax passed. Verify duration markers and teardown.

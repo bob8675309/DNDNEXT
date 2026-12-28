@@ -660,3 +660,54 @@ for(const [i,reason] of ["expired","dispelled","concentration-lost","dismissed",
  console.log("PASS TC2 haste duration",reason,"suppressed and recovered reactions, pending pass,");
  console.log("PASS TC2 haste termination",reason,"identity, replay, lethargy, exempt timeout and recovery");
 }
+
+{
+ const [E,A,B,X,Y,I,J,cast]=Array.from({length:8},(_,n)=>id(872000+n));
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Haste mover','npc'),('${Y}','Weapon reactor','npc');
+ INSERT INTO public.character_sheets(character_id,sheet) VALUES('${X}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}'),('${Y}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}');
+ INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
+ VALUES('${I}','test-blade','Fixture Blade','Melee Weapon','npc','${X}',true,'{}','weapon_1'),
+ ('${J}','test-blade','Fixture Blade','Melee Weapon','npc','${Y}',true,'{}','weapon_1');
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${X}','Haste mover',100,100,100,false,'${actor.uid}',20,0,0,'players'),
+ ('${B}','${E}','${Y}','Weapon reactor',100,100,100,false,'${ally.uid}',10,1,0,'enemy');
+ INSERT INTO private.tc2_enrolled VALUES('${A}',1),('${B}',1);
+ INSERT INTO private.tc2_grant_pool VALUES('${A}',0,2),('${B}',1,NULL);
+ INSERT INTO private.tc2_haste_instance(actor,cast_id,expires_after_epoch) VALUES('${A}','${cast}',2);`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+ const base=Number(db(`SELECT greatest(0,public.encounter_canonical_speed_ft_v1('${X}')-private.encounter_timed_speed_penalty_ft_v1('${A}'))`));
+ const dash=(epoch)=>actor.who.rpc("tc2_clock_core_research_v1",{p_actor:A,p_epoch:epoch,p_action:"dash",p_request:randomUUID()});
+ const move=(who,a,epoch,q)=>who.who.rpc("tc2_clock_move_research_v1",{p_actor:a,p_epoch:epoch,p_path:[{q,r:0}],p_request:randomUUID()});
+ const attack=(epoch)=>ally.who.rpc("tc2_signed_weapon_receipt_v1",{p_actor:B,p_target:A,p_item:J,p_epoch:epoch,p_request:randomUUID()});
+ const extra=(epoch)=>ally.who.rpc("tc2_signed_extra_attack_v1",{p_source:"surge",p_actor:B,p_target:A,p_item:J,p_epoch:epoch,p_request:randomUUID()});
+ ok(await life("start"));assert.ok(base>0);
+ assert.equal(ok(await dash(1)).movementBonusFt,2*base);
+ const opened=ok(await move(actor,A,1,-1));assert.ok(opened.reactionRequired);
+ assert.equal(opened.speedFt,2*base);
+ const reaction=ok(await ally.who.rpc("tc2_signed_reaction_receipt_v1",{p_window:opened.reactionWindowId,p_item:J,p_epoch:1,p_request:randomUUID()}));
+ assert.equal(reaction.attack.targetAc,102);
+ if(db(`SELECT q FROM public.encounter_participants WHERE id='${A}'`)==="0"){
+  const m=ok(await move(actor,A,1,-1));assert.equal(m.reactionRequired,false);
+  assert.equal(m.speedFt,2*base);assert.equal(m.remainingFt,4*base-5);
+ }
+ ok(await finish(actor,A,1));assert.equal(ok(await move(ally,B,2,0)).reactionRequired,false);
+ db(`UPDATE public.encounter_participants SET armor_class=101 WHERE id='${A}'`);
+ for(const result of [ok(await attack(2)),ok(await extra(2))]){
+  assert.equal(result.baseTargetAc,101);assert.equal(result.targetAc,103+result.coverAcBonus);
+ }
+ ok(await finish(ally,B,2));
+ assert.equal(db(`SELECT private.tc2_effective_speed('${A}','${X}')`),"0");
+ fail(await dash(3),/haste lethargy/);
+ ok(await finish(actor,A,3));
+ const after=ok(await attack(4));assert.equal(after.targetAc,101+after.coverAcBonus);
+ ok(await finish(ally,B,4));
+ assert.equal(ok(await dash(5)).movementBonusFt,base);
+ db(`UPDATE public.encounter_participants SET reaction_available=false WHERE id='${B}'`);
+ const moved=ok(await move(actor,A,5,-2));assert.equal(moved.speedFt,base);
+ assert.equal(moved.remainingFt,2*base-5);
+ assert.equal(db(`SELECT armor_class FROM public.encounter_participants WHERE id='${A}'`),"101");
+ ok(await life("finish",5));
+ console.log("PASS TC2 haste modifiers signed Dash and Move double then base, opportunity and ordinary/granted AC, base edits retained");
+}

@@ -607,3 +607,56 @@ BEGIN
  IF cardinality(string_to_array(src,pending))<>2 THEN RAISE EXCEPTION 'reaction receipt drift'; END IF;
  EXECUTE replace(src,pending,pending||' IF private.tc2_lethargic(a) THEN RAISE EXCEPTION ''TC2 haste lethargy''; END IF;');
 END $duration$;
+
+-- Derive modifiers at command time. Do not overwrite base AC or canonical speed.
+CREATE FUNCTION private.tc2_haste_active(a uuid) RETURNS boolean LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT EXISTS(SELECT FROM private.tc2_haste_instance WHERE actor=a AND ended_epoch IS NULL)
+$$;
+CREATE FUNCTION private.tc2_haste_ac(a uuid) RETURNS integer LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT CASE WHEN private.tc2_haste_active(a) THEN 2 ELSE 0 END
+$$;
+CREATE FUNCTION private.tc2_effective_speed(a uuid,c uuid) RETURNS integer LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT CASE WHEN private.tc2_lethargic(a) THEN 0 ELSE
+ greatest(0,public.encounter_canonical_speed_ft_v1(c)-private.encounter_timed_speed_penalty_ft_v1(a))
+ * CASE WHEN private.tc2_haste_active(a) THEN 2 ELSE 1 END END
+$$;
+REVOKE ALL ON FUNCTION private.tc2_haste_active(uuid),private.tc2_haste_ac(uuid),private.tc2_effective_speed(uuid,uuid) FROM PUBLIC,anon,authenticated;
+DO $modifiers$
+DECLARE src text; fn text;
+ ac text:='coalesce(v_t.armor_class,10)+';
+ move_speed text:='greatest(0,public.encounter_canonical_speed_ft_v1(v_participant.character_id)-private.encounter_timed_speed_penalty_ft_v1(v_participant.id))';
+ next_speed text:='greatest(0,public.encounter_canonical_speed_ft_v1(character_id)-private.encounter_timed_speed_penalty_ft_v1(id))';
+ dash text:='movement_bonus_ft+speed_ft';
+ core text:='public.encounter_use_core_action_v1(';
+ reaction text:='public.encounter_opportunity_attack_internal_v1(';
+ resolve text:='public.encounter_resolve_opportunity_reaction_v1(';
+BEGIN
+ FOREACH fn IN ARRAY ARRAY['private.tc2_sequence_attack(uuid,uuid,uuid,uuid)','private.tc2_granted_weapon(uuid,uuid,uuid,uuid)'] LOOP
+  src:=pg_get_functiondef(fn::regprocedure);
+  IF cardinality(string_to_array(src,ac))<>2 THEN RAISE EXCEPTION 'AC anchor drift'; END IF;
+  EXECUTE replace(src,ac,ac||'private.tc2_haste_ac(v_t.id)+');
+ END LOOP;
+ src:=pg_get_functiondef('private.tc2_roster_move_v1(uuid,jsonb,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,move_speed))<>2 THEN RAISE EXCEPTION 'move speed drift'; END IF;
+ EXECUTE replace(src,move_speed,'private.tc2_effective_speed(v_participant.id,v_participant.character_id)');
+ src:=pg_get_functiondef('private.tc2_roster_end_v1(uuid,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,next_speed))<>2 THEN RAISE EXCEPTION 'next speed drift'; END IF;
+ EXECUTE replace(src,next_speed,'private.tc2_effective_speed(id,character_id)');
+ src:=pg_get_functiondef('public.encounter_use_core_action_v1(uuid,text,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,core))<>2 OR cardinality(string_to_array(src,dash))<>2 THEN RAISE EXCEPTION 'Dash drift'; END IF;
+ EXECUTE replace(replace(src,core,'private.tc2_modifier_core('),dash,
+ 'movement_bonus_ft+CASE WHEN EXISTS(SELECT FROM private.tc2_haste_instance WHERE actor=v_p.id) THEN private.tc2_effective_speed(v_p.id,v_p.character_id) ELSE speed_ft END');
+ src:=pg_get_functiondef('public.tc2_clock_core_research_v1(uuid,bigint,text,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,core))<>2 THEN RAISE EXCEPTION 'core wrapper drift'; END IF;
+ EXECUTE replace(src,core,'private.tc2_modifier_core(');
+ src:=pg_get_functiondef('public.encounter_opportunity_attack_internal_v1(uuid,uuid,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,reaction))<>2 OR cardinality(string_to_array(src,'coalesce(v_m.armor_class,10)+'))<>2 THEN RAISE EXCEPTION 'reaction AC drift'; END IF;
+ EXECUTE replace(replace(src,reaction,'private.tc2_modifier_opportunity('),'coalesce(v_m.armor_class,10)+','coalesce(v_m.armor_class,10)+private.tc2_haste_ac(v_m.id)+');
+ src:=pg_get_functiondef('public.encounter_resolve_opportunity_reaction_v1(uuid,text,uuid,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,resolve))<>2 OR cardinality(string_to_array(src,reaction))<>2 THEN RAISE EXCEPTION 'resolve drift'; END IF;
+ EXECUTE replace(replace(src,resolve,'private.tc2_modifier_resolve('),reaction,'private.tc2_modifier_opportunity(');
+ src:=pg_get_functiondef('public.tc2_signed_reaction_receipt_v1(uuid,uuid,bigint,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,resolve))<>2 THEN RAISE EXCEPTION 'signed reaction drift'; END IF;
+ EXECUTE replace(src,resolve,'private.tc2_modifier_resolve(');
+END $modifiers$;
+REVOKE ALL ON FUNCTION private.tc2_modifier_core(uuid,text,uuid),private.tc2_modifier_opportunity(uuid,uuid,uuid),private.tc2_modifier_resolve(uuid,text,uuid,uuid) FROM PUBLIC,anon,authenticated;
