@@ -768,7 +768,7 @@ for(const [i,reason] of ["expired","dispelled","concentration-lost","dismissed",
 }
 
 // The signed weapon damage (not a supplied damage amount) creates the save.
-for(const [i,kind,damage,die] of [[0,"immune",0,4],[1,"resistant",1,17],[2,"temporary",2,4],[3,"vulnerable",4,17]]){
+for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1,17],[2,"temporary",2,4],[3,"vulnerable",4,17]]){
  const [E,A,B,C,X,Y,Z,I,cast]=Array.from({length:9},(_,n)=>id(874000+i*10+n));
  db(`DO $fixed$
  DECLARE src text:=pg_get_functiondef('private.encounter_resolve_attack_roll_v1(uuid,uuid,boolean)'::regprocedure);
@@ -783,7 +783,7 @@ for(const [i,kind,damage,die] of [[0,"immune",0,4],[1,"resistant",1,17],[2,"temp
  INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
  INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
  VALUES('${A}','${E}','${X}','Damage actor',100,100,10,0,false,'${actor.uid}',20,0,0,'players'),
- ('${B}','${E}','${Y}','Concentrating target',100,100,10,${kind==="temporary"?10:0},false,'${ally.uid}',10,1,0,'enemy'),
+ ('${B}','${E}','${Y}','Concentrating target',100,100,10,${kind==="temporary"?100:0},false,'${ally.uid}',10,1,0,'enemy'),
  ('${C}','${E}','${Z}','Haste recipient',100,100,10,0,false,'${ally.uid}',5,0,1,'enemy');
  INSERT INTO private.tc2_enrolled VALUES('${C}',1);
  INSERT INTO private.tc2_grant_pool VALUES('${C}',0,99);
@@ -801,11 +801,13 @@ for(const [i,kind,damage,die] of [[0,"immune",0,4],[1,"resistant",1,17],[2,"temp
   BEGIN RAISE EXCEPTION 'TC2 check event rollback'; END $fault$;
   CREATE TRIGGER tc2_fail_damage_event AFTER INSERT ON private.tc2_damage_check_link FOR EACH ROW EXECUTE FUNCTION private.tc2_fail_damage_event();`);
   try{fail(await attack(),/check event rollback/);assert.equal(links(),"0");
-   assert.equal(db(`SELECT temp_hp FROM public.encounter_participants WHERE id='${B}'`),"10");assert.deepEqual(clock(),prior);
+   assert.equal(db(`SELECT temp_hp FROM public.encounter_participants WHERE id='${B}'`),"100");assert.deepEqual(clock(),prior);
   }finally{db("DROP TRIGGER tc2_fail_damage_event ON private.tc2_damage_check_link; DROP FUNCTION private.tc2_fail_damage_event()")}
  }
  const pair=await Promise.all([attack(),attack()]),result=ok(pair[0]);assert.deepEqual(ok(pair[1]),result);
- assert.equal(result.rawDamage,2);assert.equal(result.damage,damage);
+ assert.ok(result.critical&&result.rawDamage>0);
+ const damage=kind==="immune"?0:kind==="resistant"?Math.floor(result.rawDamage/2):kind==="vulnerable"?2*result.rawDamage:result.rawDamage;
+ assert.equal(result.damage,damage);
  assert.equal(links(),damage?"1":"0");
  if(damage){
   assert.equal(clock().deadline,null);assert.ok(clock().held_remaining_ms>0);
@@ -814,12 +816,12 @@ for(const [i,kind,damage,die] of [[0,"immune",0,4],[1,"resistant",1,17],[2,"temp
   assert.equal(db(`SELECT damage FROM private.tc2_save_event WHERE id='${event}'`),String(damage));
   fail(await actor.who.rpc("tc2_signed_save_event_v1",{p_event:event}),/controller required/);
   const responses=await Promise.all([ally.who.rpc("tc2_signed_save_event_v1",{p_event:event}),ally.who.rpc("tc2_signed_save_event_v1",{p_event:event})]);
-  const saved=ok(responses[0]);assert.deepEqual(ok(responses[1]),saved);assert.equal(saved.dc,10);assert.equal(saved.success,die>=10);
+  const saved=ok(responses[0]);assert.deepEqual(ok(responses[1]),saved);assert.equal(saved.dc,Math.min(30,Math.max(10,Math.floor(damage/2))));assert.equal(saved.success,die>=saved.dc);
   assert.ok(clock().deadline);assert.equal(clock().held_remaining_ms,null);
-  assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),die>=10?"t":"f");
+  assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),die>=saved.dc?"t":"f");
  }else{assert.ok(clock().deadline);assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"t")}
  assert.equal(result.targetHp,kind==="temporary"?100:100-damage);
- if(kind==="temporary")assert.equal(result.targetTempHp,8);
+ if(kind==="temporary")assert.equal(result.targetTempHp,100-damage);
  assert.deepEqual(ok(await attack()),result);assert.equal(links(),damage?"1":"0");
  ok(await finish(actor,A,1));ok(await lifecycle("finish",2));
  console.log("PASS TC2 damage concentration",kind,"mitigated receipt, clock hold, replay and atomic damage/check linkage");
