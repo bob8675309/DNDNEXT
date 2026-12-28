@@ -1084,15 +1084,20 @@ NOTIFY pgrst,'reload schema';
 CREATE TABLE private.tc2_save_deadline(
  event uuid PRIMARY KEY REFERENCES private.tc2_damage_check_link(event),
  issued_at timestamptz NOT NULL,
+ created_xact xid8 NOT NULL DEFAULT pg_current_xact_id(),
+ armed_at timestamptz,
  due_at timestamptz,
  held_remaining_ms bigint CHECK(held_remaining_ms BETWEEN 0 AND 10000),
  resolved_at timestamptz,
  resolution_mode text CHECK(resolution_mode IN ('manual','timeout')),
  resolved_by uuid,
  CHECK((resolved_at IS NULL AND resolution_mode IS NULL AND resolved_by IS NULL
-    AND ((due_at IS NULL)<>(held_remaining_ms IS NULL)))
+    AND ((armed_at IS NULL AND due_at IS NULL AND held_remaining_ms IS NULL)
+     OR (armed_at IS NOT NULL AND ((due_at IS NULL)<>(held_remaining_ms IS NULL)))))
  OR (resolved_at IS NOT NULL AND due_at IS NULL AND held_remaining_ms IS NULL
-    AND resolution_mode IS NOT NULL AND ((resolution_mode='manual')=(resolved_by IS NOT NULL))))
+    AND resolution_mode IS NOT NULL AND ((resolution_mode='manual')=(resolved_by IS NOT NULL))
+    AND (resolution_mode='manual' OR armed_at IS NOT NULL))),
+ CHECK(armed_at IS NULL OR armed_at>=issued_at)
 );
 REVOKE ALL ON private.tc2_save_deadline FROM PUBLIC,anon,authenticated,service_role;
 
@@ -1100,8 +1105,9 @@ CREATE FUNCTION private.tc2_create_save_deadline() RETURNS trigger
 LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 DECLARE n timestamptz:=clock_timestamp();
 BEGIN
- INSERT INTO private.tc2_save_deadline(event,issued_at,due_at)
- VALUES(NEW.event,n,n+interval '10 seconds');
+ -- Staged with the source damage transaction. No clock starts until a
+ -- separate trusted transaction observes and arms the committed event.
+ INSERT INTO private.tc2_save_deadline(event,issued_at) VALUES(NEW.event,n);
  RETURN NEW;
 END $$;
 CREATE TRIGGER tc2_create_save_deadline AFTER INSERT ON private.tc2_damage_check_link
@@ -1173,9 +1179,14 @@ BEGIN
  n:=clock_timestamp();
  IF p_automatic AND NOT FOUND THEN RAISE EXCEPTION ''TC2 not a timed mandatory save''; END IF;
  IF d.event IS NOT NULL THEN
-  IF d.resolved_at IS NOT NULL OR d.due_at IS NULL THEN RAISE EXCEPTION ''TC2 response held or inconsistent''; END IF;
-  IF p_automatic AND n<d.due_at THEN RAISE EXCEPTION ''TC2 response not due''; END IF;
-  IF NOT p_automatic AND n>=d.due_at THEN RAISE EXCEPTION ''TC2 response deadline elapsed''; END IF;
+  IF d.resolved_at IS NOT NULL OR d.held_remaining_ms IS NOT NULL THEN RAISE EXCEPTION ''TC2 response held or inconsistent''; END IF;
+  IF d.armed_at IS NULL THEN
+   IF p_automatic THEN RAISE EXCEPTION ''TC2 response not armed''; END IF;
+  ELSE
+   IF d.due_at IS NULL THEN RAISE EXCEPTION ''TC2 response held or inconsistent''; END IF;
+   IF p_automatic AND n<d.due_at THEN RAISE EXCEPTION ''TC2 response not due''; END IF;
+   IF NOT p_automatic AND n>=d.due_at THEN RAISE EXCEPTION ''TC2 response deadline elapsed''; END IF;
+  END IF;
  END IF;');
  src:=replace(src,roll,'IF p_automatic THEN v:=private.tc2_worker_original_save(a,ev.ability,dc,p_event,NULL); ELSE '||roll||' END IF;');
  src:=replace(src,persist,persist||'
@@ -1245,7 +1256,7 @@ BEGIN
  WHERE l.encounter_id=e AND t.event=p_event;
  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 save event unavailable'; END IF;
  RETURN jsonb_build_object('eventId',d.event,'serverNow',clock_timestamp(),'dueAt',d.due_at,
- 'heldRemainingMs',d.held_remaining_ms,'resolvedAt',d.resolved_at,'resolutionMode',d.resolution_mode);
+ 'heldRemainingMs',d.held_remaining_ms,'armedAt',d.armed_at,'resolvedAt',d.resolved_at,'resolutionMode',d.resolution_mode);
 END $$;
 REVOKE ALL ON FUNCTION public.tc2_signed_save_deadline_v1(uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_signed_save_deadline_v1(uuid) TO authenticated;
@@ -1356,7 +1367,7 @@ BEGIN
  IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e) THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
  n:=clock_timestamp();
  SELECT coalesce(jsonb_agg(jsonb_build_object('eventId',d.event,'kind','concentration','ability',s.ability,
- 'dueAt',d.due_at,'heldRemainingMs',d.held_remaining_ms) ORDER BY d.issued_at,d.event),'[]'::jsonb) INTO items
+ 'dueAt',d.due_at,'armedAt',d.armed_at,'heldRemainingMs',d.held_remaining_ms) ORDER BY d.issued_at,d.event),'[]'::jsonb) INTO items
  FROM private.tc2_save_deadline d JOIN private.tc2_damage_check_link l ON l.event=d.event
  JOIN private.tc2_save_event s ON s.id=d.event JOIN private.tc2_turn_research t ON t.encounter_id=l.encounter_id AND t.epoch=s.epoch
  WHERE l.encounter_id=e AND s.actor=p_actor AND s.result IS NULL AND d.resolved_at IS NULL;
@@ -1364,4 +1375,61 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION public.tc2_signed_pending_saves_v1(uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_signed_pending_saves_v1(uuid) TO authenticated;
+NOTIFY pgrst,'reload schema';
+
+
+-- Post-commit arming: trusted discovery only sees committed rows; the
+-- persisted top-level creating XID additionally rejects same-transaction
+-- invocation even from the owner. No client acknowledgement is required.
+CREATE INDEX tc2_save_unarmed_idx ON private.tc2_save_deadline(issued_at,event)
+ WHERE resolved_at IS NULL AND armed_at IS NULL;
+CREATE FUNCTION private.tc2_unarmed_save_candidates(p_limit integer) RETURNS TABLE(
+ event_id uuid,encounter_id uuid,turn_epoch bigint,issued_at timestamptz
+) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 worker cannot run with JWT claims'; END IF;
+ IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 32 THEN RAISE EXCEPTION 'TC2 invalid worker batch limit'; END IF;
+ RETURN QUERY
+ WITH eligible AS (
+  SELECT d.event,l.encounter_id,s.epoch,d.issued_at,
+   row_number() OVER(PARTITION BY l.encounter_id ORDER BY d.issued_at,d.event) AS priority
+  FROM private.tc2_save_deadline d JOIN private.tc2_damage_check_link l ON l.event=d.event
+  JOIN private.tc2_save_event s ON s.id=d.event
+  JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
+  JOIN public.encounters e ON e.id=l.encounter_id AND e.status='active'
+  JOIN private.tc2_turn_research t ON t.encounter_id=e.id AND t.epoch=s.epoch
+  JOIN public.encounter_participants p ON p.id=s.actor AND p.encounter_id=e.id AND NOT p.tc2_removed
+  WHERE d.resolved_at IS NULL AND s.result IS NULL AND d.armed_at IS NULL
+   AND d.created_xact IS DISTINCT FROM pg_current_xact_id_if_assigned()
+ )
+ SELECT x.event,x.encounter_id,x.epoch,x.issued_at FROM eligible x ORDER BY x.priority,x.issued_at,x.event LIMIT p_limit;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_unarmed_save_candidates(integer) FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION private.tc2_arm_save(p_event uuid,p_encounter uuid,p_epoch bigint,p_issued_at timestamptz)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE n timestamptz;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 worker cannot run with JWT claims'; END IF;
+ IF p_event IS NULL OR p_encounter IS NULL OR p_epoch IS NULL OR p_issued_at IS NULL
+ THEN RAISE EXCEPTION 'TC2 invalid worker candidate'; END IF;
+ IF NOT EXISTS(SELECT FROM private.tc2_damage_check_link WHERE event=p_event AND encounter_id=p_encounter)
+ THEN RETURN jsonb_build_object('eventId',p_event,'status','stale'); END IF;
+ PERFORM id FROM public.encounters WHERE id=p_encounter FOR UPDATE SKIP LOCKED;
+ IF NOT FOUND THEN RETURN jsonb_build_object('eventId',p_event,'status','busy'); END IF;
+ PERFORM private.tc2_bridge_clock_lock(p_encounter);
+ n:=clock_timestamp();
+ UPDATE private.tc2_save_deadline d SET armed_at=n,due_at=n+interval '10 seconds'
+ FROM private.tc2_damage_check_link l JOIN private.tc2_save_event s ON s.id=l.event
+ JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
+ JOIN public.encounters e ON e.id=l.encounter_id AND e.status='active'
+ JOIN private.tc2_turn_research t ON t.encounter_id=e.id AND t.epoch=s.epoch
+ JOIN public.encounter_participants p ON p.id=s.actor AND p.encounter_id=e.id AND NOT p.tc2_removed
+ WHERE d.event=p_event AND l.event=d.event AND l.encounter_id=p_encounter AND s.epoch=p_epoch
+ AND d.issued_at=p_issued_at AND d.armed_at IS NULL AND d.resolved_at IS NULL AND s.result IS NULL
+ AND d.created_xact IS DISTINCT FROM pg_current_xact_id_if_assigned();
+ IF NOT FOUND THEN RETURN jsonb_build_object('eventId',p_event,'status','stale'); END IF;
+ RETURN jsonb_build_object('eventId',p_event,'status','armed');
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_arm_save(uuid,uuid,bigint,timestamptz) FROM PUBLIC,anon,authenticated,service_role;
 NOTIFY pgrst,'reload schema';

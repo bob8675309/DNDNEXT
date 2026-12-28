@@ -1197,8 +1197,12 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
   ok(await life("start"));
   const strikesBefore=misses();
   ok(await actor.who.rpc("tc2_signed_cone_v1",{p_actor:A,p_assignment:assignment,p_direction:0,p_level:2,p_epoch:1,p_request:req}));
+  const staged=deadlines();assert.equal(staged.length,2);assert.ok(staged.every(d=>d.armed_at===null&&d.due_at===null));
+  for(const d of staged){
+   const armed=JSON.parse(db(`SELECT private.tc2_arm_save('${d.event}','${E}',1,'${d.issued_at}')`));assert.equal(armed.status,"armed");
+  }
   const checks=deadlines();assert.equal(checks.length,2);
-  for(const d of checks){assert.equal(Date.parse(d.due_at)-Date.parse(d.issued_at),10000);assert.equal(d.held_remaining_ms,null)}
+  for(const d of checks){assert.equal(Date.parse(d.due_at)-Date.parse(d.armed_at),10000);assert.equal(d.held_remaining_ms,null)}
   const first=checks[0].event,second=checks[1].event;
   const originalHold=clock().held_remaining_ms;
   assert.equal(clock().deadline,null);assert.equal(duration===null?originalHold===null:originalHold>0,true);
@@ -1327,6 +1331,10 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
   ok(await life("start"));
   ok(await actor.who.rpc("tc2_signed_cone_v1",{p_actor:A,p_assignment:assignment,p_direction:0,p_level:2,p_epoch:1,p_request:req}));
   const list=(who,p)=>who.who.rpc("tc2_signed_pending_saves_v1",{p_actor:p});
+  assert.equal(ok(await list(ally,B)).pending[0].dueAt,null);
+  const staged=JSON.parse(db(`SELECT jsonb_agg(to_jsonb(c)) FROM private.tc2_unarmed_save_candidates(32) c WHERE encounter_id='${E}'`));
+  assert.equal(staged.length,2);
+  for(const c of staged)assert.equal(JSON.parse(db(`SELECT private.tc2_arm_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.issued_at}')`)).status,"armed");
   const b=ok(await list(ally,B)),c=ok(await list(outsider,C));
   assert.equal(b.pending.length,1);assert.equal(c.pending.length,1);
   assert.equal(b.pending[0].kind,"concentration");assert.equal(b.pending[0].ability,"con");
@@ -1428,4 +1436,122 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
  assert.equal(db(`SELECT count(*) FROM private.tc2_save_retry WHERE event='${first.event_id}' AND failures=2`),"1");
  assert.equal((await dispatch(first)).status,"stale");
  console.log("PASS TC2 due-save scheduler bounded fair discovery, per-event dispatch, busy isolation, stale snapshot, signed list, retry rollback and competing workers");
+}
+
+
+// Post-commit arming witness using the original signed cone. The cast
+// transaction is delayed after deadline-row insertion, then two independent
+// workers contend; no browser acknowledgement is needed.
+{
+ const DEF=id(878012),CL=id(877999);
+ const [E,A,B,C,X,Y,Z,assignment]=Array.from({length:8},(_,n)=>id(881000+n));
+ const req=randomUUID(),castB=randomUUID(),castC=randomUUID();
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Delayed cast','npc'),('${Y}','Immediate save','npc'),('${Z}','Delayed save','npc');
+ INSERT INTO public.character_progression VALUES('${X}','${CL}',3);
+ INSERT INTO public.character_spells(id,character_id,spell_id,source_type,source_label,prepared,always_available,casting_stat,save_dc_override)
+ VALUES('${assignment}','${X}','${DEF}','class','wizard',true,false,'int',10);
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${X}','Delayed cast',100,100,10,0,false,'${actor.uid}',20,0,0,'players'),
+ ('${B}','${E}','${Y}','Immediate save',100,100,10,0,false,'${ally.uid}',15,1,0,'enemy'),
+ ('${C}','${E}','${Z}','Delayed save',100,100,10,0,false,'${outsider.uid}',10,2,0,'enemy');
+ INSERT INTO private.tc2_enrolled VALUES('${B}',1),('${C}',1);
+ INSERT INTO private.tc2_grant_pool VALUES('${B}',0,99),('${C}',0,99);
+ INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${B}','${castB}','${B}'),('${C}','${castC}','${C}');
+ INSERT INTO private.tc2_damage_check_config VALUES('${B}',0,20,20),('${C}',0,9,9);
+ INSERT INTO private.tc2_cone_save_config VALUES('${B}',1,0),('${C}',20,0);
+ CREATE FUNCTION private.tc2_delay_arming_cast() RETURNS trigger LANGUAGE plpgsql AS $fault$
+ BEGIN PERFORM pg_sleep(1.5); RETURN NEW; END $fault$;
+ CREATE TRIGGER zz_tc2_delay_arming_cast AFTER INSERT ON private.tc2_damage_check_link FOR EACH ROW
+ WHEN (NEW.encounter_id='${E}') EXECUTE FUNCTION private.tc2_delay_arming_cast();`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+ const unarmed=limit=>JSON.parse(db(`SELECT coalesce(jsonb_agg(to_jsonb(c)),'[]') FROM private.tc2_unarmed_save_candidates(${limit}) c`));
+ const due=limit=>JSON.parse(db(`SELECT coalesce(jsonb_agg(to_jsonb(c)),'[]') FROM private.tc2_due_save_candidates(${limit}) c`));
+ const arm=c=>new Promise((resolve,reject)=>{
+  const child=spawn("psql",["-X","-qAt","-v","ON_ERROR_STOP=1","-c",
+   `SELECT private.tc2_arm_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.issued_at}')`],
+   {env:{...e,PGUSER:"postgres"},timeout:15000});
+  let out="",err="";child.stdout.on("data",x=>out+=x);child.stderr.on("data",x=>err+=x);
+  child.once("error",reject);child.once("close",code=>{if(code!==0)return reject(Error(err));try{resolve(JSON.parse(out))}catch(error){reject(error)}});
+ });
+ const list=(who,p)=>who.who.rpc("tc2_signed_pending_saves_v1",{p_actor:p});
+ const save=(who,event)=>who.who.rpc("tc2_signed_save_event_v1",{p_event:event});
+ const row=event=>JSON.parse(db(`SELECT to_jsonb(d) FROM private.tc2_save_deadline d WHERE event='${event}'`));
+ assert.equal(db(`SELECT NOT has_function_privilege('authenticated','private.tc2_arm_save(uuid,uuid,bigint,timestamptz)','EXECUTE')
+ AND NOT has_function_privilege('service_role','private.tc2_arm_save(uuid,uuid,bigint,timestamptz)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','private.tc2_unarmed_save_candidates(integer)','EXECUTE')`),"t");
+ ok(await life("start"));
+ const cast=Promise.resolve(actor.who.rpc("tc2_signed_cone_v1",{p_actor:A,p_assignment:assignment,p_direction:0,p_level:2,p_epoch:1,p_request:req}));
+ try{
+  for(let n=0;;n++){
+   if(db("SELECT EXISTS(SELECT FROM pg_stat_activity WHERE wait_event='PgSleep' AND query LIKE '%tc2_signed_cone_v1%')")==="t")break;
+   assert.ok(n<70,"signed cast sleep barrier missing");await new Promise(r=>setTimeout(r,30));
+  }
+  assert.ok(unarmed(32).every(c=>c.encounter_id!==E));
+  assert.ok(due(32).every(c=>c.encounter_id!==E));
+  assert.equal(db(`SELECT count(*) FROM private.tc2_damage_check_link WHERE request='${req}'`),"0");
+  ok(await cast);
+ }finally{db("DROP TRIGGER zz_tc2_delay_arming_cast ON private.tc2_damage_check_link; DROP FUNCTION private.tc2_delay_arming_cast()")}
+ const b=ok(await list(ally,B)).pending[0],c=ok(await list(outsider,C)).pending[0];
+ assert.equal(b.dueAt,null);assert.equal(b.armedAt,null);assert.equal(c.armedAt,null);
+ assert.equal(db(`SELECT private.tc2_pending_save('${E}') AND deadline IS NULL FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"t");
+ const staged=unarmed(32);assert.equal(staged.length,2);
+ const candB=staged.find(x=>x.event_id===b.eventId),candC=staged.find(x=>x.event_id===c.eventId);
+ assert.ok(candB&&candC);
+ assert.throws(()=>db(`SELECT private.tc2_due_save_tick('${c.eventId}')`),/response not armed/);
+
+ // Same top-level XID is rejected even by the owner; rolled-back synthetic
+ // event cannot appear in later discovery. This only exercises the guard.
+ const probe=randomUUID(),probeReq=randomUUID();
+ const same=db(`BEGIN;
+ INSERT INTO private.tc2_save_event(id,actor,epoch,ability,damage,cast_id,bonus,die1,die2)
+ VALUES('${probe}','${C}',1,'con',12,'${castC}',0,9,9);
+ INSERT INTO private.tc2_damage_check_link VALUES('${probeReq}','${probe}','${E}','${castC}');
+ SELECT count(*) FROM private.tc2_unarmed_save_candidates(32) WHERE event_id='${probe}';
+ SELECT private.tc2_arm_save('${probe}','${E}',1,(SELECT issued_at FROM private.tc2_save_deadline WHERE event='${probe}'))->>'status';
+ ROLLBACK;`);
+ assert.equal(same,"0\nstale");assert.ok(unarmed(32).every(c=>c.event_id!==probe));
+
+ // An authorized immediate manual resolution never needs a worker. Old
+ // discovery snapshot must not arm it after the committed receipt.
+ const one=ok(await save(ally,b.eventId));assert.equal(one.success,true);
+ assert.equal(row(b.eventId).armed_at,null);assert.equal(row(b.eventId).resolution_mode,"manual");
+ assert.equal((await arm(candB)).status,"stale");assert.equal(row(b.eventId).due_at,null);
+ ok(await life("pause",1));
+ assert.deepEqual(unarmed(32),[]);assert.equal((await arm(candC)).status,"stale");
+ assert.equal(row(c.eventId).armed_at,null);
+ fail(await save(outsider,c.eventId),/stale save event/);
+ ok(await life("resume",1));
+ assert.equal((await arm({...candC,turn_epoch:2})).status,"stale");
+ // Fail after arming write; no partial timer survives. Then two worker
+ // passes race using the same committed candidate.
+ db(`CREATE FUNCTION private.tc2_arm_fault() RETURNS trigger LANGUAGE plpgsql AS $fault$
+ BEGIN RAISE EXCEPTION 'TC2 arm rollback'; END $fault$;
+ CREATE TRIGGER tc2_arm_fault AFTER UPDATE ON private.tc2_save_deadline FOR EACH ROW
+ WHEN (OLD.armed_at IS NULL AND NEW.armed_at IS NOT NULL) EXECUTE FUNCTION private.tc2_arm_fault();`);
+ try{
+  await assert.rejects(arm(candC),/arm rollback/);assert.equal(row(c.eventId).armed_at,null);
+  assert.equal(unarmed(32).length,1);
+ }finally{db("DROP TRIGGER tc2_arm_fault ON private.tc2_save_deadline; DROP FUNCTION private.tc2_arm_fault()")}
+ const poll=()=>runDueSavePoller({discover:due,dispatch:()=>assert.fail("premature due dispatch"),discoverUnarmed:unarmed,arm,limit:4,concurrency:2,maxPasses:1});
+ const races=(await Promise.all([poll(),poll()])).flat(2);
+ assert.equal(races.filter(r=>r.status==="armed").length,1);
+ assert.ok(races.every(r=>["armed","busy","stale"].includes(r.status)));
+ const armed=row(c.eventId);
+ assert.ok(Date.parse(armed.armed_at)-Date.parse(armed.issued_at)>=1300);
+ assert.equal(Date.parse(armed.due_at)-Date.parse(armed.armed_at),10000);
+ assert.equal((await arm(candC)).status,"stale");assert.deepEqual(row(c.eventId),armed);
+ assert.deepEqual(unarmed(32),[]);assert.deepEqual(due(32),[]);
+ const projected=ok(await list(outsider,C)).pending[0];
+ assert.equal(projected.armedAt,armed.armed_at);assert.equal(projected.dueAt,armed.due_at);
+ assert.throws(()=>db(`SELECT private.tc2_due_save_tick('${c.eventId}')`),/response not due/);
+ // Force expiry only in this scratch test. Prior timed test waits the actual
+ // ten seconds; this witness proves full interval follows the delayed commit.
+ db(`UPDATE private.tc2_save_deadline SET due_at=clock_timestamp()-interval '1 millisecond' WHERE event='${c.eventId}'`);
+ const two=JSON.parse(db(`SELECT private.tc2_due_save_tick('${c.eventId}')`));assert.equal(two.success,false);
+ assert.equal(db(`SELECT count(*) FROM public.encounter_command_requests WHERE request_id IN ('${b.eventId}','${c.eventId}') AND command_type='save'`),"2");
+ assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"f");
+ ok(await finish(actor,A,1));ok(await life("finish",2));
+ console.log("PASS TC2 post-commit arming delayed signed cast, same-XID rejection, unarmed manual, paused arm refusal, rollback and competing workers, full ten seconds");
 }
