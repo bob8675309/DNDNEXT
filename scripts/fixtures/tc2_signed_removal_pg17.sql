@@ -1547,17 +1547,20 @@ REVOKE ALL ON FUNCTION private.tc2_issue_ability_responses(uuid) FROM PUBLIC,ano
 
 
 -- Bounded asynchronous death-save continuation. Explicit private fixture
--- enrollment, one downed participant, ordinary End Turn entry only.
+-- enrollment for each dying actor, ordinary End Turn entry only.
 CREATE TABLE private.tc2_death_scope(
- encounter_id uuid PRIMARY KEY REFERENCES public.encounters(id),
+ encounter_id uuid NOT NULL REFERENCES public.encounters(id),
  actor uuid NOT NULL UNIQUE REFERENCES public.encounter_participants(id),
- face integer NOT NULL CHECK(face BETWEEN 1 AND 20));
+ face integer NOT NULL CHECK(face BETWEEN 1 AND 20),
+ PRIMARY KEY(encounter_id,actor));
 CREATE TABLE private.tc2_death_continuation(
  event uuid PRIMARY KEY REFERENCES private.tc2_mandatory_response(event),
- encounter_id uuid NOT NULL REFERENCES private.tc2_death_scope(encounter_id),
+ encounter_id uuid NOT NULL,
  actor uuid NOT NULL, epoch bigint NOT NULL, revision integer NOT NULL,
  advance_request uuid NOT NULL UNIQUE, continued boolean NOT NULL DEFAULT false,
+ FOREIGN KEY(encounter_id,actor) REFERENCES private.tc2_death_scope(encounter_id,actor),
  UNIQUE(encounter_id,epoch));
+CREATE UNIQUE INDEX tc2_one_pending_death_continuation ON private.tc2_death_continuation(encounter_id) WHERE NOT continued;
 REVOKE ALL ON private.tc2_death_scope,private.tc2_death_continuation FROM PUBLIC,anon,authenticated,service_role;
 
 CREATE FUNCTION private.tc2_death_eligible(e uuid,a uuid) RETURNS boolean
@@ -1569,19 +1572,24 @@ LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
 $$;
 CREATE FUNCTION private.tc2_validate_death_scope(e uuid) RETURNS void
 LANGUAGE plpgsql SET search_path=pg_catalog AS $$
-DECLARE a uuid;
 BEGIN
- SELECT actor INTO STRICT a FROM private.tc2_death_scope WHERE encounter_id=e;
- IF NOT EXISTS(SELECT FROM public.encounter_participants p JOIN private.tc2_recovery r ON r.participant=p.id
-  WHERE p.id=a AND p.encounter_id=e AND NOT p.tc2_removed
-  AND coalesce(r.decision,r.baseline) IN ('death-saves','defeated'))
- OR EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND p.id<>a AND p.is_defeated AND NOT p.tc2_removed)
- OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND NOT p.is_defeated AND NOT p.tc2_removed)
- OR EXISTS(SELECT FROM public.encounter_timed_effects WHERE participant_id=a)
- OR EXISTS(SELECT FROM public.encounter_conditions WHERE participant_id=a)
- OR EXISTS(SELECT FROM private.tc2_haste_instance WHERE actor=a AND recovered_epoch IS NULL)
- OR EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=a AND takeover_pending)
+ IF NOT EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=e)
+ OR EXISTS(SELECT FROM private.tc2_death_scope sc WHERE sc.encounter_id=e AND NOT EXISTS(
+  SELECT FROM public.encounter_participants p JOIN private.tc2_recovery r ON r.participant=p.id
+  WHERE p.id=sc.actor AND p.encounter_id=e AND NOT p.tc2_removed AND p.initiative IS NOT NULL
+  AND coalesce(r.decision,r.baseline) IN ('death-saves','defeated')))
+ OR EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND p.is_defeated AND NOT p.tc2_removed
+  AND NOT EXISTS(SELECT FROM private.tc2_death_scope sc WHERE sc.encounter_id=e AND sc.actor=p.id))
+ OR EXISTS(SELECT FROM private.tc2_death_scope sc WHERE sc.encounter_id=e AND (
+  EXISTS(SELECT FROM public.encounter_timed_effects WHERE participant_id=sc.actor)
+  OR EXISTS(SELECT FROM public.encounter_conditions WHERE participant_id=sc.actor)
+  OR EXISTS(SELECT FROM private.tc2_haste_instance WHERE actor=sc.actor AND recovered_epoch IS NULL)
+  OR EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=sc.actor AND takeover_pending)))
  THEN RAISE EXCEPTION 'TC2 asynchronous death scope unsupported'; END IF;
+ -- All-down adjudication remains explicit GM review: no blind wrap, no
+ -- automatic selection of a stable/dead actor, no partial mutation.
+ IF NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND NOT p.is_defeated AND NOT p.tc2_removed)
+ THEN RAISE EXCEPTION 'TC2 all-down adjudication required'; END IF;
 END $$;
 
 -- Reuse the original ordered roster and duration expiry. Outside this
@@ -1674,7 +1682,8 @@ BEGIN
   THEN RAISE EXCEPTION 'TC2 death continuation request conflict'; END IF;
   actual:=private.tc2_death_source_end(c.actor,c.advance_request);
   nxt:=(actual->>'nextParticipantId')::uuid;
-  IF nxt IS NULL OR nxt=c.actor OR NOT EXISTS(SELECT FROM public.encounter_participants WHERE id=nxt AND encounter_id=e AND NOT is_defeated AND NOT tc2_removed)
+  IF nxt IS NULL OR nxt=c.actor OR NOT EXISTS(SELECT FROM public.encounter_participants WHERE id=nxt AND encounter_id=e AND NOT tc2_removed
+    AND (NOT is_defeated OR private.tc2_death_eligible(e,nxt)))
   THEN RAISE EXCEPTION 'TC2 death continuation missing successor'; END IF;
   PERFORM private.tc2_expire_haste(e,c.epoch);
   UPDATE private.tc2_turn_research SET epoch=t.epoch+1,acted=false,held_remaining_ms=NULL,
@@ -1682,7 +1691,10 @@ BEGIN
     ELSE clock_timestamp()+make_interval(secs=>t.duration_seconds) END WHERE encounter_id=e;
  END IF;
  UPDATE private.tc2_death_continuation SET continued=true WHERE event=p_event;
-END $$;
+ -- A second dying actor is a distinct initiative epoch and response. The
+ -- previous continuation is complete before creating the next deadline.
+ IF nxt IS NOT NULL THEN PERFORM private.tc2_stage_death(e,nxt,t.epoch+1,c.advance_request); END IF;
+END $;
 REVOKE ALL ON FUNCTION private.tc2_death_eligible(uuid,uuid),private.tc2_validate_death_scope(uuid),
  private.tc2_stage_death(uuid,uuid,bigint,uuid),private.tc2_apply_death(uuid,uuid),private.tc2_continue_death(uuid,uuid,jsonb)
  FROM PUBLIC,anon,authenticated,service_role;
