@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `d8824309c4061f35b2773cbdaeebf6c97b30de92` |
+| Exact source commit represented by this archive snapshot | `b81d8fd67ff6d4c7efacf8183ea7b29a51c2970a` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Test Haste derived speed and AC in signed weapon and movement commands |
+| Last source commit title | Compose signed Haste Dexterity saves and concentration failure with trusted fixture events |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
