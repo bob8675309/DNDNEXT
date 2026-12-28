@@ -44,7 +44,7 @@ const mind=mindSource.toString().slice(mindSource.toString().indexOf("CREATE OR 
 const coneSource=readFileSync("sql/20260730_06_tactical_burning_hands.sql");
 assert.equal(createHash("sha1").update("blob "+coneSource.length+"\0").update(coneSource).digest("hex"),"49ff30e0941e866b4c7082f57867fca5f470467e");
 const conePart=(name,renamed)=>{
- const source=coneSource.toString(),start=source.indexOf("create or replace function "+name+"("),end=source.indexOf("\n$;",start);
+ const source=coneSource.toString(),start=source.indexOf("create or replace function "+name+"("),end=source.indexOf("\n$$;",start);
  assert.ok(start>=0&&end>start);return source.slice(start,end+4).replace(name,renamed);
 };
 const coneGeometry=conePart("private.encounter_cone_15ft_hexes_v1","private.tc2_cone_geometry");

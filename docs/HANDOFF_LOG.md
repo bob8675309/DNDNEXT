@@ -2289,3 +2289,10 @@ Parent `58885a23f18e83960380478b84cc29daab7d296f` passed four workflows includin
 
 Next: address pending-save abandonment and audited GM resolution, then broaden the area witness to original point and selected-target adapters. General concentration persistence, multiple recipients per cast, full profile/terrain, automatic death-save handoff and creator/UI integration remain open.
 
+
+## 2026-12-28 — Owner-approved mandatory response timeout and reconnection
+
+Owner decided: a brief connection stabilization pause on disconnect, followed by the normal missed-turn policy. After two consecutive missed turns the character goes to AI or delegated player control (DM remains responsible for delegation under prior policy); reconnecting allows the owner to resume character control. Mandatory saving throws, concentration and other saves automatically roll after a separate 10-second response timer. This is an approved gameplay requirement, not implemented behavior. Keep the normal turn clock held while required responses are pending. Exact reconnect grace duration, AI control scope, delegation priority and interaction with DM pause require explicit design before implementation. Use a server-generated roll with current authoritative modifiers, one atomic resolution, auditable worker/GM action, and stale/replay/reconnection protections. Do not automatically treat a mandatory save as a missed turn. Preserve configurable default-OFF ordinary turn timer.
+
+First area candidate `9bd548648f14886f5908db194ccfc4015a594889` returned 3/4 workflows. [Signed job](https://github.com/bob8675309/DNDNEXT/actions/runs/52307562281) stopped before loading the final stage, because the source-extractor JS string contained one dollar instead of the delimiter's two. Corrected exact delimiter; direct local extraction check and Node syntax passed. Disposable project teardown passed. Verify successor exact-head evidence before accepting the cone witness.
+
