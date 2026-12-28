@@ -893,3 +893,89 @@ END $$;
 REVOKE ALL ON FUNCTION public.tc2_signed_bolt_v1(uuid,uuid,uuid,integer,bigint,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_signed_bolt_v1(uuid,uuid,uuid,integer,bigint,uuid) TO authenticated;
 NOTIFY pgrst,'reload schema';
+
+-- Controlled save and d4 inputs remain private disposable fixture data.
+ALTER TABLE public.character_spells ADD COLUMN IF NOT EXISTS save_dc_override integer;
+CREATE TABLE private.tc2_mind_config(
+ actor uuid PRIMARY KEY REFERENCES public.encounter_participants(id),
+ int_die integer NOT NULL CHECK(int_die BETWEEN 1 AND 20),
+ int_bonus integer NOT NULL CHECK(int_bonus BETWEEN -100 AND 100),
+ penalty_die integer NOT NULL CHECK(penalty_die BETWEEN 1 AND 4)
+);
+REVOKE ALL ON private.tc2_mind_config FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION private.tc2_consume_mind_penalty(a uuid) RETURNS integer
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE n integer;
+BEGIN
+ DELETE FROM public.encounter_timed_effects WHERE participant_id=a AND effect_key='mind_sliver_save_penalty';
+ IF NOT FOUND THEN RETURN 0; END IF;
+ SELECT penalty_die INTO n FROM private.tc2_mind_config WHERE actor=a;
+ RETURN coalesce(n,floor(random()*4)::integer+1);
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_consume_mind_penalty(uuid) FROM PUBLIC,anon,authenticated;
+
+DO $mind$
+DECLARE src text;
+ save_decl text:='v_roll integer; v_total integer; v_result jsonb;';
+ save_total text:='v_total:=v_roll+coalesce((v_profile->>''saveBonus'')::integer,0)+v_cover;';
+ mind_roll text:='v_save_roll:=floor(random()*20)::integer+1;';
+ mind_total text:='v_save_total:=v_save_roll+v_save_bonus;';
+ mind_profile text:='v_save_profile:=public.encounter_saving_throw_profile_internal_v1(v_t.id,''int'');';
+BEGIN
+ src:=pg_get_functiondef('private.tc2_original_save(uuid,text,integer,uuid,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,save_decl))<>2 OR cardinality(string_to_array(src,save_total))<>2
+ OR cardinality(string_to_array(src,'''total'',v_total'))<>2 THEN RAISE EXCEPTION 'save penalty drift'; END IF;
+ src:=replace(src,save_decl,save_decl||' v_penalty integer;');
+ src:=replace(src,save_total,'v_penalty:=private.tc2_consume_mind_penalty(v_p.id); '||save_total);
+ EXECUTE replace(replace(src,save_total,replace(save_total,'+v_cover;','+v_cover-v_penalty;')),'''total'',v_total','''total'',v_total,''mindSliverPenalty'',v_penalty');
+ src:=pg_get_functiondef('private.tc2_mind_original(uuid,uuid,uuid,integer,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,mind_roll))<>2 OR cardinality(string_to_array(src,mind_profile))<>2
+ OR cardinality(string_to_array(src,mind_total))<>2 OR cardinality(string_to_array(src,'v_save_total integer;'))<>2
+ OR cardinality(string_to_array(src,'''saveTotal'',v_save_total'))<>2 THEN RAISE EXCEPTION 'mind source drift'; END IF;
+ src:=replace(src,mind_profile,'SELECT jsonb_build_object(''saveBonus'',int_bonus,''ability'',''int'') INTO STRICT v_save_profile FROM private.tc2_mind_config WHERE actor=v_t.id;');
+ src:=replace(src,mind_roll,'SELECT int_die INTO STRICT v_save_roll FROM private.tc2_mind_config WHERE actor=v_t.id;');
+ src:=replace(src,'v_save_total integer;','v_save_total integer; v_penalty integer;');
+ src:=replace(src,mind_total,'v_penalty:=private.tc2_consume_mind_penalty(v_t.id); v_save_total:=v_save_roll+v_save_bonus-v_penalty;');
+ EXECUTE replace(src,'''saveTotal'',v_save_total','''saveTotal'',v_save_total,''mindSliverPenalty'',v_penalty');
+END $mind$;
+REVOKE ALL ON FUNCTION private.tc2_mind_original(uuid,uuid,uuid,integer,uuid) FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION public.tc2_signed_mind_v1(p_actor uuid,p_target uuid,p_assignment uuid,p_epoch bigint,p_request uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE e uuid; c uuid; k text; g jsonb; v jsonb; d jsonb; before_count integer; after_count integer; available boolean;
+BEGIN
+ IF p_actor IS NULL OR p_target IS NULL OR p_actor=p_target OR p_assignment IS NULL OR p_epoch IS NULL OR p_request IS NULL
+ THEN RAISE EXCEPTION 'TC2 invalid spell operands'; END IF;
+ e:=private.tc2_clock_scope_research(p_actor);
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e) THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
+ SELECT p.character_id,lower(s.spell_key) INTO c,k FROM public.encounter_participants p
+ JOIN public.character_spells a ON a.character_id=p.character_id AND a.id=p_assignment
+ JOIN public.spells_catalog s ON s.id=a.spell_id WHERE p.id=p_actor;
+ IF k IS DISTINCT FROM 'mind-sliver|xphb' THEN RAISE EXCEPTION 'TC2 unsupported spell'; END IF;
+ g:=private.p13_guard_enter_v1(p_request,p_actor,p_target,'spell_single',jsonb_build_object(
+ 'family','spell_single','version','tc2-joined-v1','turnEpoch',p_epoch,'assignmentId',p_assignment,'targetId',p_target,'slotLevel',0,'spellKey',k));
+ IF g->>'kind'='replay' THEN RETURN g->'result'; END IF;
+ PERFORM private.tc2_clock_ready_research(e,p_actor,p_epoch);
+ PERFORM private.tc2_bridge_assert_parity(p_actor,c);
+ SELECT action_available INTO available FROM public.encounter_participants WHERE id=p_actor;
+ SELECT coalesce(sum(slots_remaining),0) INTO before_count FROM public.encounter_spell_slots WHERE participant_id=p_actor;
+ v:=private.tc2_mind_original(p_actor,p_assignment,p_target,0,p_request);
+ SELECT coalesce(sum(slots_remaining),0) INTO after_count FROM public.encounter_spell_slots WHERE participant_id=p_actor;
+ d:=v->'damage';
+ IF available IS DISTINCT FROM true OR (SELECT action_available FROM public.encounter_participants WHERE id=p_actor)
+ OR after_count<>before_count OR v->>'requestId' IS DISTINCT FROM p_request::text
+ OR v->>'casterId' IS DISTINCT FROM p_actor::text OR v->>'targetId' IS DISTINCT FROM p_target::text
+ OR v->>'assignmentId' IS DISTINCT FROM p_assignment::text OR v->>'spellKey' IS DISTINCT FROM k
+ OR v->>'slotLevel' IS NOT NULL OR v->>'actionType' IS DISTINCT FROM 'action'
+ OR v->>'saveAbility' IS DISTINCT FROM 'int' OR jsonb_typeof(v->'saveSuccess') IS DISTINCT FROM 'boolean'
+ OR d->>'targetId' IS DISTINCT FROM p_target::text OR jsonb_typeof(d->'damage') IS DISTINCT FROM 'number'
+ OR jsonb_typeof(d->'defeated') IS DISTINCT FROM 'boolean' THEN RAISE EXCEPTION 'TC2 source mind receipt mismatch'; END IF;
+ PERFORM private.tc2_bridge_assert_parity(p_actor,c);
+ UPDATE private.tc2_turn_research SET acted=true WHERE encounter_id=e;
+ PERFORM private.tc2_issue_damage_check(e,p_epoch,p_target,p_request,jsonb_build_object(
+ 'requestId',p_request,'targetId',p_target,'damage',d->'damage','hit',NOT (v->>'saveSuccess')::boolean,'defeated',d->'defeated'));
+ UPDATE private.p13_guarded_commands SET result=v WHERE request_id=p_request;
+ RETURN v;
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_signed_mind_v1(uuid,uuid,uuid,bigint,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_signed_mind_v1(uuid,uuid,uuid,bigint,uuid) TO authenticated;
+NOTIFY pgrst,'reload schema';

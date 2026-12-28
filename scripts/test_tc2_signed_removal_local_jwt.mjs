@@ -36,6 +36,11 @@ const boltPart=(name,renamed)=>{
 const boltEffect=boltPart("private.encounter_apply_source_turn_end_effect_v1","private.tc2_bolt_effect");
 const bolt=boltPart("public.encounter_cast_spell_v11_pre_1v","private.tc2_bolt_original")
  .replaceAll("private.encounter_apply_source_turn_end_effect_v1(","private.tc2_bolt_effect(");
+const mindSource=readFileSync("scripts/fixtures/p1_3_spell_v10_mind_sliver_source_pg16.sql");
+assert.equal(createHash("sha1").update("blob "+mindSource.length+"\0").update(mindSource).digest("hex"),"5e1e08251f4605c79e115824214bcf3e50d31b08");
+const mind=mindSource.toString().slice(mindSource.toString().indexOf("CREATE OR REPLACE FUNCTION"))
+ .replace("public.encounter_cast_spell_v10(","private.tc2_mind_original(")
+ .replaceAll("private.encounter_apply_source_turn_end_effect_v1(","private.tc2_bolt_effect(");
 const foundation=readFileSync("sql/20260710_02_character_progression_foundation.sql");
 assert.equal(createHash("sha1").update("blob "+foundation.length+"\0").update(foundation).digest("hex"),"b1b9781e06e9210a30c520b7f531bce7cbdbd82a");
 const contract=name=>{
@@ -46,7 +51,7 @@ const contract=name=>{
   .replaceAll("public.class_catalog","private.tc2_catalog")
   .replace("public.character_progression","private.tc2_progression");
 };
-psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",save,"-c",boltEffect,"-c",bolt,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
+psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",save,"-c",boltEffect,"-c",bolt,"-c",mind,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
  "-c",fragment("tc2_bridge_clock_candidate","f9555b68c5c7a087ccb7446ea4a509c49a22fb97","tc2_bridge_clock_remove"),
  "-c",contract("class_catalog"),"-c",contract("character_progression"),
  "-f","scripts/fixtures/tc2_signed_removal_pg17.sql"]);
@@ -984,5 +989,71 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
   assert.deepEqual(ok(await bolt()),result);assert.equal(link(),i===2?"1":"0");
   ok(await finish(actor,A,1));ok(await life("finish",2));
   console.log("PASS TC2 bolt concentration",kind,"signed hit/miss, slot parity, timed effect, damage binding and replay");
+ }
+}
+
+{
+ const DEF=id(877998),CL=id(877999);
+ db(`INSERT INTO public.spells_catalog(id,spell_key,name,source,level,classes)
+ VALUES('${DEF}','mind-sliver|xphb','Mind Sliver','XPHB',0,ARRAY['wizard']);
+ INSERT INTO public.class_catalog VALUES('${CL}','wizard','Wizard','synthetic','synthetic','full','int');
+ INSERT INTO public.class_level_progression VALUES('${CL}',3,'[3,2]'::jsonb);`);
+ for(const [i,kind] of [[0,"save-success"],[1,"immune"],[2,"damage"]]){
+  const [E,A,B,C,X,Y,Z,assignment]=Array.from({length:8},(_,n)=>id(877000+i*10+n));
+  const castId=randomUUID(),req=randomUUID();
+  db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Mind caster','npc'),('${Y}','Concentrating target','npc'),('${Z}','Other Haste recipient','npc');
+  INSERT INTO public.character_progression VALUES('${X}','${CL}',3);
+  INSERT INTO public.character_spells(id,character_id,spell_id,source_type,source_label,prepared,always_available,casting_stat)
+  VALUES('${assignment}','${X}','${DEF}','class','wizard',true,true,'int');
+  INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+  INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+  INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+  VALUES('${A}','${E}','${X}','Mind caster',100,100,10,0,false,'${actor.uid}',20,0,0,'players'),
+  ('${B}','${E}','${Y}','Concentrating target',100,100,10,100,false,'${ally.uid}',10,3,0,'enemy'),
+  ('${C}','${E}','${Z}','Other Haste recipient',100,100,10,0,false,'${ally.uid}',5,4,0,'enemy');
+  INSERT INTO private.tc2_enrolled VALUES('${C}',1);
+  INSERT INTO private.tc2_grant_pool VALUES('${C}',0,99);
+  INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${C}','${castId}','${B}');
+  INSERT INTO private.tc2_damage_check_config VALUES('${B}',0,12,17);
+  INSERT INTO private.tc2_mind_config VALUES('${B}',${i===0?20:1},0,3);`);
+  if(i===1)db(`UPDATE public.encounter_participants SET damage_immunities=ARRAY['psychic'] WHERE id='${B}'`);
+  const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+  const mind=(who=actor,key=req,target=B)=>who.who.rpc("tc2_signed_mind_v1",{p_actor:A,p_target:target,p_assignment:assignment,p_epoch:1,p_request:key});
+  const slots=()=>db(`SELECT slots_remaining FROM public.character_spell_slots WHERE character_id='${X}' ORDER BY slot_level;
+   SELECT slots_remaining FROM public.encounter_spell_slots WHERE participant_id='${A}' ORDER BY slot_level`);
+  const rider=()=>db(`SELECT count(*) FROM public.encounter_timed_effects WHERE participant_id='${B}' AND effect_key='mind_sliver_save_penalty'`);
+  const link=()=>db(`SELECT count(*) FROM private.tc2_damage_check_link WHERE request='${req}'`);
+  const save=key=>ally.who.rpc("tc2_signed_save_event_v1",{p_event:key});
+  const issue=()=>{
+   const key=randomUUID();
+   db(`INSERT INTO private.tc2_save_event(id,actor,epoch,ability,dc,bonus,die1,die2)
+    VALUES('${key}','${B}',1,'wis',10,0,12,17)`);
+   return key;
+  };
+  ok(await life("start"));const prior=slots();assert.ok(prior.length>0);
+  fail(await mind(outsider),/controller required/);
+  const pair=await Promise.all([mind(),mind()]),result=ok(pair[0]);assert.deepEqual(ok(pair[1]),result);
+  assert.equal(result.saveSuccess,i===0);assert.equal(result.nextSavePenaltyApplied,i!==0);assert.equal(slots(),prior);
+  assert.equal(result.damage.damage,i===2?result.rawDamage:0);
+  assert.equal(rider(),i===0?"0":"1");assert.equal(link(),i===2?"1":"0");
+  fail(await mind(actor,req,C),/P13_REQUEST_CONFLICT/);
+  const event=i===2?db(`SELECT event FROM private.tc2_damage_check_link WHERE request='${req}'`):issue();
+  if(i===2){
+   assert.equal(db(`SELECT private.tc2_pending_save('${E}') AND deadline IS NULL FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"t");
+   db(`CREATE FUNCTION private.tc2_abort_penalty_save() RETURNS trigger LANGUAGE plpgsql AS $fault$
+   BEGIN RAISE EXCEPTION 'TC2 penalty save rollback'; END $fault$;
+   CREATE TRIGGER tc2_abort_penalty_save AFTER INSERT ON public.encounter_combat_log FOR EACH ROW
+   WHEN (NEW.event_type='saving_throw' AND NEW.encounter_id='${E}') EXECUTE FUNCTION private.tc2_abort_penalty_save();`);
+   try{fail(await save(event),/penalty save rollback/);assert.equal(rider(),"1");
+    assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"t");
+   }finally{db("DROP TRIGGER tc2_abort_penalty_save ON public.encounter_combat_log; DROP FUNCTION private.tc2_abort_penalty_save()")}
+  }
+  const races=await Promise.all([save(event),save(event)]),saved=ok(races[0]);assert.deepEqual(ok(races[1]),saved);
+  assert.equal(saved.mindSliverPenalty,i===0?0:3);assert.equal(saved.total,i===0?12:9);assert.equal(saved.success,i===0);
+  assert.equal(rider(),"0");assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),i===2?"f":"t");
+  const next=ok(await save(issue()));assert.equal(next.mindSliverPenalty,0);assert.equal(next.success,true);
+  assert.deepEqual(ok(await mind()),result);assert.equal(rider(),"0");assert.equal(slots(),prior);
+  ok(await finish(actor,A,1));ok(await life("finish",2));
+  console.log("PASS TC2 mind concentration",kind,"no slot spend, save rider once, rollback and replay");
  }
 }
