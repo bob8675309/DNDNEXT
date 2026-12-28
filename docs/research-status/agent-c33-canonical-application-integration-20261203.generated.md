@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `0901cc0d068d0948f6b2a95397a412413fb81f24` |
+| Exact source commit represented by this archive snapshot | `eb4e86e184af6d101874626b43e77f9d9bd8b6d6` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Document accepted signed area batch and confirmed reconnect and automatic saving-throw decisions |
+| Last source commit title | Research: signed 10-second concentration response deadline and atomic manual/worker resolution |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `scripts/fixtures/tc2_signed_removal_pg17.sql`
+- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
