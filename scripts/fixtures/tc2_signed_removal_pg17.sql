@@ -837,7 +837,11 @@ END $reactcheck$;
 
 -- Guiding Bolt is the only new damaging spell admitted in this stage.
 ALTER TABLE public.character_spells ADD COLUMN IF NOT EXISTS attack_bonus_override integer;
-ALTER TABLE public.encounter_timed_effects ADD COLUMN IF NOT EXISTS metadata jsonb DEFAULT '{}'::jsonb;
+ALTER TABLE public.encounter_timed_effects ADD COLUMN IF NOT EXISTS metadata jsonb DEFAULT '{}'::jsonb,
+ ADD COLUMN IF NOT EXISTS applied_round integer DEFAULT 0,
+ ADD COLUMN IF NOT EXISTS applied_turn_index integer DEFAULT 0;
+ALTER TABLE public.encounter_timed_effects ALTER COLUMN id SET DEFAULT gen_random_uuid();
+CREATE UNIQUE INDEX IF NOT EXISTS tc2_bolt_effect_identity ON public.encounter_timed_effects(participant_id,effect_key);
 REVOKE ALL ON FUNCTION private.tc2_bolt_effect(uuid,uuid,text,integer,jsonb),
  private.tc2_bolt_original(uuid,uuid,uuid,integer,uuid) FROM PUBLIC,anon,authenticated;
 DO $boltac$
