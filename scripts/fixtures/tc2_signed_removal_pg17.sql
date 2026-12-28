@@ -1741,7 +1741,11 @@ END $death_resume$;
 CREATE TABLE private.tc2_all_down_review(
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
  encounter_id uuid NOT NULL REFERENCES public.encounters(id),
- event uuid NOT NULL REFERENCES private.tc2_death_continuation(event),
+ event uuid REFERENCES private.tc2_death_continuation(event),
+ origin text NOT NULL DEFAULT 'response' CHECK(origin IN ('response','defeat','remove')),
+ cursor_actor uuid REFERENCES public.encounter_participants(id), base_round integer, source_request uuid,
+ CHECK((origin='response' AND event IS NOT NULL AND cursor_actor IS NULL AND base_round IS NULL AND source_request IS NULL)
+ OR (origin<>'response' AND event IS NULL AND cursor_actor IS NOT NULL AND base_round IS NOT NULL AND source_request IS NOT NULL)),
  epoch bigint NOT NULL, held_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  cleared_at timestamptz, cleared_by uuid,
  CHECK((cleared_at IS NULL)=(cleared_by IS NULL)));
@@ -1861,7 +1865,18 @@ DECLARE t bigint;
 BEGIN
  IF NOT EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=e) THEN RETURN; END IF;
  DELETE FROM private.tc2_deferred_death_entry WHERE encounter_id=e;
- IF n IS NULL THEN RETURN; END IF;
+ IF n IS NULL THEN
+  SELECT tr.epoch INTO STRICT t FROM private.tc2_turn_research tr JOIN public.encounters q ON q.id=tr.encounter_id
+   WHERE q.id=e AND q.status='paused' AND q.active_participant_id IS NULL AND q.tc2_next_id IS NULL AND q.tc2_resolution;
+  IF EXISTS(SELECT FROM public.encounter_participants WHERE encounter_id=e AND NOT tc2_removed AND NOT is_defeated)
+   OR private.tc2_pending_save(e)
+   OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=a AND p.encounter_id=e
+    AND ((p_mode='remove' AND p.tc2_removed) OR (p_mode='defeat' AND p.is_defeated AND NOT p.tc2_removed)))
+  THEN RAISE EXCEPTION 'TC2 cursorless review unavailable'; END IF;
+  INSERT INTO private.tc2_all_down_review(encounter_id,epoch,origin,cursor_actor,base_round,source_request)
+   VALUES(e,t,p_mode,a,p_round,r);
+  RETURN;
+ END IF;
  SELECT tr.epoch INTO STRICT t FROM private.tc2_turn_research tr JOIN public.encounters q ON q.id=tr.encounter_id
  WHERE q.id=e AND q.status='paused' AND q.active_participant_id IS NULL AND q.tc2_next_id=n AND NOT q.tc2_resolution;
  INSERT INTO private.tc2_deferred_death_entry VALUES(e,t,a,n,p_mode,p_round,r);
@@ -1893,6 +1908,40 @@ BEGIN
  ORDER BY (r.rn<=c.rn),r.rn LIMIT 1;
 END $$;
 
+-- Recovered outgoing combatant is eligible on a wrap only when no other
+-- candidate exists. Never restore a removed cursor as a participant.
+CREATE FUNCTION private.tc2_cursorless_candidate(e uuid,a uuid,p_mode text)
+RETURNS TABLE(successor uuid,wrapped boolean,idx integer) LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ RETURN QUERY SELECT x.successor,x.wrapped,x.idx FROM private.tc2_death_successor(e,a,p_mode) x;
+ IF NOT FOUND AND p_mode='defeat' AND EXISTS(SELECT FROM public.encounter_participants
+  WHERE id=a AND encounter_id=e AND NOT tc2_removed AND NOT is_defeated) THEN
+  RETURN QUERY SELECT x.successor,x.wrapped,x.idx FROM private.tc2_death_successor(e,a,'ordinary') x;
+ END IF;
+END $$;
+CREATE FUNCTION private.tc2_prepare_cursorless_resume(e uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE rv private.tc2_all_down_review%rowtype; q public.encounters%rowtype; x record;
+BEGIN
+ SELECT * INTO rv FROM private.tc2_all_down_review WHERE encounter_id=e AND cleared_at IS NULL AND origin<>'response' FOR UPDATE;
+ IF NOT FOUND THEN RETURN; END IF;
+ SELECT * INTO STRICT q FROM public.encounters WHERE id=e;
+ IF q.status<>'paused' OR q.active_participant_id IS NOT NULL OR q.tc2_next_id IS NOT NULL OR NOT q.tc2_resolution
+ OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=e AND epoch=rv.epoch)
+ OR private.tc2_pending_save(e)
+ OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=rv.cursor_actor AND p.encounter_id=e
+  AND ((rv.origin='remove' AND p.tc2_removed) OR (rv.origin='defeat' AND NOT p.tc2_removed)))
+ THEN RAISE EXCEPTION 'TC2 cursorless review stale'; END IF;
+ SELECT * INTO x FROM private.tc2_cursorless_candidate(e,rv.cursor_actor,rv.origin);
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 cursorless successor unavailable'; END IF;
+ UPDATE public.encounters SET tc2_next_id=x.successor,tc2_next_index=x.idx,
+  tc2_next_round=rv.base_round+CASE WHEN x.wrapped THEN 1 ELSE 0 END,tc2_resolution=false WHERE id=e;
+ UPDATE private.tc2_turn_research SET held_remaining_ms=duration_seconds::bigint*1000,deadline=NULL WHERE encounter_id=e;
+ INSERT INTO private.tc2_deferred_death_entry VALUES(e,rv.epoch,rv.cursor_actor,x.successor,rv.origin,rv.base_round,rv.source_request);
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_cursorless_candidate(uuid,uuid,text),private.tc2_prepare_cursorless_resume(uuid)
+ FROM PUBLIC,anon,authenticated,service_role;
+
 CREATE FUNCTION private.tc2_deferred_death_valid(e uuid,n uuid) RETURNS boolean
 LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 DECLARE d private.tc2_deferred_death_entry%rowtype; q public.encounters%rowtype; actual record;
@@ -1902,8 +1951,16 @@ BEGIN
  SELECT * INTO STRICT q FROM public.encounters WHERE id=e;
  IF q.status<>'paused' OR q.tc2_next_id IS DISTINCT FROM n OR q.active_participant_id IS NOT NULL OR q.tc2_resolution
  OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=e AND epoch=d.epoch)
- OR private.tc2_pending_save(e)
- OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=d.cursor_actor AND p.encounter_id=e
+ OR private.tc2_pending_save(e) THEN RETURN false; END IF;
+ IF EXISTS(SELECT FROM private.tc2_all_down_review rv WHERE rv.encounter_id=e AND rv.cleared_at IS NULL AND rv.origin<>'response') THEN
+  IF NOT EXISTS(SELECT FROM private.tc2_all_down_review rv WHERE rv.encounter_id=e AND rv.cleared_at IS NULL
+   AND rv.origin=d.mode AND rv.epoch=d.epoch AND rv.cursor_actor=d.cursor_actor AND rv.base_round=d.base_round AND rv.source_request=d.source_request)
+  THEN RETURN false; END IF;
+  SELECT * INTO actual FROM private.tc2_cursorless_candidate(e,d.cursor_actor,d.mode);
+  RETURN coalesce(FOUND AND actual.successor=n AND actual.idx=q.tc2_next_index
+   AND d.base_round+CASE WHEN actual.wrapped THEN 1 ELSE 0 END=q.tc2_next_round,false);
+ END IF;
+ IF NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=d.cursor_actor AND p.encounter_id=e
   AND ((d.mode='remove' AND p.tc2_removed) OR (d.mode='defeat' AND p.is_defeated AND NOT p.tc2_removed)))
  THEN RETURN false; END IF;
  SELECT * INTO actual FROM private.tc2_death_successor(e,d.cursor_actor,d.mode);
@@ -2111,7 +2168,7 @@ BEGIN
  'armedAt',d.armed_at,'heldRemainingMs',d.held_remaining_ms) ORDER BY m.event),'[]'::jsonb) INTO responses
  FROM private.tc2_mandatory_response m JOIN private.tc2_save_event ev ON ev.id=m.event
  JOIN private.tc2_save_deadline d ON d.event=m.event WHERE m.encounter_id=p_e AND ev.result IS NULL;
- RETURN jsonb_build_object('review',jsonb_build_object('id',rv.id,'epoch',rv.epoch,'heldAt',rv.held_at,
+ RETURN jsonb_build_object('review',jsonb_build_object('id',rv.id,'epoch',rv.epoch,'heldAt',rv.held_at,'origin',rv.origin,'cursorActorId',rv.cursor_actor,
  'pending',responses,'targets',targets));
 END $$;
 
@@ -2149,11 +2206,15 @@ BEGIN
  SELECT * INTO rv FROM private.tc2_all_down_review WHERE id=p_review AND encounter_id=p_e AND epoch=p_epoch AND cleared_at IS NULL FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 all-down review unavailable'; END IF;
  SELECT * INTO STRICT enc FROM public.encounters WHERE id=p_e;
- IF enc.status<>'paused' OR enc.active_participant_id IS NULL OR enc.tc2_next_id IS NOT NULL
+ IF enc.status<>'paused' OR enc.tc2_next_id IS NOT NULL
  OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=p_e AND epoch=p_epoch)
- OR NOT EXISTS(SELECT FROM private.tc2_death_continuation c JOIN private.tc2_save_event ev ON ev.id=c.event
+ OR (rv.origin='response' AND (enc.active_participant_id IS NULL OR NOT EXISTS(SELECT FROM private.tc2_death_continuation c JOIN private.tc2_save_event ev ON ev.id=c.event
   WHERE c.event=rv.event AND c.encounter_id=p_e AND c.epoch=p_epoch AND c.actor=enc.active_participant_id
-   AND ((NOT c.continued AND ev.result IS NULL) OR (c.continued AND ev.result->>'status'='cancelled' AND ev.result->>'reason'='gm-recovery')))
+   AND ((NOT c.continued AND ev.result IS NULL) OR (c.continued AND ev.result->>'status'='cancelled' AND ev.result->>'reason'='gm-recovery')))))
+ OR (rv.origin<>'response' AND (enc.active_participant_id IS NOT NULL OR NOT enc.tc2_resolution
+  OR private.tc2_pending_save(p_e)
+  OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=rv.cursor_actor AND p.encounter_id=p_e
+   AND ((rv.origin='remove' AND p.tc2_removed) OR (rv.origin='defeat' AND NOT p.tc2_removed)))))
  OR EXISTS(SELECT FROM public.encounter_reaction_windows WHERE encounter_id=p_e AND status='pending')
  THEN RAISE EXCEPTION 'TC2 all-down review stale'; END IF;
  INSERT INTO private.tc2_dm_review_command(request_id,review_id,encounter_id,epoch,gm_id,op,target,amount,reason)
@@ -2226,4 +2287,21 @@ BEGIN
  EXECUTE replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_all_down_review WHERE encounter_id=p_e AND cleared_at IS NULL)
  THEN RAISE EXCEPTION ''TC2 all-down review requires explicit adjudication''; END IF;');
 END $review_finish$;
+NOTIFY pgrst,'reload schema';
+
+-- Extend only the scratch signed lifecycle; keep no-cursor review locked
+-- until the GM explicitly resumes or adjudicates the encounter.
+DO $cursorless_review$
+DECLARE src text; k text;
+BEGIN
+ src:=pg_get_functiondef('private.tc2_bridge_clock_resume(uuid)'::regprocedure);
+ k:='SELECT tc2_next_id INTO successor FROM public.encounters WHERE id=p_e;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 cursorless resume drift'; END IF;
+ EXECUTE replace(src,k,'PERFORM private.tc2_prepare_cursorless_resume(p_e); '||k);
+ src:=pg_get_functiondef('public.tc2_signed_remove_v1(uuid,uuid,bigint)'::regprocedure);
+ k:='IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 mandatory save pending''; END IF;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 cursorless removal guard drift'; END IF;
+ EXECUTE replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_all_down_review WHERE encounter_id=p_e AND cleared_at IS NULL)
+ THEN RAISE EXCEPTION ''TC2 all-down review requires explicit adjudication''; END IF;');
+END $cursorless_review$;
 NOTIFY pgrst,'reload schema';
