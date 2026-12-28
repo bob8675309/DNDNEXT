@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `9bd548648f14886f5908db194ccfc4015a594889` |
+| Exact source commit represented by this archive snapshot | `fe1d21e4239e3387f9701d0555d75535bf786fdb` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Research: join signed Burning Hands area receipts to independent concentration checks |
+| Last source commit title | Fix pinned cone extraction delimiter and record owner mandatory-save timeout policy |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/fixtures/tc2_signed_removal_pg17.sql`
 - `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
