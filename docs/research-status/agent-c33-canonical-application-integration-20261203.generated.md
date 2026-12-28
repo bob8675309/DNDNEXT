@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `cc5bb6cf1f295fe8df5dc67e7bf174038bf984e9` |
+| Exact source commit represented by this archive snapshot | `4202dc6c9b1b154cae97a7f817132986bc94e1d4` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Research: audited all-down GM healing resurrection and response cancellation |
+| Last source commit title | Docs: record verified GM healing resurrection and cancellation decisions |
 | Files changed relative to main | 292 (236 non-docs; 56 docs) |
-| Last source commit | 4 files (2 non-docs; 2 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,8 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/fixtures/tc2_signed_removal_pg17.sql`
-- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
