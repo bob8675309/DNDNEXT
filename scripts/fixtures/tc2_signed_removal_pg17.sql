@@ -979,3 +979,100 @@ END $$;
 REVOKE ALL ON FUNCTION public.tc2_signed_mind_v1(uuid,uuid,uuid,bigint,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_signed_mind_v1(uuid,uuid,uuid,bigint,uuid) TO authenticated;
 NOTIFY pgrst,'reload schema';
+
+
+-- Bounded signed directional area witness. Original source geometry, slot,
+-- damage, and action expenditure; private deterministic save/damage inputs.
+-- Hidden or removed roster remains unsupported (including receipt replay).
+CREATE TABLE private.tc2_cone_save_config(
+ actor uuid PRIMARY KEY REFERENCES public.encounter_participants(id),
+ die integer NOT NULL CHECK(die BETWEEN 1 AND 20),
+ bonus integer NOT NULL CHECK(bonus BETWEEN -100 AND 100)
+);
+REVOKE ALL ON private.tc2_cone_save_config FROM PUBLIC,anon,authenticated;
+DO $cone$
+DECLARE src text:=pg_get_functiondef('private.tc2_cone_original(uuid,uuid,integer,integer,uuid)'::regprocedure);
+ profile text:='v_save_profile:=public.encounter_saving_throw_profile_internal_v1(v_t.id,''dex'');';
+ face text:='v_save_roll:=floor(random()*20)::integer+1;';
+ die text:='v_shared_damage_roll:=v_shared_damage_roll+floor(random()*6)::integer+1;';
+ context text:='v_targeting:=private.encounter_hex_targeting_context_v1(';
+ damage text:='v_damage:=public.encounter_apply_damage_internal_v1(v_t.id,v_raw_damage,''fire'');';
+BEGIN
+ IF cardinality(string_to_array(src,profile))<>2 OR cardinality(string_to_array(src,face))<>2
+ OR cardinality(string_to_array(src,die))<>2 OR cardinality(string_to_array(src,damage))<>2
+ OR cardinality(string_to_array(src,context))<>2 THEN RAISE EXCEPTION 'TC2 cone source drift'; END IF;
+ -- Reuse the reduced per-target LOS fixture, not a claim of terrain parity.
+ src:=replace(src,context||E'\n      v_e.id,v_c.q,v_c.r,v_t.q,v_t.r\n    );',
+ 'v_targeting:=public.encounter_targeting_context_internal_v1(v_c.id,v_t.id);');
+ IF position(context IN src)>0 THEN RAISE EXCEPTION 'TC2 cone context drift'; END IF;
+ IF cardinality(string_to_array(src,'v_profile:=public.encounter_spellcasting_profile_v1(v_c.id);'))<>2 THEN RAISE EXCEPTION 'TC2 cone casting profile drift'; END IF;
+ src:=replace(src,'v_profile:=public.encounter_spellcasting_profile_v1(v_c.id);',
+ 'v_profile:=public.encounter_spellcasting_profile_v1(v_c.id)||jsonb_build_object(''castingAbility'',(SELECT c.spellcasting_ability FROM public.character_progression g JOIN public.class_catalog c ON c.id=g.class_id WHERE g.character_id=v_c.character_id));');
+ src:=replace(src,profile,'SELECT jsonb_build_object(''saveBonus'',bonus,''ability'',''dex'') INTO STRICT v_save_profile FROM private.tc2_cone_save_config WHERE actor=v_t.id;');
+ src:=replace(src,face,'SELECT die INTO STRICT v_save_roll FROM private.tc2_cone_save_config WHERE actor=v_t.id; v_save_profile:=v_save_profile||jsonb_build_object(''savePenalty'',private.tc2_consume_mind_penalty(v_t.id)); v_save_bonus:=v_save_bonus-(v_save_profile->>''savePenalty'')::integer;');
+ src:=replace(src,die,'v_shared_damage_roll:=v_shared_damage_roll+6;');
+ -- Bind each source damage before the visibility projection, including
+ -- successful half-damage saves. The same transaction owns every event.
+ EXECUTE replace(src,damage,damage||'
+ IF v_damage->>''targetId'' IS DISTINCT FROM v_t.id::text OR jsonb_typeof(v_damage->''damage'') IS DISTINCT FROM ''number''
+ OR jsonb_typeof(v_damage->''defeated'') IS DISTINCT FROM ''boolean'' THEN RAISE EXCEPTION ''TC2 cone damage receipt mismatch''; END IF;
+ PERFORM private.tc2_issue_damage_check(v_e.id,(SELECT epoch FROM private.tc2_turn_research WHERE encounter_id=v_e.id),v_t.id,p_request_id,
+ jsonb_build_object(''requestId'',p_request_id,''targetId'',v_t.id,''damage'',v_damage->''damage'',''hit'',true,''defeated'',v_damage->''defeated''));');
+END $cone$;
+REVOKE ALL ON FUNCTION private.tc2_cone_original(uuid,uuid,integer,integer,uuid),
+ private.tc2_cone_geometry(integer,integer,integer) FROM PUBLIC,anon,authenticated;
+ALTER TABLE private.p13_guarded_commands DROP CONSTRAINT p13_guarded_commands_family_check;
+ALTER TABLE private.p13_guarded_commands ADD CONSTRAINT p13_guarded_commands_family_check
+ CHECK(family IN ('spell_single','core_action','end_turn','move','reaction','weapon_attack','spell_directional'));
+DO $family$
+DECLARE src text:=pg_get_functiondef('private.p13_guard_enter_v1(uuid,uuid,uuid,text,jsonb)'::regprocedure);
+ k text:='p_family NOT IN (''spell_single'',''core_action'',''end_turn'',''move'',''reaction'',''weapon_attack'')';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 area family drift'; END IF;
+ EXECUTE replace(src,k,replace(k,'''weapon_attack'')','''weapon_attack'',''spell_directional'')'));
+END $family$;
+CREATE FUNCTION public.tc2_signed_cone_v1(p_actor uuid,p_assignment uuid,p_direction integer,p_level integer,p_epoch bigint,p_request uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE e uuid; c uuid; k text; g jsonb; v jsonb; before_count integer; after_count integer; available boolean;
+BEGIN
+ IF p_actor IS NULL OR p_assignment IS NULL OR p_direction IS NULL OR p_direction NOT BETWEEN 0 AND 5
+ OR p_level IS NULL OR p_level NOT BETWEEN 1 AND 9 OR p_epoch IS NULL OR p_request IS NULL THEN RAISE EXCEPTION 'TC2 invalid cone operands'; END IF;
+ e:=private.tc2_clock_scope_research(p_actor);
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e) THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
+ -- This intentionally narrow research stage rejects unsupported hidden and
+ -- removed members rather than serving a stale unredacted area receipt.
+ IF EXISTS(SELECT FROM public.encounter_participants WHERE encounter_id=e AND (is_hidden OR tc2_removed))
+ THEN RAISE EXCEPTION 'TC2 area unavailable' USING ERRCODE='42501'; END IF;
+ SELECT p.character_id,lower(s.spell_key) INTO c,k FROM public.encounter_participants p
+ JOIN public.character_spells a ON a.character_id=p.character_id AND a.id=p_assignment
+ JOIN public.spells_catalog s ON s.id=a.spell_id WHERE p.id=p_actor;
+ IF k IS DISTINCT FROM 'burning-hands|xphb' THEN RAISE EXCEPTION 'TC2 unsupported spell'; END IF;
+ g:=private.p13_guard_enter_v1(p_request,p_actor,NULL,'spell_directional',jsonb_build_object(
+ 'family','spell_directional','version','tc2-joined-v1','turnEpoch',p_epoch,'assignmentId',p_assignment,'direction',p_direction,'slotLevel',p_level,'spellKey',k));
+ IF g->>'kind'='replay' THEN
+  IF EXISTS(SELECT FROM jsonb_array_elements(g->'result'->'targets') t
+   WHERE NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=(t->>'targetId')::uuid AND p.encounter_id=e AND NOT p.is_hidden AND NOT p.tc2_removed))
+  THEN RAISE EXCEPTION 'TC2 area unavailable' USING ERRCODE='42501'; END IF;
+  RETURN g->'result';
+ END IF;
+ PERFORM private.tc2_clock_ready_research(e,p_actor,p_epoch);
+ PERFORM private.tc2_bridge_assert_parity(p_actor,c);
+ SELECT action_available INTO available FROM public.encounter_participants WHERE id=p_actor;
+ SELECT coalesce(sum(slots_remaining),0) INTO before_count FROM public.encounter_spell_slots WHERE participant_id=p_actor AND slot_level=p_level;
+ v:=private.tc2_cone_original(p_actor,p_assignment,p_direction,p_level,p_request);
+ SELECT coalesce(sum(slots_remaining),0) INTO after_count FROM public.encounter_spell_slots WHERE participant_id=p_actor AND slot_level=p_level;
+ IF available IS DISTINCT FROM true OR (SELECT action_available FROM public.encounter_participants WHERE id=p_actor)
+ OR after_count<>before_count-1 OR v->>'requestId' IS DISTINCT FROM p_request::text
+ OR v->>'casterId' IS DISTINCT FROM p_actor::text OR v->>'assignmentId' IS DISTINCT FROM p_assignment::text
+ OR lower(v->>'spellKey') IS DISTINCT FROM k OR v->>'slotLevel' IS DISTINCT FROM p_level::text
+ OR v->>'direction' IS DISTINCT FROM p_direction::text OR v->>'actionType' IS DISTINCT FROM 'action'
+ OR jsonb_typeof(v->'targets') IS DISTINCT FROM 'array'
+ THEN RAISE EXCEPTION 'TC2 source cone receipt mismatch'; END IF;
+ PERFORM private.tc2_bridge_assert_parity(p_actor,c);
+ UPDATE private.tc2_turn_research SET acted=true WHERE encounter_id=e;
+ UPDATE private.p13_guarded_commands SET result=v WHERE request_id=p_request;
+ RETURN v;
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_signed_cone_v1(uuid,uuid,integer,integer,bigint,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_signed_cone_v1(uuid,uuid,integer,integer,bigint,uuid) TO authenticated;
+NOTIFY pgrst,'reload schema';

@@ -41,6 +41,15 @@ assert.equal(createHash("sha1").update("blob "+mindSource.length+"\0").update(mi
 const mind=mindSource.toString().slice(mindSource.toString().indexOf("CREATE OR REPLACE FUNCTION"))
  .replace("public.encounter_cast_spell_v10(","private.tc2_mind_original(")
  .replaceAll("private.encounter_apply_source_turn_end_effect_v1(","private.tc2_bolt_effect(");
+const coneSource=readFileSync("sql/20260730_06_tactical_burning_hands.sql");
+assert.equal(createHash("sha1").update("blob "+coneSource.length+"\0").update(coneSource).digest("hex"),"49ff30e0941e866b4c7082f57867fca5f470467e");
+const conePart=(name,renamed)=>{
+ const source=coneSource.toString(),start=source.indexOf("create or replace function "+name+"("),end=source.indexOf("\n$;",start);
+ assert.ok(start>=0&&end>start);return source.slice(start,end+4).replace(name,renamed);
+};
+const coneGeometry=conePart("private.encounter_cone_15ft_hexes_v1","private.tc2_cone_geometry");
+const cone=conePart("public.encounter_cast_directional_area_spell_v1","private.tc2_cone_original")
+ .replaceAll("private.encounter_cone_15ft_hexes_v1(","private.tc2_cone_geometry(");
 const foundation=readFileSync("sql/20260710_02_character_progression_foundation.sql");
 assert.equal(createHash("sha1").update("blob "+foundation.length+"\0").update(foundation).digest("hex"),"b1b9781e06e9210a30c520b7f531bce7cbdbd82a");
 const contract=name=>{
@@ -51,7 +60,7 @@ const contract=name=>{
   .replaceAll("public.class_catalog","private.tc2_catalog")
   .replace("public.character_progression","private.tc2_progression");
 };
-psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",save,"-c",boltEffect,"-c",bolt,"-c",mind,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
+psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",save,"-c",boltEffect,"-c",bolt,"-c",mind,"-c",coneGeometry,"-c",cone,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
  "-c",fragment("tc2_bridge_clock_candidate","f9555b68c5c7a087ccb7446ea4a509c49a22fb97","tc2_bridge_clock_remove"),
  "-c",contract("class_catalog"),"-c",contract("character_progression"),
  "-f","scripts/fixtures/tc2_signed_removal_pg17.sql"]);
@@ -1056,4 +1065,86 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
   ok(await finish(actor,A,1));ok(await life("finish",2));
   console.log("PASS TC2 mind concentration",kind,"no slot spend, save rider once, rollback and replay");
  }
+}
+
+
+// Original server-derived cone. Two different concentrating casters, one
+// successful half-damage Dex save; independent later Constitution saves.
+{
+ const [E,A,B,C,D,F,X,Y,Z,W,V,assignment,DEF]=Array.from({length:13},(_,n)=>id(878000+n));
+ const CL=id(877999),req=randomUUID(),castB=randomUUID(),castC=randomUUID();
+ db(`INSERT INTO public.spells_catalog(id,spell_key,name,source,level,classes)
+ VALUES('${DEF}','burning-hands|xphb','Burning Hands','XPHB',1,ARRAY['wizard']);
+ INSERT INTO public.characters(id,name,kind) VALUES('${X}','Cone caster','npc'),('${Y}','First concentration','npc'),('${Z}','Second concentration','npc'),('${W}','Immune target','npc'),('${V}','Outside cone','npc');
+ INSERT INTO public.character_progression VALUES('${X}','${CL}',3);
+ INSERT INTO public.character_spells(id,character_id,spell_id,source_type,source_label,prepared,always_available,casting_stat,save_dc_override)
+ VALUES('${assignment}','${X}','${DEF}','class','wizard',true,false,'int',10);
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${X}','Cone caster',100,100,10,0,false,'${actor.uid}',20,0,0,'players'),
+ ('${B}','${E}','${Y}','First concentration',100,100,10,0,false,'${ally.uid}',15,1,0,'enemy'),
+ ('${C}','${E}','${Z}','Second concentration',100,100,10,100,false,'${actor.uid}',10,2,-1,'enemy'),
+ ('${D}','${E}','${W}','Immune target',100,100,10,0,false,'${ally.uid}',8,3,0,'enemy'),
+ ('${F}','${E}','${V}','Outside cone',100,100,10,0,false,'${ally.uid}',5,-1,0,'enemy');
+ UPDATE public.encounter_participants SET damage_resistances=ARRAY['fire'] WHERE id='${C}';
+ UPDATE public.encounter_participants SET damage_immunities=ARRAY['fire'] WHERE id='${D}';
+ INSERT INTO private.tc2_enrolled VALUES('${B}',1),('${C}',1);
+ INSERT INTO private.tc2_grant_pool VALUES('${B}',0,99),('${C}',0,99);
+ INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${B}','${castB}','${B}'),('${C}','${castC}','${C}');
+ INSERT INTO private.tc2_damage_check_config VALUES('${B}',0,11,11),('${C}',0,11,11);
+ INSERT INTO private.tc2_cone_save_config VALUES('${B}',1,0),('${C}',20,0),('${D}',1,0);
+ INSERT INTO private.tc2_mind_config VALUES('${C}',20,0,3);`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+ const cone=(who=actor,key=req,direction=0)=>who.who.rpc("tc2_signed_cone_v1",{p_actor:A,p_assignment:assignment,p_direction:direction,p_level:2,p_epoch:1,p_request:key});
+ const clock=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+ const links=()=>JSON.parse(db(`SELECT coalesce(jsonb_agg(to_jsonb(l)||jsonb_build_object('actor',s.actor,'damage',s.damage,'result',s.result) ORDER BY s.actor),'[]')
+ FROM private.tc2_damage_check_link l JOIN private.tc2_save_event s ON s.id=l.event WHERE l.request='${req}'`));
+ const snapshot=()=>db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}';
+ SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM public.encounter_participants p WHERE encounter_id='${E}';
+ SELECT slots_remaining FROM public.character_spell_slots WHERE character_id='${X}' ORDER BY slot_level;
+ SELECT slots_remaining FROM public.encounter_spell_slots WHERE participant_id='${A}' ORDER BY slot_level;
+ SELECT count(*) FROM public.encounter_timed_effects WHERE participant_id='${C}';
+ SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='spell_cast'`);
+ ok(await life("start"));
+ db(`SELECT private.tc2_bolt_effect('${C}','${A}','mind_sliver_save_penalty',1,'{}')`);
+ fail(await cone(outsider),/controller required/);
+ db(`UPDATE public.encounter_participants SET is_hidden=true WHERE id='${D}'`);
+ fail(await cone(),/area unavailable/);
+ db(`UPDATE public.encounter_participants SET is_hidden=false WHERE id='${D}'`);
+ const before=snapshot();
+ db(`CREATE FUNCTION private.tc2_abort_second_cone_event() RETURNS trigger LANGUAGE plpgsql AS $fault$
+ BEGIN IF (SELECT count(*) FROM private.tc2_damage_check_link WHERE request=NEW.request)>1 THEN RAISE EXCEPTION 'TC2 second area event rollback'; END IF; RETURN NEW; END $fault$;
+ CREATE TRIGGER tc2_abort_second_cone_event AFTER INSERT ON private.tc2_damage_check_link FOR EACH ROW EXECUTE FUNCTION private.tc2_abort_second_cone_event();`);
+ try{fail(await cone(),/second area event rollback/);assert.equal(snapshot(),before);assert.deepEqual(links(),[])}
+ finally{db("DROP TRIGGER tc2_abort_second_cone_event ON private.tc2_damage_check_link; DROP FUNCTION private.tc2_abort_second_cone_event()")}
+ const pair=await Promise.all([cone(),cone()]),result=ok(pair[0]);assert.deepEqual(ok(pair[1]),result);
+ assert.equal(result.sharedDamageRoll,24);assert.equal(result.visibleTargetCount,3);
+ assert.deepEqual(result.targets.map(t=>[t.targetId,t.saveSuccess,t.rawDamage,t.damage.damage]),[[B,false,24,24],[C,true,12,6],[D,false,24,0]]);
+ assert.equal(result.targets[1].savePenalty,3);
+ assert.equal(result.targets[1].damage.targetHp,100);assert.equal(result.targets[1].damage.targetTempHp,94);
+ assert.equal(db(`SELECT current_hp FROM public.encounter_participants WHERE id='${F}'`),"100");
+ assert.equal(db(`SELECT slots_remaining FROM public.character_spell_slots WHERE character_id='${X}' AND slot_level=2`),"1");
+ assert.equal(db(`SELECT slots_remaining FROM public.encounter_spell_slots WHERE participant_id='${A}' AND slot_level=2`),"1");
+ const checks=links();assert.deepEqual(checks.map(l=>[l.actor,l.damage,l.result]),[[B,24,null],[C,6,null]]);
+ const originalHold=clock().held_remaining_ms;assert.ok(originalHold>0);assert.equal(clock().deadline,null);
+ fail(await finish(actor,A,1),/^TC2 clock held$/);
+ fail(await cone(actor,req,1),/P13_REQUEST_CONFLICT/);
+ db(`UPDATE public.encounter_participants SET is_hidden=true WHERE id='${B}'`);
+ fail(await cone(),/area unavailable/);
+ db(`UPDATE public.encounter_participants SET is_hidden=false WHERE id='${B}'`);
+ ok(await life("pause",1));ok(await life("resume",1));assert.equal(clock().held_remaining_ms,originalHold);assert.equal(clock().deadline,null);
+ const first=()=>ally.who.rpc("tc2_signed_save_event_v1",{p_event:checks[0].event});
+ const second=()=>actor.who.rpc("tc2_signed_save_event_v1",{p_event:checks[1].event});
+ fail(await actor.who.rpc("tc2_signed_save_event_v1",{p_event:checks[0].event}),/controller required/);
+ const saves=await Promise.all([first(),first()]),one=ok(saves[0]);assert.deepEqual(ok(saves[1]),one);
+ assert.equal(one.dc,12);assert.equal(one.success,false);assert.equal(clock().held_remaining_ms,originalHold);assert.equal(clock().deadline,null);
+ assert.equal(db(`SELECT private.tc2_haste_active('${B}')`),"f");assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"t");
+ fail(await finish(actor,A,1),/^TC2 clock held$/);
+ const two=ok(await second());assert.equal(two.dc,10);assert.equal(two.success,true);assert.equal(two.mindSliverPenalty,0);
+ assert.ok(clock().deadline);assert.equal(clock().held_remaining_ms,null);
+ assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"t");
+ assert.deepEqual(ok(await cone()),result);assert.equal(links().length,2);
+ ok(await finish(actor,A,1));ok(await life("finish",2));
+ console.log("PASS TC2 cone concentration independent saves, shared roll, half then resistance, immunity, off-cone exclusion, rider, atomic second-event rollback, hold through both, replay");
 }
