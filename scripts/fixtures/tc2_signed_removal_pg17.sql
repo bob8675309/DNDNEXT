@@ -2305,3 +2305,117 @@ BEGIN
  THEN RAISE EXCEPTION ''TC2 all-down review requires explicit adjudication''; END IF;');
 END $cursorless_review$;
 NOTIFY pgrst,'reload schema';
+
+
+-- Confirmed disconnect research. A trusted presence observer supplies
+-- monotonically ordered evidence for the current controller and turn only.
+-- It is NOT a heartbeat endpoint or a browser-accessible presence assertion.
+CREATE TABLE private.tc2_disconnect_review(
+ encounter_id uuid NOT NULL REFERENCES public.encounters(id), epoch bigint NOT NULL,
+ actor uuid NOT NULL REFERENCES public.encounter_participants(id), controller uuid NOT NULL,
+ revision bigint NOT NULL CHECK(revision>0),
+ state text NOT NULL CHECK(state IN ('open','reconnected','approved')),
+ due_at timestamptz NOT NULL, updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ approval_request uuid UNIQUE, approved_by uuid,
+ PRIMARY KEY(encounter_id,epoch),
+ CHECK((state='approved')=(approval_request IS NOT NULL AND approved_by IS NOT NULL)));
+REVOKE ALL ON private.tc2_disconnect_review FROM PUBLIC,anon,authenticated,service_role;
+CREATE FUNCTION private.tc2_disconnect_open(e uuid,a uuid,n bigint) RETURNS boolean
+LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT EXISTS(SELECT FROM private.tc2_disconnect_review d JOIN public.encounter_participants p
+  ON p.id=d.actor AND p.encounter_id=d.encounter_id AND p.controller_user_id=d.controller
+  WHERE d.encounter_id=e AND d.actor=a AND d.epoch=n AND d.state='open' AND NOT p.tc2_removed)
+$$;
+CREATE FUNCTION private.tc2_observe_disconnect(e uuid,a uuid,n bigint,c uuid,rev bigint,offline boolean) RETURNS boolean
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE d private.tc2_disconnect_review%rowtype;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 trusted presence cannot run with JWT claims'; END IF;
+ IF e IS NULL OR a IS NULL OR n IS NULL OR c IS NULL OR rev IS NULL OR rev<=0 OR offline IS NULL
+ OR NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e)
+ THEN RAISE EXCEPTION 'TC2 disconnect evidence invalid'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ IF NOT EXISTS(SELECT FROM public.encounters q JOIN private.tc2_turn_research t ON t.encounter_id=q.id
+  JOIN public.encounter_participants p ON p.id=q.active_participant_id AND p.encounter_id=q.id
+  WHERE q.id=e AND q.status IN ('active','paused') AND p.id=a AND t.epoch=n AND p.controller_user_id=c
+  AND NOT p.tc2_removed AND NOT public.is_admin(c))
+ OR EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=a AND takeover_pending)
+ THEN RAISE EXCEPTION 'TC2 disconnect evidence stale'; END IF;
+ SELECT * INTO d FROM private.tc2_disconnect_review WHERE encounter_id=e AND epoch=n FOR UPDATE;
+ IF FOUND THEN
+  IF d.actor IS DISTINCT FROM a OR d.controller IS DISTINCT FROM c OR d.state='approved' OR rev<d.revision
+  THEN RAISE EXCEPTION 'TC2 disconnect evidence stale'; END IF;
+  IF rev=d.revision THEN
+   IF offline IS DISTINCT FROM (d.state='open') THEN RAISE EXCEPTION 'TC2 disconnect evidence conflict'; END IF;
+   RETURN false;
+  END IF;
+  UPDATE private.tc2_disconnect_review SET revision=rev,state=CASE WHEN offline THEN 'open' ELSE 'reconnected' END,
+   due_at=CASE WHEN offline AND d.state='reconnected' THEN clock_timestamp()+interval '10 seconds' ELSE d.due_at END,
+   updated_at=clock_timestamp() WHERE encounter_id=e AND epoch=n;
+ ELSE
+  INSERT INTO private.tc2_disconnect_review(encounter_id,epoch,actor,controller,revision,state,due_at)
+   VALUES(e,n,a,c,rev,CASE WHEN offline THEN 'open' ELSE 'reconnected' END,clock_timestamp()+interval '10 seconds');
+ END IF;
+ PERFORM private.tc2_clock_reconcile_research(e);
+ RETURN true;
+END $$;
+CREATE FUNCTION private.tc2_approve_disconnect(e uuid,a uuid,n bigint,r uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog,auth AS $$
+BEGIN
+ IF auth.role() IS DISTINCT FROM 'authenticated' OR auth.uid() IS NULL OR public.is_admin(auth.uid()) IS NOT TRUE
+ OR NOT private.tc2_disconnect_open(e,a,n)
+ THEN RAISE EXCEPTION 'TC2 disconnect GM approval unavailable'; END IF;
+ UPDATE private.tc2_disconnect_review SET state='approved',approval_request=r,approved_by=auth.uid(),updated_at=clock_timestamp()
+ WHERE encounter_id=e AND epoch=n AND state='open' AND due_at<=clock_timestamp();
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 reconnect grace not elapsed'; END IF;
+ UPDATE private.tc2_turn_research SET held_remaining_ms=NULL WHERE encounter_id=e AND epoch=n;
+END $$;
+CREATE FUNCTION public.tc2_dm_disconnect_state_v1(p_e uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,auth AS $$
+DECLARE d private.tc2_disconnect_review%rowtype;
+BEGIN
+ IF auth.role() IS DISTINCT FROM 'authenticated' OR auth.uid() IS NULL OR public.is_admin(auth.uid()) IS NOT TRUE
+ THEN RAISE EXCEPTION 'TC2 GM required' USING ERRCODE='42501'; END IF;
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=p_e)
+ THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(p_e);
+ SELECT x.* INTO d FROM private.tc2_disconnect_review x JOIN private.tc2_turn_research t ON t.encounter_id=x.encounter_id AND t.epoch=x.epoch
+ JOIN public.encounters q ON q.id=x.encounter_id AND q.active_participant_id=x.actor AND q.status IN ('active','paused')
+ WHERE x.encounter_id=p_e AND private.tc2_disconnect_open(p_e,x.actor,x.epoch);
+ IF NOT FOUND THEN RETURN jsonb_build_object('review',NULL); END IF;
+ RETURN jsonb_build_object('review',jsonb_build_object('actorId',d.actor,'epoch',d.epoch,'dueAt',d.due_at,
+  'graceElapsed',d.due_at<=clock_timestamp(),'mandatorySavePending',private.tc2_pending_save(p_e)));
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_disconnect_open(uuid,uuid,bigint),private.tc2_observe_disconnect(uuid,uuid,bigint,uuid,bigint,boolean),
+ private.tc2_approve_disconnect(uuid,uuid,bigint,uuid),public.tc2_dm_disconnect_state_v1(uuid) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.tc2_dm_disconnect_state_v1(uuid) TO authenticated;
+
+DO $disconnect$
+DECLARE src text; k text;
+BEGIN
+ src:=pg_get_functiondef('private.tc2_clock_reconcile_research(uuid)'::regprocedure);
+ k:='v_hold:=private.tc2_pending_save(p_e)';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 disconnect reconcile drift'; END IF;
+ EXECUTE replace(src,k,k||' OR private.tc2_disconnect_open(p_e,e.active_participant_id,t.epoch)');
+ src:=pg_get_functiondef('private.tc2_clock_ready_research(uuid,uuid,bigint)'::regprocedure);
+ k:='THEN RAISE EXCEPTION ''TC2 clock held, expired, or stale''; END IF;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 disconnect ready drift'; END IF;
+ EXECUTE replace(src,k,k||' IF private.tc2_disconnect_open(p_e,p_actor,p_epoch) THEN RAISE EXCEPTION ''TC2 disconnect GM decision pending''; END IF;');
+ src:=pg_get_functiondef('public.tc2_finish_turn_research_v1(uuid,bigint,text,uuid)'::regprocedure);
+ k:='p_reason NOT IN (''manual'',''timeout'')';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 disconnect input drift'; END IF;
+ src:=replace(src,k,'p_reason NOT IN (''manual'',''timeout'',''disconnect'')');
+ k:='p_reason=''timeout'' OR p.controller_user_id';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 disconnect auth drift'; END IF;
+ src:=replace(src,k,'p_reason IN (''timeout'',''disconnect'') OR p.controller_user_id');
+ k:='IF t.held_remaining_ms IS NOT NULL THEN RAISE EXCEPTION ''TC2 clock held''; END IF;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 disconnect hold drift'; END IF;
+ src:=replace(src,k,'IF p_reason<>''disconnect'' AND private.tc2_disconnect_open(e.id,p_actor,p_epoch)
+ THEN RAISE EXCEPTION ''TC2 disconnect GM decision pending''; END IF;
+ IF p_reason<>''disconnect'' AND t.held_remaining_ms IS NOT NULL THEN RAISE EXCEPTION ''TC2 clock held''; END IF;');
+ k:='missed:=p_reason=''timeout'' AND NOT t.acted';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 disconnect strike drift'; END IF;
+ EXECUTE replace(src,k,'IF p_reason=''disconnect'' THEN PERFORM private.tc2_approve_disconnect(e.id,p_actor,p_epoch,p_request); END IF;
+ missed:=p_reason IN (''timeout'',''disconnect'') AND NOT t.acted');
+END $disconnect$;
+NOTIFY pgrst,'reload schema';
