@@ -1815,3 +1815,217 @@ BEGIN
  WHERE encounter_id=p_e AND cleared_at IS NULL;');
 END $all_down$;
 NOTIFY pgrst,'reload schema';
+
+
+-- Shared scoped initiative selector. The original non-enrolled source paths
+-- remain unchanged. A removed/settled cursor is retained solely for order,
+-- never picked as a successor; ordinary End Turn preserves source indexing.
+CREATE FUNCTION private.tc2_death_scope_contract(e uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ IF NOT EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=e)
+ OR EXISTS(SELECT FROM private.tc2_death_scope sc WHERE sc.encounter_id=e AND NOT EXISTS(
+  SELECT FROM public.encounter_participants p JOIN private.tc2_recovery r ON r.participant=p.id
+  WHERE p.id=sc.actor AND p.encounter_id=e AND p.initiative IS NOT NULL
+  AND coalesce(r.decision,r.baseline) IN ('death-saves','defeated')))
+ OR EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND p.is_defeated AND NOT p.tc2_removed
+  AND NOT EXISTS(SELECT FROM private.tc2_death_scope sc WHERE sc.encounter_id=e AND sc.actor=p.id))
+ OR EXISTS(SELECT FROM private.tc2_death_scope sc JOIN public.encounter_participants p ON p.id=sc.actor AND NOT p.tc2_removed
+  WHERE sc.encounter_id=e AND (
+  EXISTS(SELECT FROM public.encounter_timed_effects WHERE participant_id=sc.actor)
+  OR EXISTS(SELECT FROM public.encounter_conditions WHERE participant_id=sc.actor)
+  OR EXISTS(SELECT FROM private.tc2_haste_instance WHERE actor=sc.actor AND recovered_epoch IS NULL)
+  OR EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=sc.actor AND takeover_pending)))
+ THEN RAISE EXCEPTION 'TC2 asynchronous death scope unsupported'; END IF;
+END $$;
+CREATE OR REPLACE FUNCTION private.tc2_validate_death_scope(e uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ PERFORM private.tc2_death_scope_contract(e);
+ IF NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND NOT p.is_defeated AND NOT p.tc2_removed)
+ THEN RAISE EXCEPTION 'TC2 all-down adjudication required'; END IF;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_death_scope_contract(uuid),private.tc2_validate_death_scope(uuid)
+ FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE TABLE private.tc2_deferred_death_entry(
+ encounter_id uuid PRIMARY KEY REFERENCES public.encounters(id),
+ epoch bigint NOT NULL, cursor_actor uuid NOT NULL REFERENCES public.encounter_participants(id),
+ successor uuid NOT NULL REFERENCES public.encounter_participants(id),
+ mode text NOT NULL CHECK(mode IN ('defeat','remove')), base_round integer NOT NULL,
+ source_request uuid NOT NULL UNIQUE);
+REVOKE ALL ON private.tc2_deferred_death_entry FROM PUBLIC,anon,authenticated,service_role;
+CREATE FUNCTION private.tc2_register_deferred_death(e uuid,a uuid,n uuid,p_mode text,p_round integer,r uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE t bigint;
+BEGIN
+ IF NOT EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=e) THEN RETURN; END IF;
+ DELETE FROM private.tc2_deferred_death_entry WHERE encounter_id=e;
+ IF n IS NULL THEN RETURN; END IF;
+ SELECT tr.epoch INTO STRICT t FROM private.tc2_turn_research tr JOIN public.encounters q ON q.id=tr.encounter_id
+ WHERE q.id=e AND q.status='paused' AND q.active_participant_id IS NULL AND q.tc2_next_id=n AND NOT q.tc2_resolution;
+ INSERT INTO private.tc2_deferred_death_entry VALUES(e,t,a,n,p_mode,p_round,r);
+END $$;
+
+-- A removal cursor may now be marked removed; include it only as an ordering
+-- reference in the shared selector, never as a candidate.
+CREATE FUNCTION private.tc2_death_successor(e uuid,a uuid,p_mode text)
+RETURNS TABLE(successor uuid,wrapped boolean,idx integer) LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ IF p_mode NOT IN ('ordinary','defeat','remove') OR NOT EXISTS(
+  SELECT FROM public.encounter_participants p WHERE p.id=a AND p.encounter_id=e AND p.initiative IS NOT NULL
+  AND (NOT p.tc2_removed OR p_mode='remove'))
+ THEN RAISE EXCEPTION 'TC2 scoped initiative cursor unavailable'; END IF;
+ PERFORM private.tc2_death_scope_contract(e);
+ IF NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND NOT p.is_defeated AND NOT p.tc2_removed
+  AND (p_mode<>'remove' OR p.id<>a)) THEN RETURN; END IF;
+ RETURN QUERY
+ WITH ordered AS (
+  SELECT p.id,row_number() OVER(ORDER BY p.initiative DESC NULLS LAST,p.initiative_tiebreaker DESC NULLS LAST,p.created_at,p.id) rn,
+   (NOT p.tc2_removed AND (NOT p.is_defeated OR private.tc2_death_eligible(e,p.id))) AS eligible
+  FROM public.encounter_participants p WHERE p.encounter_id=e AND (NOT p.tc2_removed OR p.id=a) AND p.initiative IS NOT NULL
+ ), ranked AS (
+  SELECT o.*,row_number() OVER(ORDER BY rn)-1 AS pos FROM ordered o
+  WHERE (o.eligible AND (p_mode<>'remove' OR o.id<>a)) OR (p_mode='ordinary' AND o.id=a)
+ ), cursor_pos AS (SELECT rn FROM ordered WHERE id=a)
+ SELECT r.id,(r.rn<=c.rn),r.pos::integer FROM ranked r CROSS JOIN cursor_pos c
+ WHERE r.eligible AND (r.id<>a OR p_mode='ordinary')
+ ORDER BY (r.rn<=c.rn),r.rn LIMIT 1;
+END $$;
+
+CREATE FUNCTION private.tc2_deferred_death_valid(e uuid,n uuid) RETURNS boolean
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE d private.tc2_deferred_death_entry%rowtype; q public.encounters%rowtype; actual record;
+BEGIN
+ SELECT * INTO d FROM private.tc2_deferred_death_entry WHERE encounter_id=e AND successor=n;
+ IF NOT FOUND THEN RETURN false; END IF;
+ SELECT * INTO STRICT q FROM public.encounters WHERE id=e;
+ IF q.status<>'paused' OR q.tc2_next_id IS DISTINCT FROM n OR q.active_participant_id IS NOT NULL OR q.tc2_resolution
+ OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=e AND epoch=d.epoch)
+ OR private.tc2_pending_save(e)
+ OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=d.cursor_actor AND p.encounter_id=e
+  AND ((d.mode='remove' AND p.tc2_removed) OR (d.mode='defeat' AND p.is_defeated AND NOT p.tc2_removed)))
+ THEN RETURN false; END IF;
+ SELECT * INTO actual FROM private.tc2_death_successor(e,d.cursor_actor,d.mode);
+ RETURN FOUND AND actual.successor=n AND actual.idx=q.tc2_next_index
+  AND d.base_round+CASE WHEN actual.wrapped THEN 1 ELSE 0 END=q.tc2_next_round;
+END $$;
+CREATE FUNCTION private.tc2_start_deferred_death(e uuid,n uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE d private.tc2_deferred_death_entry%rowtype;
+BEGIN
+ SELECT * INTO d FROM private.tc2_deferred_death_entry WHERE encounter_id=e;
+ IF NOT FOUND THEN RETURN; END IF;
+ IF d.successor IS DISTINCT FROM n OR NOT EXISTS(SELECT FROM public.encounters q JOIN private.tc2_turn_research t ON t.encounter_id=q.id
+  WHERE q.id=e AND q.status='active' AND q.active_participant_id=n AND t.epoch=d.epoch)
+ THEN RAISE EXCEPTION 'TC2 deferred death entry stale'; END IF;
+ PERFORM private.tc2_stage_death(e,n,d.epoch,d.source_request);
+ DELETE FROM private.tc2_deferred_death_entry WHERE encounter_id=e;
+ DELETE FROM private.tc2_defeat_delay WHERE encounter_id=e;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_death_successor(uuid,uuid,text),private.tc2_register_deferred_death(uuid,uuid,uuid,text,integer,uuid),
+ private.tc2_deferred_death_valid(uuid,uuid),private.tc2_start_deferred_death(uuid,uuid)
+ FROM PUBLIC,anon,authenticated,service_role;
+
+-- Shared selection in the two source-exact roster End Turn copies. Only
+-- the selection block is replaced; duration expiry, reset, command request
+-- and source receipt are retained verbatim. Non-enrolled source unchanged.
+DO $shared_death_order$
+DECLARE src text; fn text; a integer; z integer; tail text:='v_round:=case when v_next_pos=1 then greatest(1,v_e.round)+1 else greatest(1,v_e.round) end;';
+BEGIN
+ FOREACH fn IN ARRAY ARRAY['private.tc2_roster_end_v1(uuid,uuid)','private.tc2_death_source_end(uuid,uuid)'] LOOP
+  src:=pg_get_functiondef(fn::regprocedure);
+  a:=position('with ordered as (' IN src); z:=position(tail IN src);
+  IF a=0 OR z<=a OR cardinality(string_to_array(src,tail))<>2 THEN RAISE EXCEPTION 'TC2 shared order source drift'; END IF;
+  z:=z+length(tail);
+  EXECUTE overlay(src placing 'IF EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=v_e.id) THEN
+   SELECT successor,idx+1,greatest(1,v_e.round)+CASE WHEN wrapped THEN 1 ELSE 0 END
+   INTO v_next_id,v_next_pos,v_round FROM private.tc2_death_successor(v_e.id,v_p.id,''ordinary'');
+   IF NOT FOUND THEN RAISE EXCEPTION ''TC2 scoped initiative successor missing''; END IF;
+   ELSE '||substring(src from a for z-a)||' END IF; ' from a for z-a);
+ END LOOP;
+END $shared_death_order$;
+
+DO $shared_defeat$
+DECLARE src text; a integer; z integer; k text;
+BEGIN
+ src:=pg_get_functiondef('private.tc2_defeat_hold(uuid,uuid,uuid)'::regprocedure);
+ a:=position('WITH roster AS (' IN src); k:='SELECT id,rolled,pos INTO nxt,wraps,idx FROM eligible ORDER BY rolled,rn LIMIT 1;';
+ z:=position(k IN src); IF a=0 OR z<=a OR cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 shared defeat order drift'; END IF;
+ z:=z+length(k);
+ src:=overlay(src placing 'IF EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=p_e) THEN
+  SELECT successor,wrapped,idx INTO nxt,wraps,idx FROM private.tc2_death_successor(p_e,p_m,''defeat'') x;
+ ELSE '||substring(src from a for z-a)||' END IF;' from a for z-a);
+ -- Disambiguate the result field from the existing local idx.
+ src:=replace(src,'SELECT successor,wrapped,idx INTO nxt,wraps,idx','SELECT x.successor,x.wrapped,x.idx INTO nxt,wraps,idx');
+ k:='IF nxt IS NOT NULL THEN';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 deferred defeat registration drift'; END IF;
+ EXECUTE replace(src,k,'PERFORM private.tc2_register_deferred_death(p_e,p_m,nxt,''defeat'',enc.round,p_request); '||k);
+ src:=pg_get_functiondef('private.tc2_defeat_tick(uuid,bigint)'::regprocedure);
+ k:='AND m.is_defeated AND NOT m.tc2_removed AND NOT n.is_defeated AND NOT n.tc2_removed AND n.initiative IS NOT NULL';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 deferred defeat worker drift'; END IF;
+ src:=replace(src,k,'AND m.is_defeated AND NOT m.tc2_removed AND NOT n.tc2_removed AND n.initiative IS NOT NULL
+ AND (NOT n.is_defeated OR private.tc2_death_eligible(p_e,n.id))
+ AND (NOT EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=p_e) OR private.tc2_deferred_death_valid(p_e,n.id))');
+ k:='WHERE id=successor AND encounter_id=p_e AND NOT tc2_removed AND NOT is_defeated;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 deferred defeat reset drift'; END IF;
+ src:=replace(src,k,'WHERE id=successor AND encounter_id=p_e AND NOT tc2_removed AND (NOT is_defeated OR private.tc2_death_eligible(p_e,successor));');
+ k:='PERFORM private.tc2_clock_reconcile_research(p_e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 deferred defeat stage drift'; END IF;
+ EXECUTE replace(src,k,'PERFORM private.tc2_start_deferred_death(p_e,successor); '||k);
+END $shared_defeat$;
+REVOKE ALL ON FUNCTION private.tc2_defeat_tick(uuid,bigint) FROM PUBLIC,anon,authenticated,service_role;
+
+DO $shared_remove$
+DECLARE src text; a integer; z integer; k text;
+BEGIN
+ src:=pg_get_functiondef('private.tc2_remove(uuid,uuid)'::regprocedure);
+ a:=position('SELECT array_agg(id ORDER BY initiative DESC NULLS LAST,' IN src);
+ k:='END LOOP;'; z:=position(k IN src);
+ IF a=0 OR z<=a OR cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 shared removal order drift'; END IF;
+ z:=z+length(k);
+ EXECUTE overlay(src placing 'IF EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=p_e) THEN
+  SELECT x.successor,coalesce(e.tc2_next_round,e.round)+CASE WHEN x.wrapped THEN 1 ELSE 0 END,x.idx
+  INTO next_id,next_round,next_index FROM private.tc2_death_successor(p_e,p_p,''remove'') x;
+ ELSE '||substring(src from a for z-a)||' END IF;' from a for z-a);
+ src:=pg_get_functiondef('private.tc2_bridge_clock_remove(uuid,uuid)'::regprocedure);
+ k:='SELECT * INTO before_e FROM public.encounters WHERE id=p_e;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 deferred removal entry drift'; END IF;
+ src:=replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_deferred_death_entry WHERE encounter_id=p_e)
+ AND coalesce(before_e.tc2_next_id,before_e.active_participant_id) IS DISTINCT FROM p_p
+ THEN RAISE EXCEPTION ''TC2 deferred successor review required before noncursor removal''; END IF;');
+ k:='END IF;' || chr(10) || 'END';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 deferred removal stage drift'; END IF;
+ EXECUTE replace(src,k,'END IF;
+ IF EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=p_e)
+ AND coalesce(before_e.tc2_next_id,before_e.active_participant_id)=p_p THEN
+  DELETE FROM private.tc2_defeat_delay WHERE encounter_id=p_e;
+  PERFORM private.tc2_register_deferred_death(p_e,p_p,after_e.tc2_next_id,''remove'',coalesce(before_e.tc2_next_round,before_e.round),gen_random_uuid());
+ END IF; END');
+END $shared_remove$;
+
+DO $shared_resume$
+DECLARE src text; k text;
+BEGIN
+ src:=pg_get_functiondef('private.tc2_bridge_resume(uuid)'::regprocedure);
+ k:='target:=coalesce(e.tc2_next_id,e.active_participant_id);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 shared resume cursor drift'; END IF;
+ src:=replace(src,k,k||' IF e.tc2_next_id IS NOT NULL AND EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=p_e)
+ AND NOT private.tc2_deferred_death_valid(p_e,target) THEN RAISE EXCEPTION ''TC2 deferred successor review required''; END IF;');
+ k:='NOT is_defeated OR (e.tc2_next_id IS NULL AND private.tc2_death_eligible(p_e,target)';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 shared resume eligibility drift'; END IF;
+ EXECUTE replace(src,k,'NOT is_defeated OR (e.tc2_next_id IS NOT NULL AND private.tc2_death_eligible(p_e,target) AND private.tc2_deferred_death_valid(p_e,target)) OR (e.tc2_next_id IS NULL AND private.tc2_death_eligible(p_e,target)');
+ src:=pg_get_functiondef('private.tc2_bridge_clock_resume(uuid)'::regprocedure);
+ k:='WHERE id=successor AND encounter_id=p_e AND NOT tc2_removed AND NOT is_defeated;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 shared resume reset drift'; END IF;
+ src:=replace(src,k,'WHERE id=successor AND encounter_id=p_e AND NOT tc2_removed AND (NOT is_defeated OR private.tc2_death_eligible(p_e,successor));');
+ k:='IF NOT FOUND THEN RAISE EXCEPTION ''TC2 invalid successor''; END IF;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 shared resume stage drift'; END IF;
+ EXECUTE replace(src,k,k||' PERFORM private.tc2_start_deferred_death(p_e,successor);');
+ src:=pg_get_functiondef('private.tc2_bridge_clock_finish(uuid)'::regprocedure);
+ k:='PERFORM private.tc2_finish(p_e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 shared finish drift'; END IF;
+ EXECUTE replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_deferred_death_entry WHERE encounter_id=p_e) THEN
+ DELETE FROM private.tc2_deferred_death_entry WHERE encounter_id=p_e; DELETE FROM private.tc2_defeat_delay WHERE encounter_id=p_e; END IF;');
+END $shared_resume$;
+NOTIFY pgrst,'reload schema';
