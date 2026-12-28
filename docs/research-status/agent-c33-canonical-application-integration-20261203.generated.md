@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `939241450e7839f47247f8aca44c1477f76e88ea` |
+| Exact source commit represented by this archive snapshot | `54dd9d3f381c25db4113eb10624fff080d0006ef` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Record 107 signed TC2 passes and next control-transfer checkpoint |
+| Last source commit title | Add signed temporary encounter control and trusted original-controller reclaim |
 | Files changed relative to main | 292 (236 non-docs; 56 docs) |
-| Last source commit | 2 files (0 non-docs; 2 authored docs) |
+| Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,6 +19,8 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
+- `scripts/fixtures/tc2_signed_removal_pg17.sql`
+- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
