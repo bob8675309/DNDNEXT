@@ -1148,3 +1148,125 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
  ok(await finish(actor,A,1));ok(await life("finish",2));
  console.log("PASS TC2 cone concentration independent saves, shared roll, half then resistance, immunity, off-cone exclusion, rider, atomic second-event rollback, hold through both, replay");
 }
+
+
+// Mandatory response clock: real signed cast, two independently timed saves,
+// player/worker races, audited result, pause and disabled ordinary clock.
+{
+ const DEF=id(878012),CL=id(877999);
+ assert.equal(db(`SELECT NOT has_function_privilege('authenticated','private.tc2_due_save_tick(uuid)','EXECUTE')
+ AND NOT has_function_privilege('anon','private.tc2_due_save_tick(uuid)','EXECUTE')
+ AND NOT has_function_privilege('service_role','private.tc2_due_save_tick(uuid)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','private.tc2_worker_original_save(uuid,text,integer,uuid,uuid)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','private.tc2_resolve_response(uuid,uuid,boolean)','EXECUTE')
+ AND NOT has_table_privilege('authenticated','private.tc2_save_deadline','UPDATE')`),"t");
+ const worker=event=>new Promise((resolve,reject)=>{
+  const child=spawn("psql",["-X","-qAt","-v","ON_ERROR_STOP=1","-c",`SELECT private.tc2_due_save_tick('${event}')`],
+   {env:{...e,PGUSER:"postgres"},timeout:15000});
+  let out="",err="";child.stdout.on("data",x=>out+=x);child.stderr.on("data",x=>err+=x);
+  child.once("error",reject);child.once("close",code=>code===0?resolve(JSON.parse(out)):reject(Error(err)));
+ });
+ for(const [i,duration] of [[0,90],[1,null]]){
+  const [E,A,B,C,X,Y,Z,assignment]=Array.from({length:8},(_,n)=>id(879000+i*10+n));
+  const req=randomUUID(),castB=randomUUID(),castC=randomUUID();
+  db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Timed cone caster','npc'),('${Y}','Manual save','npc'),('${Z}','Automatic save','npc');
+  INSERT INTO public.character_progression VALUES('${X}','${CL}',3);
+  INSERT INTO public.character_spells(id,character_id,spell_id,source_type,source_label,prepared,always_available,casting_stat,save_dc_override)
+  VALUES('${assignment}','${X}','${DEF}','class','wizard',true,false,'int',10);
+  INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+  INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+  INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+  VALUES('${A}','${E}','${X}','Timed cone caster',100,100,10,0,false,'${actor.uid}',20,0,0,'players'),
+  ('${B}','${E}','${Y}','Manual save',100,100,10,0,false,'${ally.uid}',15,1,0,'enemy'),
+  ('${C}','${E}','${Z}','Automatic save',100,100,10,0,false,'${ally.uid}',10,2,0,'enemy');
+  INSERT INTO private.tc2_enrolled VALUES('${B}',1),('${C}',1);
+  INSERT INTO private.tc2_grant_pool VALUES('${B}',0,99),('${C}',0,99);
+  INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${B}','${castB}','${B}'),('${C}','${castC}','${C}');
+  INSERT INTO private.tc2_damage_check_config VALUES('${B}',0,20,20),('${C}',0,9,9);
+  INSERT INTO private.tc2_cone_save_config VALUES('${B}',1,0),('${C}',20,0);
+  INSERT INTO private.tc2_mind_config VALUES('${C}',20,0,3);`);
+  const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?duration:null});
+  const clock=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+  const deadlines=()=>JSON.parse(db(`SELECT jsonb_agg(to_jsonb(d)||jsonb_build_object('actor',s.actor,'result',s.result) ORDER BY s.actor)
+   FROM private.tc2_save_deadline d JOIN private.tc2_save_event s ON s.id=d.event JOIN private.tc2_damage_check_link l ON l.event=s.id WHERE l.request='${req}'`));
+  const count=event=>db(`SELECT count(*) FROM public.encounter_command_requests WHERE request_id='${event}' AND command_type='save'`);
+  const logCount=()=>db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='saving_throw'`);
+  const misses=()=>db(`SELECT coalesce(jsonb_agg(to_jsonb(m) ORDER BY participant_id),'[]') FROM private.tc2_misses_research m
+   WHERE participant_id IN ('${A}','${B}','${C}')`);
+  ok(await life("start"));
+  const strikesBefore=misses();
+  ok(await actor.who.rpc("tc2_signed_cone_v1",{p_actor:A,p_assignment:assignment,p_direction:0,p_level:2,p_epoch:1,p_request:req}));
+  const checks=deadlines();assert.equal(checks.length,2);
+  for(const d of checks){assert.equal(Date.parse(d.due_at)-Date.parse(d.issued_at),10000);assert.equal(d.held_remaining_ms,null)}
+  const first=checks[0].event,second=checks[1].event;
+  const originalHold=clock().held_remaining_ms;
+  assert.equal(clock().deadline,null);assert.equal(duration===null?originalHold===null:originalHold>0,true);
+  const manual=(who,event)=>who.who.rpc("tc2_signed_save_event_v1",{p_event:event});
+  const countdown=(who,event)=>who.who.rpc("tc2_signed_save_deadline_v1",{p_event:event});
+  const remaining=ok(await countdown(ally,second));
+  assert.equal(remaining.eventId,second);assert.equal(remaining.dueAt,checks[1].due_at);assert.ok(Date.parse(remaining.serverNow)<Date.parse(remaining.dueAt));
+  fail(await countdown(outsider,second),/controller required/);
+  await assert.rejects(worker(second),/response not due/);
+  assert.equal(logCount(),"0");
+  fail(await life("finish",1),/concentration pending/);
+  ok(await life("pause",1));
+  const frozen=deadlines();assert.ok(frozen.every(d=>d.due_at===null&&d.held_remaining_ms>0&&d.held_remaining_ms<=10000));
+  await assert.rejects(worker(second),/response held or inconsistent/);
+  fail(await manual(ally,first),/response held or inconsistent/);
+  fail(await gm.who.rpc("tc2_signed_remove_v1",{p_e:E,p_p:C,p_epoch:1}),/concentration pending/);
+  await new Promise(r=>setTimeout(r,120));
+  assert.deepEqual(deadlines(),frozen);
+  ok(await life("resume",1));
+  assert.ok(deadlines().every(d=>d.due_at&&d.held_remaining_ms===null));
+  assert.equal(clock().held_remaining_ms,originalHold);
+  // Concurrent manual winner and early worker (may see the committed replay).
+  const [player,early]=await Promise.all([manual(ally,first),worker(first).then(v=>({v}),error=>({error}))]);
+  const one=ok(player);assert.equal(one.success,true);
+  if(early.error)assert.match(early.error.message,/response not due/);else assert.deepEqual(early.v,one);
+  assert.deepEqual(await worker(first),one);
+  const mid=deadlines();assert.equal(mid[0].resolution_mode,"manual");assert.equal(mid[0].resolved_by,ally.uid);
+  assert.equal(mid[1].result,null);assert.equal(clock().deadline,null);assert.equal(clock().held_remaining_ms,originalHold);
+  assert.equal(count(first),"1");assert.equal(logCount(),"1");
+  // Scratch controller reassignment only; not a gameplay transfer endpoint.
+  db(`UPDATE public.encounter_participants SET controller_user_id='${outsider.uid}' WHERE id='${C}';
+   SELECT private.tc2_bolt_effect('${C}','${A}','mind_sliver_save_penalty',1,'{}')`);
+  fail(await manual(ally,second),/controller required/);
+  fail(await countdown(ally,second),/controller required/);
+  assert.equal(ok(await countdown(outsider,second)).eventId,second);
+  const rider=()=>db(`SELECT count(*) FROM public.encounter_timed_effects WHERE participant_id='${C}' AND effect_key='mind_sliver_save_penalty'`);
+  assert.equal(rider(),"1");
+  if(i===0){
+   // Wait for the real server deadline, not client wall-clock skew.
+   const ms=Number(db(`SELECT greatest(0,ceil(extract(epoch FROM (due_at-clock_timestamp()))*1000)) FROM private.tc2_save_deadline WHERE event='${second}'`));
+   if(ms>0)await new Promise(r=>setTimeout(r,ms+50));
+  }else db(`UPDATE private.tc2_save_deadline SET due_at=clock_timestamp()-interval '1 millisecond' WHERE event='${second}'`);
+  fail(await manual(outsider,second),/response deadline elapsed/);
+  db(`CREATE FUNCTION private.tc2_timeout_audit_fault() RETURNS trigger LANGUAGE plpgsql AS $fault$
+  BEGIN RAISE EXCEPTION 'TC2 timeout audit rollback'; END $fault$;
+  CREATE TRIGGER tc2_timeout_audit_fault AFTER UPDATE ON private.tc2_save_deadline FOR EACH ROW
+  WHEN (OLD.resolved_at IS NULL AND NEW.resolved_at IS NOT NULL) EXECUTE FUNCTION private.tc2_timeout_audit_fault();`);
+  const prior=deadlines(),held=clock();
+  try{
+   await assert.rejects(worker(second),/timeout audit rollback/);
+   assert.deepEqual(deadlines(),prior);assert.deepEqual(clock(),held);
+   assert.equal(count(second),"0");assert.equal(logCount(),"1");assert.equal(rider(),"1");
+   assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"t");
+  } finally {db("DROP TRIGGER tc2_timeout_audit_fault ON private.tc2_save_deadline; DROP FUNCTION private.tc2_timeout_audit_fault()")}
+  const races=await Promise.all([worker(second),worker(second),manual(outsider,second)]);
+  const two=races[0];assert.deepEqual(races[1],two);
+  if(races[2].error)fail(races[2],/response deadline elapsed/);else assert.deepEqual(ok(races[2]),two);
+  assert.equal(two.dc,10);assert.equal(two.mindSliverPenalty,3);assert.equal(two.success,false);
+  assert.equal(count(second),"1");assert.equal(logCount(),"2");assert.equal(rider(),"0");
+  assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"f");
+  const audit=deadlines()[1];assert.equal(audit.resolution_mode,"timeout");assert.equal(audit.resolved_by,null);
+  assert.equal(audit.due_at,null);assert.equal(audit.held_remaining_ms,null);assert.ok(audit.resolved_at);
+  const projected=ok(await countdown(outsider,second));assert.equal(projected.resolutionMode,"timeout");assert.equal(projected.dueAt,null);assert.equal(projected.resolvedAt,audit.resolved_at);
+  assert.equal(clock().held_remaining_ms,null);assert.equal(Boolean(clock().deadline),duration!==null);
+  assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"f");assert.equal(misses(),strikesBefore);
+  fail(await manual(ally,second),/controller required/);assert.deepEqual(ok(await manual(outsider,second)),two);
+  assert.deepEqual(await worker(second),two);
+  ok(await finish(actor,A,1));ok(await life("finish",2));
+  assert.deepEqual(await worker(second),two);
+  console.log("PASS TC2 mandatory response",duration===null?"untimed":"timed","10s deadline, DM pause, manual/worker races, current authority, audit rollback, no strikes and clock resume");
+ }
+}

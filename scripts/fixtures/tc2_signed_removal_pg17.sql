@@ -1076,3 +1076,177 @@ END $$;
 REVOKE ALL ON FUNCTION public.tc2_signed_cone_v1(uuid,uuid,integer,integer,bigint,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_signed_cone_v1(uuid,uuid,integer,integer,bigint,uuid) TO authenticated;
 NOTIFY pgrst,'reload schema';
+
+
+-- Ten-second mandatory response deadline, only linked damage checks in this
+-- stage. No scheduler, hosted roles, or production migration. Clock time is
+-- obtained from the database; no authenticated caller supplies it or dice.
+CREATE TABLE private.tc2_save_deadline(
+ event uuid PRIMARY KEY REFERENCES private.tc2_damage_check_link(event),
+ issued_at timestamptz NOT NULL,
+ due_at timestamptz,
+ held_remaining_ms bigint CHECK(held_remaining_ms BETWEEN 0 AND 10000),
+ resolved_at timestamptz,
+ resolution_mode text CHECK(resolution_mode IN ('manual','timeout')),
+ resolved_by uuid,
+ CHECK((resolved_at IS NULL AND resolution_mode IS NULL AND resolved_by IS NULL
+    AND ((due_at IS NULL)<>(held_remaining_ms IS NULL)))
+ OR (resolved_at IS NOT NULL AND due_at IS NULL AND held_remaining_ms IS NULL
+    AND resolution_mode IS NOT NULL AND ((resolution_mode='manual')=(resolved_by IS NOT NULL))))
+);
+REVOKE ALL ON private.tc2_save_deadline FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION private.tc2_create_save_deadline() RETURNS trigger
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE n timestamptz:=clock_timestamp();
+BEGIN
+ INSERT INTO private.tc2_save_deadline(event,issued_at,due_at)
+ VALUES(NEW.event,n,n+interval '10 seconds');
+ RETURN NEW;
+END $$;
+CREATE TRIGGER tc2_create_save_deadline AFTER INSERT ON private.tc2_damage_check_link
+ FOR EACH ROW EXECUTE FUNCTION private.tc2_create_save_deadline();
+REVOKE ALL ON FUNCTION private.tc2_create_save_deadline() FROM PUBLIC,anon,authenticated,service_role;
+
+-- Only an actual DM pause freezes response clocks. The normal turn held for
+-- mandatory responses, or disconnect/pending transfer, is not a DM pause.
+CREATE FUNCTION private.tc2_reconcile_save_deadlines(e uuid, paused boolean)
+RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE n timestamptz:=clock_timestamp();
+BEGIN
+ IF paused THEN
+  UPDATE private.tc2_save_deadline d SET
+   held_remaining_ms=greatest(0,least(10000,floor(extract(epoch FROM (d.due_at-n))*1000)::bigint)),due_at=NULL
+  FROM private.tc2_damage_check_link l
+  WHERE l.event=d.event AND l.encounter_id=e AND d.resolved_at IS NULL AND d.due_at IS NOT NULL;
+ ELSE
+  UPDATE private.tc2_save_deadline d SET
+   due_at=n+make_interval(secs=>d.held_remaining_ms::double precision/1000),held_remaining_ms=NULL
+  FROM private.tc2_damage_check_link l
+  WHERE l.event=d.event AND l.encounter_id=e AND d.resolved_at IS NULL AND d.held_remaining_ms IS NOT NULL;
+ END IF;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_reconcile_save_deadlines(uuid,boolean) FROM PUBLIC,anon,authenticated,service_role;
+DO $deadline_clock$
+DECLARE src text:=pg_get_functiondef('private.tc2_clock_reconcile_research(uuid)'::regprocedure);
+ k text:='IF t.duration_seconds IS NULL THEN RETURN; END IF;';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 response clock drift'; END IF;
+ EXECUTE replace(src,k,'PERFORM private.tc2_reconcile_save_deadlines(p_e,e.status=''paused''); '||k);
+END $deadline_clock$;
+
+-- Derive a worker-only copy of the exact existing private save processor.
+-- The worker cannot use client-authenticated claims, and both its caller
+-- and the copy deny all API roles. The sole removed source guard is the
+-- player-controller check; the private event/encounter/epoch/deadline gate
+-- takes its place. No role or JWT impersonation.
+DO $worker_source$
+DECLARE src text:=pg_get_functiondef('private.tc2_original_save(uuid,text,integer,uuid,uuid)'::regprocedure);
+ k text:='if v_role<>''service_role'' and not public.encounter_can_control_participant_v1(v_p.id) then raise exception ''Not authorized to roll this participant''''s save''; end if;';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 save worker source drift'; END IF;
+ src:=replace(src,'FUNCTION private.tc2_original_save(','FUNCTION private.tc2_worker_original_save(');
+ EXECUTE replace(src,k,'if v_uid is not null or v_role<>'''' then raise exception ''TC2 worker cannot run with JWT claims''; end if;');
+END $worker_source$;
+REVOKE ALL ON FUNCTION private.tc2_worker_original_save(uuid,text,integer,uuid,uuid) FROM PUBLIC,anon,authenticated,service_role;
+
+-- Reuse the already verified cast identity, save result, damage-based DC,
+-- rider consumption, and clock reconciliation in a common private resolver.
+-- The two entry points both lock E/C/P/T before calling it. Event and
+-- deadline are checked after those locks, and result/audit are atomic.
+DO $common$
+DECLARE src text:=pg_get_functiondef('public.tc2_signed_save_event_v1(uuid)'::regprocedure);
+ decl text:='e uuid; a uuid; dc integer; v jsonb;';
+ scope text:='e:=private.tc2_clock_scope_research(a);';
+ ready text:='IF ev.result IS NOT NULL THEN RETURN ev.result; END IF;';
+ roll text:='v:=private.tc2_original_save(a,ev.ability,dc,p_event,NULL);';
+ persist text:='UPDATE private.tc2_save_event SET result=v WHERE id=p_event;';
+BEGIN
+ IF cardinality(string_to_array(src,decl))<>2 OR cardinality(string_to_array(src,scope))<>2
+ OR cardinality(string_to_array(src,ready))<>2 OR cardinality(string_to_array(src,roll))<>2
+ OR cardinality(string_to_array(src,persist))<>2 THEN RAISE EXCEPTION 'TC2 common save drift'; END IF;
+ src:=replace(src,'FUNCTION public.tc2_signed_save_event_v1(p_event uuid)','FUNCTION private.tc2_resolve_response(p_event uuid,p_e uuid,p_automatic boolean)');
+ src:=replace(src,decl,decl||' d private.tc2_save_deadline%rowtype; n timestamptz;');
+ src:=replace(src,scope,'e:=p_e; IF NOT EXISTS(SELECT FROM public.encounter_participants WHERE id=a AND encounter_id=e AND NOT tc2_removed) THEN RAISE EXCEPTION ''TC2 save actor unavailable''; END IF;');
+ src:=replace(src,ready,ready||'
+ SELECT * INTO d FROM private.tc2_save_deadline WHERE event=p_event FOR UPDATE;
+ n:=clock_timestamp();
+ IF p_automatic AND NOT FOUND THEN RAISE EXCEPTION ''TC2 not a timed mandatory save''; END IF;
+ IF d.event IS NOT NULL THEN
+  IF d.resolved_at IS NOT NULL OR d.due_at IS NULL THEN RAISE EXCEPTION ''TC2 response held or inconsistent''; END IF;
+  IF p_automatic AND n<d.due_at THEN RAISE EXCEPTION ''TC2 response not due''; END IF;
+  IF NOT p_automatic AND n>=d.due_at THEN RAISE EXCEPTION ''TC2 response deadline elapsed''; END IF;
+ END IF;');
+ src:=replace(src,roll,'IF p_automatic THEN v:=private.tc2_worker_original_save(a,ev.ability,dc,p_event,NULL); ELSE '||roll||' END IF;');
+ src:=replace(src,persist,persist||'
+ IF d.event IS NOT NULL THEN
+  UPDATE private.tc2_save_deadline SET resolved_at=clock_timestamp(),due_at=NULL,held_remaining_ms=NULL,
+   resolution_mode=CASE WHEN p_automatic THEN ''timeout'' ELSE ''manual'' END,
+   resolved_by=CASE WHEN p_automatic THEN NULL ELSE auth.uid() END WHERE event=p_event;
+ END IF;');
+ EXECUTE src;
+END $common$;
+REVOKE ALL ON FUNCTION private.tc2_resolve_response(uuid,uuid,boolean) FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE OR REPLACE FUNCTION public.tc2_signed_save_event_v1(p_event uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE a uuid; e uuid;
+BEGIN
+ SELECT actor INTO a FROM private.tc2_save_event WHERE id=p_event;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 save event unavailable'; END IF;
+ e:=private.tc2_clock_scope_research(a);
+ RETURN private.tc2_resolve_response(p_event,e,false);
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_signed_save_event_v1(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_signed_save_event_v1(uuid) TO authenticated;
+
+-- Invocation from private owner-only disposable worker, not a client RPC.
+-- Exact replay is safe, a premature/paused/stale event cannot mutate.
+CREATE FUNCTION private.tc2_due_save_tick(p_event uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE e uuid;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 worker cannot run with JWT claims'; END IF;
+ SELECT encounter_id INTO e FROM private.tc2_damage_check_link WHERE event=p_event;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 not a timed mandatory save'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ RETURN private.tc2_resolve_response(p_event,e,true);
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_due_save_tick(uuid) FROM PUBLIC,anon,authenticated,service_role;
+
+-- Do not orphan unresolved mandatory events by moving the epoch or releasing
+-- reservations. This narrow witness rejects removal/finish until resolution;
+-- audited cancellation/GM override is a later explicit policy.
+DO $pending_lifecycle$
+DECLARE src text; k text;
+BEGIN
+ src:=pg_get_functiondef('public.tc2_signed_remove_v1(uuid,uuid,bigint)'::regprocedure);
+ k:='PERFORM private.tc2_bridge_clock_lock(p_e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 response removal guard drift'; END IF;
+ EXECUTE replace(src,k,k||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 concentration pending''; END IF;');
+ src:=pg_get_functiondef('private.tc2_bridge_clock_finish(uuid)'::regprocedure);
+ k:='PERFORM private.tc2_bridge_clock_lock(p_e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 response finish guard drift'; END IF;
+ EXECUTE replace(src,k,k||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 concentration pending''; END IF;');
+END $pending_lifecycle$;
+NOTIFY pgrst,'reload schema';
+
+
+-- Current-controller countdown projection only; clients may display it but
+-- cannot author deadlines or decide authoritative expiration.
+CREATE FUNCTION public.tc2_signed_save_deadline_v1(p_event uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE a uuid; e uuid; d private.tc2_save_deadline%rowtype;
+BEGIN
+ SELECT actor INTO a FROM private.tc2_save_event WHERE id=p_event;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 save event unavailable'; END IF;
+ e:=private.tc2_clock_scope_research(a);
+ SELECT t.* INTO d FROM private.tc2_save_deadline t JOIN private.tc2_damage_check_link l ON l.event=t.event
+ WHERE l.encounter_id=e AND t.event=p_event;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 save event unavailable'; END IF;
+ RETURN jsonb_build_object('eventId',d.event,'serverNow',clock_timestamp(),'dueAt',d.due_at,
+ 'heldRemainingMs',d.held_remaining_ms,'resolvedAt',d.resolved_at,'resolutionMode',d.resolution_mode);
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_signed_save_deadline_v1(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_signed_save_deadline_v1(uuid) TO authenticated;
+NOTIFY pgrst,'reload schema';
