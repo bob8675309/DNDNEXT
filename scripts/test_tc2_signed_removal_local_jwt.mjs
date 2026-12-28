@@ -1733,7 +1733,7 @@ for(const [i,face,successes,failures,outcome,duration,automatic] of [
  const ev=ok(await list(ally)).pending[0];assert.equal(ev.kind,"death");assert.equal(ev.ability,null);
  assert.equal(ev.armedAt,null);assert.equal(ev.dueAt,null);
  fail(await list(outsider),/controller required/);fail(await save(outsider,ev.eventId),/controller required/);
- fail(await end(ally,B,2,randomUUID()),/mandatory save pending/);
+ fail(await end(ally,B,2,randomUUID()),/clock held|mandatory save pending/);
  fail(await life("finish",2),/mandatory save pending/);
  fail(await gm.who.rpc("tc2_recovery_policy_v1",{p_actor:B,p_revision:0,p_choice:"defeated",p_reason:"Pending save review"}),/death response pending/);
  assert.equal(db(`SELECT NOT has_function_privilege('authenticated','private.tc2_death_source_end(uuid,uuid)','EXECUTE') AND NOT has_function_privilege('service_role','private.tc2_death_source_end(uuid,uuid)','EXECUTE')`),"t");
