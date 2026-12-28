@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const timestamp=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/;
-const states={due:new Set(["resolved","stale","busy","retry"]),arm:new Set(["armed","stale","busy"])};
+const states={due:new Set(["resolved","stale","busy","retry","held"]),arm:new Set(["armed","stale","busy","held"])};
 function validate(raw,limit,phase){
  const key=phase==="arm"?"issued_at":"due_at";
  assert.ok(Array.isArray(raw)&&raw.length<=limit,"invalid due-event batch");

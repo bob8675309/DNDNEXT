@@ -1694,7 +1694,7 @@ BEGIN
  -- A second dying actor is a distinct initiative epoch and response. The
  -- previous continuation is complete before creating the next deadline.
  IF nxt IS NOT NULL THEN PERFORM private.tc2_stage_death(e,nxt,t.epoch+1,c.advance_request); END IF;
-END $;
+END $$;
 REVOKE ALL ON FUNCTION private.tc2_death_eligible(uuid,uuid),private.tc2_validate_death_scope(uuid),
  private.tc2_stage_death(uuid,uuid,bigint,uuid),private.tc2_apply_death(uuid,uuid),private.tc2_continue_death(uuid,uuid,jsonb)
  FROM PUBLIC,anon,authenticated,service_role;
@@ -1733,3 +1733,85 @@ BEGIN
  IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 death resume drift'; END IF;
  EXECUTE replace(src,k,'AND encounter_id=p_e AND NOT tc2_removed AND (NOT is_defeated OR (e.tc2_next_id IS NULL AND private.tc2_death_eligible(p_e,target) AND EXISTS(SELECT FROM private.tc2_death_continuation c JOIN private.tc2_turn_research t ON t.encounter_id=c.encounter_id AND t.epoch=c.epoch WHERE c.encounter_id=p_e AND c.actor=target AND NOT c.continued))) AND initiative IS NOT NULL');
 END $death_resume$;
+
+
+-- Owner-approved all-down hold. No automatic roll through a party wipe.
+-- Trigger only on an exact current pending death response, never an
+-- arbitrary client pause request, stale candidate, or unrelated encounter.
+CREATE TABLE private.tc2_all_down_review(
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ encounter_id uuid NOT NULL REFERENCES public.encounters(id),
+ event uuid NOT NULL REFERENCES private.tc2_death_continuation(event),
+ epoch bigint NOT NULL, held_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ cleared_at timestamptz, cleared_by uuid,
+ CHECK((cleared_at IS NULL)=(cleared_by IS NULL)));
+CREATE UNIQUE INDEX tc2_one_all_down_review ON private.tc2_all_down_review(encounter_id) WHERE cleared_at IS NULL;
+REVOKE ALL ON private.tc2_all_down_review FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION private.tc2_hold_all_down(e uuid,p_event uuid) RETURNS boolean
+LANGUAGE plpgsql SET search_path=pg_catalog,public,private AS $$
+DECLARE enc public.encounters%rowtype; c private.tc2_death_continuation%rowtype;
+BEGIN
+ IF EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND NOT p.tc2_removed AND NOT p.is_defeated)
+ THEN RETURN false; END IF;
+ SELECT * INTO c FROM private.tc2_death_continuation WHERE event=p_event AND encounter_id=e AND NOT continued;
+ IF NOT FOUND THEN RETURN false; END IF;
+ SELECT * INTO STRICT enc FROM public.encounters WHERE id=e FOR UPDATE;
+ IF enc.status<>'active' OR enc.active_participant_id IS DISTINCT FROM c.actor OR enc.tc2_next_id IS NOT NULL
+ OR NOT private.tc2_death_eligible(e,c.actor)
+ OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=e AND epoch=c.epoch)
+ OR NOT EXISTS(SELECT FROM private.tc2_save_event WHERE id=p_event AND result IS NULL)
+ OR EXISTS(SELECT FROM public.encounter_reaction_windows WHERE encounter_id=e AND status='pending')
+ THEN RAISE EXCEPTION 'TC2 all-down hold unavailable'; END IF;
+ -- Same private status transition as the accepted defeat handoff, but retain
+ -- current cursor, epoch, reservations, and all unresolved response rows.
+ UPDATE public.encounters SET status='paused',phase='paused',version=version+1,updated_at=now() WHERE id=e;
+ INSERT INTO private.tc2_all_down_review(encounter_id,event,epoch) VALUES(e,p_event,c.epoch);
+ INSERT INTO public.encounter_combat_log(encounter_id,round,turn_index,event_type,summary,detail)
+ VALUES(e,enc.round,enc.turn_index,'fixture_all_down_hold','Paused for DM review',jsonb_build_object('eventId',p_event,'epoch',c.epoch));
+ PERFORM private.tc2_clock_reconcile_research(e);
+ RETURN true;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_hold_all_down(uuid,uuid) FROM PUBLIC,anon,authenticated,service_role;
+
+DO $all_down$
+DECLARE src text; k text;
+BEGIN
+ src:=pg_get_functiondef('private.tc2_resolve_response(uuid,uuid,boolean)'::regprocedure);
+ k:='IF ev.ability IS NULL THEN v:=private.tc2_apply_death(p_event,e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 all-down resolver drift'; END IF;
+ EXECUTE replace(src,k,'IF ev.ability IS NULL AND private.tc2_hold_all_down(e,p_event) THEN RETURN jsonb_build_object(''requestId'',p_event,''kind'',''death'',''status'',''held'',''reason'',''all-down''); END IF; '||k);
+ src:=pg_get_functiondef('private.tc2_dispatch_due_save(uuid,uuid,bigint,timestamptz)'::regprocedure);
+ k:='RETURN jsonb_build_object(''eventId'',p_event,''status'',''resolved'');';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 all-down dispatch drift'; END IF;
+ EXECUTE replace(src,k,'IF v->>''status''=''held'' THEN RETURN jsonb_build_object(''eventId'',p_event,''status'',''held''); END IF; '||k);
+ -- Match the committed unarmed candidate under the same locks before
+ -- holding it. Do not arm a paused response or start its ten seconds yet.
+ src:=pg_get_functiondef('private.tc2_arm_save(uuid,uuid,bigint,timestamptz)'::regprocedure);
+ k:='n:=clock_timestamp();';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 all-down arm drift'; END IF;
+ EXECUTE replace(src,k,'IF EXISTS(
+  SELECT FROM private.tc2_save_deadline d JOIN private.tc2_mandatory_response l ON l.event=d.event
+  JOIN private.tc2_save_event s ON s.id=l.event JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
+  JOIN public.encounters e ON e.id=l.encounter_id AND e.status=''active''
+  JOIN private.tc2_turn_research t ON t.encounter_id=e.id AND t.epoch=s.epoch
+  JOIN public.encounter_participants p ON p.id=s.actor AND p.encounter_id=e.id AND NOT p.tc2_removed
+  WHERE d.event=p_event AND l.encounter_id=p_encounter AND l.kind=''death'' AND s.epoch=p_epoch
+  AND d.issued_at=p_issued_at AND d.armed_at IS NULL AND d.resolved_at IS NULL AND s.result IS NULL
+  AND d.created_xact IS DISTINCT FROM pg_current_xact_id_if_assigned()
+ ) THEN IF private.tc2_hold_all_down(p_encounter,p_event) THEN RETURN jsonb_build_object(''eventId'',p_event,''status'',''held''); END IF; END IF; '||k);
+ -- This research slice permits resume after DM review and a conscious actor
+ -- is restored. Ending or overriding unresolved saves requires a separately
+ -- audited cancellation/recovery design. Do not silently discard them.
+ src:=pg_get_functiondef('private.tc2_bridge_clock_resume(uuid)'::regprocedure);
+ k:='PERFORM private.tc2_bridge_clock_lock(p_e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 all-down resume drift'; END IF;
+ src:=replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_all_down_review WHERE encounter_id=p_e AND cleared_at IS NULL)
+ AND NOT EXISTS(SELECT FROM public.encounter_participants WHERE encounter_id=p_e AND NOT tc2_removed AND NOT is_defeated)
+ THEN RAISE EXCEPTION ''TC2 all-down DM adjudication required''; END IF;');
+ k:='PERFORM private.tc2_bridge_resume(p_e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 all-down review resume drift'; END IF;
+ EXECUTE replace(src,k,k||' UPDATE private.tc2_all_down_review SET cleared_at=clock_timestamp(),cleared_by=auth.uid()
+ WHERE encounter_id=p_e AND cleared_at IS NULL;');
+END $all_down$;
+NOTIFY pgrst,'reload schema';

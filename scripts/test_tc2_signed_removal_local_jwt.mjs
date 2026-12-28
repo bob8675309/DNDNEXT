@@ -1829,20 +1829,31 @@ for(const [i,duration] of [[0,90],[1,null]]){
  const misses=streak();
  const req=randomUUID(),outgoing=ok(await end(actor,A,1,req));
  const b=await assertDeath(B,ally,2,1,1);
- // All-down cannot accidentally consume the pending event or skip to a dead
- // actor. Synthetic fault injection only; the ordinary command path cannot
- // mutate a held encounter. Restore the conscious actor for the normal case.
+ // Owner-approved all-down hold: manual in the timed case, unarmed
+ // scheduler in the untimed case. Nobody can bypass DM review.
+ db(`INSERT INTO private.tc2_recovery(participant,baseline) VALUES('${A}','death-saves');
+ INSERT INTO private.tc2_death_scope VALUES('${E}','${A}',10);
+ UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${A}'`);
  if(i===0){
-  db(`INSERT INTO private.tc2_recovery(participant,baseline) VALUES('${A}','death-saves');
-  INSERT INTO private.tc2_death_scope VALUES('${E}','${A}',10);
-  UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${A}'`);
-  fail(await save(ally,b),/all-down adjudication required/);
-  assert.deepEqual(history(),[]);assert.deepEqual(pending(),[[B,2,b]]);assert.equal(receiptCount(),"0");
-  ok(await life("pause",2));assert.deepEqual(pending(),[[B,2,b]]);
-  db(`UPDATE public.encounter_participants SET current_hp=20,is_defeated=false WHERE id='${A}';
-   DELETE FROM private.tc2_death_scope WHERE actor='${A}';DELETE FROM private.tc2_recovery WHERE participant='${A}'`);
-  ok(await life("resume",2));
+  const held=ok(await save(ally,b));assert.equal(held.status,"held");assert.equal(held.reason,"all-down");
+ }else{
+  const c=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_unarmed_save_candidates(32) c WHERE event_id='${b}'`));
+  const held=await runDueSavePass({phase:"arm",discover:()=>[c],dispatch:x=>JSON.parse(db(`SELECT private.tc2_arm_save('${x.event_id}','${x.encounter_id}',${x.turn_epoch},'${x.issued_at}')`)),limit:1});
+  assert.deepEqual(held,[{eventId:b,status:"held"}]);
  }
+ assert.equal(db(`SELECT status FROM public.encounters WHERE id='${E}'`),"paused");
+ assert.deepEqual(position(),[B,1,1]);assert.equal(clock().epoch,2);
+ assert.deepEqual(history(),[]);assert.deepEqual(pending(),[[B,2,b]]);assert.equal(receiptCount(),"0");
+ assert.equal(db(`SELECT armed_at IS NULL AND resolved_at IS NULL FROM private.tc2_save_deadline WHERE event='${b}'`),"t");
+ fail(await life("resume",2),/all-down DM adjudication required/);
+ fail(await life("finish",2),/mandatory save pending/);
+ fail(await save(ally,b),/stale save event/);
+ assert.equal(db(`SELECT count(*) FROM private.tc2_all_down_review WHERE encounter_id='${E}' AND cleared_at IS NULL`),"1");
+ // Synthetic restoration stands in for a future audited GM recovery tool.
+ db(`UPDATE public.encounter_participants SET current_hp=20,is_defeated=false WHERE id='${A}';
+  DELETE FROM private.tc2_death_scope WHERE actor='${A}';DELETE FROM private.tc2_recovery WHERE participant='${A}'`);
+ ok(await life("resume",2));
+ assert.equal(db(`SELECT count(*) FROM private.tc2_all_down_review WHERE encounter_id='${E}' AND cleared_by='${gm.uid}'`),"1");
  due(b);const bResult=ok(await save(ally,b));assert.equal(bResult.outcome,"dying");
  const c=await assertDeath(C,outsider,3,1,2);
  assert.deepEqual(ok(await end(actor,A,1,req)),outgoing);
@@ -1871,6 +1882,27 @@ for(const [i,duration] of [[0,90],[1,null]]){
  assert.equal(streak(),misses);assert.equal(receiptCount(),"2");
  ok(await end(ally,D,4));assert.deepEqual(position(),[A,2,0]);assert.equal(clock().epoch,5);
  ok(await end(actor,A,5));const secondB=await assertDeath(B,ally,6,2,1);assert.notEqual(b,secondB);
+ // Due worker hold: freeze zero remaining time without resolving, preserve
+ // event and cursor, then re-discover only after GM review and restoration.
+ if(i===0){
+  const c=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_unarmed_save_candidates(32) c WHERE event_id='${secondB}'`));
+  assert.equal(JSON.parse(db(`SELECT private.tc2_arm_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.issued_at}')`)).status,"armed");
+  db(`UPDATE private.tc2_save_deadline SET due_at=clock_timestamp()-interval '1 millisecond' WHERE event='${secondB}';
+  UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id IN ('${A}','${D}')`);
+  const candidate=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_due_save_candidates(32) c WHERE event_id='${secondB}'`));
+  const dispatch=x=>JSON.parse(db(`SELECT private.tc2_dispatch_due_save('${x.event_id}','${x.encounter_id}',${x.turn_epoch},'${x.due_at}')`));
+  const held=await runDueSavePass({discover:()=>[candidate],dispatch,limit:1});
+  assert.deepEqual(held,[{eventId:secondB,status:"held"}]);
+  assert.deepEqual(pending(),[[B,6,secondB]]);assert.deepEqual(position(),[B,2,1]);assert.equal(clock().epoch,6);
+  assert.equal(history().length,3);assert.equal(receiptCount(),"2");
+  assert.equal(db(`SELECT held_remaining_ms=0 AND due_at IS NULL AND resolved_at IS NULL FROM private.tc2_save_deadline WHERE event='${secondB}'`),"t");
+  assert.equal(dispatch(candidate).status,"stale");
+  fail(await life("resume",6),/all-down DM adjudication required/);
+  db(`UPDATE public.encounter_participants SET current_hp=20,is_defeated=false WHERE id IN ('${A}','${D}')`);
+  ok(await life("resume",6));
+  const resumed=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_due_save_candidates(32) c WHERE event_id='${secondB}'`));
+  assert.equal(dispatch(resumed).status,"resolved");
+ }
  const result=ok(await save(ally,secondB));assert.equal(result.outcome,"dying");assert.equal(result.failures,2);
  // Stable C skipped. D receives the next ordinary turn, not another save.
  assert.deepEqual(position(),[D,2,2]);assert.equal(clock().epoch,7);assert.deepEqual(pending(),[]);
@@ -1881,4 +1913,5 @@ for(const [i,duration] of [[0,90],[1,null]]){
  assert.equal(db(`SELECT misses FROM private.tc2_misses_research WHERE participant_id='${C}'`),"1");
  ok(await life("finish",7));
  console.log("PASS TC2 chained asynchronous death",duration===null?"untimed":"timed","tied initiative, independent arming, rollback, natural 20, wrap, stable exclusion, no strikes");
+ console.log("PASS TC2 all-down review",duration===null?"unarmed worker":"manual and due worker","preserved pending response, no roll or advance, GM-only resume after restoration");
 }
