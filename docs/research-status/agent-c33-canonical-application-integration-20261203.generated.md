@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `8f64afb3236ce3227b2fe31b8ac3abd5640c5508` |
+| Exact source commit represented by this archive snapshot | `8b9acd50c9960c7d6b047fcb647f68c6050a036f` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Research: accept established clock-held guard in death-save witness |
+| Last source commit title | Docs: record exact-head asynchronous death save acceptance and limits |
 | Files changed relative to main | 292 (236 non-docs; 56 docs) |
-| Last source commit | 3 files (1 non-docs; 2 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,7 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
