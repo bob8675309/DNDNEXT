@@ -1,5 +1,6 @@
 // After the joined source-backed reaction suite. Genuine local JWTs only.
 import assert from "node:assert/strict";
+import {runDueSavePass,runDueSavePoller} from "./lib/tc2DueSaveWorker.mjs";
 import {randomUUID,createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {spawn,spawnSync} from "node:child_process";
@@ -1269,4 +1270,162 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
   assert.deepEqual(await worker(second),two);
   console.log("PASS TC2 mandatory response",duration===null?"untimed":"timed","10s deadline, DM pause, manual/worker races, current authority, audit rollback, no strikes and clock resume");
  }
+}
+
+
+// Bounded scheduler witness: original cone casts in independent encounters,
+// signed pending discovery, stale/busy/poison events, per-event transactions.
+{
+ const DEF=id(878012),CL=id(877999),fixtures=[];
+ assert.equal(db(`SELECT NOT has_function_privilege('authenticated','private.tc2_due_save_candidates(integer)','EXECUTE')
+ AND NOT has_function_privilege('anon','private.tc2_dispatch_due_save(uuid,uuid,bigint,timestamptz)','EXECUTE')
+ AND NOT has_function_privilege('authenticated','private.tc2_dispatch_due_save(uuid,uuid,bigint,timestamptz)','EXECUTE')
+ AND NOT has_function_privilege('service_role','private.tc2_dispatch_due_save(uuid,uuid,bigint,timestamptz)','EXECUTE')
+ AND NOT has_table_privilege('authenticated','private.tc2_save_retry','SELECT')`),"t");
+ assert.throws(()=>db("SELECT * FROM private.tc2_due_save_candidates(0)"),/invalid worker batch limit/);
+ assert.throws(()=>db("SELECT * FROM private.tc2_due_save_candidates(33)"),/invalid worker batch limit/);
+ const discover=limit=>JSON.parse(db(`SELECT coalesce(jsonb_agg(to_jsonb(c)),'[]') FROM private.tc2_due_save_candidates(${limit}) c`));
+ const dispatch=c=>new Promise((resolve,reject)=>{
+  const child=spawn("psql",["-X","-qAt","-v","ON_ERROR_STOP=1","-c",
+  `SELECT private.tc2_dispatch_due_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.due_at}')`],
+  {env:{...e,PGUSER:"postgres"},timeout:15000});
+  let out="",err="";child.stdout.on("data",x=>out+=x);child.stderr.on("data",x=>err+=x);
+  child.once("error",reject);child.once("close",code=>{if(code!==0)return reject(Error(err));try{resolve(JSON.parse(out))}catch(error){reject(error)}});
+ });
+ const run=(limit=16)=>runDueSavePass({discover,dispatch,limit,concurrency:4});
+ // Malformed/duplicate discovery rejects before dispatch; transport failure
+ // is isolated without assuming the database transaction did not commit.
+ const mock={event_id:id(899901),encounter_id:id(899902),turn_epoch:1,due_at:"2026-12-28T00:00:00+00:00"};
+ let invoked=0;
+ await assert.rejects(runDueSavePass({discover:()=>[mock,mock],dispatch:()=>{invoked++}}),/duplicate due-event candidate/);
+ await assert.rejects(runDueSavePass({discover:()=>[{...mock,due_at:"invalid"}],dispatch:()=>{invoked++}}),/invalid due-event candidate/);
+ assert.equal(invoked,0);
+ const abort=new AbortController();abort.abort();
+ assert.deepEqual(await runDueSavePass({discover:()=>{invoked++},dispatch:()=>{invoked++},signal:abort.signal}),[]);assert.equal(invoked,0);
+ const transport=await runDueSavePass({discover:()=>[mock],dispatch:()=>{throw Error("test transport failure")}});
+ assert.deepEqual(transport,[{eventId:mock.event_id,status:"transport-error"}]);
+
+ for(let i=0;i<4;i++){
+  const [E,A,B,C,X,Y,Z,assignment]=Array.from({length:8},(_,n)=>id(880000+i*10+n));
+  const req=randomUUID(),castB=randomUUID(),castC=randomUUID();
+  db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Queue caster','npc'),('${Y}','Queue B','npc'),('${Z}','Queue C','npc');
+  INSERT INTO public.character_progression VALUES('${X}','${CL}',3);
+  INSERT INTO public.character_spells(id,character_id,spell_id,source_type,source_label,prepared,always_available,casting_stat,save_dc_override)
+  VALUES('${assignment}','${X}','${DEF}','class','wizard',true,false,'int',10);
+  INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+  INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+  INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+  VALUES('${A}','${E}','${X}','Queue caster',100,100,10,0,false,'${actor.uid}',20,0,0,'players'),
+  ('${B}','${E}','${Y}','Queue B',100,100,10,0,false,'${ally.uid}',15,1,0,'enemy'),
+  ('${C}','${E}','${Z}','Queue C',100,100,10,0,false,'${outsider.uid}',10,2,0,'enemy');
+  INSERT INTO private.tc2_enrolled VALUES('${B}',1),('${C}',1);
+  INSERT INTO private.tc2_grant_pool VALUES('${B}',0,99),('${C}',0,99);
+  INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${B}','${castB}','${B}'),('${C}','${castC}','${C}');
+  INSERT INTO private.tc2_damage_check_config VALUES('${B}',0,9,9),('${C}',0,20,20);
+  INSERT INTO private.tc2_cone_save_config VALUES('${B}',1,0),('${C}',20,0);`);
+  const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?(i===1?null:90):null});
+  ok(await life("start"));
+  ok(await actor.who.rpc("tc2_signed_cone_v1",{p_actor:A,p_assignment:assignment,p_direction:0,p_level:2,p_epoch:1,p_request:req}));
+  const list=(who,p)=>who.who.rpc("tc2_signed_pending_saves_v1",{p_actor:p});
+  const b=ok(await list(ally,B)),c=ok(await list(outsider,C));
+  assert.equal(b.pending.length,1);assert.equal(c.pending.length,1);
+  assert.equal(b.pending[0].kind,"concentration");assert.equal(b.pending[0].ability,"con");
+  assert.ok(b.pending[0].dueAt&&b.serverNow);assert.notEqual(b.pending[0].eventId,c.pending[0].eventId);
+  assert.deepEqual(ok(await list(actor,A)).pending,[]);
+  fail(await list(ally,C),/controller required/);
+  assert.deepEqual(ok(await list(gm,C)).pending,c.pending);
+  if(i===0){
+   db(`UPDATE public.encounter_participants SET controller_user_id='${actor.uid}' WHERE id='${C}'`);
+   fail(await list(outsider,C),/controller required/);assert.deepEqual(ok(await list(actor,C)).pending,c.pending);
+  }
+  fixtures.push({E,A,B,C,life,list,events:[b.pending[0].eventId,c.pending[0].eventId]});
+ }
+ const [one,two,three,four]=fixtures;
+ // Synthetic timestamp shifts isolate queue order without another real
+ // ten-second wait (the preceding signed test proved the actual deadline).
+ const force=(fx,seconds)=>db(`UPDATE private.tc2_save_deadline SET due_at=clock_timestamp()+make_interval(secs=>${seconds})
+ WHERE event IN ('${fx.events.join("','")}')`);
+ force(one,-3);force(two,-2);force(three,-1);force(four,30);
+ const oldThree=discover(32).find(c=>c.encounter_id===three.E);assert.ok(oldThree);
+ ok(await three.life("pause",1));
+ assert.ok(ok(await three.list(ally,three.B)).pending[0].dueAt===null);
+ const bounded=discover(2);assert.equal(bounded.length,2);assert.deepEqual(bounded.map(c=>c.encounter_id),[one.E,two.E]);
+ const active=discover(32);assert.equal(active.length,4);
+ assert.ok(active.every(c=>c.encounter_id===one.E||c.encounter_id===two.E));
+ const first=active.find(c=>c.event_id===one.events[0]),other=active.find(c=>c.event_id===two.events[0]);
+ assert.ok(first&&other);
+ assert.equal((await dispatch({...first,encounter_id:two.E})).status,"stale");
+ assert.equal((await dispatch({...first,turn_epoch:2})).status,"stale");
+ assert.equal((await dispatch({...first,due_at:"2026-12-28T00:00:00+00:00"})).status,"stale");
+ assert.equal((await dispatch(oldThree)).status,"stale");
+ const requests=event=>db(`SELECT count(*) FROM public.encounter_command_requests WHERE request_id='${event}' AND command_type='save'`);
+ const pending=fx=>db(`SELECT private.tc2_pending_save('${fx.E}')`);
+ const logs=fx=>db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${fx.E}' AND event_type='saving_throw'`);
+ assert.equal(requests(first.event_id),"0");assert.equal(logs(one),"0");
+
+ // Hold E1 from a separate transaction. A background worker must skip it
+ // immediately while an unrelated encounter can resolve a due event.
+ const tag="tc2_due_busy_encounter";
+ const blocker=spawn("psql",["-X","-qAt","-v","ON_ERROR_STOP=1"],
+  {env:{...e,PGUSER:"postgres",PGAPPNAME:tag},timeout:15000});
+ const closed=new Promise(resolve=>blocker.once("close",resolve));
+ try{
+  blocker.stdin.write(`BEGIN; SELECT id FROM public.encounters WHERE id='${one.E}' FOR UPDATE;\n`);
+  for(let n=0;;n++){
+   if(db(`SELECT EXISTS(SELECT FROM pg_stat_activity WHERE application_name='${tag}' AND state='idle in transaction')`)==="t")break;
+   assert.ok(n<80,"worker busy-lock barrier failed");await new Promise(r=>setTimeout(r,30));
+  }
+  const busy=await dispatch(first);assert.equal(busy.status,"busy");
+  const independent=await dispatch(other);assert.equal(independent.status,"resolved");
+  assert.equal(requests(first.event_id),"0");assert.equal(requests(other.event_id),"1");
+ }finally{if(!blocker.stdin.writableEnded)blocker.stdin.end("ROLLBACK;\n");assert.equal(await closed,0)}
+
+ // Poison one event late in its transaction. Other events (including the
+ // other event in the same encounter) still resolve. Backoff metadata is
+ // private; no raw SQL error is returned through worker result.
+ db(`CREATE FUNCTION private.tc2_queue_fault() RETURNS trigger LANGUAGE plpgsql AS $fault$
+ BEGIN RAISE EXCEPTION 'TC2 private queue fault'; END $fault$;
+ CREATE TRIGGER tc2_queue_fault AFTER UPDATE ON private.tc2_save_deadline FOR EACH ROW
+ WHEN (NEW.event='${first.event_id}' AND OLD.resolved_at IS NULL AND NEW.resolved_at IS NOT NULL) EXECUTE FUNCTION private.tc2_queue_fault();`);
+ try{
+  const pass=await run();assert.ok(pass.some(r=>r.eventId===first.event_id&&r.status==="retry"&&r.attempt===1));
+  assert.ok(!pass.some(r=>r.status==="transport-error"));
+  assert.equal(requests(first.event_id),"0");assert.equal(logs(one),"1");assert.equal(logs(two),"2");
+  assert.equal(pending(one),"t");assert.equal(pending(two),"f");
+  assert.equal(db(`SELECT private.tc2_haste_active('${one.B}')`),"t");
+  const retry=JSON.parse(db(`SELECT to_jsonb(r) FROM private.tc2_save_retry r WHERE event='${first.event_id}'`));
+  assert.equal(retry.failures,1);assert.equal(retry.last_sqlstate,"P0001");
+  assert.equal(Date.parse(retry.retry_after)-Date.parse(retry.last_failure_at),1000);
+  // Move private retry time forward deterministically; old candidate cannot
+  // bypass backoff even if discovered before failure.
+  db(`UPDATE private.tc2_save_retry SET retry_after=clock_timestamp()+interval '30 seconds' WHERE event='${first.event_id}'`);
+  assert.ok(discover(32).every(c=>c.event_id!==first.event_id));
+  assert.equal((await dispatch(first)).status,"stale");
+  db(`UPDATE private.tc2_save_retry SET retry_after=clock_timestamp()-interval '1 second' WHERE event='${first.event_id}'`);
+  const repeat=await dispatch(first);assert.equal(repeat.status,"retry");assert.equal(repeat.attempt,2);
+  const repeatAudit=JSON.parse(db(`SELECT to_jsonb(r) FROM private.tc2_save_retry r WHERE event='${first.event_id}'`));
+  assert.equal(repeatAudit.failures,2);assert.equal(Date.parse(repeatAudit.retry_after)-Date.parse(repeatAudit.last_failure_at),2000);
+  assert.equal(requests(first.event_id),"0");
+ }finally{db("DROP TRIGGER tc2_queue_fault ON private.tc2_save_deadline; DROP FUNCTION private.tc2_queue_fault()")}
+ db(`UPDATE private.tc2_save_retry SET retry_after=clock_timestamp()-interval '1 second' WHERE event='${first.event_id}'`);
+ ok(await three.life("resume",1));
+ assert.equal((await dispatch(oldThree)).status,"stale"); // due_at changed on resume
+ force(four,-1);
+ // Two independently polling processes contend. Each dispatch is its own
+ // psql process/transaction; busy or stale results are harmless.
+ const racing=await Promise.all([run(),run()]);
+ assert.ok(racing.flat().every(r=>["resolved","stale","busy"].includes(r.status)));
+ const passes=await runDueSavePoller({discover,dispatch,limit:4,concurrency:2,maxPasses:3,intervalMs:100});
+ assert.ok(passes.flat().every(r=>["resolved","stale","busy"].includes(r.status)));
+ assert.deepEqual(discover(32),[]);
+ for(const fx of fixtures){
+  assert.equal(pending(fx),"f");assert.equal(logs(fx),"2");
+  for(const ev of fx.events)assert.equal(requests(ev),"1");
+  assert.deepEqual(ok(await fx.list(gm,fx.B)).pending,[]);
+  assert.deepEqual(ok(await fx.list(gm,fx.C)).pending,[]);
+  ok(await finish(actor,fx.A,1));ok(await fx.life("finish",2));
+ }
+ assert.equal(db(`SELECT count(*) FROM private.tc2_save_retry WHERE event='${first.event_id}' AND failures=2`),"1");
+ assert.equal((await dispatch(first)).status,"stale");
+ console.log("PASS TC2 due-save scheduler bounded fair discovery, per-event dispatch, busy isolation, stale snapshot, signed list, retry rollback and competing workers");
 }

@@ -1250,3 +1250,118 @@ END $$;
 REVOKE ALL ON FUNCTION public.tc2_signed_save_deadline_v1(uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_signed_save_deadline_v1(uuid) TO authenticated;
 NOTIFY pgrst,'reload schema';
+
+
+-- Bounded private due-event queue research. Discovery is a read-only snapshot;
+-- dispatch acquires E first, then the established sorted C/P/T locks and
+-- rechecks the exact event, epoch and timestamp. No lease can hold a turn
+-- indefinitely: a crashed worker holds no durable claim. One transaction
+-- per event, never dispatch the entire batch inside one SQL transaction.
+CREATE TABLE private.tc2_save_retry(
+ event uuid PRIMARY KEY REFERENCES private.tc2_save_deadline(event),
+ failures integer NOT NULL CHECK(failures BETWEEN 1 AND 1000000),
+ last_sqlstate text NOT NULL CHECK(length(last_sqlstate)=5),
+ last_failure_at timestamptz NOT NULL,
+ retry_after timestamptz NOT NULL
+);
+REVOKE ALL ON private.tc2_save_retry FROM PUBLIC,anon,authenticated,service_role;
+CREATE INDEX tc2_save_due_idx ON private.tc2_save_deadline(due_at,event)
+ WHERE resolved_at IS NULL AND due_at IS NOT NULL;
+
+CREATE FUNCTION private.tc2_due_save_candidates(p_limit integer) RETURNS TABLE(
+ event_id uuid, encounter_id uuid, turn_epoch bigint, due_at timestamptz
+) LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE n timestamptz:=clock_timestamp();
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 worker cannot run with JWT claims'; END IF;
+ IF p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 32 THEN RAISE EXCEPTION 'TC2 invalid worker batch limit'; END IF;
+ RETURN QUERY
+ WITH eligible AS (
+  SELECT d.event,l.encounter_id,s.epoch,d.due_at,
+    row_number() OVER(PARTITION BY l.encounter_id ORDER BY d.due_at,d.event) AS priority
+  FROM private.tc2_save_deadline d
+  JOIN private.tc2_damage_check_link l ON l.event=d.event
+  JOIN private.tc2_save_event s ON s.id=d.event
+  JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
+  JOIN public.encounters e ON e.id=l.encounter_id AND e.status='active'
+  JOIN private.tc2_turn_research t ON t.encounter_id=e.id AND t.epoch=s.epoch
+  JOIN public.encounter_participants p ON p.id=s.actor AND p.encounter_id=e.id AND NOT p.tc2_removed
+  LEFT JOIN private.tc2_save_retry r ON r.event=d.event
+  WHERE d.resolved_at IS NULL AND s.result IS NULL AND d.due_at<=n
+   AND (r.retry_after IS NULL OR r.retry_after<=n)
+ )
+ SELECT x.event,x.encounter_id,x.epoch,x.due_at FROM eligible x
+ ORDER BY x.priority,x.due_at,x.event LIMIT p_limit;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_due_save_candidates(integer) FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION private.tc2_dispatch_due_save(p_event uuid,p_encounter uuid,p_epoch bigint,p_due_at timestamptz)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE n timestamptz; v jsonb; state text; attempt integer;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 worker cannot run with JWT claims'; END IF;
+ IF p_event IS NULL OR p_encounter IS NULL OR p_epoch IS NULL OR p_due_at IS NULL
+ THEN RAISE EXCEPTION 'TC2 invalid worker candidate'; END IF;
+ -- Never lock an unrelated encounter using a misrouted candidate.
+ IF NOT EXISTS(SELECT FROM private.tc2_damage_check_link WHERE event=p_event AND encounter_id=p_encounter)
+ THEN RETURN jsonb_build_object('eventId',p_event,'status','stale'); END IF;
+ -- Nonblocking E acquisition avoids a busy encounter monopolizing a poll.
+ -- Other locks retain original ordered acquisition inside the joined helper.
+ PERFORM id FROM public.encounters WHERE id=p_encounter FOR UPDATE SKIP LOCKED;
+ IF NOT FOUND THEN RETURN jsonb_build_object('eventId',p_event,'status','busy'); END IF;
+ PERFORM private.tc2_bridge_clock_lock(p_encounter);
+ n:=clock_timestamp();
+ IF NOT EXISTS(
+  SELECT FROM private.tc2_save_deadline d
+  JOIN private.tc2_damage_check_link l ON l.event=d.event
+  JOIN private.tc2_save_event s ON s.id=d.event
+  JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
+  JOIN public.encounters e ON e.id=l.encounter_id AND e.status='active'
+  JOIN private.tc2_turn_research t ON t.encounter_id=e.id AND t.epoch=s.epoch
+  JOIN public.encounter_participants p ON p.id=s.actor AND p.encounter_id=e.id AND NOT p.tc2_removed
+  LEFT JOIN private.tc2_save_retry r ON r.event=d.event
+  WHERE d.event=p_event AND l.encounter_id=p_encounter AND s.epoch=p_epoch
+   AND d.due_at=p_due_at AND d.due_at<=n AND d.resolved_at IS NULL AND s.result IS NULL
+   AND (r.retry_after IS NULL OR r.retry_after<=n)
+ ) THEN RETURN jsonb_build_object('eventId',p_event,'status','stale'); END IF;
+ -- Subtransaction: any failure in exact source, receipt, rider, clock or
+ -- audit rolls the event back. Persist only a private sanitized retry record.
+ BEGIN
+  v:=private.tc2_resolve_response(p_event,p_encounter,true);
+ EXCEPTION WHEN OTHERS THEN
+  GET STACKED DIAGNOSTICS state=RETURNED_SQLSTATE;
+  n:=clock_timestamp();
+  INSERT INTO private.tc2_save_retry AS r0(event,failures,last_sqlstate,last_failure_at,retry_after)
+  VALUES(p_event,1,state,n,n+interval '1 second')
+  ON CONFLICT(event) DO UPDATE SET failures=least(1000000,r0.failures+1),
+   last_sqlstate=excluded.last_sqlstate,last_failure_at=excluded.last_failure_at,retry_after=excluded.retry_after
+  RETURNING failures INTO attempt;
+  UPDATE private.tc2_save_retry SET retry_after=n+make_interval(secs=>least(30,power(2,least(5,attempt-1)))::double precision)
+  WHERE event=p_event;
+  RETURN jsonb_build_object('eventId',p_event,'status','retry','attempt',attempt);
+ END;
+ -- Existing deadline audit is authoritative; no dice or hidden metadata
+ -- emitted to the dispatch loop. Historical retry row is retained privately.
+ RETURN jsonb_build_object('eventId',p_event,'status','resolved');
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_dispatch_due_save(uuid,uuid,bigint,timestamptz) FROM PUBLIC,anon,authenticated,service_role;
+
+-- Signed current-controller discovery, not an encounter-wide event listing.
+-- The UI may use this list to find response IDs without reading private rows.
+CREATE FUNCTION public.tc2_signed_pending_saves_v1(p_actor uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE e uuid; n timestamptz; items jsonb;
+BEGIN
+ e:=private.tc2_clock_scope_research(p_actor);
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e) THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
+ n:=clock_timestamp();
+ SELECT coalesce(jsonb_agg(jsonb_build_object('eventId',d.event,'kind','concentration','ability',s.ability,
+ 'dueAt',d.due_at,'heldRemainingMs',d.held_remaining_ms) ORDER BY d.issued_at,d.event),'[]'::jsonb) INTO items
+ FROM private.tc2_save_deadline d JOIN private.tc2_damage_check_link l ON l.event=d.event
+ JOIN private.tc2_save_event s ON s.id=d.event JOIN private.tc2_turn_research t ON t.encounter_id=l.encounter_id AND t.epoch=s.epoch
+ WHERE l.encounter_id=e AND s.actor=p_actor AND s.result IS NULL AND d.resolved_at IS NULL;
+ RETURN jsonb_build_object('serverNow',n,'pending',items);
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_signed_pending_saves_v1(uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_signed_pending_saves_v1(uuid) TO authenticated;
+NOTIFY pgrst,'reload schema';
