@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `7858a376bae31d82a698496bfa077e7870ba3759` |
+| Exact source commit represented by this archive snapshot | `3d293c71b004a473bef421a0435cc94c6328aa23` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Bind all archived spell source-turn-end effect calls to the disposable helper |
+| Last source commit title | Provide archived timed effect helper schema dependencies in disposable fixture |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
@@ -19,7 +19,7 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/test_tc2_signed_removal_local_jwt.mjs`
+- `scripts/fixtures/tc2_signed_removal_pg17.sql`
 
 ## Research-branch change inventory versus main
 
