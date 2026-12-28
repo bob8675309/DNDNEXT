@@ -1122,14 +1122,14 @@ CREATE TABLE private.tc2_save_deadline(
  due_at timestamptz,
  held_remaining_ms bigint CHECK(held_remaining_ms BETWEEN 0 AND 10000),
  resolved_at timestamptz,
- resolution_mode text CHECK(resolution_mode IN ('manual','timeout')),
+ resolution_mode text CHECK(resolution_mode IN ('manual','timeout','cancelled')),
  resolved_by uuid,
  CHECK((resolved_at IS NULL AND resolution_mode IS NULL AND resolved_by IS NULL
     AND ((armed_at IS NULL AND due_at IS NULL AND held_remaining_ms IS NULL)
      OR (armed_at IS NOT NULL AND ((due_at IS NULL)<>(held_remaining_ms IS NULL)))))
  OR (resolved_at IS NOT NULL AND due_at IS NULL AND held_remaining_ms IS NULL
-    AND resolution_mode IS NOT NULL AND ((resolution_mode='manual')=(resolved_by IS NOT NULL))
-    AND (resolution_mode='manual' OR armed_at IS NOT NULL))),
+    AND resolution_mode IS NOT NULL AND ((resolution_mode IN ('manual','cancelled'))=(resolved_by IS NOT NULL))
+    AND (resolution_mode<>'timeout' OR armed_at IS NOT NULL))),
  CHECK(armed_at IS NULL OR armed_at>=issued_at)
 );
 REVOKE ALL ON private.tc2_save_deadline FROM PUBLIC,anon,authenticated,service_role;
@@ -2028,4 +2028,202 @@ BEGIN
  EXECUTE replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_deferred_death_entry WHERE encounter_id=p_e) THEN
  DELETE FROM private.tc2_deferred_death_entry WHERE encounter_id=p_e; DELETE FROM private.tc2_defeat_delay WHERE encounter_id=p_e; END IF;');
 END $shared_resume$;
+NOTIFY pgrst,'reload schema';
+
+
+-- Owner-approved GM all-down adjudication: explicit recovery, resurrection,
+-- or encounter end. Research only; no player/worker access to the audit
+-- tables, and no general-purpose healing or cancellation RPC.
+CREATE TABLE private.tc2_dm_review_command(
+ request_id uuid PRIMARY KEY, review_id uuid NOT NULL REFERENCES private.tc2_all_down_review(id),
+ encounter_id uuid NOT NULL REFERENCES public.encounters(id), epoch bigint NOT NULL,
+ gm_id uuid NOT NULL, op text NOT NULL CHECK(op IN ('heal','resurrect','finish')),
+ target uuid, amount integer, reason text NOT NULL CHECK(length(reason) BETWEEN 1 AND 240),
+ result jsonb, created_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ CHECK((op='finish' AND target IS NULL AND amount IS NULL)
+ OR (op IN ('heal','resurrect') AND target IS NOT NULL AND amount>0)));
+CREATE TABLE private.tc2_dm_response_cancellation(
+ event uuid PRIMARY KEY REFERENCES private.tc2_mandatory_response(event),
+ command_request uuid NOT NULL REFERENCES private.tc2_dm_review_command(request_id),
+ actor uuid NOT NULL, epoch bigint NOT NULL,
+ cause text NOT NULL CHECK(cause IN ('gm-recovery','encounter-ended')),
+ prior_deadline jsonb NOT NULL, cancelled_at timestamptz NOT NULL DEFAULT clock_timestamp());
+REVOKE ALL ON private.tc2_dm_review_command,private.tc2_dm_response_cancellation
+ FROM PUBLIC,anon,authenticated,service_role;
+
+-- Cancellation is terminal but not a roll; preserve the typed registry,
+-- original source identity, old deadline, and current GM authorization.
+CREATE FUNCTION private.tc2_cancel_review_response(p_event uuid,p_command uuid,p_cause text) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE cmd private.tc2_dm_review_command%rowtype; m private.tc2_mandatory_response%rowtype;
+ ev private.tc2_save_event%rowtype; d private.tc2_save_deadline%rowtype; n timestamptz:=clock_timestamp();
+BEGIN
+ SELECT * INTO STRICT cmd FROM private.tc2_dm_review_command WHERE request_id=p_command AND result IS NULL;
+ IF auth.role() IS DISTINCT FROM 'authenticated' OR auth.uid() IS DISTINCT FROM cmd.gm_id
+ OR public.is_admin(auth.uid()) IS NOT TRUE OR p_cause IS NULL
+ OR (p_cause='encounter-ended' AND cmd.op<>'finish')
+ OR (p_cause='gm-recovery' AND cmd.op NOT IN ('heal','resurrect'))
+ OR p_cause NOT IN ('encounter-ended','gm-recovery')
+ THEN RAISE EXCEPTION 'TC2 review cancellation authority required'; END IF;
+ SELECT * INTO STRICT m FROM private.tc2_mandatory_response WHERE event=p_event AND encounter_id=cmd.encounter_id AND epoch=cmd.epoch;
+ SELECT * INTO STRICT ev FROM private.tc2_save_event WHERE id=p_event AND actor=m.actor AND epoch=m.epoch AND result IS NULL FOR UPDATE;
+ SELECT * INTO STRICT d FROM private.tc2_save_deadline WHERE event=p_event AND resolved_at IS NULL FOR UPDATE;
+ IF NOT EXISTS(SELECT FROM public.encounters q JOIN private.tc2_turn_research t ON t.encounter_id=q.id
+  WHERE q.id=cmd.encounter_id AND q.status='paused' AND t.epoch=cmd.epoch)
+ OR (p_cause='gm-recovery' AND (m.kind<>'death' OR m.actor IS DISTINCT FROM cmd.target
+ OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=m.actor AND p.encounter_id=m.encounter_id
+    AND p.current_hp>0 AND NOT p.is_defeated AND NOT p.tc2_removed)))
+ THEN RAISE EXCEPTION 'TC2 review cancellation unavailable'; END IF;
+ IF m.kind='death' THEN
+  UPDATE private.tc2_death_continuation SET continued=true WHERE event=p_event AND encounter_id=m.encounter_id
+   AND actor=m.actor AND epoch=m.epoch AND NOT continued;
+  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 review death continuation mismatch'; END IF;
+ END IF;
+ INSERT INTO private.tc2_dm_response_cancellation(event,command_request,actor,epoch,cause,prior_deadline,cancelled_at)
+ VALUES(p_event,p_command,m.actor,m.epoch,p_cause,to_jsonb(d),n);
+ UPDATE private.tc2_save_event SET result=jsonb_build_object('requestId',p_event,'kind',m.kind,'status','cancelled','reason',p_cause)
+ WHERE id=p_event;
+ UPDATE private.tc2_save_deadline SET resolved_at=n,due_at=NULL,held_remaining_ms=NULL,resolution_mode='cancelled',resolved_by=cmd.gm_id
+ WHERE event=p_event;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_cancel_review_response(uuid,uuid,text) FROM PUBLIC,anon,authenticated,service_role;
+
+-- GM projection contains only review context, recoverable/dead target states
+-- and pending response identity. Never reveal precomputed dice or private
+-- source payloads. The UI must not infer permission from the projection.
+CREATE FUNCTION public.tc2_dm_all_down_state_v1(p_e uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE rv private.tc2_all_down_review%rowtype; targets jsonb; responses jsonb;
+BEGIN
+ IF auth.role() IS DISTINCT FROM 'authenticated' OR auth.uid() IS NULL OR public.is_admin(auth.uid()) IS NOT TRUE
+ THEN RAISE EXCEPTION 'TC2 GM required' USING ERRCODE='42501'; END IF;
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=p_e)
+ THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(p_e);
+ SELECT * INTO rv FROM private.tc2_all_down_review WHERE encounter_id=p_e AND cleared_at IS NULL;
+ IF NOT FOUND THEN RETURN jsonb_build_object('review',NULL); END IF;
+ SELECT coalesce(jsonb_agg(jsonb_build_object('participantId',p.id,'hp',p.current_hp,'maxHp',p.max_hp,
+ 'defeated',p.is_defeated,'outcome',r.outcome,'name',p.display_name) ORDER BY p.id),'[]'::jsonb) INTO targets
+ FROM public.encounter_participants p JOIN private.tc2_recovery r ON r.participant=p.id
+ JOIN private.tc2_death_scope sc ON sc.actor=p.id AND sc.encounter_id=p.encounter_id
+ WHERE p.encounter_id=p_e AND NOT p.tc2_removed AND coalesce(r.decision,r.baseline)='death-saves';
+ SELECT coalesce(jsonb_agg(jsonb_build_object('eventId',m.event,'actorId',m.actor,'kind',m.kind,'epoch',m.epoch,
+ 'armedAt',d.armed_at,'heldRemainingMs',d.held_remaining_ms) ORDER BY m.event),'[]'::jsonb) INTO responses
+ FROM private.tc2_mandatory_response m JOIN private.tc2_save_event ev ON ev.id=m.event
+ JOIN private.tc2_save_deadline d ON d.event=m.event WHERE m.encounter_id=p_e AND ev.result IS NULL;
+ RETURN jsonb_build_object('review',jsonb_build_object('id',rv.id,'epoch',rv.epoch,'heldAt',rv.held_at,
+ 'pending',responses,'targets',targets));
+END $$;
+
+CREATE FUNCTION public.tc2_dm_adjudicate_all_down_v1(p_e uuid,p_review uuid,p_epoch bigint,p_request uuid,
+ p_op text,p_target uuid,p_amount integer,p_reason text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE rv private.tc2_all_down_review%rowtype; enc public.encounters%rowtype; cmd private.tc2_dm_review_command%rowtype;
+ actor_row public.encounter_participants%rowtype; rec private.tc2_recovery%rowtype; pending_event uuid;
+ v_result jsonb; healed jsonb; cancellation_count integer:=0; actual_hp integer; gm uuid:=auth.uid(); why text:=trim(p_reason);
+BEGIN
+ IF auth.role() IS DISTINCT FROM 'authenticated' OR gm IS NULL OR public.is_admin(gm) IS NOT TRUE
+ THEN RAISE EXCEPTION 'TC2 GM required' USING ERRCODE='42501'; END IF;
+ IF p_e IS NULL OR p_review IS NULL OR p_epoch IS NULL OR p_request IS NULL OR p_op IS NULL
+ OR p_op NOT IN ('heal','resurrect','finish') OR coalesce(length(why),0) NOT BETWEEN 1 AND 240
+ OR (p_op='finish' AND (p_target IS NOT NULL OR p_amount IS NOT NULL))
+ OR (p_op IN ('heal','resurrect') AND (p_target IS NULL OR p_amount IS NULL OR p_amount<=0))
+ THEN RAISE EXCEPTION 'TC2 invalid GM adjudication'; END IF;
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=p_e)
+ THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(p_e);
+ -- Replays stay authorized after a review is cleared, but request IDs
+ -- cannot be reused with another target, reason, GM, or operation.
+ SELECT * INTO cmd FROM private.tc2_dm_review_command WHERE request_id=p_request FOR UPDATE;
+ IF FOUND THEN
+  IF cmd.review_id IS DISTINCT FROM p_review OR cmd.encounter_id IS DISTINCT FROM p_e
+   OR cmd.epoch IS DISTINCT FROM p_epoch OR cmd.gm_id IS DISTINCT FROM gm OR cmd.op IS DISTINCT FROM p_op
+   OR cmd.target IS DISTINCT FROM p_target OR cmd.amount IS DISTINCT FROM p_amount OR cmd.reason IS DISTINCT FROM why
+   OR cmd.result IS NULL THEN RAISE EXCEPTION 'TC2 adjudication replay conflict'; END IF;
+  RETURN cmd.result;
+ END IF;
+ IF EXISTS(SELECT FROM private.p13_guarded_commands WHERE request_id=p_request)
+ OR EXISTS(SELECT FROM public.encounter_command_requests WHERE request_id=p_request)
+ OR EXISTS(SELECT FROM private.tc2_mandatory_response WHERE event=p_request OR source_request=p_request)
+ THEN RAISE EXCEPTION 'TC2 adjudication request conflict'; END IF;
+ SELECT * INTO rv FROM private.tc2_all_down_review WHERE id=p_review AND encounter_id=p_e AND epoch=p_epoch AND cleared_at IS NULL FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 all-down review unavailable'; END IF;
+ SELECT * INTO STRICT enc FROM public.encounters WHERE id=p_e;
+ IF enc.status<>'paused' OR enc.active_participant_id IS NULL OR enc.tc2_next_id IS NOT NULL
+ OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=p_e AND epoch=p_epoch)
+ OR NOT EXISTS(SELECT FROM private.tc2_death_continuation c JOIN private.tc2_save_event ev ON ev.id=c.event
+  WHERE c.event=rv.event AND c.encounter_id=p_e AND c.epoch=p_epoch AND c.actor=enc.active_participant_id
+   AND ((NOT c.continued AND ev.result IS NULL) OR (c.continued AND ev.result->>'status'='cancelled' AND ev.result->>'reason'='gm-recovery')))
+ OR EXISTS(SELECT FROM public.encounter_reaction_windows WHERE encounter_id=p_e AND status='pending')
+ THEN RAISE EXCEPTION 'TC2 all-down review stale'; END IF;
+ INSERT INTO private.tc2_dm_review_command(request_id,review_id,encounter_id,epoch,gm_id,op,target,amount,reason)
+ VALUES(p_request,p_review,p_e,p_epoch,gm,p_op,p_target,p_amount,why);
+ IF p_op='finish' THEN
+  -- No silent cancellation of a corrupt or orphaned older epoch.
+  IF EXISTS(SELECT FROM private.tc2_mandatory_response m JOIN private.tc2_save_event ev ON ev.id=m.event
+   WHERE m.encounter_id=p_e AND ev.result IS NULL AND m.epoch<>p_epoch)
+  THEN RAISE EXCEPTION 'TC2 stale unresolved response requires review'; END IF;
+  FOR pending_event IN SELECT m.event FROM private.tc2_mandatory_response m JOIN private.tc2_save_event ev ON ev.id=m.event
+   WHERE m.encounter_id=p_e AND ev.result IS NULL ORDER BY m.event LOOP
+   PERFORM private.tc2_cancel_review_response(pending_event,p_request,'encounter-ended');
+   cancellation_count:=cancellation_count+1;
+  END LOOP;
+  UPDATE private.tc2_all_down_review SET cleared_at=clock_timestamp(),cleared_by=gm WHERE id=p_review;
+  PERFORM private.tc2_bridge_clock_finish(p_e);
+  v_result:=jsonb_build_object('requestId',p_request,'op',p_op,'status','resolved','cancelledResponses',cancellation_count);
+ ELSE
+  SELECT p.* INTO actor_row FROM public.encounter_participants p JOIN private.tc2_death_scope sc ON sc.actor=p.id AND sc.encounter_id=p.encounter_id
+   WHERE p.id=p_target AND p.encounter_id=p_e AND NOT p.tc2_removed AND p.current_hp=0 AND p.is_defeated;
+  IF NOT FOUND OR actor_row.max_hp IS NULL OR p_amount>actor_row.max_hp THEN RAISE EXCEPTION 'TC2 recovery target or amount unavailable'; END IF;
+  SELECT * INTO rec FROM private.tc2_recovery WHERE participant=p_target FOR UPDATE;
+  IF NOT FOUND OR coalesce(rec.decision,rec.baseline)<>'death-saves' THEN RAISE EXCEPTION 'TC2 recovery policy unavailable'; END IF;
+  IF p_op='resurrect' THEN
+   IF rec.outcome IS DISTINCT FROM 'dead' THEN RAISE EXCEPTION 'TC2 resurrection requires dead target'; END IF;
+   -- Separately authorized explicit override of the dead-state guard only;
+   -- pinned source still enforces HP cap and healing prevention.
+   healed:=private.tc2_original_heal(p_target,p_amount);
+  ELSE
+   IF rec.outcome='dead' THEN RAISE EXCEPTION 'TC2 resurrection required'; END IF;
+   healed:=public.encounter_apply_healing_internal_v1(p_target,p_amount);
+  END IF;
+  SELECT current_hp INTO actual_hp FROM public.encounter_participants WHERE id=p_target AND NOT is_defeated AND NOT tc2_removed;
+  IF NOT FOUND OR actual_hp<=0 OR (healed->>'healingPrevented')::boolean IS DISTINCT FROM false
+  OR (healed->>'healing')::integer IS DISTINCT FROM actual_hp
+  THEN RAISE EXCEPTION 'TC2 GM recovery not confirmed'; END IF;
+  UPDATE private.tc2_recovery SET successes=0,failures=0,outcome=NULL WHERE participant=p_target;
+  -- Healing the current actor makes their pending death roll obsolete.
+  -- Do not touch any other actor's response, epoch, or initiative cursor.
+  IF p_target=enc.active_participant_id THEN
+   SELECT m.event INTO pending_event FROM private.tc2_mandatory_response m JOIN private.tc2_save_event ev ON ev.id=m.event
+    WHERE m.event=rv.event AND m.kind='death' AND m.actor=p_target AND ev.result IS NULL;
+   IF FOUND THEN
+    PERFORM private.tc2_cancel_review_response(pending_event,p_request,'gm-recovery');
+    cancellation_count:=1;
+    UPDATE public.encounter_participants SET action_available=true,bonus_action_available=true,reaction_available=true WHERE id=p_target;
+   END IF;
+  END IF;
+  v_result:=jsonb_build_object('requestId',p_request,'op',p_op,'status','paused','targetId',p_target,'hp',actual_hp,
+   'cancelledResponses',cancellation_count);
+ END IF;
+ INSERT INTO public.encounter_combat_log(encounter_id,round,turn_index,target_participant_id,event_type,summary,detail)
+ VALUES(p_e,enc.round,enc.turn_index,p_target,'fixture_dm_adjudication','DM adjudicated all-down review',
+ jsonb_build_object('requestId',p_request,'operation',p_op,'cancelledResponses',cancellation_count));
+ UPDATE private.tc2_dm_review_command SET result=v_result WHERE request_id=p_request;
+ RETURN v_result;
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_dm_all_down_state_v1(uuid),
+ public.tc2_dm_adjudicate_all_down_v1(uuid,uuid,bigint,uuid,text,uuid,integer,text) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.tc2_dm_all_down_state_v1(uuid),
+ public.tc2_dm_adjudicate_all_down_v1(uuid,uuid,bigint,uuid,text,uuid,integer,text) TO authenticated;
+
+-- Regular lifecycle finish may not bypass the reasoned review even if the
+-- current death response was cancelled by a prior recovery command.
+DO $review_finish$
+DECLARE src text:=pg_get_functiondef('private.tc2_bridge_clock_finish(uuid)'::regprocedure);
+ k text:='IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 mandatory save pending''; END IF;';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 adjudication finish guard drift'; END IF;
+ EXECUTE replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_all_down_review WHERE encounter_id=p_e AND cleared_at IS NULL)
+ THEN RAISE EXCEPTION ''TC2 all-down review requires explicit adjudication''; END IF;');
+END $review_finish$;
 NOTIFY pgrst,'reload schema';

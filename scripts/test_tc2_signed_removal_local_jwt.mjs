@@ -2052,3 +2052,144 @@ for(const [i,duration] of [[0,90],[1,null]]){
  ok(await life("finish",5));
  console.log("PASS TC2 shared active/deferred removal death handoff, tied initiative, no ghost response, stable exclusion, round wrap");
 }
+
+
+// Genuine signed all-down adjudication: source-backed recovery, explicit
+// resurrection of a recorded dead actor, or reasoned terminal cancellation.
+// Each case opens an actual typed death response before synthetic all-down.
+for(const [i,mode,duration] of [[0,"heal-current",90],[1,"heal-other",null],[2,"resurrect",90],[3,"finish",90]]){
+ const E=id(887000+i*100),A=id(887001+i*100),B=id(887002+i*100),C=id(887003+i*100);
+ const ps=[A,B,C],us=[actor,ally,outsider],chars=ps.map((_,n)=>id(887011+i*100+n));
+ db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ ${ps.map((p,n)=>`INSERT INTO public.characters(id,name,kind) VALUES('${chars[n]}','Review character ${n}','npc');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${p}','${E}','${chars[n]}','Review ${n}',20,20,false,'${us[n].uid}',${20-n*5},${n},0,'players');`).join("\n")}`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?duration:null});
+ const list=(who,p)=>who.who.rpc("tc2_signed_pending_saves_v1",{p_actor:p});
+ const save=(who,event)=>who.who.rpc("tc2_signed_save_event_v1",{p_event:event});
+ const review=who=>who.who.rpc("tc2_dm_all_down_state_v1",{p_e:E});
+ const state=()=>JSON.parse(db(`SELECT jsonb_build_array(status,active_participant_id,round,turn_index) FROM public.encounters WHERE id='${E}'`));
+ const clock=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+ const deadline=event=>JSON.parse(db(`SELECT to_jsonb(d) FROM private.tc2_save_deadline d WHERE event='${event}'`));
+ const rec=p=>JSON.parse(db(`SELECT to_jsonb(r) FROM private.tc2_recovery r WHERE participant='${p}'`));
+ const cancelled=()=>db(`SELECT count(*) FROM private.tc2_dm_response_cancellation c JOIN private.tc2_dm_review_command cmd ON cmd.request_id=c.command_request WHERE cmd.encounter_id='${E}'`);
+ const audited=()=>db(`SELECT count(*) FROM private.tc2_dm_review_command WHERE encounter_id='${E}'`);
+ const rolled=()=>db(`SELECT count(*) FROM private.tc2_recovery_events WHERE participant IN ('${ps.join("','")}')`);
+ const priv=()=>db(`SELECT NOT has_table_privilege('authenticated','private.tc2_dm_review_command','SELECT')
+ AND NOT has_table_privilege('authenticated','private.tc2_dm_response_cancellation','INSERT')
+ AND NOT has_function_privilege('authenticated','private.tc2_cancel_review_response(uuid,uuid,text)','EXECUTE')
+ AND NOT has_function_privilege('service_role','public.tc2_dm_adjudicate_all_down_v1(uuid,uuid,bigint,uuid,text,uuid,integer,text)','EXECUTE')`);
+ ok(await life("start"));assert.equal(priv(),"t");
+ db(`UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id IN ('${B}','${C}');
+ INSERT INTO private.tc2_recovery(participant,baseline,successes,failures,outcome)
+ VALUES('${A}','death-saves',0,0,NULL),('${B}','death-saves',1,1,NULL),('${C}','death-saves',0,0,${mode==="resurrect"?"'dead'":"'stable'"});
+ INSERT INTO private.tc2_death_scope VALUES('${E}','${A}',10),('${E}','${B}',8),('${E}','${C}',10);
+ INSERT INTO private.tc2_misses_research(participant_id,misses) VALUES('${B}',1);`);
+ ok(await finish(actor,A,1));const b=ok(await list(ally,B)).pending[0].eventId;
+ let other=null,dueCandidate=null;
+ if(mode==="finish"){
+  // A second typed mandatory response can coexist with the pending death
+  // fixture; terminal adjudication must account for both, not only death.
+  const source=randomUUID();
+  db(`INSERT INTO private.tc2_ability_source(source_request,encounter_id,epoch) VALUES('${source}','${E}',2);
+   INSERT INTO private.tc2_ability_source_target VALUES('${source}','${A}','wis',10,0,false,false,12,12);`);
+  other=JSON.parse(db(`SELECT private.tc2_issue_ability_responses('${source}')`))[0].eventId;
+  const c=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_unarmed_save_candidates(32) c WHERE event_id='${b}'`));
+  assert.equal(JSON.parse(db(`SELECT private.tc2_arm_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.issued_at}')`)).status,"armed");
+  db(`UPDATE private.tc2_save_deadline SET due_at=clock_timestamp()-interval '1 millisecond' WHERE event='${b}'`);
+  dueCandidate=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_due_save_candidates(32) c WHERE event_id='${b}'`));
+ }
+ db(`UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${A}'`);
+ if(dueCandidate){
+  const dispatch=c=>JSON.parse(db(`SELECT private.tc2_dispatch_due_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.due_at}')`));
+  assert.equal(dispatch(dueCandidate).status,"held");
+ }else assert.equal(ok(await save(ally,b)).status,"held");
+ assert.deepEqual(state(),["paused",B,1,1]);assert.equal(clock().epoch,2);assert.equal(rolled(),"0");
+ fail(await review(ally),/GM required/);
+ const rv=ok(await review(gm)).review;assert.equal(rv.epoch,2);assert.equal(rv.pending.length,other?2:1);
+ assert.deepEqual(rv.targets.map(x=>x.participantId),ps);
+ assert.ok(!JSON.stringify(rv).includes("die1"));
+ const call=(who,op,target,amount,req=randomUUID(),why="DM review test",epoch=2,reviewId=rv.id)=>
+  who.who.rpc("tc2_dm_adjudicate_all_down_v1",{p_e:E,p_review:reviewId,p_epoch:epoch,p_request:req,p_op:op,p_target:target,p_amount:amount,p_reason:why});
+ const old=deadline(b),oldClock=clock(),oldRec=rec(B);
+ fail(await call(ally,"heal",B,5),/GM required/);
+ fail(await call(gm,"heal",B,0),/invalid GM adjudication/);
+ fail(await call(gm,"heal",B,5,randomUUID(),"  "),/invalid GM adjudication/);
+ fail(await call(gm,"heal",B,5,randomUUID(),"stale review",1),/review unavailable/);
+ fail(await call(gm,"heal",B,5,randomUUID(),"wrong review",2,randomUUID()),/review unavailable/);
+ fail(await call(gm,"heal",id(999999),5),/recovery target or amount unavailable/);
+ fail(await call(gm,"heal",B,21),/recovery target or amount unavailable/);
+ assert.equal(audited(),"0");assert.equal(cancelled(),"0");assert.deepEqual(deadline(b),old);
+ if(mode==="finish"){
+  // Fault after cancellation but before original finish commits: preserve
+  // both pending responses, review, cursor, reservations, and audit.
+  const req=randomUUID(),oldOther=deadline(other);
+  db(`CREATE FUNCTION private.tc2_review_finish_fault() RETURNS trigger LANGUAGE plpgsql AS $f$
+   BEGIN RAISE EXCEPTION 'TC2 adjudication finish rollback'; END $f$;
+   CREATE TRIGGER tc2_review_finish_fault BEFORE UPDATE ON public.encounters FOR EACH ROW
+   WHEN (NEW.id='${E}' AND NEW.status='resolved') EXECUTE FUNCTION private.tc2_review_finish_fault();`);
+  try{
+   fail(await call(gm,"finish",null,null,req),/adjudication finish rollback/);
+   assert.deepEqual(deadline(b),old);assert.deepEqual(deadline(other),oldOther);assert.deepEqual(clock(),oldClock);
+   assert.deepEqual(state(),["paused",B,1,1]);assert.equal(audited(),"0");assert.equal(cancelled(),"0");
+   assert.equal(ok(await review(gm)).review.pending.length,2);
+   assert.equal(db(`SELECT private.tc2_reserved('${chars[0]}',NULL)`),"t");
+  }finally{db("DROP TRIGGER tc2_review_finish_fault ON public.encounters; DROP FUNCTION private.tc2_review_finish_fault()")}
+  const result=ok(await call(gm,"finish",null,null,req));assert.equal(result.status,"resolved");assert.equal(result.cancelledResponses,2);
+  assert.equal(db(`SELECT status FROM public.encounters WHERE id='${E}'`),"resolved");assert.equal(clock().epoch,3);
+  assert.deepEqual(ok(await call(gm,"finish",null,null,req)),result);assert.equal(audited(),"1");assert.equal(cancelled(),"2");
+  fail(await call(gm,"finish",null,null,req,"different reason"),/replay conflict/);
+  for(const [who,event] of [[ally,b],[actor,other]]){
+   const v=ok(await save(who,event));assert.equal(v.status,"cancelled");assert.equal(v.reason,"encounter-ended");assert.ok(!("face" in v));
+   assert.equal(deadline(event).resolution_mode,"cancelled");assert.equal(deadline(event).resolved_by,gm.uid);
+  }
+  assert.equal(JSON.parse(db(`SELECT private.tc2_dispatch_due_save('${dueCandidate.event_id}','${dueCandidate.encounter_id}',${dueCandidate.turn_epoch},'${dueCandidate.due_at}')`)).status,"stale");
+  assert.equal(ok(await review(gm)).review,null);assert.equal(rolled(),"0");assert.deepEqual(rec(B),oldRec);
+  assert.equal(db(`SELECT private.tc2_reserved('${chars[0]}',NULL)`),"f");
+  console.log("PASS TC2 GM all-down explicit finish, two typed cancellations, audit rollback, replay, stale worker, reservation release");continue;
+ }
+ const target=mode==="heal-current"?B:mode==="heal-other"?A:C,op=mode==="resurrect"?"resurrect":"heal",req=randomUUID();
+ if(mode==="resurrect"){
+  fail(await call(gm,"heal",C,5),/resurrection required/);
+  fail(await call(gm,"resurrect",B,5),/resurrection requires dead target/);
+  // Source prevention is still honored even for explicitly authorized
+  // resurrection. A failed attempt leaves no receipt or resurrection.
+  db(`INSERT INTO public.encounter_timed_effects(encounter_id,participant_id,source_participant_id,effect_key,remaining_target_turn_starts,expiry_trigger)
+   VALUES('${E}','${C}','${A}','chill_touch_no_healing',1,'source_turn_end')`);
+  fail(await call(gm,op,target,5,req),/GM recovery not confirmed/);
+  assert.equal(rec(C).outcome,"dead");assert.equal(audited(),"0");
+  db(`DELETE FROM public.encounter_timed_effects WHERE participant_id='${C}'`);
+ }
+ const pair=await Promise.all([call(gm,op,target,5,req),call(gm,op,target,5,req)]);
+ const result=ok(pair[0]);assert.deepEqual(ok(pair[1]),result);
+ assert.equal(result.hp,5);assert.equal(result.status,"paused");assert.equal(audited(),"1");
+ assert.equal(db(`SELECT current_hp=5 AND NOT is_defeated FROM public.encounter_participants WHERE id='${target}'`),"t");
+ assert.equal(rec(target).outcome,null);assert.equal(rec(target).successes,0);assert.equal(rec(target).failures,0);
+ assert.deepEqual(state(),["paused",B,1,1]);assert.deepEqual(clock(),oldClock);assert.equal(rolled(),"0");
+ fail(await call(gm,op,target,6,req),/replay conflict/);
+ if(mode==="heal-current"){
+  assert.equal(cancelled(),"1");assert.equal(result.cancelledResponses,1);
+  const v=ok(await save(ally,b));assert.equal(v.status,"cancelled");assert.equal(v.reason,"gm-recovery");assert.ok(!("face" in v));
+  assert.equal(deadline(b).resolution_mode,"cancelled");
+  assert.equal(db(`SELECT action_available AND bonus_action_available AND reaction_available FROM public.encounter_participants WHERE id='${B}'`),"t");
+  fail(await life("finish",2),/explicit adjudication/); // cannot bypass review after recovery
+  assert.equal(ok(await review(gm)).review.pending.length,0);
+ }else{
+  assert.equal(cancelled(),"0");assert.equal(result.cancelledResponses,0);assert.deepEqual(deadline(b),old);
+  assert.deepEqual(rec(B),oldRec);assert.equal(ok(await review(gm)).review.pending.length,1);
+ }
+ ok(await life("resume",2));assert.equal(ok(await review(gm)).review,null);assert.equal(clock().epoch,2);
+ assert.deepEqual(ok(await call(gm,op,target,5,req)),result);
+ if(mode==="heal-current"){
+  assert.deepEqual(state(),["active",B,1,1]);assert.ok(clock().deadline);
+  assert.equal(rolled(),"0");
+ }else{
+  assert.equal(clock().deadline,null);assert.equal(ok(await save(ally,b)).outcome,"dying");
+  assert.equal(rolled(),"1");assert.equal(clock().epoch,3);
+  assert.equal(state()[1],target);
+ }
+ assert.equal(db(`SELECT misses FROM private.tc2_misses_research WHERE participant_id='${B}'`),"1");
+ ok(await life("finish",clock().epoch));
+ console.log("PASS TC2 GM all-down",mode,"source healing, reasoned authorization, idempotency, preserved or cancelled save, explicit resume");
+}
