@@ -811,7 +811,8 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
  assert.equal(links(),damage?"1":"0");
  if(damage){
   assert.equal(clock().deadline,null);assert.ok(clock().held_remaining_ms>0);
-  fail(await finish(actor,A,1),/concentration pending/);
+  assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"t");
+  fail(await finish(actor,A,1),/^TC2 clock held$/);
   const event=db(`SELECT event FROM private.tc2_damage_check_link WHERE request='${req}'`);
   assert.equal(db(`SELECT damage FROM private.tc2_save_event WHERE id='${event}'`),String(damage));
   fail(await actor.who.rpc("tc2_signed_save_event_v1",{p_event:event}),/controller required/);
