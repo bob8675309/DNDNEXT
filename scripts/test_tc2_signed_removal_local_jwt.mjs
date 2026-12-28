@@ -27,6 +27,15 @@ assert.equal(createHash("sha1").update("blob "+saveSource.length+"\0").update(sa
 const saveRaw=saveSource.toString(),saveStart=saveRaw.indexOf("create or replace function public.encounter_roll_save_v1("),saveEnd=saveRaw.indexOf("$function$;",saveStart);
 assert.ok(saveStart>=0&&saveEnd>saveStart);
 const save=saveRaw.slice(saveStart,saveEnd+11).replace("public.encounter_roll_save_v1","private.tc2_original_save");
+const boltSource=readFileSync("scripts/fixtures/p1_3_spell_v11_guiding_bolt_source_pg16.sql");
+assert.equal(createHash("sha1").update("blob "+boltSource.length+"\0").update(boltSource).digest("hex"),"987671230ed760eeb01a336c4499eb237fb41006");
+const boltPart=(name,renamed)=>{
+ const source=boltSource.toString(),start=source.indexOf("CREATE OR REPLACE FUNCTION "+name+"("),end=source.indexOf("$function$;",start);
+ assert.ok(start>=0&&end>start);return source.slice(start,end+11).replace(name,renamed);
+};
+const boltEffect=boltPart("private.encounter_apply_source_turn_end_effect_v1","private.tc2_bolt_effect");
+const bolt=boltPart("public.encounter_cast_spell_v11_pre_1v","private.tc2_bolt_original")
+ .replace("private.encounter_apply_source_turn_end_effect_v1(","private.tc2_bolt_effect(");
 const foundation=readFileSync("sql/20260710_02_character_progression_foundation.sql");
 assert.equal(createHash("sha1").update("blob "+foundation.length+"\0").update(foundation).digest("hex"),"b1b9781e06e9210a30c520b7f531bce7cbdbd82a");
 const contract=name=>{
@@ -37,7 +46,7 @@ const contract=name=>{
   .replaceAll("public.class_catalog","private.tc2_catalog")
   .replace("public.character_progression","private.tc2_progression");
 };
-psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",save,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
+psql(["-1","-c","SET tc2.signed_disposable='yes'","-c",healing,"-c",save,"-c",boltEffect,"-c",bolt,"-c",fragment("tc2_reservation_candidate","4b668ed643692c0a0dae146806b35f691b79230d","tc2_remove"),
  "-c",fragment("tc2_bridge_clock_candidate","f9555b68c5c7a087ccb7446ea4a509c49a22fb97","tc2_bridge_clock_remove"),
  "-c",contract("class_catalog"),"-c",contract("character_progression"),
  "-f","scripts/fixtures/tc2_signed_removal_pg17.sql"]);
@@ -909,4 +918,71 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
  assert.deepEqual(ok(await attack()),receipt);assert.equal(links(),damage?"1":"0");
  ok(await finish(ally,B,1));ok(await lifecycle("finish",2));
  console.log("PASS TC2 reaction concentration",kind,"mitigated receipt, clock hold, replay and atomic damage/check linkage");
+}
+
+{
+ const DEF=id(876999);
+ db(`INSERT INTO public.spells_catalog(id,spell_key,name,source,level,classes)
+ VALUES('${DEF}','guiding-bolt|xphb','Guiding Bolt','XPHB',1,ARRAY['cleric']);`);
+ for(const [i,kind,die] of [[0,"miss",4],[1,"immune",4],[2,"resistance",4]]){
+  const [E,A,B,C,X,Y,Z,assignment]=Array.from({length:8},(_,n)=>id(876000+i*10+n));
+  const castId=randomUUID(),req=randomUUID();
+  db(`DO $fixed$
+  DECLARE src text:=pg_get_functiondef('private.encounter_resolve_attack_roll_v1(uuid,uuid,boolean)'::regprocedure);
+  k text:='v_roll1:=floor(random()*20)::integer+1;';
+  BEGIN IF position(k IN src)=0 THEN RAISE EXCEPTION 'bolt roll drift'; END IF;
+  EXECUTE replace(src,k,'IF p_attacker_id=''${A}''::uuid THEN v_roll1:=${i===0?1:20}; ELSE '||k||' END IF;'); END $fixed$;
+  INSERT INTO public.characters(id,name,kind) VALUES('${X}','Bolt caster','npc'),('${Y}','Concentration target','npc'),('${Z}','Other Haste recipient','npc');
+  INSERT INTO public.character_progression VALUES('${X}','${id(800006)}',3);
+  INSERT INTO public.character_spells(id,character_id,spell_id,source_type,source_label,prepared,always_available,casting_stat)
+  VALUES('${assignment}','${X}','${DEF}','class','cleric',true,false,'wis');
+  INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+  INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+  INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+  VALUES('${A}','${E}','${X}','Bolt caster',100,100,10,0,false,'${actor.uid}',20,0,0,'players'),
+  ('${B}','${E}','${Y}','Concentration target',100,100,10,100,false,'${ally.uid}',10,3,0,'enemy'),
+  ('${C}','${E}','${Z}','Other Haste recipient',100,100,10,0,false,'${ally.uid}',5,4,0,'enemy');
+  INSERT INTO private.tc2_enrolled VALUES('${C}',1);
+  INSERT INTO private.tc2_grant_pool VALUES('${C}',0,99);
+  INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${C}','${castId}','${B}');
+  INSERT INTO private.tc2_damage_check_config VALUES('${B}',0,${die},17);`);
+  if(i>0)db(`UPDATE public.encounter_participants SET ${i===1?"damage_immunities":"damage_resistances"}=ARRAY['radiant'] WHERE id='${B}'`);
+  const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+  const bolt=(who=actor,key=req,target=B)=>who.who.rpc("tc2_signed_bolt_v1",{p_actor:A,p_target:target,p_assignment:assignment,p_level:1,p_epoch:1,p_request:key});
+  const snapshot=()=>db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}';
+   SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM public.encounter_participants p WHERE encounter_id='${E}';
+   SELECT count(*) FROM public.encounter_timed_effects WHERE participant_id='${B}';
+   SELECT slots_remaining FROM public.character_spell_slots WHERE character_id='${X}' AND slot_level=1;
+   SELECT slots_remaining FROM public.encounter_spell_slots WHERE participant_id='${A}' AND slot_level=1;
+   SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='spell_cast'`);
+  const link=()=>db(`SELECT count(*) FROM private.tc2_damage_check_link WHERE request='${req}'`);
+  ok(await life("start"));
+  fail(await bolt(outsider),/controller required/);
+  if(i===2){
+   const prior=snapshot();
+   db(`CREATE FUNCTION private.tc2_abort_bolt_event() RETURNS trigger LANGUAGE plpgsql AS $fault$
+   BEGIN RAISE EXCEPTION 'TC2 bolt event rollback'; END $fault$;
+   CREATE TRIGGER tc2_abort_bolt_event AFTER INSERT ON private.tc2_damage_check_link FOR EACH ROW EXECUTE FUNCTION private.tc2_abort_bolt_event();`);
+   try{fail(await bolt(),/bolt event rollback/);assert.equal(snapshot(),prior);assert.equal(link(),"0")}
+   finally{db("DROP TRIGGER tc2_abort_bolt_event ON private.tc2_damage_check_link; DROP FUNCTION private.tc2_abort_bolt_event()")}
+  }
+  const pair=await Promise.all([bolt(),bolt()]),result=ok(pair[0]);assert.deepEqual(ok(pair[1]),result);
+  assert.equal(result.hit,i!==0);assert.equal(result.nextAttackAdvantageApplied,i!==0);
+  assert.equal(result.damage.damage,i===2?Math.floor(result.rawDamage/2):0);
+  assert.equal(db(`SELECT slots_remaining FROM public.character_spell_slots WHERE character_id='${X}' AND slot_level=1`),"2");
+  assert.equal(db(`SELECT slots_remaining FROM public.encounter_spell_slots WHERE participant_id='${A}' AND slot_level=1`),"2");
+  assert.equal(db(`SELECT count(*) FROM public.encounter_timed_effects WHERE participant_id='${B}' AND effect_key='guiding_bolt_next_attack_advantage'`),i===0?"0":"1");
+  assert.equal(link(),i===2?"1":"0");
+  fail(await bolt(actor,req,C),/P13_REQUEST_CONFLICT/);
+  if(i===2){
+   assert.equal(db(`SELECT private.tc2_pending_save('${E}') AND deadline IS NULL FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"t");
+   const event=db(`SELECT event FROM private.tc2_damage_check_link WHERE request='${req}'`);
+   const saved=ok(await ally.who.rpc("tc2_signed_save_event_v1",{p_event:event}));
+   assert.equal(saved.success,false);assert.equal(saved.dc,Math.min(30,Math.max(10,Math.floor(result.damage.damage/2))));
+   assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"f");assert.equal(result.damage.targetHp,100);
+  }else assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"t");
+  assert.deepEqual(ok(await bolt()),result);assert.equal(link(),i===2?"1":"0");
+  ok(await finish(actor,A,1));ok(await life("finish",2));
+  console.log("PASS TC2 bolt concentration",kind,"signed hit/miss, slot parity, timed effect, damage binding and replay");
+ }
 }

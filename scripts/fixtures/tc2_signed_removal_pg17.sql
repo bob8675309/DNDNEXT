@@ -834,3 +834,58 @@ BEGIN
  IF cardinality(string_to_array(src,anchor))<>2 THEN RAISE EXCEPTION 'reaction concentration anchor drift'; END IF;
  EXECUTE replace(src,anchor,'PERFORM private.tc2_reaction_damage_check(e,p_epoch,m,p_request,v_result); '||anchor);
 END $reactcheck$;
+
+-- Guiding Bolt is the only new damaging spell admitted in this stage.
+ALTER TABLE public.character_spells ADD COLUMN IF NOT EXISTS attack_bonus_override integer;
+ALTER TABLE public.encounter_timed_effects ADD COLUMN IF NOT EXISTS metadata jsonb DEFAULT '{}'::jsonb;
+REVOKE ALL ON FUNCTION private.tc2_bolt_effect(uuid,uuid,text,integer,jsonb),
+ private.tc2_bolt_original(uuid,uuid,uuid,integer,uuid) FROM PUBLIC,anon,authenticated;
+DO $boltac$
+DECLARE src text:=pg_get_functiondef('private.tc2_bolt_original(uuid,uuid,uuid,integer,uuid)'::regprocedure);
+ anchor text:='coalesce(v_t.armor_class,10)+';
+BEGIN
+ IF cardinality(string_to_array(src,anchor))<>2 THEN RAISE EXCEPTION 'bolt AC drift'; END IF;
+ EXECUTE replace(src,anchor,anchor||'private.tc2_haste_ac(v_t.id)+');
+END $boltac$;
+
+CREATE FUNCTION public.tc2_signed_bolt_v1(p_actor uuid,p_target uuid,p_assignment uuid,p_level integer,p_epoch bigint,p_request uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE e uuid; c uuid; k text; g jsonb; v jsonb; d jsonb; before_count integer; after_count integer; available boolean;
+BEGIN
+ IF p_actor IS NULL OR p_target IS NULL OR p_actor=p_target OR p_assignment IS NULL OR p_level IS NULL
+ OR p_level NOT BETWEEN 1 AND 9 OR p_epoch IS NULL OR p_request IS NULL THEN RAISE EXCEPTION 'TC2 invalid spell operands'; END IF;
+ e:=private.tc2_clock_scope_research(p_actor);
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e) THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
+ SELECT p.character_id,lower(s.spell_key) INTO c,k FROM public.encounter_participants p
+ JOIN public.character_spells a ON a.character_id=p.character_id AND a.id=p_assignment
+ JOIN public.spells_catalog s ON s.id=a.spell_id WHERE p.id=p_actor;
+ IF k IS DISTINCT FROM 'guiding-bolt|xphb' THEN RAISE EXCEPTION 'TC2 unsupported spell'; END IF;
+ g:=private.p13_guard_enter_v1(p_request,p_actor,p_target,'spell_single',jsonb_build_object(
+ 'family','spell_single','version','tc2-joined-v1','turnEpoch',p_epoch,'assignmentId',p_assignment,'targetId',p_target,'slotLevel',p_level,'spellKey',k));
+ IF g->>'kind'='replay' THEN RETURN g->'result'; END IF;
+ PERFORM private.tc2_clock_ready_research(e,p_actor,p_epoch);
+ PERFORM private.tc2_bridge_assert_parity(p_actor,c);
+ SELECT action_available INTO available FROM public.encounter_participants WHERE id=p_actor;
+ SELECT coalesce(sum(slots_remaining),0) INTO before_count FROM public.encounter_spell_slots WHERE participant_id=p_actor AND slot_level=p_level;
+ PERFORM private.encounter_enforce_spell_slot_cast_turn_v1(p_actor,p_assignment,p_request);
+ v:=private.tc2_bolt_original(p_actor,p_assignment,p_target,p_level,p_request);
+ SELECT coalesce(sum(slots_remaining),0) INTO after_count FROM public.encounter_spell_slots WHERE participant_id=p_actor AND slot_level=p_level;
+ d:=v->'damage';
+ IF available IS DISTINCT FROM true OR (SELECT action_available FROM public.encounter_participants WHERE id=p_actor)
+ OR after_count<>before_count-1 OR v->>'requestId' IS DISTINCT FROM p_request::text
+ OR v->>'casterId' IS DISTINCT FROM p_actor::text OR v->>'targetId' IS DISTINCT FROM p_target::text
+ OR v->>'assignmentId' IS DISTINCT FROM p_assignment::text OR v->>'spellKey' IS DISTINCT FROM k
+ OR v->>'slotLevel' IS DISTINCT FROM p_level::text OR v->>'actionType' IS DISTINCT FROM 'action'
+ OR jsonb_typeof(v->'hit') IS DISTINCT FROM 'boolean' OR d->>'targetId' IS DISTINCT FROM p_target::text
+ OR jsonb_typeof(d->'damage') IS DISTINCT FROM 'number' OR jsonb_typeof(d->'defeated') IS DISTINCT FROM 'boolean'
+ THEN RAISE EXCEPTION 'TC2 source bolt receipt mismatch'; END IF;
+ PERFORM private.tc2_bridge_assert_parity(p_actor,c);
+ UPDATE private.tc2_turn_research SET acted=true WHERE encounter_id=e;
+ PERFORM private.tc2_issue_damage_check(e,p_epoch,p_target,p_request,jsonb_build_object(
+ 'requestId',p_request,'targetId',p_target,'damage',d->'damage','hit',v->'hit','defeated',d->'defeated'));
+ UPDATE private.p13_guarded_commands SET result=v WHERE request_id=p_request;
+ RETURN v;
+END $$;
+REVOKE ALL ON FUNCTION public.tc2_signed_bolt_v1(uuid,uuid,uuid,integer,bigint,uuid) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.tc2_signed_bolt_v1(uuid,uuid,uuid,integer,bigint,uuid) TO authenticated;
+NOTIFY pgrst,'reload schema';

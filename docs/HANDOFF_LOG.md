@@ -1,3 +1,9 @@
+## 2026-12-27 — Signed Guiding Bolt concentration receipt
+
+Parent `e93bb0ecec09814baf4ab57bdc19b9c83d0fe61b` passed four workflows including [signed opportunity concentration](https://github.com/bob8675309/DNDNEXT/actions/runs/52225646835). Extract pinned v11 pre-1v and source-turn-end effect helper into private copies. Signed Guiding Bolt only: exact typed assignment/target/level, original slot-turn guard, action expenditure and canonical slot parity, nested damage receipt, Haste AC modifier, source advantage rider. Test forced miss, immune hit and resisted hit absorbed by temp HP; concurrent replay and late concentration event rollback. Node syntax passed. Verify three bolt markers and teardown.
+
+Reduced profile/targeting and controlled dice remain fixture dependencies. No broader spell eligibility, live source migration, creator wiring or production action. Next extend save-based damage only after receipt proof.
+
 ## 2026-12-27 — Opportunity damage concentration and lethal handoff
 
 Parent `47e91d08e8f6ba1b59111f19ef2bc063e60235b9` passed four workflows including [signed damage checks](https://github.com/bob8675309/DNDNEXT/actions/runs/52220053335). Bind nested source damage receipt after signed reaction validation and before defeat epoch changes. Test immunity, resistance, temporary HP and lethal hit. Preserve the same held time through pending reaction and concentration, exact replay, late insertion rollback, and defeat termination without a save before the three-second successor worker. Node syntax passed. Verify four reaction markers and teardown.
