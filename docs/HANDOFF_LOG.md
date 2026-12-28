@@ -1,3 +1,9 @@
+## 2026-12-27 — Damage-backed concentration checks
+
+Parent `b81d8fd67ff6d4c7efacf8183ea7b29a51c2970a` passed four workflows including [signed saves](https://github.com/bob8675309/DNDNEXT/actions/runs/52217824621). Opt-in private event config binds original signed ordinary/granted weapon receipt to exact cast and defender. Use post-mitigation damage before temporary HP. Zero damage creates no event. Hold clock and End Turn until signed caster resolution, resume saved time afterwards. Test immunity, resistance, temporary HP and vulnerability including concurrent attack/save replay and late event insertion rollback. Node syntax passed. Check four damage markers and teardown.
+
+Synthetic save profile/dice, one active cast/recipient assumption, private event discovery and ordinary/granted weapon scope only. No live damage event publication, reaction/spell damage integration or abandoned save recovery. Defeat termination implemented but not separately exercised here. No production changes.
+
 ## 2026-12-27 — Signed saving throw and concentration event composition
 
 Parent `d8824309c4061f35b2773cbdaeebf6c97b30de92` passed four workflows including [Haste modifier integration](https://github.com/bob8675309/DNDNEXT/actions/runs/52206651847). Load pinned encounter_roll_save_v1 from 20260727_09 privately. Test private issued save events with controlled dice and bonus because the earlier fixture profile is a stub. Signed caller supplies event UUID only. Haste and Dodge contribute Dexterity advantage, disadvantage cancels, other abilities remain independent. Bind synthetic resolved damage to exact current cast and caster, apply the 2024 DC formula, terminate Haste atomically on failed CON save. Test concurrent replay, no-damage, stale cast, cross-controller denial and access revocation. Node syntax passed. Verify signed saves marker and teardown.

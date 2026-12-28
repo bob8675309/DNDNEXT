@@ -741,3 +741,73 @@ END $$;
 REVOKE ALL ON FUNCTION public.tc2_signed_save_event_v1(uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_signed_save_event_v1(uuid) TO authenticated;
 NOTIFY pgrst,'reload schema';
+
+
+-- Opt-in damage receipt binding for living concentrating targets.
+CREATE TABLE private.tc2_damage_check_config(
+ caster uuid PRIMARY KEY REFERENCES public.encounter_participants(id),
+ bonus integer NOT NULL CHECK(bonus BETWEEN -100 AND 100),
+ die1 integer NOT NULL CHECK(die1 BETWEEN 1 AND 20),die2 integer NOT NULL CHECK(die2 BETWEEN 1 AND 20)
+);
+CREATE TABLE private.tc2_damage_check_link(
+ request uuid NOT NULL, event uuid NOT NULL UNIQUE REFERENCES private.tc2_save_event(id),
+ encounter_id uuid NOT NULL REFERENCES public.encounters(id), cast_id uuid NOT NULL,
+ PRIMARY KEY(request,cast_id)
+);
+REVOKE ALL ON private.tc2_damage_check_config,private.tc2_damage_check_link FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION private.tc2_pending_save(e uuid) RETURNS boolean LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT EXISTS(SELECT FROM private.tc2_damage_check_link l JOIN private.tc2_save_event s ON s.id=l.event
+ WHERE l.encounter_id=e AND s.result IS NULL)
+$$;
+CREATE FUNCTION private.tc2_issue_damage_check(e uuid,t bigint,a uuid,r uuid,v jsonb) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE h private.tc2_haste_instance%rowtype; cfg private.tc2_damage_check_config%rowtype; n integer; event uuid;
+BEGIN
+ SELECT * INTO cfg FROM private.tc2_damage_check_config WHERE caster=a;
+ IF NOT FOUND THEN RETURN; END IF;
+ IF v->>'requestId' IS DISTINCT FROM r::text OR v->>'targetId' IS DISTINCT FROM a::text
+ OR jsonb_typeof(v->'damage') IS DISTINCT FROM 'number' THEN RAISE EXCEPTION 'TC2 damage receipt mismatch'; END IF;
+ n:=(v->>'damage')::integer;
+ IF n<0 THEN RAISE EXCEPTION 'TC2 invalid damage receipt'; END IF;
+ IF n=0 OR (v->>'hit')::boolean IS DISTINCT FROM true THEN RETURN; END IF;
+ SELECT x.* INTO h FROM private.tc2_haste_instance x JOIN public.encounter_participants p ON p.id=x.actor
+ WHERE x.concentration_caster=a AND x.ended_epoch IS NULL AND p.encounter_id=e;
+ IF NOT FOUND THEN RETURN; END IF;
+ IF (v->>'defeated')::boolean THEN
+  PERFORM private.tc2_end_haste(h.actor,h.cast_id,'concentration-lost');
+  RETURN;
+ END IF;
+ event:=gen_random_uuid();
+ INSERT INTO private.tc2_save_event(id,actor,epoch,ability,damage,cast_id,bonus,die1,die2)
+ VALUES(event,a,t,'con',n,h.cast_id,cfg.bonus,cfg.die1,cfg.die2);
+ INSERT INTO private.tc2_damage_check_link VALUES(r,event,e,h.cast_id);
+ PERFORM private.tc2_clock_reconcile_research(e);
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_pending_save(uuid),private.tc2_issue_damage_check(uuid,bigint,uuid,uuid,jsonb) FROM PUBLIC,anon,authenticated;
+
+DO $bind$
+DECLARE src text; fn text;
+ receipt text:='UPDATE private.p13_guarded_commands SET result=v_result WHERE request_id=p_request;';
+ hold text:='v_hold:=e.status=''paused'' OR EXISTS';
+ ready text:='THEN RAISE EXCEPTION ''TC2 clock held, expired, or stale''; END IF;';
+ finish text:='IF p_reason=''timeout'' AND (t.duration_seconds';
+ save text:='UPDATE private.tc2_save_event SET result=v WHERE id=p_event;';
+BEGIN
+ src:=pg_get_functiondef('private.tc2_clock_reconcile_research(uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,hold))<>2 THEN RAISE EXCEPTION 'save clock hold drift'; END IF;
+ EXECUTE replace(src,hold,'v_hold:=private.tc2_pending_save(p_e) OR e.status=''paused'' OR EXISTS');
+ src:=pg_get_functiondef('private.tc2_clock_ready_research(uuid,uuid,bigint)'::regprocedure);
+ IF cardinality(string_to_array(src,ready))<>2 THEN RAISE EXCEPTION 'save clock ready drift'; END IF;
+ EXECUTE replace(src,ready,ready||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 concentration pending''; END IF;');
+ src:=pg_get_functiondef('public.tc2_finish_turn_research_v1(uuid,bigint,text,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,finish))<>2 THEN RAISE EXCEPTION 'save end turn drift'; END IF;
+ EXECUTE replace(src,finish,'IF private.tc2_pending_save(e.id) THEN RAISE EXCEPTION ''TC2 concentration pending''; END IF; '||finish);
+ FOREACH fn IN ARRAY ARRAY['public.tc2_signed_weapon_receipt_v1(uuid,uuid,uuid,bigint,uuid)','public.tc2_signed_extra_attack_v1(text,uuid,uuid,uuid,bigint,uuid)'] LOOP
+  src:=pg_get_functiondef(fn::regprocedure);
+  IF cardinality(string_to_array(src,receipt))<>2 THEN RAISE EXCEPTION 'damage check receipt drift'; END IF;
+  EXECUTE replace(src,receipt,'PERFORM private.tc2_issue_damage_check(e,p_epoch,p_target,p_request,v_result); '||receipt);
+ END LOOP;
+ src:=pg_get_functiondef('public.tc2_signed_save_event_v1(uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,save))<>2 THEN RAISE EXCEPTION 'save resolution drift'; END IF;
+ EXECUTE replace(src,save,save||' IF EXISTS(SELECT FROM private.tc2_damage_check_link WHERE event=p_event) THEN PERFORM private.tc2_clock_reconcile_research(e); END IF;');
+END $bind$;
