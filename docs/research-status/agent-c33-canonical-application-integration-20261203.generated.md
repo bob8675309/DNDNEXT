@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `c2907dbdaa3a586cbf45dead242bc387c690d0c0` |
+| Exact source commit represented by this archive snapshot | `791ac7b580876753ecc7a8f1c0fc07afb65d2641` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Research: bounded due-save scheduler, independent dispatch, retry backoff and signed pending discovery |
+| Last source commit title | Record verified due-save worker acceptance and post-commit response checkpoint |
 | Files changed relative to main | 292 (236 non-docs; 56 docs) |
-| Last source commit | 5 files (3 non-docs; 2 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
@@ -19,9 +19,6 @@ The latest source commit includes authored documentation. Verify correctness and
 
 - `docs/ACTIVE_WORK.md`
 - `docs/HANDOFF_LOG.md`
-- `scripts/fixtures/tc2_signed_removal_pg17.sql`
-- `scripts/lib/tc2DueSaveWorker.mjs`
-- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
