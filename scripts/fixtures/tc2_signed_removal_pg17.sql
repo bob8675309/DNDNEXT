@@ -755,8 +755,40 @@ CREATE TABLE private.tc2_damage_check_link(
  PRIMARY KEY(request,cast_id)
 );
 REVOKE ALL ON private.tc2_damage_check_config,private.tc2_damage_check_link FROM PUBLIC,anon,authenticated;
+-- Common mandatory response envelope; the existing damage link remains
+-- the source-specific concentration evidence. No client writes the envelope.
+ALTER TABLE private.tc2_save_event ADD UNIQUE(id,actor,epoch);
+CREATE TABLE private.tc2_mandatory_response(
+ event uuid PRIMARY KEY,
+ encounter_id uuid NOT NULL REFERENCES public.encounters(id),
+ actor uuid NOT NULL REFERENCES public.encounter_participants(id),
+ epoch bigint NOT NULL,
+ kind text NOT NULL CHECK(kind IN ('concentration','ability')),
+ source_request uuid NOT NULL,
+ cast_id uuid,
+ FOREIGN KEY(event,actor,epoch) REFERENCES private.tc2_save_event(id,actor,epoch),
+ CHECK((kind='concentration')=(cast_id IS NOT NULL))
+);
+CREATE UNIQUE INDEX tc2_ability_response_source_actor ON private.tc2_mandatory_response(source_request,actor) WHERE kind='ability';
+CREATE INDEX tc2_mandatory_response_encounter ON private.tc2_mandatory_response(encounter_id,event);
+REVOKE ALL ON private.tc2_mandatory_response FROM PUBLIC,anon,authenticated,service_role;
+CREATE FUNCTION private.tc2_register_damage_response() RETURNS trigger
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE s private.tc2_save_event%rowtype;
+BEGIN
+ SELECT * INTO STRICT s FROM private.tc2_save_event WHERE id=NEW.event;
+ IF s.damage IS NULL OR s.cast_id IS DISTINCT FROM NEW.cast_id
+ OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.id=s.actor AND p.encounter_id=NEW.encounter_id)
+ THEN RAISE EXCEPTION 'TC2 concentration envelope mismatch'; END IF;
+ INSERT INTO private.tc2_mandatory_response(event,encounter_id,actor,epoch,kind,source_request,cast_id)
+ VALUES(NEW.event,NEW.encounter_id,s.actor,s.epoch,'concentration',NEW.request,NEW.cast_id);
+ RETURN NEW;
+END $$;
+CREATE TRIGGER tc2_register_damage_response AFTER INSERT ON private.tc2_damage_check_link
+ FOR EACH ROW EXECUTE FUNCTION private.tc2_register_damage_response();
+REVOKE ALL ON FUNCTION private.tc2_register_damage_response() FROM PUBLIC,anon,authenticated,service_role;
 CREATE FUNCTION private.tc2_pending_save(e uuid) RETURNS boolean LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
- SELECT EXISTS(SELECT FROM private.tc2_damage_check_link l JOIN private.tc2_save_event s ON s.id=l.event
+ SELECT EXISTS(SELECT FROM private.tc2_mandatory_response l JOIN private.tc2_save_event s ON s.id=l.event
  WHERE l.encounter_id=e AND s.result IS NULL)
 $$;
 CREATE FUNCTION private.tc2_issue_damage_check(e uuid,t bigint,a uuid,r uuid,v jsonb) RETURNS void
@@ -798,10 +830,10 @@ BEGIN
  EXECUTE replace(src,hold,'v_hold:=private.tc2_pending_save(p_e) OR e.status=''paused'' OR EXISTS');
  src:=pg_get_functiondef('private.tc2_clock_ready_research(uuid,uuid,bigint)'::regprocedure);
  IF cardinality(string_to_array(src,ready))<>2 THEN RAISE EXCEPTION 'save clock ready drift'; END IF;
- EXECUTE replace(src,ready,ready||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 concentration pending''; END IF;');
+ EXECUTE replace(src,ready,ready||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 mandatory save pending''; END IF;');
  src:=pg_get_functiondef('public.tc2_finish_turn_research_v1(uuid,bigint,text,uuid)'::regprocedure);
  IF cardinality(string_to_array(src,finish))<>2 THEN RAISE EXCEPTION 'save end turn drift'; END IF;
- EXECUTE replace(src,finish,'IF private.tc2_pending_save(e.id) THEN RAISE EXCEPTION ''TC2 concentration pending''; END IF; '||finish);
+ EXECUTE replace(src,finish,'IF private.tc2_pending_save(e.id) THEN RAISE EXCEPTION ''TC2 mandatory save pending''; END IF; '||finish);
  FOREACH fn IN ARRAY ARRAY['public.tc2_signed_weapon_receipt_v1(uuid,uuid,uuid,bigint,uuid)','public.tc2_signed_extra_attack_v1(text,uuid,uuid,uuid,bigint,uuid)'] LOOP
   src:=pg_get_functiondef(fn::regprocedure);
   IF cardinality(string_to_array(src,receipt))<>2 THEN RAISE EXCEPTION 'damage check receipt drift'; END IF;
@@ -809,7 +841,7 @@ BEGIN
  END LOOP;
  src:=pg_get_functiondef('public.tc2_signed_save_event_v1(uuid)'::regprocedure);
  IF cardinality(string_to_array(src,save))<>2 THEN RAISE EXCEPTION 'save resolution drift'; END IF;
- EXECUTE replace(src,save,save||' IF EXISTS(SELECT FROM private.tc2_damage_check_link WHERE event=p_event) THEN PERFORM private.tc2_clock_reconcile_research(e); END IF;');
+ EXECUTE replace(src,save,save||' IF EXISTS(SELECT FROM private.tc2_mandatory_response WHERE event=p_event) THEN PERFORM private.tc2_clock_reconcile_research(e); END IF;');
 END $bind$;
 
 -- The signed opportunity receipt has a nested original damage result.
@@ -1082,7 +1114,7 @@ NOTIFY pgrst,'reload schema';
 -- stage. No scheduler, hosted roles, or production migration. Clock time is
 -- obtained from the database; no authenticated caller supplies it or dice.
 CREATE TABLE private.tc2_save_deadline(
- event uuid PRIMARY KEY REFERENCES private.tc2_damage_check_link(event),
+ event uuid PRIMARY KEY REFERENCES private.tc2_mandatory_response(event),
  issued_at timestamptz NOT NULL,
  created_xact xid8 NOT NULL DEFAULT pg_current_xact_id(),
  armed_at timestamptz,
@@ -1110,7 +1142,7 @@ BEGIN
  INSERT INTO private.tc2_save_deadline(event,issued_at) VALUES(NEW.event,n);
  RETURN NEW;
 END $$;
-CREATE TRIGGER tc2_create_save_deadline AFTER INSERT ON private.tc2_damage_check_link
+CREATE TRIGGER tc2_create_save_deadline AFTER INSERT ON private.tc2_mandatory_response
  FOR EACH ROW EXECUTE FUNCTION private.tc2_create_save_deadline();
 REVOKE ALL ON FUNCTION private.tc2_create_save_deadline() FROM PUBLIC,anon,authenticated,service_role;
 
@@ -1123,12 +1155,12 @@ BEGIN
  IF paused THEN
   UPDATE private.tc2_save_deadline d SET
    held_remaining_ms=greatest(0,least(10000,floor(extract(epoch FROM (d.due_at-n))*1000)::bigint)),due_at=NULL
-  FROM private.tc2_damage_check_link l
+  FROM private.tc2_mandatory_response l
   WHERE l.event=d.event AND l.encounter_id=e AND d.resolved_at IS NULL AND d.due_at IS NOT NULL;
  ELSE
   UPDATE private.tc2_save_deadline d SET
    due_at=n+make_interval(secs=>d.held_remaining_ms::double precision/1000),held_remaining_ms=NULL
-  FROM private.tc2_damage_check_link l
+  FROM private.tc2_mandatory_response l
   WHERE l.event=d.event AND l.encounter_id=e AND d.resolved_at IS NULL AND d.held_remaining_ms IS NOT NULL;
  END IF;
 END $$;
@@ -1179,6 +1211,12 @@ BEGIN
  n:=clock_timestamp();
  IF p_automatic AND NOT FOUND THEN RAISE EXCEPTION ''TC2 not a timed mandatory save''; END IF;
  IF d.event IS NOT NULL THEN
+  IF NOT EXISTS(SELECT FROM private.tc2_mandatory_response m WHERE m.event=p_event
+    AND m.encounter_id=e AND m.actor=a AND m.epoch=ev.epoch
+    AND ((m.kind=''concentration'' AND ev.damage IS NOT NULL AND m.cast_id=ev.cast_id
+      AND EXISTS(SELECT FROM private.tc2_damage_check_link l WHERE l.event=m.event AND l.request=m.source_request AND l.encounter_id=e AND l.cast_id=m.cast_id))
+     OR (m.kind=''ability'' AND ev.damage IS NULL AND ev.dc IS NOT NULL)))
+  THEN RAISE EXCEPTION ''TC2 mandatory envelope mismatch''; END IF;
   IF d.resolved_at IS NOT NULL OR d.held_remaining_ms IS NOT NULL THEN RAISE EXCEPTION ''TC2 response held or inconsistent''; END IF;
   IF d.armed_at IS NULL THEN
    IF p_automatic THEN RAISE EXCEPTION ''TC2 response not armed''; END IF;
@@ -1218,7 +1256,7 @@ LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth
 DECLARE e uuid;
 BEGIN
  IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 worker cannot run with JWT claims'; END IF;
- SELECT encounter_id INTO e FROM private.tc2_damage_check_link WHERE event=p_event;
+ SELECT encounter_id INTO e FROM private.tc2_mandatory_response WHERE event=p_event;
  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 not a timed mandatory save'; END IF;
  PERFORM private.tc2_bridge_clock_lock(e);
  RETURN private.tc2_resolve_response(p_event,e,true);
@@ -1234,11 +1272,11 @@ BEGIN
  src:=pg_get_functiondef('public.tc2_signed_remove_v1(uuid,uuid,bigint)'::regprocedure);
  k:='PERFORM private.tc2_bridge_clock_lock(p_e);';
  IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 response removal guard drift'; END IF;
- EXECUTE replace(src,k,k||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 concentration pending''; END IF;');
+ EXECUTE replace(src,k,k||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 mandatory save pending''; END IF;');
  src:=pg_get_functiondef('private.tc2_bridge_clock_finish(uuid)'::regprocedure);
  k:='PERFORM private.tc2_bridge_clock_lock(p_e);';
  IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 response finish guard drift'; END IF;
- EXECUTE replace(src,k,k||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 concentration pending''; END IF;');
+ EXECUTE replace(src,k,k||' IF private.tc2_pending_save(p_e) THEN RAISE EXCEPTION ''TC2 mandatory save pending''; END IF;');
 END $pending_lifecycle$;
 NOTIFY pgrst,'reload schema';
 
@@ -1252,7 +1290,7 @@ BEGIN
  SELECT actor INTO a FROM private.tc2_save_event WHERE id=p_event;
  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 save event unavailable'; END IF;
  e:=private.tc2_clock_scope_research(a);
- SELECT t.* INTO d FROM private.tc2_save_deadline t JOIN private.tc2_damage_check_link l ON l.event=t.event
+ SELECT t.* INTO d FROM private.tc2_save_deadline t JOIN private.tc2_mandatory_response l ON l.event=t.event
  WHERE l.encounter_id=e AND t.event=p_event;
  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 save event unavailable'; END IF;
  RETURN jsonb_build_object('eventId',d.event,'serverNow',clock_timestamp(),'dueAt',d.due_at,
@@ -1291,7 +1329,7 @@ BEGIN
   SELECT d.event,l.encounter_id,s.epoch,d.due_at,
     row_number() OVER(PARTITION BY l.encounter_id ORDER BY d.due_at,d.event) AS priority
   FROM private.tc2_save_deadline d
-  JOIN private.tc2_damage_check_link l ON l.event=d.event
+  JOIN private.tc2_mandatory_response l ON l.event=d.event
   JOIN private.tc2_save_event s ON s.id=d.event
   JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
   JOIN public.encounters e ON e.id=l.encounter_id AND e.status='active'
@@ -1314,7 +1352,7 @@ BEGIN
  IF p_event IS NULL OR p_encounter IS NULL OR p_epoch IS NULL OR p_due_at IS NULL
  THEN RAISE EXCEPTION 'TC2 invalid worker candidate'; END IF;
  -- Never lock an unrelated encounter using a misrouted candidate.
- IF NOT EXISTS(SELECT FROM private.tc2_damage_check_link WHERE event=p_event AND encounter_id=p_encounter)
+ IF NOT EXISTS(SELECT FROM private.tc2_mandatory_response WHERE event=p_event AND encounter_id=p_encounter)
  THEN RETURN jsonb_build_object('eventId',p_event,'status','stale'); END IF;
  -- Nonblocking E acquisition avoids a busy encounter monopolizing a poll.
  -- Other locks retain original ordered acquisition inside the joined helper.
@@ -1324,7 +1362,7 @@ BEGIN
  n:=clock_timestamp();
  IF NOT EXISTS(
   SELECT FROM private.tc2_save_deadline d
-  JOIN private.tc2_damage_check_link l ON l.event=d.event
+  JOIN private.tc2_mandatory_response l ON l.event=d.event
   JOIN private.tc2_save_event s ON s.id=d.event
   JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
   JOIN public.encounters e ON e.id=l.encounter_id AND e.status='active'
@@ -1366,9 +1404,9 @@ BEGIN
  e:=private.tc2_clock_scope_research(p_actor);
  IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e) THEN RAISE EXCEPTION 'TC2 joined scope required'; END IF;
  n:=clock_timestamp();
- SELECT coalesce(jsonb_agg(jsonb_build_object('eventId',d.event,'kind','concentration','ability',s.ability,
+ SELECT coalesce(jsonb_agg(jsonb_build_object('eventId',d.event,'kind',l.kind,'ability',s.ability,
  'dueAt',d.due_at,'armedAt',d.armed_at,'heldRemainingMs',d.held_remaining_ms) ORDER BY d.issued_at,d.event),'[]'::jsonb) INTO items
- FROM private.tc2_save_deadline d JOIN private.tc2_damage_check_link l ON l.event=d.event
+ FROM private.tc2_save_deadline d JOIN private.tc2_mandatory_response l ON l.event=d.event
  JOIN private.tc2_save_event s ON s.id=d.event JOIN private.tc2_turn_research t ON t.encounter_id=l.encounter_id AND t.epoch=s.epoch
  WHERE l.encounter_id=e AND s.actor=p_actor AND s.result IS NULL AND d.resolved_at IS NULL;
  RETURN jsonb_build_object('serverNow',n,'pending',items);
@@ -1393,7 +1431,7 @@ BEGIN
  WITH eligible AS (
   SELECT d.event,l.encounter_id,s.epoch,d.issued_at,
    row_number() OVER(PARTITION BY l.encounter_id ORDER BY d.issued_at,d.event) AS priority
-  FROM private.tc2_save_deadline d JOIN private.tc2_damage_check_link l ON l.event=d.event
+  FROM private.tc2_save_deadline d JOIN private.tc2_mandatory_response l ON l.event=d.event
   JOIN private.tc2_save_event s ON s.id=d.event
   JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
   JOIN public.encounters e ON e.id=l.encounter_id AND e.status='active'
@@ -1413,14 +1451,14 @@ BEGIN
  IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 worker cannot run with JWT claims'; END IF;
  IF p_event IS NULL OR p_encounter IS NULL OR p_epoch IS NULL OR p_issued_at IS NULL
  THEN RAISE EXCEPTION 'TC2 invalid worker candidate'; END IF;
- IF NOT EXISTS(SELECT FROM private.tc2_damage_check_link WHERE event=p_event AND encounter_id=p_encounter)
+ IF NOT EXISTS(SELECT FROM private.tc2_mandatory_response WHERE event=p_event AND encounter_id=p_encounter)
  THEN RETURN jsonb_build_object('eventId',p_event,'status','stale'); END IF;
  PERFORM id FROM public.encounters WHERE id=p_encounter FOR UPDATE SKIP LOCKED;
  IF NOT FOUND THEN RETURN jsonb_build_object('eventId',p_event,'status','busy'); END IF;
  PERFORM private.tc2_bridge_clock_lock(p_encounter);
  n:=clock_timestamp();
  UPDATE private.tc2_save_deadline d SET armed_at=n,due_at=n+interval '10 seconds'
- FROM private.tc2_damage_check_link l JOIN private.tc2_save_event s ON s.id=l.event
+ FROM private.tc2_mandatory_response l JOIN private.tc2_save_event s ON s.id=l.event
  JOIN private.tc2_signed_bridge_scope sc ON sc.encounter_id=l.encounter_id
  JOIN public.encounters e ON e.id=l.encounter_id AND e.status='active'
  JOIN private.tc2_turn_research t ON t.encounter_id=e.id AND t.epoch=s.epoch
@@ -1433,3 +1471,75 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION private.tc2_arm_save(uuid,uuid,bigint,timestamptz) FROM PUBLIC,anon,authenticated,service_role;
 NOTIFY pgrst,'reload schema';
+
+
+-- Trusted, synthetic ability-save source plan. This is a bounded research
+-- issuer, NOT a client spell-cast endpoint. An original source adapter must
+-- later provide its own authorized action/slot/geometry receipt before plan
+-- creation. No damage or downstream effect is applied here.
+CREATE TABLE private.tc2_ability_source(
+ source_request uuid PRIMARY KEY,
+ encounter_id uuid NOT NULL REFERENCES public.encounters(id),
+ epoch bigint NOT NULL CHECK(epoch>0),
+ issued_plan jsonb,
+ issued_result jsonb,
+ CHECK((issued_plan IS NULL)=(issued_result IS NULL))
+);
+CREATE TABLE private.tc2_ability_source_target(
+ source_request uuid REFERENCES private.tc2_ability_source(source_request),
+ actor uuid REFERENCES public.encounter_participants(id),
+ ability text NOT NULL CHECK(ability IN ('str','dex','con','int','wis','cha')),
+ dc integer NOT NULL CHECK(dc BETWEEN 1 AND 40),
+ bonus integer NOT NULL CHECK(bonus BETWEEN -100 AND 100),
+ adv boolean NOT NULL DEFAULT false,
+ disadv boolean NOT NULL DEFAULT false,
+ die1 integer NOT NULL CHECK(die1 BETWEEN 1 AND 20),
+ die2 integer NOT NULL CHECK(die2 BETWEEN 1 AND 20),
+ PRIMARY KEY(source_request,actor)
+);
+REVOKE ALL ON private.tc2_ability_source,private.tc2_ability_source_target FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION private.tc2_issue_ability_responses(p_source uuid) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,public,private,auth AS $$
+DECLARE e uuid; hdr private.tc2_ability_source%rowtype; target private.tc2_ability_source_target%rowtype;
+ plan jsonb; ids jsonb:='[]'; n integer; ev uuid;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 trusted source cannot run with JWT claims'; END IF;
+ SELECT encounter_id INTO e FROM private.tc2_ability_source WHERE source_request=p_source;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 ability source unavailable'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ SELECT * INTO STRICT hdr FROM private.tc2_ability_source WHERE source_request=p_source FOR UPDATE;
+ IF hdr.encounter_id IS DISTINCT FROM e THEN RAISE EXCEPTION 'TC2 ability source changed'; END IF;
+ PERFORM actor FROM private.tc2_ability_source_target WHERE source_request=p_source ORDER BY actor FOR UPDATE;
+ SELECT count(*),jsonb_build_object('encounterId',e,'epoch',hdr.epoch,
+   'targets',jsonb_agg(to_jsonb(t)-'source_request' ORDER BY actor))
+ INTO n,plan FROM private.tc2_ability_source_target t WHERE source_request=p_source;
+ IF n NOT BETWEEN 1 AND 20 THEN RAISE EXCEPTION 'TC2 invalid ability source target count'; END IF;
+ IF hdr.issued_result IS NOT NULL THEN
+  IF hdr.issued_plan IS DISTINCT FROM plan THEN RAISE EXCEPTION 'TC2 ability source replay conflict'; END IF;
+  RETURN hdr.issued_result;
+ END IF;
+ IF NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope sc JOIN public.encounters q ON q.id=sc.encounter_id
+  JOIN private.tc2_turn_research t ON t.encounter_id=q.id
+  WHERE q.id=e AND q.status='active' AND t.epoch=hdr.epoch)
+ THEN RAISE EXCEPTION 'TC2 stale ability source'; END IF;
+ IF EXISTS(SELECT FROM private.p13_guarded_commands WHERE request_id=p_source)
+ OR EXISTS(SELECT FROM public.encounter_command_requests WHERE request_id=p_source)
+ OR EXISTS(SELECT FROM private.tc2_mandatory_response WHERE source_request=p_source)
+ THEN RAISE EXCEPTION 'TC2 ability source conflict'; END IF;
+ IF EXISTS(SELECT FROM private.tc2_ability_source_target t WHERE t.source_request=p_source AND NOT EXISTS(
+  SELECT FROM public.encounter_participants p WHERE p.id=t.actor AND p.encounter_id=e AND NOT p.tc2_removed AND NOT p.is_defeated))
+ THEN RAISE EXCEPTION 'TC2 ability target unavailable'; END IF;
+ FOR target IN SELECT * FROM private.tc2_ability_source_target WHERE source_request=p_source ORDER BY actor LOOP
+  ev:=gen_random_uuid();
+  INSERT INTO private.tc2_save_event(id,actor,epoch,ability,dc,bonus,adv,disadv,die1,die2)
+  VALUES(ev,target.actor,hdr.epoch,target.ability,target.dc,target.bonus,target.adv,target.disadv,target.die1,target.die2);
+  INSERT INTO private.tc2_mandatory_response(event,encounter_id,actor,epoch,kind,source_request)
+  VALUES(ev,e,target.actor,hdr.epoch,'ability',p_source);
+  ids:=ids||jsonb_build_array(jsonb_build_object('eventId',ev,'actorId',target.actor));
+ END LOOP;
+ UPDATE private.tc2_ability_source SET issued_plan=plan,issued_result=ids WHERE source_request=p_source;
+ PERFORM private.tc2_clock_reconcile_research(e);
+ RETURN ids;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_issue_ability_responses(uuid) FROM PUBLIC,anon,authenticated,service_role;

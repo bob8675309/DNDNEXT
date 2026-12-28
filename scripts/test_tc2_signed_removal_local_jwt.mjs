@@ -1213,12 +1213,12 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
   fail(await countdown(outsider,second),/controller required/);
   await assert.rejects(worker(second),/response not due/);
   assert.equal(logCount(),"0");
-  fail(await life("finish",1),/concentration pending/);
+  fail(await life("finish",1),/mandatory save pending/);
   ok(await life("pause",1));
   const frozen=deadlines();assert.ok(frozen.every(d=>d.due_at===null&&d.held_remaining_ms>0&&d.held_remaining_ms<=10000));
   await assert.rejects(worker(second),/response held or inconsistent/);
   fail(await manual(ally,first),/response held or inconsistent/);
-  fail(await gm.who.rpc("tc2_signed_remove_v1",{p_e:E,p_p:C,p_epoch:1}),/concentration pending/);
+  fail(await gm.who.rpc("tc2_signed_remove_v1",{p_e:E,p_p:C,p_epoch:1}),/mandatory save pending/);
   await new Promise(r=>setTimeout(r,120));
   assert.deepEqual(deadlines(),frozen);
   ok(await life("resume",1));
@@ -1554,4 +1554,138 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
  assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"f");
  ok(await finish(actor,A,1));ok(await life("finish",2));
  console.log("PASS TC2 post-commit arming delayed signed cast, same-XID rejection, unarmed manual, paused arm refusal, rollback and competing workers, full ten seconds");
+}
+
+
+// Typed mandatory ability response envelope, coexisting with a real
+// concentration event. Trusted private source plans are NOT spell casts.
+for(const [index,duration] of [[0,90],[1,null]]){
+ const DEF=id(878012),CL=id(877999),E=id(882000+index*100),A=id(882001+index*100),X=id(882011+index*100);
+ const targets=Array.from({length:6},(_,n)=>id(882002+index*100+n));
+ const chars=Array.from({length:6},(_,n)=>id(882012+index*100+n));
+ const [B,C,D,F,G,H]=targets,assignment=id(882020+index*100);
+ const castId=randomUUID(),castRequest=randomUUID(),source=randomUUID();
+ const expected=[
+  ["con",10,0,false,false,4,19,"normal",4,false],
+  ["str",15,2,true,false,8,19,"advantage",21,true],
+  ["dex",10,1,false,true,17,4,"disadvantage",5,false],
+  ["int",10,0,false,false,10,15,"normal",7,false],
+  ["wis",10,0,true,true,15,20,"normal",15,true],
+  ["cha",10,4,false,false,6,20,"normal",10,true]
+ ];
+ const controllers=[ally,ally,outsider,outsider,actor,ally];
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Ability source caster','npc');
+ INSERT INTO public.character_progression VALUES('${X}','${CL}',3);
+ INSERT INTO public.character_spells(id,character_id,spell_id,source_type,source_label,prepared,always_available,casting_stat,save_dc_override)
+ VALUES('${assignment}','${X}','${DEF}','class','wizard',true,false,'int',10);
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${X}','Ability source caster',100,100,10,0,false,'${actor.uid}',20,0,0,'players');
+ ${targets.map((p,i)=>`INSERT INTO public.characters(id,name,kind) VALUES('${chars[i]}','Ability target ${i}','npc');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${p}','${E}','${chars[i]}','Ability target ${i}',100,100,10,0,false,'${controllers[i].uid}',${18-i},${i===0?1:-1},${i===0?0:i-3},'enemy');`).join("\n")}
+ INSERT INTO private.tc2_enrolled VALUES('${B}',1);
+ INSERT INTO private.tc2_grant_pool VALUES('${B}',0,99);
+ INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${B}','${castId}','${B}');
+ INSERT INTO private.tc2_damage_check_config VALUES('${B}',0,20,20);
+ INSERT INTO private.tc2_cone_save_config VALUES('${B}',1,0);
+ INSERT INTO private.tc2_mind_config VALUES('${F}',20,0,3);`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?duration:null});
+ const list=(who,p)=>who.who.rpc("tc2_signed_pending_saves_v1",{p_actor:p});
+ const save=(who,event)=>who.who.rpc("tc2_signed_save_event_v1",{p_event:event});
+ const issue=key=>JSON.parse(db(`SELECT private.tc2_issue_ability_responses('${key}')`));
+ const clock=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+ const envelope=key=>JSON.parse(db(`SELECT coalesce(jsonb_agg(to_jsonb(m) ORDER BY actor),'[]') FROM private.tc2_mandatory_response m WHERE source_request='${key}'`));
+ const logCount=()=>db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='saving_throw'`);
+ const state=()=>db(`SELECT jsonb_agg(jsonb_build_array(id,current_hp,temp_hp,action_available,bonus_action_available) ORDER BY id) FROM public.encounter_participants WHERE encounter_id='${E}';
+ SELECT jsonb_agg(to_jsonb(s) ORDER BY slot_level) FROM public.encounter_spell_slots s WHERE participant_id='${A}'`);
+ const activeHaste=()=>db(`SELECT private.tc2_haste_active('${B}')`);
+ assert.equal(db(`SELECT NOT has_function_privilege('authenticated','private.tc2_issue_ability_responses(uuid)','EXECUTE')
+ AND NOT has_function_privilege('service_role','private.tc2_issue_ability_responses(uuid)','EXECUTE')
+ AND NOT has_table_privilege('authenticated','private.tc2_ability_source_target','INSERT')
+ AND NOT has_table_privilege('authenticated','private.tc2_mandatory_response','SELECT')`),"t");
+ ok(await life("start"));
+ const cone=ok(await actor.who.rpc("tc2_signed_cone_v1",{p_actor:A,p_assignment:assignment,p_direction:0,p_level:2,p_epoch:1,p_request:castRequest}));
+ assert.deepEqual(cone.targets.map(t=>t.targetId),[B]);
+ const con=ok(await list(ally,B)).pending[0];assert.equal(con.kind,"concentration");
+ const before=state(),held=clock();
+ const missBefore=db(`SELECT coalesce(jsonb_agg(to_jsonb(m) ORDER BY participant_id),'[]') FROM private.tc2_misses_research m
+ WHERE participant_id IN ('${[A,...targets].join("','")}')`);
+ db(`SELECT private.tc2_bolt_effect('${F}','${A}','mind_sliver_save_penalty',1,'{}');
+ INSERT INTO private.tc2_ability_source(source_request,encounter_id,epoch) VALUES('${source}','${E}',1);
+ ${targets.map((p,i)=>{const [ability,dc,bonus,adv,disadv,d1,d2]=expected[i];return `INSERT INTO private.tc2_ability_source_target VALUES('${source}','${p}','${ability}',${dc},${bonus},${adv},${disadv},${d1},${d2});`}).join("\n")}`);
+ // A malformed private plan must fail closed before any deadline is staged.
+ for(const [key,epoch,target,error] of [[randomUUID(),2,B,/stale ability source/],[randomUUID(),1,id(881002),/ability target unavailable/],[castRequest,1,B,/ability source conflict/]]){
+  db(`INSERT INTO private.tc2_ability_source(source_request,encounter_id,epoch) VALUES('${key}','${E}',${epoch});
+  INSERT INTO private.tc2_ability_source_target VALUES('${key}','${target}','wis',10,0,false,false,20,20)`);
+  assert.throws(()=>issue(key),error);
+  assert.equal(db(`SELECT issued_result IS NULL FROM private.tc2_ability_source WHERE source_request='${key}'`),"t");
+ }
+ db(`CREATE FUNCTION private.tc2_ability_issue_fault() RETURNS trigger LANGUAGE plpgsql AS $fault$
+ BEGIN RAISE EXCEPTION 'TC2 ability issue rollback'; END $fault$;
+ CREATE TRIGGER tc2_ability_issue_fault AFTER INSERT ON private.tc2_mandatory_response FOR EACH ROW
+ WHEN (NEW.kind='ability' AND NEW.actor='${C}') EXECUTE FUNCTION private.tc2_ability_issue_fault();`);
+ try{assert.throws(()=>issue(source),/ability issue rollback/);assert.deepEqual(envelope(source),[]);assert.deepEqual(clock(),held);assert.equal(state(),before)}
+ finally{db("DROP TRIGGER tc2_ability_issue_fault ON private.tc2_mandatory_response; DROP FUNCTION private.tc2_ability_issue_fault()")}
+ const issued=issue(source);assert.equal(issued.length,6);assert.deepEqual(issue(source),issued);
+ assert.deepEqual(envelope(source).map(m=>[m.actor,m.kind,m.cast_id]),targets.map(p=>[p,"ability",null]));
+ assert.equal(db(`SELECT count(*) FROM private.tc2_save_deadline d JOIN private.tc2_mandatory_response m ON m.event=d.event WHERE m.source_request='${source}' AND d.armed_at IS NULL`),"6");
+ assert.equal(state(),before);assert.deepEqual(clock(),held);
+ // Altered source plan cannot be adopted by an idempotent retry.
+ db(`UPDATE private.tc2_ability_source_target SET dc=11 WHERE source_request='${source}' AND actor='${B}'`);
+ assert.throws(()=>issue(source),/replay conflict/);
+ db(`UPDATE private.tc2_ability_source_target SET dc=10 WHERE source_request='${source}' AND actor='${B}'`);
+ assert.deepEqual(issue(source),issued);
+ const bList=ok(await list(ally,B)).pending;
+ assert.deepEqual(bList.map(r=>r.kind).sort(),["ability","concentration"]);
+ assert.deepEqual(ok(await list(ally,C)).pending.map(r=>r.kind),["ability"]);
+ fail(await list(ally,D),/controller required/);
+ fail(await save(ally,issued[2].eventId),/controller required/);
+ fail(await finish(actor,A,1),/clock held|mandatory save pending/);
+ // Non-concentration Constitution failure cannot end the concentrating cast.
+ const first=ok(await save(ally,issued[0].eventId));
+ assert.equal(first.ability,"con");assert.equal(first.success,false);assert.equal(first.dc,10);
+ assert.equal(activeHaste(),"t");assert.equal(clock().deadline,null);
+ assert.equal(ok(await list(ally,B)).pending[0].kind,"concentration");
+ // Separate concentration resolution succeeds, and generic saves keep the
+ // turn held even after the last concentration check has been cleared.
+ const concentrating=ok(await save(ally,con.eventId));assert.equal(concentrating.success,true);
+ assert.equal(activeHaste(),"t");assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"t");
+ assert.equal(clock().deadline,null);
+ fail(await finish(actor,A,1),/clock held|mandatory save pending/);
+ fail(await life("finish",1),/mandatory save pending/);
+ ok(await life("pause",1));
+ fail(await save(ally,issued[1].eventId),/stale save event/);
+ fail(await gm.who.rpc("tc2_signed_remove_v1",{p_e:E,p_p:C,p_epoch:1}),/mandatory save pending/);
+ ok(await life("resume",1));
+ // Arm current generic responses with the same trusted worker API.
+ const candidates=JSON.parse(db(`SELECT jsonb_agg(to_jsonb(c)) FROM private.tc2_unarmed_save_candidates(32) c WHERE encounter_id='${E}'`));
+ assert.equal(candidates.length,5);
+ for(const c of candidates)assert.equal(JSON.parse(db(`SELECT private.tc2_arm_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.issued_at}')`)).status,"armed");
+ for(let i=1;i<6;i++){
+  const event=issued[i].eventId;let result;
+  if(i===3){
+   // Force a due event only in scratch; the earlier suite proves real 10s.
+   db(`UPDATE private.tc2_save_deadline SET due_at=clock_timestamp()-interval '1 millisecond' WHERE event='${event}'`);
+   const d=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_due_save_candidates(32) c WHERE event_id='${event}'`));
+   assert.equal(JSON.parse(db(`SELECT private.tc2_dispatch_due_save('${d.event_id}','${d.encounter_id}',${d.turn_epoch},'${d.due_at}')`)).status,"resolved");
+   result=ok(await save(controllers[i],event));
+   assert.equal(result.mindSliverPenalty,3);
+   assert.equal(db(`SELECT resolution_mode FROM private.tc2_save_deadline WHERE event='${event}'`),"timeout");
+  }else{
+   const pair=await Promise.all([save(controllers[i],event),save(controllers[i],event)]);
+   result=ok(pair[0]);assert.deepEqual(ok(pair[1]),result);
+  }
+  assert.equal(result.ability,expected[i][0]);assert.equal(result.dc,expected[i][1]);
+  assert.equal(result.dice.mode,expected[i][7]);assert.equal(result.total,expected[i][8]);assert.equal(result.success,expected[i][9]);
+  if(i<5)assert.equal(clock().deadline,null);
+ }
+ assert.equal(logCount(),"7");assert.equal(activeHaste(),"t");assert.equal(state(),before);
+ assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"f");assert.equal(Boolean(clock().deadline),duration!==null);
+ assert.equal(db(`SELECT coalesce(jsonb_agg(to_jsonb(m) ORDER BY participant_id),'[]') FROM private.tc2_misses_research m WHERE participant_id IN ('${[A,...targets].join("','")}')`),missBefore);
+ assert.deepEqual(issue(source),issued);
+ for(let i=0;i<6;i++)assert.deepEqual(ok(await list(controllers[i],targets[i])).pending,[]);
+ ok(await finish(actor,A,1));ok(await life("finish",2));
+ console.log("PASS TC2 generic mandatory ability",duration===null?"untimed":"timed","six abilities, typed concentration isolation, atomic source issue/replay, worker and signed resolution, hold and no strikes");
 }
