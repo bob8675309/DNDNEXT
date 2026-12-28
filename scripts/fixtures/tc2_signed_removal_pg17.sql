@@ -2419,3 +2419,134 @@ BEGIN
  missed:=p_reason IN (''timeout'',''disconnect'') AND NOT t.acted');
 END $disconnect$;
 NOTIFY pgrst,'reload schema';
+
+
+-- Signed temporary control, scratch only. AI selection is an explicit
+-- intent with the approving GM as fallback controller; no AI principal.
+CREATE TABLE private.tc2_control_assignment(
+ id uuid PRIMARY KEY, encounter_id uuid NOT NULL REFERENCES public.encounters(id),
+ actor uuid NOT NULL REFERENCES public.encounter_participants(id),
+ original_controller uuid NOT NULL, effective_controller uuid NOT NULL,
+ mode text NOT NULL CHECK(mode IN ('gm','delegate','ai')),
+ assigned_epoch bigint NOT NULL, assigned_by uuid NOT NULL,
+ reason text NOT NULL CHECK(length(reason) BETWEEN 1 AND 240),
+ assigned_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ returned_at timestamptz, returned_epoch bigint, return_request uuid UNIQUE,
+ CHECK(original_controller<>effective_controller),
+ CHECK((returned_at IS NULL AND returned_epoch IS NULL AND return_request IS NULL)
+ OR (returned_at IS NOT NULL AND returned_epoch IS NOT NULL AND return_request IS NOT NULL)));
+CREATE UNIQUE INDEX tc2_one_temporary_controller ON private.tc2_control_assignment(actor) WHERE returned_at IS NULL;
+REVOKE ALL ON private.tc2_control_assignment FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION private.tc2_control_request_available(r uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT r IS NOT NULL AND NOT EXISTS(SELECT FROM private.tc2_control_assignment WHERE id=r OR return_request=r)
+ AND NOT EXISTS(SELECT FROM private.p13_guarded_commands WHERE request_id=r)
+ AND NOT EXISTS(SELECT FROM public.encounter_command_requests WHERE request_id=r)
+ AND NOT EXISTS(SELECT FROM private.tc2_mandatory_response WHERE event=r OR source_request=r)
+ AND NOT EXISTS(SELECT FROM private.tc2_dm_review_command WHERE request_id=r)
+$$;
+
+CREATE FUNCTION public.tc2_assign_temporary_control_v1(p_e uuid,p_actor uuid,p_epoch bigint,p_request uuid,
+ p_mode text,p_delegate uuid,p_reason text) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,auth AS $$
+DECLARE q public.encounters%rowtype; p public.encounter_participants%rowtype; d private.tc2_control_assignment%rowtype;
+ gm uuid:=auth.uid(); c uuid; why text:=trim(p_reason);
+BEGIN
+ IF auth.role() IS DISTINCT FROM 'authenticated' OR gm IS NULL OR public.is_admin(gm) IS NOT TRUE
+ THEN RAISE EXCEPTION 'TC2 GM required' USING ERRCODE='42501'; END IF;
+ IF p_e IS NULL OR p_actor IS NULL OR p_epoch IS NULL OR p_request IS NULL OR p_mode IS NULL
+ OR p_mode NOT IN ('gm','delegate','ai') OR coalesce(length(why),0) NOT BETWEEN 1 AND 240
+ OR (p_mode='delegate')<>(p_delegate IS NOT NULL)
+ OR NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=p_e)
+ THEN RAISE EXCEPTION 'TC2 invalid temporary assignment'; END IF;
+ c:=CASE WHEN p_mode='delegate' THEN p_delegate ELSE gm END;
+ PERFORM private.tc2_bridge_clock_lock(p_e);
+ SELECT * INTO STRICT q FROM public.encounters WHERE id=p_e;
+ SELECT * INTO p FROM public.encounter_participants WHERE id=p_actor AND encounter_id=p_e AND NOT tc2_removed;
+ IF NOT FOUND OR q.status NOT IN ('active','paused') THEN RAISE EXCEPTION 'TC2 temporary assignment unavailable'; END IF;
+ SELECT * INTO d FROM private.tc2_control_assignment WHERE id=p_request;
+ IF FOUND THEN
+  IF d.encounter_id IS DISTINCT FROM p_e OR d.actor IS DISTINCT FROM p_actor OR d.assigned_epoch IS DISTINCT FROM p_epoch
+  OR d.assigned_by IS DISTINCT FROM gm OR d.mode IS DISTINCT FROM p_mode OR d.effective_controller IS DISTINCT FROM c
+  OR d.reason IS DISTINCT FROM why OR d.returned_at IS NOT NULL OR p.controller_user_id IS DISTINCT FROM c
+  OR (p_mode='delegate' AND NOT EXISTS(SELECT FROM private.tc2_eligible_research WHERE encounter_id=p_e AND user_id=c))
+  THEN RAISE EXCEPTION 'TC2 temporary assignment replay conflict'; END IF;
+ ELSE
+  IF NOT private.tc2_control_request_available(p_request)
+  OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=p_e AND epoch=p_epoch)
+  OR NOT EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=p_actor AND takeover_pending AND misses>=2)
+  OR EXISTS(SELECT FROM private.tc2_control_assignment WHERE actor=p_actor AND returned_at IS NULL)
+  OR p.controller_user_id IS NULL OR p.controller_user_id=c OR public.is_admin(p.controller_user_id) IS TRUE
+  OR NOT EXISTS(SELECT FROM private.tc2_eligible_research WHERE encounter_id=p_e AND user_id=p.controller_user_id)
+  OR (p_mode='delegate' AND (public.is_admin(c) IS TRUE OR NOT EXISTS(SELECT FROM private.tc2_eligible_research WHERE encounter_id=p_e AND user_id=c)))
+  THEN RAISE EXCEPTION 'TC2 temporary assignment invalid or stale'; END IF;
+  INSERT INTO private.tc2_control_assignment(id,encounter_id,actor,original_controller,effective_controller,mode,assigned_epoch,assigned_by,reason)
+   VALUES(p_request,p_e,p_actor,p.controller_user_id,c,p_mode,p_epoch,gm,why) RETURNING * INTO d;
+  UPDATE public.encounter_participants SET controller_user_id=c WHERE id=p_actor;
+  UPDATE private.tc2_misses_research SET misses=0,takeover_pending=false WHERE participant_id=p_actor;
+  INSERT INTO private.tc2_intervention_research(encounter_id,participant_id,gm_id,old_controller,new_controller)
+   VALUES(p_e,p_actor,gm,p.controller_user_id,c);
+  IF q.active_participant_id=p_actor THEN
+   UPDATE private.tc2_turn_research SET deadline=NULL,held_remaining_ms=duration_seconds::bigint*1000
+   WHERE encounter_id=p_e AND epoch=p_epoch;
+   PERFORM private.tc2_clock_reconcile_research(p_e);
+  END IF;
+ END IF;
+ RETURN jsonb_build_object('assignmentId',d.id,'mode',d.mode,'controllerId',d.effective_controller,
+  'originalControllerId',d.original_controller,'aiExecution',CASE WHEN d.mode='ai' THEN 'gm-fallback' ELSE NULL END);
+END $$;
+
+-- Trusted reconnect proof, bound to assignment, actor, original identity,
+-- and current epoch. A signed client cannot claim presence or invoke it.
+CREATE FUNCTION private.tc2_reclaim_temporary_control(e uuid,a uuid,n bigint,assignment uuid,c uuid,r uuid)
+RETURNS boolean LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE d private.tc2_control_assignment%rowtype; q public.encounters%rowtype; p public.encounter_participants%rowtype; pending boolean;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 trusted reconnect cannot run with JWT claims'; END IF;
+ IF e IS NULL OR a IS NULL OR n IS NULL OR assignment IS NULL OR c IS NULL OR r IS NULL
+ OR NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e)
+ THEN RAISE EXCEPTION 'TC2 reconnect proof invalid'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ SELECT * INTO d FROM private.tc2_control_assignment WHERE id=assignment AND encounter_id=e AND actor=a AND original_controller=c FOR UPDATE;
+ IF NOT FOUND THEN RAISE EXCEPTION 'TC2 reconnect assignment unavailable'; END IF;
+ SELECT * INTO STRICT q FROM public.encounters WHERE id=e;
+ SELECT * INTO p FROM public.encounter_participants WHERE id=a AND encounter_id=e AND NOT tc2_removed;
+ IF NOT FOUND OR q.status NOT IN ('active','paused')
+ OR NOT EXISTS(SELECT FROM private.tc2_eligible_research WHERE encounter_id=e AND user_id=c)
+ THEN RAISE EXCEPTION 'TC2 reconnect authority unavailable'; END IF;
+ IF d.returned_at IS NOT NULL THEN
+  IF d.return_request IS DISTINCT FROM r OR d.returned_epoch IS DISTINCT FROM n OR p.controller_user_id IS DISTINCT FROM c
+  OR EXISTS(SELECT FROM private.tc2_control_assignment WHERE actor=a AND returned_at IS NULL)
+  THEN RAISE EXCEPTION 'TC2 reconnect replay conflict'; END IF;
+  RETURN true;
+ END IF;
+ IF p.controller_user_id IS DISTINCT FROM d.effective_controller OR NOT private.tc2_control_request_available(r)
+ OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=e AND epoch=n)
+ THEN RAISE EXCEPTION 'TC2 reconnect proof stale'; END IF;
+ SELECT EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=a AND takeover_pending) INTO pending;
+ UPDATE public.encounter_participants SET controller_user_id=c WHERE id=a;
+ UPDATE private.tc2_misses_research SET misses=0,takeover_pending=false WHERE participant_id=a;
+ UPDATE private.tc2_control_assignment SET returned_at=clock_timestamp(),returned_epoch=n,return_request=r WHERE id=assignment;
+ IF q.active_participant_id=a THEN
+  IF pending THEN UPDATE private.tc2_turn_research SET deadline=NULL,held_remaining_ms=duration_seconds::bigint*1000 WHERE encounter_id=e AND epoch=n; END IF;
+  PERFORM private.tc2_clock_reconcile_research(e);
+ END IF;
+ RETURN true;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_control_request_available(uuid),private.tc2_reclaim_temporary_control(uuid,uuid,bigint,uuid,uuid,uuid),
+ public.tc2_assign_temporary_control_v1(uuid,uuid,bigint,uuid,text,uuid,text) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.tc2_assign_temporary_control_v1(uuid,uuid,bigint,uuid,text,uuid,text) TO authenticated;
+
+-- Joined bridge must not bypass the new assignment snapshot by calling
+-- legacy intervention. Earlier isolated/nonjoined research remains intact.
+DO $temporary_control$
+DECLARE src text; k text;
+BEGIN
+ src:=pg_get_functiondef('public.tc2_intervene_research_v1(uuid,uuid)'::regprocedure);
+ k:='SELECT encounter_id INTO v_eid FROM public.encounter_participants WHERE id=p_actor;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 temporary intervention drift'; END IF;
+ EXECUTE replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=v_eid)
+ THEN RAISE EXCEPTION ''TC2 signed temporary assignment required''; END IF;');
+END $temporary_control$;
+NOTIFY pgrst,'reload schema';
