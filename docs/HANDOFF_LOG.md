@@ -1,3 +1,9 @@
+## 2026-12-27 — Independent attack ordering and rollback
+
+Parent `36afb1f3e948eecb46550922a33b2fce8007364c` passed all four workflows including [signed grants](https://github.com/bob8675309/DNDNEXT/actions/runs/52188277982). In the disposable signed fixture a private weapon copy omits the ordinary action debit for granted attacks. Require the action flag to match its prior value. Test Surge first and Haste first with an injected log failure, full participant and clock comparison, charge and request checks, same-key retry and interleaved normal attacks. Retain the ordinary-first regression. Node syntax passed. Verify all three grant markers and teardown.
+
+Synthetic attack grants only. Next exercise revocation and actual effect lifecycle before considering any rest or creator wiring. No production activation.
+
 ## 2026-12-27 — Additional Attack actions
 
 Parent `5b42b44287622ed4c961f694a38cfd37f5ce360f` passed four workflows including [signed enrollment races](https://github.com/bob8675309/DNDNEXT/actions/runs/52184021617). Disposable Attack-only grants use the existing signed weapon wrapper with source-bound replay. Test Fighter 20 with two synthetic Surge charges and Haste through epoch 3. Require 4+4+1 twice then 4. Node syntax passed. Check grants marker and teardown.

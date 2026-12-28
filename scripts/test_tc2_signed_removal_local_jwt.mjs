@@ -494,12 +494,54 @@ for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,
   const charges=()=>Number(db(`SELECT surges FROM private.tc2_grant_pool WHERE actor='${A}'`));
   if(index===6){
    db(`INSERT INTO private.tc2_grant_pool VALUES('${A}',2,3)`);
-   fail(await extra("surge",1),/unsupported additional action/);
+   fail(await extra("unknown",1),/unsupported additional action/);
    assert.equal(charges(),2);
   }
+  const leading=index===4?"surge":index===5?"haste":null;
+  if(leading)db(`INSERT INTO private.tc2_grant_pool VALUES('${A}',1,1)`);
+  const available=()=>db(`SELECT action_available FROM public.encounter_participants WHERE id='${A}'`);
+  const snapshot=()=>db(`SELECT jsonb_agg(to_jsonb(p) ORDER BY id) FROM public.encounter_participants p WHERE encounter_id='${E}';
+   SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}';
+   SELECT version FROM public.encounters WHERE id='${E}';
+   SELECT to_jsonb(g) FROM private.tc2_grant_pool g WHERE actor='${A}';
+   SELECT count(*) FROM private.tc2_grant_use WHERE actor='${A}';
+   SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}'`);
   let extraCount=0;
   for(const epoch of (index===6?[1,3,5]:[1,3])){
+   if(leading&&epoch===1){
+    const key=randomUUID(),before=snapshot();
+    assert.equal(available(),"t");
+    db(`CREATE FUNCTION private.tc2_fail_grant() RETURNS trigger LANGUAGE plpgsql AS $fault$
+     BEGIN RAISE EXCEPTION 'TC2 grant log failure'; END $fault$;
+     CREATE TRIGGER tc2_fail_grant AFTER INSERT ON public.encounter_combat_log FOR EACH ROW
+     WHEN (NEW.event_type='weapon_attack' AND NEW.encounter_id='${E}') EXECUTE FUNCTION private.tc2_fail_grant();`);
+    try{
+     fail(await extra(leading,epoch,key),/TC2 grant log failure/);
+     assert.equal(snapshot(),before);
+     for(const table of ["private.p13_guarded_commands","public.encounter_command_requests"])
+      assert.equal(db(`SELECT count(*) FROM ${table} WHERE request_id='${key}'`),"0");
+    }finally{
+     db("DROP TRIGGER tc2_fail_grant ON public.encounter_combat_log; DROP FUNCTION private.tc2_fail_grant()");
+    }
+    const result=ok(await extra(leading,epoch,key));
+    assert.deepEqual(ok(await extra(leading,epoch,key)),result);
+    assert.equal(available(),"t");assert.equal(charges(),leading==="surge"?0:1);
+    assert.equal(db(`SELECT acted FROM private.tc2_turn_research WHERE encounter_id='${E}'`),"t");
+    extraCount++;
+   }
    const req=randomUUID(),first=ok(await strike(epoch,req));
+   if(leading&&epoch===1){
+    assert.equal(available(),"f");
+    const other=leading==="surge"?"haste":"surge";
+    ok(await extra(other,epoch));extraCount++;
+    for(let n=1;n<limit;n++){ok(await extra("surge",epoch));extraCount++;}
+    for(const source of ["surge","haste"])fail(await extra(source,epoch),/additional attack spent/);
+    assert.equal(available(),"f");assert.equal(charges(),0);
+   }
+   if(leading&&epoch===3){
+    fail(await extra("surge",epoch),/surge depleted/);
+    fail(await extra("haste",epoch),/haste inactive/);
+   }
    if(index===3&&epoch===1)db(`UPDATE private.tc2_progression SET class_level=11 WHERE character_id='${X}'`);
    assert.deepEqual(ok(await strike(epoch,req)),first);
    for(let n=1;n<limit;n++)ok(await strike(epoch));
@@ -532,6 +574,7 @@ for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,
   }
   assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='weapon_attack'`),String(limit*(index===6?3:2)+extraCount));
   ok(await life("finish",index===6?5:3));
+  if(leading)console.log("PASS TC2 grants",leading,"first, late rollback, same-key retry, interleaved ordinary strikes and independent limits");
   if(index===6)console.log("PASS TC2 grants signed 4+4+1 twice, then 4, replay isolation, Haste race, expiry and Surge depletion");
  }
  console.log("PASS TC2 automatic enrollment observed writer blocking, rollback 3, commit 4, GM gate, duplicate start and preserved draft");

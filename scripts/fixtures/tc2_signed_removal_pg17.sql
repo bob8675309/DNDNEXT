@@ -464,7 +464,7 @@ BEGIN
  EXECUTE replace(src,anchor,anchor||' PERFORM private.tc2_start_snapshots(p_e);');
 END $auto$;
 
--- Private synthetic grants. Attack-only, following expenditure of the normal action.
+-- Private synthetic grants. Attack-only, independent of the normal action.
 CREATE TABLE private.tc2_grant_pool(
  actor uuid PRIMARY KEY REFERENCES private.tc2_enrolled(actor),
  surges integer NOT NULL CHECK(surges BETWEEN 0 AND 2),
@@ -481,7 +481,7 @@ CREATE FUNCTION private.tc2_claim_extra(a uuid,t bigint,r uuid,s text,available 
 RETURNS void LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 DECLARE pool private.tc2_grant_pool%rowtype; n integer; allowance integer;
 BEGIN
- IF available IS DISTINCT FROM false OR s IS NULL OR s NOT IN ('haste','surge')
+ IF available IS NULL OR s IS NULL OR s NOT IN ('haste','surge')
  THEN RAISE EXCEPTION 'TC2 unsupported additional action'; END IF;
  SELECT * INTO pool FROM private.tc2_grant_pool WHERE actor=a FOR UPDATE;
  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 grant missing'; END IF;
@@ -504,6 +504,11 @@ REVOKE ALL ON FUNCTION private.tc2_claim_extra(uuid,bigint,uuid,text,boolean) FR
 -- Retain the signed command's existing authorization, clock, equipment and receipt checks.
 DO $extra$
 DECLARE
+ weapon text:=pg_get_functiondef('private.tc2_sequence_attack(uuid,uuid,uuid,uuid)'::regprocedure);
+ normal text:='private.tc2_sequence_attack(';
+ granted text:='private.tc2_granted_weapon(';
+ spend text:='action_available=false,updated_at=';
+ check_budget text:='IF (SELECT action_available FROM public.encounter_participants WHERE id=p_actor)';
  src text:=pg_get_functiondef('public.tc2_signed_weapon_receipt_v1(uuid,uuid,uuid,bigint,uuid)'::regprocedure);
  signature text:='public.tc2_signed_weapon_receipt_v1(';
  intent text:='''weaponInstanceId'',p_item';
@@ -511,6 +516,13 @@ DECLARE
 BEGIN
  IF cardinality(string_to_array(src,signature))<>2 OR cardinality(string_to_array(src,intent))<>2
  OR cardinality(string_to_array(src,claim))<>2 THEN RAISE EXCEPTION 'additional action source drift'; END IF;
+ -- Leave the ordinary action untouched throughout the transaction.
+ IF cardinality(string_to_array(weapon,normal))<>2 OR cardinality(string_to_array(weapon,spend))<>2
+ OR cardinality(string_to_array(src,normal))<>2 OR cardinality(string_to_array(src,check_budget))<>2
+ THEN RAISE EXCEPTION 'granted weapon source drift'; END IF;
+ EXECUTE replace(replace(weapon,normal,granted),spend,'updated_at=');
+ REVOKE ALL ON FUNCTION private.tc2_granted_weapon(uuid,uuid,uuid,uuid) FROM PUBLIC,anon,authenticated;
+ src:=replace(replace(src,normal,granted),check_budget,check_budget||' IS DISTINCT FROM available');
  src:=replace(src,signature,'public.tc2_signed_extra_attack_v1(p_source text, ');
  src:=replace(src,intent,intent||',''additionalSource'',p_source');
  EXECUTE replace(src,claim,'PERFORM private.tc2_claim_extra(p_actor,p_epoch,p_request,p_source,available);');
