@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `da33d9f2649e76667625777c68a9465e002a7cba` |
+| Exact source commit represented by this archive snapshot | `47e91d08e8f6ba1b59111f19ef2bc063e60235b9` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Use actual raw weapon damage for concentration mitigation assertions |
+| Last source commit title | Assert actual held clock rejection and pending concentration event |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 3 files (1 non-docs; 2 authored docs) |
 
