@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `e93bb0ecec09814baf4ab57bdc19b9c83d0fe61b` |
+| Exact source commit represented by this archive snapshot | `5ac72177d841214bb8fd01296a8d5fa846496251` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Bind signed opportunity damage to concentration checks before lethal handoff |
+| Last source commit title | Exercise signed Guiding Bolt damage and concentration with slot parity and timed rider |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
