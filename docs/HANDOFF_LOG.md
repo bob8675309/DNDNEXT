@@ -1,3 +1,9 @@
+## 2026-12-27 — Haste termination and lethargy
+
+Parent `efe1f83ff4e0d3ad3d982434dd1d9a3c078bed80` passed four workflows including [signed action ordering](https://github.com/bob8675309/DNDNEXT/actions/runs/52193535162). Scoped private effect instance termination accepts trusted synthetic events for expiration, dispel, concentration loss, dismissal and GM removal. Exact cast identity, idempotence, action/move clock guard, next signed End Turn recovery and timeout penalty exclusion. Old receipts remain opaque authorized replays. Test events during and outside the recipient turn. Node syntax passed. Verify five termination markers and teardown.
+
+This is a partial combat experiment. Actual concentration/expiry emitters, AC/Dex/Speed modifiers, out-of-turn reaction gating, automatic defeated/skipped turn handling and rest recovery remain open. No live mutations. Reference [2024 spell rules](https://www.dndbeyond.com/sources/dnd/br-2024/spell-descriptions).
+
 ## 2026-12-27 — Independent attack ordering and rollback
 
 Parent `36afb1f3e948eecb46550922a33b2fce8007364c` passed all four workflows including [signed grants](https://github.com/bob8675309/DNDNEXT/actions/runs/52188277982). In the disposable signed fixture a private weapon copy omits the ordinary action debit for granted attacks. Require the action flag to match its prior value. Test Surge first and Haste first with an injected log failure, full participant and clock comparison, charge and request checks, same-key retry and interleaved normal attacks. Retain the ordinary-first regression. Node syntax passed. Verify all three grant markers and teardown.

@@ -530,3 +530,47 @@ END $extra$;
 REVOKE ALL ON FUNCTION public.tc2_signed_extra_attack_v1(text,uuid,uuid,uuid,bigint,uuid) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.tc2_signed_extra_attack_v1(text,uuid,uuid,uuid,bigint,uuid) TO authenticated;
 NOTIFY pgrst,'reload schema';
+
+-- Synthetic effect instance and trusted termination event. No public issuer.
+CREATE TABLE private.tc2_haste_instance(
+ actor uuid PRIMARY KEY REFERENCES private.tc2_grant_pool(actor), cast_id uuid NOT NULL UNIQUE,
+ ended_epoch bigint, ended_reason text, recovered_epoch bigint
+);
+REVOKE ALL ON private.tc2_haste_instance FROM PUBLIC,anon,authenticated;
+CREATE FUNCTION private.tc2_end_haste(a uuid,p_cast uuid,p_reason text) RETURNS boolean
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE e uuid; t bigint;
+BEGIN
+ IF p_reason IS NULL OR p_reason NOT IN ('expired','dispelled','concentration-lost','dismissed','gm-removed')
+ THEN RAISE EXCEPTION 'TC2 invalid effect termination'; END IF;
+ SELECT encounter_id INTO STRICT e FROM public.encounter_participants WHERE id=a;
+ PERFORM private.tc2_lock(e);
+ SELECT epoch INTO STRICT t FROM private.tc2_turn_research WHERE encounter_id=e FOR UPDATE;
+ UPDATE private.tc2_haste_instance SET ended_epoch=t,ended_reason=p_reason
+ WHERE actor=a AND cast_id=p_cast AND ended_epoch IS NULL;
+ IF NOT FOUND THEN RETURN false; END IF;
+ UPDATE private.tc2_grant_pool SET haste_through=NULL WHERE actor=a;
+ RETURN true;
+END $$;
+CREATE FUNCTION private.tc2_lethargic(a uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT EXISTS(SELECT FROM private.tc2_haste_instance WHERE actor=a AND ended_epoch IS NOT NULL AND recovered_epoch IS NULL)
+$$;
+REVOKE ALL ON FUNCTION private.tc2_end_haste(uuid,uuid,text),private.tc2_lethargic(uuid) FROM PUBLIC,anon,authenticated;
+
+DO $lethargy$
+DECLARE src text;
+ anchor text:='THEN RAISE EXCEPTION ''TC2 clock held, expired, or stale''; END IF;';
+ finish_anchor text:='actual:=private.tc2_roster_end_v1(p_actor,p_request);';
+ miss_anchor text:='missed:=p_reason=''timeout'' AND NOT t.acted';
+BEGIN
+ src:=pg_get_functiondef('private.tc2_clock_ready_research(uuid,uuid,bigint)'::regprocedure);
+ IF cardinality(string_to_array(src,anchor))<>2 THEN RAISE EXCEPTION 'clock guard drift'; END IF;
+ EXECUTE replace(src,anchor,anchor||' IF private.tc2_lethargic(p_actor) THEN RAISE EXCEPTION ''TC2 haste lethargy''; END IF;');
+ src:=pg_get_functiondef('public.tc2_finish_turn_research_v1(uuid,bigint,text,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,finish_anchor))<>2 OR cardinality(string_to_array(src,miss_anchor))<>2
+ THEN RAISE EXCEPTION 'finish anchor drift'; END IF;
+ src:=replace(src,miss_anchor,miss_anchor||' AND NOT private.tc2_lethargic(p_actor)');
+ EXECUTE replace(src,finish_anchor,finish_anchor||
+ ' UPDATE private.tc2_haste_instance SET recovered_epoch=p_epoch WHERE actor=p_actor AND ended_epoch<p_epoch AND recovered_epoch IS NULL;');
+END $lethargy$;

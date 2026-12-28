@@ -580,3 +580,54 @@ for(const [base,levels,limit] of [[860000,{fighter:5,paladin:5},2],[861000,null,
  console.log("PASS TC2 automatic enrollment observed writer blocking, rollback 3, commit 4, GM gate, duplicate start and preserved draft");
  console.log("PASS TC2 enrollment pinned progression DDL, missing and legacy fallback, draft freeze, active denial, fresh encounter 1/2/3, replay and round reset");
 }
+
+// Private termination events simulate already resolved effect lifecycle commands.
+for(const [i,reason] of ["expired","dispelled","concentration-lost","dismissed","gm-removed"].entries()){
+ const [E,A,B,X,Y,I,cast]=Array.from({length:7},(_,n)=>id(871000+i*10+n));
+ db(`INSERT INTO public.characters(id,name,kind) VALUES('${X}','Haste target','npc'),('${Y}','Other actor','npc');
+ INSERT INTO public.character_sheets(character_id,sheet) VALUES('${X}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}');
+ INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
+ VALUES('${I}','test-blade','Fixture Blade','Melee Weapon','npc','${X}',true,'{}','weapon_1');
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${X}','Haste target',100,100,100,false,'${actor.uid}',20,0,0,'players'),
+ ('${B}','${E}','${Y}','Other actor',100,100,100,false,'${ally.uid}',10,1,0,'enemy');
+ INSERT INTO private.tc2_enrolled VALUES('${A}',2);
+ INSERT INTO private.tc2_attack_plan VALUES('${A}',2,NULL);
+ INSERT INTO private.tc2_grant_pool VALUES('${A}',1,99);
+ INSERT INTO private.tc2_haste_instance(actor,cast_id) VALUES('${A}','${cast}');`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+ const extra=(source,epoch,req=randomUUID())=>actor.who.rpc("tc2_signed_extra_attack_v1",{p_actor:A,p_target:B,p_item:I,p_epoch:epoch,p_request:req,p_source:source});
+ const strike=(epoch,req=randomUUID())=>actor.who.rpc("tc2_signed_weapon_receipt_v1",{p_actor:A,p_target:B,p_item:I,p_epoch:epoch,p_request:req});
+ const end=(key=cast)=>db(`SELECT private.tc2_end_haste('${A}','${key}','${reason}')`);
+ const effect=()=>JSON.parse(db(`SELECT to_jsonb(h) FROM private.tc2_haste_instance h WHERE actor='${A}'`));
+ const reject=async epoch=>{
+  const req=randomUUID();
+  fail(await strike(epoch,req),/haste lethargy/);
+  fail(await extra("surge",epoch,req),/haste lethargy/);
+  fail(await actor.who.rpc("tc2_clock_core_research_v1",{p_actor:A,p_epoch:epoch,p_action:"dash",p_request:req}),/haste lethargy/);
+  fail(await actor.who.rpc("tc2_clock_move_research_v1",{p_actor:A,p_epoch:epoch,p_path:[{q:-1,r:0}],p_request:req}),/haste lethargy/);
+  assert.equal(db(`SELECT count(*) FROM private.p13_guarded_commands WHERE request_id='${req}'`),"0");
+ };
+ assert.equal(db("SELECT has_function_privilege('authenticated','private.tc2_end_haste(uuid,uuid,text)','EXECUTE')"),"f");
+ ok(await life("start"));
+ const key=randomUUID(),receipt=ok(await extra("haste",1,key));
+ assert.equal(end(randomUUID()),"f");assert.equal(effect().ended_epoch,null);
+ if(i%2===0){assert.equal(end(),"t");await reject(1);}
+ ok(await finish(actor,A,1));
+ if(i%2===1)assert.equal(end(),"t");
+ const ended=effect();assert.equal(ended.ended_reason,reason);
+ assert.equal(end(),"f");assert.deepEqual(effect(),ended);
+ assert.deepEqual(ok(await extra("haste",1,key)),receipt);
+ ok(await finish(ally,B,2));await reject(3);
+ // An involuntary missed turn due to lethargy must not penalize its player.
+ db(`UPDATE private.tc2_turn_research SET deadline=clock_timestamp()-interval '1 second' WHERE encounter_id='${E}'`);
+ const transition=ok(await finish(gm,A,3,"timeout"));
+ assert.equal(transition.missed,false);assert.equal(effect().recovered_epoch,3);
+ ok(await finish(ally,B,4));ok(await strike(5));ok(await strike(5));ok(await extra("surge",5));
+ fail(await extra("haste",5),/haste inactive/);
+ assert.equal(end(),"f");assert.equal(effect().recovered_epoch,3);
+ ok(await life("finish",5));
+ console.log("PASS TC2 haste termination",reason,"identity, replay, lethargy, exempt timeout and recovery");
+}
