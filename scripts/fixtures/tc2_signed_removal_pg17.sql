@@ -574,3 +574,36 @@ BEGIN
  EXECUTE replace(src,finish_anchor,finish_anchor||
  ' UPDATE private.tc2_haste_instance SET recovered_epoch=p_epoch WHERE actor=p_actor AND ended_epoch<p_epoch AND recovered_epoch IS NULL;');
 END $lethargy$;
+
+-- Explicit synthetic turn-bound expiry (not a wall-clock duration scheduler).
+ALTER TABLE private.tc2_haste_instance ADD COLUMN expires_after_epoch bigint CHECK(expires_after_epoch>0);
+CREATE FUNCTION private.tc2_expire_haste(e uuid,t bigint) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE h record;
+BEGIN
+ FOR h IN SELECT x.actor,x.cast_id FROM private.tc2_haste_instance x
+ JOIN public.encounter_participants p ON p.id=x.actor
+ WHERE p.encounter_id=e AND x.ended_epoch IS NULL AND x.expires_after_epoch<=t ORDER BY x.actor
+ LOOP
+  PERFORM private.tc2_end_haste(h.actor,h.cast_id,'expired');
+ END LOOP;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_expire_haste(uuid,bigint) FROM PUBLIC,anon,authenticated;
+
+DO $duration$
+DECLARE src text;
+ anchor text:='UPDATE private.tc2_turn_research SET epoch=t.epoch+1';
+ threat text:='and p.reaction_available and public.encounter_are_hostile_internal_v1';
+ pending text:='IF w.status<>''pending'' THEN RAISE EXCEPTION ''TC2 reaction already resolved''; END IF;';
+BEGIN
+ src:=pg_get_functiondef('public.tc2_finish_turn_research_v1(uuid,bigint,text,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,anchor))<>2 THEN RAISE EXCEPTION 'expiry anchor drift'; END IF;
+ -- Expire after the source End Turn, before moving the epoch forward.
+ EXECUTE replace(src,anchor,'PERFORM private.tc2_expire_haste(e.id,p_epoch); '||anchor);
+ src:=pg_get_functiondef('private.tc2_roster_move_v1(uuid,jsonb,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,threat))<>2 THEN RAISE EXCEPTION 'threat predicate drift'; END IF;
+ EXECUTE replace(src,threat,'and p.reaction_available and not private.tc2_lethargic(p.id) and public.encounter_are_hostile_internal_v1');
+ src:=pg_get_functiondef('public.tc2_signed_reaction_receipt_v1(uuid,uuid,bigint,uuid)'::regprocedure);
+ IF cardinality(string_to_array(src,pending))<>2 THEN RAISE EXCEPTION 'reaction receipt drift'; END IF;
+ EXECUTE replace(src,pending,pending||' IF private.tc2_lethargic(a) THEN RAISE EXCEPTION ''TC2 haste lethargy''; END IF;');
+END $duration$;

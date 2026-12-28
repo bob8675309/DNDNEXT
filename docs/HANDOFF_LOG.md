@@ -1,3 +1,9 @@
+## 2026-12-27 — Haste turn-bound expiry and reactions
+
+Parent `9ac1cac80d5bf9a53a961df3d62a1e9da4cece6c` passed four workflows including [signed termination](https://github.com/bob8675309/DNDNEXT/actions/runs/52195057322). Private synthetic expiry at signed End Turn before epoch advances. Pause/resume must retain effect. Filter lethargic reactors from the original movement threat query without modifying occupancy. Recheck signed weapon reaction at resolution, including an existing pending window; allow Pass to clear the hold. Test suppression and recovery across five termination reasons. Node syntax passed. Verify duration markers and teardown.
+
+Expiry is an explicit synthetic encounter epoch, not a live spell duration. Existing pending windows still require an authorized Pass; automatic pass, concentration loss integration, skipped turns and AC/Dex/Speed modifiers remain open. No hosted SQL.
+
 ## 2026-12-27 — Haste termination and lethargy
 
 Parent `efe1f83ff4e0d3ad3d982434dd1d9a3c078bed80` passed four workflows including [signed action ordering](https://github.com/bob8675309/DNDNEXT/actions/runs/52193535162). Scoped private effect instance termination accepts trusted synthetic events for expiration, dispel, concentration loss, dismissal and GM removal. Exact cast identity, idempotence, action/move clock guard, next signed End Turn recovery and timeout penalty exclusion. Old receipts remain opaque authorized replays. Test events during and outside the recipient turn. Node syntax passed. Verify five termination markers and teardown.

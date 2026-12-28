@@ -596,7 +596,7 @@ for(const [i,reason] of ["expired","dispelled","concentration-lost","dismissed",
  INSERT INTO private.tc2_enrolled VALUES('${A}',2);
  INSERT INTO private.tc2_attack_plan VALUES('${A}',2,NULL);
  INSERT INTO private.tc2_grant_pool VALUES('${A}',1,99);
- INSERT INTO private.tc2_haste_instance(actor,cast_id) VALUES('${A}','${cast}');`);
+ INSERT INTO private.tc2_haste_instance(actor,cast_id,expires_after_epoch) VALUES('${A}','${cast}',${i===0?1:"NULL"});`);
  const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
  const extra=(source,epoch,req=randomUUID())=>actor.who.rpc("tc2_signed_extra_attack_v1",{p_actor:A,p_target:B,p_item:I,p_epoch:epoch,p_request:req,p_source:source});
  const strike=(epoch,req=randomUUID())=>actor.who.rpc("tc2_signed_weapon_receipt_v1",{p_actor:A,p_target:B,p_item:I,p_epoch:epoch,p_request:req});
@@ -614,9 +614,32 @@ for(const [i,reason] of ["expired","dispelled","concentration-lost","dismissed",
  ok(await life("start"));
  const key=randomUUID(),receipt=ok(await extra("haste",1,key));
  assert.equal(end(randomUUID()),"f");assert.equal(effect().ended_epoch,null);
- if(i%2===0){assert.equal(end(),"t");await reject(1);}
+ if(i!==0&&i%2===0){assert.equal(end(),"t");await reject(1);}
+ if(i===0){
+  ok(await life("pause",1));assert.equal(effect().ended_epoch,null);
+  ok(await life("resume",1));assert.equal(effect().ended_epoch,null);
+ }
  ok(await finish(actor,A,1));
- if(i%2===1)assert.equal(end(),"t");
+ const moveB=(epoch,q)=>ally.who.rpc("tc2_clock_move_research_v1",{p_actor:B,p_epoch:epoch,p_path:[{q,r:0}],p_request:randomUUID()});
+ const react=(epoch,window,req=randomUUID())=>actor.who.rpc("tc2_signed_reaction_receipt_v1",{p_window:window,p_item:I,p_epoch:epoch,p_request:req});
+ if(i===1){
+  // A pending window is valid when created, then the reactor loses Haste.
+  const opened=ok(await moveB(2,2));assert.ok(opened.reactionRequired);
+  assert.equal(end(),"t");
+  const req=randomUUID();
+  fail(await react(2,opened.reactionWindowId,req),/haste lethargy/);
+  assert.equal(db(`SELECT count(*) FROM private.p13_guarded_commands WHERE request_id='${req}'`),"0");
+  assert.equal(db(`SELECT status FROM public.encounter_reaction_windows WHERE id='${opened.reactionWindowId}'`),"pending");
+  ok(await actor.who.rpc("tc2_clock_pass_research_v1",{p_window:opened.reactionWindowId,p_epoch:2,p_request:randomUUID()}));
+  if(db(`SELECT q FROM public.encounter_participants WHERE id='${B}'`)==="1")assert.equal(ok(await moveB(2,2)).reactionRequired,false);
+ }else{
+  if(i%2===1)assert.equal(end(),"t");
+  assert.equal(ok(await moveB(2,2)).reactionRequired,false);
+  assert.equal(db(`SELECT count(*) FROM public.encounter_reaction_windows WHERE encounter_id='${E}'`),"0");
+ }
+ assert.equal(ok(await moveB(2,1)).reactionRequired,false);
+ assert.equal(db(`SELECT reaction_available FROM public.encounter_participants WHERE id='${A}'`),"t");
+ if(i===0)assert.equal(effect().ended_epoch,1);
  const ended=effect();assert.equal(ended.ended_reason,reason);
  assert.equal(end(),"f");assert.deepEqual(effect(),ended);
  assert.deepEqual(ok(await extra("haste",1,key)),receipt);
@@ -625,9 +648,15 @@ for(const [i,reason] of ["expired","dispelled","concentration-lost","dismissed",
  db(`UPDATE private.tc2_turn_research SET deadline=clock_timestamp()-interval '1 second' WHERE encounter_id='${E}'`);
  const transition=ok(await finish(gm,A,3,"timeout"));
  assert.equal(transition.missed,false);assert.equal(effect().recovered_epoch,3);
+ const reopened=ok(await moveB(4,2));assert.ok(reopened.reactionRequired);
+ const reactKey=randomUUID(),reaction=ok(await react(4,reopened.reactionWindowId,reactKey));
+ assert.equal(reaction.reactionSpent,true);assert.deepEqual(ok(await react(4,reopened.reactionWindowId,reactKey)),reaction);
+ if(db(`SELECT q FROM public.encounter_participants WHERE id='${B}'`)==="1")assert.equal(ok(await moveB(4,2)).reactionRequired,false);
+ assert.equal(ok(await moveB(4,1)).reactionRequired,false);
  ok(await finish(ally,B,4));ok(await strike(5));ok(await strike(5));ok(await extra("surge",5));
  fail(await extra("haste",5),/haste inactive/);
  assert.equal(end(),"f");assert.equal(effect().recovered_epoch,3);
  ok(await life("finish",5));
+ console.log("PASS TC2 haste duration",reason,"suppressed and recovered reactions, pending pass,");
  console.log("PASS TC2 haste termination",reason,"identity, replay, lethargy, exempt timeout and recovery");
 }
