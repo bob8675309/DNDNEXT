@@ -827,3 +827,86 @@ for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1
  ok(await finish(actor,A,1));ok(await lifecycle("finish",2));
  console.log("PASS TC2 damage concentration",kind,"mitigated receipt, clock hold, replay and atomic damage/check linkage");
 }
+
+// Opportunity damage binds to the mover’s cast before any defeat handoff.
+for(const [i,kind,_illustrativeDamage,die] of [[0,"immune",0,4],[1,"resistant",1,17],[2,"temporary",2,4],[3,"lethal",0,4]]){
+ const [E,A,B,C,X,Y,Z,I,cast]=Array.from({length:9},(_,n)=>id(875000+i*10+n));
+ db(`DO $fixed$
+ DECLARE src text:=pg_get_functiondef('private.encounter_resolve_attack_roll_v1(uuid,uuid,boolean)'::regprocedure);
+ k text:='v_roll1:=floor(random()*20)::integer+1;';
+ BEGIN IF position(k IN src)=0 THEN RAISE EXCEPTION 'weapon roll drift'; END IF;
+ EXECUTE replace(src,k,'IF p_attacker_id=''${A}''::uuid THEN v_roll1:=20; ELSE '||k||' END IF;'); END $fixed$;
+ INSERT INTO public.characters(id,name,kind) VALUES('${X}','Damage actor','npc'),('${Y}','Concentrating target','npc'),('${Z}','Haste recipient','npc');
+ INSERT INTO public.character_sheets(character_id,sheet) VALUES('${X}','{"meta":{"classKey":"fighter"},"proficiencyBonus":2}');
+ INSERT INTO public.inventory_items(id,item_id,item_name,item_type,owner_type,owner_id,is_equipped,card_payload,equip_slot)
+ VALUES('${I}','test-blade','Fixture Blade','Melee Weapon','npc','${X}',true,'{}','weapon_1');
+ INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,armor_class,temp_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${X}','Damage actor',100,100,10,0,false,'${actor.uid}',10,0,0,'players'),
+ ('${B}','${E}','${Y}','Concentrating target',${kind==="lethal"?1:100},100,10,${kind==="temporary"?100:0},false,'${ally.uid}',20,1,0,'enemy'),
+ ('${C}','${E}','${Z}','Haste recipient',100,100,10,0,false,'${ally.uid}',5,0,1,'enemy');
+ INSERT INTO private.tc2_enrolled VALUES('${C}',1);
+ INSERT INTO private.tc2_grant_pool VALUES('${C}',0,99);
+ INSERT INTO private.tc2_haste_instance(actor,cast_id,concentration_caster) VALUES('${C}','${cast}','${B}');
+ INSERT INTO private.tc2_damage_check_config VALUES('${B}',0,${die},17);`);
+ if(kind!=="temporary"&&kind!=="lethal")db(`UPDATE public.encounter_participants SET ${{immune:"damage_immunities",resistant:"damage_resistances",vulnerable:"damage_vulnerabilities"}[kind]}=ARRAY['slashing'] WHERE id='${B}'`);
+ const lifecycle=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+ const req=randomUUID();let window;
+ const attack=()=>actor.who.rpc("tc2_signed_reaction_receipt_v1",{p_window:window,p_item:I,p_epoch:1,p_request:req});
+ const clock=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+ const links=()=>db(`SELECT count(*) FROM private.tc2_damage_check_link WHERE request='${req}'`);
+ ok(await lifecycle("start"));
+ const opened=ok(await ally.who.rpc("tc2_clock_move_research_v1",{p_actor:B,p_epoch:1,p_path:[{q:2,r:0}],p_request:randomUUID()}));
+ assert.equal(opened.reactionRequired,true);window=opened.reactionWindowId;
+ const held=clock().held_remaining_ms;assert.ok(held>0);
+ if(i===2){
+  const prior=clock();
+  db(`CREATE FUNCTION private.tc2_fail_damage_event() RETURNS trigger LANGUAGE plpgsql AS $fault$
+  BEGIN RAISE EXCEPTION 'TC2 check event rollback'; END $fault$;
+  CREATE TRIGGER tc2_fail_damage_event AFTER INSERT ON private.tc2_damage_check_link FOR EACH ROW EXECUTE FUNCTION private.tc2_fail_damage_event();`);
+  try{fail(await attack(),/check event rollback/);assert.equal(links(),"0");
+   assert.equal(db(`SELECT temp_hp FROM public.encounter_participants WHERE id='${B}'`),"100");assert.deepEqual(clock(),prior);
+  }finally{db("DROP TRIGGER tc2_fail_damage_event ON private.tc2_damage_check_link; DROP FUNCTION private.tc2_fail_damage_event()")}
+ }
+ const pair=await Promise.all([attack(),attack()]),receipt=ok(pair[0]);assert.deepEqual(ok(pair[1]),receipt);
+ const result=receipt.attack, d=result.damage;
+ assert.equal(receipt.reactionSpent,true);
+ assert.ok(result.critical&&result.rawDamage>0);
+ const damage=kind==="immune"?0:kind==="resistant"?Math.floor(result.rawDamage/2):kind==="vulnerable"?2*result.rawDamage:result.rawDamage;
+ assert.equal(d.damage,damage);
+ assert.equal(clock().acted,false);
+ if(kind==="lethal"){
+  assert.equal(d.defeated,true);assert.equal(d.targetHp,0);assert.equal(links(),"0");
+  assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"f");
+  assert.equal(db(`SELECT ended_epoch FROM private.tc2_haste_instance WHERE actor='${C}'`),"1");
+  assert.equal(clock().epoch,2);assert.equal(clock().deadline,null);
+  assert.deepEqual(ok(await attack()),receipt);
+  assert.equal(db(`SELECT private.tc2_defeat_tick('${E}',2)`),"f");
+  await new Promise(resolve=>setTimeout(resolve,3100));
+  assert.equal(db(`SELECT private.tc2_defeat_tick('${E}',2)`),"t");
+  assert.equal(db(`SELECT active_participant_id FROM public.encounters WHERE id='${E}'`),A);
+  assert.equal(db(`SELECT private.tc2_defeat_tick('${E}',2)`),"f");
+  ok(await lifecycle("finish",2));
+  console.log("PASS TC2 reaction concentration lethal termination before epoch advance, three-second delay and no save");
+  continue;
+ }
+ assert.equal(links(),damage?"1":"0");
+ if(damage){
+  assert.equal(clock().deadline,null);assert.equal(clock().held_remaining_ms,held);
+  assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"t");
+  fail(await finish(ally,B,1),/^TC2 clock held$/);
+  const event=db(`SELECT event FROM private.tc2_damage_check_link WHERE request='${req}'`);
+  assert.equal(db(`SELECT damage FROM private.tc2_save_event WHERE id='${event}'`),String(damage));
+  fail(await actor.who.rpc("tc2_signed_save_event_v1",{p_event:event}),/controller required/);
+  const responses=await Promise.all([ally.who.rpc("tc2_signed_save_event_v1",{p_event:event}),ally.who.rpc("tc2_signed_save_event_v1",{p_event:event})]);
+  const saved=ok(responses[0]);assert.deepEqual(ok(responses[1]),saved);assert.equal(saved.dc,Math.min(30,Math.max(10,Math.floor(damage/2))));assert.equal(saved.success,die>=saved.dc);
+  assert.ok(clock().deadline);assert.equal(clock().held_remaining_ms,null);
+  assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),die>=saved.dc?"t":"f");
+ }else{assert.ok(clock().deadline);assert.equal(db(`SELECT private.tc2_haste_active('${C}')`),"t")}
+ assert.equal(d.targetHp,kind==="temporary"?100:100-damage);
+ if(kind==="temporary")assert.equal(d.targetTempHp,100-damage);
+ assert.deepEqual(ok(await attack()),receipt);assert.equal(links(),damage?"1":"0");
+ ok(await finish(ally,B,1));ok(await lifecycle("finish",2));
+ console.log("PASS TC2 reaction concentration",kind,"mitigated receipt, clock hold, replay and atomic damage/check linkage");
+}

@@ -1,3 +1,9 @@
+## 2026-12-27 — Opportunity damage concentration and lethal handoff
+
+Parent `47e91d08e8f6ba1b59111f19ef2bc063e60235b9` passed four workflows including [signed damage checks](https://github.com/bob8675309/DNDNEXT/actions/runs/52220053335). Bind nested source damage receipt after signed reaction validation and before defeat epoch changes. Test immunity, resistance, temporary HP and lethal hit. Preserve the same held time through pending reaction and concentration, exact replay, late insertion rollback, and defeat termination without a save before the three-second successor worker. Node syntax passed. Verify four reaction markers and teardown.
+
+The signed v9 bridge restricts Cure Wounds and v13 bonus wrapper restricts Healing Word; damaging spell enrollment needs separate source validation. No automatic abandonment handling, real concentration persistence, spell damage issuance or live changes.
+
 ## 2026-12-27 — Damage-backed concentration checks
 
 Parent `b81d8fd67ff6d4c7efacf8183ea7b29a51c2970a` passed four workflows including [signed saves](https://github.com/bob8675309/DNDNEXT/actions/runs/52217824621). Opt-in private event config binds original signed ordinary/granted weapon receipt to exact cast and defender. Use post-mitigation damage before temporary HP. Zero damage creates no event. Hold clock and End Turn until signed caster resolution, resume saved time afterwards. Test immunity, resistance, temporary HP and vulnerability including concurrent attack/save replay and late event insertion rollback. Run 52219116754 on b41931249fb108f9ae08784b6ceaf4ac3253fc5a exposed fixture raw damage expectation of 2 versus actual 5. Derive mitigation and DC from raw damage, use sufficient temp HP. Run 52219626396 on da33d9f2649e76667625777c68a9465e002a7cba passed immunity then confirmed the earlier clock guard rejects End Turn while held. Assert linked pending state separately. Check four damage markers and teardown.

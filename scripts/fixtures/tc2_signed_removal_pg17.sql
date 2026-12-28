@@ -811,3 +811,26 @@ BEGIN
  IF cardinality(string_to_array(src,save))<>2 THEN RAISE EXCEPTION 'save resolution drift'; END IF;
  EXECUTE replace(src,save,save||' IF EXISTS(SELECT FROM private.tc2_damage_check_link WHERE event=p_event) THEN PERFORM private.tc2_clock_reconcile_research(e); END IF;');
 END $bind$;
+
+-- The signed opportunity receipt has a nested original damage result.
+-- Bind it before the defeat handoff changes the active epoch.
+CREATE FUNCTION private.tc2_reaction_damage_check(e uuid,t bigint,m uuid,r uuid,v jsonb) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE d jsonb:=v#>'{attack,damage}';
+BEGIN
+ IF NOT EXISTS(SELECT FROM private.tc2_damage_check_config WHERE caster=m) THEN RETURN; END IF;
+ IF v->>'requestId' IS DISTINCT FROM r::text OR v#>>'{attack,moverId}' IS DISTINCT FROM m::text
+ OR d->>'targetId' IS DISTINCT FROM m::text OR jsonb_typeof(d->'damage') IS DISTINCT FROM 'number'
+ OR jsonb_typeof(d->'defeated') IS DISTINCT FROM 'boolean'
+ THEN RAISE EXCEPTION 'TC2 reaction damage receipt mismatch'; END IF;
+ PERFORM private.tc2_issue_damage_check(e,t,m,r,jsonb_build_object(
+ 'requestId',r,'targetId',m,'damage',d->'damage','hit',v#>'{attack,hit}','defeated',d->'defeated'));
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_reaction_damage_check(uuid,bigint,uuid,uuid,jsonb) FROM PUBLIC,anon,authenticated;
+DO $reactcheck$
+DECLARE src text:=pg_get_functiondef('public.tc2_signed_reaction_receipt_v1(uuid,uuid,bigint,uuid)'::regprocedure);
+ anchor text:='IF (SELECT is_defeated FROM public.encounter_participants WHERE id=m)';
+BEGIN
+ IF cardinality(string_to_array(src,anchor))<>2 THEN RAISE EXCEPTION 'reaction concentration anchor drift'; END IF;
+ EXECUTE replace(src,anchor,'PERFORM private.tc2_reaction_damage_check(e,p_epoch,m,p_request,v_result); '||anchor);
+END $reactcheck$;
