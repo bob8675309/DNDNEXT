@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `58885a23f18e83960380478b84cc29daab7d296f` |
+| Exact source commit represented by this archive snapshot | `9bd548648f14886f5908db194ccfc4015a594889` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Compose signed Mind Sliver damage and single-use saving throw penalty with concentration |
+| Last source commit title | Research: join signed Burning Hands area receipts to independent concentration checks |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
