@@ -2025,12 +2025,12 @@ for(const [i,duration] of [[0,90],[1,null],[2,90],[3,90]]){
  INSERT INTO private.tc2_recovery(participant,baseline,successes) VALUES('${C}','death-saves',2);
  INSERT INTO private.tc2_death_scope VALUES('${E}','${C}',10);`);
  if(i===2)db(`UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${C}';
- INSERT INTO private.tc2_recovery(participant,baseline,failures,outcome) VALUES('${C}','death-saves',3,'dead');
+ INSERT INTO private.tc2_recovery(participant,baseline,failures,outcome) VALUES('${C}','death-saves',0,'dead');
  INSERT INTO private.tc2_death_scope VALUES('${E}','${C}',10);`);
  if(i===3){
   // Trusted scratch-only defeat hold, not an asserted lethal OA scenario.
   db(`UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${A}';
-  UPDATE private.tc2_recovery SET successes=3,outcome='stable' WHERE participant='${B}';
+  UPDATE private.tc2_recovery SET successes=0,outcome='stable' WHERE participant='${B}';
   INSERT INTO private.tc2_recovery(participant,baseline) VALUES('${A}','death-saves');
   INSERT INTO private.tc2_death_scope VALUES('${E}','${A}',8);
   SELECT private.tc2_defeat_hold('${E}','${A}','${randomUUID()}');`);
