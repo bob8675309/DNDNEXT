@@ -1689,3 +1689,98 @@ for(const [index,duration] of [[0,90],[1,null]]){
  ok(await finish(actor,A,1));ok(await life("finish",2));
  console.log("PASS TC2 generic mandatory ability",duration===null?"untimed":"timed","six abilities, typed concentration isolation, atomic source issue/replay, worker and signed resolution, hold and no strikes");
 }
+
+
+// Bounded asynchronous death saves: current downed actor owns the response,
+// not the outgoing turn. No ordinary CON modifiers or missed-turn strikes.
+for(const [i,face,successes,failures,outcome,duration,automatic] of [
+ [0,20,1,2,"recovered",90,false],
+ [1,1,0,1,"dead",null,true],
+ [2,10,2,0,"stable",90,true],
+ [3,8,0,0,"dying",90,false]
+]){
+ const E=id(883000+i*100),A=id(883001+i*100),B=id(883002+i*100),C=id(883003+i*100);
+ db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${A}','${E}','${id(810011)}','Outgoing',20,20,false,'${actor.uid}',20,0,0,'players'),
+ ('${B}','${E}','${id(810012)}','Dying',20,20,false,'${ally.uid}',15,1,0,'players'),
+ ('${C}','${E}','${id(810013)}','Successor',20,20,false,'${outsider.uid}',10,2,0,'players');`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?duration:null});
+ const list=(who)=>who.who.rpc("tc2_signed_pending_saves_v1",{p_actor:B});
+ const save=(who,event)=>who.who.rpc("tc2_signed_save_event_v1",{p_event:event});
+ const end=(who,a,epoch,req)=>who.who.rpc("tc2_finish_turn_research_v1",{p_actor:a,p_epoch:epoch,p_reason:"manual",p_request:req});
+ const active=()=>db(`SELECT active_participant_id FROM public.encounters WHERE id='${E}'`);
+ const clock=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+ const recover=()=>JSON.parse(db(`SELECT to_jsonb(r) FROM private.tc2_recovery r WHERE participant='${B}'`));
+ ok(await life("start"));
+ db(`UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${B}';
+ INSERT INTO private.tc2_recovery(participant,baseline,successes,failures) VALUES('${B}','death-saves',${successes},${failures});
+ INSERT INTO private.tc2_death_scope VALUES('${E}','${B}',${face});
+ INSERT INTO private.tc2_misses_research(participant_id,misses) VALUES('${B}',1);`);
+ // A second downed participant is deliberately outside this bounded scope.
+ if(i===0){
+  db(`UPDATE public.encounter_participants SET current_hp=0,is_defeated=true WHERE id='${C}'`);
+  fail(await end(actor,A,1,randomUUID()),/asynchronous death scope unsupported/);
+  assert.equal(active(),A);assert.equal(clock().epoch,1);
+  db(`UPDATE public.encounter_participants SET current_hp=20,is_defeated=false WHERE id='${C}'`);
+ }
+ const req=randomUUID(),first=ok(await end(actor,A,1,req));
+ assert.deepEqual(ok(await end(actor,A,1,req)),first);
+ assert.equal(active(),B);assert.equal(clock().epoch,2);assert.equal(clock().deadline,null);
+ assert.equal(clock().held_remaining_ms,duration===null?null:duration*1000);
+ assert.equal(db(`SELECT NOT action_available AND NOT bonus_action_available AND NOT reaction_available FROM public.encounter_participants WHERE id='${B}'`),"t");
+ const ev=ok(await list(ally)).pending[0];assert.equal(ev.kind,"death");assert.equal(ev.ability,null);
+ assert.equal(ev.armedAt,null);assert.equal(ev.dueAt,null);
+ fail(await list(outsider),/controller required/);fail(await save(outsider,ev.eventId),/controller required/);
+ fail(await end(ally,B,2,randomUUID()),/mandatory save pending/);
+ fail(await life("finish",2),/mandatory save pending/);
+ fail(await gm.who.rpc("tc2_recovery_policy_v1",{p_actor:B,p_revision:0,p_choice:"defeated",p_reason:"Pending save review"}),/death response pending/);
+ assert.equal(db(`SELECT NOT has_function_privilege('authenticated','private.tc2_death_source_end(uuid,uuid)','EXECUTE') AND NOT has_function_privilege('service_role','private.tc2_death_source_end(uuid,uuid)','EXECUTE')`),"t");
+ const before=recover();
+ ok(await life("pause",2));fail(await save(ally,ev.eventId),/stale save event/);ok(await life("resume",2));
+ assert.deepEqual(recover(),before);
+ let result;
+ if(automatic){
+  const c=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_unarmed_save_candidates(32) c WHERE event_id='${ev.eventId}'`));
+  assert.equal(JSON.parse(db(`SELECT private.tc2_arm_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.issued_at}')`)).status,"armed");
+  assert.throws(()=>db(`SELECT private.tc2_due_save_tick('${ev.eventId}')`),/response not due/);
+  db(`UPDATE private.tc2_save_deadline SET due_at=clock_timestamp()-interval '1 millisecond' WHERE event='${ev.eventId}'`);
+  const d=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_due_save_candidates(32) c WHERE event_id='${ev.eventId}'`));
+  // Inject failure into successor receipt: no save/advance may leak.
+  if(i===1){
+   const advance=db(`SELECT advance_request FROM private.tc2_death_continuation WHERE event='${ev.eventId}'`);
+   db(`CREATE FUNCTION private.tc2_death_fault() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN RAISE EXCEPTION 'death continuation rollback'; END $f$;
+   CREATE TRIGGER tc2_death_fault BEFORE UPDATE ON public.encounter_command_requests FOR EACH ROW
+   WHEN (NEW.request_id='${advance}') EXECUTE FUNCTION private.tc2_death_fault();`);
+   try{
+    assert.equal(JSON.parse(db(`SELECT private.tc2_dispatch_due_save('${d.event_id}','${d.encounter_id}',${d.turn_epoch},'${d.due_at}')`)).status,"retry");
+    assert.deepEqual(recover(),before);assert.equal(active(),B);assert.equal(clock().epoch,2);
+   }finally{db("DROP TRIGGER tc2_death_fault ON public.encounter_command_requests; DROP FUNCTION private.tc2_death_fault()")}
+   db(`UPDATE private.tc2_save_retry SET retry_after=clock_timestamp()-interval '1 millisecond' WHERE event='${ev.eventId}'`);
+  }
+  assert.equal(JSON.parse(db(`SELECT private.tc2_dispatch_due_save('${d.event_id}','${d.encounter_id}',${d.turn_epoch},'${d.due_at}')`)).status,"resolved");
+  result=ok(await save(ally,ev.eventId));
+ }else{
+  const pair=await Promise.all([save(ally,ev.eventId),save(ally,ev.eventId)]);
+  result=ok(pair[0]);assert.deepEqual(ok(pair[1]),result);
+ }
+ assert.equal(result.face,face);assert.equal(result.kind,"death");assert.equal(result.outcome,outcome);
+ assert.equal(active(),outcome==="recovered"?B:C);
+ assert.equal(clock().epoch,outcome==="recovered"?2:3);assert.equal(Boolean(clock().deadline),duration!==null);
+ assert.equal(clock().acted,false);
+ assert.equal(db(`SELECT count(*) FROM private.tc2_recovery_events WHERE participant='${B}'`),"1");
+ assert.equal(db(`SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='${E}' AND event_type='death_save'`),"1");
+ assert.equal(db(`SELECT misses FROM private.tc2_misses_research WHERE participant_id='${B}'`),"1");
+ assert.equal(db(`SELECT count(*) FROM public.encounter_command_requests q JOIN private.tc2_death_continuation c ON c.advance_request=q.request_id WHERE c.event='${ev.eventId}'`),outcome==="recovered"?"0":"1");
+ assert.equal(db(`SELECT continued FROM private.tc2_death_continuation WHERE event='${ev.eventId}'`),"t");
+ assert.deepEqual(ok(await save(ally,ev.eventId)),result);
+ assert.equal(db(`SELECT private.tc2_pending_save('${E}')`),"f");
+ if(outcome==="recovered"){
+  assert.equal(db(`SELECT current_hp=1 AND NOT is_defeated AND action_available AND bonus_action_available AND reaction_available FROM public.encounter_participants WHERE id='${B}'`),"t");
+  assert.equal(recover().failures,0);assert.equal(recover().successes,0);
+ }else if(outcome==="dying")assert.equal(recover().failures,1);
+ else assert.equal(recover().outcome,outcome);
+ ok(await life("finish",clock().epoch));
+ console.log("PASS TC2 asynchronous death",outcome,duration===null?"untimed":"timed",automatic?"worker":"manual","typed envelope, source initiative, no missed strike, replay");
+}

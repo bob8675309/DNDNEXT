@@ -666,15 +666,16 @@ REVOKE ALL ON FUNCTION private.tc2_modifier_core(uuid,text,uuid),private.tc2_mod
 ALTER TABLE private.tc2_haste_instance ADD COLUMN concentration_caster uuid REFERENCES public.encounter_participants(id);
 CREATE TABLE private.tc2_save_event(
  id uuid PRIMARY KEY, actor uuid NOT NULL REFERENCES public.encounter_participants(id),
- epoch bigint NOT NULL, ability text NOT NULL CHECK(ability IN ('str','dex','con','int','wis','cha')),
+ epoch bigint NOT NULL, ability text CHECK(ability IN ('str','dex','con','int','wis','cha')),
  dc integer CHECK(dc BETWEEN 1 AND 40),
  damage integer CHECK(damage>=0), cast_id uuid,
  bonus integer NOT NULL CHECK(bonus BETWEEN -100 AND 100),
  adv boolean NOT NULL DEFAULT false, disadv boolean NOT NULL DEFAULT false,
  die1 integer NOT NULL CHECK(die1 BETWEEN 1 AND 20), die2 integer NOT NULL CHECK(die2 BETWEEN 1 AND 20),
  result jsonb,
- CHECK((damage IS NULL AND dc IS NOT NULL AND cast_id IS NULL)
- OR (damage IS NOT NULL AND dc IS NULL AND cast_id IS NOT NULL AND ability='con'))
+ CHECK((ability IS NOT NULL AND damage IS NULL AND dc IS NOT NULL AND cast_id IS NULL)
+ OR (ability IS NOT NULL AND damage IS NOT NULL AND dc IS NULL AND cast_id IS NOT NULL AND ability='con')
+ OR (ability IS NULL AND damage IS NULL AND dc IS NULL AND cast_id IS NULL AND bonus=0 AND NOT adv AND NOT disadv))
 );
 REVOKE ALL ON private.tc2_save_event FROM PUBLIC,anon,authenticated;
 
@@ -763,7 +764,7 @@ CREATE TABLE private.tc2_mandatory_response(
  encounter_id uuid NOT NULL REFERENCES public.encounters(id),
  actor uuid NOT NULL REFERENCES public.encounter_participants(id),
  epoch bigint NOT NULL,
- kind text NOT NULL CHECK(kind IN ('concentration','ability')),
+ kind text NOT NULL CHECK(kind IN ('concentration','ability','death')),
  source_request uuid NOT NULL,
  cast_id uuid,
  FOREIGN KEY(event,actor,epoch) REFERENCES private.tc2_save_event(id,actor,epoch),
@@ -1543,3 +1544,180 @@ BEGIN
  RETURN ids;
 END $$;
 REVOKE ALL ON FUNCTION private.tc2_issue_ability_responses(uuid) FROM PUBLIC,anon,authenticated,service_role;
+
+
+-- Bounded asynchronous death-save continuation. Explicit private fixture
+-- enrollment, one downed participant, ordinary End Turn entry only.
+CREATE TABLE private.tc2_death_scope(
+ encounter_id uuid PRIMARY KEY REFERENCES public.encounters(id),
+ actor uuid NOT NULL UNIQUE REFERENCES public.encounter_participants(id),
+ face integer NOT NULL CHECK(face BETWEEN 1 AND 20));
+CREATE TABLE private.tc2_death_continuation(
+ event uuid PRIMARY KEY REFERENCES private.tc2_mandatory_response(event),
+ encounter_id uuid NOT NULL REFERENCES private.tc2_death_scope(encounter_id),
+ actor uuid NOT NULL, epoch bigint NOT NULL, revision integer NOT NULL,
+ advance_request uuid NOT NULL UNIQUE, continued boolean NOT NULL DEFAULT false,
+ UNIQUE(encounter_id,epoch));
+REVOKE ALL ON private.tc2_death_scope,private.tc2_death_continuation FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION private.tc2_death_eligible(e uuid,a uuid) RETURNS boolean
+LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
+ SELECT EXISTS(SELECT FROM private.tc2_death_scope sc JOIN private.tc2_recovery r ON r.participant=sc.actor
+ JOIN public.encounter_participants p ON p.id=sc.actor AND p.encounter_id=sc.encounter_id
+ WHERE sc.encounter_id=e AND sc.actor=a AND p.is_defeated AND p.current_hp=0 AND NOT p.tc2_removed
+ AND r.outcome IS NULL AND coalesce(r.decision,r.baseline)='death-saves')
+$$;
+CREATE FUNCTION private.tc2_validate_death_scope(e uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE a uuid;
+BEGIN
+ SELECT actor INTO STRICT a FROM private.tc2_death_scope WHERE encounter_id=e;
+ IF NOT EXISTS(SELECT FROM public.encounter_participants p JOIN private.tc2_recovery r ON r.participant=p.id
+  WHERE p.id=a AND p.encounter_id=e AND NOT p.tc2_removed
+  AND coalesce(r.decision,r.baseline) IN ('death-saves','defeated'))
+ OR EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND p.id<>a AND p.is_defeated AND NOT p.tc2_removed)
+ OR NOT EXISTS(SELECT FROM public.encounter_participants p WHERE p.encounter_id=e AND NOT p.is_defeated AND NOT p.tc2_removed)
+ OR EXISTS(SELECT FROM public.encounter_timed_effects WHERE participant_id=a)
+ OR EXISTS(SELECT FROM public.encounter_conditions WHERE participant_id=a)
+ OR EXISTS(SELECT FROM private.tc2_haste_instance WHERE actor=a AND recovered_epoch IS NULL)
+ OR EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=a AND takeover_pending)
+ THEN RAISE EXCEPTION 'TC2 asynchronous death scope unsupported'; END IF;
+END $$;
+
+-- Reuse the original ordered roster and duration expiry. Outside this
+-- explicit scope the existing synchronous recovery scan is unchanged.
+DO $death_roster$
+DECLARE src text:=pg_get_functiondef('private.tc2_roster_end_v1(uuid,uuid)'::regprocedure);
+ scan text:='PERFORM private.tc2_scan_saves(v_e.id,v_p.id);';
+ roster text:='p.encounter_id=v_e.id and not p.is_defeated and not p.tc2_removed';
+ gate text:='if v_role<>''service_role'' and not public.encounter_can_control_participant_v1(v_p.id) then raise exception ''Not authorized''; end if;';
+BEGIN
+ IF cardinality(string_to_array(src,scan))<>2 OR cardinality(string_to_array(src,roster))<>3
+ OR cardinality(string_to_array(src,gate))<>2 THEN RAISE EXCEPTION 'TC2 death roster source drift'; END IF;
+ src:=replace(src,scan,'IF EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=v_e.id) THEN PERFORM private.tc2_validate_death_scope(v_e.id); ELSE '||scan||' END IF;');
+ src:=replace(src,roster,'p.encounter_id=v_e.id and not p.tc2_removed and (not p.is_defeated or (EXISTS(SELECT FROM private.tc2_death_scope WHERE encounter_id=v_e.id) and (p.id=v_p.id or private.tc2_death_eligible(v_e.id,p.id))))');
+ EXECUTE src;
+ -- Worker source copy can run only for a matching, unresolved continuation
+ -- whose save result was already committed within this same transaction.
+ src:=replace(src,'FUNCTION private.tc2_roster_end_v1(','FUNCTION private.tc2_death_source_end(');
+ EXECUTE replace(src,gate,'IF NOT EXISTS(SELECT FROM private.tc2_death_continuation c JOIN private.tc2_save_event s ON s.id=c.event JOIN private.tc2_turn_research t ON t.encounter_id=c.encounter_id AND t.epoch=c.epoch WHERE c.advance_request=p_request_id AND c.encounter_id=v_e.id AND c.actor=v_p.id AND NOT c.continued AND s.result->>''outcome'' IN (''dying'',''stable'',''dead'')) THEN RAISE EXCEPTION ''TC2 death continuation required''; END IF;');
+END $death_roster$;
+REVOKE ALL ON FUNCTION private.tc2_death_source_end(uuid,uuid) FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION private.tc2_stage_death(e uuid,a uuid,n bigint,r uuid) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE ev uuid; d integer; rev integer;
+BEGIN
+ IF NOT private.tc2_death_eligible(e,a) THEN RETURN; END IF;
+ PERFORM private.tc2_validate_death_scope(e);
+ IF private.tc2_pending_save(e) OR NOT EXISTS(SELECT FROM public.encounters q JOIN private.tc2_turn_research t ON t.encounter_id=q.id
+  WHERE q.id=e AND q.active_participant_id=a AND q.status='active' AND t.epoch=n)
+ THEN RAISE EXCEPTION 'TC2 death stage unavailable'; END IF;
+ SELECT sc.face,x.revision INTO STRICT d,rev FROM private.tc2_death_scope sc JOIN private.tc2_recovery x ON x.participant=sc.actor
+ WHERE sc.encounter_id=e AND sc.actor=a;
+ ev:=gen_random_uuid();
+ INSERT INTO private.tc2_save_event(id,actor,epoch,bonus,die1,die2) VALUES(ev,a,n,0,d,d);
+ INSERT INTO private.tc2_mandatory_response(event,encounter_id,actor,epoch,kind,source_request) VALUES(ev,e,a,n,'death',r);
+ INSERT INTO private.tc2_death_continuation(event,encounter_id,actor,epoch,revision,advance_request)
+ VALUES(ev,e,a,n,rev,gen_random_uuid());
+ UPDATE public.encounter_participants SET action_available=false,bonus_action_available=false,reaction_available=false WHERE id=a;
+ UPDATE private.tc2_turn_research SET deadline=NULL,held_remaining_ms=duration_seconds::bigint*1000 WHERE encounter_id=e;
+ PERFORM private.tc2_clock_reconcile_research(e);
+END $$;
+
+CREATE FUNCTION private.tc2_apply_death(p_event uuid,e uuid) RETURNS jsonb
+LANGUAGE plpgsql SET search_path=pg_catalog,public,private AS $$
+DECLARE c private.tc2_death_continuation%rowtype; r private.tc2_recovery%rowtype;
+ ev private.tc2_save_event%rowtype; enc public.encounters%rowtype; d integer; v_outcome text:='dying';
+BEGIN
+ SELECT * INTO STRICT c FROM private.tc2_death_continuation WHERE event=p_event AND encounter_id=e AND NOT continued FOR UPDATE;
+ SELECT * INTO STRICT ev FROM private.tc2_save_event WHERE id=p_event;
+ SELECT * INTO STRICT enc FROM public.encounters WHERE id=e;
+ PERFORM private.tc2_validate_death_scope(e);
+ IF NOT private.tc2_death_eligible(e,c.actor) OR enc.active_participant_id IS DISTINCT FROM c.actor OR enc.status<>'active'
+ OR NOT EXISTS(SELECT FROM private.tc2_turn_research WHERE encounter_id=e AND epoch=c.epoch)
+ THEN RAISE EXCEPTION 'TC2 death response stale'; END IF;
+ SELECT * INTO STRICT r FROM private.tc2_recovery WHERE participant=c.actor FOR UPDATE;
+ IF r.revision<>c.revision THEN RAISE EXCEPTION 'TC2 death policy changed'; END IF;
+ d:=ev.die1;
+ IF d=20 THEN
+  PERFORM public.encounter_apply_healing_internal_v1(c.actor,1);
+  UPDATE public.encounter_participants SET is_defeated=false,action_available=true,bonus_action_available=true,reaction_available=true
+  WHERE id=c.actor AND current_hp=1;
+  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 healing not confirmed'; END IF;
+  v_outcome:='recovered';
+ ELSIF d>=10 THEN r.successes:=r.successes+1;
+ ELSE r.failures:=r.failures+CASE WHEN d=1 THEN 2 ELSE 1 END; END IF;
+ IF d<>20 THEN
+  IF r.successes>=3 THEN v_outcome:='stable'; ELSIF r.failures>=3 THEN v_outcome:='dead'; END IF;
+ END IF;
+ UPDATE private.tc2_recovery SET successes=CASE WHEN v_outcome='dying' THEN r.successes ELSE 0 END,
+  failures=CASE WHEN v_outcome='dying' THEN r.failures ELSE 0 END,
+  outcome=CASE WHEN v_outcome IN ('stable','dead') THEN v_outcome END WHERE participant=c.actor;
+ INSERT INTO private.tc2_recovery_events VALUES(c.actor,c.epoch,d,v_outcome);
+ INSERT INTO public.encounter_combat_log(encounter_id,round,turn_index,actor_participant_id,event_type,summary,detail)
+ VALUES(e,enc.round,enc.turn_index,c.actor,'death_save','Death save resolved',
+ jsonb_build_object('requestId',p_event,'face',d,'outcome',v_outcome));
+ RETURN jsonb_build_object('requestId',p_event,'kind','death','face',d,'outcome',v_outcome,
+ 'successes',CASE WHEN v_outcome='dying' THEN r.successes ELSE 0 END,'failures',CASE WHEN v_outcome='dying' THEN r.failures ELSE 0 END);
+END $$;
+
+CREATE FUNCTION private.tc2_continue_death(p_event uuid,e uuid,v jsonb) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog,public,private AS $$
+DECLARE c private.tc2_death_continuation%rowtype; t private.tc2_turn_research%rowtype; actual jsonb; nxt uuid;
+BEGIN
+ SELECT * INTO STRICT c FROM private.tc2_death_continuation WHERE event=p_event AND encounter_id=e AND NOT continued FOR UPDATE;
+ IF v->>'outcome'<>'recovered' THEN
+  SELECT * INTO STRICT t FROM private.tc2_turn_research WHERE encounter_id=e AND epoch=c.epoch FOR UPDATE;
+  IF EXISTS(SELECT FROM public.encounter_command_requests WHERE request_id=c.advance_request)
+  OR EXISTS(SELECT FROM private.p13_guarded_commands WHERE request_id=c.advance_request)
+  THEN RAISE EXCEPTION 'TC2 death continuation request conflict'; END IF;
+  actual:=private.tc2_death_source_end(c.actor,c.advance_request);
+  nxt:=(actual->>'nextParticipantId')::uuid;
+  IF nxt IS NULL OR nxt=c.actor OR NOT EXISTS(SELECT FROM public.encounter_participants WHERE id=nxt AND encounter_id=e AND NOT is_defeated AND NOT tc2_removed)
+  THEN RAISE EXCEPTION 'TC2 death continuation missing successor'; END IF;
+  PERFORM private.tc2_expire_haste(e,c.epoch);
+  UPDATE private.tc2_turn_research SET epoch=t.epoch+1,acted=false,held_remaining_ms=NULL,
+    deadline=CASE WHEN t.duration_seconds IS NULL OR EXISTS(SELECT FROM private.tc2_misses_research WHERE participant_id=nxt AND takeover_pending) THEN NULL
+    ELSE clock_timestamp()+make_interval(secs=>t.duration_seconds) END WHERE encounter_id=e;
+ END IF;
+ UPDATE private.tc2_death_continuation SET continued=true WHERE event=p_event;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_death_eligible(uuid,uuid),private.tc2_validate_death_scope(uuid),
+ private.tc2_stage_death(uuid,uuid,bigint,uuid),private.tc2_apply_death(uuid,uuid),private.tc2_continue_death(uuid,uuid,jsonb)
+ FROM PUBLIC,anon,authenticated,service_role;
+
+-- Patch only the signed research wrapper and common private resolver.
+DO $death_bind$
+DECLARE src text; k text;
+BEGIN
+ src:=pg_get_functiondef('public.tc2_finish_turn_research_v1(uuid,bigint,text,uuid)'::regprocedure);
+ k:='-- Safe narrow response:';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 death finish drift'; END IF;
+ EXECUTE replace(src,k,'PERFORM private.tc2_stage_death(e.id,next_id,t.epoch+1,p_request); '||k);
+ src:=pg_get_functiondef('private.tc2_resolve_response(uuid,uuid,boolean)'::regprocedure);
+ k:='OR (m.kind=''ability'' AND ev.damage IS NULL AND ev.dc IS NOT NULL)))';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 death envelope drift'; END IF;
+ src:=replace(src,k,'OR (m.kind=''ability'' AND ev.damage IS NULL AND ev.dc IS NOT NULL) OR (m.kind=''death'' AND ev.ability IS NULL AND EXISTS(SELECT FROM private.tc2_death_continuation c WHERE c.event=m.event AND c.encounter_id=e AND c.actor=a AND c.epoch=ev.epoch))))');
+ k:='IF ev.damage=0 THEN';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 death roll drift'; END IF;
+ src:=replace(src,k,'IF ev.ability IS NULL THEN v:=private.tc2_apply_death(p_event,e); ELSIF ev.damage=0 THEN');
+ k:='IF EXISTS(SELECT FROM private.tc2_mandatory_response WHERE event=p_event) THEN PERFORM private.tc2_clock_reconcile_research(e); END IF;';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 death reconcile drift'; END IF;
+ EXECUTE replace(src,k,'IF ev.ability IS NULL THEN PERFORM private.tc2_continue_death(p_event,e,v); END IF; '||k);
+ src:=pg_get_functiondef('public.tc2_recovery_policy_v1(uuid,integer,text,text)'::regprocedure);
+ k:='PERFORM private.tc2_bridge_clock_lock(e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 death policy drift'; END IF;
+ EXECUTE replace(src,k,k||' IF EXISTS(SELECT FROM private.tc2_death_continuation c WHERE c.encounter_id=e AND NOT c.continued) THEN RAISE EXCEPTION ''TC2 death response pending''; END IF;');
+END $death_bind$;
+NOTIFY pgrst,'reload schema';
+
+-- A paused death response is still the same active turn (not a deferred
+-- successor). Resume only with its exact, unresolved, enrolled envelope.
+DO $death_resume$
+DECLARE src text:=pg_get_functiondef('private.tc2_bridge_resume(uuid)'::regprocedure);
+ k text:='AND encounter_id=p_e AND NOT tc2_removed AND NOT is_defeated AND initiative IS NOT NULL';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 death resume drift'; END IF;
+ EXECUTE replace(src,k,'AND encounter_id=p_e AND NOT tc2_removed AND (NOT is_defeated OR (e.tc2_next_id IS NULL AND private.tc2_death_eligible(p_e,target) AND EXISTS(SELECT FROM private.tc2_death_continuation c JOIN private.tc2_turn_research t ON t.encounter_id=c.encounter_id AND t.epoch=c.epoch WHERE c.encounter_id=p_e AND c.actor=target AND NOT c.continued))) AND initiative IS NOT NULL');
+END $death_resume$;
