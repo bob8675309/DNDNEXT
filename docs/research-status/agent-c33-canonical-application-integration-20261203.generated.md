@@ -5,9 +5,9 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `efe1f83ff4e0d3ad3d982434dd1d9a3c078bed80` |
+| Exact source commit represented by this archive snapshot | `9ac1cac80d5bf9a53a961df3d62a1e9da4cece6c` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Preserve ordinary attack budgets through Haste and Surge ordering, failure and retry |
+| Last source commit title | Validate private Haste termination events, lethargy and signed turn recovery |
 | Files changed relative to main | 291 (235 non-docs; 56 docs) |
 | Last source commit | 4 files (2 non-docs; 2 authored docs) |
 
