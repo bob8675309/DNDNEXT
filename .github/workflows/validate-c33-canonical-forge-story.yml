@@ -1,0 +1,577 @@
+name: Validate canonical Forge private Story
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-c33-canonical-forge-story.yml'
+      - 'scripts/integration/c33-canonical/**'
+      - 'components/NewNpcModalV3*.js'
+      - 'components/C33NpcProfileHost.js'
+      - 'components/C33ReadOnlyClassView.js'
+      - 'components/NpcForge*.js'
+      - 'components/useNpcForge*.js'
+      - 'utils/c33ProfileCandidate.js'
+      - 'utils/c33ForgeAcknowledgement.mjs'
+      - 'utils/c33ProgressionReader.mjs'
+      - 'utils/characterCreation*.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  forge-story:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [original-j, canonical-next]
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      SOURCE_PIN: b05e5af6d4baecc423c787de4c6144019c7e69f7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Stage pinned UI only in disposable runner
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          git diff --exit-code HEAD -- components pages styles utils
+          while read -r before after path; do
+            if [[ "$before" == new ]]; then test ! -e "$path"; else test "$(git hash-object "$path")" = "$before"; fi
+            test "$(git hash-object "scripts/integration/c33-canonical/application/$path")" = "$after"
+            cp "scripts/integration/c33-canonical/application/$path" "$path"
+          done <<'PINS'
+          new bb9a849f1d6a4bdb7b06cedd90ca6f9a3d7820c3 components/C33CombinedPlayerProfileCandidate.js
+          new 94b1b71413321bdf4f0d9bc7677c165158045bb0 components/C33CombinedScopedNpc.jsx
+          new f2f45b2bbcf7efcbb46c266f86236c67528662fc components/C33CombinedScopedSheet.jsx
+          new 9016bdccfc68df78badf06135616641567235f88 components/C33InventoryProfileConsumer.jsx
+          new 25237d23bada1a7c0d15b757fa09b51579c2cbe3 components/C33MerchantStockControls.js
+          55ec1a1a409397b0e170e0ec18c0a01d5669353e 0beaa1ea02768a836e6698ec259a4e33ad74493d components/C33NpcProfileHost.js
+          new 75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 components/C33ReadOnlyClassView.js
+          338e23b5b3502416006b5f1879bc20087e22f571 b757003cfed1c7646e3d6c1bc32211a38545fa3d components/CharacterSheetPanel.js
+          new 66b1d755373aa9c37f61c46596d87d9fc17c90c0 components/GlobalNpcProfileOverlay.js
+          22e4d0810603bc0322904573cb5fe0c14bad1f88 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
+          647615f83d931e4878cd2fd6794d54bef5f83aa1 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
+          new c49bea9def0bd8c62ebdc1afaeccb582dcdd111a components/character/AdminCharacterPermissionsPanel.js
+          new ffaa8ca93fa0080958de938be8654d53a898c1db components/character/C33CombinedInteractionCandidate.jsx
+          new b7cd06a5bb245a65e108aed7cab6241f3ebb8192 components/character/C33InventoryClassMount.js
+          new 7873317ce18b7981a125552152f6bedc87a8c1cc components/character/C33SharedProfileHost.jsx
+          e5f68c0abb293089d6ad09d4e3e4035612eac598 ea3b5ecb041d26c2e4d8b416ae1e0273098b9204 pages/_app.js
+          02d52821d0f22aa82ad92263c5014712906ee385 62ae2d09b70b8fe493da92781d140f7b9866d1a5 pages/inventory.js
+          ba8d8fb997a561a634575e792d1cf93488ec561c f8f5d595ee0ac05eb3e4916488233cb636acca13 pages/npcs.js
+          new 5a605f6b38257d8dfe3e5d8d1ed043121b09ec28 styles/global-npc-profile.css
+          new 7e214ebcbc63fefc84c467bc89c55e0df3bbf096 utils/c33G2ProfileListingCandidate.js
+          new 45dd9a0d4377989675f5439029f8cae7e421b2c9 utils/c33InventorySharedProfileCandidate.js
+          new c9aebc51aa75119d54b6e92c231fcaa70b692619 utils/c33ManagerWrite.js
+          new 7cb58e3203c6f8c89ed117da48d862aa5cb7e64c utils/c33SharedProfileCandidate.js
+          new 3d809c47a9aaae18d0e7e5ec6500199a9266baac utils/npcProfileOverlay.js
+          new e234c13de0c40928e70f0048a899731449dc4e36 utils/useC33MerchantCommerce.js
+          f34b99f1d6eee66420d57bdcefdc6d3427092e25 a46640373f7041e525d645e024e8ad5fcc6ce763 utils/useWallet.js
+          PINS
+      - name: Set independent temporary locations
+        run: |
+          {
+            echo "FIXTURE=$RUNNER_TEMP/forge-story-sources"
+            echo "PROJECT=$RUNNER_TEMP/forge-story-services"
+            echo "C33_BROWSER_TOOL_ROOT=$RUNNER_TEMP/forge-story-browser"
+          } >> "$GITHUB_ENV"
+      - name: Check out exact disposable source closure
+        run: |
+          git fetch --no-tags --depth=1 origin "$SOURCE_PIN"
+          test "$(git rev-parse FETCH_HEAD)" = "$SOURCE_PIN"
+          mkdir "$FIXTURE"
+          git archive "$SOURCE_PIN" | tar -x -C "$FIXTURE"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$FIXTURE/node_modules"
+      - name: Configure disposable PG17
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          port=54322
+          if [[ "$SUITE" == canonical-next ]]; then port=55622; fi
+          echo "PGPORT=$port" >> "$GITHUB_ENV"
+          mkdir -p "$PROJECT/supabase"
+          cat > "$PROJECT/supabase/config.toml" <<TOML
+          project_id = "c33-forge-story-local"
+          [api]
+          port = 54321
+          [db]
+          port = $port
+          shadow_port = 55620
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start genuine local Supabase services
+        run: |
+          cd "$PROJECT"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.120.0 status -o env > auth.env
+      - name: Execute original signed creation and J164–J168
+        if: matrix.suite == 'original-j'
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_FORGE_REPLAY_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_FORGE_REPLAY_LOCAL_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_FORGE_REPLAY_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_ONLY
+          export DNDNEXT_FORGE_EQUIVALENCE_RECEIPT="$PROJECT/original-j-receipt.json"
+          cd "$FIXTURE"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/forge_creation_replay_local_auth_pg17.sql
+          node scripts/test_forge_immutable_creation_replay_local_auth.mjs | tee "$PROJECT/original-j.out"
+          node scripts/audits/verify_forge_signed_acceptance.mjs "$PROJECT/original-j.out" research-agent-artifact/FORGE_SEEDED_SCENARIOS.json
+          test -s "$DNDNEXT_FORGE_EQUIVALENCE_RECEIPT"
+          echo '::notice title=Original signed Forge::Original immutable creation and J164–J168 fulfilled the retained signed acceptance gate.'
+      - name: Install isolated browser tools and run Forge core regressions
+        if: matrix.suite == 'canonical-next'
+        run: |
+          set -euo pipefail
+          npm install --prefix "$C33_BROWSER_TOOL_ROOT" --no-audit --no-fund esbuild@0.25.12 playwright-core@1.56.1
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$C33_BROWSER_CHROME"
+          echo "C33_BROWSER_CHROME=$C33_BROWSER_CHROME" >> "$GITHUB_ENV"
+          export FORGE_BROWSER_TOOL_ROOT="$C33_BROWSER_TOOL_ROOT"
+          export FORGE_BROWSER_CHROME="$C33_BROWSER_CHROME"
+          node --loader ./scripts/node_relative_js_loader.mjs --test scripts/test_forge_ability_scores.mjs scripts/test_forge_class_progression.mjs scripts/test_character_creation.mjs scripts/test_npc_forge_character_creation.mjs scripts/validate_forge_review_draft_runtime.mjs scripts/validate_character_forge_nested_choices.mjs
+          node scripts/validate_forge_immutable_creation_replay.mjs
+          node --test scripts/browser/verify_forge_ability_scores_dom.mjs
+          DNDNEXT_FORGE_BROWSER_FIXTURE_ONLY=1 node scripts/browser/verify_forge_warlock_choice_dom.mjs
+          echo '::notice title=Forge core and J169::Node and Chromium Forge suites and original J169 Chromium successor passed.'
+      - name: Run canonical Next Forge with retained signed lifecycle
+        if: matrix.suite == 'canonical-next'
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_I1G_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I1H_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I2J_STORY_LIFECYCLE=DISPOSABLE_I1H_ONLY
+          export DNDNEXT_I2J_MOUNTED_LIFECYCLE=DISPOSABLE_I1H_BROWSER_ONLY
+          export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_MOUNTED_J168_RECEIPT="$PROJECT/story-j168-receipt.json"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_I1G_LOCAL_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          test "$(git hash-object scripts/integration/c33-canonical/forge-timeout-characterization.mjs)" = 75e44549982dfc20fd5675b39c967c76aae5f6df
+          node --test scripts/integration/c33-canonical/test-forge-acknowledgement.mjs
+          node --check scripts/integration/c33-canonical/forge-timeout-acknowledgement.mjs
+          node --check scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs
+          node scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs "$FIXTURE" "$GITHUB_WORKSPACE"
+          node --check "$FIXTURE/scripts/browser/verify_i2j_mounted_lifecycle.mjs"
+          node --check "$FIXTURE/scripts/integration/i2j/story_forge_lifecycle.mjs"
+          route=pages/__c33_canonical_forge.jsx
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3174 > "$PROJECT/next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$GITHUB_WORKSPACE/$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3174/__c33_canonical_forge
+          cd "$FIXTURE"
+          psql -X -v ON_ERROR_STOP=1 -v DNDNEXT_C33_PRIVACY_STAGE3_CREATOR=1 -f scripts/fixtures/forge_creation_replay_local_auth_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/c33_forge_privacy_original_policy_join_pg17.sql
+          psql -X -v ON_ERROR_STOP=1 -f canonical-read-side.sql
+          node scripts/test_c33_canonical_forge_signed.mjs | tee "$PROJECT/canonical-next.out"
+          node scripts/audits/verify_forge_tranche2.mjs combined "$PROJECT/canonical-next.out"
+          for marker in LIFE-{01..03} C33-FORGE-PROFILE C33-FORGE-REPLAY-{ABILITY,CLASS,SPELL,EQUIPMENT}; do
+            grep -q "^PASS $marker" "$PROJECT/canonical-next.out"
+          done
+          grep -q 'LIFE-01 through LIFE-04 passed' "$PROJECT/canonical-next.out"
+          for marker in CONTROL CHANGED-STORY FRESH-EDIT REVOKED BOUNDED; do
+            grep -q "^PASS C33-FORGE-ACK-$marker:" "$PROJECT/canonical-next.out"
+          done
+          echo '::notice title=Forge acknowledgement successor::Historical RED source retained. Exact signed timeout replay and genuine conflict recovery passed in disposable mounted subset.'
+          for marker in MOUNT-{01..05} STORY-J168-{01..03}; do
+            grep -q "$marker passed" "$PROJECT/canonical-next.out"
+          done
+          test -s "$DNDNEXT_MOUNTED_J168_RECEIPT"
+          echo '::notice title=Canonical Forge acceptance::I1C–I1H, LIFE-01–04, MOUNT-01–05, STORY-J168-01–04, Profile and four changed-intent rollbacks passed.'
+      - name: Verify progression reader authority on disposable GoTrue and PostgreSQL
+        if: matrix.suite == 'canonical-next'
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_I1G_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
+          cd "$GITHUB_WORKSPACE"
+          if ! node scripts/integration/c33-canonical/progression-reader-authority.mjs 2>&1 | tee "$PROJECT/progression-reader.out"; then
+            summary=$(tail -24 "$PROJECT/progression-reader.out" | tr '\n' ' ' | cut -c1-1800 | sed 's/%/%25/g')
+            echo "::error title=Canonical progression reader authority::$summary"
+            exit 1
+          fi
+          for marker in CURRENT-FIXTURE CLEANUP; do
+            line="$(grep "^PASS C33-PROGRESSION-READER-$marker " "$PROJECT/progression-reader.out")"
+            echo "::notice title=Canonical progression reader::$line"
+          done
+          line="$(grep '^BLOCKED C33-PROGRESSION-READER ' "$PROJECT/progression-reader.out")"
+          echo "::notice title=Canonical progression reader::$line"
+      - name: Upload signed source-equivalence receipt
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: forge-story-${{ matrix.suite }}
+          path: ${{ runner.temp }}/forge-story-services/*-receipt.json
+          if-no-files-found: error
+          retention-days: 3
+      - name: Verify disposable teardown
+        if: always() && env.PROJECT != ''
+        run: |
+          if [[ -f "$PROJECT/supabase/config.toml" ]]; then
+            (cd "$PROJECT" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-forge-story-local --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-forge-story-local --format '{{.Name}}')"
+          fi
+          rm -rf "$PROJECT" "$FIXTURE" "$C33_BROWSER_TOOL_ROOT"
+          test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_forge.jsx"
+          test ! -e "$PROJECT" && test ! -e "$FIXTURE"
+          echo '::notice title=Canonical Forge teardown::Temporary route, fixture source, test data, containers, and volumes removed.'
+
+      - name: Restore eight original paths and remove temporary modules
+        if: always()
+        run: |
+          set -euo pipefail
+          git restore --source=HEAD -- components/C33NpcProfileHost.js components/CharacterSheetPanel.js components/MerchantPanel.js components/PlayerCharacterProfilePanel.js pages/_app.js pages/inventory.js pages/npcs.js utils/useWallet.js
+          rm -f -- components/C33CombinedPlayerProfileCandidate.js components/C33CombinedScopedNpc.jsx components/C33CombinedScopedSheet.jsx components/C33InventoryProfileConsumer.jsx components/C33MerchantStockControls.js components/C33ReadOnlyClassView.js components/GlobalNpcProfileOverlay.js components/character/AdminCharacterPermissionsPanel.js components/character/C33CombinedInteractionCandidate.jsx components/character/C33InventoryClassMount.js components/character/C33SharedProfileHost.jsx styles/global-npc-profile.css utils/c33G2ProfileListingCandidate.js utils/c33InventorySharedProfileCandidate.js utils/c33ManagerWrite.js utils/c33SharedProfileCandidate.js utils/npcProfileOverlay.js utils/useC33MerchantCommerce.js
+          test -z "$(git status --porcelain -- components pages styles utils)"
+
+  progression-reader-source-complete:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '55624'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_PROGRESS_READER_FIXTURE: DISPOSABLE_SOURCE_COMPLETE_LOCAL_PG17_ONLY
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Stage pinned UI only in disposable runner
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          git diff --exit-code HEAD -- components pages styles utils
+          while read -r before after path; do
+            if [[ "$before" == new ]]; then test ! -e "$path"; else test "$(git hash-object "$path")" = "$before"; fi
+            test "$(git hash-object "scripts/integration/c33-canonical/application/$path")" = "$after"
+            cp "scripts/integration/c33-canonical/application/$path" "$path"
+          done <<'PINS'
+          new bb9a849f1d6a4bdb7b06cedd90ca6f9a3d7820c3 components/C33CombinedPlayerProfileCandidate.js
+          new 94b1b71413321bdf4f0d9bc7677c165158045bb0 components/C33CombinedScopedNpc.jsx
+          new f2f45b2bbcf7efcbb46c266f86236c67528662fc components/C33CombinedScopedSheet.jsx
+          new 9016bdccfc68df78badf06135616641567235f88 components/C33InventoryProfileConsumer.jsx
+          new 25237d23bada1a7c0d15b757fa09b51579c2cbe3 components/C33MerchantStockControls.js
+          55ec1a1a409397b0e170e0ec18c0a01d5669353e 0beaa1ea02768a836e6698ec259a4e33ad74493d components/C33NpcProfileHost.js
+          new 75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 components/C33ReadOnlyClassView.js
+          338e23b5b3502416006b5f1879bc20087e22f571 b757003cfed1c7646e3d6c1bc32211a38545fa3d components/CharacterSheetPanel.js
+          new 66b1d755373aa9c37f61c46596d87d9fc17c90c0 components/GlobalNpcProfileOverlay.js
+          22e4d0810603bc0322904573cb5fe0c14bad1f88 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
+          647615f83d931e4878cd2fd6794d54bef5f83aa1 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
+          new c49bea9def0bd8c62ebdc1afaeccb582dcdd111a components/character/AdminCharacterPermissionsPanel.js
+          new ffaa8ca93fa0080958de938be8654d53a898c1db components/character/C33CombinedInteractionCandidate.jsx
+          new b7cd06a5bb245a65e108aed7cab6241f3ebb8192 components/character/C33InventoryClassMount.js
+          new 7873317ce18b7981a125552152f6bedc87a8c1cc components/character/C33SharedProfileHost.jsx
+          e5f68c0abb293089d6ad09d4e3e4035612eac598 ea3b5ecb041d26c2e4d8b416ae1e0273098b9204 pages/_app.js
+          02d52821d0f22aa82ad92263c5014712906ee385 62ae2d09b70b8fe493da92781d140f7b9866d1a5 pages/inventory.js
+          ba8d8fb997a561a634575e792d1cf93488ec561c f8f5d595ee0ac05eb3e4916488233cb636acca13 pages/npcs.js
+          new 5a605f6b38257d8dfe3e5d8d1ed043121b09ec28 styles/global-npc-profile.css
+          new 7e214ebcbc63fefc84c467bc89c55e0df3bbf096 utils/c33G2ProfileListingCandidate.js
+          new 45dd9a0d4377989675f5439029f8cae7e421b2c9 utils/c33InventorySharedProfileCandidate.js
+          new c9aebc51aa75119d54b6e92c231fcaa70b692619 utils/c33ManagerWrite.js
+          new 7cb58e3203c6f8c89ed117da48d862aa5cb7e64c utils/c33SharedProfileCandidate.js
+          new 3d809c47a9aaae18d0e7e5ec6500199a9266baac utils/npcProfileOverlay.js
+          new e234c13de0c40928e70f0048a899731449dc4e36 utils/useC33MerchantCommerce.js
+          f34b99f1d6eee66420d57bdcefdc6d3427092e25 a46640373f7041e525d645e024e8ad5fcc6ce763 utils/useWallet.js
+          PINS
+      - name: Configure isolated source-complete PG17 and GoTrue
+        run: |
+          set -euo pipefail
+          export PROJECT="$RUNNER_TEMP/progression-reader-source-services"
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          mkdir -p "$PROJECT/supabase"
+          cat > "$PROJECT/supabase/config.toml" <<'TOML'
+          project_id = "c33-progression-reader-source"
+          [api]
+          port = 54321
+          [db]
+          port = 55624
+          shadow_port = 55626
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable GoTrue, PostgREST and PostgreSQL 17
+        run: |
+          set -euo pipefail
+          cd "$PROJECT"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.120.0 status -o env > auth.env
+      - name: Install pinned original progression reader sources in isolated fixture
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_I1G_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs | tee "$PROJECT/fixture.out"
+          grep -q '^PASS C33-PROGRESSION-SOURCE-FIXTURE ' "$PROJECT/fixture.out"
+      - name: Execute signed original RED and guarded GREEN reader matrix
+        run: |
+          set -euo pipefail
+          source "$PROJECT/auth.env"
+          export DNDNEXT_I1G_LOCAL_URL=http://127.0.0.1:54321
+          export DNDNEXT_I1G_LOCAL_CONFIRM=DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          export DNDNEXT_I1G_LOCAL_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_PROGRESS_READER_MODE=SOURCE_COMPLETE
+          node scripts/integration/c33-canonical/progression-reader-authority.mjs | tee "$PROJECT/reader.out"
+          for marker in RED-OWNER RED-INVENTORY RED-OUTSIDER RED-ANONYMOUS RED-PRESERVATION ORIGINAL-FINGERPRINT GREEN-AUTHORIZED GREEN-DENY GREEN-NULL-DENY GREEN-REVOCATION DISCOVERY-GREEN GREEN-ANONYMOUS RESTORE CLEANUP; do
+            grep -q "^PASS C33-PROGRESSION-READER-$marker " "$PROJECT/reader.out"
+          done
+          source_line="$(grep '^SOURCE C33-PROGRESSION-READER ' "$PROJECT/reader.out")"
+          combat_line="$(grep '^UNEXECUTED C33-PROGRESSION-READER-COMBAT-CONTROL ' "$PROJECT/reader.out")"
+          echo "::notice title=Original progression reader fingerprint::$source_line"
+          echo "::notice title=Combat-only boundary::$combat_line"
+      - name: Verify source-complete Supabase teardown
+        if: always() && env.PROJECT != ''
+        run: |
+          if [[ -f "$PROJECT/supabase/config.toml" ]]; then
+            (cd "$PROJECT" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-progression-reader-source --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-progression-reader-source --format '{{.Name}}')"
+          fi
+          rm -rf "$PROJECT"
+          test ! -e "$PROJECT"
+          echo '::notice title=Progression reader teardown::Source-complete disposable GoTrue, PostgreSQL, containers, and volumes removed.'
+
+      - name: Restore eight original paths and remove temporary modules
+        if: always()
+        run: |
+          set -euo pipefail
+          git restore --source=HEAD -- components/C33NpcProfileHost.js components/CharacterSheetPanel.js components/MerchantPanel.js components/PlayerCharacterProfilePanel.js pages/_app.js pages/inventory.js pages/npcs.js utils/useWallet.js
+          rm -f -- components/C33CombinedPlayerProfileCandidate.js components/C33CombinedScopedNpc.jsx components/C33CombinedScopedSheet.jsx components/C33InventoryProfileConsumer.jsx components/C33MerchantStockControls.js components/C33ReadOnlyClassView.js components/GlobalNpcProfileOverlay.js components/character/AdminCharacterPermissionsPanel.js components/character/C33CombinedInteractionCandidate.jsx components/character/C33InventoryClassMount.js components/character/C33SharedProfileHost.jsx styles/global-npc-profile.css utils/c33G2ProfileListingCandidate.js utils/c33InventorySharedProfileCandidate.js utils/c33ManagerWrite.js utils/c33SharedProfileCandidate.js utils/npcProfileOverlay.js utils/useC33MerchantCommerce.js
+          test -z "$(git status --porcelain -- components pages styles utils)"
+
+  progression-profile-mounted:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    strategy:
+      fail-fast: false
+      matrix:
+        fixture: [synthetic, genuine-forge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      C33_CLASS_FIXTURE: ${{ matrix.fixture }}
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '55624'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_PROGRESS_READER_FIXTURE: DISPOSABLE_SOURCE_COMPLETE_LOCAL_PG17_ONLY
+      DNDNEXT_PROGRESS_READER_PROFILE_FIXTURE: DISPOSABLE_SOURCE_COMPLETE_LOCAL_PG17_ONLY
+      DNDNEXT_PROGRESS_READER_PROFILE_CONFIRM: DISPOSABLE_SOURCE_COMPLETE_LOCAL_PG17_ONLY
+      DNDNEXT_PROGRESS_READER_LOCAL_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_C33_PROFILE_CANDIDATE: disposable
+      NEXT_PUBLIC_C33_PROGRESSION_READER: disposable
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Stage pinned UI only in disposable runner
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          git diff --exit-code HEAD -- components pages styles utils
+          while read -r before after path; do
+            if [[ "$before" == new ]]; then test ! -e "$path"; else test "$(git hash-object "$path")" = "$before"; fi
+            test "$(git hash-object "scripts/integration/c33-canonical/application/$path")" = "$after"
+            cp "scripts/integration/c33-canonical/application/$path" "$path"
+          done <<'PINS'
+          new bb9a849f1d6a4bdb7b06cedd90ca6f9a3d7820c3 components/C33CombinedPlayerProfileCandidate.js
+          new 94b1b71413321bdf4f0d9bc7677c165158045bb0 components/C33CombinedScopedNpc.jsx
+          new f2f45b2bbcf7efcbb46c266f86236c67528662fc components/C33CombinedScopedSheet.jsx
+          new 9016bdccfc68df78badf06135616641567235f88 components/C33InventoryProfileConsumer.jsx
+          new 25237d23bada1a7c0d15b757fa09b51579c2cbe3 components/C33MerchantStockControls.js
+          55ec1a1a409397b0e170e0ec18c0a01d5669353e 0beaa1ea02768a836e6698ec259a4e33ad74493d components/C33NpcProfileHost.js
+          new 75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 components/C33ReadOnlyClassView.js
+          338e23b5b3502416006b5f1879bc20087e22f571 b757003cfed1c7646e3d6c1bc32211a38545fa3d components/CharacterSheetPanel.js
+          new 66b1d755373aa9c37f61c46596d87d9fc17c90c0 components/GlobalNpcProfileOverlay.js
+          22e4d0810603bc0322904573cb5fe0c14bad1f88 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
+          647615f83d931e4878cd2fd6794d54bef5f83aa1 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
+          new c49bea9def0bd8c62ebdc1afaeccb582dcdd111a components/character/AdminCharacterPermissionsPanel.js
+          new ffaa8ca93fa0080958de938be8654d53a898c1db components/character/C33CombinedInteractionCandidate.jsx
+          new b7cd06a5bb245a65e108aed7cab6241f3ebb8192 components/character/C33InventoryClassMount.js
+          new 7873317ce18b7981a125552152f6bedc87a8c1cc components/character/C33SharedProfileHost.jsx
+          e5f68c0abb293089d6ad09d4e3e4035612eac598 ea3b5ecb041d26c2e4d8b416ae1e0273098b9204 pages/_app.js
+          02d52821d0f22aa82ad92263c5014712906ee385 62ae2d09b70b8fe493da92781d140f7b9866d1a5 pages/inventory.js
+          ba8d8fb997a561a634575e792d1cf93488ec561c f8f5d595ee0ac05eb3e4916488233cb636acca13 pages/npcs.js
+          new 5a605f6b38257d8dfe3e5d8d1ed043121b09ec28 styles/global-npc-profile.css
+          new 7e214ebcbc63fefc84c467bc89c55e0df3bbf096 utils/c33G2ProfileListingCandidate.js
+          new 45dd9a0d4377989675f5439029f8cae7e421b2c9 utils/c33InventorySharedProfileCandidate.js
+          new c9aebc51aa75119d54b6e92c231fcaa70b692619 utils/c33ManagerWrite.js
+          new 7cb58e3203c6f8c89ed117da48d862aa5cb7e64c utils/c33SharedProfileCandidate.js
+          new 3d809c47a9aaae18d0e7e5ec6500199a9266baac utils/npcProfileOverlay.js
+          new e234c13de0c40928e70f0048a899731449dc4e36 utils/useC33MerchantCommerce.js
+          f34b99f1d6eee66420d57bdcefdc6d3427092e25 a46640373f7041e525d645e024e8ad5fcc6ce763 utils/useWallet.js
+          PINS
+      - name: Configure independent mounted Profile services and temporary locations
+        run: |
+          set -euo pipefail
+          export PROJECT="$RUNNER_TEMP/progression-profile-services"
+          export C33_BROWSER_TOOL_ROOT="$RUNNER_TEMP/progression-profile-browser"
+          echo "PROJECT=$PROJECT" >> "$GITHUB_ENV"
+          echo "C33_BROWSER_TOOL_ROOT=$C33_BROWSER_TOOL_ROOT" >> "$GITHUB_ENV"
+          mkdir -p "$PROJECT/supabase"
+          cat > "$PROJECT/supabase/config.toml" <<'TOML'
+          project_id = "c33-progression-profile"
+          [api]
+          port = 54321
+          [db]
+          port = 55624
+          shadow_port = 55626
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start independent signed PG17 and GoTrue services
+        run: |
+          set -euo pipefail
+          cd "$PROJECT"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.120.0 status -o env > auth.env
+          source auth.env
+          echo "DNDNEXT_PROGRESS_READER_LOCAL_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
+      - name: Install exact source-complete progression and canonical Profile read dependencies
+        run: |
+          set -euo pipefail
+          if [[ "$C33_CLASS_FIXTURE" == genuine-forge ]]; then
+            pin=b05e5af6d4baecc423c787de4c6144019c7e69f7
+            git fetch --no-tags --depth=1 origin "$pin"
+            test "$(git rev-parse FETCH_HEAD)" = "$pin"
+            mkdir "$PROJECT/forge-source"
+            git archive "$pin" | tar -x -C "$PROJECT/forge-source"
+            if ! node scripts/integration/c33-canonical/install-forge-progression-reader.mjs "$PROJECT/forge-source" 2>&1 | tee "$PROJECT/install.out"; then
+              diagnostic="$(awk '/ERROR:|AssertionError|Error:/{ print }' "$PROJECT/install.out" | tail -8 | tr '\n' '|' | cut -c1-1200)"
+              echo "::error title=Genuine Forge fixture installation::$diagnostic"
+              exit 1
+            fi
+          else
+            node scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs
+            node scripts/integration/c33-canonical/install-progression-reader-profile-fixture.mjs
+          fi
+      - name: Run read-only progression contract tests
+        run: node --test scripts/integration/c33-canonical/test-progression-reader.mjs
+      - name: Install isolated browser tooling and mount the actual Profile component
+        run: |
+          set -euo pipefail
+          trap 'status=$?; if [[ -f "$PROJECT/mounted.out" ]]; then diagnostic=$(tail -n 40 "$PROJECT/mounted.out" | tr "\n" "|"); echo "::error title=Mounted Class runner tail::$diagnostic"; fi; { echo "### Mounted Class failure diagnostics"; echo "\`\`\`text"; [[ ! -f "$PROJECT/mounted.out" ]] || cat "$PROJECT/mounted.out"; [[ ! -f "$PROJECT/next.log" ]] || tail -n 100 "$PROJECT/next.log"; echo "\`\`\`"; } >> "$GITHUB_STEP_SUMMARY"; exit "$status"' ERR
+          npm install --prefix "$C33_BROWSER_TOOL_ROOT" --no-audit --no-fund playwright-core@1.56.1
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$C33_BROWSER_CHROME"
+          echo "C33_BROWSER_CHROME=$C33_BROWSER_CHROME" >> "$GITHUB_ENV"
+          route=pages/__c33_progression_profile.jsx
+          cp scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3176 > "$PROJECT/next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$GITHUB_WORKSPACE/$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3176/__c33_progression_profile
+          if [[ "$C33_CLASS_FIXTURE" == genuine-forge ]]; then
+            node scripts/integration/c33-canonical/progression-profile-mounted.mjs --genuine-forge 2>&1 | tee "$PROJECT/mounted.out"
+            for marker in CREATION READBACK AUTHORITY MOUNT; do
+              grep -q "^PASS C33-FORGE-CLASS-$marker " "$PROJECT/mounted.out"
+            done
+            grep -q '^PASS C33-CLASS-MOUNT-ISOLATION ' "$PROJECT/mounted.out"
+            for marker in DENIAL EDITOR THRESHOLD CONCURRENT REPEAT ADMIN LOST-RESPONSE; do
+              grep -q "^PASS C33-FORGE-XP-$marker " "$PROJECT/mounted.out"
+            done
+            for marker in SOURCE BELOW-THRESHOLD BEGIN METADATA REOPEN ACL CANCEL AUTO-CANCEL PRESERVATION; do
+              grep -q "^PASS C33-FORGE-REVIEW-$marker " "$PROJECT/mounted.out"
+            done
+            for marker in SOURCE ACL IMPORT READBACK; do
+              grep -q "^PASS C33-FORGE-CATALOGUE-$marker " "$PROJECT/mounted.out"
+            done
+            for marker in SOURCE IMPORT READY REOPEN PRESERVATION; do
+              grep -q "^PASS C33-FORGE-HISTORICAL-REVIEW-$marker " "$PROJECT/mounted.out"
+            done
+            grep -q '^PASS C33-REWARD-STORAGE-RESEARCH ' "$PROJECT/mounted.out"
+            for marker in ATOMIC-DENIAL PARTY CORRECTION AUDIT CLEANUP; do
+              grep -q "^PASS C33-REWARD-XP-$marker " "$PROJECT/mounted.out"
+            done
+            review_source="$(grep '^SOURCE C33-FORGE-REVIEW ' "$PROJECT/mounted.out")"
+            echo "::notice title=Original level-up review authority::$review_source"
+            grep '^PASS C33-FORGE-REVIEW-' "$PROJECT/mounted.out" |
+              sed 's/^/::notice title=Signed level-up review::/'
+            xp_source="$(grep '^SOURCE C33-FORGE-XP ' "$PROJECT/mounted.out")"
+            echo "::notice title=Original XP authority::$xp_source"
+            echo '::notice title=Signed XP witnesses::Editor award, threshold, denies, concurrent awards, identical legitimate awards, and admin zero floor passed.'
+            grep '^PASS C33-FORGE-XP-LOST-RESPONSE ' "$PROJECT/mounted.out" |
+              sed 's/^/::notice title=Signed XP acknowledgement loss::/'
+            echo '::notice title=Genuine Forge-to-Class::Both signed creations, guarded persisted readback, editor and denial cases, same-token revocation, read-only mounted Profile and network isolation passed.'
+          else
+            node scripts/integration/c33-canonical/progression-profile-mounted.mjs 2>&1 | tee "$PROJECT/mounted.out"
+            for marker in MOUNT-{01..07} MOUNT-ISOLATION MOUNT-CLEANUP ROLE-BOUNDARY; do
+              grep -q "^PASS C33-CLASS-$marker " "$PROJECT/mounted.out"
+            done
+            echo '::notice title=Mounted canonical Class reader::Owner/editor signed read, character binding, inventory/outsider/discovery denial, revocation, same-actor reauthentication, stale-response rejection, and no-write assertion passed.'
+          fi
+      - name: Verify mounted Class disposable teardown
+        if: always() && env.PROJECT != ''
+        run: |
+          if [[ -f "$PROJECT/supabase/config.toml" ]]; then
+            (cd "$PROJECT" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-progression-profile --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-progression-profile --format '{{.Name}}')"
+          fi
+          rm -f "$GITHUB_WORKSPACE/pages/__c33_progression_profile.jsx"
+          rm -rf "$PROJECT" "$C33_BROWSER_TOOL_ROOT"
+          test ! -e "$GITHUB_WORKSPACE/pages/__c33_progression_profile.jsx"
+          test ! -e "$PROJECT" && test ! -e "$C33_BROWSER_TOOL_ROOT"
+          echo '::notice title=Mounted Class teardown::Temporary route, synthetic Auth and character records, source fixture services, containers, and volumes removed.'
+
+      - name: Restore eight original paths and remove temporary modules
+        if: always()
+        run: |
+          set -euo pipefail
+          git restore --source=HEAD -- components/C33NpcProfileHost.js components/CharacterSheetPanel.js components/MerchantPanel.js components/PlayerCharacterProfilePanel.js pages/_app.js pages/inventory.js pages/npcs.js utils/useWallet.js
+          rm -f -- components/C33CombinedPlayerProfileCandidate.js components/C33CombinedScopedNpc.jsx components/C33CombinedScopedSheet.jsx components/C33InventoryProfileConsumer.jsx components/C33MerchantStockControls.js components/C33ReadOnlyClassView.js components/GlobalNpcProfileOverlay.js components/character/AdminCharacterPermissionsPanel.js components/character/C33CombinedInteractionCandidate.jsx components/character/C33InventoryClassMount.js components/character/C33SharedProfileHost.jsx styles/global-npc-profile.css utils/c33G2ProfileListingCandidate.js utils/c33InventorySharedProfileCandidate.js utils/c33ManagerWrite.js utils/c33SharedProfileCandidate.js utils/npcProfileOverlay.js utils/useC33MerchantCommerce.js
+          test -z "$(git status --porcelain -- components pages styles utils)"
+
+  compare-creation:
+    needs: forge-story
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: forge-story-*
+          path: ${{ runner.temp }}/forge-story-receipts
+          merge-multiple: true
+      - run: |
+          node scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs \
+            "$RUNNER_TEMP/forge-story-receipts/original-j-receipt.json" \
+            "$RUNNER_TEMP/forge-story-receipts/story-j168-receipt.json"

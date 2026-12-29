@@ -1,3 +1,9 @@
+## 2026-12-29 — C33 Forge and progression recovery
+
+Stacked on PR #437 at 7f4fedfb891eafb059b27d7633056789524dbf0b. Verify live merge status before retargeting. Preserve 23 canonical files from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a and test against the isolated #436 application overlay. Job 162727313654 validated the parent inventory and commerce package. No runtime, hosted SQL, map or production changes.
+
+Next action — compare both creation receipts, progression permissions, XP and review browser results and cleanup. Verify the final base and recheck CI before separate owner approval. Default application behavior remains a separate reconciliation step.
+
 ## 2026-12-29 — C33 inventory and commerce validation
 
 PR #436 merged at fb66b7adba2b382d36d1cad1aa2fe2cf27ecba90 with the approved tree. Job 162707779303 passed 26 role and 21 mounted checks in the isolated application. Recover 38 exact harness and reference files from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Run the original inventory, equipment, merchant and shared Profile sequence against the #436 overlay in a disposable Actions runner. Stage only the pinned overlay in the runner index to check subsequent drift, then restore. No runtime wiring or production SQL.
