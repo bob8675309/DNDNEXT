@@ -1,0 +1,256 @@
+name: C33 recipe and craft recovery
+on:
+  pull_request:
+    paths:
+      - 'scripts/integration/c33-canonical/manager-writer-fixture.sql'
+      - '.github/workflows/validate-c33-recipe-recovery.yml'
+      - 'scripts/integration/c33/c33_craft_attempt_pg17.sql'
+      - 'scripts/integration/c33/c33_craft_intent_pg17.sql'
+      - 'scripts/integration/c33/c33_craft_material_availability_pg17.sql'
+      - 'scripts/integration/c33/c33_generated_source_archive_pg17.sql'
+      - 'scripts/integration/c33/c33_pc_recipe_knowledge_pg17.sql'
+      - 'scripts/integration/c33/c33_recipe_reference_projection_pg17.sql'
+      - 'scripts/integration/c33/c33_recipe_revision_store_pg17.sql'
+      - 'scripts/integration/c33/prepare_recipe_reference_catalog.mjs'
+      - 'scripts/integration/c33/prepare_source_recipe_definitions.mjs'
+      - 'scripts/integration/c33/test_alchemy_recipe_collision_dispositions.mjs'
+      - 'scripts/integration/c33/test_canonical_recipe_knowledge_candidate.mjs'
+      - 'scripts/integration/c33/test_generated_source_definitions.mjs'
+      - 'scripts/integration/c33/test_historical_database_recipe_replay.mjs'
+      - 'scripts/integration/c33/test_original_crafting_authority_characterization.mjs'
+      - 'scripts/integration/c33/test_original_crafting_calculations.mjs'
+      - 'scripts/integration/c33/test_recipe_reference_catalog_preflight.mjs'
+      - 'scripts/integration/c33/test_recipe_revision_contract_candidate.mjs'
+      - 'scripts/integration/c33/test_signed_craft_attempt.mjs'
+      - 'scripts/integration/c33/test_signed_craft_intent.mjs'
+      - 'scripts/integration/c33/test_signed_craft_material_availability.mjs'
+      - 'scripts/integration/c33/test_signed_generated_source_archive.mjs'
+      - 'scripts/integration/c33/test_signed_pc_recipe_knowledge.mjs'
+      - 'scripts/integration/c33/test_signed_recipe_reference_projection.mjs'
+      - 'scripts/integration/c33/test_signed_recipe_revision_store.mjs'
+      - 'scripts/integration/c33/test_source_backed_recipe_census.mjs'
+      - 'scripts/integration/c33-canonical/profile-role-fixture.sql'
+      - 'scripts/integration/c33-canonical/inventory-overlay-fixture.sql'
+      - 'scripts/integration/c33/source_c33_selected_presentation_pg17.sql'
+      - 'scripts/fixtures/p1_3_npc*'
+      - 'scripts/test_p1_3_npc_profile_safe_local_auth.mjs'
+      - 'components/CraftingWorkspace.js'
+      - 'utils/enchanting.js'
+      - 'sql/**'
+      - 'package*.json'
+permissions:
+  contents: read
+jobs:
+  signed-recipes:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_NPC_PROFILE_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_ONLY
+      DNDNEXT_NPC_PROFILE_LOCAL_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Configure disposable local Supabase PG17
+        run: |
+          mkdir -p "$RUNNER_TEMP/c33-canonical/supabase"
+          cat > "$RUNNER_TEMP/c33-canonical/supabase/config.toml" <<'TOML'
+          project_id = "c33-canonical-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable GoTrue and PostgREST
+        run: |
+          cd "$RUNNER_TEMP/c33-canonical"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Run original signed V00–V24
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/c33-canonical" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/c33-canonical/auth.env"
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_NPC_PROFILE_LOCAL_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql
+          node scripts/test_p1_3_npc_profile_safe_local_auth.mjs | tee "$RUNNER_TEMP/c33-canonical/signed.out"
+          for case_id in {00..24} 08A; do
+            grep -q "^PASS V${case_id}[: ]" "$RUNNER_TEMP/c33-canonical/signed.out"
+          done
+          echo '::notice title=C3.3 signed role matrix::All 26 original markers, including V08A, passed on local PG17, GoTrue and PostgREST.'
+
+          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/profile-role-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/manager-writer-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/inventory-overlay-fixture.sql
+      - name: Genuine signed read-only recipe reference research
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_recipe_reference_projection.mjs | tee "$RUNNER_TEMP/c33-canonical/recipe-reference.out"
+          for case_id in {196..209}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-canonical/recipe-reference.out")" -eq 1
+          done
+          echo '::notice title=C33 recipe reference research::14 genuine signed reference-only witnesses; catalog and writers held.'
+      - name: Genuine signed canonical PC knowledge reference research
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_pc_recipe_knowledge.mjs | tee "$RUNNER_TEMP/c33-canonical/pc-recipe-knowledge.out"
+          for case_id in {230..245}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-canonical/pc-recipe-knowledge.out")" -eq 1
+          done
+          echo '::notice title=C33 PC recipe knowledge research::16 signed explicit-character reference witnesses; migration and writers held.'
+      - name: Genuine signed persisted recipe revision research
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_recipe_revision_store.mjs | tee "$RUNNER_TEMP/c33-canonical/recipe-revision-store.out"
+          for case_id in {246..263}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-canonical/recipe-revision-store.out")" -eq 1
+          done
+          echo '::notice title=C33 persisted recipe revision research::18 signed and local constraint witnesses; publication and crafting writers held.'
+      - name: Genuine signed historical generated source archive research
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_generated_source_archive.mjs | tee "$RUNNER_TEMP/c33-canonical/generated-source-archive.out"
+          for case_id in {280..291}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-canonical/generated-source-archive.out")" -eq 1
+          done
+          echo '::notice title=C33 generated source archive::12 local persistence and signed reference witnesses; all historical definitions inactive.'
+      - name: Historical public recipe SQL replay in separate disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/integration/c33/test_historical_database_recipe_replay.mjs --replay | tee "$RUNNER_TEMP/c33-historical-replay.out"
+          for case_id in {304..315}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-historical-replay.out")" -eq 1
+          done
+          grep -q '^PASS C33-HISTORICAL-REPLAY-CLEANUP:' "$RUNNER_TEMP/c33-historical-replay.out"
+      - name: Genuine signed immutable self-craft intent reference
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_craft_intent.mjs | tee "$RUNNER_TEMP/c33-canonical/craft-intent.out"
+          for case_id in {316..331}; do
+            test "$(grep -c "^PASS C33TX-$case_id:" "$RUNNER_TEMP/c33-canonical/craft-intent.out")" -eq 1
+          done
+          echo '::notice title=C33 immutable intent research::16 signed/local witnesses; no public writer, material validation or attempt authority.'
+      - name: Genuine signed exact-plan attempt receipt and original outcome parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_craft_attempt.mjs | tee "$RUNNER_TEMP/c33-canonical/craft-attempt.out"
+          for case_id in {332..347}; do
+            test "$(grep -c "^PASS C33TX-$case_id:" "$RUNNER_TEMP/c33-canonical/craft-attempt.out")" -eq 1
+          done
+          echo '::notice title=C33 attempt receipt research::16 signed/local witnesses; original band parity, synthetic inputs only; no craft writer.'
+      - name: Genuine signed current physical material reference from immutable intent
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_craft_material_availability.mjs | tee "$RUNNER_TEMP/c33-canonical/craft-material.out"
+          for case_id in {348..363}; do
+            test "$(grep -c "^PASS C33TX-$case_id:" "$RUNNER_TEMP/c33-canonical/craft-material.out")" -eq 1
+          done
+          echo '::notice title=C33 physical reference research::16 signed/local witnesses; no eligibility, stock reservation, consumption or writer.'
+      - name: Stop and verify disposable service cleanup
+        if: always()
+        shell: bash
+        run: |
+          project="$RUNNER_TEMP/c33-canonical"
+          if test -d "$project"; then
+            cd "$project"
+            npx --yes supabase@2.120.0 stop --no-backup
+            test -z "$(docker ps -a --filter name=c33-canonical-local --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-canonical-local --format '{{.Name}}')"
+            cd "$RUNNER_TEMP"
+            rm -r "$project"
+          fi
+          test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_story.jsx"
+          echo 'No temporary route, project containers, or volumes remain.' >> "$GITHUB_STEP_SUMMARY"
+          echo '::notice title=C3.3 teardown::No temporary route, project containers, or volumes remain.'
+
+  crafting-source-research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute original crafting characterization and isolated recipe research
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            node scripts/integration/c33/test_original_crafting_calculations.mjs
+            node scripts/integration/c33/test_original_crafting_authority_characterization.mjs
+            node scripts/integration/c33/test_canonical_recipe_knowledge_candidate.mjs
+            node scripts/integration/c33/test_source_backed_recipe_census.mjs
+            node scripts/integration/c33/test_alchemy_recipe_collision_dispositions.mjs
+          } | tee "$RUNNER_TEMP/c33-crafting-source.out"
+          for case_id in {78..195}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-crafting-source.out")" -eq 1
+          done
+          echo '::notice title=C33 crafting source research::118 distinct T0 witnesses emitted; no signed writer acceptance.'
+      - name: Verify exact signed recipe catalog fixture preparation
+        run: node scripts/integration/c33/test_recipe_reference_catalog_preflight.mjs
+      - name: Verify isolated recipe revision research
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/integration/c33/test_recipe_revision_contract_candidate.mjs | tee "$RUNNER_TEMP/c33-recipe-revisions.out"
+          for case_id in {210..229}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-recipe-revisions.out")" -eq 1
+          done
+          echo '::notice title=C33 revision research::20 isolated candidate witnesses; no signed authority or balance approval.'
+      - name: Verify full historical generated source definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/integration/c33/test_generated_source_definitions.mjs | tee "$RUNNER_TEMP/c33-source-definitions.out"
+          for case_id in {264..279}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-source-definitions.out")" -eq 1
+          done
+          echo '::notice title=C33 full source definitions::16 isolated source-backed witnesses; no catalogue closure or balance approval.'
+      - name: Verify pinned historical database recipe definitions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/integration/c33/test_historical_database_recipe_replay.mjs | tee "$RUNNER_TEMP/c33-historical-source.out"
+          for case_id in {292..303}; do
+            test "$(grep -c "^PASS C33TX-${case_id}:" "$RUNNER_TEMP/c33-historical-source.out")" -eq 1
+          done
