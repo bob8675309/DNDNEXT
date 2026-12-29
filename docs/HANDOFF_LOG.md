@@ -1045,3 +1045,9 @@ Next action — verify every signed and mounted stage, shared Profile commerce, 
 Job 162724631883 on d0c6d7dc0ca42d1f83c485cbf7f521dffcae6f38 passed mounted Inventory then stopped at a missing earned-inscribe-signed.mjs import in the Forge equipment stage. Restore the five original linked modules for inscription, Forge packages, marketplace, manager assignment and J103. No test assertions changed. The updated package includes 43 original files and 46 paths overall.
 
 Next action — rerun profile and inventory jobs through commerce and cleanup. Require fresh evidence for the corrected head.
+
+## 2026-12-29 — C33 Forge and progression recovery
+
+Stacked on PR #437 at 7f4fedfb891eafb059b27d7633056789524dbf0b. Verify live merge status before retargeting. Preserve 23 canonical files from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a and test against the isolated #436 application overlay. Job 162727313654 validated the parent inventory and commerce package. No runtime, hosted SQL, map or production changes.
+
+Next action — compare both creation receipts, progression permissions, XP and review browser results and cleanup. Verify the final base and recheck CI before separate owner approval. Default application behavior remains a separate reconciliation step.
