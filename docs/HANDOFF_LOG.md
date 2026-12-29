@@ -979,3 +979,11 @@ PR #428 merged at ad2261339ca51f72e815f7de103625ae52fb56db with the approved tre
 Recover seven local JWT suites, six SQL fixtures, the due-save worker and four historical notes from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Preserve main's PR and manual triggers, include worker changes in PR coverage and run after the existing P1.3 suite. Keep all signed tests in the disposable local GoTrue environment. No hosted SQL, runtime activation or deployment approval.
 
 Next action — inspect exact-head signed results including heartbeat, recovery and teardown, then seek separate merge approval. Keep historical PRs on hold. Reconcile remaining C33 and spell preservation work before auditing both creators.
+
+## 2026-12-29 — Baseline recovery package 4
+
+PR #429 merged at 3e04541cfa9bd4aa7c88c16c4f3b4452884a9900 with the approved tree. Disposable JWT job 162598330346 passed through authenticated heartbeat and service teardown. No hosted SQL. Restore eight original blobs from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a including the #309/#312 ledger, spell coverage notes, preview and recovery helpers, validators and extended preservation workflow. Both historical draft heads still matched the ledger during package 3 review. Keep them on hold. Local Node 24 preflight passed both new validators against matching coverage and shadow dependencies. Check Node 22 CI on the proposed head separately.
+
+Creator audit starting points on this main commit — pages/items.js renders CraftingWorkspace in page mode. pages/admin/spells.js reads spells_catalog and calls import_spell_preview_batch. Neither route, components/CraftingWorkspace.js nor components/MagicVariantBuilder.js directly references previewCreatorEffect. Trace actual editor entry points, callbacks, storage, authorization and round trips before adding UI. The recovered helper only previews poisoned/restrained, light and reveal review. Existing coverage notes are historical, not a complete catalog audit.
+
+Next action — verify preservation, negative controls and both projections in CI before separate approval. Reconcile remaining C33 work before creator development. No campaign activation or draft retirement.
