@@ -1,3 +1,11 @@
+## 2026-12-29 — Prototype priorities and C33 review
+
+DNDNext is a prototype. Prioritize working systems, reusable architecture and the integrity of relationships. Current characters, inventory entries, locations and individual associations have low preservation priority. Avoid compatibility code solely for sample rows. Use replaceable synthetic data in disposable environments. This does not authorize deleting hosted records, running hosted SQL, changing maps or discarding source work.
+
+PR #433 merged at 17670d483f93f2208847e212696fec35701b4368 with the approved tree. Jobs 162636656480 and 162636656808 covered C33TX 78–363 plus 26 role checks. Material availability alone grants no consumption or completion authority.
+
+Next action — use the [application review](audits/C33_APPLICATION_REVIEW_2026-12-29.md) to compare the 11 existing paths before integrating their dependent modules. Keep the [creator roadmap](CREATOR_ROADMAP.md) after baseline validation.
+
 ## 2026-12-29 — C33 recipe recovery
 
 PR #432 merged at 6e9df9748d0805e5b38c54e590047dce023fb3e0 with the approved tree. Preservation, registry and preview passed. Keep the [creator roadmap](CREATOR_ROADMAP.md) after baseline work.

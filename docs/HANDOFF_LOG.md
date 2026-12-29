@@ -1013,3 +1013,11 @@ Next action — inspect C33TX-78 through 363 and teardown on the proposed head. 
 At 42c640ed69d796fcb2848aa297779b756b0d019b, 166 source markers passed. Signed job 162634520324 reached C33TX-348 then failed because public.inventory_items was absent. Restore the original manager writer and inventory overlay setup after the profile role fixture in browser order. This adds one preserved source file, for 29 original files and 32 paths overall. No changes to test assertions.
 
 Next action — verify all material cases and cleanup alongside earlier gates on the corrected head.
+
+## 2026-12-29 — Prototype priorities and C33 review
+
+DNDNext is a prototype. Prioritize working systems, reusable architecture and the integrity of relationships. Current characters, inventory entries, locations and individual associations have low preservation priority. Avoid compatibility code solely for sample rows. Use replaceable synthetic data in disposable environments. This does not authorize deleting hosted records, running hosted SQL, changing maps or discarding source work.
+
+PR #433 merged at 17670d483f93f2208847e212696fec35701b4368 with the approved tree. Jobs 162636656480 and 162636656808 covered C33TX 78–363 plus 26 role checks. Material availability alone grants no consumption or completion authority.
+
+Next action — use the [application review](audits/C33_APPLICATION_REVIEW_2026-12-29.md) to compare the 11 existing paths before integrating their dependent modules. Keep the [creator roadmap](CREATOR_ROADMAP.md) after baseline validation.
