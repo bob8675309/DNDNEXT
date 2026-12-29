@@ -2,6 +2,34 @@ name: P1.3 legacy spell real local GoTrue/JWT (disposable)
 on:
   pull_request:
     paths:
+      - 'scripts/lib/tc2DueSaveWorker.mjs'
+      - 'scripts/fixtures/tc2_turn_authority_signed_pg17.sql'
+      - 'scripts/test_tc2_turn_authority_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_turn_clock_signed_pg17.sql'
+      - 'scripts/test_tc2_turn_clock_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_signed_bridge_setup_pg17.sql'
+      - 'scripts/fixtures/tc2_signed_bridge_candidate_pg17.sql'
+      - 'scripts/test_tc2_signed_bridge_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_signed_weapon_receipt_pg17.sql'
+      - 'scripts/test_tc2_signed_weapon_receipt_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_signed_reaction_receipt_pg17.sql'
+      - 'scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs'
+      - 'scripts/fixtures/tc2_signed_bonus_receipt_pg17.sql'
+      - 'scripts/test_tc2_signed_bonus_receipt_local_jwt.mjs'
+      - 'scripts/test_tc2_signed_removal_local_jwt.mjs'
+      - 'sql/20260728_07_tactical_chill_touch.sql'
+      - 'scripts/fixtures/tc2_signed_removal_pg17.sql'
+      - 'scripts/fixtures/p1_3_public_cast_v13_source_pg16.sql'
+      - 'scripts/fixtures/p1_3_weapon_attack_live_source_pg16.sql'
+      - 'scripts/fixtures/p1_3_live_admin_source_pg16.sql'
+      - 'scripts/fixtures/tc2_reservation_candidate.sql'
+      - 'scripts/fixtures/tc2_bridge_candidate.sql'
+      - 'scripts/fixtures/tc2_bridge_clock_candidate.sql'
+      - 'sql/20260710_02_character_progression_foundation.sql'
+      - 'sql/20260802_03_character_sheet_spell_resources.sql'
+      - 'sql/20260802_04_tactical_character_resource_bridge_core.sql'
+      - 'sql/20260802_05_tactical_character_resource_bridge_profile.sql'
+      - 'sql/20260802_06_character_resource_active_encounter_lock.sql'
       - 'scripts/validate_p1_3_reaction_composition.mjs'
       - 'docs/research/SPELL_REACTION_AUTHORITY_COMPOSITION_2026-12-26.md'
       - '.github/workflows/validate-p1-3-legacy-real-auth.yml'
@@ -124,6 +152,23 @@ jobs:
           node --check scripts/test_p1_3_permission_controller_rls_local_jwt.mjs
           psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_permission_controller_rls_parity_pg17.sql
           node scripts/test_p1_3_permission_controller_rls_local_jwt.mjs
+          # TC2 follows all preserved P1.3 signed tests; no source changes.
+          node --check scripts/test_tc2_turn_authority_local_jwt.mjs
+          psql -X -v ON_ERROR_STOP=1 -c "SET tc2.signed_disposable='yes'" -f scripts/fixtures/tc2_turn_authority_signed_pg17.sql
+          node scripts/test_tc2_turn_authority_local_jwt.mjs
+          node --check scripts/test_tc2_turn_clock_local_jwt.mjs
+          psql -X -v ON_ERROR_STOP=1 -c "SET tc2.signed_disposable='yes'" -f scripts/fixtures/tc2_turn_clock_signed_pg17.sql
+          node scripts/test_tc2_turn_clock_local_jwt.mjs
+          node --check scripts/test_tc2_signed_bridge_local_jwt.mjs
+          node scripts/test_tc2_signed_bridge_local_jwt.mjs
+          node --check scripts/test_tc2_signed_weapon_receipt_local_jwt.mjs
+          node scripts/test_tc2_signed_weapon_receipt_local_jwt.mjs
+          node --check scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs
+          node scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs
+          node --check scripts/test_tc2_signed_bonus_receipt_local_jwt.mjs
+          node scripts/test_tc2_signed_bonus_receipt_local_jwt.mjs
+          node --check scripts/test_tc2_signed_removal_local_jwt.mjs
+          node scripts/test_tc2_signed_removal_local_jwt.mjs
       - name: Destroy disposable services and discard test users
         if: always()
         run: |

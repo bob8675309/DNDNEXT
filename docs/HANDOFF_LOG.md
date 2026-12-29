@@ -971,3 +971,11 @@ Next action — verify scope, continuity and policy checks on the corrected head
 PR #427 merged at cd00ab4c0495e47701b96847408dd081a8103595 with the approved tree, passing preservation, handoff registry and Supabase Preview. Source cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a remains frozen. This package combines disposable PG16/17 reservation, bridge and clock tests with the seven-file gameplay inventory. Fifteen of nineteen distinct pinned dependencies were already present, four travel with the tests. The two signed SQL fixtures supply source fragments only. Historical signed receipts do not certify this head. No runtime or production migration changes.
 
 Next action — check both PostgreSQL jobs including cleanup, inventory negative controls, scope and continuity before separate owner approval. Reconcile the signed JWT harness next. Keep historical holds and audit both creators after baseline recovery.
+
+## 2026-12-29 — Baseline recovery package 3
+
+PR #428 merged at ad2261339ca51f72e815f7de103625ae52fb56db with the approved tree. Both disposable PostgreSQL versions passed reservation, bridge and clock checks including cleanup. Seven gameplay files passed inventory checks and five negative controls.
+
+Recover seven local JWT suites, six SQL fixtures, the due-save worker and four historical notes from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Preserve main's PR and manual triggers, include worker changes in PR coverage and run after the existing P1.3 suite. Keep all signed tests in the disposable local GoTrue environment. No hosted SQL, runtime activation or deployment approval.
+
+Next action — inspect exact-head signed results including heartbeat, recovery and teardown, then seek separate merge approval. Keep historical PRs on hold. Reconcile remaining C33 and spell preservation work before auditing both creators.
