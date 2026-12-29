@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `b06be607a63611451d760352fc8d3f400b15e801` |
+| Exact source commit represented by this archive snapshot | `3ffc7716ff31eb117da92e4f21e786f0dee93324` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Expire stale presence, invalidate partial coverage and expose GM connection status |
+| Last source commit title | Require current worker synchronization before accepting a partial report |
 | Files changed relative to main | 292 (236 non-docs; 56 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit | 1 files (1 non-docs; 0 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,7 +18,6 @@
 ## Latest source commit paths
 
 - `scripts/fixtures/tc2_signed_removal_pg17.sql`
-- `scripts/test_tc2_signed_removal_local_jwt.mjs`
 
 ## Research-branch change inventory versus main
 
