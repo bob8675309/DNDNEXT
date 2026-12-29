@@ -1,0 +1,63 @@
+name: C33 standalone regression tests
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-c33-foundation-tests.yml'
+      - 'scripts/research/c33-class-feature-reference-candidate.mjs'
+      - 'scripts/research/c33-fighter-source-projection.mjs'
+      - 'scripts/research/c33-milestone-entitlement-candidate.mjs'
+      - 'scripts/research/c33-xp-reward-allocation-candidate.mjs'
+      - 'scripts/research/test-c33-class-feature-reference-candidate.mjs'
+      - 'scripts/research/test-c33-milestone-entitlement-candidate.mjs'
+      - 'scripts/research/test-c33-xp-reward-allocation-candidate.mjs'
+      - 'scripts/integration/c33-canonical/test-forge-acknowledgement.mjs'
+      - 'scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs'
+      - 'scripts/integration/c33-canonical/test-forge-equipment-commands.mjs'
+      - 'scripts/integration/c33-canonical/test-inventory-class-display.mjs'
+      - 'scripts/integration/c33-canonical/test-inventory-commands.mjs'
+      - 'scripts/integration/c33-canonical/test-merchant-stock-commands.mjs'
+      - 'scripts/integration/c33-canonical/test-progression-reader.mjs'
+      - 'scripts/integration/c33-canonical/test-scoped-class-projection.mjs'
+      - 'scripts/integration/c33-canonical/test-shared-equipment-snapshot.mjs'
+      - 'utils/c33ForgeEquipmentCommands.mjs'
+      - 'utils/c33InventoryClassDisplay.mjs'
+      - 'utils/c33InventoryCommands.mjs'
+      - 'utils/c33MerchantStockCommands.mjs'
+      - 'utils/c33ProgressionReader.mjs'
+      - 'utils/c33ScopedClassProjection.mjs'
+      - 'utils/c33SharedEquipmentSnapshot.mjs'
+      - 'scripts/integration/c33-canonical/forge-browser-request-policy.mjs'
+      - 'scripts/lib/5etoolsSpellMetadata.mjs'
+      - 'utils/c33ScopedPrint.mjs'
+      - 'utils/c33ForgeAcknowledgement.mjs'
+      - 'sql/**'
+      - 'package*.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  c33-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: >-
+          node --test
+          scripts/research/test-c33-class-feature-reference-candidate.mjs
+          scripts/research/test-c33-milestone-entitlement-candidate.mjs
+          scripts/research/test-c33-xp-reward-allocation-candidate.mjs
+          scripts/integration/c33-canonical/test-forge-acknowledgement.mjs
+          scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs
+          scripts/integration/c33-canonical/test-forge-equipment-commands.mjs
+          scripts/integration/c33-canonical/test-inventory-class-display.mjs
+          scripts/integration/c33-canonical/test-inventory-commands.mjs
+          scripts/integration/c33-canonical/test-merchant-stock-commands.mjs
+          scripts/integration/c33-canonical/test-progression-reader.mjs
+          scripts/integration/c33-canonical/test-scoped-class-projection.mjs
+          scripts/integration/c33-canonical/test-shared-equipment-snapshot.mjs
