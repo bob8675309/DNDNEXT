@@ -12,7 +12,7 @@ const probe=`
   console.log(JSON.stringify({...core,...shared,...listing,...inventory}));
 `;
 function evaluate(url, flags) {
-  return JSON.parse(execFileSync(process.execPath,["--experimental-default-type=module","--input-type=module","-e",probe],{
+  return JSON.parse(execFileSync(process.execPath,[...(process.allowedNodeEnvironmentFlags.has("--experimental-default-type") ? ["--experimental-default-type=module"] : []),"--input-type=module","-e",probe],{
     env:{NEXT_PUBLIC_SUPABASE_URL:url,...flags},encoding:"utf8"
   }));
 }
@@ -35,7 +35,22 @@ const orphan=evaluate(local,{...all,NEXT_PUBLIC_C33_INVENTORY_WRITER:""});
 for(const key of ["c33InventoryWriterCandidate","c33CommerceCandidate","c33StockWriterCandidate","c33SheetEquipmentCandidate","c33ForgeEquipmentCandidate"])assert.equal(orphan[key],false,key);
 const read=p=>readFileSync(p,"utf8");
 assert.match(read("pages/_app.js"),/c33ProfileCandidate && <GlobalNpcProfileOverlay/);
-assert.match(read("components/PlayerCharacterProfilePanel.js"),/export default PlayerCharacterProfilePanelUnified;/);
+// Substitute component identities only. Evaluate the checked-in selector with real gate results.
+const entry = read("components/PlayerCharacterProfilePanel.js")
+  .replace(/^import .*;$/gm, "")
+  .replace("export default ", "");
+const listingOnly = evaluate(local, {NEXT_PUBLIC_C33_G2_PROFILE_LISTING:"disposable"});
+const both = evaluate(local, {NEXT_PUBLIC_C33_PROFILE_CANDIDATE:"disposable", NEXT_PUBLIC_C33_G2_PROFILE_LISTING:"disposable"});
+for (const [gates, expected] of [
+  [evaluate(local, {}), "unified"], [profile, "unified"], [listingOnly, "unified"],
+  [evaluate("https://example.invalid", all), "unified"], [both, "combined"]
+]) {
+  assert.equal(runInNewContext(entry, {
+    c33G2ProfileListingCandidate: gates.c33G2ProfileListingCandidate,
+    C33CombinedPlayerProfileCandidate: "combined",
+    PlayerCharacterProfilePanelUnified: "unified"
+  }), expected);
+}
 assert.match(read("pages/npcs.js"),/c33ProfileCandidate \? <C33NpcManagerReader \/> : <LegacyNpcManager \/>/);
 console.log("PASS 12 gate exports, isolated opt-ins, wallet writer dependencies and original default hosts");
 

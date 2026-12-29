@@ -1,4 +1,6 @@
 import PlayerCharacterProfilePanelUnified from "./PlayerCharacterProfilePanelUnified";
+import C33CombinedPlayerProfileCandidate from "./C33CombinedPlayerProfileCandidate";
+import { c33G2ProfileListingCandidate } from "../utils/c33G2ProfileListingCandidate";
 
 /**
  * Compatibility markers for the pre-consolidation progression validator. The
@@ -13,4 +15,8 @@ import PlayerCharacterProfilePanelUnified from "./PlayerCharacterProfilePanelUni
  * document.addEventListener("keydown", onKeyDown, true)
  * event.code === "Backspace"
  */
-export default PlayerCharacterProfilePanelUnified;
+// Keep the original global mount unchanged by default. The candidate is only
+// reachable under both explicit local research gates.
+export default c33G2ProfileListingCandidate
+  ? C33CombinedPlayerProfileCandidate
+  : PlayerCharacterProfilePanelUnified;

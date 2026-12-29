@@ -63,7 +63,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify integrated UI and stage three disposable replacements
+      - name: Verify integrated UI and stage two disposable replacements
         run: |
           set -euo pipefail
           test "$GITHUB_ACTIONS" = true
@@ -72,7 +72,7 @@ jobs:
             test "$(git hash-object "$path")" = "$before"
             test "$(git hash-object "scripts/integration/c33-canonical/application/$path")" = "$after"
             if [[ "$before" != "$after" ]]; then
-              case "$path" in pages/inventory.js|pages/npcs.js|components/PlayerCharacterProfilePanel.js) ;; *) exit 1 ;; esac
+              case "$path" in pages/inventory.js|pages/npcs.js) ;; *) exit 1 ;; esac
               cp "scripts/integration/c33-canonical/application/$path" "$path"
             fi
           done <<'PINS'
@@ -86,7 +86,7 @@ jobs:
           b757003cfed1c7646e3d6c1bc32211a38545fa3d b757003cfed1c7646e3d6c1bc32211a38545fa3d components/CharacterSheetPanel.js
           66b1d755373aa9c37f61c46596d87d9fc17c90c0 66b1d755373aa9c37f61c46596d87d9fc17c90c0 components/GlobalNpcProfileOverlay.js
           448f8e06172b889201239ae84c84983098b449f4 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
-          647615f83d931e4878cd2fd6794d54bef5f83aa1 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
+          754a527251092249d6a44ace244bcab2e8f9ffdc 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
           c49bea9def0bd8c62ebdc1afaeccb582dcdd111a c49bea9def0bd8c62ebdc1afaeccb582dcdd111a components/character/AdminCharacterPermissionsPanel.js
           ffaa8ca93fa0080958de938be8654d53a898c1db ffaa8ca93fa0080958de938be8654d53a898c1db components/character/C33CombinedInteractionCandidate.jsx
           b7cd06a5bb245a65e108aed7cab6241f3ebb8192 b7cd06a5bb245a65e108aed7cab6241f3ebb8192 components/character/C33InventoryClassMount.js
@@ -195,7 +195,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          git restore --source=HEAD -- pages/npcs.js pages/inventory.js components/PlayerCharacterProfilePanel.js
+          git restore --source=HEAD -- pages/npcs.js pages/inventory.js
           test -z "$(git status --porcelain -- components pages styles utils)"
   official-pdf:
     runs-on: ubuntu-latest

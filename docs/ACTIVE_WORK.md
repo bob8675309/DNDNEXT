@@ -2,9 +2,9 @@
 
 Owner approved PR #439 at b6c5a34611a3e43852042a5a74ce846b0a335b5a. Merged at 2614c4df34a8240a05eea8ca77371841c9c47f3b with identical tree. GitHub reported 24 successes and seven skips before merge, including mounted job 162827354002 passing. Three checks passed on main at inspection.
 
-Build on that merge with four exact #436 sources (MerchantPanel, C33NpcProfileHost, CharacterSheetPanel and useWallet). Preserve historical merchant and sheet inputs only inside the shared-scope control worktree. Check both current and historical hashes. Default wallet routing and disabled access passed a local mocked Node probe. Require CI for signed access, purchase, stock, print, equipment and browser behavior. This does not establish live acceptance.
+Build on that merge with five exact #436 sources (player Profile entry, MerchantPanel, C33NpcProfileHost, CharacterSheetPanel and useWallet). Preserve historical merchant and sheet inputs only inside the shared-scope control worktree. Check both current and historical hashes. Default wallet routing and disabled access passed a local mocked Node probe. Require CI for signed access, purchase, stock, print, equipment and browser behavior. This does not establish live acceptance.
 
-Next action — inspect checks before separate approval. Three disposable replacements remain (player Profile entry, NPC manager and inventory). Preserve the unified Forge default export and existing roster, item and trade behavior. No hosted SQL, map edits or manual deployments. Finish baseline before creator work.
+Next action — inspect checks before separate approval. Two disposable replacements remain (NPC manager and inventory). The Forge validator now checks the gated selector and its unified fallback. Exercise both gates independently and together. Preserve the unified Forge default behavior and existing roster, item and trade behavior. No hosted SQL, map edits or manual deployments. Finish baseline before creator work.
 
 ## 2026-12-29 — C33 application integration, first 19 paths
 

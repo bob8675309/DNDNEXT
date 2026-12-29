@@ -80,7 +80,8 @@ includes(review, ["Confirm your player character", "Class Progression", "Ability
 includes(rules, ["POINT_BUY_BUDGET = 27", "POINT_BUY_MIN = 8", "POINT_BUY_MAX = 15", "startingSpellSelectionModel", "validateStartingSpellSelections", "spellChoicesForRpc"], "player Forge rules");
 includes(spellSources, ["subclassStartingSpellSelectionModel", "startingSpellSourceForRow", "serializeStartingMagicSelections", "model?.fixedSpells", 'source_type: choice.sourceType || model?.sourceType || "class"', 'access_type: choice.accessType || null', 'access_type: "fixed"'], "multi-source starting magic serialization");
 
-includes(profileEntry, ['import PlayerCharacterProfilePanelUnified from "./PlayerCharacterProfilePanelUnified";', "export default PlayerCharacterProfilePanelUnified;"], "profile entry");
+includes(profileEntry, ['import PlayerCharacterProfilePanelUnified from "./PlayerCharacterProfilePanelUnified";', 'import C33CombinedPlayerProfileCandidate from "./C33CombinedPlayerProfileCandidate";', 'import { c33G2ProfileListingCandidate } from "../utils/c33G2ProfileListingCandidate";'], "profile entry");
+expect(/export default c33G2ProfileListingCandidate\s*\? C33CombinedPlayerProfileCandidate\s*:\s*PlayerCharacterProfilePanelUnified;\s*$/.test(profileEntry), "profile entry must default to the unified Forge");
 includes(profile, ['supabase.rpc("get_my_player_characters_v2")', "const [characters, setCharacters] = useState([]);", "Create another character", "const isLoggedIn = !!sessionUser;", "is-forge-suspended"], "multi-character profile");
 includes(profile, ["requestedUserId && activeUserId && requestedUserId === activeUserId", "setSessionUser(user);", "draftStorageScope={sessionUser.id}"], "same-account Forge continuity across auth refresh");
 expect(profile.includes("if (!isLoggedIn) return null;") || profile.includes("if (!keepCreatorMounted) return null;"), "multi-character profile missing authenticated mount guard");
