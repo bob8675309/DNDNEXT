@@ -1,0 +1,487 @@
+name: Validate canonical Inventory writers and consent
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-c33-canonical-inventory-writers.yml'
+      - 'pages/inventory.js'
+      - 'components/MerchantPanel.js'
+      - 'components/C33NpcProfileHost.js'
+      - 'utils/useC33MerchantCommerce.js'
+      - 'utils/c33*'
+      - 'scripts/integration/c33-canonical/**'
+      - 'scripts/integration/c33/prepare_combined_shared_scope.mjs'
+      - 'scripts/integration/c33/prepare_checked_in_shared_scope.mjs'
+      - 'components/C33InventoryProfileConsumer.jsx'
+      - 'components/GlobalNpcProfileOverlay.js'
+      - 'scripts/integration/c33/derive_inventory_shared_consumer.mjs'
+      - 'scripts/integration/c33/legacy-profile-sources/components/GlobalNpcProfileOverlay.js'
+      - 'pages/_app.js'
+      - 'utils/npcProfileOverlay.js'
+      - 'styles/global-npc-profile.css'
+      - 'components/C33CombinedScopedSheet.jsx'
+      - 'components/C33CombinedScopedNpc.jsx'
+      - 'components/character/C33CombinedInteractionCandidate.jsx'
+      - 'components/character/C33SharedProfileHost.jsx'
+      - 'utils/c33SharedProfileCandidate.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stage4-and-mounted:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_TRANCHE10D_CONFIRM: DISPOSABLE_10D_PG17_ONLY
+      DNDNEXT_TRANCHE10D_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs scripts/integration/c33-canonical/test-merchant-stock-commands.mjs scripts/integration/c33-canonical/test-forge-equipment-commands.mjs scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs
+      - name: Stage pinned UI only in disposable runner
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          git diff --exit-code HEAD -- components pages styles utils
+          while read -r before after path; do
+            if [[ "$before" == new ]]; then test ! -e "$path"; else test "$(git hash-object "$path")" = "$before"; fi
+            test "$(git hash-object "scripts/integration/c33-canonical/application/$path")" = "$after"
+            cp "scripts/integration/c33-canonical/application/$path" "$path"
+            git add -- "$path"
+          done <<'PINS'
+          new bb9a849f1d6a4bdb7b06cedd90ca6f9a3d7820c3 components/C33CombinedPlayerProfileCandidate.js
+          new 94b1b71413321bdf4f0d9bc7677c165158045bb0 components/C33CombinedScopedNpc.jsx
+          new f2f45b2bbcf7efcbb46c266f86236c67528662fc components/C33CombinedScopedSheet.jsx
+          new 9016bdccfc68df78badf06135616641567235f88 components/C33InventoryProfileConsumer.jsx
+          new 25237d23bada1a7c0d15b757fa09b51579c2cbe3 components/C33MerchantStockControls.js
+          55ec1a1a409397b0e170e0ec18c0a01d5669353e 0beaa1ea02768a836e6698ec259a4e33ad74493d components/C33NpcProfileHost.js
+          new 75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 components/C33ReadOnlyClassView.js
+          338e23b5b3502416006b5f1879bc20087e22f571 b757003cfed1c7646e3d6c1bc32211a38545fa3d components/CharacterSheetPanel.js
+          new 66b1d755373aa9c37f61c46596d87d9fc17c90c0 components/GlobalNpcProfileOverlay.js
+          22e4d0810603bc0322904573cb5fe0c14bad1f88 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
+          647615f83d931e4878cd2fd6794d54bef5f83aa1 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
+          new c49bea9def0bd8c62ebdc1afaeccb582dcdd111a components/character/AdminCharacterPermissionsPanel.js
+          new ffaa8ca93fa0080958de938be8654d53a898c1db components/character/C33CombinedInteractionCandidate.jsx
+          new b7cd06a5bb245a65e108aed7cab6241f3ebb8192 components/character/C33InventoryClassMount.js
+          new 7873317ce18b7981a125552152f6bedc87a8c1cc components/character/C33SharedProfileHost.jsx
+          e5f68c0abb293089d6ad09d4e3e4035612eac598 ea3b5ecb041d26c2e4d8b416ae1e0273098b9204 pages/_app.js
+          02d52821d0f22aa82ad92263c5014712906ee385 62ae2d09b70b8fe493da92781d140f7b9866d1a5 pages/inventory.js
+          ba8d8fb997a561a634575e792d1cf93488ec561c f8f5d595ee0ac05eb3e4916488233cb636acca13 pages/npcs.js
+          new 5a605f6b38257d8dfe3e5d8d1ed043121b09ec28 styles/global-npc-profile.css
+          new 7e214ebcbc63fefc84c467bc89c55e0df3bbf096 utils/c33G2ProfileListingCandidate.js
+          new 45dd9a0d4377989675f5439029f8cae7e421b2c9 utils/c33InventorySharedProfileCandidate.js
+          new c9aebc51aa75119d54b6e92c231fcaa70b692619 utils/c33ManagerWrite.js
+          new 7cb58e3203c6f8c89ed117da48d862aa5cb7e64c utils/c33SharedProfileCandidate.js
+          new 3d809c47a9aaae18d0e7e5ec6500199a9266baac utils/npcProfileOverlay.js
+          new e234c13de0c40928e70f0048a899731449dc4e36 utils/useC33MerchantCommerce.js
+          f34b99f1d6eee66420d57bdcefdc6d3427092e25 a46640373f7041e525d645e024e8ad5fcc6ce763 utils/useWallet.js
+          PINS
+          echo "OVERLAY_TREE=$(git write-tree)" >> "$GITHUB_ENV"
+      - name: Verify checked-in shared Profile source and gate before database boot
+        env:
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C33_SCOPE_CONFIRM: C33_SHARED_SCOPE_LOCAL_ONLY
+        run: node scripts/integration/c33/prepare_checked_in_shared_scope.mjs --check
+      - name: Prepare exact read-only source trees
+        run: |
+          set -euo pipefail
+          research=b05e5af6d4baecc423c787de4c6144019c7e69f7
+          held=ce2e0cee3b33fa2c665db96b24189debe0d1947b
+          project="$RUNNER_TEMP/canonical-inventory"
+          fixture="$project/research"
+          original="$project/held"
+          git fetch --no-tags --depth=1 origin "$research" "$held" 6784dd80ac4d1003af73aff00352f1f2af8cfdbb
+          mkdir -p "$project"
+          for pair in "$fixture:$research" "$original:$held"; do
+            git worktree add --detach "${pair%:*}" "${pair#*:}"
+            test "$(git -C "${pair%:*}" rev-parse HEAD)" = "${pair#*:}"
+          done
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$fixture/node_modules"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$original/node_modules"
+          {
+            echo "INVENTORY_PROJECT=$project"
+            echo "INVENTORY_FIXTURE=$fixture"
+            echo "INVENTORY_HELD=$original"
+          } >> "$GITHUB_ENV"
+          cd "$fixture"
+          node scripts/audits/verify_forge_tranche10d.mjs sources "$original"
+          node scripts/audits/verify_forge_tranche10e_plan.mjs
+      - name: Configure and start disposable PostgreSQL 17 and Auth
+        run: |
+          mkdir -p "$INVENTORY_PROJECT/stack/supabase"
+          cat > "$INVENTORY_PROJECT/stack/supabase/config.toml" <<'TOML'
+          project_id = "c33-canonical-inventory-writers"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+          cd "$INVENTORY_PROJECT/stack"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+          npx --yes supabase@2.120.0 status -o env > "$INVENTORY_PROJECT/auth.env"
+      - name: Run original 10D through 10F signed sequence
+        env:
+          DNDNEXT_TRANCHE10E_CONFIRM: AFTER_VERIFIED_DISPOSABLE_STAGE4_ONLY
+          DNDNEXT_TRANCHE10F_ASSIGNMENT_CONFIRM: DISPOSABLE_AFTER_STAGE4_10E
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C34_LOCAL_URL: http://127.0.0.1:54321
+          C34_P14_SIGNED_CONFIRM: P14_STATUS_LOCAL_SIGNED_ONLY
+          C34_P16_SIGNED_CONFIRM: P16_NO_BYPASS_DISPOSABLE_PG17_ONLY
+          C34_P18_SIGNED_CONFIRM: P18_CHARACTER_INSERT_DISPOSABLE_PG17_ONLY
+          DNDNEXT_TRANCHE10F_JOINT_CONFIRM: AFTER_ORIGINAL_P14_DISPOSABLE_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export DNDNEXT_C34_LOCAL_ANON_KEY="$ANON_KEY"
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$FORGE_BROWSER_CHROME"
+          npm install --prefix "$FORGE_BROWSER_TOOL_ROOT" --no-audit --no-fund --no-save --package-lock=false esbuild@0.25.12 playwright-core@1.56.1
+          cd "$INVENTORY_FIXTURE"
+          node scripts/integration/tranche10d/signed.mjs "$INVENTORY_HELD" |
+            tee "$INVENTORY_PROJECT/10d.out" | sed 's/^::notice /NOTICE /'
+          node scripts/audits/verify_forge_tranche10d.mjs markers "$INVENTORY_PROJECT/10d.out"
+          node scripts/integration/tranche10e/signed.mjs "$INVENTORY_HELD" | sed 's/^::notice /NOTICE /'
+          run_original() {
+            local name=$1
+            shift
+            if ! node "$@" 2>&1 | tee "$INVENTORY_PROJECT/$name.out" | sed 's/^::notice /NOTICE /'; then
+              local summary
+              summary=$(awk '/^(AssertionError|Error|TypeError|SyntaxError|ReferenceError|ERROR:|  code:|    at file:)/ { print }' "$INVENTORY_PROJECT/$name.out" | tail -8 | tr '\n' ' ' | cut -c1-850)
+              echo "::error title=Original Inventory step $name::$summary"
+              exit 1
+            fi
+            printf "Original Inventory step %s passed.\n" "$name"
+          }
+          run_original assignment scripts/integration/tranche10f/assignment.mjs
+          run_original offer scripts/integration/tranche10f/offer_lifecycle.mjs
+          run_original mounted-assignment scripts/integration/tranche10f/mounted_assignment.mjs
+          run_original p14 scripts/integration/tranche10f/original_batch_status.mjs "$INVENTORY_HELD"
+          for marker in LOCAL BULK-PENDING BULK-TERMINAL SINGLE UNMAPPED-RED PLAYER REVOKE GM-CANCEL-RACE ATOMIC CONCURRENT-PARITY SIGNED; do
+            grep -q "^PASS P14-$marker:" "$INVENTORY_PROJECT/p14.out"
+          done
+          grep -q '^PASS TR10F-P14-PRESERVATION:' "$INVENTORY_PROJECT/p14.out"
+          run_original 10f scripts/integration/tranche10f/joint_consent_creation.mjs "$INVENTORY_HELD"
+          for marker in OVERLAYS FORGE GIFT BATCH PRESERVATION; do
+            grep -q "^PASS TR10F-JOINT-$marker:" "$INVENTORY_PROJECT/10f.out"
+          done
+          echo '::notice title=Original Inventory sequence::Existing 10D, 10E, assignments, gifts, P14 and P16/P18 acceptance gates passed on the pinned sources.'
+      - name: Exercise the actual Next Inventory page
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/inventory-writer-read-fixture.sql ||
+            { echo '::error title=Canonical Inventory fixture::Next read-side fixture could not be installed.'; exit 1; }
+          export NEXT_PUBLIC_C33_SHEET_EQUIPMENT=disposable
+          if ! node scripts/integration/c33-canonical/install-sheet-equipment.mjs 2>&1 | tee "$INVENTORY_PROJECT/sheet-install.out"; then
+            details=$(tail -16 "$INVENTORY_PROJECT/sheet-install.out" | tr '\n' ' ' | cut -c1-1600)
+            echo "::error title=Canonical Sheet source install::${details//%/%25}"
+            exit 1
+          fi
+          grep -q "^PASS C33-SHEET-SOURCE " "$INVENTORY_PROJECT/sheet-install.out"
+          route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3175 > "$INVENTORY_PROJECT/next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3175/__c33_inventory_signin ||
+            { echo '::error title=Canonical Inventory Next startup::Fixture route failed its loopback readiness check.'; exit 1; }
+          set +e
+          node scripts/integration/c33-canonical/inventory-writer-browser.mjs > "$INVENTORY_PROJECT/mounted.out" 2>&1
+          result=$?
+          printf '%s\n' "$result" > "$INVENTORY_PROJECT/mounted.exit"
+          cat "$INVENTORY_PROJECT/mounted.out"
+          exit "$result"
+      - name: Verify and publish mounted witnesses
+        if: always() && env.INVENTORY_PROJECT != ''
+        run: |
+          output="$INVENTORY_PROJECT/mounted.out"
+          result="$INVENTORY_PROJECT/mounted.exit"
+          if [[ ! -f "$output" || ! -f "$result" ]]; then
+            echo '::error title=Canonical Inventory mount::Next browser runner did not publish an exit status.'
+            exit 1
+          fi
+          if [[ "$(cat "$result")" != 0 ]]; then
+            summary=$(tail -25 "$output" | tr '\n' ' ' | cut -c1-1700)
+            summary=${summary//%/%25}
+            echo "::error title=Canonical Inventory browser witness::$summary"
+            exit 1
+          fi
+          for marker in ORDINARY FORGE CONSENT BATCH REVOCATION ISOLATION; do
+            grep -q "^PASS C33-INVENTORY-$marker" "$output" ||
+              { echo "::error title=Canonical Inventory missing witness::$marker"; exit 1; }
+          done
+          for marker in LINKS P7 DELEGATE STALE LEGACY REVOCATION; do
+            line="$(grep "^PASS C33-SHEET-$marker " "$output")" ||
+              { echo "::error title=Canonical Sheet missing witness::$marker"; exit 1; }
+            echo "::notice title=Canonical mounted Sheet::$line"
+          done
+          echo '::notice title=Canonical Inventory mounted::Account and NPC equipment, account and merchant deletion, Forge offer, manager accept/decline, sender cancel, account batch and actor isolation passed.'
+      - name: Exercise signed unmounted Forge character equipment candidate
+        if: success()
+        env:
+          C33_FORGE_EQUIPMENT_CONFIRM: AFTER_CANONICAL_SHEET_ONLY
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C34_LOCAL_URL: http://127.0.0.1:54321
+          C34_P16_SIGNED_CONFIRM: P16_NO_BYPASS_DISPOSABLE_PG17_ONLY
+          C34_P18_SIGNED_CONFIRM: P18_CHARACTER_INSERT_DISPOSABLE_PG17_ONLY
+          # Original P20B requires this disposable confirmation. No P19 SQL runs.
+          C34_P19_SIGNED_CONFIRM: P19_MANAGER_ASSIGN_DISPOSABLE_PG17_ONLY
+          C34_P20A_SIGNED_CONFIRM: P20A_EARNED_RECEIPT_DISPOSABLE_PG17_ONLY
+          C34_P20B_SIGNED_CONFIRM: P20B_ATOMIC_TOWN_INSCRIBE_DISPOSABLE_PG17_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          if ! node scripts/integration/c33-canonical/forge-equipment-signed.mjs "$INVENTORY_HELD" 2>&1 | tee "$INVENTORY_PROJECT/forge-equipment.out"; then
+            summary=$(tail -24 "$INVENTORY_PROJECT/forge-equipment.out" | tr '\n' ' ' | cut -c1-1800 | sed 's/%/%25/g')
+            echo "::error title=Canonical Forge equipment::$summary"
+            exit 1
+          fi
+          for marker in SOURCE ACL CAS SLOT PRESERVATION CONSENT P18-DIRECT P20A-EXPECTED-RED P20A-CLAIM P20-MANAGER-DENY P20-MANAGER-ADMIN P20-MANAGER-GM P20-MANAGER-DM P20-MANAGER-RESTORE P20-RESTORE P20-PACKAGE-ACTIVE P20-PACKAGE-ROLLBACK P20-PACKAGE-CREATE P20-PACKAGE-REPLAY P20-PACKAGE-RESTORE; do
+            line="$(grep "^PASS C33-FORGE-EQUIP-$marker " "$INVENTORY_PROJECT/forge-equipment.out")"
+            echo "::notice title=Canonical Forge equipment::$line"
+          done
+      - name: Exercise mounted Forge character equipment controls
+        if: success()
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export NEXT_PUBLIC_C33_SHEET_EQUIPMENT=disposable
+          export NEXT_PUBLIC_C33_FORGE_EQUIPMENT=disposable
+          if ! command -v pdftotext >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq poppler-utils
+          fi
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3178 > "$INVENTORY_PROJECT/forge-equipment-next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3178/__c33_inventory_signin
+          if ! node scripts/integration/c33-canonical/forge-equipment-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/forge-equipment-browser.out"; then
+            witnesses=$(grep '^PASS C33-FORGE-EQUIP-BROWSER-' "$INVENTORY_PROJECT/forge-equipment-browser.out" | awk '{print $2}' | tr '\n' ' ' || true)
+            echo "::notice title=Canonical mounted Forge evidence::$witnesses"
+            details=$(tail -22 "$INVENTORY_PROJECT/forge-equipment-browser.out" | tr '\n' ' ' | cut -c1-2100)
+            echo "::error title=Canonical mounted Forge equipment assertion::${details//%/%25}"
+            exit 1
+          fi
+          for marker in MOUNT ATTRIBUTION REVOKE PDF LATE PRECOMMIT READBACK CONFLICT AUTH MISSING UNCERTAIN; do
+            line="$(grep "^PASS C33-FORGE-EQUIP-BROWSER-$marker " "$INVENTORY_PROJECT/forge-equipment-browser.out")"
+            echo "::notice title=Canonical mounted Forge equipment::$line"
+          done
+      - name: Stage original merchant buyer, wallet source and mounted commerce
+        if: success()
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export NEXT_PUBLIC_C33_COMMERCE=disposable
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          if ! node scripts/integration/c33-canonical/install-merchant-source.mjs "$INVENTORY_HELD" 2>&1 | tee "$INVENTORY_PROJECT/commerce-source.out"; then
+            summary=$(grep -E '^(ERROR|AssertionError|Error|TypeError|  actual:|  expected:|    at file:|PASS)' "$INVENTORY_PROJECT/commerce-source.out" | tail -12 | tr '\n' ' ' | cut -c1-1750 || true)
+            summary=${summary//%/%25}
+            echo "::error title=Canonical commerce source install::${summary:-Source installer failed before acceptance.}"
+            exit 1
+          fi
+          route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3176 > "$INVENTORY_PROJECT/commerce-next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3176/__c33_inventory_signin
+          export C34_P20A_SIGNED_CONFIRM=P20A_EARNED_RECEIPT_DISPOSABLE_PG17_ONLY
+          if ! node scripts/integration/c33-canonical/merchant-commerce-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/commerce.out"; then
+            summary=$(tail -24 "$INVENTORY_PROJECT/commerce.out" | tr '\n' ' ' | cut -c1-1800)
+            summary=${summary//%/%25}
+            echo "::error title=Canonical commerce witness::$summary"
+            exit 1
+          fi
+          for marker in RED SOURCE; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce-source.out"; done
+          for marker in P20-DENY P20-ROLLBACK P20-MOUNT P20-RECIPE P20-LAST P20-RESTORE TRANSACTION MOUNT READS TRANSPORT SESSION PRESERVATION; do grep -q "^PASS C33-COMMERCE-$marker" "$INVENTORY_PROJECT/commerce.out"; done
+          for marker in J103 J104 J105 J106 J107 J108 C33-J103-ACTIVE C33-J103-ACCESS C33-J103-RESTORE; do
+            test "$(grep -c "^PASS $marker " "$INVENTORY_PROJECT/commerce.out")" -eq 1
+          done
+          for mode in VANILLA HOMEBREW; do
+            for marker in ACTIVE DENY ROLLBACK CREATE LOCK WALLET RESTORE; do
+              test "$(grep -c "^PASS C33-MARKET-$mode-$marker " "$INVENTORY_PROJECT/commerce.out")" -eq 1
+            done
+          done
+          echo '::notice title=Canonical Commerce signed::Source RED, T29 wallet, guarded B2 settlement, concurrent buyers, and actual Profile Shop with readback failure and transport uncertainty passed.'
+      - name: Compose source-pinned B8 quantity authority with canonical commerce
+        if: success()
+        env:
+          C33_STOCK_CONFIRM: AFTER_SIGNED_CANONICAL_COMMERCE_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          if ! node scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs "$INVENTORY_HELD" 2>&1 | tee "$INVENTORY_PROJECT/stock-quantity.out"; then
+            summary=$(tail -24 "$INVENTORY_PROJECT/stock-quantity.out" | tr '\n' ' ' | cut -c1-1800)
+            summary=$(printf '%s' "$summary" | sed 's/%/%25/g')
+            echo "::error title=Canonical B8 stock quantity::$summary"
+            exit 1
+          fi
+          for marker in SOURCE ACL MANAGERS CONFLICT CONTENTION PRESERVATION; do
+            grep -q "^PASS C33-STOCK-$marker" "$INVENTORY_PROJECT/stock-quantity.out"
+          done
+          echo '::notice title=Canonical B8 signed::Exact body and ACL, signed roles, stale CAS with deliberate refresh, buyer contention and preservation passed.'
+      - name: Compose original B10 manual stock subset with canonical B8
+        if: success()
+        env:
+          C33_MANUAL_STOCK_CONFIRM: AFTER_SIGNED_CANONICAL_B8_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          if ! node scripts/integration/c33-canonical/merchant-stock-manual-signed.mjs "$INVENTORY_HELD" 2>&1 | tee "$INVENTORY_PROJECT/stock-manual.out"; then
+            summary=$(tail -24 "$INVENTORY_PROJECT/stock-manual.out" | tr '\n' ' ' | cut -c1-1800)
+            summary=$(printf '%s' "$summary" | sed 's/%/%25/g')
+            echo "::error title=Canonical B10 manual subset::$summary"
+            exit 1
+          fi
+          for marker in UUID SOURCE ACL FULLROW REMOVE DUMP RACE PRESERVATION; do
+            grep -q "^PASS C33-MANUAL-$marker" "$INVENTORY_PROJECT/stock-manual.out"
+          done
+          echo '::notice title=Canonical B10 manual signed::Original add/remove/dump body, roles, full snapshot CAS, concurrent buyer and preservation passed. Reroll and bulk remain held.'
+      - name: Exercise mounted canonical manual stock controls
+        if: success()
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export NEXT_PUBLIC_C33_COMMERCE=disposable
+          export NEXT_PUBLIC_C33_STOCK_WRITER=disposable
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          route="$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3177 > "$INVENTORY_PROJECT/stock-next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          curl --fail --silent --show-error --retry 45 --retry-connrefused --retry-delay 1 --max-time 90 --output /dev/null http://127.0.0.1:3177/__c33_inventory_signin
+          if ! node scripts/integration/c33-canonical/merchant-stock-browser.mjs 2>&1 | tee "$INVENTORY_PROJECT/stock-browser.out"; then
+            details=$(tail -24 "$INVENTORY_PROJECT/stock-browser.out" | tr '\n' ' ' | cut -c1-2200)
+            echo "::error title=Canonical mounted stock assertion::${details//%/%25}"
+            exit 1
+          fi
+          for marker in MOUNT CONFLICT REVOKE PRESERVATION LATE UNCERTAIN RECONCILE REAUTH ACTOR LOGOUT READBACK TRUNCATED MISSING CONTENTION PRECOMMIT; do
+            line="$(grep "^PASS C33-STOCK-BROWSER-$marker " "$INVENTORY_PROJECT/stock-browser.out")"
+            echo "::notice title=Canonical mounted stock::$line"
+          done
+      - name: Exercise transaction-authoritative commerce through combined shared Profile
+        env:
+          DNDNEXT_C34_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_PG17_ONLY
+          DNDNEXT_C33_SCOPE_CONFIRM: C33_SHARED_SCOPE_LOCAL_ONLY
+          C33_SHARED_COMMERCE_CONFIRM: AFTER_SIGNED_B10_AND_MOUNTED_STOCK_ONLY
+        run: |
+          set -euo pipefail
+          source "$INVENTORY_PROJECT/auth.env"
+          export DNDNEXT_TRANCHE10D_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_TRANCHE10D_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_WRITER=disposable
+          export NEXT_PUBLIC_C33_COMMERCE=disposable
+          export NEXT_PUBLIC_C33_STOCK_WRITER=disposable
+          export NEXT_PUBLIC_C33_SHEET_EQUIPMENT=0
+          export NEXT_PUBLIC_C33_FORGE_EQUIPMENT=0
+          export NEXT_PUBLIC_C33_PROGRESSION_READER=0
+          export FORGE_BROWSER_TOOL_ROOT="$INVENTORY_PROJECT/browser"
+          export FORGE_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$FORGE_BROWSER_CHROME"
+          grep -q '^PASS C33-COMMERCE-SOURCE ' "$INVENTORY_PROJECT/commerce-source.out"
+          grep -q '^PASS C33-MANUAL-PRESERVATION ' "$INVENTORY_PROJECT/stock-manual.out"
+          grep -q '^PASS C33-STOCK-BROWSER-PRECOMMIT ' "$INVENTORY_PROJECT/stock-browser.out"
+          node --check scripts/integration/c33-canonical/shared-profile-commerce-browser.mjs
+          export NEXT_PUBLIC_C33_SHARED_PROFILE=disposable
+          export NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE=disposable
+          node scripts/integration/c33/prepare_checked_in_shared_scope.mjs --commerce
+          runner=scripts/integration/c33-canonical/.c33-checked-in-shared-commerce.mjs
+          trap 'rm -f "$runner"' EXIT
+          if ! node "$runner" 2>&1 | tee "$INVENTORY_PROJECT/shared-commerce.out"; then
+            details=$(tail -28 "$INVENTORY_PROJECT/shared-commerce.out" | tr '\n' ' ' | cut -c1-2400)
+            echo "::error title=Combined shared Profile commerce assertion::$details"
+            exit 1
+          fi
+          for marker in FIXTURE SOURCE PRESENTATION BUY SELECTION MANAGER ACTOR UNKNOWN PRESERVATION CLEANUP; do
+            line="$(grep "^PASS C33SHARED-COMMERCE-$marker:" "$INVENTORY_PROJECT/shared-commerce.out")"
+            echo "::notice title=Shared Profile commerce::$line"
+          done
+          for marker in MOUNT BUY ACTOR PRESERVATION; do
+            grep -q "^PASS C33INVENTORY-SHARED-$marker:" "$INVENTORY_PROJECT/shared-commerce.out"
+          done
+          rm -f "$runner"
+          test ! -e pages/__c33_shared_commerce_probe.jsx
+          test "$(git write-tree)" = "$OVERLAY_TREE"
+          git diff --exit-code
+          test -z "$(git ls-files --others --exclude-standard)"
+      - name: Verify cleanup and source preservation
+        if: always() && env.INVENTORY_PROJECT != ''
+        run: |
+          set -euo pipefail
+          if [[ -f "$INVENTORY_PROJECT/stack/supabase/config.toml" ]]; then
+            (cd "$INVENTORY_PROJECT/stack" && npx --yes supabase@2.120.0 stop --no-backup)
+            test -z "$(docker ps -a --filter name=c33-canonical-inventory-writers --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-canonical-inventory-writers --format '{{.Name}}')"
+          fi
+          for tree in "$INVENTORY_FIXTURE" "$INVENTORY_HELD"; do
+            git -C "$tree" diff --exit-code HEAD
+            git worktree remove --force "$tree"
+          done
+          rm -r "$INVENTORY_PROJECT"
+          test ! -e "$INVENTORY_PROJECT" && test ! -e "$GITHUB_WORKSPACE/pages/__c33_inventory_signin.jsx"
+          echo '::notice title=Canonical Inventory teardown::Services, volumes, temporary route and source trees removed.'
+
+      - name: Restore eight original paths and remove temporary modules
+        if: always()
+        run: |
+          set -euo pipefail
+          git restore --staged --source=HEAD -- components pages styles utils
+          git restore --source=HEAD -- components/C33NpcProfileHost.js components/CharacterSheetPanel.js components/MerchantPanel.js components/PlayerCharacterProfilePanel.js pages/_app.js pages/inventory.js pages/npcs.js utils/useWallet.js
+          rm -f -- components/C33CombinedPlayerProfileCandidate.js components/C33CombinedScopedNpc.jsx components/C33CombinedScopedSheet.jsx components/C33InventoryProfileConsumer.jsx components/C33MerchantStockControls.js components/C33ReadOnlyClassView.js components/GlobalNpcProfileOverlay.js components/character/AdminCharacterPermissionsPanel.js components/character/C33CombinedInteractionCandidate.jsx components/character/C33InventoryClassMount.js components/character/C33SharedProfileHost.jsx styles/global-npc-profile.css utils/c33G2ProfileListingCandidate.js utils/c33InventorySharedProfileCandidate.js utils/c33ManagerWrite.js utils/c33SharedProfileCandidate.js utils/npcProfileOverlay.js utils/useC33MerchantCommerce.js
+          test -z "$(git status --porcelain -- components pages styles utils)"

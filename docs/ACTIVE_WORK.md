@@ -1,3 +1,9 @@
+## 2026-12-29 — C33 inventory and commerce validation
+
+PR #436 merged at fb66b7adba2b382d36d1cad1aa2fe2cf27ecba90 with the approved tree. Job 162707779303 passed 26 role and 21 mounted checks in the isolated application. Recover 38 exact harness and reference files from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Run the original inventory, equipment, merchant and shared Profile sequence against the #436 overlay in a disposable Actions runner. Stage only the pinned overlay in the runner index to check subsequent drift, then restore. No runtime wiring or production SQL.
+
+Next action — verify every signed and mounted stage, shared Profile commerce, cleanup and source restoration on the proposed head before separate approval. Reconcile default application behavior separately before any activation.
+
 ## 2026-12-29 — C33 application compatibility review
 
 PR #435 merged at d2c44906c8a45f163ddd8cd24308a47b80edc3fa with the approved tree and six green post-merge checks. The canonical branch cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a replaces the current NPC manager split and changes inventory routing. Preserve the eight overlapping main paths. Stage all 26 candidate UI files from scripts/integration/c33-canonical/application in disposable Actions only. Check both original and candidate identities before overlay. Six original harness files cover Profile, Story, inventory, manager and print. Keep the official PDF job separate. No production wiring, hosted changes, map changes or merge approval.
