@@ -71,10 +71,11 @@ try {
   console.log("PASS C33 default /npcs roster, edit, save and selected NPC binding with synthetic transport");
 
   await page.goto(origin+"/inventory",{timeout:90000});
-  await page.getByRole("heading",{name:"Fixture Quartermaster",exact:true}).waitFor();
-  await page.getByText("GP: 37",{exact:true}).waitFor();
+  const owner = page.getByRole("heading",{level:1,name:"Fixture Quartermaster",exact:true});
+  await owner.waitFor();
+  await owner.locator("..").getByText("GP: 37",{exact:true}).waitFor();
   for (const name of ["Trade Requests", "Inventory List"]) {
-    await page.getByRole("heading",{name,exact:true}).waitFor();
+    await page.getByRole("heading",{level:2,name,exact:true}).waitFor();
   }
   await page.getByText("No items yet.",{exact:true}).first().waitFor();
   assert.equal(await page.getByText("Wallet GP",{exact:true}).count(),0);
