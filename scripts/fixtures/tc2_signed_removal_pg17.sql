@@ -2550,3 +2550,45 @@ BEGIN
  THEN RAISE EXCEPTION ''TC2 signed temporary assignment required''; END IF;');
 END $temporary_control$;
 NOTIFY pgrst,'reload schema';
+
+-- Final joined disposable stage only. Retire the earlier race harness writer.
+DO $legacy_writer$
+DECLARE src text:=pg_get_functiondef('public.p13_reassign_active_controller_research_v1(uuid,uuid)'::regprocedure);
+ k text:='UPDATE public.encounter_participants SET';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 legacy controller writer drift'; END IF;
+ EXECUTE replace(src,k,'IF EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=v_eid)
+ THEN RAISE EXCEPTION ''TC2 signed temporary assignment required''; END IF; '||k);
+END $legacy_writer$;
+
+-- Record terminal closure separately from a verified reconnect.
+ALTER TABLE private.tc2_control_assignment ADD COLUMN closed_at timestamptz,
+ ADD COLUMN closed_for text CHECK(closed_for IN ('removed','resolved')),
+ ADD CONSTRAINT tc2_control_terminal CHECK((closed_at IS NULL)=(closed_for IS NULL)
+ AND (closed_at IS NULL OR returned_at IS NULL));
+CREATE FUNCTION private.tc2_close_control(e uuid,a uuid,why text) RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE d private.tc2_control_assignment%rowtype;
+BEGIN
+ FOR d IN SELECT * FROM private.tc2_control_assignment WHERE encounter_id=e AND (a IS NULL OR actor=a)
+  AND returned_at IS NULL AND closed_at IS NULL ORDER BY actor FOR UPDATE LOOP
+  UPDATE public.encounter_participants SET controller_user_id=d.original_controller
+   WHERE id=d.actor AND encounter_id=e AND controller_user_id=d.effective_controller;
+  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 terminal controller mismatch'; END IF;
+  UPDATE private.tc2_control_assignment SET closed_at=clock_timestamp(),closed_for=why WHERE id=d.id;
+ END LOOP;
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_close_control(uuid,uuid,text) FROM PUBLIC,anon,authenticated,service_role;
+DO $terminal_control$
+DECLARE src text; k text;
+BEGIN
+ src:=pg_get_functiondef('public.tc2_signed_remove_v1(uuid,uuid,bigint)'::regprocedure);
+ k:='PERFORM private.tc2_bridge_clock_remove(p_e,p_p);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 removal closure drift'; END IF;
+ EXECUTE replace(src,k,k||' PERFORM private.tc2_close_control(p_e,p_p,''removed'');');
+ src:=pg_get_functiondef('private.tc2_bridge_clock_finish(uuid)'::regprocedure);
+ k:='PERFORM private.tc2_finish(p_e);';
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 finish closure drift'; END IF;
+ EXECUTE replace(src,k,k||' PERFORM private.tc2_close_control(p_e,NULL,''resolved'');');
+END $terminal_control$;
+NOTIFY pgrst,'reload schema';

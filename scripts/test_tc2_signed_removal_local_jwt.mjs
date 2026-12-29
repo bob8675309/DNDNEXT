@@ -2396,3 +2396,75 @@ for(const [i,mode] of [[0,"delegate"],[1,"gm"],[2,"ai"]]){
  ok(await finish(actor,A,5));ok(await life("finish",6));
  console.log("PASS TC2 temporary control",mode,"two actual timeouts, exact assignment replay, pending save ownership, trusted cross-epoch reclaim, no permanent character change");
 }
+
+for(const [i,paused] of [[0,false],[1,true]]){
+ const mode="delegate";
+ const E=id(890000+i*100),A=id(890001+i*100),B=id(890002+i*100),X=id(890011+i*100),Y=id(890012+i*100);
+ const replacement=mode==="delegate"?outsider:gm;
+ db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ INSERT INTO private.tc2_eligible_research VALUES('${E}','${actor.uid}'),('${E}','${outsider.uid}');
+ ${[A,B].map((p,n)=>`INSERT INTO public.characters(id,name,kind) VALUES('${[X,Y][n]}','Temporary controller character ${n}','npc');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${p}','${E}','${[X,Y][n]}','Temporary ${n}',20,20,false,'${[actor,ally][n].uid}',${20-n},${n},0,'players');`).join("\n")}`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?90:null});
+ const clock=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
+ const current=()=>db(`SELECT controller_user_id FROM public.encounter_participants WHERE id='${A}'`);
+ const character=()=>db(`SELECT to_jsonb(c) FROM public.characters c WHERE id='${X}'`);
+ const assign=(who,n,req,op=mode,delegate=op==="delegate"?outsider.uid:null,reason="Two consecutive misses")=>who.who.rpc("tc2_assign_temporary_control_v1",{p_e:E,p_actor:A,p_epoch:n,p_request:req,p_mode:op,p_delegate:delegate,p_reason:reason});
+ const reclaim=(epoch,assignment,req,c=actor.uid)=>db(`SELECT private.tc2_reclaim_temporary_control('${E}','${A}',${epoch},'${assignment}','${c}','${req}')`);
+ const count=()=>db(`SELECT count(*) FROM private.tc2_control_assignment WHERE encounter_id='${E}'`);
+ const list=who=>who.who.rpc("tc2_signed_pending_saves_v1",{p_actor:A});
+ const save=(who,event)=>who.who.rpc("tc2_signed_save_event_v1",{p_event:event});
+ const issue=n=>{
+  const source=randomUUID();
+  db(`INSERT INTO private.tc2_ability_source(source_request,encounter_id,epoch) VALUES('${source}','${E}',${n});
+  INSERT INTO private.tc2_ability_source_target VALUES('${source}','${A}','wis',10,0,false,false,20,20);
+  SELECT private.tc2_issue_ability_responses('${source}');`);
+  const event=db(`SELECT event FROM private.tc2_mandatory_response WHERE source_request='${source}'`);
+  const c=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_unarmed_save_candidates(32) c WHERE event_id='${event}'`));
+  assert.equal(JSON.parse(db(`SELECT private.tc2_arm_save('${c.event_id}','${c.encounter_id}',${c.turn_epoch},'${c.issued_at}')`)).status,"armed");
+  return event;
+ };
+ const deadline=event=>db(`SELECT to_jsonb(d) FROM private.tc2_save_deadline d WHERE event='${event}'`);
+ assert.equal(db("SELECT NOT has_function_privilege('authenticated','private.tc2_reclaim_temporary_control(uuid,uuid,bigint,uuid,uuid,uuid)','EXECUTE') AND NOT has_function_privilege('service_role','private.tc2_reclaim_temporary_control(uuid,uuid,bigint,uuid,uuid,uuid)','EXECUTE')"),"t");
+ ok(await life("start"));
+ const req=randomUUID(),rr=randomUUID();
+ fail(await assign(gm,1,req),/invalid or stale/);
+ fail(await assign(actor,1,req),/GM required/);
+ for(const n of [1,3]){
+  db(`UPDATE private.tc2_turn_research SET deadline=clock_timestamp()-interval '1 millisecond' WHERE encounter_id='${E}'`);
+  const out=ok(await finish(gm,A,n,"timeout"));assert.equal(out.misses,(n+1)/2);
+  if(n===1)ok(await finish(ally,B,2));
+ }
+ assert.equal(clock().epoch,4);assert.equal(current(),actor.uid);
+
+ const perms=()=>db(`SELECT coalesce(jsonb_agg(to_jsonb(cp) ORDER BY user_id),'[]') FROM public.character_permissions cp WHERE character_id='${X}'`);
+ const initial=perms();
+ ok(await finish(ally,B,4));
+ assert.equal(clock().epoch,5);assert.equal(clock().deadline,null);
+ if(paused)ok(await life("pause",5));
+ const bypass=()=>gm.who.rpc("p13_reassign_active_controller_research_v1",{p_actor:A,p_new_controller:ally.uid});
+ fail(await bypass(),/signed temporary assignment required/);
+ const competing=await Promise.all([assign(gm,5,req),assign(gm,5,rr)]);
+ assert.equal(competing.filter(v=>!v.error).length,1);
+ const winner=ok(competing.find(v=>!v.error)).assignmentId;
+ assert.equal(current(),outsider.uid);assert.equal(count(),"1");assert.equal(perms(),initial);
+ fail(await bypass(),/signed temporary assignment required/);
+ if(paused){
+  assert.equal(clock().deadline,null);assert.equal(clock().held_remaining_ms,90000);
+  ok(await life("resume",5));
+ }
+ assert.ok(clock().deadline);
+ fail(await finish(actor,A,5),/controller or GM required/);
+ ok(await finish(outsider,A,5));
+ if(paused){
+  ok(await life("pause",6));
+  ok(await gm.who.rpc("tc2_signed_remove_v1",{p_e:E,p_p:A,p_epoch:6}));
+ }else ok(await life("finish",6));
+ assert.equal(current(),actor.uid);assert.equal(perms(),initial);
+ assert.equal(db(`SELECT closed_for FROM private.tc2_control_assignment WHERE id='${winner}' AND returned_at IS NULL AND closed_at IS NOT NULL`),paused?"removed":"resolved");
+ assert.throws(()=>reclaim(6,winner,randomUUID()),/authority unavailable/);
+ if(paused)ok(await life("finish",clock().epoch));
+ console.log("PASS TC2 competing control",paused?"paused removal":"active resolution","legacy writer denied, one winner, permission parity, terminal closure");
+}
