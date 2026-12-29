@@ -2,6 +2,7 @@ name: C33 recipe and craft recovery
 on:
   pull_request:
     paths:
+      - 'scripts/integration/c33-canonical/manager-writer-fixture.sql'
       - '.github/workflows/validate-c33-recipe-recovery.yml'
       - 'scripts/integration/c33/c33_craft_attempt_pg17.sql'
       - 'scripts/integration/c33/c33_craft_intent_pg17.sql'
@@ -95,6 +96,8 @@ jobs:
           echo '::notice title=C3.3 signed role matrix::All 26 original markers, including V08A, passed on local PG17, GoTrue and PostgREST.'
 
           psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/profile-role-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/manager-writer-fixture.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/integration/c33-canonical/inventory-overlay-fixture.sql
       - name: Genuine signed read-only recipe reference research
         shell: bash
         run: |
