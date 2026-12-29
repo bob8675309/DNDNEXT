@@ -1,10 +1,12 @@
-## 2026-12-29 — C33 application integration, first 24 paths
+## 2026-12-29 — C33 application integration, first 22 paths
 
-PR #437 merged at eba4244a538d9daa10ce04bbf5d74a8f5d6e394e and #438 at c7defc561b0ffa1f37e78d8fd00451a207584d4d. Both trees matched approval. Retargeted PR checks included creation comparison 162806641232 and commerce 162803956614. Preserve the original NPC manager and inventory routes. Integrate the other 24 exact #436 application blobs. Local research features still require explicit flags and the exact loopback URL. Shared components and wallet code are in the normal application build.
+PR #439 initial head 20de0f08af2c325c4b85ae8811037c5f35e5ebd8 exposed the existing Forge default export contract and the shared Profile sheet source pin. Preserve both originals. Test mutually exclusive local inventory modes separately.
 
-The signed jobs now verify the 24 integrated blobs without copying over them. Only the NPC and inventory pages use temporary substitutes. Run the separate unmodified-checkout build and gate tests. Passing signed jobs cannot establish production behavior of either substitute route.
+PR #437 merged at eba4244a538d9daa10ce04bbf5d74a8f5d6e394e and #438 at c7defc561b0ffa1f37e78d8fd00451a207584d4d. Both trees matched approval. Retargeted PR checks included creation comparison 162806641232 and commerce 162803956614. Preserve the original NPC manager and inventory routes. Integrate the other 22 exact #436 application blobs. Local research features still require explicit flags and the exact loopback URL. Shared components and wallet code are in the normal application build.
 
-Next action — inspect default and signed checks and obtain owner approval before merging. Reconcile both remaining routes against default behavior, including wallet, roster, permissions and trade. No hosted writes, new grants or map changes.
+The signed jobs now verify the 22 integrated blobs without copying over them. Only the NPC and inventory pages, player Profile entry and Sheet use temporary substitutes. Run the separate unmodified-checkout build and gate tests. Passing signed jobs cannot establish production behavior of the four substitutes.
+
+Next action — inspect default and signed checks and obtain owner approval before merging. Reconcile all four remaining files against default behavior, including wallet, roster, permissions and trade. No hosted writes, new grants or map changes.
 
 ## 2026-12-29 — C33 Forge and progression recovery
 
