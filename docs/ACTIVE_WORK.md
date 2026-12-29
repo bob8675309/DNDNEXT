@@ -1,3 +1,9 @@
+## 2026-12-29 — Baseline recovery package 2
+
+PR #427 merged at cd00ab4c0495e47701b96847408dd081a8103595 with the approved tree, passing preservation, handoff registry and Supabase Preview. Source cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a remains frozen. This package combines disposable PG16/17 reservation, bridge and clock tests with the seven-file gameplay inventory. Fifteen of nineteen distinct pinned dependencies were already present, four travel with the tests. The two signed SQL fixtures supply source fragments only. Historical signed receipts do not certify this head. No runtime or production migration changes.
+
+Next action — check both PostgreSQL jobs including cleanup, inventory negative controls, scope and continuity before separate owner approval. Reconcile the signed JWT harness next. Keep historical holds and audit both creators after baseline recovery.
+
 ## 2026-12-29 — Main baseline recovery, package 1
 
 Owner priority is baseline recovery before new features. Main `53f70cc10a5f5b39067ac73deb7fdb383310eb51` and canonical `cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a` differ at 292 paths (274 additions, 18 edits, zero deletions). [Frozen inventory](audits/BASELINE_20261229.json) assigns each original path a preliminary review group. These groups do not authorize release. Reconcile shared documents by hand. Preserve original drafts #345, #379, #309, #312 and #325 (last and inactive). All five head hashes matched the existing disposition ledger.

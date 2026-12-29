@@ -965,3 +965,9 @@ After baseline recovery, audit actual Spell Creator and Item Creator UI, persist
 At 51177ed5793fc459c77339881f335c98bbcd402b both policy suites passed (16 and 17 tests). The inventory counted ten paths and zero inherited extras. Initial checks rejected missing PR sections and handoff wording. Updated both without changing source.
 
 Next action — verify scope, continuity and policy checks on the corrected head and obtain owner approval before merging this package alone.
+
+## 2026-12-29 — Baseline recovery package 2
+
+PR #427 merged at cd00ab4c0495e47701b96847408dd081a8103595 with the approved tree, passing preservation, handoff registry and Supabase Preview. Source cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a remains frozen. This package combines disposable PG16/17 reservation, bridge and clock tests with the seven-file gameplay inventory. Fifteen of nineteen distinct pinned dependencies were already present, four travel with the tests. The two signed SQL fixtures supply source fragments only. Historical signed receipts do not certify this head. No runtime or production migration changes.
+
+Next action — check both PostgreSQL jobs including cleanup, inventory negative controls, scope and continuity before separate owner approval. Reconcile the signed JWT harness next. Keep historical holds and audit both creators after baseline recovery.

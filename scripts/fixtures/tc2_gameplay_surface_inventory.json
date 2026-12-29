@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "description": "Bounded TC2 source-literal inventory only. Not a complete database writer census, runtime authorization, or release acceptance.",
+  "sourceHead": "9a4939dde1b5598af3bccae7d77df70e15e13f42",
+  "reference": "docs/P1_2_Command_Replay_Contract_2026-11-01.md",
+  "groups": {
+    "coreAction": [
+      "encounter_use_core_action_v1"
+    ],
+    "unarmedAttack": [
+      "encounter_unarmed_strike_v1"
+    ],
+    "weaponAttack": [
+      "encounter_weapon_attack_v1"
+    ],
+    "savingThrow": [
+      "encounter_roll_save_v1"
+    ],
+    "move": [
+      "encounter_move_active_participant_v1"
+    ],
+    "endTurn": [
+      "encounter_end_turn_v1"
+    ],
+    "reaction": [
+      "encounter_resolve_opportunity_reaction_v1"
+    ],
+    "spellSingle": [
+      "encounter_cast_spell_v1",
+      "encounter_cast_spell_v2",
+      "encounter_cast_spell_v3",
+      "encounter_cast_spell_v4",
+      "encounter_cast_spell_v5",
+      "encounter_cast_spell_v6",
+      "encounter_cast_spell_v7",
+      "encounter_cast_spell_v8",
+      "encounter_cast_spell_v9",
+      "encounter_cast_spell_v10",
+      "encounter_cast_spell_v11",
+      "encounter_cast_spell_v12",
+      "encounter_cast_spell_v13"
+    ],
+    "spellSelectedArea": [
+      "encounter_cast_area_spell_v1"
+    ],
+    "spellPointArea": [
+      "encounter_cast_point_area_spell_v1"
+    ],
+    "spellDirectional": [
+      "encounter_cast_directional_area_spell_v1",
+      "encounter_cast_directional_area_spell_v2"
+    ],
+    "spellAllocated": [
+      "encounter_cast_allocated_spell_v1"
+    ],
+    "encounterLifecycle": [
+      "admin_add_encounter_participant_v1",
+      "admin_create_encounter_v1",
+      "admin_remove_encounter_participant_v1",
+      "admin_set_encounter_status_v1",
+      "admin_start_encounter_v1",
+      "admin_update_encounter_participant_staging_v1"
+    ],
+    "mapWorkshopExcluded": [
+      "admin_delete_encounter_map_object_v1",
+      "admin_set_encounter_hex_v1",
+      "admin_upsert_encounter_map_object_v1",
+      "admin_upsert_encounter_map_v1"
+    ],
+    "readOnly": [
+      "encounter_can_control_participant_v1",
+      "encounter_equipped_weapon_profiles_v1",
+      "encounter_spellcasting_profile_v1",
+      "encounter_spellcasting_profile_v2",
+      "encounter_targeting_context_v1"
+    ]
+  },
+  "surfaces": [
+    {
+      "path": "pages/encounters.js",
+      "names": [
+        "admin_delete_encounter_map_object_v1",
+        "admin_set_encounter_hex_v1",
+        "admin_upsert_encounter_map_object_v1",
+        "admin_upsert_encounter_map_v1"
+      ]
+    },
+    {
+      "path": "pages/encounters/combat.js",
+      "names": [
+        "encounter_can_control_participant_v1",
+        "encounter_cast_allocated_spell_v1",
+        "encounter_cast_area_spell_v1",
+        "encounter_cast_directional_area_spell_v1",
+        "encounter_cast_directional_area_spell_v2",
+        "encounter_cast_point_area_spell_v1",
+        "encounter_cast_spell_v1",
+        "encounter_cast_spell_v10",
+        "encounter_cast_spell_v11",
+        "encounter_cast_spell_v12",
+        "encounter_cast_spell_v13",
+        "encounter_cast_spell_v2",
+        "encounter_cast_spell_v3",
+        "encounter_cast_spell_v4",
+        "encounter_cast_spell_v5",
+        "encounter_cast_spell_v6",
+        "encounter_cast_spell_v7",
+        "encounter_cast_spell_v8",
+        "encounter_cast_spell_v9",
+        "encounter_equipped_weapon_profiles_v1",
+        "encounter_roll_save_v1",
+        "encounter_spellcasting_profile_v1",
+        "encounter_targeting_context_v1",
+        "encounter_unarmed_strike_v1",
+        "encounter_use_core_action_v1",
+        "encounter_weapon_attack_v1"
+      ]
+    },
+    {
+      "path": "pages/encounters/play.js",
+      "names": [
+        "encounter_can_control_participant_v1",
+        "encounter_end_turn_v1",
+        "encounter_equipped_weapon_profiles_v1",
+        "encounter_move_active_participant_v1",
+        "encounter_resolve_opportunity_reaction_v1"
+      ]
+    },
+    {
+      "path": "pages/encounters/live.js",
+      "names": [
+        "admin_add_encounter_participant_v1",
+        "admin_create_encounter_v1",
+        "admin_remove_encounter_participant_v1",
+        "admin_set_encounter_status_v1",
+        "admin_start_encounter_v1",
+        "admin_update_encounter_participant_staging_v1"
+      ]
+    },
+    {
+      "path": "pages/encounters/multiplayer-smoke.js",
+      "names": [
+        "admin_add_encounter_participant_v1",
+        "admin_create_encounter_v1",
+        "admin_set_encounter_status_v1",
+        "admin_start_encounter_v1",
+        "admin_update_encounter_participant_staging_v1"
+      ]
+    },
+    {
+      "path": "pages/encounters/smoke.js",
+      "names": [
+        "admin_add_encounter_participant_v1",
+        "admin_create_encounter_v1",
+        "admin_set_encounter_hex_v1",
+        "admin_set_encounter_status_v1",
+        "admin_update_encounter_participant_staging_v1",
+        "admin_upsert_encounter_map_object_v1",
+        "admin_upsert_encounter_map_v1"
+      ]
+    },
+    {
+      "path": "components/TacticalCharacterResourceBridge.js",
+      "names": [
+        "encounter_spellcasting_profile_v2"
+      ]
+    }
+  ]
+}
