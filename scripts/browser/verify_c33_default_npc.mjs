@@ -74,10 +74,12 @@ try {
   const owner = page.getByRole("heading",{level:1,name:"Fixture Quartermaster",exact:true});
   await owner.waitFor();
   await owner.locator("..").getByText("GP: 37",{exact:true}).waitFor();
-  for (const name of ["Trade Requests", "Inventory List"]) {
-    await page.getByRole("heading",{level:2,name,exact:true}).waitFor();
-  }
-  await page.getByText("No items yet.",{exact:true}).first().waitFor();
+  await page.getByRole("heading",{level:2,name:"Trade Requests",exact:true}).waitFor();
+  const bench = page.getByRole("region",{name:"Fixture Quartermaster inventory equipment workbench"});
+  await bench.waitFor();
+  await bench.getByText("No carried items match this filter.",{exact:true}).waitFor();
+  // equipment-clean-overrides.css hides the superseded grid.
+  assert.equal(await page.getByRole("heading",{name:"Inventory List",exact:true}).count(),0);
   assert.equal(await page.getByText("Wallet GP",{exact:true}).count(),0);
   assert.deepEqual(await page.evaluate(()=>window.writes),[]);
   assert.deepEqual(errors,[]);
