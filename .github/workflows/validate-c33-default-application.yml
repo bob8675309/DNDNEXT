@@ -1,0 +1,31 @@
+name: C33 default application build
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-c33-default-application.yml'
+      - 'scripts/integration/c33/test_default_application.mjs'
+      - 'components/**'
+      - 'pages/**'
+      - 'utils/**'
+      - 'styles/**'
+      - 'package*.json'
+permissions:
+  contents: read
+jobs:
+  default-application:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-build-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/integration/c33/test_default_application.mjs
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build

@@ -1,3 +1,11 @@
+## 2026-12-29 — C33 application integration, first 24 paths
+
+PR #437 merged at eba4244a538d9daa10ce04bbf5d74a8f5d6e394e and #438 at c7defc561b0ffa1f37e78d8fd00451a207584d4d. Both trees matched approval. Retargeted PR checks included creation comparison 162806641232 and commerce 162803956614. Preserve the original NPC manager and inventory routes. Integrate the other 24 exact #436 application blobs. Local research features still require explicit flags and the exact loopback URL. Shared components and wallet code are in the normal application build.
+
+The signed jobs now verify the 24 integrated blobs without copying over them. Only the NPC and inventory pages use temporary substitutes. Run the separate unmodified-checkout build and gate tests. Passing signed jobs cannot establish production behavior of either substitute route.
+
+Next action — inspect default and signed checks and obtain owner approval before merging. Reconcile both remaining routes against default behavior, including wallet, roster, permissions and trade. No hosted writes, new grants or map changes.
+
 ## 2026-12-29 — C33 Forge and progression recovery
 
 Stacked on PR #437 at 7f4fedfb891eafb059b27d7633056789524dbf0b. Verify live merge status before retargeting. Preserve 23 canonical files from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a and test against the isolated #436 application overlay. Job 162727313654 validated the parent inventory and commerce package. No runtime, hosted SQL, map or production changes.
