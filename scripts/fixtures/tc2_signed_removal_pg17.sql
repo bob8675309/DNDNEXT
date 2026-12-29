@@ -2689,7 +2689,7 @@ BEGIN
  SELECT greatest(seq,incomplete_seq) INTO prior_seq FROM private.tc2_presence_snapshot WHERE actor=a AND epoch=n AND control_revision=generation;
  SELECT valid_until IS NULL OR valid_until<=clock_timestamp() INTO gap FROM private.tc2_presence_worker WHERE encounter_id=e;
  IF complete IS NOT TRUE OR live IS NULL THEN
-  IF prior_seq IS NULL THEN RAISE EXCEPTION 'TC2 incomplete presence'; END IF;
+  IF prior_seq IS NULL OR NOT EXISTS(SELECT FROM private.tc2_presence_worker WHERE encounter_id=e AND synced_epoch=n AND synced_actor=a AND synced_revision=generation) THEN RAISE EXCEPTION 'TC2 incomplete presence'; END IF;
   IF seq_no IS NULL OR seq_no<=prior_seq OR NOT EXISTS(SELECT FROM public.encounters q JOIN private.tc2_turn_research t ON t.encounter_id=q.id
    JOIN public.encounter_participants p ON p.id=q.active_participant_id WHERE q.id=e AND p.id=a AND p.controller_user_id=c
    AND t.epoch=n AND p.tc2_control_revision=generation AND q.status IN ('active','paused') AND NOT p.tc2_removed)
