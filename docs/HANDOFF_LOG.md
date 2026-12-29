@@ -959,3 +959,9 @@ Owner priority is baseline recovery before new features. Main `53f70cc10a5f5b390
 This package brings forward only two historical TC2 policy models, their tests, read-only workflow and two research notes. All 21 source pins matched the proposed tree. Historical cross-package links point to the frozen source. The policy examples predate later DM approval rules. No gameplay, migration, production permission or feature activation changes. Check PR scope and CI on this head before owner merge approval. After merge, reconcile back to canonical without replacing the historical handoffs. Next review disposable reservation dependencies separately from signed combat and gated C33 application changes.
 
 After baseline recovery, audit actual Spell Creator and Item Creator UI, persistence, shared effect preview, validators, spell coverage and prior #309/#312 ledger before implementing missing capabilities. Prioritize these creators together, then crafting.
+
+## 2026-12-29 — PR #427 validation
+
+At 51177ed5793fc459c77339881f335c98bbcd402b both policy suites passed (16 and 17 tests). The inventory counted ten paths and zero inherited extras. Initial checks rejected missing PR sections and handoff wording. Updated both without changing source.
+
+Next action — verify scope, continuity and policy checks on the corrected head and obtain owner approval before merging this package alone.
