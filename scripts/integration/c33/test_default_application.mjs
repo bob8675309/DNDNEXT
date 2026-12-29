@@ -12,7 +12,7 @@ const probe=`
   console.log(JSON.stringify({...core,...shared,...listing,...inventory}));
 `;
 function evaluate(url, flags) {
-  return JSON.parse(execFileSync(process.execPath,["--experimental-default-type=module","--input-type=module","-e",probe],{
+  return JSON.parse(execFileSync(process.execPath,[...(process.allowedNodeEnvironmentFlags.has("--experimental-default-type") ? ["--experimental-default-type=module"] : []),"--input-type=module","-e",probe],{
     env:{NEXT_PUBLIC_SUPABASE_URL:url,...flags},encoding:"utf8"
   }));
 }
@@ -35,6 +35,61 @@ const orphan=evaluate(local,{...all,NEXT_PUBLIC_C33_INVENTORY_WRITER:""});
 for(const key of ["c33InventoryWriterCandidate","c33CommerceCandidate","c33StockWriterCandidate","c33SheetEquipmentCandidate","c33ForgeEquipmentCandidate"])assert.equal(orphan[key],false,key);
 const read=p=>readFileSync(p,"utf8");
 assert.match(read("pages/_app.js"),/c33ProfileCandidate && <GlobalNpcProfileOverlay/);
-assert.match(read("components/PlayerCharacterProfilePanel.js"),/export default PlayerCharacterProfilePanelUnified;/);
+// Substitute component identities only. Evaluate the checked-in selector with real gate results.
+const entry = read("components/PlayerCharacterProfilePanel.js")
+  .replace(/^import .*;$/gm, "")
+  .replace("export default ", "");
+const listingOnly = evaluate(local, {NEXT_PUBLIC_C33_G2_PROFILE_LISTING:"disposable"});
+const both = evaluate(local, {NEXT_PUBLIC_C33_PROFILE_CANDIDATE:"disposable", NEXT_PUBLIC_C33_G2_PROFILE_LISTING:"disposable"});
+for (const [gates, expected] of [
+  [evaluate(local, {}), "unified"], [profile, "unified"], [listingOnly, "unified"],
+  [evaluate("https://example.invalid", all), "unified"], [both, "combined"]
+]) {
+  assert.equal(runInNewContext(entry, {
+    c33G2ProfileListingCandidate: gates.c33G2ProfileListingCandidate,
+    C33CombinedPlayerProfileCandidate: "combined",
+    PlayerCharacterProfilePanelUnified: "unified"
+  }), expected);
+}
 assert.match(read("pages/npcs.js"),/c33ProfileCandidate \? <C33NpcManagerReader \/> : <LegacyNpcManager \/>/);
 console.log("PASS 12 gate exports, isolated opt-ins, wallet writer dependencies and original default hosts");
+
+// Run the actual wallet functions with a fresh, single-render hook harness.
+// No React installation, browser session, credentials or network access needed.
+import { runInNewContext } from "node:vm";
+async function walletProbe(userId, options) {
+  const calls = [];
+  const effects = [];
+  const supabase = {
+    auth: { async getSession() { calls.push(["session"]); return {data: null}; } },
+    async rpc(name, args) { calls.push([name, args.p_user, args.p_amount]); return {data: -1}; }
+  };
+  const source = read("utils/useWallet.js")
+    .replace(/^import .*;$/gm, "")
+    .replace("export default function useWallet", "function useWallet");
+  const hook = runInNewContext(source + "\nuseWallet", {
+    supabase, useState: initial => [initial, () => {}],
+    useMemo: compute => compute(), useEffect: effect => effects.push(effect)
+  });
+  const wallet = hook(userId, options);
+  for (const effect of effects) effect();
+  await new Promise(resolve => setImmediate(resolve));
+  const refreshed = await wallet.refresh();
+  const result = await wallet.set(12);
+  return { calls, refreshed, result };
+}
+const disabled = await walletProbe("other", {enabled:false});
+assert.deepEqual(disabled.calls, []);
+assert.equal(disabled.refreshed, null);
+assert.match(disabled.result.error.message, /unavailable/);
+for (const id of [undefined, "selected"]) {
+  const {calls, refreshed, result} = await walletProbe(id);
+  assert.equal(refreshed, -1);
+  assert.equal(result.data, -1);
+  const target = id ?? null;
+  assert.deepEqual(calls, [
+    ["session"], ["wallet_get", target, undefined],
+    ["wallet_get", target, undefined], ["wallet_set", target, 12]
+  ]);
+}
+console.log("PASS disabled wallet isolation and default RPC routing");
