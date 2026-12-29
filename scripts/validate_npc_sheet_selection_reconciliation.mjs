@@ -252,8 +252,8 @@ expect(!shouldAutoOpenPlayerCharacterPanel({
 
 expect(playerProfileEntry.includes('import PlayerCharacterProfilePanelUnified from "./PlayerCharacterProfilePanelUnified";'),
   "Player profile entry must delegate to the unified implementation");
-expect(playerProfileEntry.includes("export default PlayerCharacterProfilePanelUnified;"),
-  "Player profile entry must export the unified implementation");
+expect(/export default c33G2ProfileListingCandidate\s*\? C33CombinedPlayerProfileCandidate\s*:\s*PlayerCharacterProfilePanelUnified;\s*$/.test(playerProfileEntry),
+  "Player profile entry must default to the unified implementation outside the listing gate");
 
 for (const token of [
   'import { useCallback, useEffect, useMemo, useRef, useState } from "react";',
