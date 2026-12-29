@@ -1,3 +1,11 @@
+## 2026-12-29 — Baseline recovery package 4
+
+PR #429 merged at 3e04541cfa9bd4aa7c88c16c4f3b4452884a9900 with the approved tree. Disposable JWT job 162598330346 passed through authenticated heartbeat and service teardown. No hosted SQL. Restore eight original blobs from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a including the #309/#312 ledger, spell coverage notes, preview and recovery helpers, validators and extended preservation workflow. Both historical draft heads still matched the ledger during package 3 review. Keep them on hold. Local Node 24 preflight passed both new validators against matching coverage and shadow dependencies. Check Node 22 CI on the proposed head separately.
+
+Creator audit starting points on this main commit — pages/items.js renders CraftingWorkspace in page mode. pages/admin/spells.js reads spells_catalog and calls import_spell_preview_batch. Neither route, components/CraftingWorkspace.js nor components/MagicVariantBuilder.js directly references previewCreatorEffect. Trace actual editor entry points, callbacks, storage, authorization and round trips before adding UI. The recovered helper only previews poisoned/restrained, light and reveal review. Existing coverage notes are historical, not a complete catalog audit.
+
+Next action — verify preservation, negative controls and both projections in CI before separate approval. Reconcile remaining C33 work before creator development. No campaign activation or draft retirement.
+
 ## 2026-12-29 — Baseline recovery package 3
 
 PR #428 merged at ad2261339ca51f72e815f7de103625ae52fb56db with the approved tree. Both disposable PostgreSQL versions passed reservation, bridge and clock checks including cleanup. Seven gameplay files passed inventory checks and five negative controls.
