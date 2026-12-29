@@ -999,3 +999,11 @@ Next action — verify the twelve suites, scope and continuity before requesting
 PR #431 merged at 3be8d53e8fdbed926a26b2d05f6f43058f225cd2 with the approved tree. Job 162623884472 passed 140 standalone tests. Continue C33 reconciliation before feature work. Hold historical drafts.
 
 Next action — verify remaining C33 dependencies and signed/browser evidence. Read the [creator roadmap](CREATOR_ROADMAP.md) and [Step 6A inventory](audits/CREATOR_SPELL_INVENTORY_2026-12-29.md) before repeating research. Preserve Admin Build Magic Variant, test the differing base selections first and finish shared effects before crafting. The 39 mapped spells are a starting set only.
+
+## 2026-12-29 — C33 recipe recovery
+
+PR #432 merged at 6e9df9748d0805e5b38c54e590047dce023fb3e0 with the approved tree. Preservation, registry and preview passed. Keep the [creator roadmap](CREATOR_ROADMAP.md) after baseline work.
+
+Recover 28 original C33 research files from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Isolate the source and signed recipe portions of validate-c33-canonical-application.yml for PR validation. Install the original profile role fixture after the signed V00–V24 matrix without mounting Story. Require local PG17, GoTrue and PostgREST, isolated historical replay and cleanup. No hosted writes, application changes, browser acceptance, crafting activation or balance signoff.
+
+Next action — inspect C33TX-78 through 363 and teardown on the proposed head. Hold for separate owner approval. Reconcile remaining application and browser evidence independently, preserving current workflow coverage.
