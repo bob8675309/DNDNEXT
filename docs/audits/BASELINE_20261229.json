@@ -1,0 +1,1758 @@
+{
+  "main": "53f70cc10a5f5b39067ac73deb7fdb383310eb51",
+  "canonical": "cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a",
+  "paths": [
+    {
+      "path": ".github/workflows/validate-p1-3-legacy-real-auth.yml",
+      "base": "f209ec423455dc44a5f455b45bc6c64c936f9b39",
+      "source": "ed8059027c0a027bf729776c45ed01da5fe410eb",
+      "review": "combat-research"
+    },
+    {
+      "path": ".github/workflows/validate-tactical-spell-preservation.yml",
+      "base": "02ba5185b7e2050c7f5df54a8e18872beb915b5f",
+      "source": "730a228e84a5c409c01ef9e5f1735eb0ed3c529b",
+      "review": "spell-recovery"
+    },
+    {
+      "path": "components/C33NpcProfileHost.js",
+      "base": "55ec1a1a409397b0e170e0ec18c0a01d5669353e",
+      "source": "0beaa1ea02768a836e6698ec259a4e33ad74493d",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/CharacterSheetPanel.js",
+      "base": "338e23b5b3502416006b5f1879bc20087e22f571",
+      "source": "b757003cfed1c7646e3d6c1bc32211a38545fa3d",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/MerchantPanel.js",
+      "base": "22e4d0810603bc0322904573cb5fe0c14bad1f88",
+      "source": "448f8e06172b889201239ae84c84983098b449f4",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/NewNpcModalV3Refined.js",
+      "base": "1772c63392532cfde5661d5d7c5a95352bff25e6",
+      "source": "9536bbb5aa698229488b886f6d0020fb2eb800f8",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/NpcForgeClassGuide.js",
+      "base": "a83f9048b6f4be7ab91c550cc318109917d502d1",
+      "source": "3e328530d32ef39b4ae1244655dd40ee757af82a",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/NpcForgeClassGuideModel.js",
+      "base": "9d7dfae06d3e835705b10e33d7ddb4ed1d6d07ba",
+      "source": "15447eeb350edd659059dc30118b07637b4a19c3",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/PlayerCharacterProfilePanel.js",
+      "base": "647615f83d931e4878cd2fd6794d54bef5f83aa1",
+      "source": "754a527251092249d6a44ace244bcab2e8f9ffdc",
+      "review": "application-hold"
+    },
+    {
+      "path": "docs/ACTIVE_WORK.md",
+      "base": "14973b99b2cb819a6998c3078e9daee7843d493f",
+      "source": "d8c27886781e894f1d47d89581a4839ac4e747d4",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/Crafting_Equipment_CharacterSheet_Tactical_Pipeline.md",
+      "base": "bc34c1681810b2a8a5a8a66a1ecd553f923094aa",
+      "source": "b5ff0720c3eec10dcddf20532f5f6e5e8012b672",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/HANDOFF_LOG.md",
+      "base": "47ad5dc862029331f4948f6e484390623bf0929b",
+      "source": "c8c0c3fc67212f818190508a671e45fc929e12e5",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/LOCAL_WINDOWS_DEVELOPMENT.md",
+      "base": "6be14a19361c246df15d7c7340278ce05df96082",
+      "source": "204b897b4eb5739f256a9d4e68b32ac38509ce12",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/pr-integration/README.md",
+      "base": "a48fd57b171ab5b750441b270942760a3a00f35e",
+      "source": "93d69de8aa10d5752f80fd3ac9b9324d88dbe0f2",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "pages/_app.js",
+      "base": "e5f68c0abb293089d6ad09d4e3e4035612eac598",
+      "source": "ea3b5ecb041d26c2e4d8b416ae1e0273098b9204",
+      "review": "application-hold"
+    },
+    {
+      "path": "pages/inventory.js",
+      "base": "02d52821d0f22aa82ad92263c5014712906ee385",
+      "source": "62ae2d09b70b8fe493da92781d140f7b9866d1a5",
+      "review": "application-hold"
+    },
+    {
+      "path": "pages/npcs.js",
+      "base": "ba8d8fb997a561a634575e792d1cf93488ec561c",
+      "source": "f8f5d595ee0ac05eb3e4916488233cb636acca13",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/useWallet.js",
+      "base": "f34b99f1d6eee66420d57bdcefdc6d3427092e25",
+      "source": "a46640373f7041e525d645e024e8ad5fcc6ce763",
+      "review": "application-hold"
+    },
+    {
+      "path": ".github/workflows/validate-c33-canonical-application.yml",
+      "base": null,
+      "source": "96e878559413c8248e065fe34bae1d032554f14f",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-canonical-forge-story.yml",
+      "base": null,
+      "source": "3cffd05ad015c241722b922f61f1349278b9c5f0",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-canonical-inventory-writers.yml",
+      "base": null,
+      "source": "13b803ff66989c0f80357a5ac4a3b4e379aa7fae",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-checked-in-g2.yml",
+      "base": null,
+      "source": "590fbe99262a8412d5cde0e402fae44f2fbaa54e",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-checked-in-shared-scope.yml",
+      "base": null,
+      "source": "b17cb3ce96ea39761b5a87aac6c5f4ff3bfdeb12",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-checked-in-story-actor.yml",
+      "base": null,
+      "source": "5ba1b04cb22fed430b0ad124de4c76cd8cae7987",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-dormant.yml",
+      "base": null,
+      "source": "7e0095c7dfd3cfd0f99937a6d1356880cbeb8e91",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-reconciliation-baselines.yml",
+      "base": null,
+      "source": "47a8574fd5203b0d66da6830a007c529971f788a",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-reconciliation-host-on.yml",
+      "base": null,
+      "source": "dd3cebb25646cac97982d77ba4a59bd36bdb826f",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-c33-reconciliation-shared-scope.yml",
+      "base": null,
+      "source": "50ea9e86d7e891a59eca9f15e93f34516daeca7e",
+      "review": "validation-review"
+    },
+    {
+      "path": ".github/workflows/validate-tc2-disposable-reservation.yml",
+      "base": null,
+      "source": "185d53f93efdf8aa601a3c0487f7e5112f193db6",
+      "review": "combat-research"
+    },
+    {
+      "path": ".github/workflows/validate-tc2-paused-reservation-policy.yml",
+      "base": null,
+      "source": "0367fc759bfe820c7a3f2009564d1c2ef1023973",
+      "review": "01-reference"
+    },
+    {
+      "path": "components/C33CombinedPlayerProfileCandidate.js",
+      "base": null,
+      "source": "bb9a849f1d6a4bdb7b06cedd90ca6f9a3d7820c3",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/C33CombinedScopedNpc.jsx",
+      "base": null,
+      "source": "94b1b71413321bdf4f0d9bc7677c165158045bb0",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/C33CombinedScopedSheet.jsx",
+      "base": null,
+      "source": "f2f45b2bbcf7efcbb46c266f86236c67528662fc",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/C33InventoryProfileConsumer.jsx",
+      "base": null,
+      "source": "9016bdccfc68df78badf06135616641567235f88",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/C33MerchantStockControls.js",
+      "base": null,
+      "source": "25237d23bada1a7c0d15b757fa09b51579c2cbe3",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/C33ReadOnlyClassView.js",
+      "base": null,
+      "source": "75b1f04360808da6bbec4fe8cc96e582d7dcc2c6",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/GlobalNpcProfileOverlay.js",
+      "base": null,
+      "source": "66b1d755373aa9c37f61c46596d87d9fc17c90c0",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/character/AdminCharacterPermissionsPanel.js",
+      "base": null,
+      "source": "c49bea9def0bd8c62ebdc1afaeccb582dcdd111a",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/character/C33CombinedInteractionCandidate.jsx",
+      "base": null,
+      "source": "ffaa8ca93fa0080958de938be8654d53a898c1db",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/character/C33InventoryClassMount.js",
+      "base": null,
+      "source": "b7cd06a5bb245a65e108aed7cab6241f3ebb8192",
+      "review": "application-hold"
+    },
+    {
+      "path": "components/character/C33SharedProfileHost.jsx",
+      "base": null,
+      "source": "7873317ce18b7981a125552152f6bedc87a8c1cc",
+      "review": "application-hold"
+    },
+    {
+      "path": "docs/PROGRESSION_REWARD_AUTHORITY_DECISIONS.md",
+      "base": null,
+      "source": "c300a18df612c8db66aec7aea1327f5f586f5822",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/archive/2026-12-10__MAIN_ACTIVE_WORK_BEFORE_C33_RECONCILIATION.md",
+      "base": null,
+      "source": "0abce4eb015fef3a695b9c90b2c8a8765b4bfb4a",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/audits/SPELL_PR309_PR312_RECONCILIATION_2026-12-26.json",
+      "base": null,
+      "source": "43d2787847643d32d64f0d3201ecdaa29c900c6b",
+      "review": "spell-recovery"
+    },
+    {
+      "path": "docs/research/AGENT_DELIVERY_RESET_2026-12-14.md",
+      "base": null,
+      "source": "1dedfed4f65a0e8bd2ecc3c8d6265ab701783dc2",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_ACCOUNT_SHEET_2026-12-04.md",
+      "base": null,
+      "source": "d5b9f9380a1162fd89ec9f843c71b8a87f129af0",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_APPLICATION_INTEGRATION_2026-12-03.md",
+      "base": null,
+      "source": "e729bc0e5301bb9dea67032a096ac09e54e3ca14",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_CONTRIBUTIONS_2026-12-03.tsv",
+      "base": null,
+      "source": "2ea72f6be10f469be455a4107003689248d671b8",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_EARNED_PROGRESSION_AUTHORITY_2026-12-05.md",
+      "base": null,
+      "source": "73e7085c44a73b22f0c8e69f655335f076c7aa94",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_FORGE_STORY_2026-12-04.md",
+      "base": null,
+      "source": "e31ecb93870756e7633fe4071580ffed2c2522b5",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_INVENTORY_OVERLAY_2026-12-04.md",
+      "base": null,
+      "source": "ad7c4750e962496b56cd16584f7540191e197866",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_INVENTORY_WRITERS_2026-12-04.md",
+      "base": null,
+      "source": "d768f3672757ff71b45a7b3b4b367fce143b7f60",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_MANAGER_STOCK_PREFLIGHT_2026-12-04.md",
+      "base": null,
+      "source": "222a426ee86447b6c1b4526cb7a2e2bab2b26926",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_MANAGER_WRITER_2026-12-04.md",
+      "base": null,
+      "source": "2445a60311fc1cff79ecdf63174a3fff06f47b1b",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_MERCHANT_COMMERCE_2026-12-04.md",
+      "base": null,
+      "source": "83e098aa6baa80bb4c288ea9b5f965b4133d7509",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CANONICAL_PROFILE_READER_2026-12-03.md",
+      "base": null,
+      "source": "72d6719a89e972cecc307267e6cb321194607461",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CHECKED_IN_G2_2026-12-13.md",
+      "base": null,
+      "source": "f5d13b2b9c74ce3b69b9b5f6ed0d64ad7efbd2df",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CHECKED_IN_SHARED_PROFILE_2026-12-13.md",
+      "base": null,
+      "source": "c8d6e237e95fbe4fcf11f49ebc3603aac17a8522",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_COMBINED_G2_HOST_ON_2026-12-10.md",
+      "base": null,
+      "source": "53b082c3030af75218e5588c3dfe2fae2406a9d3",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_COMBINED_SHARED_PROFILE_COMMERCE_2026-12-11.md",
+      "base": null,
+      "source": "4800c5f6d8fb8598fa2701628b8f01f9a15a8a5b",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_COMBINED_SHARED_PROFILE_SCOPE_2026-12-11.md",
+      "base": null,
+      "source": "2baaabca33412af3f96713d48ffc5bae84e4c6e4",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_COORDINATED_CLIENT_DATABASE_CUTOVER_BOUNDARY_2026-12-06.md",
+      "base": null,
+      "source": "f0075ae350d4a024cf08519323400940340c6703",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CRAFT_RECIPIENT_ACCEPTANCE_AND_PRIVATE_SOURCE_RECOVERY_2026-12-06.md",
+      "base": null,
+      "source": "0747ae230169099bdc683afa05fab502c963ca6b",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_CURRENT_MAIN_ANCESTRY_RECONCILIATION_2026-12-10.md",
+      "base": null,
+      "source": "61a9a474d405f1e274c656af323073e187af0dc3",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_FORGE_STORY_INTENT_CLIENT_RECOVERY_CROSSWALK_2026-12-06.md",
+      "base": null,
+      "source": "61049c59c0510670f64658ef81586090d89ef845",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_HISTORICAL_PROFILE_PREIMPLEMENTATION_REVIEW_2026-12-06.md",
+      "base": null,
+      "source": "3014ded9ef98ee1dd8a859587d127a0242533c64",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_INVENTORY_SHARED_CONSUMER_2026-12-14.md",
+      "base": null,
+      "source": "0d63c203a15899dc988fd2e5fa158a421fbbde0d",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_MAIN_INTEGRATION_RELEASE_BOUNDARY_2026-12-06.md",
+      "base": null,
+      "source": "b9c3b9e6cf673e475a34b36a7e69eb9c91940299",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_P19_P20_PRIMARY_COMPOSITION_CROSSWALK_2026-12-18.md",
+      "base": null,
+      "source": "d2f772578bab9125796f4a85da10df99245fa7b1",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_P20_ACCOUNT_AND_INSCRIBE.md",
+      "base": null,
+      "source": "6d0305cb686a51f876fb39fff1985dced058b141",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_PRE_MAIN_345_379.md",
+      "base": null,
+      "source": "ed894c0e7698a953c90194efb4e1b45e401da669",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_PRIVATE_LOCAL_CRAFT_TRANSACTION_CHARACTERIZATION_2026-12-06.md",
+      "base": null,
+      "source": "01d97c4922dfe6b5c8cd0132544e96be4d46306d",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_PR_VALIDATION_ROUTING_2026-12-14.md",
+      "base": null,
+      "source": "a1f5fb18fdac89ca617ac46677985cc9dd88c08f",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_RECONCILIATION_BASELINE_AND_G2_SUCCESSOR_2026-12-10.md",
+      "base": null,
+      "source": "7210cb69b02bdf471550eb55c87f4b1a826b940f",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_REPOSITORY_DOCUMENTATION_AND_OPEN_PR_REVIEW_2026-12-06.md",
+      "base": null,
+      "source": "d2754bff99f4140cd85a50ad479d83bc64000828",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_SCOPED_CLASS_PROJECTION_2026-12-14.md",
+      "base": null,
+      "source": "46b83eeed5c6c8aa67727f0b0ea96c756fefa3f8",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C33_TOWN_ATOMIC_COMPLETION_CANDIDATE_2026-12-21.md",
+      "base": null,
+      "source": "d0b0f42c79fd366adf2df60b46bf25cfcac8f49e",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/C34_CI_LEAD_ACCEPTANCE_2026-12-14.md",
+      "base": null,
+      "source": "a1f5c5fe4d2efd7285927f07a3f234979ccaf450",
+      "review": "reconcile-docs"
+    },
+    {
+      "path": "docs/research/SPELL_MECHANICS_COVERAGE_2026-12-23.md",
+      "base": null,
+      "source": "5d5ea9b8d6f33eebba98ee5f378fdb0108685b8d",
+      "review": "spell-recovery"
+    },
+    {
+      "path": "docs/research/SPELL_PR309_PR312_RECONCILIATION_2026-12-26.md",
+      "base": null,
+      "source": "e13071889df493dbaa1246c86d2101945e1456ab",
+      "review": "spell-recovery"
+    },
+    {
+      "path": "docs/research/TC2_BRIDGE_CLOCK_LIFECYCLE_2026-12-26.md",
+      "base": null,
+      "source": "489e934e46a9134cbb834d6afd0b15f916341099",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_DISPOSABLE_RESERVATION_CANDIDATE_2026-12-26.md",
+      "base": null,
+      "source": "33284bfdb0a7044f3193088ede8ec04944cf2298",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_GAMEPLAY_SURFACE_INVENTORY_2026-12-26.md",
+      "base": null,
+      "source": "a5ddc041b5567c3b514aa601033f2dae6e1b8f90",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_PAUSED_RESERVATION_POLICY_2026-12-26.md",
+      "base": null,
+      "source": "5563d72d035dc116b658a50df3fa8316e1235d97",
+      "review": "01-reference"
+    },
+    {
+      "path": "docs/research/TC2_SIGNED_BONUS_RECEIPT_2026-12-27.md",
+      "base": null,
+      "source": "3076e97aa1f7dedfd0c478733ed82fadbe002ddf",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_SIGNED_BRIDGE_JOIN_2026-12-26.md",
+      "base": null,
+      "source": "90073fabca790d02c56e7c6d45da836d920be6f9",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_SIGNED_REACTION_RECEIPT_2026-12-26.md",
+      "base": null,
+      "source": "aaf87ce5fa28798b1029eb0a19804e7d60c4c89f",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_SIGNED_TURN_AUTHORITY_2026-12-26.md",
+      "base": null,
+      "source": "1dfd12b100b036c6bf5ac42ae34dbf04f694935b",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_SIGNED_TURN_CLOCK_2026-12-26.md",
+      "base": null,
+      "source": "4a8d8a0531c33d29aad128a59479d052be0d8fc2",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_SIGNED_WEAPON_RECEIPT_2026-12-26.md",
+      "base": null,
+      "source": "5210c06f76a72c42a92b0ef310e768591955b0c3",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_SOURCE_BACKED_RESOURCE_BRIDGE_2026-12-26.md",
+      "base": null,
+      "source": "7708eaaddedc4ba77de56d2ed05db987fb26ca2d",
+      "review": "combat-research"
+    },
+    {
+      "path": "docs/research/TC2_TURN_TIMER_AND_REMOVAL_POLICY_2026-12-26.md",
+      "base": null,
+      "source": "0f6f3972593d1c3cbbdb49919654890d8b5412ca",
+      "review": "01-reference"
+    },
+    {
+      "path": "scripts/fixtures/tc2_bridge_candidate.sql",
+      "base": null,
+      "source": "9eb010c3dd781c07ac689ca814335fa2517751d8",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_bridge_clock_candidate.sql",
+      "base": null,
+      "source": "f9555b68c5c7a087ccb7446ea4a509c49a22fb97",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_bridge_stub.sql",
+      "base": null,
+      "source": "8b11cf94e74c1662e4faadd8a3837132dfeff250",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_gameplay_surface_inventory.json",
+      "base": null,
+      "source": "502fbe71881230cc3fe8bf8393c6b2dff9c84af5",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_paused_reservation_policy.mjs",
+      "base": null,
+      "source": "5a7f8fb02c4b9ba2290309ae33e7250d5b8e119e",
+      "review": "01-reference"
+    },
+    {
+      "path": "scripts/fixtures/tc2_reservation_candidate.sql",
+      "base": null,
+      "source": "4b668ed643692c0a0dae146806b35f691b79230d",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_signed_bonus_receipt_pg17.sql",
+      "base": null,
+      "source": "4cdd4926eb174f359816502669adcd01522b2cd2",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_signed_bridge_candidate_pg17.sql",
+      "base": null,
+      "source": "ccd212bcb5b52c58909845125677da37dfa300cf",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_signed_bridge_setup_pg17.sql",
+      "base": null,
+      "source": "4412f13ed14d0c88301ebbe5406fd91587b10ed5",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_signed_reaction_receipt_pg17.sql",
+      "base": null,
+      "source": "64685626de7cdcc5a6508f3101ab9a7843513d96",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_signed_removal_pg17.sql",
+      "base": null,
+      "source": "bd65ca8b7d600e30fc7cdceb050f1883cf27a8ff",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_signed_weapon_receipt_pg17.sql",
+      "base": null,
+      "source": "fb8b5b5b3226cba32f0272202a69d269733156b0",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_turn_authority_signed_pg17.sql",
+      "base": null,
+      "source": "0056b12003a6c0bb41aba88b831487b66c545e4e",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_turn_clock_signed_pg17.sql",
+      "base": null,
+      "source": "327f20ad5f2de2fc0915eb09e32068abd34f88eb",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/tc2_turn_timer_policy.mjs",
+      "base": null,
+      "source": "eafc23bbc897972b529bd4f0c4d2ad5d74c326ac",
+      "review": "01-reference"
+    },
+    {
+      "path": "scripts/fixtures/test_tc2_bridge.py",
+      "base": null,
+      "source": "2843da23fb9ce0e5a3880a9f129f31b9b0e02f97",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/fixtures/test_tc2_reservation.py",
+      "base": null,
+      "source": "a7acd8442828e567d7ee9eb0ad3677bcdc14151f",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/ForgeFixturePage.jsx",
+      "base": null,
+      "source": "6dd831cf5b512d7b21628b7b3ba26a1938edf9a2",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/InventoryFixtureSignIn.jsx",
+      "base": null,
+      "source": "ef0a9d083293199c6ec30ccecc2d8a0c5b7fd3cb",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/ProgressionProfileFixturePage.jsx",
+      "base": null,
+      "source": "0e88bdb98c9ba06023589d92592e38731e4ed6d3",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/StoryFixturePage.jsx",
+      "base": null,
+      "source": "96182c63a3787a2a523c2ac1902f1f93a3d00121",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/earned-inscribe-signed.mjs",
+      "base": null,
+      "source": "22aea899d31b756a6302f803d251c65a33c0983f",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-browser-request-policy.mjs",
+      "base": null,
+      "source": "03eb02be5022658cab980a8f5c962716cff0e60f",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-catalogue-import-witness.mjs",
+      "base": null,
+      "source": "93232a859df71efb93ee1c5868b0ee8d0d2842f4",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-equipment-async.mjs",
+      "base": null,
+      "source": "87d7ce387334132a00531a1eef4cdba65c06b3d8",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-equipment-browser.mjs",
+      "base": null,
+      "source": "1312b22ddd68c4802989c433b84fbbf217517ef0",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-equipment-candidate.sql",
+      "base": null,
+      "source": "1e74cc8fa985b51214b1a4fb8c84188af289c676",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-equipment-pdf.mjs",
+      "base": null,
+      "source": "ab5324636ad75e1184280c733d05061ca5b26f8c",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-equipment-signed.mjs",
+      "base": null,
+      "source": "4798c9c844ebba798637891d47edde6d69e00043",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-historical-review-witness.mjs",
+      "base": null,
+      "source": "8b020d1628e87109a81673670698544aa1ed4db6",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-j103.mjs",
+      "base": null,
+      "source": "d635501c376be7452996f28a630ab01f9d949901",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-level-up-review-witness.mjs",
+      "base": null,
+      "source": "49fa39d0cbe5a164856d5ac366fb0e776978167f",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-market-p20-signed.mjs",
+      "base": null,
+      "source": "f27f67a1d52132bbcd29f87047d463f6cdc46cd2",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-package-p20-signed.mjs",
+      "base": null,
+      "source": "c4f9224d6b6508d829298c1a759d4336502e3d78",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-progression-witness.mjs",
+      "base": null,
+      "source": "8d37b2a88301b85713af1c37b96780f5cb6efc7b",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-timeout-acknowledgement.mjs",
+      "base": null,
+      "source": "0bb4a53c1f8527f0d6c2fa87db9f54aa39a10a4b",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-timeout-characterization.mjs",
+      "base": null,
+      "source": "75e44549982dfc20fd5675b39c967c76aae5f6df",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-xp-lost-response.mjs",
+      "base": null,
+      "source": "02c00499983431fba0d733d449f99f256f79f84c",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/forge-xp-witness.mjs",
+      "base": null,
+      "source": "b5afdc82ab7d45e1e22c6ef3cb7473eeac2ccc01",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/install-forge-progression-reader.mjs",
+      "base": null,
+      "source": "ce5acbeecc507410350b84996e61f0861375402e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/install-merchant-source.mjs",
+      "base": null,
+      "source": "0aecb3c5465c487da5cbbc6f473be26dd1c948e5",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/install-progression-reader-profile-fixture.mjs",
+      "base": null,
+      "source": "1b2006640c50bd4c5401bf380c0064ac756eb966",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/install-progression-reader-source-fixture.mjs",
+      "base": null,
+      "source": "953d0dab622e3ec94709e2bba0f70c37bcd3f0f9",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/install-sheet-equipment.mjs",
+      "base": null,
+      "source": "90d351c5447c1a63fac5b20851523ff36feeca99",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/inventory-class-display-browser.mjs",
+      "base": null,
+      "source": "46ecd5926e15e130cdb710810052a34d78fcb319",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/inventory-class-read-composition.mjs",
+      "base": null,
+      "source": "218982d72c2d3e998b1b30481ca3f782c95f0800",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/inventory-overlay-browser.mjs",
+      "base": null,
+      "source": "5f470c686e48910bfa9c6d95f93624597665d281",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/inventory-overlay-fixture.sql",
+      "base": null,
+      "source": "b15385c765e4bf9d1ea3d6a8def940ccc7efae84",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/inventory-shared-consumer-browser.mjs",
+      "base": null,
+      "source": "2541c0133ef4451382ec9e4ab14df8718082c1aa",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/inventory-writer-browser.mjs",
+      "base": null,
+      "source": "a6687081289f93a5bfbd44273e12e53482e40c5a",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/inventory-writer-read-fixture.sql",
+      "base": null,
+      "source": "28e45445e1cad51fe593160dc828f0e8c2b36d7f",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/manager-assignment-signed.mjs",
+      "base": null,
+      "source": "753ed5772ec244b43404665666c17edc49a37c13",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/manager-browser.mjs",
+      "base": null,
+      "source": "34a50ccf0125b79b612e9710672f464d737785a2",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/manager-writer-fixture.sql",
+      "base": null,
+      "source": "3b949bd1b0a3470a25b719c029f88af2716feb94",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/merchant-commerce-browser.mjs",
+      "base": null,
+      "source": "765999ee361f0677d6fbb368adf65fba3ef30610",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/merchant-p20-signed.mjs",
+      "base": null,
+      "source": "5f03a4a2caf500a83daebef043e4c0b83615b214",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/merchant-stock-browser.mjs",
+      "base": null,
+      "source": "1729877b632e5fb1e083150b1b8d0b6aea80ce41",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/merchant-stock-manual-signed.mjs",
+      "base": null,
+      "source": "abfd7d654adadaefc4fb61f0ed7c2bd1c2bc49da",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/merchant-stock-quantity-signed.mjs",
+      "base": null,
+      "source": "d807c46e642082eaec210770cc5f541e57f1f0bd",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/mount-forge-next.mjs",
+      "base": null,
+      "source": "43a4f0321b6410f7c9276ba91fb43c1ba1571e72",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/prepare-forge-lifecycle.mjs",
+      "base": null,
+      "source": "fc79e71069bfd28037d9983f413b41f20be059d8",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/profile-browser.mjs",
+      "base": null,
+      "source": "39ba78f6ad36be9a9bad5a5e43c8f349d90beda0",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/profile-role-fixture.sql",
+      "base": null,
+      "source": "de08c69ee8c0f84aa3051900ec6dbb126f63ddc3",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/progression-profile-mounted.mjs",
+      "base": null,
+      "source": "f343694ad88fbe9cda61d48a1a8bfa719a189811",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/progression-reader-authority.mjs",
+      "base": null,
+      "source": "94c183b77f8ef42e9e2293cea2e0f7dd41bbd92d",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/progression-reader-guard-candidate.sql",
+      "base": null,
+      "source": "a2f0efdbb4b1267631d64ab9900e36aad042c8ed",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/reward-persistence-research-witness.mjs",
+      "base": null,
+      "source": "b61f7277bff10a6ef488d8a9f5ad3e054f7e3535",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/reward-persistence-research.sql",
+      "base": null,
+      "source": "5ceac07ed5e7d47d614429c2733ddb65053e7c50",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/shared-profile-commerce-browser.mjs",
+      "base": null,
+      "source": "88fd75a825292075dc32a87d120cb0c6b4097767",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/sheet-equipment-browser.mjs",
+      "base": null,
+      "source": "1fd1ca5974dca83a23592b6b7d9bea01db4d1520",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/sheet-equipment-fixture.sql",
+      "base": null,
+      "source": "67aa5aed428ac82bd680beedf068e4a9ba2ce3a9",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/story-browser.mjs",
+      "base": null,
+      "source": "f048f6000720986a1799c04cb54a70ed777aa16e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-forge-acknowledgement.mjs",
+      "base": null,
+      "source": "7d05248362707137fe23e4854099b703abd72ca3",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs",
+      "base": null,
+      "source": "016c012cbd052fe1de44eda78b7da4dd36413565",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-forge-equipment-commands.mjs",
+      "base": null,
+      "source": "7e149eed1e1eed2ce130abd5764a2186bdde6578",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-inventory-class-display.mjs",
+      "base": null,
+      "source": "7043f6c85f35725e8506dfd8193ff87b11404e93",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-inventory-commands.mjs",
+      "base": null,
+      "source": "dee4867f87f2268461891dcfa740d5c151ca343c",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-merchant-stock-commands.mjs",
+      "base": null,
+      "source": "c6cc92e3bc1c5414a0d94a4963ec7fe26f29e4da",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-progression-reader.mjs",
+      "base": null,
+      "source": "a838b750b847b2835a4d7b05c6173c674cc29f64",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-scoped-class-projection.mjs",
+      "base": null,
+      "source": "939f0f2b23061943410d037ba699f1bcd2d03390",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/test-shared-equipment-snapshot.mjs",
+      "base": null,
+      "source": "11bc71ee048a9fdbb6ee1a377238297541f46ccc",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/verify-forge-creation-receipts.mjs",
+      "base": null,
+      "source": "a51eed08bd58d532872a7c3c54621e1653987016",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/verify-print-model.mjs",
+      "base": null,
+      "source": "c711d5e47b05e4e4a7931e547a03769a1edb9f88",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/xp-reward-writer-research-witness.mjs",
+      "base": null,
+      "source": "77a4e5681296f9cc23953e2aab94d5458f55e247",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-canonical/xp-reward-writer-research.sql",
+      "base": null,
+      "source": "501b1b88dfe33e8d030007cbd4e092b19a309e32",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/BINDING.md",
+      "base": null,
+      "source": "a536899653384234709c6ac91891d8b2f050691c",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/README.md",
+      "base": null,
+      "source": "104a0b8fa21c58fc3a7f5534e4befd9873b22c9e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/adapter.py",
+      "base": null,
+      "source": "27cf4a168551d267918bcc222d15c31c548e88ee",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/auth_contract.sql",
+      "base": null,
+      "source": "ebe858677c489e4ff523970f97057dbc9bcc90e5",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/authority.sql",
+      "base": null,
+      "source": "3beb057ef825b083ba7d46ea3213c2679ee65252",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/bootstrap.py",
+      "base": null,
+      "source": "8127c1946f3bc6db4c7cf7310b2bb7e4678a5b04",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/bootstrap_test.py",
+      "base": null,
+      "source": "ea3d83d7f0ad9b472254aff9b8cf17e58f2c6fa0",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/candidate.mjs",
+      "base": null,
+      "source": "5db959824bcbfa69b24b0130d1295d1f595564a5",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/clone.py",
+      "base": null,
+      "source": "62bff14100ecd5bf93c526a738714f3b305d3d6c",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/control.sql",
+      "base": null,
+      "source": "4c7d3c4a15d46ade9c888b4c1d9d05b39d370f6e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/custody.sql",
+      "base": null,
+      "source": "16af57d92c5fc7b13c40dbe3efc190e9d626f92f",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/custody_test.py",
+      "base": null,
+      "source": "1ca6bc943067ff12ccd3ab135b73706151ebd8d5",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/diagnostics.py",
+      "base": null,
+      "source": "9c35058d8d085f6bd3ca7cfe2d0f29bf89ca0496",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/diagnostics_test.py",
+      "base": null,
+      "source": "164588a67c21a844c3c76180ab8770679052fe51",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/gotrue-2.197.0.json",
+      "base": null,
+      "source": "65413a1954d67580da266ae0f8cea22e0b39f3f2",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/isolated.py",
+      "base": null,
+      "source": "a603ef7160a90462755abfe46d8592eb61fa4c0b",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/normalize.sql",
+      "base": null,
+      "source": "1f1a7cc24f56674a23301c153b93f3b73f843f60",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/offline_http.py",
+      "base": null,
+      "source": "02cf7c1c102af0fa0fb736471087ed5e6555d60e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/preflight.sql",
+      "base": null,
+      "source": "efdfd0830f15eef0902ea9ee8e0401c61ef9572b",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/prepare_review.py",
+      "base": null,
+      "source": "b51bdd47d896aebf610ca5d02ff1c02b1d96c7e0",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/readiness.py",
+      "base": null,
+      "source": "e0ee3f1cc8f7698a55897ef1e86b27d15477cd99",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/restored_test.py",
+      "base": null,
+      "source": "be425c1bbf12f3f1bb081378bf602f7fe94435b8",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/review_test.py",
+      "base": null,
+      "source": "1853629956f11e9c7eb891d7d322dca79b7ff426",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/settlement.py",
+      "base": null,
+      "source": "7fe73fa22c73a86a367c282fb9ef2adebd9eac52",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/signed.mjs",
+      "base": null,
+      "source": "98101b17665e3e17c379231169c0244dce3019ca",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/smoke.py",
+      "base": null,
+      "source": "a069e0da5a7bead5418aa8b9ff14eaa8ee534740",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/snapshot.sql",
+      "base": null,
+      "source": "c479b6973007a75379d01e376755d35f8076c1f6",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33-town/tooling_test.py",
+      "base": null,
+      "source": "cb9a7b78751d291ae970374dcfa8348e60788301",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/c33_craft_attempt_pg17.sql",
+      "base": null,
+      "source": "d4cf44fe5cf8753932a1d1d40961b9c50e2e1a13",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/c33_craft_intent_pg17.sql",
+      "base": null,
+      "source": "c186656afaef7a1dd52d3e59086e18b66ca46d8d",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/c33_craft_material_availability_pg17.sql",
+      "base": null,
+      "source": "4e54f13ac06f5d4b89bb68cac2db8ab88f12c05c",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/c33_generated_source_archive_pg17.sql",
+      "base": null,
+      "source": "b0b1c34e0036d2cb5ba8614dca30bea455aee3d2",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/c33_pc_recipe_knowledge_pg17.sql",
+      "base": null,
+      "source": "c891f64a673cc286ae833cbc634ab16c3552fbd3",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/c33_recipe_reference_projection_pg17.sql",
+      "base": null,
+      "source": "7816cd41a7bb93dc8f780c4fe7ddfef4606f1340",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/c33_recipe_revision_store_pg17.sql",
+      "base": null,
+      "source": "77e6e53fe4952107d6422bbe3c8fea7bb39ddb12",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/derive_inventory_class_mount.mjs",
+      "base": null,
+      "source": "d48f9792fe5b35a91973dfb941c37eb26481f538",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/derive_inventory_shared_consumer.mjs",
+      "base": null,
+      "source": "aac410add4d09fae4a8ea85d64362eccb214bd7b",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/legacy-profile-sources/components/CreatorBackstoryPanel.js",
+      "base": null,
+      "source": "c579ee29816336f1a405c92152f4180cd1dec0e1",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/legacy-profile-sources/components/GlobalNpcProfileOverlay.js",
+      "base": null,
+      "source": "f96f98dbc91b8e3fc445ff09368e39eb1d1da1ff",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/legacy-profile-sources/components/MerchantPanel.js",
+      "base": null,
+      "source": "22e4d0810603bc0322904573cb5fe0c14bad1f88",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/legacy-profile-sources/components/PlayerCharacterProfilePanel.js",
+      "base": null,
+      "source": "647615f83d931e4878cd2fd6794d54bef5f83aa1",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/prepare_checked_in_g2.mjs",
+      "base": null,
+      "source": "ffaf32b4334f6490c0e1f4f5af1796e3a24e5e80",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/prepare_checked_in_shared_scope.mjs",
+      "base": null,
+      "source": "95eceeca9566a25152ffc871e5e404b1bb34af5d",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/prepare_combined_g2_host_on.mjs",
+      "base": null,
+      "source": "81cb5903673c79d9b31fb3ca852937b799b9b33b",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/prepare_combined_g2_signed.mjs",
+      "base": null,
+      "source": "5446abede8345dce00dddecf92659b08750d81f2",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/prepare_combined_shared_scope.mjs",
+      "base": null,
+      "source": "8997d1721d509528eca5a491d90bca1563b29aaa",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/prepare_recipe_reference_catalog.mjs",
+      "base": null,
+      "source": "d13a42f3e2e923c5cbce4b88b68363b15878d9c8",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/prepare_source_recipe_definitions.mjs",
+      "base": null,
+      "source": "c66dbd88d22211ed2c69c6892a1e0c0453a010e4",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/components/C33CharacterSheetPrintCandidate.js",
+      "base": null,
+      "source": "7390ccbab7b5ed320525b57a55aa22e5892c81c3",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/components/C33MerchantReturnCandidate.js",
+      "base": null,
+      "source": "259455d50c064179e4d81d65223f10d1655ba5db",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/components/C33NpcPanelCandidate.js",
+      "base": null,
+      "source": "f0d0fcd02318876ea113372f93c63c9b5ae32789",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/components/CreatorBackstoryPanel.js",
+      "base": null,
+      "source": "17a3dc048bbf3ff697b0a986f8fc15851c7c731f",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/components/character/C33CharacterInteractionCandidate.js",
+      "base": null,
+      "source": "578fb81a030ee61ad58f16417ba07887b18a0f99",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/components/character/C33CraftRecipientBoundary.js",
+      "base": null,
+      "source": "8d4f239222537f9311f9b7b43c85fec4624e6826",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/utils/c33CraftRecipientScope.mjs",
+      "base": null,
+      "source": "d4a4fd4549ccbdc36d51d56e522d62c3223cc21f",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/utils/c33InteractionScope.mjs",
+      "base": null,
+      "source": "f7a4560fd685af76ae2f38d7d99875e5d7268950",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/shared-profile-sources/utils/c33ScopedPrint.mjs",
+      "base": null,
+      "source": "b757c0ca46f246d380ff741a19005a43768b5d85",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/source_c33_selected_presentation_pg17.sql",
+      "base": null,
+      "source": "b98a49024863dc09b00cf9002104ea5fb7b07324",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_alchemy_recipe_collision_dispositions.mjs",
+      "base": null,
+      "source": "e5a0344790700b1ca686579b79d9962b40f77953",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_canonical_recipe_knowledge_candidate.mjs",
+      "base": null,
+      "source": "2d71d555fb953793b39b20a77fcea793773ef41e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_checked_in_g2_source.mjs",
+      "base": null,
+      "source": "785e3cda16d95791ad30d40e59d041e41a6e5240",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_generated_source_definitions.mjs",
+      "base": null,
+      "source": "26cc7bca917972ac4087a6860fdbe6ea1f06a58b",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_historical_database_recipe_replay.mjs",
+      "base": null,
+      "source": "b2f30ac8c73c9982acc5b11a71c526f2dca097f2",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_joined_manager_profile.mjs",
+      "base": null,
+      "source": "f9bd8706a846225cc6c6a06276fea1bad9f1bc9e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_original_crafting_authority_characterization.mjs",
+      "base": null,
+      "source": "d3fc8d5f6e6a8c6b1ff6c08672cbe27004ed2f1d",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_original_crafting_calculations.mjs",
+      "base": null,
+      "source": "4c24f8f22c570ba94994878acaa5502edf0c61cf",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_recipe_reference_catalog_preflight.mjs",
+      "base": null,
+      "source": "0471f31bc945419ef41c348cd7a14d68ec9c2bbd",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_recipe_revision_contract_candidate.mjs",
+      "base": null,
+      "source": "507653225d7f1d947d061db46025c3f7b2a09672",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_signed_craft_attempt.mjs",
+      "base": null,
+      "source": "f59566a734b4cb6b0728e6532e68c1fbfa499dd1",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_signed_craft_intent.mjs",
+      "base": null,
+      "source": "c545c3eac8ab98b820f0f6763a17d0d76ae404c7",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_signed_craft_material_availability.mjs",
+      "base": null,
+      "source": "6e71a844ed8d83c1f626c816b9030845e54d403e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_signed_generated_source_archive.mjs",
+      "base": null,
+      "source": "e93c93d1267884268b0e57c196d08a1f08e19e8e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_signed_pc_recipe_knowledge.mjs",
+      "base": null,
+      "source": "95ccd07aacd342d1d730abc19489140f4913ea4a",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_signed_recipe_reference_projection.mjs",
+      "base": null,
+      "source": "4696222210213c191dc13e2f008ee85ed304c967",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_signed_recipe_revision_store.mjs",
+      "base": null,
+      "source": "ec5b4d4fa041b6538630e3dc0ebac9af1d7e4ad8",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/test_source_backed_recipe_census.mjs",
+      "base": null,
+      "source": "c204a747ccddbc4db6a7512ab65ed3f8eacaebe6",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/integration/c33/verify_checked_in_story_actor_source.mjs",
+      "base": null,
+      "source": "fbef736974d65051203328662b8a9ee1f43dee77",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/lib/tc2DueSaveWorker.mjs",
+      "base": null,
+      "source": "d3b6fc04c42618dfc70da6443438510866628f92",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/lib/turnRecoveryShadow.mjs",
+      "base": null,
+      "source": "799d72c4803d6977acbdad63d4ba94e4bd0c9c49",
+      "review": "spell-recovery"
+    },
+    {
+      "path": "scripts/release/c33_dormant_defaults.mjs",
+      "base": null,
+      "source": "4be5281ed6303dd96e3709148a44d6d9c3b50e05",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/release/c33_review_candidate.py",
+      "base": null,
+      "source": "0ef6d860be022824ff58c8bce7c0910c31e81392",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/research/c33-class-feature-reference-candidate.mjs",
+      "base": null,
+      "source": "a7eb186c45bbfdd7b8f2cb3ec05556ebe3140baf",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/research/c33-fighter-source-projection.mjs",
+      "base": null,
+      "source": "51628dc99165c328ccf40c3466337e0235ac0e64",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/research/c33-milestone-entitlement-candidate.mjs",
+      "base": null,
+      "source": "796d0b83a6928fdd388c4f52b109993269d10c7e",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/research/c33-xp-reward-allocation-candidate.mjs",
+      "base": null,
+      "source": "36f6fa8d502cfa41553c69391a37914a1e0c4466",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/research/test-c33-class-feature-reference-candidate.mjs",
+      "base": null,
+      "source": "052f807bae571783b8b8c8d1f73ab96c713382e8",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/research/test-c33-milestone-entitlement-candidate.mjs",
+      "base": null,
+      "source": "a6e3397013d5cad4906516feadcaa983ea8f85f4",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/research/test-c33-xp-reward-allocation-candidate.mjs",
+      "base": null,
+      "source": "8f6790d066e6e25606b1cf7d72b6ec6f66330574",
+      "review": "validation-review"
+    },
+    {
+      "path": "scripts/test_tc2_signed_bonus_receipt_local_jwt.mjs",
+      "base": null,
+      "source": "56b37d4c4636fcd19243aceaeede7b70d88faa5e",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/test_tc2_signed_bridge_local_jwt.mjs",
+      "base": null,
+      "source": "9a2ac7df1553c9c9e3f1b469b34506aa93f12a4f",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/test_tc2_signed_reaction_receipt_local_jwt.mjs",
+      "base": null,
+      "source": "51df568479534fec1071900a74165f0e03b9b745",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/test_tc2_signed_removal_local_jwt.mjs",
+      "base": null,
+      "source": "d9faa881912d388e3ac84b3071871fff87cacfcc",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/test_tc2_signed_weapon_receipt_local_jwt.mjs",
+      "base": null,
+      "source": "11ea5a3781827d8b70a5f6f1fc53ac457e6072ba",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/test_tc2_turn_authority_local_jwt.mjs",
+      "base": null,
+      "source": "1586eb6efd2f678097c782745804f7fe32436f5f",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/test_tc2_turn_clock_local_jwt.mjs",
+      "base": null,
+      "source": "e6aad14387788333e2f86bddc3b404166c5849db",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/validate_creator_effect_preview.mjs",
+      "base": null,
+      "source": "186ae1768a001605e88d426541f782bf455195e6",
+      "review": "spell-recovery"
+    },
+    {
+      "path": "scripts/validate_tc2_gameplay_surfaces.mjs",
+      "base": null,
+      "source": "2c11d0dacadb48fee4713024feda2f01f3cdd063",
+      "review": "combat-research"
+    },
+    {
+      "path": "scripts/validate_tc2_paused_reservation_policy.mjs",
+      "base": null,
+      "source": "cc60c1c78ca2cbc33c6ce4670afa8c3d33eba999",
+      "review": "01-reference"
+    },
+    {
+      "path": "scripts/validate_tc2_turn_timer_policy.mjs",
+      "base": null,
+      "source": "1527b8807e5ed6df60859291c84ab80bea0f91fe",
+      "review": "01-reference"
+    },
+    {
+      "path": "scripts/validate_turn_recovery.mjs",
+      "base": null,
+      "source": "a157386f1bdc438f4ee3f650cb9e93062f47cf9e",
+      "review": "spell-recovery"
+    },
+    {
+      "path": "styles/global-npc-profile.css",
+      "base": null,
+      "source": "5a605f6b38257d8dfe3e5d8d1ed043121b09ec28",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33ForgeEquipmentCommands.mjs",
+      "base": null,
+      "source": "d3821a679bc22a58f08a312f4623658e53fe5c03",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33G2ProfileListingCandidate.js",
+      "base": null,
+      "source": "7e214ebcbc63fefc84c467bc89c55e0df3bbf096",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33InventoryClassDisplay.mjs",
+      "base": null,
+      "source": "59bf8f9d3d53e7d2e37c3e7c44b9d4b531c3fdc3",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33InventoryCommands.mjs",
+      "base": null,
+      "source": "ce11a78f3f70da4b0a2d56c102becddc58c541c0",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33InventorySharedProfileCandidate.js",
+      "base": null,
+      "source": "45dd9a0d4377989675f5439029f8cae7e421b2c9",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33ManagerWrite.js",
+      "base": null,
+      "source": "c9aebc51aa75119d54b6e92c231fcaa70b692619",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33MerchantStockCommands.mjs",
+      "base": null,
+      "source": "7641044eb1a6661fddc932854dc1f332f2f85cce",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33ProgressionReader.mjs",
+      "base": null,
+      "source": "2f19f268e8926a1fdea88f2f49da3c291b20f9b6",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33ScopedClassProjection.mjs",
+      "base": null,
+      "source": "a09c33762de277b3477392eb03fb5594b075c87d",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33SharedEquipmentSnapshot.mjs",
+      "base": null,
+      "source": "ab616ed363ee2f578308057cb0262db4aa78e2bc",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/c33SharedProfileCandidate.js",
+      "base": null,
+      "source": "7cb58e3203c6f8c89ed117da48d862aa5cb7e64c",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/npcProfileOverlay.js",
+      "base": null,
+      "source": "3d809c47a9aaae18d0e7e5ec6500199a9266baac",
+      "review": "application-hold"
+    },
+    {
+      "path": "utils/spellRecipes/previewCreatorEffect.mjs",
+      "base": null,
+      "source": "c5baac123a35bebb4c43e22e3e105dc6dbfbb964",
+      "review": "spell-recovery"
+    },
+    {
+      "path": "utils/useC33MerchantCommerce.js",
+      "base": null,
+      "source": "e234c13de0c40928e70f0048a899731449dc4e36",
+      "review": "application-hold"
+    }
+  ]
+}

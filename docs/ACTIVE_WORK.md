@@ -1,3 +1,11 @@
+## 2026-12-29 — Main baseline recovery, package 1
+
+Owner priority is baseline recovery before new features. Main `53f70cc10a5f5b39067ac73deb7fdb383310eb51` and canonical `cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a` differ at 292 paths (274 additions, 18 edits, zero deletions). [Frozen inventory](audits/BASELINE_20261229.json) assigns each original path a preliminary review group. These groups do not authorize release. Reconcile shared documents by hand. Preserve original drafts #345, #379, #309, #312 and #325 (last and inactive). All five head hashes matched the existing disposition ledger.
+
+This package brings forward only two historical TC2 policy models, their tests, read-only workflow and two research notes. All 21 source pins matched the proposed tree. Historical cross-package links point to the frozen source. The policy examples predate later DM approval rules. No gameplay, migration, production permission or feature activation changes. Check PR scope and CI on this head before owner merge approval. After merge, reconcile back to canonical without replacing the historical handoffs. Next review disposable reservation dependencies separately from signed combat and gated C33 application changes.
+
+After baseline recovery, audit actual Spell Creator and Item Creator UI, persistence, shared effect preview, validators, spell coverage and prior #309/#312 ledger before implementing missing capabilities. Prioritize these creators together, then crafting.
+
 
 ## 2026-12-26 — TC1 source-backed admission candidate
 
