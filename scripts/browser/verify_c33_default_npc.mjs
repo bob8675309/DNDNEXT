@@ -14,6 +14,8 @@ try {
     const npc={id,kind:"npc",name:"Fixture Archivist",role:"Librarian",status:"alive",tags:[]};
     const user={id:"00000000-0000-4000-8000-000000000098"};
     const writes=window.writes=[];
+    const inventory = location.pathname === "/inventory";
+    if (inventory) user.user_metadata = {character_name:"Fixture Quartermaster"};
     const session={user};
     window.__sb={
       auth:{getUser:async()=>({data:{user}}),getSession:async()=>({data:{session}}),
@@ -21,6 +23,9 @@ try {
       channel(){return {on(){return this},subscribe(){return this},unsubscribe(){}};},
       removeChannel(){},
       rpc:async(name,args)=>{
+        if (inventory && name==="is_admin") return {data:false,error:null};
+        if (inventory && name==="wallet_get") return {data:37,error:null};
+        if (inventory && name==="wallet_set") writes.push([name,args]);
         if(name==="set_character_secret_v1") writes.push([name,args]);
         return {data:name==="is_admin"?true:[],error:null};
       },
@@ -64,6 +69,18 @@ try {
   assert.deepEqual([secret.p_character_id,action,row.character_id],[id,"upsert",id]);
   assert.equal(await page.getByLabel("NPC manager Profile reader").count(),0);
   console.log("PASS C33 default /npcs roster, edit, save and selected NPC binding with synthetic transport");
+
+  await page.goto(origin+"/inventory",{timeout:90000});
+  await page.getByRole("heading",{name:"Fixture Quartermaster",exact:true}).waitFor();
+  await page.getByText("GP: 37",{exact:true}).waitFor();
+  for (const name of ["Trade Requests", "Inventory List"]) {
+    await page.getByRole("heading",{name,exact:true}).waitFor();
+  }
+  await page.getByText("No items yet.",{exact:true}).first().waitFor();
+  assert.equal(await page.getByText("Wallet GP",{exact:true}).count(),0);
+  assert.deepEqual(await page.evaluate(()=>window.writes),[]);
+  assert.deepEqual(errors,[]);
+  console.log("PASS C33 default /inventory own wallet, trades, empty list and no admin wallet controls with synthetic transport");
 } finally {
   await browser.close();
 }
