@@ -1,0 +1,26 @@
+name: Forge footer and class readiness
+on:
+  pull_request:
+    paths:
+      - 'components/NewNpcModalV3Refined.js'
+      - 'components/NpcForgeClassGuide.js'
+      - 'components/NpcForgeClassGuideModel.js'
+      - '.github/workflows/validate-forge-footer.yml'
+      - 'scripts/browser/verify_forge_footer.mjs'
+permissions:
+  contents: read
+jobs:
+  forge-footer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix "$RUNNER_TEMP/forge-tools" --ignore-scripts --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
+      - run: node scripts/browser/verify_forge_footer.mjs
+        env:
+          CHROME: /usr/bin/google-chrome

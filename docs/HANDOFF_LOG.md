@@ -1021,3 +1021,9 @@ DNDNext is a prototype. Prioritize working systems, reusable architecture and th
 PR #433 merged at 17670d483f93f2208847e212696fec35701b4368 with the approved tree. Jobs 162636656480 and 162636656808 covered C33TX 78–363 plus 26 role checks. Material availability alone grants no consumption or completion authority.
 
 Next action — use the [application review](audits/C33_APPLICATION_REVIEW_2026-12-29.md) to compare the 11 existing paths before integrating their dependent modules. Keep the [creator roadmap](CREATOR_ROADMAP.md) after baseline validation.
+
+## 2026-12-29 — C33 Forge footer and class readiness
+
+PR #434 merged at 3d9a3a925dcf3040a0a6e7bf32eeb7a9785a3cd2. Tree, preservation, registry and preview verified. Port only the three Forge components from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Reviewed all three against main. Footer pointerdown preserves completed species choices so Continue stays under the pointer. The class guide exposes selection-specific readiness for browser checks.
+
+Next action — check the isolated Chromium regression, readiness cases and existing checks before separate merge approval. This fixture exercises the source handler in synthetic geometry, not the full signed Forge. Continue Profile, inventory and merchant comparisons separately. No database or map changes.
