@@ -73,7 +73,7 @@ for(let i=0;i<4;i++){
  const email="tc2-removal-"+randomUUID()+"@example.invalid",password="Temp-"+randomUUID()+"-X9!";
  assert.ifError((await who.auth.signUp({email,password})).error);assert.ifError((await who.auth.signInWithPassword({email,password})).error);
  const u=await who.auth.getUser(),claims=await who.auth.getClaims();assert.ifError(u.error);assert.ifError(claims.error);
- assert.equal(u.data.user.id,claims.data.claims.sub);assert.equal(claims.data.claims.role,"authenticated");accounts.push({who,uid:u.data.user.id});
+ assert.equal(u.data.user.id,claims.data.claims.sub);assert.equal(claims.data.claims.role,"authenticated");accounts.push({who,uid:u.data.user.id,second:i===1?{email,password}:null});
 }
 const [gm,actor,ally,outsider]=accounts;
 assert.equal(new Set(accounts.map(a=>a.uid)).size,4);
@@ -2606,4 +2606,42 @@ for(const [i,paused] of [[0,false]]){
  console.log("PASS TC2 presence restart, incomplete snapshot, obsolete worker and delayed approval denied");
  assert.equal(perms(),initial);ok(await finish(actor,A,5));ok(await life("finish",6));
  console.log("PASS TC2 multi-session presence, stale snapshots, same-turn reclaim, archived delegate hold and restored controller");
+}
+
+{
+ const i=0,duration=90;
+ const E=id(892000+i*100),A=id(892001+i*100),B=id(892002+i*100);
+ db(`INSERT INTO public.encounters(id,status,round,turn_index,map_id) VALUES('${E}','draft',0,0,'${id(333)}');
+ INSERT INTO private.tc2_signed_bridge_scope VALUES('${E}');
+ ${[A,B].map((p,n)=>`INSERT INTO public.characters(id,name,kind) VALUES('${id(892011+i*100+n)}','Disconnect character ${n}','npc');
+ INSERT INTO public.encounter_participants(id,encounter_id,character_id,display_name,current_hp,max_hp,is_hidden,controller_user_id,initiative,q,r,team)
+ VALUES('${p}','${E}','${id(892011+i*100+n)}','Disconnect ${n}',20,20,false,'${[actor,ally][n].uid}',${20-n},${n},0,'players');`).join("\n")}`);
+ const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?duration:null});
+ const review=who=>who.who.rpc("tc2_dm_disconnect_state_v1",{p_e:E});
+
+ ok(await life("start"));
+ const other=createClient(e.DNDNEXT_P13_LOCAL_URL,e.DNDNEXT_P13_LOCAL_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+ assert.ifError((await other.auth.signInWithPassword(actor.second)).error);
+ delete actor.second;
+ const beat=(who,gen=0)=>who.rpc("tc2_heartbeat_v1",{p_e:E,p_actor:A,p_generation:gen});
+ const collect=w=>db(`SELECT private.tc2_collect_beats('${E}','${w}')`);
+ const state=async()=>ok(await review(gm));
+ const w=db(`SELECT private.tc2_restart_presence('${E}',NULL)`);
+ assert.equal(collect(w),"f");assert.equal((await state()).status,"monitoring-unavailable");
+ fail(await beat(ally.who),/heartbeat controller required/);fail(await beat(actor.who,1),/heartbeat controller required/);
+ ok(await beat(actor.who));ok(await beat(actor.who));ok(await beat(other));
+ assert.equal(db(`SELECT count(*) FROM private.tc2_session_beat WHERE actor='${A}'`),"2");
+ assert.equal(collect(w),"t");assert.equal((await state()).status,"connected");
+ const expire=()=>db(`UPDATE private.tc2_session_beat SET seen=clock_timestamp()-interval '20 seconds' WHERE actor='${A}'`);
+ expire();ok(await beat(other));collect(w);assert.equal((await state()).status,"connected");
+ expire();collect(w);const held=await state();assert.equal(held.status,"reconnecting");
+ db(`UPDATE private.tc2_disconnect_review SET due_at=clock_timestamp()-interval '1 second' WHERE encounter_id='${E}'`);
+ ok(await beat(actor.who));
+ fail(await gm.who.rpc("tc2_finish_turn_research_v1",{p_actor:A,p_epoch:1,p_reason:"disconnect",p_request:held.review.approvalRequestId}),/session returned/);
+ collect(w);assert.equal((await state()).status,"connected");
+ const next=db(`SELECT private.tc2_restart_presence('${E}','${w}')`);
+ assert.throws(()=>collect(w),/stale presence worker/);collect(next);assert.equal((await state()).status,"connected");
+ ok(await finish(actor,A,1));ok(await life("finish",2));
+ fail(await beat(actor.who),/heartbeat controller required/);
+ console.log("PASS TC2 authenticated heartbeat, two GoTrue sessions, unknown start, partial loss, reconnect veto and worker rotation");
 }

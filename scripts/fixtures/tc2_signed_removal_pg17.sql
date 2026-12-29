@@ -2726,3 +2726,63 @@ BEGIN
  WHERE w.encounter_id=e AND (w.valid_until IS NULL OR w.valid_until<=clock_timestamp() OR w.synced_epoch IS DISTINCT FROM n OR w.synced_actor IS DISTINCT FROM a
  OR w.synced_revision IS DISTINCT FROM p.tc2_control_revision)) THEN RAISE EXCEPTION ''TC2 presence resync required''; END IF; '||k);
 END $resync$;
+
+-- Disposable authenticated heartbeat ingress and trusted collection.
+CREATE TABLE private.tc2_session_beat(
+ encounter_id uuid NOT NULL, actor uuid NOT NULL, generation bigint NOT NULL,
+ controller uuid NOT NULL, sid uuid NOT NULL, seen timestamptz NOT NULL,
+ PRIMARY KEY(encounter_id,actor,generation,controller,sid));
+REVOKE ALL ON private.tc2_session_beat FROM PUBLIC,anon,authenticated,service_role;
+
+CREATE FUNCTION public.tc2_heartbeat_v1(p_e uuid,p_actor uuid,p_generation bigint)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE u uuid:=auth.uid(); sid_claim uuid:=(current_setting('request.jwt.claims',true)::jsonb->>'session_id')::uuid;
+BEGIN
+ IF auth.role() IS DISTINCT FROM 'authenticated' OR u IS NULL OR sid_claim IS NULL
+ OR NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=p_e)
+ THEN RAISE EXCEPTION 'TC2 authenticated session required'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(p_e);
+ IF NOT EXISTS(SELECT FROM public.encounter_participants p JOIN public.encounters q ON q.id=p.encounter_id
+ WHERE q.id=p_e AND q.status IN ('active','paused') AND p.id=p_actor AND p.controller_user_id=u
+ AND p.tc2_control_revision=p_generation AND NOT p.tc2_removed)
+ THEN RAISE EXCEPTION 'TC2 heartbeat controller required'; END IF;
+ INSERT INTO private.tc2_session_beat VALUES(p_e,p_actor,p_generation,u,sid_claim,clock_timestamp())
+ ON CONFLICT(encounter_id,actor,generation,controller,sid) DO UPDATE SET seen=excluded.seen;
+ RETURN true;
+END $$;
+
+CREATE FUNCTION private.tc2_collect_beats(e uuid,worker uuid) RETURNS boolean
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE a uuid; c uuid; gen bigint; n bigint; stamp timestamptz; ids uuid[]; next_seq bigint;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 trusted collector required'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ IF NOT EXISTS(SELECT FROM private.tc2_presence_worker WHERE encounter_id=e AND token=worker)
+ THEN RAISE EXCEPTION 'TC2 stale presence worker'; END IF;
+ SELECT p.id,p.controller_user_id,p.tc2_control_revision,t.epoch INTO STRICT a,c,gen,n
+ FROM public.encounters q JOIN public.encounter_participants p ON p.id=q.active_participant_id AND p.encounter_id=q.id
+ JOIN private.tc2_turn_research t ON t.encounter_id=q.id
+ WHERE q.id=e AND q.status IN ('active','paused') AND NOT p.tc2_removed;
+ stamp:=clock_timestamp();
+ SELECT array_agg(sid ORDER BY sid) FILTER(WHERE seen>stamp-interval '15 seconds') INTO ids
+ FROM private.tc2_session_beat WHERE encounter_id=e AND actor=a AND generation=gen AND controller=c;
+ -- No observation ever received is unknown, not confirmed offline.
+ IF NOT FOUND OR NOT EXISTS(SELECT FROM private.tc2_session_beat WHERE encounter_id=e AND actor=a AND generation=gen AND controller=c)
+ THEN RETURN false; END IF;
+ SELECT greatest(seq,incomplete_seq) INTO next_seq FROM private.tc2_presence_snapshot WHERE actor=a AND epoch=n AND control_revision=gen;
+ RETURN private.tc2_sync_presence(e,a,n,c,gen,worker,coalesce(next_seq,0)+1,true,coalesce(ids,ARRAY[]::uuid[]),stamp);
+END $$;
+REVOKE ALL ON FUNCTION private.tc2_collect_beats(uuid,uuid),public.tc2_heartbeat_v1(uuid,uuid,bigint) FROM PUBLIC,anon,authenticated,service_role;
+GRANT EXECUTE ON FUNCTION public.tc2_heartbeat_v1(uuid,uuid,bigint) TO authenticated;
+
+-- A reconnect after collection but before the DM click vetoes the skip.
+DO $beat_guard$
+DECLARE src text:=pg_get_functiondef('private.tc2_approve_disconnect(uuid,uuid,bigint,uuid)'::regprocedure);
+ k text:='UPDATE private.tc2_disconnect_review SET state=''approved''';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 heartbeat guard drift'; END IF;
+ EXECUTE replace(src,k,'IF EXISTS(SELECT FROM private.tc2_session_beat b JOIN public.encounter_participants p ON p.id=b.actor
+ WHERE b.encounter_id=e AND b.actor=a AND b.generation=p.tc2_control_revision AND b.controller=p.controller_user_id
+ AND b.seen>clock_timestamp()-interval ''15 seconds'') THEN RAISE EXCEPTION ''TC2 session returned''; END IF; '||k);
+END $beat_guard$;
+NOTIFY pgrst,'reload schema';
