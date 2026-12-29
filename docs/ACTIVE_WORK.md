@@ -1,3 +1,9 @@
+## 2026-12-29 — C33 baseline first, then both creators
+
+PR #431 merged at 3be8d53e8fdbed926a26b2d05f6f43058f225cd2 with the approved tree. Job 162623884472 passed 140 standalone tests. Continue C33 reconciliation before feature work. Hold historical drafts.
+
+Next action — verify remaining C33 dependencies and signed/browser evidence. Read the [creator roadmap](CREATOR_ROADMAP.md) and [Step 6A inventory](audits/CREATOR_SPELL_INVENTORY_2026-12-29.md) before repeating research. Preserve Admin Build Magic Variant, test the differing base selections first and finish shared effects before crafting. The 39 mapped spells are a starting set only.
+
 ## 2026-12-29 — Baseline 5, isolated C33 helpers and tests
 
 PR #430 merged at d0874905780e13f6f5ead91c480f7a099cd1c7e8. Tree equality and preservation, handoff and Supabase Preview verified. Recover twelve Node suites with their supporting modules from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. No page wiring, database connection, hosted changes or runtime activation. Unit tests use fixtures and mocks. Keep signed acceptance and browser testing separate.

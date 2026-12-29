@@ -1,0 +1,38 @@
+# Spell and Item Creator roadmap
+
+Owner direction, 2026-12-29. Resume from [active work](ACTIVE_WORK.md). Baseline reconciliation comes first. This plan records design direction and examples, not permission to deploy, execute hosted SQL, change maps or retire historical PRs.
+
+## Delivery order
+
+1. Reconcile remaining C33 source, authorization, browser and integration evidence on main. Preserve original work and review the actual diff before each release. Packages #427–431 cover reference policies, disposable reservation and clocks, signed combat fixtures, spell preservation and standalone C33 tests. Their results do not establish live gameplay acceptance.
+2. Audit both creators before new implementation. Trace UI entry points, saved definitions, permissions, validation, catalog reads, item assignment and reload, character sheet and combat consumers. Cross-check [#309/#312](research/SPELL_PR309_PR312_RECONCILIATION_2026-12-26.md) and [equipment pipeline](Crafting_Equipment_CharacterSheet_Tactical_Pipeline.md). Record working behavior, disconnected code, missing functionality and evidence separately.
+3. Preserve Admin → Build Magic Variant as the Item Creator foundation. Fix base selection first, with failing regression coverage before the change.
+4. Cover existing variant behavior, then compare and reconcile competing calculations in MagicVariantBuilder, lib/variantEngine.js, utils/variantRules.js, utils/applyVariants.js, CraftingWorkspace and utils/enchanting.js. Preserve existing inventory overrides. Check equivalent items across admin creation, smithing, enchanting, equipment and combat.
+5. Define shared effect inputs and review the existing preview contract before finalizing either editor.
+6. Complete the catalog and effect review below. Feed discoveries into both creators before freezing their controls.
+7. Complete the two editors together. Integrate Smithing, Enchanting, Alchemy and the remaining crafting workflow afterward.
+
+## First regression and current boundaries
+
+At 3be8d53e8fdbed926a26b2d05f6f43058f225cd2, pages/admin.js stages the generated item. The modal has its own base selection. The outer callback copies equipment fields from the underlying page selection. A synthetic callback test with an axe selected outside and a chakram inside produced a chakram labeled 1d6 with axe dice 1d12 and weight 7. The matching-selection control produced 1d6 and weight 1. No persisted player item was inspected.
+
+Test mismatched and matching selections, modal reopen, category switch and unavailable base. Assert consistent base ID, nested base_item, dice, damage type, range, properties, mastery, cost, weight, image and source at preview, staging, assignment, reload and equip. Verify authorization with synthetic users before any inventory write. Check the variantCatalog prop versus the browser-global pack loader. Preserve materials, bonus, two variants, options, category restrictions, blended description, rarity and card preview.
+
+AssignItemButton targets an inventory instance. Reusable catalog definitions need a distinct lifecycle. The items route renders CraftingWorkspace and the admin spells route supports imports. Neither establishes complete authoring. The recovered preview helper handles poisoned/restrained, light and reveal review only. Do not infer execution from display text.
+
+## Step 6 — catalog review
+
+- **6A Inventory.** Begin with the [39-key crosswalk](audits/CREATOR_SPELL_INVENTORY_2026-12-29.md). Obtain an authorized current metadata snapshot with spell_key, source, slug and name. Verify identity and duplicates before comparing exact edition-qualified keys against prior records. Retain missing historical keys for review. Prefer 2024 definitions. Only 2014-only spells qualify as Legacy, disabled by default and DM-controlled. Keep Future Tech off and Homebrew on by default, independent of ruleset selection.
+- **6B Extract.** For every eligible spell, record source reference, existing family IDs and tests, targeting, costs, scaling, ordered operations and unresolved interactions. Distinguish parameter changes, combinations and genuinely new operations. Check the existing magic item catalog too, including curses, attunement, sentience, evolving items, recharge, destruction and equipment triggers.
+- **6C Share.** Design reusable operations for activation and triggers, eligibility, range and areas, rolls and saves, success/failure branches, damage, healing, duration, repeat timing, stacking, immunity, resistance, dispelling, resources, scaling and secondary effects. Reuse them across spells and items, later crafting, abilities, feats, species, classes, creatures and hazards. Validate server permissions, atomic resource consumption and replay before execution.
+- **6D Exercise interactions.** Compare Fireball with explosive ammunition, Magic Missile with multi-target wands, Chain Lightning with chained hits, Misty Step with teleport boots, Shield with reactive items, Spirit Guardians with moving auras, Heat Metal with recurring equipment effects, Polymorph with transformations, Mirror Image with redirection, Counterspell with interrupts, Contingency and Glyph of Warding with stored triggers, Animate Objects with controlled entities, Wall of Force with barriers and Vampiric Touch with damage-derived healing. These are review prompts, not support claims.
+- **6E Report.** Keep one row per edition-qualified key. Record disposition, evidence commit, test, open gap and next action. Use Unreviewed, New mechanic required, Partially supported, Configurable, DM adjudication or Fully supported. Reserve Fully supported for verified end-to-end behavior. Track intentional adjudication separately from missing automation. Reconcile totals to the dated eligible catalog and record exclusions. Never overwrite historical evidence.
+
+## Editor design targets
+
+Retain quick variants. Evaluate mundane and magical creation, consumables, wondrous items, artifacts, cloning and versioned editing. Organize identity, base properties, materials, enchantments, effects, activation, charges, requirements, crafting and final preview. Separate draft, catalog publish, template, duplicate, inventory assignment, merchant stock, recipe generation and import/export permissions. Reconcile the two variant selections with Enchanting's tiered A/B/C slots and catalysts. Keep any authorized DM override explicit and auditable.
+
+Use these synthetic acceptance examples, not canonical balance rules.
+
+- Adamantine Enspelled Chakram of Flame Tongue — +2, attunement, 2d6 fire while ignited, linked Misty Step as a bonus action costing one of five charges, regain 1d4+1 at dawn capped at five. Verify the linked spell identity, not just level.
+- Bloodfang — legendary +3 longsword, three enhanced strikes per long rest. On hit deal 2d6 necrotic, plus 1d8 below 25% target HP. Heal half actual necrotic damage except against constructs. Critical hits add a Wisdom save against frightened. Specify threshold timing, rounding, DC and duration before execution tests.
