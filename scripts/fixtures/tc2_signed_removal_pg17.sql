@@ -2652,3 +2652,50 @@ END $$;
 REVOKE ALL ON private.tc2_presence_snapshot,private.tc2_prior_presence FROM PUBLIC,anon,authenticated,service_role;
 REVOKE ALL ON FUNCTION private.tc2_rotate_presence(),private.tc2_observe_sessions(uuid,uuid,bigint,uuid,bigint,bigint,uuid[])
  FROM PUBLIC,anon,authenticated,service_role;
+
+-- Trusted worker restart barrier. Unknown coverage holds disconnect decisions
+-- until a full snapshot for the same controller and turn is committed.
+CREATE TABLE private.tc2_presence_worker(
+ encounter_id uuid PRIMARY KEY REFERENCES public.encounters(id), token uuid NOT NULL UNIQUE,
+ synced_epoch bigint, synced_actor uuid, synced_revision bigint);
+CREATE FUNCTION private.tc2_restart_presence(e uuid,previous uuid) RETURNS uuid
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE old_token uuid; fresh uuid:=gen_random_uuid();
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' OR NOT EXISTS(SELECT FROM private.tc2_signed_bridge_scope WHERE encounter_id=e)
+ THEN RAISE EXCEPTION 'TC2 trusted presence required'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ SELECT token INTO old_token FROM private.tc2_presence_worker WHERE encounter_id=e;
+ IF previous IS DISTINCT FROM old_token THEN RAISE EXCEPTION 'TC2 stale presence worker'; END IF;
+ INSERT INTO private.tc2_presence_worker(encounter_id,token) VALUES(e,fresh)
+ ON CONFLICT(encounter_id) DO UPDATE SET token=fresh,synced_epoch=NULL,synced_actor=NULL,synced_revision=NULL;
+ RETURN fresh;
+END $$;
+CREATE FUNCTION private.tc2_sync_presence(e uuid,a uuid,n bigint,c uuid,generation bigint,worker uuid,seq_no bigint,complete boolean,live uuid[])
+RETURNS boolean LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE changed boolean; prior_seq bigint;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 trusted presence required'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ IF NOT EXISTS(SELECT FROM private.tc2_presence_worker WHERE encounter_id=e AND token=worker)
+ THEN RAISE EXCEPTION 'TC2 stale presence worker'; END IF;
+ IF complete IS NOT TRUE OR live IS NULL THEN RAISE EXCEPTION 'TC2 incomplete presence'; END IF;
+ SELECT seq INTO prior_seq FROM private.tc2_presence_snapshot WHERE actor=a AND epoch=n AND control_revision=generation;
+ IF seq_no<=prior_seq AND EXISTS(SELECT FROM private.tc2_presence_worker WHERE encounter_id=e AND synced_epoch IS NULL)
+ THEN RAISE EXCEPTION 'TC2 fresh snapshot required'; END IF;
+ changed:=private.tc2_observe_sessions(e,a,n,c,generation,seq_no,live);
+ UPDATE private.tc2_presence_worker SET synced_epoch=n,synced_actor=a,synced_revision=generation WHERE encounter_id=e;
+ RETURN changed;
+END $$;
+REVOKE ALL ON private.tc2_presence_worker FROM PUBLIC,anon,authenticated,service_role;
+REVOKE ALL ON FUNCTION private.tc2_restart_presence(uuid,uuid),private.tc2_sync_presence(uuid,uuid,bigint,uuid,bigint,uuid,bigint,boolean,uuid[])
+ FROM PUBLIC,anon,authenticated,service_role;
+DO $resync$
+DECLARE src text:=pg_get_functiondef('private.tc2_approve_disconnect(uuid,uuid,bigint,uuid)'::regprocedure);
+ k text:='UPDATE private.tc2_disconnect_review SET state=''approved''';
+BEGIN
+ IF cardinality(string_to_array(src,k))<>2 THEN RAISE EXCEPTION 'TC2 resync guard drift'; END IF;
+ EXECUTE replace(src,k,'IF EXISTS(SELECT FROM private.tc2_presence_worker w JOIN public.encounter_participants p ON p.id=a
+ WHERE w.encounter_id=e AND (w.synced_epoch IS DISTINCT FROM n OR w.synced_actor IS DISTINCT FROM a
+ OR w.synced_revision IS DISTINCT FROM p.tc2_control_revision)) THEN RAISE EXCEPTION ''TC2 presence resync required''; END IF; '||k);
+END $resync$;

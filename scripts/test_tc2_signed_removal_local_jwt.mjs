@@ -2448,7 +2448,9 @@ for(const [i,paused] of [[0,false],[1,true]]){
  assert.equal(clock().epoch,4);assert.equal(current(),actor.uid);
 
  const perms=()=>db(`SELECT coalesce(jsonb_agg(to_jsonb(cp) ORDER BY user_id),'[]') FROM public.character_permissions cp WHERE character_id='${X}'`);
- const initial=perms();
+ db(`INSERT INTO public.character_permissions(character_id,user_id,can_edit,can_control,can_inventory)
+ VALUES('${X}','${actor.uid}',true,false,false),('${X}','${ally.uid}',false,false,true)`);
+ const initial=perms();assert.equal(JSON.parse(initial).length,2);
  ok(await finish(ally,B,4));
  assert.equal(clock().epoch,5);assert.equal(clock().deadline,null);
  if(paused)ok(await life("pause",5));
@@ -2520,7 +2522,9 @@ for(const [i,paused] of [[0,false]]){
  assert.equal(clock().epoch,4);assert.equal(current(),actor.uid);
 
  const perms=()=>db(`SELECT coalesce(jsonb_agg(to_jsonb(cp) ORDER BY user_id),'[]') FROM public.character_permissions cp WHERE character_id='${X}'`);
- const initial=perms();
+ db(`INSERT INTO public.character_permissions(character_id,user_id,can_edit,can_control,can_inventory)
+ VALUES('${X}','${actor.uid}',true,false,false),('${X}','${ally.uid}',false,false,true)`);
+ const initial=perms();assert.equal(JSON.parse(initial).length,2);
  ok(await finish(ally,B,4));
  assert.equal(clock().epoch,5);assert.equal(clock().deadline,null);
  if(paused)ok(await life("pause",5));
@@ -2556,6 +2560,21 @@ for(const [i,paused] of [[0,false]]){
  assert.throws(()=>snap(outsider,1,5,[]),/stale presence generation/);
  assert.throws(()=>snap(actor,0,7,[]),/stale presence generation/);
  snap(actor,2,1,[]);assert.ok(await review());snap(actor,2,2,[one]);assert.equal(await review(),null);
+ const restart=prev=>db(`SELECT private.tc2_restart_presence('${E}',${prev?"'"+prev+"'":"NULL"})`);
+ const sync=(token,n,complete,online)=>db(`SELECT private.tc2_sync_presence('${E}','${A}',5,'${actor.uid}',2,'${token}',${n},${complete},${online?"ARRAY['"+one+"']::uuid[]":"ARRAY[]::uuid[]"})`);
+ const w1=restart(null);assert.throws(()=>sync(w1,3,false,false),/incomplete presence/);
+ assert.equal(await review(),null);assert.ok(clock().deadline);
+ sync(w1,3,true,false);const ticket=(await review()).approvalRequestId;
+ db(`UPDATE private.tc2_disconnect_review SET due_at=clock_timestamp()-interval '1 millisecond' WHERE encounter_id='${E}' AND epoch=5`);
+ const w2=restart(w1);
+ assert.throws(()=>restart(w1),/stale presence worker/);
+ assert.throws(()=>sync(w1,99,true,false),/stale presence worker/);
+ assert.throws(()=>sync(w2,3,true,false),/fresh snapshot required/);
+ const approve=()=>gm.who.rpc("tc2_finish_turn_research_v1",{p_actor:A,p_epoch:5,p_reason:"disconnect",p_request:ticket});
+ fail(await approve(),/presence resync required/);assert.equal(clock().epoch,5);
+ sync(w2,4,true,true);assert.equal(await review(),null);assert.ok(clock().deadline);
+ fail(await approve(),/disconnect GM approval unavailable/);
+ console.log("PASS TC2 presence restart, incomplete snapshot, obsolete worker and delayed approval denied");
  assert.equal(perms(),initial);ok(await finish(actor,A,5));ok(await life("finish",6));
  console.log("PASS TC2 multi-session presence, stale snapshots, same-turn reclaim, archived delegate hold and restored controller");
 }
