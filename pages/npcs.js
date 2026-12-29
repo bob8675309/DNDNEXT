@@ -1,4 +1,6 @@
 // pages\npcs.js
+import dynamic from "next/dynamic";
+import { c33CanonicalRoutes } from "../utils/c33CanonicalRoutes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../utils/supabaseClient";
 import C33NpcManagerReader from "../components/C33NpcManagerReader";
@@ -187,7 +189,10 @@ function buildEquipmentBreakdown(rows) {
   return out;
 }
 
+const C33NpcManagerRoute = dynamic(() => import("../components/C33NpcManagerRoute"), { ssr: false });
+
 export default function NpcsPage() {
+  if (c33CanonicalRoutes) return <C33NpcManagerRoute />;
   return c33ProfileCandidate ? <C33NpcManagerReader /> : <LegacyNpcManager />;
 }
 

@@ -8,6 +8,8 @@
 // - players with entries in `npc_permissions` may view/manage NPC inventories (inventory permissions)
 // - merchants are admin-only unless you extend permissions.
 
+import dynamic from "next/dynamic";
+import { c33CanonicalRoutes } from "../utils/c33CanonicalRoutes";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/router";
 import { supabase } from "@/utils/supabaseClient";
@@ -20,7 +22,14 @@ import useWallet from "@/utils/useWallet";
 
 const OWNER_TYPES = ["player", "npc", "merchant"];
 
+const C33InventoryRoute = dynamic(() => import("../components/C33InventoryRoute"), { ssr: false });
+
 export default function InventoryPage() {
+  if (c33CanonicalRoutes) return <C33InventoryRoute />;
+  return <LegacyInventoryPage />;
+}
+
+function LegacyInventoryPage() {
   const router = useRouter();
   const { isReady, query } = router;
 

@@ -1,3 +1,13 @@
+## 2026-12-29 — C33 NPC and inventory route reconciliation
+
+Owner approved #440 at da9eab0346073819b25079086da487d0339446b6. Merged at 89023af24bce6904b51a7908164c67ba37154d1b with identical tree, 29 PR checks passed, seven skipped and all seven observed main checks passed. Job 162840386186 verified mounted commerce. Job 162840387059 reproduced historical progression exposure and verified the disposable reader fix. Hosted status remains unverified.
+
+Keep the default inventory, trades, wallet and NPC manager and the prior Profile-only reader. Mount exact #436 NPC and inventory modules through dynamic imports only with NEXT_PUBLIC_C33_CANONICAL_ROUTES=disposable plus NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable and NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321. Other writer gates remain independent. Set before starting the disposable build. No hosted activation.
+
+Five Actions steps now verify the 26 modules against pinned originals without replacing routes or staging files. Local Node probe passed 13 exports, gate isolation and mocked wallet checks. Local module hashes matched the GitHub tree. Require exact-head signed suites and default build. Check original route behavior separately before release. Keep both implementations isolated pending acceptance, then review consolidation. No SQL, map changes or manual deployment.
+
+Next action — review browser, cleanup, permissions and preservation evidence before separate owner approval. Confirm main after merge and review remaining acceptance gaps before creator work.
+
 ## 2026-12-29 — C33 merchant, wallet and print compatibility
 
 Owner approved PR #439 at b6c5a34611a3e43852042a5a74ce846b0a335b5a. Merged at 2614c4df34a8240a05eea8ca77371841c9c47f3b with identical tree. GitHub reported 24 successes and seven skips before merge, including mounted job 162827354002 passing. Three checks passed on main at inspection.
