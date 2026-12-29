@@ -2316,7 +2316,10 @@ CREATE TABLE private.tc2_disconnect_review(
  revision bigint NOT NULL CHECK(revision>0),
  state text NOT NULL CHECK(state IN ('open','reconnected','approved')),
  due_at timestamptz NOT NULL, updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
+ -- GM uses this server-issued request ID for this disconnect episode.
+ approval_id uuid NOT NULL UNIQUE DEFAULT gen_random_uuid(),
  approval_request uuid UNIQUE, approved_by uuid,
+ CHECK(approval_request IS NULL OR approval_request=approval_id),
  PRIMARY KEY(encounter_id,epoch),
  CHECK((state='approved')=(approval_request IS NOT NULL AND approved_by IS NOT NULL)));
 REVOKE ALL ON private.tc2_disconnect_review FROM PUBLIC,anon,authenticated,service_role;
@@ -2350,6 +2353,7 @@ BEGIN
    RETURN false;
   END IF;
   UPDATE private.tc2_disconnect_review SET revision=rev,state=CASE WHEN offline THEN 'open' ELSE 'reconnected' END,
+   approval_id=CASE WHEN offline AND d.state='reconnected' THEN gen_random_uuid() ELSE d.approval_id END,
    due_at=CASE WHEN offline AND d.state='reconnected' THEN clock_timestamp()+interval '10 seconds' ELSE d.due_at END,
    updated_at=clock_timestamp() WHERE encounter_id=e AND epoch=n;
  ELSE
@@ -2365,6 +2369,8 @@ BEGIN
  IF auth.role() IS DISTINCT FROM 'authenticated' OR auth.uid() IS NULL OR public.is_admin(auth.uid()) IS NOT TRUE
  OR NOT private.tc2_disconnect_open(e,a,n)
  THEN RAISE EXCEPTION 'TC2 disconnect GM approval unavailable'; END IF;
+ IF NOT EXISTS(SELECT FROM private.tc2_disconnect_review WHERE encounter_id=e AND epoch=n AND actor=a
+  AND state='open' AND approval_id=r) THEN RAISE EXCEPTION 'TC2 stale disconnect approval'; END IF;
  UPDATE private.tc2_disconnect_review SET state='approved',approval_request=r,approved_by=auth.uid(),updated_at=clock_timestamp()
  WHERE encounter_id=e AND epoch=n AND state='open' AND due_at<=clock_timestamp();
  IF NOT FOUND THEN RAISE EXCEPTION 'TC2 reconnect grace not elapsed'; END IF;
@@ -2384,7 +2390,7 @@ BEGIN
  WHERE x.encounter_id=p_e AND private.tc2_disconnect_open(p_e,x.actor,x.epoch);
  IF NOT FOUND THEN RETURN jsonb_build_object('review',NULL); END IF;
  RETURN jsonb_build_object('review',jsonb_build_object('actorId',d.actor,'epoch',d.epoch,'dueAt',d.due_at,
-  'graceElapsed',d.due_at<=clock_timestamp(),'mandatorySavePending',private.tc2_pending_save(p_e)));
+  'approvalRequestId',d.approval_id,'graceElapsed',d.due_at<=clock_timestamp(),'mandatorySavePending',private.tc2_pending_save(p_e)));
 END $$;
 REVOKE ALL ON FUNCTION private.tc2_disconnect_open(uuid,uuid,bigint),private.tc2_observe_disconnect(uuid,uuid,bigint,uuid,bigint,boolean),
  private.tc2_approve_disconnect(uuid,uuid,bigint,uuid),public.tc2_dm_disconnect_state_v1(uuid) FROM PUBLIC,anon,authenticated,service_role;

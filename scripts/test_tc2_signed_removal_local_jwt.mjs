@@ -2258,7 +2258,7 @@ for(const [i,duration] of [[0,90],[1,null]]){
  const life=(op,epoch=null)=>gm.who.rpc("tc2_signed_bridge_lifecycle_v1",{p_e:E,p_op:op,p_epoch:epoch,p_seconds:op==="start"?duration:null});
  const review=who=>who.who.rpc("tc2_dm_disconnect_state_v1",{p_e:E});
  const signal=(n,rev,offline,c=actor.uid)=>db(`SELECT private.tc2_observe_disconnect('${E}','${A}',${n},'${c}',${rev},${offline})`);
- const skip=(who,n,req=randomUUID())=>who.who.rpc("tc2_finish_turn_research_v1",{p_actor:A,p_epoch:n,p_reason:"disconnect",p_request:req});
+ const skip=async(who,n,req)=>who.who.rpc("tc2_finish_turn_research_v1",{p_actor:A,p_epoch:n,p_reason:"disconnect",p_request:req??ok(await review(gm)).review?.approvalRequestId??randomUUID()});
  const clock=()=>JSON.parse(db(`SELECT to_jsonb(t) FROM private.tc2_turn_research t WHERE encounter_id='${E}'`));
  const row=n=>JSON.parse(db(`SELECT to_jsonb(d) FROM private.tc2_disconnect_review d WHERE encounter_id='${E}' AND epoch=${n}`));
  const elapsed=n=>db(`UPDATE private.tc2_disconnect_review SET due_at=clock_timestamp()-interval '1 millisecond' WHERE encounter_id='${E}' AND epoch=${n}`);
@@ -2269,7 +2269,9 @@ for(const [i,duration] of [[0,90],[1,null]]){
  assert.throws(()=>signal(1,1,true,ally.uid),/evidence stale/);
  assert.equal(signal(1,1,true),"t");const first=row(1),held=clock();
  assert.equal(clock().deadline,null);assert.equal(duration===null?held.held_remaining_ms===null:held.held_remaining_ms>0,true);
+ const obsolete=ok(await review(gm)).review.approvalRequestId;assert.ok(obsolete);
  assert.equal(signal(1,1,true),"f");assert.equal(signal(1,2,true),"t");assert.equal(row(1).due_at,first.due_at);
+ assert.equal(ok(await review(gm)).review.approvalRequestId,obsolete);
  assert.throws(()=>signal(1,1,false),/evidence stale/);
  assert.throws(()=>signal(1,2,false),/evidence conflict/);
  fail(await review(actor),/GM required/);
@@ -2299,17 +2301,23 @@ for(const [i,duration] of [[0,90],[1,null]]){
  const due=JSON.parse(db(`SELECT to_jsonb(c) FROM private.tc2_due_save_candidates(32) c WHERE event_id='${ev.eventId}'`));
  assert.equal(JSON.parse(db(`SELECT private.tc2_dispatch_due_save('${due.event_id}','${due.encounter_id}',${due.turn_epoch},'${due.due_at}')`)).status,"resolved");
  assert.equal(misses(),"0");assert.equal(clock().deadline,null);assert.equal(ok(await review(gm)).review.graceElapsed,true);
- const req=randomUUID(),out=ok(await skip(gm,1,req));assert.equal(out.missed,true);assert.equal(out.misses,1);
+ const req=ok(await review(gm)).review.approvalRequestId;assert.notEqual(req,obsolete);
+ fail(await skip(gm,1,obsolete),/stale disconnect approval/);
+ fail(await skip(gm,1,randomUUID()),/stale disconnect approval/);
+ assert.equal(clock().epoch,1);assert.equal(misses(),"0");assert.equal(row(1).state,"open");
+ const out=ok(await skip(gm,1,req));assert.equal(out.missed,true);assert.equal(out.misses,1);
  assert.deepEqual(ok(await skip(gm,1,req)),out);assert.equal(row(1).approved_by,gm.uid);
  assert.equal(clock().epoch,2);assert.equal(clock().held_remaining_ms,null);assert.equal(misses(),"1");
  assert.throws(()=>signal(1,5,false),/evidence stale/);
  ok(await finish(ally,B,2));assert.equal(clock().epoch,3);
  assert.equal(signal(3,1,true),"t");elapsed(3);
+ fail(await skip(gm,3,obsolete),/stale disconnect approval/);
  const second=ok(await skip(gm,3));assert.equal(second.misses,2);assert.equal(second.missed,true);
  assert.equal(db(`SELECT takeover_pending FROM private.tc2_misses_research WHERE participant_id='${A}'`),"t");
  assert.equal(clock().epoch,4);ok(await finish(ally,B,4));assert.equal(clock().epoch,5);assert.equal(clock().deadline,null);
  fail(await finish(actor,A,5),/GM decision pending/);
  ok(await life("finish",5));
+ console.log("PASS TC2 stale GM approval rejected after reconnect and renewed grace",duration===null?"untimed":"timed");
  console.log("PASS TC2 confirmed disconnect",duration===null?"untimed":"timed","trusted evidence, reconnect, independent save worker, GM approval, replay and two misses");
 }
 
