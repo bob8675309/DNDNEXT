@@ -1039,3 +1039,9 @@ Next action — inspect the role and mounted browser results, isolation and tear
 PR #436 merged at fb66b7adba2b382d36d1cad1aa2fe2cf27ecba90 with the approved tree. Job 162707779303 passed 26 role and 21 mounted checks in the isolated application. Recover 38 exact harness and reference files from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Run the original inventory, equipment, merchant and shared Profile sequence against the #436 overlay in a disposable Actions runner. Stage only the pinned overlay in the runner index to check subsequent drift, then restore. No runtime wiring or production SQL.
 
 Next action — verify every signed and mounted stage, shared Profile commerce, cleanup and source restoration on the proposed head before separate approval. Reconcile default application behavior separately before any activation.
+
+## 2026-12-29 — PR #437 dynamic imports
+
+Job 162724631883 on d0c6d7dc0ca42d1f83c485cbf7f521dffcae6f38 passed mounted Inventory then stopped at a missing earned-inscribe-signed.mjs import in the Forge equipment stage. Restore the five original linked modules for inscription, Forge packages, marketplace, manager assignment and J103. No test assertions changed. The updated package includes 43 original files and 46 paths overall.
+
+Next action — rerun profile and inventory jobs through commerce and cleanup. Require fresh evidence for the corrected head.
