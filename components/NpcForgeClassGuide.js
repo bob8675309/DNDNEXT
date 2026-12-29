@@ -185,7 +185,7 @@ export default function NpcForgeClassGuide({ selectedClass = null, level = 1, on
   const model = useNpcForgeClassGuideModel(selectedClass, level);
   if (!selectedClass) return <div className="npc-forge-context-card"><h3>Choose a class</h3><p>Select a class to read its progression and compare subclasses.</p></div>;
   const theme = classThemeKey(selectedClass);
-  return <div className={`npc-forge-context-card npc-forge-class-guide is-class-${theme}`}>
+  return <div className={`npc-forge-context-card npc-forge-class-guide is-class-${theme}`} data-class-catalog-ready={model.catalogReady}>
     <nav className="npc-forge-class-guide__view-header" aria-label="Class guide view"><div className="npc-forge-class-guide__tabs"><button type="button" className={model.view === "overview" ? "is-active" : ""} onClick={() => model.setView("overview")}>Class Overview</button><button type="button" className={model.view === "detailed" ? "is-active" : ""} onClick={() => model.setView("detailed")}>Detailed Guide</button></div></nav>
     {model.error ? <div className="npc-forge-class-guide__warning">{model.error}</div> : null}
     {model.loading ? <div className="npc-forge-class-guide__loading">Loading the complete class progression…</div> : null}

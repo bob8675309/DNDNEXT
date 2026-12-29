@@ -1,3 +1,9 @@
+## 2026-12-29 — C33 Forge footer and class readiness
+
+PR #434 merged at 3d9a3a925dcf3040a0a6e7bf32eeb7a9785a3cd2. Tree, preservation, registry and preview verified. Port only the three Forge components from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Reviewed all three against main. Footer pointerdown preserves completed species choices so Continue stays under the pointer. The class guide exposes selection-specific readiness for browser checks.
+
+Next action — check the isolated Chromium regression, readiness cases and existing checks before separate merge approval. This fixture exercises the source handler in synthetic geometry, not the full signed Forge. Continue Profile, inventory and merchant comparisons separately. No database or map changes.
+
 ## 2026-12-29 — Prototype priorities and C33 review
 
 DNDNext is a prototype. Prioritize working systems, reusable architecture and the integrity of relationships. Current characters, inventory entries, locations and individual associations have low preservation priority. Avoid compatibility code solely for sample rows. Use replaceable synthetic data in disposable environments. This does not authorize deleting hosted records, running hosted SQL, changing maps or discarding source work.
