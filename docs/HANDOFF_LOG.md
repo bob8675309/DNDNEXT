@@ -987,3 +987,9 @@ PR #429 merged at 3e04541cfa9bd4aa7c88c16c4f3b4452884a9900 with the approved tre
 Creator audit starting points on this main commit — pages/items.js renders CraftingWorkspace in page mode. pages/admin/spells.js reads spells_catalog and calls import_spell_preview_batch. Neither route, components/CraftingWorkspace.js nor components/MagicVariantBuilder.js directly references previewCreatorEffect. Trace actual editor entry points, callbacks, storage, authorization and round trips before adding UI. The recovered helper only previews poisoned/restrained, light and reveal review. Existing coverage notes are historical, not a complete catalog audit.
 
 Next action — verify preservation, negative controls and both projections in CI before separate approval. Reconcile remaining C33 work before creator development. No campaign activation or draft retirement.
+
+## 2026-12-29 — Baseline 5, isolated C33 helpers and tests
+
+PR #430 merged at d0874905780e13f6f5ead91c480f7a099cd1c7e8. Tree equality and preservation, handoff and Supabase Preview verified. Recover twelve Node suites with their supporting modules from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. No page wiring, database connection, hosted changes or runtime activation. Unit tests use fixtures and mocks. Keep signed acceptance and browser testing separate.
+
+Next action — verify the twelve suites, scope and continuity before requesting merge approval. Continue C33 reconciliation. After baseline, start Item Creator with Admin Build Magic Variant and test mismatched modal versus outer selection. For shared effects, cross-check the 39 XPHB mappings and 31 mechanic families against prior audits and the current catalog. Identify unreviewed spells, distinguish new operations from parameters and keep legacy definitions separate.
