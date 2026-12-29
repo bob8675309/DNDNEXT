@@ -1027,3 +1027,9 @@ Next action — use the [application review](audits/C33_APPLICATION_REVIEW_2026-
 PR #434 merged at 3d9a3a925dcf3040a0a6e7bf32eeb7a9785a3cd2. Tree, preservation, registry and preview verified. Port only the three Forge components from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a. Reviewed all three against main. Footer pointerdown preserves completed species choices so Continue stays under the pointer. The class guide exposes selection-specific readiness for browser checks.
 
 Next action — check the isolated Chromium regression, readiness cases and existing checks before separate merge approval. This fixture exercises the source handler in synthetic geometry, not the full signed Forge. Continue Profile, inventory and merchant comparisons separately. No database or map changes.
+
+## 2026-12-29 — C33 application compatibility review
+
+PR #435 merged at d2c44906c8a45f163ddd8cd24308a47b80edc3fa with the approved tree and six green post-merge checks. The canonical branch cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a replaces the current NPC manager split and changes inventory routing. Preserve the eight overlapping main paths. Stage all 26 candidate UI files from scripts/integration/c33-canonical/application in disposable Actions only. Check both original and candidate identities before overlay. Six original harness files cover Profile, Story, inventory, manager and print. Keep the official PDF job separate. No production wiring, hosted changes, map changes or merge approval.
+
+Next action — inspect the role and mounted browser results, isolation and teardown on this head. Before wiring any UI, reconcile default behavior with main and verify the separate inventory writer and commerce gates. Preserve historical drafts and the creator roadmap.

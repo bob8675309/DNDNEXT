@@ -1,0 +1,217 @@
+name: Validate C3.3 canonical application slice
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-c33-canonical-application.yml'
+      - 'components/CreatorBackstoryPanel.js'
+      - 'components/MerchantPanel.js'
+      - 'components/character/AdminCharacterPermissionsPanel.js'
+      - 'components/C33*.js'
+      - 'components/c34/DiscoveredProgressionIntel.jsx'
+      - 'components/CharacterSheetPanel.js'
+      - 'components/PlayerCharacterProfilePanelUnified.js'
+      - 'pages/npcs.js'
+      - 'pages/_app.js'
+      - 'pages/inventory.js'
+      - 'components/GlobalNpcProfileOverlay.js'
+      - 'utils/npcProfileOverlay.js'
+      - 'styles/global-npc-profile.css'
+      - 'utils/c33ProfileCandidate.js'
+      - 'utils/c33ManagerWrite.js'
+      - 'utils/c34/*ProfileCandidate.mjs'
+      - 'scripts/integration/c33-canonical/**'
+      - 'scripts/lib/5etoolsSpellMetadata.mjs'
+      - 'scripts/research/c33-class-feature-reference-candidate.mjs'
+      - 'scripts/research/c33-fighter-source-projection.mjs'
+      - 'scripts/research/test-c33-class-feature-reference-candidate.mjs'
+      - 'scripts/research/c33-xp-reward-allocation-candidate.mjs'
+      - 'scripts/research/test-c33-xp-reward-allocation-candidate.mjs'
+      - 'scripts/research/c33-milestone-entitlement-candidate.mjs'
+      - 'scripts/research/test-c33-milestone-entitlement-candidate.mjs'
+      - 'scripts/test_p1_3_npc_profile_safe_local_auth.mjs'
+      - 'scripts/fixtures/p1_3_npc_*'
+      - 'sql/candidates/20261104_*'
+      - 'scripts/browser/verify_c33_npc_pdf_visual.mjs'
+      - 'utils/officialCharacterSheetPdf.js'
+      - 'utils/printableCharacterSheet.js'
+      - 'public/forms/5E_CharacterSheet_Fillable.pdf'
+
+permissions:
+  contents: read
+
+jobs:
+  signed-profile-and-story:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_NPC_PROFILE_LOCAL_CONFIRM: DISPOSABLE_LOCAL_GOTRUE_ONLY
+      DNDNEXT_NPC_PROFILE_LOCAL_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Stage pinned UI only in disposable runner
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          git diff --exit-code HEAD -- components pages styles utils
+          while read -r before after path; do
+            if [[ "$before" == new ]]; then test ! -e "$path"; else test "$(git hash-object "$path")" = "$before"; fi
+            test "$(git hash-object "scripts/integration/c33-canonical/application/$path")" = "$after"
+            cp "scripts/integration/c33-canonical/application/$path" "$path"
+          done <<'PINS'
+          new bb9a849f1d6a4bdb7b06cedd90ca6f9a3d7820c3 components/C33CombinedPlayerProfileCandidate.js
+          new 94b1b71413321bdf4f0d9bc7677c165158045bb0 components/C33CombinedScopedNpc.jsx
+          new f2f45b2bbcf7efcbb46c266f86236c67528662fc components/C33CombinedScopedSheet.jsx
+          new 9016bdccfc68df78badf06135616641567235f88 components/C33InventoryProfileConsumer.jsx
+          new 25237d23bada1a7c0d15b757fa09b51579c2cbe3 components/C33MerchantStockControls.js
+          55ec1a1a409397b0e170e0ec18c0a01d5669353e 0beaa1ea02768a836e6698ec259a4e33ad74493d components/C33NpcProfileHost.js
+          new 75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 components/C33ReadOnlyClassView.js
+          338e23b5b3502416006b5f1879bc20087e22f571 b757003cfed1c7646e3d6c1bc32211a38545fa3d components/CharacterSheetPanel.js
+          new 66b1d755373aa9c37f61c46596d87d9fc17c90c0 components/GlobalNpcProfileOverlay.js
+          22e4d0810603bc0322904573cb5fe0c14bad1f88 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
+          647615f83d931e4878cd2fd6794d54bef5f83aa1 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
+          new c49bea9def0bd8c62ebdc1afaeccb582dcdd111a components/character/AdminCharacterPermissionsPanel.js
+          new ffaa8ca93fa0080958de938be8654d53a898c1db components/character/C33CombinedInteractionCandidate.jsx
+          new b7cd06a5bb245a65e108aed7cab6241f3ebb8192 components/character/C33InventoryClassMount.js
+          new 7873317ce18b7981a125552152f6bedc87a8c1cc components/character/C33SharedProfileHost.jsx
+          e5f68c0abb293089d6ad09d4e3e4035612eac598 ea3b5ecb041d26c2e4d8b416ae1e0273098b9204 pages/_app.js
+          02d52821d0f22aa82ad92263c5014712906ee385 62ae2d09b70b8fe493da92781d140f7b9866d1a5 pages/inventory.js
+          ba8d8fb997a561a634575e792d1cf93488ec561c f8f5d595ee0ac05eb3e4916488233cb636acca13 pages/npcs.js
+          new 5a605f6b38257d8dfe3e5d8d1ed043121b09ec28 styles/global-npc-profile.css
+          new 7e214ebcbc63fefc84c467bc89c55e0df3bbf096 utils/c33G2ProfileListingCandidate.js
+          new 45dd9a0d4377989675f5439029f8cae7e421b2c9 utils/c33InventorySharedProfileCandidate.js
+          new c9aebc51aa75119d54b6e92c231fcaa70b692619 utils/c33ManagerWrite.js
+          new 7cb58e3203c6f8c89ed117da48d862aa5cb7e64c utils/c33SharedProfileCandidate.js
+          new 3d809c47a9aaae18d0e7e5ec6500199a9266baac utils/npcProfileOverlay.js
+          new e234c13de0c40928e70f0048a899731449dc4e36 utils/useC33MerchantCommerce.js
+          f34b99f1d6eee66420d57bdcefdc6d3427092e25 a46640373f7041e525d645e024e8ad5fcc6ce763 utils/useWallet.js
+          PINS
+      - name: Verify original source contracts
+        run: |
+          node scripts/validate_p1_3_npc_profile_rls_source.mjs
+          node --test scripts/research/test-c33-class-feature-reference-candidate.mjs
+          node --test scripts/research/test-c33-xp-reward-allocation-candidate.mjs
+          node --test scripts/research/test-c33-milestone-entitlement-candidate.mjs
+          node --loader ./scripts/node_relative_js_loader.mjs scripts/integration/c33-canonical/verify-print-model.mjs
+      - name: Install pinned browser tooling outside the repository
+        run: npm install --prefix "$RUNNER_TEMP/c33-browser" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
+      - name: Configure disposable local Supabase PG17
+        run: |
+          mkdir -p "$RUNNER_TEMP/c33-canonical/supabase"
+          cat > "$RUNNER_TEMP/c33-canonical/supabase/config.toml" <<'TOML'
+          project_id = "c33-canonical-local"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable GoTrue and PostgREST
+        run: |
+          cd "$RUNNER_TEMP/c33-canonical"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Run original signed V00–V24 and canonical Next Story browser tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/c33-canonical" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/c33-canonical/auth.env"
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$DNDNEXT_NPC_PROFILE_LOCAL_URL"
+          export NEXT_PUBLIC_SUPABASE_ANON_KEY="$ANON_KEY"
+          export NEXT_PUBLIC_C33_PROFILE_CANDIDATE=disposable
+          psql -X -v ON_ERROR_STOP=1 -f scripts/fixtures/p1_3_npc_safe_profile_local_auth_pg17.sql
+          node scripts/test_p1_3_npc_profile_safe_local_auth.mjs | tee "$RUNNER_TEMP/c33-canonical/signed.out"
+          for case_id in {00..24} 08A; do
+            grep -q "^PASS V${case_id}[: ]" "$RUNNER_TEMP/c33-canonical/signed.out"
+          done
+          echo '::notice title=C3.3 signed role matrix::All 26 original markers, including V08A, passed on local PG17, GoTrue and PostgREST.'
+
+          route=pages/__c33_canonical_story.jsx
+          test ! -e "$route"
+          cp scripts/integration/c33-canonical/StoryFixturePage.jsx "$route"
+          node node_modules/next/dist/bin/next dev --hostname 127.0.0.1 --port 3173 > "$RUNNER_TEMP/c33-canonical/next.log" 2>&1 &
+          next_pid=$!
+          trap 'kill "$next_pid" 2>/dev/null || true; wait "$next_pid" 2>/dev/null || true; rm -f "$route"' EXIT
+          for attempt in {1..30}; do
+            if curl --silent --max-time 2 --output /dev/null http://127.0.0.1:3173/__c33_canonical_story; then break; fi
+            kill -0 "$next_pid"
+            sleep 1
+          done
+          curl --silent --max-time 2 --output /dev/null http://127.0.0.1:3173/__c33_canonical_story
+          export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"
+          export C33_PLAYWRIGHT_MODULE="$RUNNER_TEMP/c33-browser/node_modules/playwright-core/index.mjs"
+          node scripts/integration/c33-canonical/story-browser.mjs | tee "$RUNNER_TEMP/c33-canonical/mounted.out"
+      - name: Verify all mounted witnesses and browser isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          for witness in C33-CANON-{01..03} C33-READ-{01..05} C33-WRITE-{01..04} C33-PRINT-01 C33-SHOP-01 C33-INV-{01..05} C33-ACCOUNT-{01..02}; do
+            grep -q "PASS ${witness}[: ]" "$RUNNER_TEMP/c33-canonical/mounted.out" ||
+              { echo "::error title=C3.3 missing mounted witness::${witness}"; exit 1; }
+          done
+          grep -Fq 'C3.3 browser isolation::No unexpected browser origins or uncaught errors.' "$RUNNER_TEMP/c33-canonical/mounted.out"
+          echo '::notice title=C3.3 mounted acceptance::All nineteen retained and two account mounted browser witnesses passed with genuine GoTrue.'
+          {
+            echo 'Original signed V00–V24 passed with expected V00 baseline held.'
+            echo 'Canonical Next Creator Story passed C33-CANON-01–03.'
+            echo 'Full manager and merchant acceptance passed C33-WRITE-01–04, C33-PRINT-01 and C33-SHOP-01.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Stop and verify disposable service cleanup
+        if: always()
+        shell: bash
+        run: |
+          project="$RUNNER_TEMP/c33-canonical"
+          if test -d "$project"; then
+            cd "$project"
+            npx --yes supabase@2.120.0 stop --no-backup
+            test -z "$(docker ps -a --filter name=c33-canonical-local --format '{{.Names}}')"
+            test -z "$(docker volume ls --filter name=c33-canonical-local --format '{{.Name}}')"
+            cd "$RUNNER_TEMP"
+            rm -r "$project"
+          fi
+          test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_story.jsx"
+          echo 'No temporary route, project containers, or volumes remain.' >> "$GITHUB_STEP_SUMMARY"
+          echo '::notice title=C3.3 teardown::No temporary route, project containers, or volumes remain.'
+
+      - name: Restore eight original paths and remove temporary modules
+        if: always()
+        run: |
+          set -euo pipefail
+          git restore --source=HEAD -- components/C33NpcProfileHost.js components/CharacterSheetPanel.js components/MerchantPanel.js components/PlayerCharacterProfilePanel.js pages/_app.js pages/inventory.js pages/npcs.js utils/useWallet.js
+          rm -f -- components/C33CombinedPlayerProfileCandidate.js components/C33CombinedScopedNpc.jsx components/C33CombinedScopedSheet.jsx components/C33InventoryProfileConsumer.jsx components/C33MerchantStockControls.js components/C33ReadOnlyClassView.js components/GlobalNpcProfileOverlay.js components/character/AdminCharacterPermissionsPanel.js components/character/C33CombinedInteractionCandidate.jsx components/character/C33InventoryClassMount.js components/character/C33SharedProfileHost.jsx styles/global-npc-profile.css utils/c33G2ProfileListingCandidate.js utils/c33InventorySharedProfileCandidate.js utils/c33ManagerWrite.js utils/c33SharedProfileCandidate.js utils/npcProfileOverlay.js utils/useC33MerchantCommerce.js
+          test -z "$(git status --porcelain -- components pages styles utils)"
+  official-pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify original official PDF visual suite
+        env:
+          DNDNEXT_PDF_VISUAL_OUT: ${{ runner.temp }}/c33-official-pdf
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq poppler-utils
+          node scripts/browser/verify_c33_npc_pdf_visual.mjs
+
