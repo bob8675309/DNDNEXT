@@ -5,20 +5,20 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `agent/c33-canonical-application-integration-20261203` |
-| Exact source commit represented by this archive snapshot | `385645061308c78fa18d5ee29f966e009605a964` |
+| Exact source commit represented by this archive snapshot | `3b8334f5837405b93091bfab81c4626700a1a2e8` |
 | Compared with | `53f70cc10a5f5b39067ac73deb7fdb383310eb51` (main comparison base) |
-| Last source commit title | Anchor presence expiry to observation time and retain successive partial sequence barriers |
+| Last source commit title | Record 118 signed TC2 markers and trusted timestamp requirements |
 | Files changed relative to main | 292 (236 non-docs; 56 docs) |
-| Last source commit | 2 files (2 non-docs; 0 authored docs) |
+| Last source commit | 2 files (0 non-docs; 2 authored docs) |
 
 ## Documentation freshness warning
 
-**Manual living-doc reconciliation may be needed:** the latest source commit changed implementation/tests but did not update another authored `docs/` file. This generated status alone does not replace `ACTIVE_WORK.md`, `PROJECT_STATE.md`, `SYSTEM_REGISTRY.json` or a factual `HANDOFF_LOG.md` receipt.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- `scripts/fixtures/tc2_signed_removal_pg17.sql`
-- `scripts/test_tc2_signed_removal_local_jwt.mjs`
+- `docs/ACTIVE_WORK.md`
+- `docs/HANDOFF_LOG.md`
 
 ## Research-branch change inventory versus main
 
