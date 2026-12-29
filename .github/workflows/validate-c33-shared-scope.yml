@@ -57,7 +57,10 @@ jobs:
           baseline=8e10a92d4969a2352421e02d1f2b29eca6bb26d8
           git fetch --no-tags --depth=1 origin "$baseline"
           git worktree add --detach .c33-control HEAD
-          test "$(git hash-object components/CharacterSheetPanel.js)" = 338e23b5b3502416006b5f1879bc20087e22f571
+          test "$(git hash-object components/MerchantPanel.js)" = 448f8e06172b889201239ae84c84983098b449f4
+          git -C .c33-control restore --source="$baseline" --worktree -- components/MerchantPanel.js
+          test "$(git hash-object .c33-control/components/MerchantPanel.js)" = 22e4d0810603bc0322904573cb5fe0c14bad1f88
+          test "$(git hash-object components/CharacterSheetPanel.js)" = b757003cfed1c7646e3d6c1bc32211a38545fa3d
           git -C .c33-control restore --source="$baseline" --worktree -- components/CharacterSheetPanel.js
           test "$(git hash-object components/CreatorBackstoryPanel.js)" = ae8a35a9f249472df3b913c5f40011f66fb2892f
           git -C .c33-control restore --source="$baseline" --worktree -- components/CreatorBackstoryPanel.js
