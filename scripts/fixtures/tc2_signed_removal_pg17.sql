@@ -2592,3 +2592,57 @@ BEGIN
  EXECUTE replace(src,k,k||' PERFORM private.tc2_close_control(p_e,NULL,''resolved'');');
 END $terminal_control$;
 NOTIFY pgrst,'reload schema';
+
+-- Preserve superseded observations without letting them occupy the new
+-- controller's turn. Rotate identity even if the same user later returns.
+ALTER TABLE public.encounter_participants ADD COLUMN tc2_control_revision bigint NOT NULL DEFAULT 0;
+CREATE TABLE private.tc2_prior_presence(
+ actor uuid NOT NULL, control_revision bigint NOT NULL, observation jsonb NOT NULL,
+ archived_at timestamptz NOT NULL DEFAULT clock_timestamp(), PRIMARY KEY(actor,control_revision));
+CREATE FUNCTION private.tc2_rotate_presence() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+BEGIN
+ IF NEW.controller_user_id IS DISTINCT FROM OLD.controller_user_id THEN
+  NEW.tc2_control_revision:=OLD.tc2_control_revision+1;
+  WITH old_review AS (
+   DELETE FROM private.tc2_disconnect_review d USING private.tc2_turn_research t
+   WHERE d.encounter_id=OLD.encounter_id AND d.actor=OLD.id AND d.controller=OLD.controller_user_id
+   AND t.encounter_id=d.encounter_id AND t.epoch=d.epoch AND d.state<>'approved' RETURNING d.*
+  ) INSERT INTO private.tc2_prior_presence(actor,control_revision,observation)
+    SELECT OLD.id,OLD.tc2_control_revision,to_jsonb(o) FROM old_review o;
+ END IF;
+ RETURN NEW;
+END $$;
+CREATE TRIGGER tc2_rotate_presence BEFORE UPDATE OF controller_user_id ON public.encounter_participants
+ FOR EACH ROW EXECUTE FUNCTION private.tc2_rotate_presence();
+
+-- Complete trusted snapshots only. Missing or uncertain session data must
+-- never be submitted as an empty snapshot. Sequence survives worker restart.
+CREATE TABLE private.tc2_presence_snapshot(
+ actor uuid NOT NULL, control_revision bigint NOT NULL, epoch bigint NOT NULL,
+ seq bigint NOT NULL, sessions uuid[] NOT NULL, PRIMARY KEY(actor,control_revision,epoch));
+CREATE FUNCTION private.tc2_observe_sessions(e uuid,a uuid,n bigint,c uuid,generation bigint,rev bigint,live uuid[])
+RETURNS boolean LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE prior private.tc2_presence_snapshot%rowtype; canonical uuid[]; changed boolean;
+BEGIN
+ IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' OR live IS NULL OR rev IS NULL OR rev<1
+ OR cardinality(live)>64 OR coalesce(array_ndims(live),1)<>1 OR array_position(live,NULL) IS NOT NULL
+ THEN RAISE EXCEPTION 'TC2 invalid trusted snapshot'; END IF;
+ PERFORM private.tc2_bridge_clock_lock(e);
+ IF NOT EXISTS(SELECT FROM public.encounter_participants p JOIN private.tc2_turn_research t ON t.encounter_id=p.encounter_id
+ JOIN public.encounters q ON q.id=t.encounter_id WHERE p.id=a AND p.encounter_id=e AND p.controller_user_id=c
+ AND p.tc2_control_revision=generation AND t.epoch=n AND q.active_participant_id=a AND q.status IN ('active','paused') AND NOT p.tc2_removed)
+ THEN RAISE EXCEPTION 'TC2 stale presence generation'; END IF;
+ canonical:=ARRAY(SELECT DISTINCT u FROM unnest(live) u ORDER BY u);
+ SELECT * INTO prior FROM private.tc2_presence_snapshot WHERE actor=a AND control_revision=generation AND epoch=n;
+ IF FOUND THEN
+  IF rev<prior.seq OR (rev=prior.seq AND canonical<>prior.sessions) THEN RAISE EXCEPTION 'TC2 stale or conflicting snapshot'; END IF;
+  IF rev=prior.seq THEN RETURN false; END IF;
+ END IF;
+ changed:=private.tc2_observe_disconnect(e,a,n,c,rev,cardinality(canonical)=0);
+ INSERT INTO private.tc2_presence_snapshot VALUES(a,generation,n,rev,canonical)
+ ON CONFLICT(actor,control_revision,epoch) DO UPDATE SET seq=excluded.seq,sessions=excluded.sessions;
+ RETURN changed;
+END $$;
+REVOKE ALL ON private.tc2_presence_snapshot,private.tc2_prior_presence FROM PUBLIC,anon,authenticated,service_role;
+REVOKE ALL ON FUNCTION private.tc2_rotate_presence(),private.tc2_observe_sessions(uuid,uuid,bigint,uuid,bigint,bigint,uuid[])
+ FROM PUBLIC,anon,authenticated,service_role;
