@@ -1051,3 +1051,14 @@ Next action — rerun profile and inventory jobs through commerce and cleanup. R
 Stacked on PR #437 at 7f4fedfb891eafb059b27d7633056789524dbf0b. Verify live merge status before retargeting. Preserve 23 canonical files from cbe28b8c6eae7ce9a3c906fc8d2a9085e7bb053a and test against the isolated #436 application overlay. Job 162727313654 validated the parent inventory and commerce package. No runtime, hosted SQL, map or production changes.
 
 Next action — compare both creation receipts, progression permissions, XP and review browser results and cleanup. Verify the final base and recheck CI before separate owner approval. Default application behavior remains a separate reconciliation step.
+
+
+## 2026-12-29 — C33 application integration, first 19 paths
+
+PR #439 initial head 20de0f08af2c325c4b85ae8811037c5f35e5ebd8 exposed the existing Forge default export contract and the shared Profile sheet source pin. Preserve both originals. Test mutually exclusive local inventory modes separately.
+
+PR #437 merged at eba4244a538d9daa10ce04bbf5d74a8f5d6e394e and #438 at c7defc561b0ffa1f37e78d8fd00451a207584d4d. Both trees matched approval. Retargeted PR checks included creation comparison 162806641232 and commerce 162803956614. Preserve the original NPC manager and inventory routes. Integrate the other 19 exact #436 application blobs. Local research features still require explicit flags and the exact loopback URL. Head 86fa5afd862e6864c8ce8acd2d2da5eb6b6471af passed default build 162825403557 but shared scope 162825404026 pins MerchantPanel. Preserve it together with its NPC host and wallet. Original-J 162825404235 hit runner port 54322 contention before tests. Require fresh results.
+
+The signed jobs now verify the 19 integrated blobs without copying over them. Only the NPC and inventory pages, player Profile entry and Sheet plus the merchant panel, NPC host and wallet use temporary substitutes. Run the separate unmodified-checkout build and gate tests. Passing signed jobs cannot establish production behavior of the seven substitutes.
+
+Next action — inspect default and signed checks and obtain owner approval before merging. Reconcile all seven remaining files against default behavior, including wallet, roster, permissions and trade. No hosted writes, new grants or map changes
