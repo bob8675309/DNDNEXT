@@ -2664,7 +2664,7 @@ REVOKE ALL ON FUNCTION private.tc2_rotate_presence(),private.tc2_observe_session
 CREATE TABLE private.tc2_presence_worker(
  encounter_id uuid PRIMARY KEY REFERENCES public.encounters(id), token uuid NOT NULL UNIQUE,
  synced_epoch bigint, synced_actor uuid, synced_revision bigint, valid_until timestamptz);
-ALTER TABLE private.tc2_presence_snapshot ADD COLUMN incomplete_seq bigint;
+ALTER TABLE private.tc2_presence_snapshot ADD COLUMN incomplete_seq bigint, ADD COLUMN last_observed_at timestamptz;
 CREATE FUNCTION private.tc2_restart_presence(e uuid,previous uuid) RETURNS uuid
 LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 DECLARE old_token uuid; fresh uuid:=gen_random_uuid();
@@ -2678,27 +2678,31 @@ BEGIN
  ON CONFLICT(encounter_id) DO UPDATE SET token=fresh,valid_until=NULL,synced_epoch=NULL,synced_actor=NULL,synced_revision=NULL;
  RETURN fresh;
 END $$;
-CREATE FUNCTION private.tc2_sync_presence(e uuid,a uuid,n bigint,c uuid,generation bigint,worker uuid,seq_no bigint,complete boolean,live uuid[])
+CREATE FUNCTION private.tc2_sync_presence(e uuid,a uuid,n bigint,c uuid,generation bigint,worker uuid,seq_no bigint,complete boolean,live uuid[],observed_at timestamptz)
 RETURNS boolean LANGUAGE plpgsql SET search_path=pg_catalog AS $$
-DECLARE changed boolean; prior_seq bigint; gap boolean;
+DECLARE changed boolean; prior_seq bigint; gap boolean; previous_time timestamptz; received timestamptz;
 BEGIN
  IF auth.uid() IS NOT NULL OR coalesce(auth.role(),'')<>'' THEN RAISE EXCEPTION 'TC2 trusted presence required'; END IF;
  PERFORM private.tc2_bridge_clock_lock(e);
  IF NOT EXISTS(SELECT FROM private.tc2_presence_worker WHERE encounter_id=e AND token=worker)
  THEN RAISE EXCEPTION 'TC2 stale presence worker'; END IF;
- SELECT greatest(seq,incomplete_seq) INTO prior_seq FROM private.tc2_presence_snapshot WHERE actor=a AND epoch=n AND control_revision=generation;
- SELECT valid_until IS NULL OR valid_until<=clock_timestamp() INTO gap FROM private.tc2_presence_worker WHERE encounter_id=e;
+ received:=clock_timestamp();
+ IF observed_at IS NULL OR observed_at>received OR observed_at<=received-interval '15 seconds'
+ THEN RAISE EXCEPTION 'TC2 observation outside freshness window'; END IF;
+ SELECT greatest(seq,incomplete_seq),last_observed_at INTO prior_seq,previous_time FROM private.tc2_presence_snapshot WHERE actor=a AND epoch=n AND control_revision=generation;
+ IF seq_no>prior_seq AND observed_at<=previous_time THEN RAISE EXCEPTION 'TC2 observation time regression'; END IF;
+ SELECT valid_until IS NULL OR valid_until<=received INTO gap FROM private.tc2_presence_worker WHERE encounter_id=e;
  IF complete IS NOT TRUE OR live IS NULL THEN
   IF prior_seq IS NULL OR NOT EXISTS(SELECT FROM private.tc2_presence_worker WHERE encounter_id=e AND synced_epoch=n AND synced_actor=a AND synced_revision=generation) THEN RAISE EXCEPTION 'TC2 incomplete presence'; END IF;
   IF seq_no IS NULL OR seq_no<=prior_seq OR NOT EXISTS(SELECT FROM public.encounters q JOIN private.tc2_turn_research t ON t.encounter_id=q.id
    JOIN public.encounter_participants p ON p.id=q.active_participant_id WHERE q.id=e AND p.id=a AND p.controller_user_id=c
    AND t.epoch=n AND p.tc2_control_revision=generation AND q.status IN ('active','paused') AND NOT p.tc2_removed)
   THEN RAISE EXCEPTION 'TC2 stale partial report'; END IF;
-  UPDATE private.tc2_presence_snapshot SET incomplete_seq=seq_no WHERE actor=a AND epoch=n AND control_revision=generation;
-  UPDATE private.tc2_presence_worker SET valid_until=NULL,synced_epoch=NULL WHERE encounter_id=e;
+  UPDATE private.tc2_presence_snapshot SET incomplete_seq=seq_no,last_observed_at=observed_at WHERE actor=a AND epoch=n AND control_revision=generation;
+  UPDATE private.tc2_presence_worker SET valid_until=NULL WHERE encounter_id=e;
   RETURN false;
  END IF;
- IF seq_no<=prior_seq AND EXISTS(SELECT FROM private.tc2_presence_worker WHERE encounter_id=e AND synced_epoch IS NULL)
+ IF seq_no<=prior_seq AND EXISTS(SELECT FROM private.tc2_presence_worker WHERE encounter_id=e AND valid_until IS NULL)
  THEN RAISE EXCEPTION 'TC2 fresh snapshot required'; END IF;
  changed:=private.tc2_observe_sessions(e,a,n,c,generation,seq_no,live);
  IF NOT changed THEN RETURN false; END IF;
@@ -2706,11 +2710,12 @@ BEGIN
   UPDATE private.tc2_disconnect_review SET approval_id=gen_random_uuid(),due_at=clock_timestamp()+interval '10 seconds'
    WHERE encounter_id=e AND epoch=n AND actor=a AND state='open';
  END IF;
- UPDATE private.tc2_presence_worker SET valid_until=clock_timestamp()+interval '15 seconds',synced_epoch=n,synced_actor=a,synced_revision=generation WHERE encounter_id=e;
+ UPDATE private.tc2_presence_snapshot SET last_observed_at=observed_at WHERE actor=a AND epoch=n AND control_revision=generation;
+ UPDATE private.tc2_presence_worker SET valid_until=observed_at+interval '15 seconds',synced_epoch=n,synced_actor=a,synced_revision=generation WHERE encounter_id=e;
  RETURN changed;
 END $$;
 REVOKE ALL ON private.tc2_presence_worker FROM PUBLIC,anon,authenticated,service_role;
-REVOKE ALL ON FUNCTION private.tc2_restart_presence(uuid,uuid),private.tc2_sync_presence(uuid,uuid,bigint,uuid,bigint,uuid,bigint,boolean,uuid[])
+REVOKE ALL ON FUNCTION private.tc2_restart_presence(uuid,uuid),private.tc2_sync_presence(uuid,uuid,bigint,uuid,bigint,uuid,bigint,boolean,uuid[],timestamptz)
  FROM PUBLIC,anon,authenticated,service_role;
 DO $resync$
 DECLARE src text:=pg_get_functiondef('private.tc2_approve_disconnect(uuid,uuid,bigint,uuid)'::regprocedure);

@@ -2561,7 +2561,7 @@ for(const [i,paused] of [[0,false]]){
  assert.throws(()=>snap(actor,0,7,[]),/stale presence generation/);
  snap(actor,2,1,[]);assert.ok(await review());snap(actor,2,2,[one]);assert.equal(await review(),null);
  const restart=prev=>db(`SELECT private.tc2_restart_presence('${E}',${prev?"'"+prev+"'":"NULL"})`);
- const sync=(token,n,complete,online)=>db(`SELECT private.tc2_sync_presence('${E}','${A}',5,'${actor.uid}',2,'${token}',${n},${complete},${online?"ARRAY['"+one+"']::uuid[]":"ARRAY[]::uuid[]"})`);
+ const sync=(token,n,complete,online,stamp='clock_timestamp()')=>db(`SELECT private.tc2_sync_presence('${E}','${A}',5,'${actor.uid}',2,'${token}',${n},${complete},${online?"ARRAY['"+one+"']::uuid[]":"ARRAY[]::uuid[]"},${stamp})`);
  const w1=restart(null);assert.throws(()=>sync(w1,3,false,false),/incomplete presence/);
  assert.equal(await review(),null);assert.ok(clock().deadline);
  sync(w1,3,true,false);const ticket=(await review()).approvalRequestId;
@@ -2590,6 +2590,18 @@ for(const [i,paused] of [[0,false]]){
  assert.throws(()=>sync(w2,7,true,true),/fresh snapshot required/);
  sync(w2,8,true,true);assert.equal(await status(),"connected");assert.equal(clock().epoch,5);assert.ok(clock().deadline);
  assert.throws(()=>sync(w2,7,false,false),/stale partial report/);assert.equal(await status(),"connected");
+ const expiry=()=>db(`SELECT valid_until FROM private.tc2_presence_worker WHERE encounter_id='${E}'`);
+ const original=expiry();
+ assert.throws(()=>sync(w2,9,true,false,"clock_timestamp()-interval '16 seconds'"),/outside freshness window/);
+ assert.throws(()=>sync(w2,9,true,false,"clock_timestamp()+interval '1 minute'"),/outside freshness window/);
+ assert.throws(()=>sync(w2,9,true,false,"(SELECT last_observed_at FROM private.tc2_presence_snapshot WHERE actor='"+A+"' AND epoch=5 AND control_revision=2)"),/time regression/);
+ assert.equal(expiry(),original);assert.equal(await status(),"connected");
+ sync(w2,9,false,false);sync(w2,11,false,false);
+ assert.throws(()=>sync(w2,10,true,false),/fresh snapshot required/);
+ assert.equal(await status(),"monitoring-unavailable");assert.equal(await review(),null);
+ sync(w2,12,true,true);assert.equal(await status(),"connected");
+ assert.equal(db(`SELECT w.valid_until=s.last_observed_at+interval '15 seconds' FROM private.tc2_presence_worker w JOIN private.tc2_presence_snapshot s ON s.actor=w.synced_actor AND s.epoch=w.synced_epoch AND s.control_revision=w.synced_revision WHERE w.encounter_id='${E}'`),"t");
+ console.log("PASS TC2 collection-time freshness, repeated partial reports and ordered recovery");
  console.log("PASS TC2 monitoring expiry, duplicate heartbeat, incomplete coverage, new grace and DM status");
  console.log("PASS TC2 presence restart, incomplete snapshot, obsolete worker and delayed approval denied");
  assert.equal(perms(),initial);ok(await finish(actor,A,5));ok(await life("finish",6));
