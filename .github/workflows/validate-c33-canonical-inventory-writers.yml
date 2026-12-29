@@ -53,7 +53,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs scripts/integration/c33-canonical/test-merchant-stock-commands.mjs scripts/integration/c33-canonical/test-forge-equipment-commands.mjs scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs
-      - name: Verify integrated UI and stage four disposable replacements
+      - name: Verify integrated UI and stage seven disposable replacements
         run: |
           set -euo pipefail
           test "$GITHUB_ACTIONS" = true
@@ -62,7 +62,7 @@ jobs:
             test "$(git hash-object "$path")" = "$before"
             test "$(git hash-object "scripts/integration/c33-canonical/application/$path")" = "$after"
             if [[ "$before" != "$after" ]]; then
-              case "$path" in pages/inventory.js|pages/npcs.js|components/PlayerCharacterProfilePanel.js|components/CharacterSheetPanel.js) ;; *) exit 1 ;; esac
+              case "$path" in pages/inventory.js|pages/npcs.js|components/PlayerCharacterProfilePanel.js|components/CharacterSheetPanel.js|components/MerchantPanel.js|components/C33NpcProfileHost.js|utils/useWallet.js) ;; *) exit 1 ;; esac
               cp "scripts/integration/c33-canonical/application/$path" "$path"
               git add -- "$path"
             fi
@@ -72,11 +72,11 @@ jobs:
           f2f45b2bbcf7efcbb46c266f86236c67528662fc f2f45b2bbcf7efcbb46c266f86236c67528662fc components/C33CombinedScopedSheet.jsx
           9016bdccfc68df78badf06135616641567235f88 9016bdccfc68df78badf06135616641567235f88 components/C33InventoryProfileConsumer.jsx
           25237d23bada1a7c0d15b757fa09b51579c2cbe3 25237d23bada1a7c0d15b757fa09b51579c2cbe3 components/C33MerchantStockControls.js
-          0beaa1ea02768a836e6698ec259a4e33ad74493d 0beaa1ea02768a836e6698ec259a4e33ad74493d components/C33NpcProfileHost.js
+          55ec1a1a409397b0e170e0ec18c0a01d5669353e 0beaa1ea02768a836e6698ec259a4e33ad74493d components/C33NpcProfileHost.js
           75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 components/C33ReadOnlyClassView.js
           338e23b5b3502416006b5f1879bc20087e22f571 b757003cfed1c7646e3d6c1bc32211a38545fa3d components/CharacterSheetPanel.js
           66b1d755373aa9c37f61c46596d87d9fc17c90c0 66b1d755373aa9c37f61c46596d87d9fc17c90c0 components/GlobalNpcProfileOverlay.js
-          448f8e06172b889201239ae84c84983098b449f4 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
+          22e4d0810603bc0322904573cb5fe0c14bad1f88 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
           647615f83d931e4878cd2fd6794d54bef5f83aa1 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
           c49bea9def0bd8c62ebdc1afaeccb582dcdd111a c49bea9def0bd8c62ebdc1afaeccb582dcdd111a components/character/AdminCharacterPermissionsPanel.js
           ffaa8ca93fa0080958de938be8654d53a898c1db ffaa8ca93fa0080958de938be8654d53a898c1db components/character/C33CombinedInteractionCandidate.jsx
@@ -92,7 +92,7 @@ jobs:
           7cb58e3203c6f8c89ed117da48d862aa5cb7e64c 7cb58e3203c6f8c89ed117da48d862aa5cb7e64c utils/c33SharedProfileCandidate.js
           3d809c47a9aaae18d0e7e5ec6500199a9266baac 3d809c47a9aaae18d0e7e5ec6500199a9266baac utils/npcProfileOverlay.js
           e234c13de0c40928e70f0048a899731449dc4e36 e234c13de0c40928e70f0048a899731449dc4e36 utils/useC33MerchantCommerce.js
-          a46640373f7041e525d645e024e8ad5fcc6ce763 a46640373f7041e525d645e024e8ad5fcc6ce763 utils/useWallet.js
+          f34b99f1d6eee66420d57bdcefdc6d3427092e25 a46640373f7041e525d645e024e8ad5fcc6ce763 utils/useWallet.js
           PINS
           echo "OVERLAY_TREE=$(git write-tree)" >> "$GITHUB_ENV"
       - name: Verify checked-in shared Profile source and gate before database boot
@@ -485,5 +485,5 @@ jobs:
         run: |
           set -euo pipefail
           git restore --staged --source=HEAD -- components pages styles utils
-          git restore --source=HEAD -- pages/npcs.js pages/inventory.js components/PlayerCharacterProfilePanel.js components/CharacterSheetPanel.js
+          git restore --source=HEAD -- pages/npcs.js pages/inventory.js components/PlayerCharacterProfilePanel.js components/CharacterSheetPanel.js components/MerchantPanel.js components/C33NpcProfileHost.js utils/useWallet.js
           test -z "$(git status --porcelain -- components pages styles utils)"

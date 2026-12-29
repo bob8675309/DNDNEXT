@@ -8,9 +8,7 @@ import {
   useRef,
 } from "react";
 import MerchantStorefrontView from "./MerchantStorefrontView";
-import C33MerchantStockControls from "./C33MerchantStockControls";
 import useWallet from "../utils/useWallet";
-import { useC33MerchantCommerce } from "../utils/useC33MerchantCommerce";
 import { supabase } from "../utils/supabaseClient";
 import { themeFromMerchant as detectTheme } from "../utils/merchantTheme";
 import { campaignLootEligible, merchantRarityBucket, merchantThemeAllowsItem } from "../utils/campaignItemPool";
@@ -42,19 +40,11 @@ export default function MerchantPanel({
   onBackToProfile,
   onClose,
   presentation = "map",
-  readOnly = false,
-  commerceActor = null,
-  commerceStockWriter = false,
 }) {
-  const { uid, gp: legacyGp, loading: legacyWalletLoading, refresh: refreshWallet } =
-    useWallet(undefined, { enabled: !readOnly });
+  const { uid, gp, loading: walletLoading, refresh: refreshWallet } =
+    useWallet();
 
-  const commerce = useC33MerchantCommerce(commerceActor, merchant?.id, commerceStockWriter && presentation === "profile");
-  const canBuy = !readOnly || Boolean(commerceActor);
-  const gp = commerceActor ? commerce.gp : legacyGp;
-  const walletLoading = commerceActor ? commerce.loading : legacyWalletLoading;
-  const [legacyStock, setStock] = useState([]);
-  const stock = commerceActor ? commerce.stock : legacyStock;
+  const [stock, setStock] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [err, setErr] = useState("");
@@ -194,10 +184,10 @@ export default function MerchantPanel({
   }, [merchant?.id]);
 
   useEffect(() => {
-    if (merchant?.id && !commerceActor) {
+    if (merchant?.id) {
       fetchStock();
     }
-  }, [commerceActor, fetchStock, merchant?.id]);
+  }, [fetchStock, merchant?.id]);
 
   // Handle video: 1s delay before first play, then loop the last LOOP_TAIL_SECONDS
   useEffect(() => {
@@ -304,8 +294,6 @@ export default function MerchantPanel({
   const selectedCard = filteredCards.find((card) => String(card.id) === String(selectedId)) || filteredCards[0] || null;
 
   async function handleBuy(card) {
-    if (commerceActor) return commerce.purchase(card.id);
-    if (readOnly) return;
     if (!uid) {
       setNotice({ kind: "error", message: "Please sign in before purchasing an item." });
       return;
@@ -911,13 +899,6 @@ export default function MerchantPanel({
       titleAddon={<span className="merchant-market-theme-pill">{themeLabel}</span>}
       subline=""
       headerActions={<>
-        {presentation === "profile" && typeof onBackToProfile === "function" ? (
-          <button type="button" className="btn btn-sm btn-outline-light" onClick={onBackToProfile}>Return to Profile</button>
-        ) : null}
-        {commerceActor && (
-          <button type="button" className="btn btn-sm btn-outline-light" disabled={commerce.busy}
-            onClick={commerce.refresh}>Refresh shop</button>
-        )}
         {isAdmin ? (
           <button type="button" className={"btn btn-sm " + (showTravel ? "btn-warning" : "btn-outline-warning")} onClick={() => setShowTravel((value) => !value)}>
             Merchant tools
@@ -931,12 +912,10 @@ export default function MerchantPanel({
           onClick={() => onClose?.()}
         />
       </>}
-      notice={(commerceActor ? commerce.notice : notice)?.message || ""}
-      noticeKind={(commerceActor ? commerce.notice : notice)?.kind || "success"}
-      onDismissNotice={commerceActor ? commerce.clearNotice : () => setNotice(null)}
-      beforeMain={commerceActor && commerceStockWriter && presentation === "profile" && commerce.canManageStock ? (
-        <C33MerchantStockControls commerce={commerce} row={stock.find(row => row.id === selectedCard?.id)} />
-      ) : adminConsole}
+      notice={notice?.message || ""}
+      noticeKind={notice?.kind || "success"}
+      onDismissNotice={() => setNotice(null)}
+      beforeMain={adminConsole}
       sceneStyle={hasVideo ? undefined : { "--merchant-bg": "url(" + bgUrl + ")" }}
       sceneMedia={hasVideo ? <div className="merchant-bg-video-wrap"><video ref={videoRef} className="merchant-bg-video" src={videoUrl} playsInline loop={false} /></div> : null}
       theme={theme}
@@ -949,8 +928,8 @@ export default function MerchantPanel({
       categories={categories}
       typeFilter={typeFilter}
       onTypeFilterChange={setTypeFilter}
-      error={commerceActor ? commerce.err : err}
-      loading={commerceActor ? commerce.loading : loading}
+      error={err}
+      loading={loading}
       items={filteredCards}
       selectedCard={selectedCard}
       onSelect={setSelectedId}
@@ -962,12 +941,11 @@ export default function MerchantPanel({
       showPreviewHeader={false}
       previewMetrics={[
         { label: "Available", value: selectedCard?._qty ?? 0 },
-        ...(canBuy ? [{ label: "Your wallet", value: walletLoading ? "…" : gp === -1 ? "∞ gp" : (gp ?? 0) + " gp" }] : []),
+        { label: "Your wallet", value: walletLoading ? "…" : gp === -1 ? "∞ gp" : (gp ?? 0) + " gp" },
       ]}
-      actionLabel={canBuy && selectedCard ? (commerce.busy || busyId === selectedCard.id ? "Purchasing…" : selectedCard._qty <= 0 ? "Sold out" : "Buy for " + selectedCard._price_gp + " gp") : ""}
-      actionDisabled={!selectedCard || busyId === selectedCard?.id || selectedCard?._qty <= 0 ||
-        (Boolean(commerceActor) && (commerce.busy || commerce.loading || commerce.uncertain || commerce.transactionHeld || Boolean(commerce.err)))}
-      onAction={canBuy ? handleBuy : undefined}
+      actionLabel={selectedCard ? (busyId === selectedCard.id ? "Purchasing…" : selectedCard._qty <= 0 ? "Sold out" : "Buy for " + selectedCard._price_gp + " gp") : ""}
+      actionDisabled={!selectedCard || busyId === selectedCard?.id || selectedCard?._qty <= 0}
+      onAction={handleBuy}
     />
   );
 }
