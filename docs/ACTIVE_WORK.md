@@ -1,3 +1,13 @@
+## 2026-12-30 — Enchanting plan serialization
+
+Owner approved #448 at 9f552597808d078c31c54c1ea9867dfc455ffcf8. Merged with identical tree at b2f41d38ca3433de190d835a9e0eb5526abbd0dd after 14 checks passed and five skipped. Three main checks passed and Vercel reported READY.
+
+Build complete Enchanting snapshots from live base, option and inventory catalyst using the existing A/B/C model. Preserve both JSON plan envelopes and selected material identity for the checked-in June completion contract. Draft saving now calculates preview variables in scope. Incomplete drafts omit the snapshot. Rolled Enchanting attempts require one. No SQL, map or completion authority changes.
+
+Local Node 24 passed workshop eligibility, A/B/C cases, catalyst and option negatives, model tests and fixture generation. The disposable browser uses a synthetic insert recorder. No hosted access, authenticated persistence or completion claim.
+
+Next action — verify the mounted draft and attempt payloads and signed controls on the exact branch head. Test the contract in isolated PostgreSQL before enabling any completion changes.
+
 ## 2026-12-30 — Mounted Enchanting selection
 
 Owner approved #447 at 4f0630c07d40fe6d9fd435d413a57a10d6129eb4. Merged with identical tree at 518841120a0ab61ec7ef4304ef9e7792b3e368f0 after 13 successes and five skips. Three main checks passed and Vercel reported READY.

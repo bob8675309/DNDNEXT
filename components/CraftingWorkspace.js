@@ -1,6 +1,6 @@
 // components/CraftingWorkspace.js
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { variantBaseRequirements } from "../utils/enchanting.js";
+import { buildEnchantingPreview, isEnchantingCatalyst, variantBaseRequirements } from "../utils/enchanting.js";
 import { useRouter } from "next/router";
 import { supabase } from "../utils/supabaseClient";
 
@@ -773,11 +773,12 @@ function smithingSectionsForRecipe(recipe = {}) {
 }
 
 function retainCatalogRequirements(existing, recipe) {
-  if (existing?.discipline !== "Enchanting" || !existing.requires) return recipe;
+  if (existing?.discipline !== "Enchanting" || !existing.variant) return recipe;
   const categories = normalizedEnchantingAppliesTo(recipe);
   const fallback = !categories.length || (categories.length === 1 && categories[0] === "custom");
   return {
     ...recipe,
+    variant: existing.variant,
     catalogRequires: existing.requires,
     catalogAppliesTo: existing.applies_to,
     ...(fallback && { applies_to: existing.applies_to }),
@@ -801,6 +802,7 @@ function variantRecipe(raw) {
     family: appliesTo.includes("weapon") ? "Weapon" : appliesTo.map(titleCase).join(" / "),
     applies_to: appliesTo,
     requires: raw.requires,
+    variant: raw,
     rarity: rarity(raw.rarity || (raw.rarityByValue ? "Varies" : "")) || "Varies",
     known: false,
     source: raw.source || "Variant Catalog",
@@ -4930,6 +4932,40 @@ function PhysicalMaterialEffectCard({ material, materialEffects = [], quantityLa
     </div>
   );
 }
+function useEnchantingOption(recipe) {
+  const [choice, setChoice] = useState(null);
+  const options = recipe?.discipline === "Enchanting" ? recipe.variant?.options : null;
+  useEffect(() => setChoice(null), [recipe?.id]);
+  const option = choice?.id === recipe?.id ? options?.find(value => String(value) === choice?.value) : null;
+  const picker = options?.length ? (
+    <label className="d-block mb-2">Enchantment option
+      <select className="form-select craft-input" value={option ?? ""}
+        onChange={event => setChoice({ id: recipe.id, value: event.target.value })}>
+        <option value="">Choose an option</option>
+        {options.map(value => <option key={value} value={value}>{value}</option>)}
+      </select>
+    </label>
+  ) : null;
+  return { option: option ?? null, picker };
+}
+
+function workshopEnchantment(recipe, base, option, materials) {
+  if (recipe?.discipline !== "Enchanting") return {};
+  if (!base || !isCraftBaseCandidate(base, recipe)) return { issue: "Choose a compatible item." };
+  const options = recipe.variant?.options;
+  if (options?.length && !options.includes(option)) return { issue: "Choose an enchantment option." };
+  const catalyst = materials[0];
+  const preview = buildEnchantingPreview(recipe, base, option, catalyst);
+  if (!preview.valid) return { issue: preview.disabledReason };
+  if (materials.length !== 1 || !catalyst.id || catalyst.existing_work || catalyst.is_admin_virtual ||
+      String(catalyst.id).startsWith("catalog-") || String(catalyst.id) === String(base.id) ||
+      !(Number(catalyst.raw?.quantity ?? catalyst.quantity) >= 1) ||
+      !isEnchantingCatalyst(catalyst, recipe, preview.slot, option)) {
+    return { issue: "Choose an available inventory catalyst for " + preview.slotLabel + "." };
+  }
+  return { snapshot: preview };
+}
+
 function useClearInvalidEnchantingBase(recipe, inventoryItems, baseItemId, setBaseItemId) {
   useEffect(() => {
     if (recipe?.discipline !== "Enchanting" || !baseItemId) return;
@@ -4975,6 +5011,7 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
     setOpenSlotKey("");
   }, [baseItemId, recipe?.id, inventoryItems]);
 
+  const { option, picker } = useEnchantingOption(recipe);
   useClearInvalidEnchantingBase(recipe, inventoryItems, baseItemId, setBaseItemId);
   if (!recipe) {
     return <div className="craft-preview-card craft-preview-empty">Select a recipe to preview.</div>;
@@ -5008,7 +5045,7 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
   const selectedMaterialCount = selectedMaterialList.filter((material) => material.name).length;
   const destructiveSelectedMaterials = destructiveMaterialsFromSelection(selectedMaterials, plan);
 
-  const missingEnchantingBase = recipe.discipline === "Enchanting" && !baseItem;
+  const enchantment = workshopEnchantment(recipe, baseItem, option, selectedMaterialObjectsForPreview);
   async function submitPreviewCraftPlan() {
     setPlanMessage("");
     setPlanError("");
@@ -5017,8 +5054,8 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
       setPlanError("Choose a recipe before submitting a craft attempt.");
       return;
     }
-    if (missingEnchantingBase) {
-      setPlanError("Choose a compatible item before submitting an enchantment.");
+    if (enchantment.issue) {
+      setPlanError(enchantment.issue);
       return;
     }
     const requestedRollTotal = Number(craftRollTotal);
@@ -5044,6 +5081,7 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
       const { data: authData } = await supabase.auth.getUser();
       const recipeForPayload = recipeWithSmithingResult(recipe, smithingPreview);
       const basePayload = craftPlanInsertPayload(recipeForPayload, plan, {
+        enchanting: enchantment.snapshot,
         targetCharacter,
         baseItem,
         selectedMaterials,
@@ -5397,8 +5435,8 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
       </div>
       {planMessage ? <div className="craft-plan-alert success">{planMessage}</div> : null}
       {planError ? <div className="craft-plan-alert danger">{planError}</div> : null}
-      {missingEnchantingBase && <div className="craft-form-help">Choose a compatible item to submit this enchantment.</div>}
-      <button type="button" className="btn btn-primary mt-2 craft-primary-action" onClick={submitPreviewCraftPlan} disabled={missingEnchantingBase || savingPlan || !craftRollTotal || !targetCharacterId}>
+      {enchantment.issue && <div className="craft-form-help">{enchantment.issue}</div>}
+      <button type="button" className="btn btn-primary mt-2 craft-primary-action" onClick={submitPreviewCraftPlan} disabled={Boolean(enchantment.issue) || savingPlan || !craftRollTotal || !targetCharacterId}>
         {savingPlan ? "Submitting..." : "Submit Craft Attempt"}
       </button>
     </div>
@@ -5418,6 +5456,7 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
           </div>
           {workflowStepsBlock}
           {baseItemBlock}
+          {picker}
           {ingredientFamiliesBlock}
           {attemptDcBlock}
           {resultBandsBlock}
@@ -5597,6 +5636,7 @@ function buildCraftBenchPlan(recipe, materials = [], baseItem = null) {
     const candidates = materials
       .filter((material) => {
         if (recipe.discipline === "Alchemy") return materialMeetsAlchemySlot(material, slot);
+        if (slot.enchanting_slot) return isEnchantingCatalyst(material, recipe, slot.enchanting_slot);
         if (slot.temper_elemental) return isElementalTemperMaterial(material);
         if (slot.physical_material && recipe.discipline === "Smithing") return materialCompatibleWithSmithingTarget(material, recipe, baseItem);
         if (Array.isArray(slot.allowed_categories)) return slot.allowed_categories.some((category) => materialMatchesCategory(material, category));
@@ -5877,6 +5917,7 @@ function craftPlanInsertPayload(recipe, plan, options = {}) {
       base_item: safeBaseItem,
       target_character: options.targetCharacter || null,
       selected_materials: selectedMaterials,
+      ...(options.enchanting && { enchanting: options.enchanting }),
       automation_preview: options.automationPreview || null,
       output_quantity: outputQuantity,
       quantity_created: outputQuantity,
@@ -5893,11 +5934,12 @@ function craftPlanInsertPayload(recipe, plan, options = {}) {
       recipe,
       plan_notes: plan?.notes || [],
       created_from: "crafting_hub",
-      ready: !!plan?.ready,
+      ready: recipe?.discipline === "Enchanting" ? Boolean(options.enchanting) : !!plan?.ready,
       target_character: options.targetCharacter || null,
       base_item: safeBaseItem,
       selected_materials: selectedMaterials,
       result_item_name: options.resultItemName || suggestedResultName(recipe, safeBaseItem) || null,
+      ...(options.enchanting && { enchanting: options.enchanting }),
       automation_preview: options.automationPreview || null,
       output_quantity: outputQuantity,
       quantity_created: outputQuantity,
@@ -5982,6 +6024,7 @@ function CraftBenchTab({ recipes, materials, inventoryItems, characters, recipeR
   const visibleRecipes = craftableRecipes.length ? craftableRecipes : recipes;
   const selectedIsVisible = visibleRecipes.some((recipe) => recipe.id === selectedRecipe?.id);
   const activeRecipe = selectedIsVisible ? selectedRecipe : visibleRecipes[0] || null;
+  const { option, picker } = useEnchantingOption(activeRecipe);
   useClearInvalidEnchantingBase(activeRecipe, inventoryItems, baseItemId, setBaseItemId);
   const plan = buildCraftBenchPlan(activeRecipe, materials);
   const targetCharacter = characters.find((character) => String(character.id) === String(targetCharacterId)) || null;
@@ -6029,8 +6072,15 @@ function CraftBenchTab({ recipes, materials, inventoryItems, characters, recipeR
     setSubmittingPlan(true);
     try {
       const { data: authData } = await supabase.auth.getUser();
+      const chosen = selectedMaterialObjects(selectedMaterials, plan);
+      const enchantment = workshopEnchantment(activeRecipe, baseItem, option, chosen);
+      const details = activeRecipe.discipline === "Alchemy" ? alchemyFormulaDetails(activeRecipe) : null;
+      const alchemyProductPreview = details ? buildAlchemyProductPreview(activeRecipe, details, chosen,
+        attemptPreview, outputQuantity, { crafterProficiency, craftRollTotal }) : null;
+      const finalOutputQuantity = alchemyProductPreview?.outputQuantity || outputQuantity;
       const payload = {
         ...craftPlanInsertPayload(activeRecipe, plan, {
+          enchanting: enchantment.snapshot,
           targetCharacter,
           baseItem,
           selectedMaterials,
@@ -6120,6 +6170,7 @@ function CraftBenchTab({ recipes, materials, inventoryItems, characters, recipeR
               ))}
             </select>
 
+            {picker}
             <label className="small text-muted mb-1">Base Item / Target Item</label>
             <select className="form-select craft-input mb-2" value={baseItem ? baseItemId : ""} onChange={(event) => setBaseItemId(event.target.value)} disabled={createsNewItem}>
               <option value="">{createsNewItem ? (activeRecipe?.discipline === "Alchemy" ? "Alchemy creates a new potion batch" : "Forge creates a new item") : "No base item selected"}</option>

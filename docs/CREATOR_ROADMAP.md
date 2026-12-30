@@ -69,3 +69,7 @@ The C33 readers are themselves pinned. To repeat historical tests locally, creat
 ### Mounted selector validation, 2026-12-30
 
 Run scripts/browser/verify_workshop_selection.mjs only in a disposable checkout as in validate-magic-variant-base.yml. The generated page mounts RecipePreview in craft mode and CraftBenchTab with the real variant projection. Exercise switching from Moon-Touched to Sharpness, removing and restoring a selected axe, and filtering Mobility. The draft writer, attempt RPC, actor permissions and persisted inventory remain outside this test.
+
+### Enchanting draft and attempt contract, 2026-12-30
+
+The browser fixture now replaces the Supabase import in its disposable copy with a synthetic recorder for craft_plans inserts. No real requests are authorized. Check result_item_payload.enchanting and plan_payload.enchanting against sql/20260617_01_enchanting_completion_v1.sql. Both must identify the same slot, tier, resolved variant and catalyst as the selected base and material. Common and Uncommon map to A, Rare to B and Very Rare to C. Preserve the model's unavailable spell-bound and higher-tier gates. Test server-side eligibility, quantity, ownership, slot replacement and rollback separately before claiming end-to-end completion.

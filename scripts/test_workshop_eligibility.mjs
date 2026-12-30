@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { variantBaseRequirements } from "../utils/enchanting.js";
+import { buildEnchantingPreview, isEnchantingCatalyst, variantBaseRequirements } from "../utils/enchanting.js";
 
 // Exercise the actual workshop functions without mounting React or connecting to Supabase.
 const source = readFileSync("components/CraftingWorkspace.js", "utf8");
-const names = ["rows", "rarity", "titleCase", "variantRecipe", "normalizeBenchInventoryItem",
+const names = ["workshopEnchantment", "rows", "rarity", "titleCase", "variantRecipe", "normalizeBenchInventoryItem",
   "isCraftBaseCandidate", "physicalItemKind", "normalizedEnchantingAppliesTo",
   "physicalEnhancementTier", "enchantingSlotProfileForRecipe", "retainCatalogRequirements"];
 const bodies = names.map(name => {
@@ -14,8 +14,8 @@ const bodies = names.map(name => {
   return source.slice(start, end + 2);
 });
 const physical = source.match(/^const PHYSICAL_VARIANTS = .*$/m)[0];
-const workshop = new Function("variantBaseRequirements", [physical, ...bodies,
-  "return {" + names.join(",") + "};"].join("\n"))(variantBaseRequirements);
+const workshop = new Function("buildEnchantingPreview", "isEnchantingCatalyst", "variantBaseRequirements", [physical, ...bodies,
+  "return {" + names.join(",") + "};"].join("\n"))(buildEnchantingPreview, isEnchantingCatalyst, variantBaseRequirements);
 const recipes = new Map();
 for (const suffix of ["", ".hb-armor-shield"]) {
   const data = JSON.parse(readFileSync("public/items/magicvariants" + suffix + ".json", "utf8"));
@@ -57,3 +57,19 @@ assert.equal(workshop.isCraftBaseCandidate(item("Sword", "Weapon", {dmgType:"S"}
 assert.equal(source.split("normalizedInventory.filter((item) => isCraftBaseCandidate(item, ").length - 1, 2);
 assert.equal(source.split("baseCandidates.find((item) => String(item.id) === String(baseItemId)) || null").length - 1, 2);
 console.log("PASS workshop catalog, normalized items, tier and duplicate recipe restrictions");
+
+const catalyst = {id:"dust", name:"Sigil Dust", rarity:"Rare", quantity:1};
+const bind = (materials, key = "sharpness", base = axe, option = null) =>
+  workshop.workshopEnchantment(recipes.get(key), base, option, materials);
+for (const bad of [[], ...[{quantity:0}, {id:axe.id}, {is_admin_virtual:true}, {rarity:"Common"},
+  {id:"catalog-virtual"}, {raw:{quantity:0}}].map(change => [{...catalyst,...change}])]) {
+  assert.ok(bind(bad).issue);
+}
+assert.equal(bind([catalyst]).snapshot.slot, "C");
+assert.equal(bind([catalyst], "moon_touched").snapshot.slot, "A");
+assert.ok(bind([catalyst], "vorpal").issue);
+const armor = item("Plate", "Armor", {type:"HA"});
+assert.ok(bind([catalyst], "armor_resistance", armor).issue);
+assert.ok(bind([catalyst], "armor_resistance", armor, "invalid").issue);
+assert.equal(bind([catalyst], "armor_resistance", armor, "fire").snapshot.slot, "B");
+console.log("PASS A/B/C snapshots, catalyst identity, availability, rarity and option checks");
