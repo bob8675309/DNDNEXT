@@ -5,6 +5,58 @@ import {createHash, randomUUID} from "node:crypto";
 import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 
+import {stageVariant, assignVariant} from "../../fixtures/staged_magic_variant.mjs";
+import {setCanonicalEquipment} from "../../../utils/c33InventoryCommands.mjs";
+import {deriveEquippedItemEffects} from "../../../utils/equipmentEffects.js";
+
+async function verifyCreatedShield({admin, recipient, other, ok, sql, q}) {
+  const item = stageVariant();
+  const read = async client => ok(await client.from("inventory_items").select("*")
+    .eq("user_id",recipient.id).eq("item_id",item.id));
+  const reload = async () => {
+    const rows = await read(recipient.client);
+    assert.equal(rows.length,1);
+    return rows[0];
+  };
+  const equip = (client,row,slot) => setCanonicalEquipment(client,"player",recipient.id,row,slot);
+  assert.deepEqual(await read(recipient.client),[]);
+  const denied = await assignVariant(item,recipient.id,other.client);
+  assert.equal(denied.completed,0);
+  assert.ok(denied.error);
+  assert.deepEqual(await read(recipient.client),[]);
+  assert.deepEqual(await assignVariant(item,recipient.id,admin.client),{completed:1,error:null});
+  const original = await reload();
+  try {
+    assert.equal(original.is_equipped,false);
+    assert.equal(original.item_type,"Shield");
+    assert.equal(original.card_payload.type,"S|XPHB");
+    assert.equal(original.card_payload.base_item.id,"source-shield");
+    assert.deepEqual(await read(other.client),[]);
+    await assert.rejects(equip(other.client,original,"weapon_2"));
+    assert.deepEqual(await reload(),original);
+    await equip(recipient.client,original,"weapon_2");
+    const equipped = await reload();
+    assert.equal(equipped.is_equipped,true);
+    assert.equal(equipped.equip_slot,"weapon_2");
+    assert.deepEqual(equipped.card_payload,original.card_payload);
+    const {effects}=deriveEquippedItemEffects([equipped]);
+    assert.equal(effects.equipment.shield.bonusAc,3);
+    assert.equal(effects.ac,0);
+    await assert.rejects(equip(recipient.client,original,null),/permission changed/);
+    assert.deepEqual(await reload(),equipped);
+    await equip(recipient.client,equipped,null);
+    const final = await reload();
+    assert.equal(final.is_equipped,false);
+    assert.equal(final.equip_slot,null);
+    assert.deepEqual(final.card_payload,original.card_payload);
+  } finally {
+    assert.equal(sql("DELETE FROM public.inventory_items WHERE id="+q(original.id)+
+      " AND user_id="+q(recipient.id)+" RETURNING id"),original.id);
+  }
+  assert.deepEqual(await read(recipient.client),[]);
+  console.log("PASS C33-FORGE-EQUIP-VARIANT signed grant, recipient reload, outsider denial, shield +3, stale rejection, unequip and cleanup");
+}
+
 export async function exerciseManagerAssignments({writers,recipient,sql,q,ok}) {
   const bytes=readFileSync("components/AssignItemButton.js");
   assert.equal(createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex"),
@@ -101,6 +153,7 @@ export async function exerciseManagerAssignments({writers,recipient,sql,q,ok}) {
       change(actor.id,"player",role);
       try {
         assert.deepEqual(gate(),policies);
+        if(role==="admin") await verifyCreatedShield({admin:actor,recipient,other:writers[1],ok,sql,q});
         for(const target of targets) await assign(actor,target);
         await assign(actor,["invalid",targets[1][1]],"23514");
       } finally { change(actor.id,role,"player"); }
