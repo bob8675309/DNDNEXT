@@ -1,3 +1,30 @@
+# Full spell catalog workshop — 2026-12-30
+
+This checkpoint supersedes the smaller PDF-only queue below. The owner authorized SELECT on public.spells_catalog for spell definitions. The result is a research tool for both creators, outside the running site. Never commit the input snapshot, generated private HTML or rule text.
+
+## Reconciliation
+
+- Read 1,037 records in spell_key order, then independently checked 1,037 distinct keys, 658 slugs, 18 sources and zero empty descriptions. These reads do not establish one transactional snapshot. All 39 historical ledger keys matched exactly. All 391 normalized handbook headings matched XPHB slugs.
+- 391 XPHB, 378 other records with matching XPHB slugs, 268 other records across 267 slugs. Retain every printing for comparison. Sort XPHB first within a name. A slug cannot resolve renames, eligibility or licensing. Check Branding Smite and Feeblemind for replacements before declaring them Legacy. Legacy and Future Tech remain off by default. No eligibility toggles changed.
+- 8,779 segments across descriptions, higher-level and distinct scaling fields. Each has UTF-16 offsets [start,end) into its original field. 40 topic cues. 1,419 segments lack a topic and remain available for review. Every record has some signals. Sentence splitting may fragment tables, markup and abbreviations. A mention can mean immunity, exclusion, example or a negated effect.
+- 48 explicit base plans (37 XPHB and 11 from other sources), 110 ordered cards. Remaining 989 records produce unresolved clause cards only. Prior ledger overlap is not additive. The tool does not reconstruct missing tables or assert a complete rules translation. Check the original for material consumption, timing, targeting, modifiers, upcasting, recast, stack rules and early termination. Treat all exports as untrusted drafts.
+
+## Reproduce privately
+
+Run `node scripts/creator/testWorkshop.mjs` from the repo. For a permitted private JSON array use `node scripts/creator/buildWorkshop.mjs PRIVATE_INPUT.json NEW_PRIVATE_OUTPUT.html` with both paths outside Git and a fresh output filename. Use the original field names (spell_key,slug,name,source,page,level,school,ritual,concentration,casting_time,range_text,area_type,area_size,components_v,components_s,components_m,material_text,duration_text,saving_throw_abilities,attack_type,damage_dice,damage_types,healing_dice,scaling_text,description,higher_level_text). No database client or keys are required. The generated standalone workshop retains structured hints and source offsets, omitting original descriptions. It needs a current browser. No remote resources. Export before closing.
+
+Node 24.24.0 exercised all 48 plans across spell, potion and item drafts, identity failures, invalid selections, isolated copies, alternate versions and unreviewed cards. Headless Chromium on the development executor checked all 1,037 records across three draft types. Combined Protection from Poison with Darkvision in a potion, rejected malformed JSON, changed range to 90 feet and verified four exported blocks and one dose. Checked 390px document width. No Windows, production or in-game acceptance.
+
+## Design decisions and next action
+
+Separate activation, recipient and duration from reusable behavior. A potion starts with drink and one dose. An item starts with unresolved trigger, recipient and charge policy. Manually review embedded spell assumptions such as touch, slot increases and caster modifiers. Copying a single card can omit a prerequisite. Preserve donor key and index or clause offsets. Check stale offsets against the original snapshot before reusing a draft.
+
+Prioritize conditional expiry and linked resources next. Distinguish replacement before zero HP from stabilization at zero, copied damage from damage-derived healing, source-bound temporary HP from ordinary healing, and consumed doses from limited dispensers. Preserve shared-use limits and prevent recursive triggers. Test against the existing recipe validator and preview helper before promoting any reviewed subset. Never convert a detected topic directly into a grant. The workshop does not publish, import into gameplay, execute rolls or change inventory.
+
+---
+
+## Historical PDF-only checkpoint
+
 # Spell and Item Creator reference review, 2026-12-30
 
 ## Evidence and limits

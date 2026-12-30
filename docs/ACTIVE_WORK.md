@@ -1,3 +1,11 @@
+## 2026-12-30 — Full catalog analysis and offline effect workshop
+
+Owner clarified the priority after the initial #454 screen at e3677f16f4ce5fc8bc5f9716bf39fc5906b7f6ce. Continue breaking down the entire catalog into editable spell, potion and item effects before resuming crafting. On main 0c0a65ec75dee869768d61928d94f718a2e5079a the owner approved read-only spells_catalog queries. Inspected spell definitions only. No writes or deployment.
+
+[Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 1,037 distinct source keys, 18 sources, 658 slugs. Matched all 39 historical keys. All entries have clause analysis. 48 have hand-authored base plans containing 110 operation cards. 989 remain unreviewed at this depth. Node tests and offline Chromium export passed. No gameplay or site integration claimed.
+
+Next action — expand the unreviewed set by mechanic, verify dependencies, costs, lifecycle and scaling against the source and test both creators. Preserve the difference between a candidate, a base plan and verified execution. No merge without separate approval.
+
 ## 2026-12-30 — Creator catalog screening
 
 Owner approved #453 at 0fa66d671c41f62d9c3215cfba9c7c44d3d4a604. Merged with identical tree at 0c0a65ec75dee869768d61928d94f718a2e5079a after ten checks passed and five skipped. Job 163438436343 passed A/B/C signed transaction cases and cleanup. Three main checks passed and Vercel reported READY.

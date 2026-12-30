@@ -1,0 +1,111 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>DNDNext · Effect workshop</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#f3f2ec;color:#1a3031;font:15px/1.5 system-ui;max-width:1440px}
+header{padding:22px 3%;background:#123536;color:white}h1,h2{font:32px Georgia;margin:4px 0}h2{font-size:25px}small{color:#52645e}header small{color:#b0ded0;letter-spacing:2px}
+main{display:grid;grid-template-columns:22% 39% 39%}section{padding:18px;overflow:auto;height:calc(100vh - 120px)}
+section:nth-child(2){background:#fff}input,select,button,textarea{padding:9px;border:1px solid #b8cdc5;border-radius:6px;font:inherit;background:white;color:inherit;margin:3px 0;max-width:100%}
+input,textarea,select{width:100%}button{cursor:pointer}button:hover,button.active,.primary{background:#146057;color:white}
+#list button{display:block;text-align:left;width:100%;border:0}article{padding:12px;background:#f1f6f4;margin:8px 0;border-radius:8px;border-left:3px solid #3c8676;overflow-wrap:anywhere}
+#draft article{background:white}p{margin:7px 0}.note{background:#ffedce;padding:10px;color:#704017}
+textarea{font:13px/1.45 monospace}summary{cursor:pointer}label{display:block;font-size:14px}
+@media(max-width:850px){main{display:block}section{height:auto}#list{max-height:210px;overflow:auto}}
+</style>
+<header><small>DNDNEXT &nbsp; / &nbsp; PRIVATE CATALOG &nbsp; / &nbsp; 30 DEC 2026</small><h1>Effect workshop</h1>
+Offline drafts only. Review the original rules before using any effect. Export before closing.</header>
+<main><section><h2>Spell library</h2><input id="search" placeholder="Spell, operation or topic" aria-label="Search">
+<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option></select>
+<select id="source" aria-label="Source"><option value="">Any book</option></select>
+<p id="count"></p><div id="list"></div><button id="more">Show more</button></section>
+<section><div id="reference"></div></section>
+<section><h2>Your draft</h2><p id="notice" role="status"></p><div id="draft"></div>
+<button id="blank">Add custom effect</button> <button class="primary" id="out">Export draft JSON</button>
+<p class="note">Check trigger dependencies, resource costs, scaling, targets, save DC, duration, concentration and stacking. Added cards keep their original parameters until you edit them.</p>
+</section></main>
+<script>
+/*DATA*/
+const el=id=>document.getElementById(id);
+function add(parent,tag,text,cls){
+  const node=document.createElement(tag);node.textContent=text;
+  if(cls)node.className=cls;parent.append(node);return node;
+}
+function button(p,label,act){const b=add(p,'button',label);b.onclick=act;return b}
+const fmt=obj=>Object.entries(obj).filter(([,v])=>v!=null&&String(v)!=='').map(([k,v])=>k+' = '+v).join(' · ');
+let row=rows.find(r=>r.key==='mirror-image|XPHB')||rows[0],draft=fork(row,'potion'),limit=60,dirty=false;
+for(const v of [...new Set(rows.map(r=>r.source))].sort())add(el('source'),'option',v);
+const index=rows.slice().sort((a,b)=>a.name.localeCompare(b.name)||Number(b.source==='XPHB')-Number(a.source==='XPHB')).map(r=>[r,[r.name,r.key,...r.steps.map(s=>s[0]),...new Set(r.clauses.flatMap(c=>c.topics))].join(' ').toLowerCase()]);
+function list(){
+ const f=el('filter').selectedIndex,s=el('source').value,q=el('search').value.trim().toLowerCase();
+ const found=index.filter(([r,str])=>str.includes(q)&&(!s||s===r.source)&&
+   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review'][f]);
+ el('list').replaceChildren();el('count').textContent=found.length+' records · ◆ base plan';
+ for(const [r] of found.slice(0,limit)){
+   const b=button(el('list'),(r.steps.length?'◆ ':'')+r.name+' · '+r.source,()=>{row=r;reference();list()});
+   if(r===row)b.className='active';
+ }
+ el('more').hidden=found.length<=limit;
+}
+for(const k of ['search','source','filter'])el(k).oninput=()=>{limit=60;list()};
+el('more').onclick=()=>{limit+=60;list()};
+function change(fn){if(!valid())return;fn();dirty=true;render()}
+function valid(){
+ const bad=el('draft').querySelector(':invalid');
+ if(bad){bad.reportValidity();return false}return true
+}
+function reference(){
+ const p=el('reference');p.replaceChildren();p.parentNode.scrollTop=0;
+ add(p,'small',row.key+' · p. '+(row.page??'?')+' · '+row.edition);
+ add(p,'h2',row.name);
+ for(const part of [row.casting,row.targeting,row.lifecycle,row.hints])add(p,'p',fmt(part));
+ if(row.prior.length)add(p,'small','Earlier review · '+row.prior.join(', '));
+ add(p,'p','Start a new draft from this source');
+ for(const kind of ['spell','item','potion'])button(p,'New '+kind,()=>{
+   if(dirty&&!confirm('Replace your current draft? Export first to keep it.'))return;
+   draft=fork(row,kind);dirty=false;render()
+ });
+ add(p,'h3',row.steps.length?'Base plan · verify exceptions':'No hand-built plan yet');
+ if(!row.steps.length)add(p,'p','New drafts include all clauses as unresolved review cards. Unclassified clauses require manual review.','note');
+ row.steps.forEach(([op,when,params],i)=>{
+   const a=add(p,'article','');add(a,'b',(i+1)+' · '+op);add(a,'p',when);add(a,'p',fmt(params));
+   button(a,'Add to draft',()=>change(()=>draft.blocks.push(fork(row,draft.kind,[i]).blocks[0])))
+ });
+ add(p,'h3','Source clauses · '+row.clauses.length);
+ add(p,'p','Offsets refer to the original catalog field. Mentions may be exclusions, examples or immunity rules. They do not establish an effect.');
+ row.clauses.forEach(c=>{
+   const a=add(p,'article','');add(a,'small',c.field+' ['+c.start+', '+c.end+')');
+   add(a,'p',c.topics.join(' · ')||'Manual review');add(a,'p',fmt(c.params));
+   button(a,'Add for review',()=>change(()=>draft.blocks.push({sourceKey:row.key,field:c.field,start:c.start,end:c.end,
+     operation:'review',when:'unresolved',topics:c.topics,params:structuredClone(c.params)})))
+ })
+}
+function editor(p,obj,k,title,json=false){
+ const l=add(p,'label',title),n=add(l,json?'textarea':'input','');
+ n.value=json?JSON.stringify(obj[k],null,2):obj[k];n.required=true;
+ if(json)n.rows=Math.min(12,n.value.split('\n').length+1);
+ n.oninput=()=>{dirty=true;try{
+   const value=json?JSON.parse(n.value):n.value;
+   if(json&&(!value||Array.isArray(value)||typeof value!=='object'))throw Error();
+   obj[k]=value;n.setCustomValidity('')
+ }catch{n.setCustomValidity('Enter a valid JSON object')}}
+}
+function render(){
+ const p=el('draft');p.replaceChildren();
+ el('notice').textContent=draft.kind.toUpperCase()+' · '+draft.blocks.length+' cards · '+draft.sourceKey;
+ editor(p,draft,'name','Name');
+ for(const k of ['activation','targeting','lifecycle'])editor(p,draft,k,k+' (JSON)',true);
+ draft.blocks.forEach((b,i)=>{
+   const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
+   editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
+   if(i)button(a,'Move up',()=>change(()=>{draft.blocks.splice(i,1);draft.blocks.splice(i-1,0,b)}));
+   button(a,'Remove',()=>change(()=>draft.blocks.splice(i,1)))
+ })
+}
+el('blank').onclick=()=>change(()=>draft.blocks.push({sourceKey:'custom',operation:'custom',when:'activation',params:{}}));
+el('out').onclick=()=>{
+ if(!valid())return;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));
+ a.download='dndnext-'+draft.kind+'-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};
+list();reference();render();
+</script></html>
