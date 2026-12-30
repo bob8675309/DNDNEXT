@@ -1,3 +1,11 @@
+## 2026-12-30 — Area timing and environmental effects
+
+Based on open #456 at c4f2a5ac633860b1bb077135aa14ffca03f3841b with six checks passed and three skipped. Main observed at 69f0a67ce341e62da6afee31c1848a6d1f4f8534. This follow-up depends on #456. Confirm both live refs and separate approvals before merging. Integrate #456 first, then target main and validate the remaining diff.
+
+[Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 81 additional plans, 301 of 1,037 source keys (188 slugs, 121 XPHB), 1,126 cards, 72 records with timing previews, 736 keys without plans. Verified using approved read-only spells_catalog fields. Offline Node tests and Chromium passed. No private catalog committed or gameplay changes.
+
+Next action — review ongoing conditions, repeated saves, granted escape actions and source-specific cleanup. Carry timing examples into editor tests. Preserve the distinction between timing review and combat resolution.
+
 ## 2026-12-30 — Transformation paths and equipment effects
 
 Owner approved #455 at 88ef69254d87a97aa45bfeab4e4887c94b25d470. Merged with identical tree at 69f0a67ce341e62da6afee31c1848a6d1f4f8534 after six successful checks and three skips. Three main checks passed and Vercel status succeeded.

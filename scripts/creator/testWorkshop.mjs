@@ -1,3 +1,4 @@
+import { previewTiming } from './previewTiming.mjs';
 import assert from 'node:assert/strict';
 import { analyze, fork, chainIndexes, pathIndexes, dependencyWarnings } from './spellDrafts.mjs';
 import { plans } from './spellPlans.mjs';
@@ -110,4 +111,32 @@ assert.equal(plans['darkvision|PHB'][0][2].rangeFt,60);
 assert.equal(plans['darkvision|XPHB'][0][2].rangeFt,150);
 assert.equal(plans['counterspell|PHB'][1][0],'check');
 assert.equal(plans['counterspell|XPHB'][0][0],'save');
+const run=(key,i,...events)=>previewTiming(plans[key][i][2].timing,events).filter(x=>x.eligible).map(x=>x.event);
+const scenario=['appear','overtaken','enter','end','next','start','enter','enter','end'];
+assert.deepEqual(run('moonbeam|XPHB',1,...scenario),['appear','enter']);
+assert.deepEqual(run('moonbeam|PHB',1,...scenario),['enter','start','enter']);
+assert.deepEqual(run('moonbeam|XPHB',1,'overtaken','end','next','end'),['overtaken','end']);
+assert.deepEqual(run('moonbeam|XPHB',1,'overtaken','end'),['overtaken']);
+assert.deepEqual(run('spirit-guardians|XPHB',2,'appear','overtaken','end'),['overtaken']);
+assert.deepEqual(run('spirit-guardians|PHB',2,'appear','overtaken','end'),[]);
+assert.deepEqual(run('wall-of-fire|XPHB',1,...scenario),['appear']);
+assert.deepEqual(run('wall-of-fire|XPHB',4,'enter','enter','end'),['enter','end']);
+assert.deepEqual(run('spike-growth|XPHB',1,'travel','travel'),['travel','travel']);
+assert.deepEqual(run('hunger-of-hadar|XPHB',1,'start','end'),['start']);
+assert.deepEqual(run('hunger-of-hadar|XPHB',3,'start','end'),['end']);
+assert.deepEqual(run('web|XPHB',2,'enter','enter'),['enter']);
+assert.deepEqual(run('web|PHB',2,'enter','enter'),['enter','enter']);
+assert.deepEqual(run('web|XPHB',6,'start','end'),['start']);
+assert.throws(()=>previewTiming({events:['bad'],limit:'each'},[]));
+assert.throws(()=>previewTiming({events:['enter'],limit:'invalid'},[]));
+assert.throws(()=>previewTiming({events:['enter'],limit:'each'},['bad']));
+assert.throws(()=>previewTiming({events:['enter'],limit:'each'},Array(101).fill('enter')));
+for(const steps of Object.values(plans))for(const [, ,params] of steps){
+  if(params.timing?.events) for(const e of params.timing.events)
+    assert.equal(previewTiming(params.timing,[e])[0].eligible,true);
+}
+assert.equal(plans['ice-storm|XPHB'][3][2].dice,'2d10');
+assert.equal(plans['ice-storm|PHB'][3][2].dice,'2d8');
+assert.equal(plans['lightning-bolt|XPHB'].some(c=>c[0]==='ignite'),false);
+assert.equal(plans['lightning-bolt|PHB'].some(c=>c[0]==='ignite'),true);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

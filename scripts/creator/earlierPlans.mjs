@@ -119,7 +119,7 @@ export const earlierPlans = {
   'spirit-guardians|PHB': [
     ['area','follow bearer',{radiusFt:15,exclude:'visible creatures designated at cast'}],
     ['speed','inside',{factor:0.5},[0]],
-    ['save','first entry on a turn or start turn inside',{ability:'WIS',failure:'full',success:'half'},[0]],
+    ['save','first entry on a turn or start turn inside',{timing:{events:['enter','start'],limit:'first-entry'},ability:'WIS',failure:'full',success:'half'},[0]],
     ['damage','save result',{type:'evil necrotic, otherwise radiant',dice:'3d8',perHigherSlot:'1d8'},[2]]
   ],
   'vampiric-touch|PHB': [

@@ -1,6 +1,18 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Transformation and equipment follow-up to #455
+## Area timing follow-up to #456
+
+The offline build now tracks 301 source-specific plans across 188 distinct slugs, including 121 of 391 XPHB records. There are 736 unreviewed records, including 270 XPHB. The full catalog yielded 1,126 cards. Of 72 plans with timing previews, some apply only on appearance. The other 229 plans have no timing preview. No permission, publication, combat or persistence changes.
+
+Select Timing preview, start a spell, item or potion and open Test timing on a card. Each sequence models one target, one instance and one timing card. Supply only eligible events. Overtaken means the area moves onto a creature. Travel is one complete distance step. Next begins a new turn. The once limit covers all listed events in that turn. First-entry only suppresses additional entries. Each accepts every listed occurrence. Trigger counts are opportunities, not dice rolls. The temporary test history is cleared when cards are rebuilt. Edited timing parameters are included in JSON.
+
+Preserve separate branches for Wall of Fire (initial save and later automatic damage), Web (restraint and burning sections), Hunger of Hadar (start and end damage), and Sleet Storm (separate legacy concentration save). A first-entry restriction is not a shared once-per-turn budget. Review the initial vs recurring Wall of Thorns save, protected flames in Gust of Wind and the inconsistent Ice Storm XPHB scaling markup before runtime work. Ice Storm uses the description and damage field for the base 2d10 and the scaling increment 1d10.
+
+Node 24.24.0 tests covered event limits, resets, invalid schedules and edition differences. Chromium 138 checked 3,111 draft combinations, 1,126 prerequisite chains and two Moonbeam potion timelines. Overtaken, enter, end, next, start returned one opportunity for XPHB and two for PHB. Editing an item made from Cloud of Daggers changed the count from one to three and the exported schedule matched. Checked 390px document width. No Windows or gameplay acceptance. Timing does not infer spatial contact, rule eligibility, save results, expiry, stacking, target identity or distance remainders.
+
+Next action — conditions and repeat saves. Distinguish save timing, voluntary actions to escape, removal by another actor, damage breaks and immunity after recovery. Keep the initial historical ledger unchanged.
+
+## Historical transformation and equipment follow-up to #455
 
 The private build now matches 220 base plans (141 different slugs) and 742 cards to 1,037 records. 817 still need plans. Of the 83 XPHB plans, 71 have a PHB record with the same slug and all 71 have independent PHB plans. There are 308 XPHB records without plans. Review eligibility and renames separately. Earlier printings never authorize a grant.
 
