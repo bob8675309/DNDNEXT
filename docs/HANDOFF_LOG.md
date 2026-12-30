@@ -1192,3 +1192,11 @@ Owner approved #452 at 39dbdef4aec0b986feb53631c210846092e7ef52. Merged with ide
 Combine eligibility and consumption inside a new disposable-only C33 transaction. Require immutable intent, fixture approval bound to a successful attempt and both approved input rows, current permission and recipe revision. Check signed concurrent retry, competing plan denial, stale input and authority, replacement identity and rollback after a late receipt collision. Both Node scripts passed syntax checks. No runtime files, hosted SQL or production grants changed.
 
 Next action — verify signed-recipes and cleanup on the exact head. Review the reduced result against full June metadata before considering any writer proposal. See CREATOR_ROADMAP.md for limits.
+
+## 2026-12-30 — Creator catalog screening
+
+Owner approved #453 at 0fa66d671c41f62d9c3215cfba9c7c44d3d4a604. Merged with identical tree at 0c0a65ec75dee869768d61928d94f718a2e5079a after ten checks passed and five skipped. Job 163438436343 passed A/B/C signed transaction cases and cleanup. Three main checks passed and Vercel reported READY.
+
+The owner-provided Chapter 7 reference yielded 391 normalized spell headings. All 39 December ledger names matched. Screened 352 other entries and reviewed ten interactions in [the research record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md). The local PyMuPDF 1.26.6 run confirmed the counts. No source PDF, full rules text, hosted query or runtime changes.
+
+Next action — review the remaining 342 reference entries by mechanic, reconcile actual catalog keys separately and keep full Enchanting output projection pending.

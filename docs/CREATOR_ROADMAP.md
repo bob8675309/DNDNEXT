@@ -22,6 +22,8 @@ AssignItemButton targets an inventory instance. Reusable catalog definitions nee
 
 ## Step 6 — catalog review
 
+Resume from the [391-entry reference scan and first ten additional design reviews](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md). Keep PDF name matching separate from verification of hosted catalog identities.
+
 - **6A Inventory.** Begin with the [39-key crosswalk](audits/CREATOR_SPELL_INVENTORY_2026-12-29.md). Obtain an authorized current metadata snapshot with spell_key, source, slug and name. Verify identity and duplicates before comparing exact edition-qualified keys against prior records. Retain missing historical keys for review. Prefer 2024 definitions. Only 2014-only spells qualify as Legacy, disabled by default and DM-controlled. Keep Future Tech off and Homebrew on by default, independent of ruleset selection.
 - **6B Extract.** For every eligible spell, record source reference, existing family IDs and tests, targeting, costs, scaling, ordered operations and unresolved interactions. Distinguish parameter changes, combinations and genuinely new operations. Check the existing magic item catalog too, including curses, attunement, sentience, evolving items, recharge, destruction and equipment triggers.
 - **6C Share.** Design reusable operations for activation and triggers, eligibility, range and areas, rolls and saves, success/failure branches, damage, healing, duration, repeat timing, stacking, immunity, resistance, dispelling, resources, scaling and secondary effects. Reuse them across spells and items, later crafting, abilities, feats, species, classes, creatures and hazards. Validate server permissions, atomic resource consumption and replay before execution.

@@ -1,3 +1,11 @@
+## 2026-12-30 — Creator catalog screening
+
+Owner approved #453 at 0fa66d671c41f62d9c3215cfba9c7c44d3d4a604. Merged with identical tree at 0c0a65ec75dee869768d61928d94f718a2e5079a after ten checks passed and five skipped. Job 163438436343 passed A/B/C signed transaction cases and cleanup. Three main checks passed and Vercel reported READY.
+
+The owner-provided Chapter 7 reference yielded 391 normalized spell headings. All 39 December ledger names matched. Screened 352 other entries and reviewed ten interactions in [the research record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md). The local PyMuPDF 1.26.6 run confirmed the counts. No source PDF, full rules text, hosted query or runtime changes.
+
+Next action — review the remaining 342 reference entries by mechanic, reconcile actual catalog keys separately and keep full Enchanting output projection pending.
+
 ## 2026-12-30 — Signed self-craft transaction experiment
 
 Owner approved #452 at 39dbdef4aec0b986feb53631c210846092e7ef52. Merged with identical tree at b1f86d501da5e7bbf4379ad0980218b4f42b2a03 after eleven successes and five skips. Jobs 163426622638 and 163426621232 verified offline character delivery and separate signed eligibility. Three main checks passed and Vercel reported READY.
