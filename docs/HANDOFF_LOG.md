@@ -1142,3 +1142,11 @@ Both workshop selectors now filter projected catalog recipes through the shared 
 Node 24 passed the new workshop function test and 30 original calculations, 12 authority characterizations and 26 alchemy collision checks. No mounted browser or server enforcement claim. No changes to SQL, maps, tiers, catalysts or production data.
 
 Next action — verify exact branch checks and review the diff before merge approval. Exercise mounted recipe switching and compare option-dependent rarity, catalysts and completion rules.
+
+## 2026-12-30 — Mounted Enchanting selection
+
+Owner approved #447 at 4f0630c07d40fe6d9fd435d413a57a10d6129eb4. Merged with identical tree at 518841120a0ab61ec7ef4304ef9e7792b3e368f0 after 13 successes and five skips. Three main checks passed and Vercel reported READY.
+
+Clear stale Enchanting base IDs on inventory changes in both selectors. Require a compatible base before submitting a rolled Enchanting attempt. Keep draft behavior separate. Browser fixture uses a disposable module copy with internal exports and synthetic inventory. It never submits. Local Node 24 passed fixture generation and the workshop eligibility suite.
+
+Next action — verify the mounted browser job and signed controls at the branch head. Review draft saving separately. CraftBenchTab references finalOutputQuantity and alchemyProductPreview outside RecipePreview scope. Do not infer successful persistence from selector checks. Continue option rarity, catalyst and completion comparison.

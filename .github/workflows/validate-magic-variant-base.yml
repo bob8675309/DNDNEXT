@@ -10,6 +10,8 @@ on:
       - 'scripts/validate_magic_variant_catalog.mjs'
       - 'utils/magicVariantCatalog.mjs'
       - 'utils/enchanting.js'
+      - 'components/CraftingWorkspace.js'
+      - 'scripts/browser/verify_workshop_selection.mjs'
       - 'public/items/magicvariants*.json'
       - '.github/workflows/validate-magic-variant-base.yml'
       - 'scripts/browser/verify_magic_variant_base.mjs'
@@ -48,6 +50,9 @@ jobs:
           node scripts/browser/verify_magic_variant_base.mjs --prepare
           node node_modules/next/dist/bin/next dev --webpack -H 127.0.0.1 -p 3187 > "$RUNNER_TEMP/variant.log" 2>&1 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; rm -f pages/__variant_probe.jsx' EXIT
+          trap 'kill "$pid" 2>/dev/null || true; rm -f pages/__variant_probe.jsx pages/__workshop_probe.jsx components/__WorkshopProbe.js' EXIT
+          node scripts/browser/verify_workshop_selection.mjs --prepare
           curl -fsS --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3187/__variant_probe
           node scripts/browser/verify_magic_variant_base.mjs
+          curl -fsS -o /dev/null http://127.0.0.1:3187/__workshop_probe || { tail -80 "$RUNNER_TEMP/variant.log"; exit 1; }
+          node scripts/browser/verify_workshop_selection.mjs

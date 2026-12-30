@@ -1,3 +1,11 @@
+## 2026-12-30 — Mounted Enchanting selection
+
+Owner approved #447 at 4f0630c07d40fe6d9fd435d413a57a10d6129eb4. Merged with identical tree at 518841120a0ab61ec7ef4304ef9e7792b3e368f0 after 13 successes and five skips. Three main checks passed and Vercel reported READY.
+
+Clear stale Enchanting base IDs on inventory changes in both selectors. Require a compatible base before submitting a rolled Enchanting attempt. Keep draft behavior separate. Browser fixture uses a disposable module copy with internal exports and synthetic inventory. It never submits. Local Node 24 passed fixture generation and the workshop eligibility suite.
+
+Next action — verify the mounted browser job and signed controls at the branch head. Review draft saving separately. CraftBenchTab references finalOutputQuantity and alchemyProductPreview outside RecipePreview scope. Do not infer successful persistence from selector checks. Continue option rarity, catalyst and completion comparison.
+
 ## 2026-12-30 — Workshop base eligibility
 
 Only #446 was open in the approved 446–450 range. Merged 74a79c97fe3f84e998c2a8ea3adfa52eb7e4341f at 6bd2cd51b201c7e92713541f5d4c24e7a0804041 with identical tree, thirteen checks passed and five skipped. Main checks passed and Vercel reported READY.
