@@ -1,4 +1,4 @@
-import { enchantingWeaponFamily, enchantingDamageTypes } from "./enchanting.js";
+import { variantBaseRequirements } from "./enchanting.js";
 
 const looksVariant = (v) =>
   v && typeof v === "object" && (
@@ -67,28 +67,7 @@ export function selectionIssue(variant, key, option, bonus) {
 
 export const requiresPlus3 = v => /\bvorpal\b/i.test(v && (v.key || v.name) || "");
 
-// The sole "sword" family is portable to any weapon. Other constraints
-// remain independent. The caller has already checked the category.
+// Category and enhancement checks remain with the builder.
 export function baseAllowsVariant(base, variant) {
-  if (!base) return false;
-  const {weaponFamily, damageType, armorWeight} = variant.requires || {};
-  const item = {name:base.name || base.item_name, payload:base, raw:base.card_payload};
-  if (weaponFamily?.length && !(weaponFamily.length === 1 && weaponFamily[0] === "sword")) {
-    const family = enchantingWeaponFamily(item);
-    if (!family || !weaponFamily.includes(family)) return false;
-  }
-  if (damageType?.length) {
-    const types = enchantingDamageTypes({payload:{
-      dmgType:base.dmgType ?? base.damageType ?? base.damage_type ?? base.card_payload?.dmgType,
-      damage_text:base.damageText
-    }});
-    if (!damageType.some(type => types.includes(type))) return false;
-  }
-  if (armorWeight?.length) {
-    const code = String(base.__cls?.rawType || base.type || base.item_type || "").split("|")[0].toUpperCase();
-    const weight = ({LA:"light", MA:"medium", HA:"heavy"})[code] ||
-      String(base.armorWeight || base.armor_weight || "").toLowerCase();
-    if (!armorWeight.includes(weight)) return false;
-  }
-  return true;
+  return variantBaseRequirements(base, variant).ok;
 }

@@ -1,3 +1,11 @@
+## 2026-12-29 — Shared item property eligibility
+
+Owner approved #445 at 87ef9c4508992eb9d8c7da5e12458c8dcc2323e3. Merged at 0fdc4e8d7241c2fdd14bd55362ee5806c5cb3930 with identical tree after nine successes and five skips. Signed job 162990865253 passed twelve staged profiles, generated hit with HP loss and replay, and a separate miss. Main checks passed and Vercel reported READY.
+
+The builder and standalone Enchanting model share family, damage and armor weight checks. Local Node 24 passed the model suite and 78 variants with 72 option and rarity pairs. Extracted original workshop functions still offered Mobility on heavy armor, Sylvan Talon on a weapon of unknown family and Sharpness on a bludgeoning mace. The original variantRecipe drops requires. No claim of workshop enforcement or server validation.
+
+Next action — verify branch CI and preserve the C33 reference before wiring live recipe selection. See CREATOR_ROADMAP.md. No hosted SQL, map or crafting completion changes.
+
 ## 2026-12-29 — Generated weapon combat compatibility
 
 Owner approved #444 at ff11cc1a46f1cf62bf92d3859c0f1dd0415c8394. Merged at 8ebbe9ae28329f441135337df81ed2446f9149cb with identical tree after 22 checks passed and seven skipped. Signed equipment job 162976304187 verified assignment, eligibility, stale rejection and cleanup. PR #445 retargeted to main. Extend the disposable signed TC2 weapon receipt test only. Compare twelve Admin callback payloads against the source weapon profile and character sheet for bonuses 0 through 3. Compare attack modifiers separately from proficiency. Initial run 162988193784 on 1dcfde76f951f790d1e2cc8bb48af4c4d7eb15c5 passed all 12 profiles and recorded a miss against AC 100. Add a separate AC 5 encounter phase with bounded full turns to verify HP loss. Exercise generated +3 melee attacks with real local JWTs and verify outsider denial, HP accounting, replay and log count. Original profile and attack SQL remain unchanged.

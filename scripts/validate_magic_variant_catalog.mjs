@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {loadVariantPacks, packUrls, selectionIssue, baseAllowsVariant} from "../utils/magicVariantCatalog.mjs";
-import {resolveEnchantingRecipeRarity} from "../utils/enchanting.js";
+import {resolveEnchantingRecipeRarity, enchantingRequirementCheck} from "../utils/enchanting.js";
 
 const read = url => JSON.parse(readFileSync("public" + url, "utf8"));
 const response = data => ({ok:true, json:async()=>data});
@@ -47,3 +47,28 @@ for (const v of variants.filter(v=>v.options?.length)) {
   }
 }
 console.log("PASS", variants.length, "variants,",choices,"option/rarity pairs, pack isolation and eligibility");
+
+// Compare the catalog and model at an unlocked tier for each restricted family.
+const parity = (base, variant, expected) => {
+  assert.equal(baseAllowsVariant(base, variant), expected, variant.key);
+  const item = {name: base.name, type: base.type, payload: {...base, enhancement_tier: 3}};
+  const result = enchantingRequirementCheck(item, {variant});
+  assert.equal(result.ok, expected, variant.key + " " + result.reason);
+};
+parity({type:"M", name:"Relic"}, byKey.sylvan_talon, false);
+parity({type:"M", name:"Relic", weapon_family:"Spear"}, byKey.sylvan_talon, true);
+parity({type:"M", name:"Dagger", weaponFamily:"axe"}, byKey.sylvan_talon, false);
+parity({type:"M", name:"Mace"}, byKey.moon_touched, true);
+parity({type:"M", name:"Axe", dmgType:"S"}, byKey.sharpness, true);
+parity({type:"M", name:"Mace", dmgType:"B", damageText:"bonus slashing"}, byKey.sharpness, false);
+parity({type:"M", item_description:"Resists slashing damage"}, byKey.sharpness, false);
+parity({type:"M", damageText:"1d8 slashing"}, byKey.sharpness, true);
+for (const variant of [byKey.mobility, byKey.dragondodger]) {
+  parity({type:"LA|XPHB"}, variant, true);
+  parity({type:"Armor", armor_weight:"Light"}, variant, true);
+  parity({type:"HA", armorWeight:"light"}, variant, false);
+  parity({type:"Armor"}, variant, false);
+}
+assert.equal(baseAllowsVariant({card_payload:{damage_type:"S"}}, byKey.sharpness), true);
+assert.equal(baseAllowsVariant({raw:{card_payload:{type:"MA"}}}, byKey.mobility), false);
+console.log("PASS shared base requirements, tiered model and catalog");

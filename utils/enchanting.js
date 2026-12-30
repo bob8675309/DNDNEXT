@@ -190,6 +190,45 @@ function recipeRequires(recipe = {}) {
   return objectValue(value);
 }
 
+// Shared by the catalog and the A/B/C model after category checks.
+// Display descriptions can mention unrelated effects, resistances or damage.
+export function variantBaseRequirements(item, recipe) {
+  if (!item) return { ok: false, reason: "Choose a base item." };
+  const requires = recipeRequires(recipe);
+  const payload = enchantingItemPayload(item);
+  const sources = [item, payload, objectValue(item.raw)];
+  const field = (...keys) => {
+    for (const source of sources) {
+      for (const key of keys) if (text(source[key])) return source[key];
+    }
+  };
+  const family = normalizedToken(field("weaponFamily", "weapon_family")) || enchantingWeaponFamily(item);
+  const families = arrayValue(requires.weaponFamily || requires.weapon_family).map(normalizedToken);
+  const portable = families.length === 1 && families[0] === "sword";
+  if (families.length && !portable && (!family || !families.includes(family))) {
+    return { ok: false, reason: `This pattern requires one of: ${families.join(", ")}.`, family };
+  }
+  const damage = field("dmgType", "damageType", "damage_type");
+  const damageTypes = enchantingDamageTypes({ payload: {
+    dmgType: damage,
+    damage_text: damage == null ? field("damageText", "damage_text") : undefined,
+  } });
+  const requiredDamage = arrayValue(requires.damageType || requires.damage_type).map(normalizedToken);
+  if (requiredDamage.length && !requiredDamage.some(type => damageTypes.includes(type))) {
+    return { ok: false, reason: `This pattern requires ${requiredDamage.join(" or ")} damage.`, family, damageTypes };
+  }
+  const weights = arrayValue(requires.armorWeight || requires.armor_weight).map(normalizedToken);
+  if (weights.length) {
+    const codes = [item.__cls?.rawType, ...sources.flatMap(source => [source.type, source.item_type])];
+    const weight = codes.map(code => ({ LA: "light", MA: "medium", HA: "heavy" })[typeCode(code)])
+      .find(Boolean) || normalizedToken(field("armorWeight", "armor_weight"));
+    if (!weights.includes(weight)) {
+      return { ok: false, reason: `This pattern requires ${weights.join(" or ")} armor.`, family, damageTypes };
+    }
+  }
+  return { ok: true, reason: "Compatible", family, damageTypes };
+}
+
 export function enchantingRequirementCheck(item = {}, recipe = {}, option = null) {
   const kind = enchantingItemKind(item);
   const tier = enchantingTierForItem(item);
@@ -209,19 +248,7 @@ export function enchantingRequirementCheck(item = {}, recipe = {}, option = null
   if (appliesTo.length && !appliesTo.includes(kind)) {
     return { ok: false, reason: `This enchantment applies to ${appliesTo.join(", ")}, not ${kind}.`, kind, tier, slot, rarity: recipeRarity };
   }
-  const requires = recipeRequires(recipe);
-  const allowedFamilies = arrayValue(requires.weaponFamily || requires.weapon_family).map(normalizedToken);
-  const family = enchantingWeaponFamily(item);
-  const effectiveFamilies = allowedFamilies.length === 1 && allowedFamilies[0] === "sword" ? [] : allowedFamilies;
-  if (kind === "weapon" && effectiveFamilies.length && !effectiveFamilies.some((allowed) => family === allowed || family.includes(allowed) || allowed.includes(family))) {
-    return { ok: false, reason: `This pattern requires one of: ${effectiveFamilies.join(", ")}.`, kind, tier, slot, rarity: recipeRarity, family };
-  }
-  const requiredDamage = arrayValue(requires.damageType || requires.damage_type).map(normalizedToken);
-  const damageTypes = enchantingDamageTypes(item);
-  if (requiredDamage.length && !requiredDamage.some((allowed) => damageTypes.includes(allowed))) {
-    return { ok: false, reason: `This pattern requires ${requiredDamage.join(" or ")} damage.`, kind, tier, slot, rarity: recipeRarity, family, damageTypes };
-  }
-  return { ok: true, reason: "Compatible", kind, tier, slot, rarity: recipeRarity, family, damageTypes };
+  return { ...variantBaseRequirements(item, recipe), kind, tier, slot, rarity: recipeRarity };
 }
 
 function normalizeSlotEntry(value, slot = "") {
