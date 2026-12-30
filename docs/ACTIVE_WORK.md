@@ -1,3 +1,19 @@
+## 2026-12-30 — Full catalog analysis and offline effect workshop
+
+Owner clarified the priority after the initial #454 screen at e3677f16f4ce5fc8bc5f9716bf39fc5906b7f6ce. Continue breaking down the entire catalog into editable spell, potion and item effects before resuming crafting. On main 0c0a65ec75dee869768d61928d94f718a2e5079a the owner approved read-only spells_catalog queries. Inspected spell definitions only. No writes or deployment.
+
+[Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 1,037 distinct source keys, 18 sources, 658 slugs. Matched all 39 historical keys. All entries have clause analysis. 48 have hand-authored base plans containing 110 operation cards. 989 remain unreviewed at this depth. Node tests and offline Chromium export passed. No gameplay or site integration claimed.
+
+Next action — expand the unreviewed set by mechanic, verify dependencies, costs, lifecycle and scaling against the source and test both creators. Preserve the difference between a candidate, a base plan and verified execution. No merge without separate approval.
+
+## 2026-12-30 — Creator catalog screening
+
+Owner approved #453 at 0fa66d671c41f62d9c3215cfba9c7c44d3d4a604. Merged with identical tree at 0c0a65ec75dee869768d61928d94f718a2e5079a after ten checks passed and five skipped. Job 163438436343 passed A/B/C signed transaction cases and cleanup. Three main checks passed and Vercel reported READY.
+
+The owner-provided Chapter 7 reference yielded 391 normalized spell headings. All 39 December ledger names matched. Screened 352 other entries and reviewed ten interactions in [the research record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md). The local PyMuPDF 1.26.6 run confirmed the counts. No source PDF, full rules text, hosted query or runtime changes.
+
+Next action — review the remaining 342 reference entries by mechanic, reconcile actual catalog keys separately and keep full Enchanting output projection pending.
+
 ## 2026-12-30 — Signed self-craft transaction experiment
 
 Owner approved #452 at 39dbdef4aec0b986feb53631c210846092e7ef52. Merged with identical tree at b1f86d501da5e7bbf4379ad0980218b4f42b2a03 after eleven successes and five skips. Jobs 163426622638 and 163426621232 verified offline character delivery and separate signed eligibility. Three main checks passed and Vercel reported READY.

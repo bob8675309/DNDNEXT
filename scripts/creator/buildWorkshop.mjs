@@ -1,0 +1,23 @@
+// node scripts/creator/buildWorkshop.mjs PRIVATE_INPUT.json PRIVATE_OUTPUT.html
+import { readFileSync, writeFileSync } from 'node:fs';
+import { analyze, fork } from './spellDrafts.mjs';
+import { plans } from './spellPlans.mjs';
+
+const read = path => readFileSync(path,'utf8');
+const ledger = JSON.parse(read(new URL('../data/spell_mechanics_coverage.json',import.meta.url)));
+const rows = analyze(JSON.parse(read(process.argv[2])),ledger.spells);
+if (!rows.length) throw Error('Empty catalog');
+const template = read(new URL('./workshop.html',import.meta.url));
+const js = 'const rows='+JSON.stringify(rows).replaceAll('<','\\u003c')+';\n'+fork.toString();
+writeFileSync(process.argv[3],template.replace('/*DATA*/',()=>js),{flag:'wx',mode:0o600});
+const clauses = rows.flatMap(r=>r.clauses);
+console.log({
+  records:rows.length, prior:rows.filter(r=>r.prior.length).length,
+  sources:new Set(rows.map(r=>r.source)).size,
+  plans:rows.filter(r=>r.steps.length).length, absentPlans:Object.keys(plans).filter(k=>!rows.some(r=>r.key===k)),
+  blocks:rows.reduce((sum,r)=>sum+r.steps.length,0),unreviewed:rows.filter(r=>!r.steps.length).length,
+  topics:new Set(clauses.flatMap(c=>c.topics)).size,
+  clauses:clauses.length, withoutTopic:clauses.filter(c=>!c.topics.length).length,
+  entirelyUnclassified:rows.filter(r=>!r.clauses.some(c=>c.topics.length)).length,
+  alternate:rows.filter(r=>r.edition==='alternate printing').length
+});
