@@ -1208,3 +1208,11 @@ Owner clarified the priority after the initial #454 screen at e3677f16f4ce5fc8bc
 [Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 1,037 distinct source keys, 18 sources, 658 slugs. Matched all 39 historical keys. All entries have clause analysis. 48 have hand-authored base plans containing 110 operation cards. 989 remain unreviewed at this depth. Node tests and offline Chromium export passed. No gameplay or site integration claimed.
 
 Next action — expand the unreviewed set by mechanic, verify dependencies, costs, lifecycle and scaling against the source and test both creators. Preserve the difference between a candidate, a base plan and verified execution. No merge without separate approval.
+
+## 2026-12-30 — Linked effects and authoring dependencies
+
+Owner approved #454 at dc7b337429b6bc934d961a2cea23a53c0ea086c7. Merged with identical tree at 43e6111c7aeb1a25295b12a615482794edd8c675 after eight successful checks and five skips. Three main checks passed and Vercel status succeeded.
+
+[Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 78 additional base plans. Now 126 of 1,037 source keys (59 XPHB), 404 cards, 911 keys without plans. Rechecked with owner-authorized read-only spells_catalog fields. No data export committed. Local Node tests and headless Chromium checked all 3,111 draft combinations and 404 card chains. Draft-only, no gameplay changes.
+
+Next action — continue source-specific plans for transformation, pool replacement and reversion. Preserve alternate printings. Verify dependencies after customization and keep unresolved source gaps visible. Separate owner approval required for merge.

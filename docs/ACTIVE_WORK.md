@@ -1,3 +1,11 @@
+## 2026-12-30 — Linked effects and authoring dependencies
+
+Owner approved #454 at dc7b337429b6bc934d961a2cea23a53c0ea086c7. Merged with identical tree at 43e6111c7aeb1a25295b12a615482794edd8c675 after eight successful checks and five skips. Three main checks passed and Vercel status succeeded.
+
+[Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 78 additional base plans. Now 126 of 1,037 source keys (59 XPHB), 404 cards, 911 keys without plans. Rechecked with owner-authorized read-only spells_catalog fields. No data export committed. Local Node tests and headless Chromium checked all 3,111 draft combinations and 404 card chains. Draft-only, no gameplay changes.
+
+Next action — continue source-specific plans for transformation, pool replacement and reversion. Preserve alternate printings. Verify dependencies after customization and keep unresolved source gaps visible. Separate owner approval required for merge.
+
 ## 2026-12-30 — Full catalog analysis and offline effect workshop
 
 Owner clarified the priority after the initial #454 screen at e3677f16f4ce5fc8bc5f9716bf39fc5906b7f6ce. Continue breaking down the entire catalog into editable spell, potion and item effects before resuming crafting. On main 0c0a65ec75dee869768d61928d94f718a2e5079a the owner approved read-only spells_catalog queries. Inspected spell definitions only. No writes or deployment.
