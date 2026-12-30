@@ -534,17 +534,19 @@ export default function AdminPanel() {
 
         {/* Builder receives merged variants explicitly */}
         <VariantBuilder
+          key={showBuilder ? "open" : "closed"}
           open={showBuilder}
           onClose={() => setShowBuilder(false)}
           baseItem={selected}
           allItems={itemsWithUi}
           variantCatalog={magicVariants || []}
-          onBuild={(obj) => {
+          onBuild={(obj, base) => {
+            if (!base || !itemsWithUi.includes(base)) return;
             // Use the stats and text the builder preview produced as-is, but also
             // preserve the mundane base-item fields that ItemCard/equipment math need.
             // This prevents Build Magic Variant outputs from losing damage, type,
             // cost, weight, properties, and source compared to normal catalog items.
-            const base = selected || {};
+            const image = base.image_url || base.img || base.image || base.card_payload?.image_url || "/placeholder.png";
             const cls = base.__cls || classifyUi(base);
             const categoryType =
               obj.category === "melee" ? "Melee Weapon" :
@@ -588,6 +590,7 @@ export default function AdminPanel() {
               card_payload: {
                 ...(base.card_payload || {}),
                 ...obj,
+                image_url: image,
                 name: obj.name,
                 item_name: obj.name,
                 type: finalType,
@@ -613,9 +616,7 @@ export default function AdminPanel() {
                 mastery: base.mastery || [],
                 base_item: base,
               },
-              image_url:
-                (selected && (selected.image_url || selected.img || selected.image)) ||
-                "/placeholder.png",
+              image_url: image,
             };
             withId.__cls = classifyUi(withId);
             setStagedCustom(withId);

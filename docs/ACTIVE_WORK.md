@@ -1,3 +1,13 @@
+## 2026-12-29 — Creator baseline and Admin variant selection
+
+PR #441 approved at 73ee27ca84d15ec06b6a14f8ba6e27b5f115bb66, merged at f9cbb30e49ae8b608fd0a237c8ed4d04ac970dc9 with matching tree. 21 PR checks passed, five skipped. Main preservation, handoff registry and Supabase Preview passed. Vercel reported production READY for this merge. Default synthetic NPC and inventory tests passed in job 162890345870, mounted commerce and cleanup in 162890345616. The 26 pinned sources are integrated behind local gates. No hosted progression remediation or gameplay activation inferred. Keep #309, #312, #325, #345 and #379 as historical drafts.
+
+Creator audit — pages/admin/spells.js reads spells_catalog and invokes import RPCs. Do not treat imports as a finished editor. Admin Build Magic Variant still receives variantCatalog but loads window.__MAGIC_VARIANTS__. Defer pack reconciliation and calculations to the roadmap. AssignItemButton builds an inventory_items instance from the staged item and card_payload. It is not a reusable definition store.
+
+First regression — Node 24 on main staged axe 1d12 instead of chakram 1d6 using the actual builder and admin callbacks. Pass the current modal base directly, reject a stale catalog object, reset selection on reopen and resolve eligible items before preview. Local Node tests passed after the change including serialization, matching and mismatched choices, duplicate names and numeric ID zero. Require CI browser and default build results before approval. No database writes. Signed assignment, reload, equipment and combat still need separate tests.
+
+Next — inspect exact-head evidence. Follow CREATOR_ROADMAP.md for catalog and material compatibility, then shared effects. Preserve original tradeskill code and existing overrides.
+
 ## 2026-12-29 — C33 NPC and inventory route reconciliation
 
 Owner approved #440 at da9eab0346073819b25079086da487d0339446b6. Merged at 89023af24bce6904b51a7908164c67ba37154d1b with identical tree, 29 PR checks passed, seven skipped and all seven observed main checks passed. Job 162840386186 verified mounted commerce. Job 162840387059 reproduced historical progression exposure and verified the disposable reader fix. Hosted status remains unverified.

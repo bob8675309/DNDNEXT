@@ -327,6 +327,16 @@ function weaponSpecificLines(baseName) {
 }
 
 /* ----------------------------- component ----------------------------- */
+function resolveVariantBase(choices, preferred) {
+  if (choices.includes(preferred)) return preferred;
+  const id = preferred?.id ?? preferred?._id;
+  if (id != null) {
+    const matches = choices.filter(item => (item.id ?? item._id) === id);
+    if (matches.length === 1) return matches[0];
+  }
+  return choices[0] ?? null;
+}
+
 export default function MagicVariantBuilder({
   open,
   onClose,
@@ -346,7 +356,7 @@ export default function MagicVariantBuilder({
   }, [baseItem]);
 
   const [tab, setTab] = useState(defaultTab);
-  const [base, setBase] = useState(baseItem || null);
+  const [chosenBase, setChosenBase] = useState(baseItem || null);
   const [bonus, setBonus] = useState(0);
   const [materialKey, setMaterialKey] = useState("");
   const [selAKey, setSelAKey] = useState("");
@@ -390,11 +400,9 @@ export default function MagicVariantBuilder({
       .sort((a, b) => String(a.name || a.item_name).localeCompare(String(b.name || b.item_name)));
   }, [allItems, mundaneFilter]);
 
-  useEffect(() => {
-    if (!baseChoices.length) { setBase(null); return; }
-    if (base && baseChoices.find((x) => (x.id || x.name) === (base.id || base.name))) return;
-    setBase(baseChoices[0]);
-  }, [baseChoices]); // eslint-disable-line
+  // Resolve against the current tab synchronously so a previous tab cannot
+  // supply the preview or Build action during a category change.
+  const base = resolveVariantBase(baseChoices, chosenBase);
 
   const materialChoices = useMemo(() => {
     const kind = canonicalKindFromTab(tab);
@@ -589,7 +597,7 @@ export default function MagicVariantBuilder({
     const obj = {
       name: composedName,
       rarity: preview.rarity,
-      baseId: base.id || base._id,
+      baseId: base.id ?? base._id,
       baseName: base.name || base.item_name,
       category: tab,
       bonus: Number(bonus) || 0,
@@ -607,7 +615,7 @@ export default function MagicVariantBuilder({
       propertiesText: statProps || "",
       ac: statAC || ""
     };
-    if (onBuild) onBuild(obj);
+    if (onBuild) onBuild(obj, base);
   }
 
   if (!open) return null;
@@ -629,6 +637,7 @@ export default function MagicVariantBuilder({
                   key={k}
                   className={`btn btn-sm ${tab === k ? "btn-light text-dark" : "btn-outline-light"}`}
                   onClick={() => {
+                    if (k !== tab) setChosenBase(null);
                     setTab(k);
                     setMaterialKey("");
                     setSelAKey("");
@@ -651,15 +660,11 @@ export default function MagicVariantBuilder({
                 </label>
                 <select
                   className="form-select"
-                  value={(base && (base.id || base.name)) || ""}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    const next = baseChoices.find((it) => (it.id || it.name) === val) || baseChoices.find((it) => (it.name || "") === val) || null;
-                    setBase(next);
-                  }}
+                  value={base ? baseChoices.indexOf(base) : ""}
+                  disabled={!baseChoices.length}
+                  onChange={(e) => setChosenBase(baseChoices[e.target.selectedIndex] ?? null)}
                 >
-                  {baseChoices.map((it) => {
-                    const id = it.id || it.name;
+                  {baseChoices.map((it, id) => {
                     const nm = it.name || it.item_name;
                     return <option key={id} value={id}>{nm}</option>;
                   })}
