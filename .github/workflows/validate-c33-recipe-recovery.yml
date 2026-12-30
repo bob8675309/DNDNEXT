@@ -35,6 +35,7 @@ on:
       - 'scripts/fixtures/p1_3_npc*'
       - 'scripts/test_p1_3_npc_profile_safe_local_auth.mjs'
       - 'components/CraftingWorkspace.js'
+      - 'scripts/integration/c33/original/CraftingWorkspace.js.txt'
       - 'utils/enchanting.js'
       - 'sql/**'
       - 'package*.json'

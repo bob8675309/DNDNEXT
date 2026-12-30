@@ -3,7 +3,7 @@
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 function pin(p,sha){
- const bytes=readFileSync(new URL("../../../"+p,import.meta.url));
+ const bytes=readFileSync(new URL(p === "components/CraftingWorkspace.js" ? "./original/CraftingWorkspace.js.txt" : "../../../"+p,import.meta.url));
  const actual=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
  if(actual!==sha)throw Error("Original blob mismatch "+p);
  return bytes.toString("utf8");

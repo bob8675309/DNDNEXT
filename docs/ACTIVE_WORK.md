@@ -1,3 +1,13 @@
+## 2026-12-30 — Workshop base eligibility
+
+Only #446 was open in the approved 446–450 range. Merged 74a79c97fe3f84e998c2a8ea3adfa52eb7e4341f at 6bd2cd51b201c7e92713541f5d4c24e7a0804041 with identical tree, thirteen checks passed and five skipped. Main checks passed and Vercel reported READY.
+
+Both workshop selectors now filter projected catalog recipes through the shared base rules. Database duplicates retain catalog restrictions alongside database requirements. Unavailable candidates resolve to null and the selection displays empty. Preserve original C33 input e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba in scripts/integration/c33/original/CraftingWorkspace.js.txt with unchanged source identities and hash checks. Shared scope copies it into the isolated control worktree only.
+
+Node 24 passed the new workshop function test and 30 original calculations, 12 authority characterizations and 26 alchemy collision checks. No mounted browser or server enforcement claim. No changes to SQL, maps, tiers, catalysts or production data.
+
+Next action — verify exact branch checks and review the diff before merge approval. Exercise mounted recipe switching and compare option-dependent rarity, catalysts and completion rules.
+
 ## 2026-12-29 — Shared item property eligibility
 
 Owner approved #445 at 87ef9c4508992eb9d8c7da5e12458c8dcc2323e3. Merged at 0fdc4e8d7241c2fdd14bd55362ee5806c5cb3930 with identical tree after nine successes and five skips. Signed job 162990865253 passed twelve staged profiles, generated hit with HP loss and replay, and a separate miss. Main checks passed and Vercel reported READY.

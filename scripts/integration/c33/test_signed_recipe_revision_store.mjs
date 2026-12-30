@@ -19,7 +19,7 @@ for(const [p,sha] of [
  ["scripts/integration/c33/test_recipe_revision_contract_candidate.mjs","507653225d7f1d947d061db46025c3f7b2a09672"],
  ["components/CraftingWorkspace.js","e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba"]
 ]){
- const b=readFileSync(p);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha,p);
+ const b=readFileSync(p === "components/CraftingWorkspace.js" ? new URL("./original/CraftingWorkspace.js.txt", import.meta.url) : p);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha,p);
 }
 assert.equal(sql("SELECT current_database()"),"postgres");
 assert.match(sql("SHOW server_version"),/^17\./);

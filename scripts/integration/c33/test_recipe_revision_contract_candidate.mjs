@@ -3,7 +3,7 @@
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 function pin(path,sha){
- const bytes=readFileSync(new URL("../../../"+path,import.meta.url));
+ const bytes=readFileSync(new URL(path === "components/CraftingWorkspace.js" ? "./original/CraftingWorkspace.js.txt" : "../../../"+path,import.meta.url));
  const actual=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
  if(actual!==sha)throw Error("Source drift "+path);
  return bytes.toString("utf8");

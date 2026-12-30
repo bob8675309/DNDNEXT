@@ -23,7 +23,7 @@ const pins=[
  ["scripts/integration/c33/c33_recipe_revision_store_pg17.sql","77e6e53fe4952107d6422bbe3c8fea7bb39ddb12"],
  ["scripts/integration/c33/c33_generated_source_archive_pg17.sql","b0b1c34e0036d2cb5ba8614dca30bea455aee3d2"]
 ];
-const source=pins.map(([p,sha])=>{const b=readFileSync(p);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha,p);return b.toString("utf8")});
+const source=pins.map(([p,sha])=>{const b=readFileSync(p === "components/CraftingWorkspace.js" ? new URL("./original/CraftingWorkspace.js.txt", import.meta.url) : p);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha,p);return b.toString("utf8")});
 assert.ok(source[0].includes("result_item_payload: {\n      recipe,")&&source[0].includes("plan_payload: {\n      recipe,"));
 assert.ok(source[1].includes("'created_by', caller")&&source[1].includes("RETURN private.submit_crafting_attempt_report_impl(safe_attempt)"));
 assert.ok(source[2].includes("'recipe_id', r.id")&&source[3].includes("public.player_recipes(player_id, recipe_id)"));

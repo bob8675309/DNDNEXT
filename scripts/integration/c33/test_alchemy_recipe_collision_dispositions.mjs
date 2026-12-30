@@ -2,7 +2,7 @@
 // These are explicit HOLD dispositions, not a policy to transfer legacy grants.
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-const bytes=readFileSync(new URL("../../../components/CraftingWorkspace.js",import.meta.url));
+const bytes=readFileSync(new URL("./original/CraftingWorkspace.js.txt",import.meta.url));
 const hash=createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
 if(hash!=="e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba")throw Error("Original source drift "+hash);
 function aliases(source){

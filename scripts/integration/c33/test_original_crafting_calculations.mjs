@@ -2,7 +2,7 @@
 // Exact source pin is mandatory; reassess instead of silently updating it.
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-const bytes = readFileSync(new URL("../../../components/CraftingWorkspace.js", import.meta.url));
+const bytes = readFileSync(new URL("./original/CraftingWorkspace.js.txt", import.meta.url));
 const sha = createHash("sha1").update("blob "+bytes.length+"\0").update(bytes).digest("hex");
 if (sha !== "e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba") throw new Error("Original CraftingWorkspace blob mismatch: "+sha);
 function run(source) {
