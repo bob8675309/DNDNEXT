@@ -1,3 +1,5 @@
+import { earlierPlans } from './earlierPlans.mjs';
+import { formPlans } from './formPlans.mjs';
 import { linkedPlans } from './linkedPlans.mjs';
 
 // Hand-decomposed base behavior. Ordered event cards, never execution instructions.
@@ -150,9 +152,9 @@ export const plans = {
   'glyph-of-warding|XPHB': [
     ['anchor','inscribe surface or closable object',{maxDiameterFt:10,breakBeyondFt:10,notice:'perception vs DC'}],
     ['arm','custom trigger with exceptions',{uses:1,choice:'rune or stored spell'},[0]],
-    ['save','rune only',{radiusFt:20,shape:'sphere',ability:'DEX',success:'half',failure:'full'},[1]],
-    ['damage','rune save result',{dice:'5d8',chooseAtCreation:'acid cold fire lightning thunder'},[2]],
-    ['release','stored spell only',{baseMaxLevel:3,prepared:true,paidUpFront:true,target:'triggering creature or centered there',concentration:'full duration',hostilePlacement:'nearest intruder'},[1]]
+    ['save','rune only',{radiusFt:20,shape:'sphere',ability:'DEX',success:'half',failure:'full'},[1],'Explosive rune'],
+    ['damage','rune save result',{dice:'5d8',perHigherSlot:'1d8',chooseAtCreation:'acid cold fire lightning thunder'},[2],'Explosive rune'],
+    ['release','stored spell only',{baseMaxLevel:3,maxLevel:'glyph slot',prepared:true,paidUpFront:true,target:'triggering creature or centered there',concentration:'full duration',hostilePlacement:'nearest intruder'},[1],'Stored spell']
   ],
   'tashas-bubbling-cauldron|XPHB': [
     ['create dispenser','ground, free space within 5 ft',{movable:false,stock:'max(1,casting modifier)',choice:'one common or uncommon potion'}],
@@ -211,7 +213,7 @@ export const plans = {
   ]
 };
 
-for (const [key,cards] of Object.entries(linkedPlans)) {
+for (const group of [linkedPlans,formPlans,earlierPlans]) for (const [key,cards] of Object.entries(group)) {
   if (Object.hasOwn(plans,key)) throw Error('Overlapping plan '+key);
   plans[key]=cards;
 }

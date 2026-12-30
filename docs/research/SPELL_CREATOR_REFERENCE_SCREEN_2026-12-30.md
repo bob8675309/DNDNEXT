@@ -1,6 +1,21 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Linked effects follow-up to #454
+## Transformation and equipment follow-up to #455
+
+The private build now matches 220 base plans (141 different slugs) and 742 cards to 1,037 records. 817 still need plans. Of the 83 XPHB plans, 71 have a PHB record with the same slug and all 71 have independent PHB plans. There are 308 XPHB records without plans. Review eligibility and renames separately. Earlier printings never authorize a grant.
+
+The optional fifth tuple field labels one alternative. Choose a path before starting a spell, item or potion draft, or append a path to a mixed draft. The workshop includes all cards with that label and their transitive prerequisites in source order. It rejects dependencies on another alternative. The review view can include every alternative, and manual card edits can still create invalid combinations. Validate them before any execution. Source card indexes and path names are provenance, not stable runtime IDs.
+
+- Separate PHB form HP and overflow from XPHB temporary HP. Mass Polymorph blocks replacement from another source. Shapechange and Animal Shapes use the first form for XPHB temporary HP. Do not refresh on switching.
+- True Polymorph has three paths. Preserve memory, equipment and control rules per path. Giant Insect transforms existing creatures in PHB and summons in XPHB.
+- Separate weapon enchantment, temporary weapon creation, ammunition drawn and impact. Confirm timing of the final Flame Arrows projectile before automation. Keep caster and bearer distinct for Magic Stone. Validate reversion and inventory restoration without spawning or duplicating equipment.
+- Test every alternative independently. Unresolved areas include creature stat blocks, form eligibility, temporary HP replacement timing, concentration, equipment legality, dispelling, item cost conversion, cross-source stacking and gameplay authorization.
+
+Node 24.24.0 passed 22 path tests across all three draft types plus edition, ordering and isolation assertions. Chromium 138 checked 3,111 drafts and all 742 chains. Verified True Polymorph item and potion exports for different paths, appending only Great Tree from Guardian of Nature, and warnings after reordering or dropping a prerequisite. Checked 390px document width. This is offline developer evidence only.
+
+Next action — recurring zones. Distinguish walking into an area from an area moving onto a creature. Model start and end of turn independently. Preserve per-creature trigger budgets and environmental changes. Reuse Spirit Guardians as an edition-specific control.
+
+## Historical linked effects follow-up to #454
 
 Current total across 1,037 source-qualified records is **126 base plans, 404 cards and 911 unreviewed records**. Of 391 XPHB keys, 59 have plans and 332 remain. The earlier 48-plan snapshot below is historical. Keep eligibility separate from planning. The 78 additions cover summoned allies, source-specific temporary HP, healing allocation, mark transfer, hit point thresholds, linked damage and HP dice costs. Summon profiles refer to external stat blocks. These blocks still need validation.
 

@@ -100,7 +100,7 @@ export function fork(row, kind, indexes=row.steps.map((_,i)=>i)) {
       resource:kind==='potion'?'one dose':'choose charge policy'},
     targeting:spell?row.targeting:{recipient:kind==='potion'?'drinker':'choose recipient'},
     lifecycle:spell?row.lifecycle:{duration:null,concentration:null},
-    blocks:row.steps.length ? indexes.map(i=>({sourceKey:row.key,index:i,operation:row.steps[i][0],
+    blocks:row.steps.length ? indexes.map(i=>({sourceKey:row.key,index:i,operation:row.steps[i][0],path:row.steps[i][4]||null,
       when:row.steps[i][1],params:row.steps[i][2],requires:row.steps[i][3]||[]})) :
       row.clauses.map(c=>({sourceKey:row.key,field:c.field,start:c.start,end:c.end,
         operation:'review',when:'unresolved',topics:c.topics,params:c.params})),
@@ -138,4 +138,19 @@ export function dependencyWarnings(blocks) {
     seen.set(b.sourceKey,prior);
   });
   return warnings;
+}
+
+// Only labelled cards and their transitive setup belong to a selected alternative.
+export function pathIndexes(row,path) {
+  if (typeof path!=='string' || !path.trim()) throw Error('Missing path');
+  const indexes=new Set();
+  row.steps.forEach((card,i)=>{
+    if (card[4]!==path) return;
+    for (const j of chainIndexes(row,i)) {
+      if (row.steps[j][4] && row.steps[j][4]!==path) throw Error('Conflicting source paths');
+      indexes.add(j);
+    }
+  });
+  if (!indexes.size) throw Error('Unknown path');
+  return [...indexes].sort((a,b)=>a-b);
 }

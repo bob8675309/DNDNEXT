@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { analyze, fork, chainIndexes, dependencyWarnings } from './spellDrafts.mjs';
+import { analyze, fork, chainIndexes, pathIndexes, dependencyWarnings } from './spellDrafts.mjs';
 import { plans } from './spellPlans.mjs';
 
 const sample = {slug:'death-ward',source:'XPHB',spell_key:'death-ward|XPHB',
@@ -8,7 +8,9 @@ const sample = {slug:'death-ward',source:'XPHB',spell_key:'death-ward|XPHB',
 const alternate = {...sample,source:'PHB',spell_key:'death-ward|PHB'};
 const [a,b]=analyze([alternate,sample]);
 assert.equal(a.edition,'alternate printing');
-assert.equal(a.steps.length,0);
+assert.equal(a.steps.length,3);
+assert.match(a.steps[1][1],/^damage would/);
+assert.notEqual(a.steps[1][1],b.steps[1][1]);
 assert.equal(b.clauses.length,3);
 assert.deepEqual(b.clauses[1].params.dice,['2d6']);
 assert.equal(sample.description.slice(b.clauses[0].start,b.clauses[0].end),'Ignore the Poisoned condition.');
@@ -42,8 +44,8 @@ assert.equal(fork(b,'potion',[1]).blocks[0].params.hp,1);
 assert.equal(fork(b,'item').lifecycle.concentration,null);
 assert.equal(plans['counterspell|XPHB'][1][2].spendSlot,false);
 assert.equal(plans['barkskin|XPHB'][0][2].acFloor,17);
-console.log('Workshop draft tests passed',Object.keys(plans).length);
-const pending=fork(a,'item');
+const [unknown]=analyze([{...sample,slug:'synthetic',spell_key:'synthetic|XPHB'}]);
+const pending=fork(unknown,'item');
 assert.equal(pending.blocks.length,3);
 assert.ok(pending.blocks.every(b=>b.operation==='review'));
 assert.equal(pending.blocks[1].field,'description');
@@ -65,3 +67,47 @@ assert.equal(plans['hex|XPHB'][3][2].laterTurnRequired,true);
 assert.equal(plans['power-word-kill|PHB'].length,2);
 assert.equal(plans['power-word-kill|XPHB'][2][2].dice,'12d12');
 assert.equal(plans['reanimate|GRIMHOLLOWPG24'][3][2].sourcePoolLoss,1);
+
+const source=key=>({key,steps:plans[key]});
+const t=source('true-polymorph|XPHB');
+assert.deepEqual(pathIndexes(t,'Object to creature'),[0,2,9,10,11,12]);
+assert.deepEqual(pathIndexes(t,'Creature to object'),[0,1,2,7,8]);
+assert.deepEqual(pathIndexes(t,'Creature to creature'),[0,1,2,3,4,5,6]);
+assert.throws(()=>pathIndexes(t,'unknown'));
+assert.throws(()=>pathIndexes(t,''));
+assert.throws(()=>pathIndexes({steps:[['a','a',{},[],'A'],['b','b',{},[0],'B']]},'B'));
+assert.equal(plans['polymorph|PHB'][3][2].pool,'form HP');
+assert.equal(plans['polymorph|XPHB'][3][2].pool,'temporary HP');
+assert.equal(plans['mass-polymorph|XGE'][3][2].replaceable,false);
+assert.equal(plans['shapechange|XPHB'][2][2].refreshOnSwitch,false);
+assert.equal(plans['animal-shapes|XPHB'][2][2].refreshOnSwitch,false);
+assert.equal(plans['shapechange|PHB'][3][2].resize,false);
+assert.equal(plans['flame-blade|XPHB'][2][2].slotInterval,1);
+assert.equal(plans['flame-blade|PHB'][2][2].slotInterval,2);
+let paths=0;
+for(const [key,steps] of Object.entries(plans)){
+  const [slug,source]=key.split('|');
+  const [row]=analyze([{...sample,source,slug,spell_key:key}]);
+  for(const path of new Set(steps.map(s=>s[4]).filter(Boolean))){
+    paths++;
+    const indexes=pathIndexes(row,path);
+    for(const kind of ['item','spell','potion']){
+      const d=fork(row,kind,indexes);
+      assert.deepEqual(dependencyWarnings(d.blocks),[]);
+      assert.ok(d.blocks.every(b=>!b.path||b.path===path));
+      assert.ok(d.blocks.some(b=>b.path===path));
+      assert.equal('time' in d.activation,kind==='spell');
+    }
+  }
+}
+assert.equal(paths,22);
+assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
+assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
+assert.equal(plans['giant-insect|PHB'][0][0],'transform');
+assert.equal(plans['giant-insect|XPHB'][0][0],'summon');
+assert.equal(plans['barkskin|PHB'][0][2].acFloor,16);
+assert.equal(plans['darkvision|PHB'][0][2].rangeFt,60);
+assert.equal(plans['darkvision|XPHB'][0][2].rangeFt,150);
+assert.equal(plans['counterspell|PHB'][1][0],'check');
+assert.equal(plans['counterspell|XPHB'][0][0],'save');
+console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');
