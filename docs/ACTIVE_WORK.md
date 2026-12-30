@@ -1,3 +1,11 @@
+## 2026-12-30 — Browser plans through offline Enchanting completion
+
+Owner approved #449 at 2b9fe6cf8c04c39b077f0281004d4a616bded829. Merged with identical tree at f7bbaf16f18886604b98e49075c69f3701c20bc8 after 14 successes and five skips. Three main checks passed and Vercel reported READY.
+
+Extend the browser fixture to carry synthetic A/B/C submissions into PostgreSQL 17 with networking disabled. Install the original June completion SQL verbatim over minimal table contracts with simulated auth. Check admin denial, failed attempts, missing snapshots, late material rollback, stack quantities, slot preservation, player output, completion receipt and replay rejection. Local Node fixture preparation and bash syntax passed. No hosted access or runtime changes.
+
+Next action — verify GitHub Actions for the exact branch. Review remaining server-side authority and input validation separately. The fixture does not prove signed identity, RLS, production constraints, concurrent edits or live deployment of the function.
+
 ## 2026-12-30 — Enchanting plan serialization
 
 Owner approved #448 at 9f552597808d078c31c54c1ea9867dfc455ffcf8. Merged with identical tree at b2f41d38ca3433de190d835a9e0eb5526abbd0dd after 14 checks passed and five skipped. Three main checks passed and Vercel reported READY.

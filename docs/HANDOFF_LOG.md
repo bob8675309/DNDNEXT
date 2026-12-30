@@ -1160,3 +1160,11 @@ Build complete Enchanting snapshots from live base, option and inventory catalys
 Local Node 24 passed workshop eligibility, A/B/C cases, catalyst and option negatives, model tests and fixture generation. The disposable browser uses a synthetic insert recorder. No hosted access, authenticated persistence or completion claim.
 
 Next action — verify the mounted draft and attempt payloads and signed controls on the exact branch head. Test the contract in isolated PostgreSQL before enabling any completion changes.
+
+## 2026-12-30 — Browser plans through offline Enchanting completion
+
+Owner approved #449 at 2b9fe6cf8c04c39b077f0281004d4a616bded829. Merged with identical tree at f7bbaf16f18886604b98e49075c69f3701c20bc8 after 14 successes and five skips. Three main checks passed and Vercel reported READY.
+
+Extend the browser fixture to carry synthetic A/B/C submissions into PostgreSQL 17 with networking disabled. Install the original June completion SQL verbatim over minimal table contracts with simulated auth. Check admin denial, failed attempts, missing snapshots, late material rollback, stack quantities, slot preservation, player output, completion receipt and replay rejection. Local Node fixture preparation and bash syntax passed. No hosted access or runtime changes.
+
+Next action — verify GitHub Actions for the exact branch. Review remaining server-side authority and input validation separately. The fixture does not prove signed identity, RLS, production constraints, concurrent edits or live deployment of the function.

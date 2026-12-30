@@ -73,3 +73,9 @@ Run scripts/browser/verify_workshop_selection.mjs only in a disposable checkout 
 ### Enchanting draft and attempt contract, 2026-12-30
 
 The browser fixture now replaces the Supabase import in its disposable copy with a synthetic recorder for craft_plans inserts. No real requests are authorized. Check result_item_payload.enchanting and plan_payload.enchanting against sql/20260617_01_enchanting_completion_v1.sql. Both must identify the same slot, tier, resolved variant and catalyst as the selected base and material. Common and Uncommon map to A, Rare to B and Very Rare to C. Preserve the model's unavailable spell-bound and higher-tier gates. Test server-side eligibility, quantity, ownership, slot replacement and rollback separately before claiming end-to-end completion.
+
+### Offline completion regression, 2026-12-30
+
+The Magic variant base selection workflow records three synthetic submissions from Chromium in a runner temporary file. scripts/test_enchanting_completion_pg17.sh accepts that file and runs the checked-in June SQL in a disposable PostgreSQL 17 container without network access. Use the workflow in a disposable checkout. Never point this fixture at a persistent database. The August normalization patch targets private.complete_craft_plan_v1_impl, a different path from the Enchanting branch.
+
+The fixture supplies successful attempt reports, a player mapping and a simulated administrator flag. It does not validate authenticated submission, ownership of input materials, server recomputation of catalyst eligibility or production grants. Reconcile those boundaries before authorizing a live writer.
