@@ -79,3 +79,9 @@ The browser fixture now replaces the Supabase import in its disposable copy with
 The Magic variant base selection workflow records three synthetic submissions from Chromium in a runner temporary file. scripts/test_enchanting_completion_pg17.sh accepts that file and runs the checked-in June SQL in a disposable PostgreSQL 17 container without network access. Use the workflow in a disposable checkout. Never point this fixture at a persistent database. The August normalization patch targets private.complete_craft_plan_v1_impl, a different path from the Enchanting branch.
 
 The fixture supplies successful attempt reports, a player mapping and a simulated administrator flag. It does not validate authenticated submission, ownership of input materials, server recomputation of catalyst eligibility or production grants. Reconcile those boundaries before authorizing a live writer.
+
+### Signed eligibility reference, 2026-12-30
+
+The reduced C33 self-craft fixture requires character inventory linked to both the requesting user and the chosen crafter. An item on a sibling character or in account-wide player inventory does not satisfy that contract. The historical completion path can emit player-owned inventory under a user ID. Keep those contracts separate until delivery and transfer are explicitly reconciled.
+
+The signed experiment reads immutable server recipe revisions and structured synthetic inventory fields for three catalog entries. The sole sword restriction allows other weapons. Sharpness still needs slashing. Zephyr needs armor. The result is a read-time check only. Revalidate locked inputs before consumption in any later transaction. No wider catalog, NPC delegation, live RLS or write authority is established here.
