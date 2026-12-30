@@ -1,3 +1,4 @@
+import { previewRecovery } from './previewRecovery.mjs';
 import { previewTiming } from './previewTiming.mjs';
 import assert from 'node:assert/strict';
 import { analyze, fork, chainIndexes, pathIndexes, dependencyWarnings } from './spellDrafts.mjs';
@@ -101,7 +102,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,22);
+assert.equal(paths,26);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -139,4 +140,39 @@ assert.equal(plans['ice-storm|XPHB'][3][2].dice,'2d10');
 assert.equal(plans['ice-storm|PHB'][3][2].dice,'2d8');
 assert.equal(plans['lightning-bolt|XPHB'].some(c=>c[0]==='ignite'),false);
 assert.equal(plans['lightning-bolt|PHB'].some(c=>c[0]==='ignite'),true);
+const rulesFor=key=>plans[key].find(c=>c[0]==='recovery')[2].rules;
+const fail={index:0,outcome:'fail'},pass={index:0,outcome:'pass'};
+const sleep=rulesFor('sleep|XPHB');
+const second=previewRecovery(sleep,[fail]);
+assert.match(second.log[0],/unconscious/);
+assert.deepEqual(second.available,[1,2]);
+assert.throws(()=>previewRecovery(sleep,[fail,pass]));
+assert.equal(previewRecovery(sleep,[fail,{index:1,outcome:'end'}]).ended,true);
+assert.equal(previewRecovery(sleep,[pass]).ended,true);
+assert.throws(()=>previewRecovery(sleep,[pass,fail]));
+assert.throws(()=>previewRecovery(sleep,[{index:2,outcome:'pass'}]));
+assert.throws(()=>previewRecovery([{event:'invalid'}],[]));
+assert.throws(()=>previewRecovery([sleep[0],sleep[0]],[]));
+assert.throws(()=>previewRecovery(sleep,[{index:20,outcome:'end'}]));
+assert.throws(()=>previewRecovery(sleep,Array(101).fill(fail)));
+assert.equal(previewRecovery(rulesFor('hold-person|XPHB'),[fail,fail,pass]).ended,true);
+assert.match(previewRecovery(rulesFor('searing-smite|XPHB'),[pass]).log[0],/fire.*CON/);
+assert.doesNotMatch(previewRecovery(rulesFor('searing-smite|PHB'),[pass]).log[0],/fire/);
+assert.match(previewRecovery(rulesFor('searing-smite|PHB'),[fail]).log[0],/CON.*fire/);
+assert.equal(rulesFor('tashas-hideous-laughter|XPHB')[1].advantage,true);
+assert.equal(rulesFor('wrathful-smite|PHB')[0].test,'WIS check');
+assert.equal(rulesFor('wrathful-smite|XPHB')[0].test,'WIS save');
+for(const steps of Object.values(plans))for(const [op,,params] of steps)if(op==='recovery'){
+  const {rules}=params;
+  for(const [index,r] of rules.entries()){
+    assert.ok(previewRecovery(rules,[{index,outcome:r.end?'end':'pass'}]).ended);
+    if(r.test)assert.ok(!previewRecovery(rules,[{index,outcome:'fail'}]).ended);
+  }
+}
+for(const key of ['weird|XPHB','phantasmal-killer|XPHB'])
+  assert.deepEqual(chainIndexes(source(key),2),[0,1,2]);
+assert.equal(plans['poison-spray|XPHB'][1][0],'attack');
+assert.equal(plans['poison-spray|PHB'][1][0],'save');
+assert.equal(plans['ray-of-sickness|XPHB'][3][0],'condition');
+assert.equal(plans['ray-of-sickness|PHB'][3][0],'save');
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

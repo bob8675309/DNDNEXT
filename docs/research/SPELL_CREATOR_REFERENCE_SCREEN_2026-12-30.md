@@ -1,6 +1,18 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Area timing follow-up to #456
+## Conditions and recovery follow-up to #457
+
+400 plans across 239 slugs, 1,496 cards, 26 alternatives. 169 of 391 XPHB records have plans. 637 source keys remain without plans, including 222 XPHB. The 99 new plans cover conditions, escape checks, forced actions, advantage and disadvantage, delayed damage, healing restrictions and visible vs hidden targets. None authorizes combat control or casts.
+
+Select Recovery preview and start a draft. Open Test recovery after the effect takes hold on one creature. Supply a qualifying event and its outcome. The workshop supports single-use and repeating tests, escape checks by helpers, damage-triggered saves, automatic breaks and before-save or failed-save effects. Consequences are displayed as notes. The preview does not enforce eligibility, turn order, immunity, the normal duration clock, a controller transfer or other game state. Changing card structure or parameters clears test history. Draft JSON carries the rules only.
+
+Check Sleep (one follow-up save, damage or shake still possible), Ensnaring Strike (target or helper action), Tasha's Hideous Laughter (damage grants advantage on the repeat), and Searing Smite (XPHB damage before the save vs PHB damage on failure). Do not assume every repeat is mandatory. Keep checks distinct from saves. Slow has an ambiguous chance unit in the imported XPHB text. Flesh to Stone retains both counters for design review but does not simulate them. Confirm whether the initial failure counts before modeling its threshold.
+
+Node 24.24.0 verified recovery transitions, invalid events, edition differences and prerequisites, including the initial saves on Weird and Phantasmal Killer. Headless Chromium 138 checked 3,111 drafts, 1,496 prerequisite chains, the existing 72 timing previews by filter count and Moonbeam examples, plus Sleep potion recovery, undo, reset, export and an Ensnaring Strike item escape. Verified 390px document width. No Windows or deployed editor acceptance.
+
+Next action — stage-specific repeat saves, thresholds, temporary immunity and condition cures. Use explicit target and source identity before any gameplay integration.
+
+## Historical area timing follow-up to #456
 
 The offline build now tracks 301 source-specific plans across 188 distinct slugs, including 121 of 391 XPHB records. There are 736 unreviewed records, including 270 XPHB. The full catalog yielded 1,126 cards. Of 72 plans with timing previews, some apply only on appearance. The other 229 plans have no timing preview. No permission, publication, combat or persistence changes.
 

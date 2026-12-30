@@ -1,3 +1,4 @@
+import { conditionPlans } from './conditionPlans.mjs';
 import { zonePlans } from './zonePlans.mjs';
 import { earlierPlans } from './earlierPlans.mjs';
 import { formPlans } from './formPlans.mjs';
@@ -214,7 +215,7 @@ export const plans = {
   ]
 };
 
-for (const group of [linkedPlans,formPlans,earlierPlans,zonePlans]) for (const [key,cards] of Object.entries(group)) {
+for (const group of [linkedPlans,formPlans,earlierPlans,zonePlans,conditionPlans]) for (const [key,cards] of Object.entries(group)) {
   if (Object.hasOwn(plans,key)) throw Error('Overlapping plan '+key);
   plans[key]=cards;
 }
