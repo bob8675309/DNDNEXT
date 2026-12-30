@@ -128,4 +128,131 @@ begin
     raise notice 'PASS slot % browser payload, simulated admin gate, late rollback, replacement, consumption, replay',slot;
   end loop;
 end $$;
+-- Separate experiment after all original controls. Never install a public writer.
+-- Assume a server-bound self-craft intent and a validated success report.
+create temp table self_intent(
+  plan_id uuid primary key, actor uuid not null, crafter uuid not null,
+  base_id uuid not null, catalyst_id uuid not null check(catalyst_id <> base_id)
+);
+
+-- Clone only the June implementation in pg_temp. Require exact source anchors.
+do $derive$
+declare
+  src text := pg_get_functiondef('private.complete_enchanting_craft_plan_v1_impl(uuid,uuid)'::regprocedure);
+  routing text := $old$  select coalesce(kind, 'npc') into v_target_kind
+  from public.characters
+  where id = v_plan.target_character_id;
+  if found then
+    v_owner_type := case when v_target_kind = 'merchant' then 'merchant' else 'npc' end;
+    v_owner_id := v_plan.target_character_id::text;
+    v_target_user_id := null;
+  else
+    select user_id into v_target_user_id
+    from public.players
+    where id = v_plan.target_character_id;
+    if not found or v_target_user_id is null then
+      raise exception 'Craft target % was not found or has no user_id', v_plan.target_character_id;
+    end if;
+    v_owner_type := 'player';
+    v_owner_id := v_target_user_id::text;
+  end if;$old$;
+  replacement text := $new$
+  -- The original function has locked the plan and base. Require both
+  -- inventory references to match the bound intent before any consumption.
+  select i.crafter::text, i.actor into v_owner_id, v_target_user_id
+  from pg_temp.self_intent i
+  join public.inventory_items c on c.id=i.catalyst_id
+  where i.plan_id=v_plan.id and i.crafter=v_plan.target_character_id
+    and i.base_id=v_base.id and v_plan.status='submitted'
+    and v_base.owner_type='character' and v_base.owner_id=i.crafter::text and v_base.user_id=i.actor
+    and c.owner_type='character' and c.owner_id=i.crafter::text and c.user_id=i.actor
+    and jsonb_array_length(v_plan.selected_materials)=1
+    and v_plan.selected_materials#>>'{0,inventory_item_id}'=i.catalyst_id::text
+    and v_plan.selected_materials#>'{0,quantity_required}'='1'::jsonb
+    and v_snapshot#>>'{catalyst,inventory_item_id}'=i.catalyst_id::text
+  for update of i,c;
+  if not found then raise exception 'Self-craft ownership mismatch'; end if;
+  v_owner_type := 'character';
+$new$;
+begin
+  if cardinality(string_to_array(src,routing)) <> 2
+     or position('FUNCTION private.complete_enchanting_craft_plan_v1_impl(' in src)=0
+     or position('SECURITY DEFINER' in src)=0 then
+    raise exception 'Unexpected June completion source';
+  end if;
+  src := replace(src,'FUNCTION private.complete_enchanting_craft_plan_v1_impl(','FUNCTION pg_temp.self_complete(');
+  src := replace(src,'SECURITY DEFINER','SECURITY INVOKER');
+  execute replace(src,routing,replacement);
+end $derive$;
+
+create function pg_temp.reject_owner(pid uuid, aid uuid) returns void language plpgsql as $
+declare prior jsonb := pg_temp.state();
+begin
+  begin
+    perform pg_temp.self_complete(pid,aid);
+  exception when raise_exception then
+    if sqlerrm <> 'Self-craft ownership mismatch' then raise; end if;
+    assert prior=pg_temp.state();
+    return;
+  end;
+  raise exception 'Expected ownership denial';
+end $;
+
+do $
+declare
+  receipt jsonb;
+  p craft_plans;
+  uid uuid := gen_random_uuid();
+  sibling uuid := gen_random_uuid();
+  catalyst uuid;
+  item uuid;
+  aid uuid;
+  result jsonb;
+  output inventory_items;
+  slot text;
+begin
+  for receipt in select value from jsonb_array_elements(
+    convert_from(decode(current_setting('workshop.receipts'),'base64'),'UTF8')::jsonb) loop
+    truncate players, characters, inventory_items, craft_plans, crafting_attempts, self_intent;
+    p := jsonb_populate_record(null::craft_plans,receipt);
+    p.id := gen_random_uuid();
+    slot := p.result_item_payload#>>'{enchanting,slot}';
+    catalyst := (p.selected_materials#>>'{0,inventory_item_id}')::uuid;
+    insert into characters values(p.target_character_id,'npc'),(sibling,'npc');
+    insert into self_intent values(p.id,uid,p.target_character_id,p.target_inventory_item_id,catalyst);
+    insert into craft_plans select p.*;
+    insert into crafting_attempts(craft_plan_id,result_tier,roll_total,dc)
+      values(p.id,'success',17,15) returning id into aid;
+    insert into inventory_items(id,item_name,item_type,quantity,card_payload,owner_type,owner_id,user_id,is_equipped)
+      values(p.target_inventory_item_id,receipt->>'target_inventory_item_name',
+        receipt#>>'{result_item_payload,base_item,type}',1,receipt#>'{result_item_payload,base_item,payload}',
+        'character',p.target_character_id::text,uid,true),
+        (catalyst,'Arcane Catalyst','Catalyst',2,'{}','character',p.target_character_id::text,uid,false);
+    foreach item in array array[p.target_inventory_item_id,catalyst] loop
+      update inventory_items set owner_type='player',owner_id=uid::text where id=item;
+      perform pg_temp.reject_owner(p.id,aid);
+      update inventory_items set owner_type='character',owner_id=sibling::text where id=item;
+      perform pg_temp.reject_owner(p.id,aid);
+      update inventory_items set owner_id=p.target_character_id::text,user_id=gen_random_uuid() where id=item;
+      perform pg_temp.reject_owner(p.id,aid);
+      update inventory_items set user_id=uid where id=item;
+    end loop;
+    update craft_plans set target_character_id=sibling;
+    perform pg_temp.reject_owner(p.id,aid);
+    update craft_plans set target_character_id=p.target_character_id,
+      selected_materials=p.selected_materials || p.selected_materials;
+    perform pg_temp.reject_owner(p.id,aid);
+    update craft_plans set selected_materials=p.selected_materials;
+    result := pg_temp.self_complete(p.id,aid);
+    select * into strict output from inventory_items where id=(result->>'created_item_id')::uuid;
+    assert output.owner_type='character' and output.owner_id=p.target_character_id::text
+      and output.user_id=uid and output.quantity=1 and output.is_equipped;
+    assert result->>'owner_type'='character' and result->>'owner_id'=output.owner_id;
+    assert output.card_payload#>>'{enchanting,last_replaced_slot}'=slot;
+    assert not exists(select from inventory_items where id=p.target_inventory_item_id);
+    assert (select quantity from inventory_items where id=catalyst)=1;
+    assert (select count(*) from inventory_items)=2;
+    raise notice 'PASS character delivery slot % owner, account, sibling, duplicate material and target guards',slot;
+  end loop;
+end $;
 rollback;

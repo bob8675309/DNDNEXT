@@ -206,6 +206,7 @@ jobs:
           export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
           node scripts/integration/c33/test_signed_enchanting_eligibility.mjs | tee "$RUNNER_TEMP/c33-canonical/enchanting.out"
           for slot in A B C; do
+            grep -q "^PASS signed replacement $slot " "$RUNNER_TEMP/c33-canonical/enchanting.out"
             grep -q "^PASS signed Enchanting slot $slot " "$RUNNER_TEMP/c33-canonical/enchanting.out"
           done
       - name: Stop and verify disposable service cleanup
