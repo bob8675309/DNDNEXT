@@ -44,10 +44,18 @@ A sole sword-family requirement permits any weapon satisfying the other restrict
 | Path | Behavior | Reconciliation boundary |
 | --- | --- | --- |
 | Admin and MagicVariantBuilder | Three packs (38 core, 39 homebrew, one Grim Hollow). Highest enhancement, material or property rarity wins. | Reuse resolveEnchantingRecipeRarity for each selected option. Keep the existing preview and stored descriptions. |
-| utils/enchanting.js | Slot and smith-tier requirements, recipe rarity, family and damage checks. | Sword exception agreed. Compare unknown family handling, armor weights and catalyst rules before unifying eligibility. |
+| utils/enchanting.js | Slot and smith-tier requirements, recipe rarity, family and damage checks. | Base restrictions shared with Admin. Keep catalyst and tier checks separate. |
 | components/CraftingWorkspace.js | Smithing builds a product preview and records smithing_result including final damage. | Compare preview, crafted payload and equipped output with the same synthetic weapon. |
 | lib/variantEngine.js | Explicit rarity and sequential bumps including Artifact. | Order matters. This is not equivalent to highest rarity. |
 | utils/applyVariants.js | Numeric rarity deltas, additive attack, damage and AC fields. | Do not stack computed bonuses on top of preformatted preview values. |
 | utils/variantRules.js | References a root magicvariants.json absent from the reviewed main tree. | Trace callers before adoption. Admin reads public/items packs instead. |
 
 The browser fixture exercises the real builder and Admin callback in a disposable page. Staged data and serialized assignment payload checks do not prove persisted equipment effects, account authorization or tactical resolution. Keep existing inventory overrides untouched.
+
+## Enchanting integration boundary, 2026-12-29
+
+Only a sole sword family restriction is portable. Preserve other restrictions, including slashing for Vorpal. Unknown family and armor weight fail when required. Explicit damage codes take precedence over damage text. Item descriptions can mention resistances and cannot establish damage type.
+
+To reproduce the workshop gap on main 0fdc4e8d7241c2fdd14bd55362ee5806c5cb3930, pass each raw catalog variant through variantRecipe and then isCraftBaseCandidate in CraftingWorkspace. Use +3 Plate (Armor, payload type HA) with mobility, +3 Relic (Weapon) with sylvan_talon and +3 Mace (Weapon, payload damageType B and item_description “Resists slashing damage”) with sharpness. All three currently pass the workshop candidate filter. The shared model rejects all three with the original variant. This was a function-level probe only.
+
+Preserve blob e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba for original calculation tests, C33 shared scope and source recipe generation. Inventory all consumers before separating historical inputs from live UI. Keep source hashes intact. Test both candidate selectors and stale selection on recipe changes. Compare option-specific rarity, unavailable tiers, catalyst requirements and completion SQL independently before claiming end-to-end parity.

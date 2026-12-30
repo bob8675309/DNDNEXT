@@ -1124,3 +1124,11 @@ Owner approved #444 at ff11cc1a46f1cf62bf92d3859c0f1dd0415c8394. Merged at 8ebbe
 Local Node syntax passed. The harness captures the assignment payload and seeds an NPC fixture in isolated PostgreSQL. Character stats and mitigation are fixture inputs. This does not prove direct player inventory use, production gameplay, catalog proficiency or every random hit branch. No hosted SQL or map changes.
 
 Next action — verify exact-head signed run and hit or miss outcome. Verify the retargeted head and keep the creator roadmap open for crafting parity.
+
+## 2026-12-29 — Shared item property eligibility
+
+Owner approved #445 at 87ef9c4508992eb9d8c7da5e12458c8dcc2323e3. Merged at 0fdc4e8d7241c2fdd14bd55362ee5806c5cb3930 with identical tree after nine successes and five skips. Signed job 162990865253 passed twelve staged profiles, generated hit with HP loss and replay, and a separate miss. Main checks passed and Vercel reported READY.
+
+The builder and standalone Enchanting model share family, damage and armor weight checks. Local Node 24 passed the model suite and 78 variants with 72 option and rarity pairs. Extracted original workshop functions still offered Mobility on heavy armor, Sylvan Talon on a weapon of unknown family and Sharpness on a bludgeoning mace. The original variantRecipe drops requires. No claim of workshop enforcement or server validation.
+
+Next action — verify branch CI and preserve the C33 reference before wiring live recipe selection. See CREATOR_ROADMAP.md. No hosted SQL, map or crafting completion changes.
