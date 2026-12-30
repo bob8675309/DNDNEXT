@@ -1,3 +1,11 @@
+## 2026-12-30 — Conditions and recovery preview
+
+Owner approved #456 at c4f2a5ac633860b1bb077135aa14ffca03f3841b. Merged with identical tree at 12bebcc89d31a7a8ac156b0bf42fe49aadaec5af after six checks passed and three skipped. Three main checks and Vercel succeeded. Retargeted #457 to main with the same eleven file hashes. Ready for review at a999aeca31b002284faf3204cb154a144d99d8b5, twelve checks passed and nine skipped including repeated runs. This branch depends on #457. Keep both merges separately approval-gated and recheck live refs before retargeting.
+
+[Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 99 additional plans. Now 400 of 1,037 keys (239 slugs, 169 XPHB), 1,496 cards, 63 recovery previews and 637 keys without plans. Approved read-only catalog fields only. Offline tests passed. No private catalog or runtime changes.
+
+Next action — cover staged saves, cumulative outcomes, immunity windows and cures. Keep ambiguous source details unresolved pending review. Preserve independent testing for both creators.
+
 ## 2026-12-30 — Area timing and environmental effects
 
 Based on open #456 at c4f2a5ac633860b1bb077135aa14ffca03f3841b with six checks passed and three skipped. Main observed at 69f0a67ce341e62da6afee31c1848a6d1f4f8534. This follow-up depends on #456. Confirm both live refs and separate approvals before merging. Integrate #456 first, then target main and validate the remaining diff.

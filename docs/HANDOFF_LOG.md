@@ -1232,3 +1232,11 @@ Based on open #456 at c4f2a5ac633860b1bb077135aa14ffca03f3841b with six checks p
 [Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 81 additional plans, 301 of 1,037 source keys (188 slugs, 121 XPHB), 1,126 cards, 72 records with timing previews, 736 keys without plans. Verified using approved read-only spells_catalog fields. Offline Node tests and Chromium passed. No private catalog committed or gameplay changes.
 
 Next action — review ongoing conditions, repeated saves, granted escape actions and source-specific cleanup. Carry timing examples into editor tests. Preserve the distinction between timing review and combat resolution.
+
+## 2026-12-30 — Conditions and recovery preview
+
+Owner approved #456 at c4f2a5ac633860b1bb077135aa14ffca03f3841b. Merged with identical tree at 12bebcc89d31a7a8ac156b0bf42fe49aadaec5af after six checks passed and three skipped. Three main checks and Vercel succeeded. Retargeted #457 to main with the same eleven file hashes. Ready for review at a999aeca31b002284faf3204cb154a144d99d8b5, twelve checks passed and nine skipped including repeated runs. This branch depends on #457. Keep both merges separately approval-gated and recheck live refs before retargeting.
+
+[Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 99 additional plans. Now 400 of 1,037 keys (239 slugs, 169 XPHB), 1,496 cards, 63 recovery previews and 637 keys without plans. Approved read-only catalog fields only. Offline tests passed. No private catalog or runtime changes.
+
+Next action — cover staged saves, cumulative outcomes, immunity windows and cures. Keep ambiguous source details unresolved pending review. Preserve independent testing for both creators.
