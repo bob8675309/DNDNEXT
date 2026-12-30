@@ -209,7 +209,7 @@ jobs:
             rm -r "$project"
           fi
           test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_story.jsx"
-          test ! -e pages/__c33_canonical_story.jsx
+          test ! -e "$GITHUB_WORKSPACE/.c33-recipes/pages/__c33_canonical_story.jsx"
           echo 'No temporary route, project containers, or volumes remain.' >> "$GITHUB_STEP_SUMMARY"
           echo '::notice title=C3.3 teardown::No temporary route, project containers, or volumes remain.'
 
