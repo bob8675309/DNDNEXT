@@ -1092,4 +1092,6 @@ Creator audit — pages/admin/spells.js reads spells_catalog and invokes import 
 
 First regression — Node 24 on main staged axe 1d12 instead of chakram 1d6 using the actual builder and admin callbacks. Pass the current modal base directly, reject a stale catalog object, reset selection on reopen and resolve eligible items before preview. Local Node tests passed after the change including serialization, matching and mismatched choices, duplicate names and numeric ID zero. Require CI browser and default build results before approval. No database writes. Signed assignment, reload, equipment and combat still need separate tests.
 
-Next — inspect exact-head evidence. Follow CREATOR_ROADMAP.md for catalog and material compatibility, then shared effects. Preserve original tradeskill code and existing overrides.
+Source 167d69e327bec01aee2492ca241f99d61e6d63eb passed Node and Chromium job 162915260699 and default build 162915260374. Continuity job 162915260162 required an explicit next action. Recheck final head after this receipt correction.
+
+Next action — inspect exact-head evidence. Follow CREATOR_ROADMAP.md for catalog and material compatibility, then shared effects. Preserve original tradeskill code and existing overrides.
