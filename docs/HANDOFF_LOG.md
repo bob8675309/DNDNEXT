@@ -1132,3 +1132,13 @@ Owner approved #445 at 87ef9c4508992eb9d8c7da5e12458c8dcc2323e3. Merged at 0fdc4
 The builder and standalone Enchanting model share family, damage and armor weight checks. Local Node 24 passed the model suite and 78 variants with 72 option and rarity pairs. Extracted original workshop functions still offered Mobility on heavy armor, Sylvan Talon on a weapon of unknown family and Sharpness on a bludgeoning mace. The original variantRecipe drops requires. No claim of workshop enforcement or server validation.
 
 Next action — verify branch CI and preserve the C33 reference before wiring live recipe selection. See CREATOR_ROADMAP.md. No hosted SQL, map or crafting completion changes.
+
+## 2026-12-30 — Workshop base eligibility
+
+Only #446 was open in the approved 446–450 range. Merged 74a79c97fe3f84e998c2a8ea3adfa52eb7e4341f at 6bd2cd51b201c7e92713541f5d4c24e7a0804041 with identical tree, thirteen checks passed and five skipped. Main checks passed and Vercel reported READY.
+
+Both workshop selectors now filter projected catalog recipes through the shared base rules. Database duplicates retain catalog restrictions alongside database requirements. Unavailable candidates resolve to null and the selection displays empty. Preserve original C33 input e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba in scripts/integration/c33/original/CraftingWorkspace.js.txt with unchanged source identities and hash checks. Both recovery workflows use isolated worktrees. Initial job 163351948567 at d9ee51e580983f65e1d84233a5e2886eb80553a3 rejected a modified recipe census reader. Restore all historical readers unchanged and preserve both catalog and reader hashes. Add conflicting category regressions for database duplicates. Verify cleanup by absolute path after the teardown changes directories.
+
+Node 24 passed the new workshop function test and 30 original calculations, 12 authority characterizations and 26 alchemy collision checks. No mounted browser or server enforcement claim. No changes to SQL, maps, tiers, catalysts or production data.
+
+Next action — verify exact branch checks and review the diff before merge approval. Exercise mounted recipe switching and compare option-dependent rarity, catalysts and completion rules.

@@ -18,6 +18,7 @@ on:
       - 'utils/c33InteractionScope.mjs'
       - 'utils/craftingProfessions.js'
       - 'components/CraftingWorkspace.js'
+      - 'scripts/integration/c33/original/CraftingWorkspace.js.txt'
       - 'components/character/C33CraftRecipientBoundary.js'
       - 'utils/c33CraftRecipientScope.mjs'
       - 'scripts/integration/c34/candidates/c33_craft_recipient_scope_pg17.sql'
@@ -57,6 +58,7 @@ jobs:
           baseline=8e10a92d4969a2352421e02d1f2b29eca6bb26d8
           git fetch --no-tags --depth=1 origin "$baseline"
           git worktree add --detach .c33-control HEAD
+          cp scripts/integration/c33/original/CraftingWorkspace.js.txt .c33-control/components/CraftingWorkspace.js
           test "$(git hash-object components/MerchantPanel.js)" = 448f8e06172b889201239ae84c84983098b449f4
           git -C .c33-control restore --source="$baseline" --worktree -- components/MerchantPanel.js
           test "$(git hash-object .c33-control/components/MerchantPanel.js)" = 22e4d0810603bc0322904573cb5fe0c14bad1f88

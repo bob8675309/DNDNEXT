@@ -1,5 +1,6 @@
 // components/CraftingWorkspace.js
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { variantBaseRequirements } from "../utils/enchanting.js";
 import { useRouter } from "next/router";
 import { supabase } from "../utils/supabaseClient";
 
@@ -771,6 +772,18 @@ function smithingSectionsForRecipe(recipe = {}) {
   return [];
 }
 
+function retainCatalogRequirements(existing, recipe) {
+  if (existing?.discipline !== "Enchanting" || !existing.requires) return recipe;
+  const categories = normalizedEnchantingAppliesTo(recipe);
+  const fallback = !categories.length || (categories.length === 1 && categories[0] === "custom");
+  return {
+    ...recipe,
+    catalogRequires: existing.requires,
+    catalogAppliesTo: existing.applies_to,
+    ...(fallback && { applies_to: existing.applies_to }),
+  };
+}
+
 function variantRecipe(raw) {
   const key = String(raw?.key || raw?.name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
   const originalName = String(raw?.name || "").trim();
@@ -787,6 +800,7 @@ function variantRecipe(raw) {
     category: appliesTo.join(" / "),
     family: appliesTo.includes("weapon") ? "Weapon" : appliesTo.map(titleCase).join(" / "),
     applies_to: appliesTo,
+    requires: raw.requires,
     rarity: rarity(raw.rarity || (raw.rarityByValue ? "Varies" : "")) || "Varies",
     known: false,
     source: raw.source || "Variant Catalog",
@@ -3068,6 +3082,7 @@ function dbRecipe(row, knownIds) {
     id: `db:${row.id || name}`,
     name,
     discipline: disciplineValue,
+    ...(disciplineValue === "Enchanting" && { requires: row.requires || row.metadata?.requires }),
     kind: row.recipe_type || row.kind || "recipe",
     category: isAlchemy ? section : row.category || row.applies_to || row.item_type || "custom",
     family: row.family || row.category || row.item_type || (isAlchemy ? section.replace(/s$/, "") : "Custom"),
@@ -3460,6 +3475,9 @@ function isCraftBaseCandidate(item, recipe) {
     const itemKind = physicalItemKind(item);
     const appliesTo = normalizedEnchantingAppliesTo(recipe);
     if (appliesTo.length && itemKind && !appliesTo.includes(itemKind)) return false;
+    if (recipe.catalogAppliesTo?.length && !recipe.catalogAppliesTo.includes(itemKind)) return false;
+    if (recipe.catalogRequires && !variantBaseRequirements(item, { requires: recipe.catalogRequires }).ok) return false;
+    if (recipe.requires && !variantBaseRequirements(item, recipe).ok) return false;
     const itemTier = physicalEnhancementTier(item);
     const slotProfile = enchantingSlotProfileForRecipe(recipe);
     return itemTier >= slotProfile.minTier && itemTier <= 3;
@@ -5206,7 +5224,7 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
         <div className="craft-base-pattern-card"><div><span>Selected pattern</span><strong>{recipe.name}</strong></div><span className="craft-chip craft-chip-gold">Creates new item</span></div>
       ) : (
         <>
-          <select className="form-select craft-input" value={baseItemId} onChange={(event) => { setBaseItemId(event.target.value); setOpenSlotKey(""); }}>
+          <select className="form-select craft-input" value={baseItem ? baseItemId : ""} onChange={(event) => { setBaseItemId(event.target.value); setOpenSlotKey(""); }}>
             <option value="">Choose an owned, compatible item</option>
             {baseCandidates.map((item) => <option key={item.id} value={item.id}>{item.name} {item.rarity ? `(${item.rarity})` : ""}</option>)}
           </select>
@@ -6087,7 +6105,7 @@ function CraftBenchTab({ recipes, materials, inventoryItems, characters, recipeR
             </select>
 
             <label className="small text-muted mb-1">Base Item / Target Item</label>
-            <select className="form-select craft-input mb-2" value={baseItemId} onChange={(event) => setBaseItemId(event.target.value)} disabled={createsNewItem}>
+            <select className="form-select craft-input mb-2" value={baseItem ? baseItemId : ""} onChange={(event) => setBaseItemId(event.target.value)} disabled={createsNewItem}>
               <option value="">{createsNewItem ? (activeRecipe?.discipline === "Alchemy" ? "Alchemy creates a new potion batch" : "Forge creates a new item") : "No base item selected"}</option>
               {!createsNewItem && baseCandidates.map((item) => (
                 <option key={item.id} value={item.id}>{item.name} {item.rarity ? `(${item.rarity})` : ""}</option>
@@ -8192,7 +8210,10 @@ export default function CraftingWorkspace({ mode = "page", disciplineLock = null
           const existing = dedupedRecipeMap.get(key);
           const recipeIsDb = String(recipe.id || "").startsWith("db:");
           const existingIsDb = String(existing?.id || "").startsWith("db:");
-          if (!existing || (recipeIsDb && !existingIsDb)) dedupedRecipeMap.set(key, recipe);
+          if (!existing || (recipeIsDb && !existingIsDb)) {
+            // Database presentation wins without dropping catalog restrictions.
+            dedupedRecipeMap.set(key, retainCatalogRequirements(existing, recipe));
+          }
         });
         const allRecipes = Array.from(dedupedRecipeMap.values()).map((recipe) => {
           const keys = [recipe.id, recipe.name, recipe.key, recipe.originalName].filter(Boolean).map((v) => String(v).toLowerCase());
