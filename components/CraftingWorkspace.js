@@ -4930,6 +4930,14 @@ function PhysicalMaterialEffectCard({ material, materialEffects = [], quantityLa
     </div>
   );
 }
+function useClearInvalidEnchantingBase(recipe, inventoryItems, baseItemId, setBaseItemId) {
+  useEffect(() => {
+    if (recipe?.discipline !== "Enchanting" || !baseItemId) return;
+    const row = inventoryItems.find(item => String(item.id) === String(baseItemId));
+    if (!row || !isCraftBaseCandidate(normalizeBenchInventoryItem(row), recipe)) setBaseItemId("");
+  }, [recipe, inventoryItems, baseItemId, setBaseItemId]);
+}
+
 function RecipePreview({ recipe, materials = [], inventoryItems = [], characters = [], recipeRules = [], materialEffects = [], resourceCatalog = [], isAdminTestResources = false, craftMode = false, onExitCraft }) {
   const [openSlotKey, setOpenSlotKey] = useState("");
   const [hideUnavailable, setHideUnavailable] = useState(false);
@@ -4967,6 +4975,7 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
     setOpenSlotKey("");
   }, [baseItemId, recipe?.id, inventoryItems]);
 
+  useClearInvalidEnchantingBase(recipe, inventoryItems, baseItemId, setBaseItemId);
   if (!recipe) {
     return <div className="craft-preview-card craft-preview-empty">Select a recipe to preview.</div>;
   }
@@ -4999,12 +5008,17 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
   const selectedMaterialCount = selectedMaterialList.filter((material) => material.name).length;
   const destructiveSelectedMaterials = destructiveMaterialsFromSelection(selectedMaterials, plan);
 
+  const missingEnchantingBase = recipe.discipline === "Enchanting" && !baseItem;
   async function submitPreviewCraftPlan() {
     setPlanMessage("");
     setPlanError("");
 
     if (!recipe) {
       setPlanError("Choose a recipe before submitting a craft attempt.");
+      return;
+    }
+    if (missingEnchantingBase) {
+      setPlanError("Choose a compatible item before submitting an enchantment.");
       return;
     }
     const requestedRollTotal = Number(craftRollTotal);
@@ -5383,7 +5397,8 @@ function RecipePreview({ recipe, materials = [], inventoryItems = [], characters
       </div>
       {planMessage ? <div className="craft-plan-alert success">{planMessage}</div> : null}
       {planError ? <div className="craft-plan-alert danger">{planError}</div> : null}
-      <button type="button" className="btn btn-primary mt-2 craft-primary-action" onClick={submitPreviewCraftPlan} disabled={savingPlan || !craftRollTotal || !targetCharacterId}>
+      {missingEnchantingBase && <div className="craft-form-help">Choose a compatible item to submit this enchantment.</div>}
+      <button type="button" className="btn btn-primary mt-2 craft-primary-action" onClick={submitPreviewCraftPlan} disabled={missingEnchantingBase || savingPlan || !craftRollTotal || !targetCharacterId}>
         {savingPlan ? "Submitting..." : "Submit Craft Attempt"}
       </button>
     </div>
@@ -5967,6 +5982,7 @@ function CraftBenchTab({ recipes, materials, inventoryItems, characters, recipeR
   const visibleRecipes = craftableRecipes.length ? craftableRecipes : recipes;
   const selectedIsVisible = visibleRecipes.some((recipe) => recipe.id === selectedRecipe?.id);
   const activeRecipe = selectedIsVisible ? selectedRecipe : visibleRecipes[0] || null;
+  useClearInvalidEnchantingBase(activeRecipe, inventoryItems, baseItemId, setBaseItemId);
   const plan = buildCraftBenchPlan(activeRecipe, materials);
   const targetCharacter = characters.find((character) => String(character.id) === String(targetCharacterId)) || null;
   const normalizedInventory = useMemo(() => inventoryItems.map(normalizeBenchInventoryItem), [inventoryItems]);
