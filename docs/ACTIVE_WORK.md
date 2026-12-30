@@ -1,3 +1,11 @@
+## 2026-12-30 — Signed Enchanting eligibility research
+
+Owner approved #450 at 90c08a9d7073289ecf4d98fff22c99e3d53cd14f. Merged at 2b676b8f37b00bbd1d8986dd3587036ffb550a30 with identical tree after nine successes and five skips. Job 163403297111 verified all three offline replacement and rollback cases. Three main checks passed and Vercel reported READY.
+
+Extend the disposable C33 signed recipe workflow with a read-only self-craft eligibility query for Moon-Touched, Zephyr and Sharpness. Reuse current requester, revision, character and inventory checks. Test item and catalyst rules, overlap, transfers, revoked permissions and unchanged inventory. Node syntax passed locally. This does not change production SQL or authorize any submission, reservation, consumption or completion.
+
+Next action — verify signed-recipes and cleanup on the exact head. Keep account-owned player inventory and character-scoped inventory distinct. Document the transfer boundary before connecting a writer.
+
 ## 2026-12-30 — Browser plans through offline Enchanting completion
 
 Owner approved #449 at 2b9fe6cf8c04c39b077f0281004d4a616bded829. Merged with identical tree at f7bbaf16f18886604b98e49075c69f3701c20bc8 after 14 successes and five skips. Three main checks passed and Vercel reported READY.

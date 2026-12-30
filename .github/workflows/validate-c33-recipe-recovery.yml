@@ -6,6 +6,9 @@ on:
       - '.github/workflows/validate-c33-recipe-recovery.yml'
       - 'scripts/integration/c33/c33_craft_attempt_pg17.sql'
       - 'scripts/integration/c33/c33_craft_intent_pg17.sql'
+      - 'public/items/magicvariants.json'
+      - 'scripts/integration/c33/enchanting_eligibility_pg17.sql'
+      - 'scripts/integration/c33/test_signed_enchanting_eligibility.mjs'
       - 'scripts/integration/c33/c33_craft_material_availability_pg17.sql'
       - 'scripts/integration/c33/c33_generated_source_archive_pg17.sql'
       - 'scripts/integration/c33/c33_pc_recipe_knowledge_pg17.sql'
@@ -195,6 +198,16 @@ jobs:
             test "$(grep -c "^PASS C33TX-$case_id:" "$RUNNER_TEMP/c33-canonical/craft-material.out")" -eq 1
           done
           echo '::notice title=C33 physical reference research::16 signed/local witnesses; no eligibility, stock reservation, consumption or writer.'
+      - name: Signed Enchanting input eligibility with synthetic character inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/c33-canonical/auth.env"
+          export DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/c33/test_signed_enchanting_eligibility.mjs | tee "$RUNNER_TEMP/c33-canonical/enchanting.out"
+          for slot in A B C; do
+            grep -q "^PASS signed Enchanting slot $slot " "$RUNNER_TEMP/c33-canonical/enchanting.out"
+          done
       - name: Stop and verify disposable service cleanup
         if: always()
         shell: bash
