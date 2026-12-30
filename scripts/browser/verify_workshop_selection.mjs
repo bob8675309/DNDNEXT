@@ -131,7 +131,7 @@ export default function WorkshopProbe() {
       await preview.locator("select").filter({hasText:"Test Hero"}).selectOption(attempt.target_character_id);
       await preview.locator('input[placeholder="d20 + modifiers"]').fill("17");
       await preview.locator(".craft-family-slot-button").first().click();
-      await preview.locator(".craft-family-ingredient-option").filter({hasText:"Arcane Catalyst"}).click();
+      await preview.locator(".craft-family-ingredient-option.rarity-rare").filter({hasText:"Arcane Catalyst"}).click();
       const count = await page.evaluate(() => window.receipts.length);
       await submit.click();
       await page.waitForFunction(n => window.receipts.length === n + 1, count);

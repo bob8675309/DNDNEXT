@@ -2,7 +2,7 @@
 
 Owner approved #449 at 2b9fe6cf8c04c39b077f0281004d4a616bded829. Merged with identical tree at f7bbaf16f18886604b98e49075c69f3701c20bc8 after 14 successes and five skips. Three main checks passed and Vercel reported READY.
 
-Extend the browser fixture to carry synthetic A/B/C submissions into PostgreSQL 17 with networking disabled. Install the original June completion SQL verbatim over minimal table contracts with simulated auth. Check admin denial, failed attempts, missing snapshots, late material rollback, stack quantities, slot preservation, player output, completion receipt and replay rejection. Local Node fixture preparation and bash syntax passed. No hosted access or runtime changes.
+Extend the browser fixture to carry synthetic A/B/C submissions into PostgreSQL 17 with networking disabled. Install the original June completion SQL verbatim over minimal table contracts with simulated auth. Check admin denial, failed attempts, missing snapshots, late material rollback, stack quantities, slot preservation, player output, completion receipt and replay rejection. Local Node fixture preparation and bash syntax passed. Initial job 163402547481 on 5b61d9b17d085064a0f1640009809e109e27c4b8 found two matching Slot A catalyst cards. Select the Rare card explicitly and retain strict matching. No hosted access or runtime changes.
 
 Next action — verify GitHub Actions for the exact branch. Review remaining server-side authority and input validation separately. The fixture does not prove signed identity, RLS, production constraints, concurrent edits or live deployment of the function.
 
