@@ -496,6 +496,16 @@ export default function AdminPanel() {
               obj.category === "ammunition" ? "Ammunition" :
               null;
             const finalType = categoryType || cls.uiType || base.item_type || base.type || "Item";
+            // Equipment readers use the catalog code, while assignment uses item_type.
+            const rawType = [base.type, base.item_type, cls.rawType].find(value =>
+              typeof value === "string" && (obj.category === "shield"
+                ? /^S(?:\||$)/.test(value)
+                : obj.category === "armor" && /^(?:LA|MA|HA)(?:\||$)/.test(value))
+            );
+            // Sheet attacks and encounter weapon profiles read bonusWeapon.
+            // Preserve the builder's bonus for preview and never add it to dmg1.
+            const weaponBonus = ["melee", "ranged", "thrown"].includes(obj.category) &&
+              [1, 2, 3].includes(obj.bonus) ? { bonusWeapon: obj.bonus } : {};
             const baseCost = base.item_cost ?? base.cost ?? base.value ?? null;
             const baseWeight = base.item_weight ?? base.weight ?? null;
             const baseSource = base.source || base.item_source || "";
@@ -503,9 +513,10 @@ export default function AdminPanel() {
             const withId = {
               id: `VAR-${Date.now()}`,
               ...obj, // includes damageText/rangeText/propertiesText/ac, entries[], flavor
+              ...weaponBonus,
               name: obj.name,
               item_name: obj.name,
-              type: finalType,
+              type: rawType || finalType,
               item_type: finalType,
               item_rarity: obj.rarity,
               item_cost: baseCost,
@@ -529,10 +540,11 @@ export default function AdminPanel() {
               card_payload: {
                 ...(base.card_payload || {}),
                 ...obj,
+                ...weaponBonus,
                 image_url: image,
                 name: obj.name,
                 item_name: obj.name,
-                type: finalType,
+                type: rawType || finalType,
                 item_type: finalType,
                 rarity: obj.rarity,
                 item_rarity: obj.rarity,

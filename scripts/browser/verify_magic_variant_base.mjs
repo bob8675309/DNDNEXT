@@ -78,6 +78,9 @@ export default function Probe(){
     const second=JSON.parse(await page.locator("output").textContent());
     assert.deepEqual([second.variantAKey,second.variantAOption,second.variantBKey,second.material,second.bonus,second.rarity],
       ["enspell_weapon","0","vicious","silvered",1,"Rare"]);
+    assert.equal(second.bonusWeapon,1);
+    assert.equal(second.card_payload.bonusWeapon,1);
+    assert.equal(second.dmg1,"1d12");
     assert.ok(second.flavor.length>10);
     assert.match(second.entries.join(" "),/DC 13/);
     assert.match(second.entries.join(" "),/attack bonus \+5/);

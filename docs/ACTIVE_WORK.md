@@ -1,3 +1,13 @@
+## 2026-12-29 — Variant equipment projection and signed persistence
+
+Owner approved PR #443 at 306a40ec298f844186bdc6ac9b18cc9b00fbc8e5. Merged at 27cf9a83c8d173852235f3a74991ace5de9456f5 with identical tree after 13 successes and seven skips. PR #444 retargeted to main. Prior head 9ca267594590c9e8eab8d667c7c3626a4448b28c passed 18 checks, including signed job 162970696654 with VARIANT and restoration markers. Verify the retargeted head separately. Local Node 24 reproduced a missing shield in deriveEquippedItemEffects because the Admin callback overwrote type S with the label Shield. Preserve S, LA, MA and HA source codes including suffixes for matching categories while retaining readable item_type. Existing rows and server policies are unchanged.
+
+Additional regression on ccb625c7de63f4ee9e3168910b8a4b6d1e73e68a — a +1 melee attack with a +2 ability modifier produced +2 instead of +3. Admin now projects positive weapon enhancements into bonusWeapon on staged and nested payloads. Base dice stay unchanged. Local character sheet attack and damage checks passed for melee, ranged and both thrown modes with bonuses 0–3. The repository encounter_weapon_profile_internal_v1 reads this field. Tactical SQL was inspected only. Forge character equipment uses a separate character-scoped command and revision guard. Do not substitute account inventory for character authorization evidence.
+
+Local synthetic assignment serialization passed for a +1 shield and all three armor weights. Extend the disposable P20A restrictive INSERT window to verify owner reload, unauthorized assignment and equipment denial, weapon_2 equip, stale rejection, AC projection, unequip and cleanup. The test uses a player account inventory, not Forge character equipment or tactical resolution. No hosted SQL or manual deployment.
+
+Next action — inspect the signed VARIANT marker and restoration checks, then recheck against main and obtain separate approval. Review AC and equipment parity for existing inventory overrides before expanding scope.
+
 ## 2026-12-29 — Variant catalog and option compatibility
 
 PR #442 at 99c3395b5068a4712820f89c4fa7030e84fab290 merged at 046440368bf378654e660efd3417cdd299964ddc with identical tree. Eleven checks passed and five skipped before merge. All three observed main checks passed. No hosted item assignment inferred.
