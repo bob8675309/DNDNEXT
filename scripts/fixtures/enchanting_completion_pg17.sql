@@ -185,7 +185,7 @@ begin
   execute replace(src,routing,replacement);
 end $derive$;
 
-create function pg_temp.reject_owner(pid uuid, aid uuid) returns void language plpgsql as $
+create function pg_temp.reject_owner(pid uuid, aid uuid) returns void language plpgsql as $$
 declare prior jsonb := pg_temp.state();
 begin
   begin
@@ -196,9 +196,9 @@ begin
     return;
   end;
   raise exception 'Expected ownership denial';
-end $;
+end $$;
 
-do $
+do $$
 declare
   receipt jsonb;
   p craft_plans;
@@ -254,5 +254,5 @@ begin
     assert (select count(*) from inventory_items)=2;
     raise notice 'PASS character delivery slot % owner, account, sibling, duplicate material and target guards',slot;
   end loop;
-end $;
+end $$;
 rollback;
