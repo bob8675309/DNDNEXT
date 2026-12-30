@@ -1,3 +1,5 @@
+import { baseAllowsVariant, requiresPlus3, selectionIssue } from "../utils/magicVariantCatalog.mjs";
+import { resolveEnchantingRecipeRarity } from "../utils/enchanting.js";
 import { useEffect, useMemo, useState } from "react";
 
 /**
@@ -15,7 +17,7 @@ const TABS = ["melee", "ranged", "thrown", "armor", "shield", "ammunition"];
 const RARITY_ORDER = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary"];
 
 const title = (s) =>
-  String(s || "").replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+  String(s ?? "").replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 const normRarity = (r) => {
   const x = String(r || "").toLowerCase();
@@ -185,7 +187,7 @@ const ENHANCEMENT = {
     ammunition: "You have a +{N} bonus to attack and damage rolls made with this ammunition; once it hits, it's no longer magical."
   }
 };
-const requiresPlus3 = (v) => /\bvorpal\b/i.test(v && (v.key || v.name) || "");
+
 
 /* variant option label helpers */
 function optionMetaForVariant(v) {
@@ -205,44 +207,39 @@ function optionMetaForVariant(v) {
 }
 
 /* load / normalize variants */
-function useMagicVariants(open) {
-  const [list, setList] = useState([]);
-  useEffect(() => {
-    if (!open) return;
-    try {
-      const raw = (typeof window !== "undefined" && window.__MAGIC_VARIANTS__) || [];
-      const out = [];
-      for (const v of raw) {
-        const name = String(v && v.name || "").trim();
-        if (!name) continue;
-        const key = String(v && (v.key || name)).toLowerCase().replace(/[^a-z0-9]+/g, "_");
-        const appliesTo = Array.isArray(v && v.appliesTo) && v.appliesTo.length
-          ? v.appliesTo
-          : ["weapon", "armor", "shield", "ammunition"];
-        out.push({
-          key,
-          name,
-          appliesTo,
-          rarity: normRarity(v && v.rarity),
-          rarityByValue: v && v.rarityByValue || null,
-          textByKind: v && v.textByKind || {},
-          entries: v && v.entries || null,
-          options: Array.isArray(v && v.options) ? v.options : null,
-          requires: v && v.requires || null,
-          attunement: !!(v && v.attunement),
-          cursed: !!(v && v.cursed),
-          dcByValue: v && v.dcByValue || null,
-          attackByValue: v && v.attackBonusByValue || null,
-          schools: v && v.schools || null
-        });
-      }
-      setList(out);
-    } catch (e) {
-      console.error("parse magic variants failed", e);
-      setList([]);
+function useMagicVariants(open, catalog) {
+  return useMemo(() => {
+    if (!open) return [];
+    const raw = catalog === undefined && typeof window !== "undefined"
+      ? window.__MAGIC_VARIANTS__ : catalog;
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (const v of raw) {
+      const name = String(v && v.name || "").trim();
+      if (!name) continue;
+      const key = String(v && (v.key || name)).toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      const appliesTo = Array.isArray(v && v.appliesTo) && v.appliesTo.length
+        ? v.appliesTo
+        : ["weapon", "armor", "shield", "ammunition"];
+      out.push({
+        key,
+        name,
+        appliesTo,
+        rarity: normRarity(v && v.rarity),
+        rarityByValue: v && v.rarityByValue || null,
+        textByKind: v && v.textByKind || {},
+        entries: v && v.entries || null,
+        options: Array.isArray(v && v.options) ? v.options : null,
+        requires: v && v.requires || null,
+        attunement: !!(v && v.attunement),
+        cursed: !!(v && v.cursed),
+        dcByValue: v && v.dcByValue || null,
+        attackByValue: v && v.attackBonusByValue || null,
+        schools: v && v.schools || null
+      });
     }
-  }, [open]);
-  return list;
+    return out;
+  }, [open, catalog]);
 }
 
 function canonicalKindFromTab(tab) {
@@ -275,11 +272,7 @@ function textForVariant(v, cat, opt) {
 }
 function rarityForVariant(v, opt) {
   if (!v) return "";
-  if (v.rarityByValue && opt != null) {
-    const r = v.rarityByValue[String(opt)] || v.rarityByValue[Number(opt)];
-    return normRarity(r);
-  }
-  return normRarity(v.rarity);
+  return normRarity(resolveEnchantingRecipeRarity(v, opt));
 }
 
 /* ----------------------------- flavor helpers ----------------------------- */
@@ -342,9 +335,11 @@ export default function MagicVariantBuilder({
   onClose,
   baseItem,
   allItems = [],
+  variantCatalog,
+  missingPacks = [],
   onBuild
 }) {
-  const variants = useMagicVariants(open);
+  const variants = useMagicVariants(open, variantCatalog);
 
   const defaultTab = useMemo(() => {
     const t = baseItem && baseItem.__cls && (baseItem.__cls.uiType || baseItem.__cls.rawType) || "";
@@ -418,7 +413,7 @@ export default function MagicVariantBuilder({
   const variantChoices = useMemo(() => {
     const kind = canonicalKindFromTab(tab);
     const list = variants.filter(
-      (v) => v.appliesTo.indexOf(kind) !== -1 && v.key !== "enhancement" && !MATERIAL_KEYS.has(v.key)
+      (v) => v.appliesTo.indexOf(kind) !== -1 && v.key !== "enhancement" && !MATERIAL_KEYS.has(v.key) && baseAllowsVariant(base, v)
     );
     const seen = new Set();
     const out = [];
@@ -429,12 +424,21 @@ export default function MagicVariantBuilder({
       out.push(v);
     }
     return out.sort((a, b) => a.name.localeCompare(b.name));
-  }, [variants, tab]);
+  }, [variants, tab, base]);
 
   const selA = useMemo(() => variantChoices.find((v) => v.key === selAKey) || null, [variantChoices, selAKey]);
   const selB = useMemo(() => variantChoices.find((v) => v.key === selBKey) || null, [variantChoices, selBKey]);
   useEffect(() => { setSelAOpt(""); }, [selAKey]);
   useEffect(() => { setSelBOpt(""); }, [selBKey]);
+
+  // A base switch may invalidate a selected property. Drop incompatible
+  // selections instead of silently reviving them on the next switch.
+  useEffect(() => {
+    if (selAKey && !selA) setSelAKey("");
+    if (selBKey && !selB) setSelBKey("");
+  }, [selAKey, selBKey, selA, selB]);
+  const issue = selectionIssue(selA, selAKey, selAOpt, bonus) ||
+    selectionIssue(selB, selBKey, selBOpt, bonus);
 
   function namePartsFor(v, opt) {
     if (!v) return { prefix: "", ofPart: "" };
@@ -593,7 +597,7 @@ export default function MagicVariantBuilder({
 
   /* Build object returned to Admin */
   function handleBuild() {
-    if (!base) return;
+    if (!base || issue) return;
     const obj = {
       name: composedName,
       rarity: preview.rarity,
@@ -680,7 +684,7 @@ export default function MagicVariantBuilder({
               {/* Material */}
               <div className="col-12 col-lg-6">
                 <label className="form-label fw-semibold">Material (optional)</label>
-                <select className="form-select" value={materialKey} onChange={(e) => setMaterialKey(e.target.value)}>
+                <select className="form-select" aria-label="Material" value={materialKey} onChange={(e) => setMaterialKey(e.target.value)}>
                   <option value="">— none —</option>
                   {materialChoices.map((m) => (
                     <option key={m.key} value={m.key}>{m.name}</option>
@@ -694,7 +698,7 @@ export default function MagicVariantBuilder({
                 <label className="form-label fw-semibold">Bonus (optional)</label>
                 <div className="d-flex gap-2">
                   <input className="form-control" value="+N" readOnly style={{ maxWidth: 120 }} />
-                  <select className="form-select" value={String(bonus)} onChange={(e) => setBonus(Number(e.target.value))}>
+                  <select className="form-select" aria-label="Bonus" value={String(bonus)} onChange={(e) => setBonus(Number(e.target.value))}>
                     {ENHANCEMENT.values.map((v) => (
                       <option key={v} value={v}>{v === 0 ? "—" : v}</option>
                     ))}
@@ -710,7 +714,7 @@ export default function MagicVariantBuilder({
               {/* Other A */}
               <div className="col-12 col-lg-6">
                 <label className="form-label fw-semibold">Other A (optional)</label>
-                <select className="form-select" value={selAKey} onChange={(e) => setSelAKey(e.target.value)}>
+                <select className="form-select" aria-label="Variant A" value={selAKey} onChange={(e) => setSelAKey(e.target.value)}>
                   <option value="">— none —</option>
                   {variantChoices.map((v) => (
                     <option key={v.key} value={v.key} disabled={requiresPlus3(v) && Number(bonus) < 3}>
@@ -727,7 +731,7 @@ export default function MagicVariantBuilder({
                       {meta && Array.isArray(selA.options) && (
                         <div className="mt-2">
                           <label className="form-label small">{meta.label}</label>
-                          <select className="form-select form-select-sm" value={selAOpt} onChange={(e) => setSelAOpt(e.target.value)}>
+                          <select className="form-select form-select-sm" aria-label="Variant A option" value={selAOpt} onChange={(e) => setSelAOpt(e.target.value)}>
                             <option value="">— select —</option>
                             {selA.options.map((o) => (
                               <option key={String(o)} value={String(o)}>{title(o)}</option>
@@ -744,7 +748,7 @@ export default function MagicVariantBuilder({
               {/* Other B */}
               <div className="col-12 col-lg-6">
                 <label className="form-label fw-semibold">Other B (optional)</label>
-                <select className="form-select" value={selBKey} onChange={(e) => setSelBKey(e.target.value)}>
+                <select className="form-select" aria-label="Variant B" value={selBKey} onChange={(e) => setSelBKey(e.target.value)}>
                   <option value="">— none —</option>
                   {variantChoices.map((v) => (
                     <option key={v.key} value={v.key} disabled={requiresPlus3(v) && Number(bonus) < 3}>
@@ -761,7 +765,7 @@ export default function MagicVariantBuilder({
                       {meta && Array.isArray(selB.options) && (
                         <div className="mt-2">
                           <label className="form-label small">{meta.label}</label>
-                          <select className="form-select form-select-sm" value={selBOpt} onChange={(e) => setSelBOpt(e.target.value)}>
+                          <select className="form-select form-select-sm" aria-label="Variant B option" value={selBOpt} onChange={(e) => setSelBOpt(e.target.value)}>
                             <option value="">— select —</option>
                             {selB.options.map((o) => (
                               <option key={String(o)} value={String(o)}>{title(o)}</option>
@@ -821,9 +825,16 @@ export default function MagicVariantBuilder({
             </div>
           </div>
 
+          {variantCatalog === null && <div className="px-3 text-light" role="status">Loading variant packs…</div>}
+          {missingPacks.length > 0 && (
+            <div role="alert" className="alert alert-warning mx-3">
+              Some variants are unavailable. Reload to retry {missingPacks.map(url => url.split("/").pop()).join(", ")}.
+            </div>
+          )}
+          {issue && <div role="alert" className="alert alert-warning mx-3">{issue}</div>}
           <div className="modal-footer border-secondary">
             <button className="btn btn-outline-light" onClick={onClose}>Cancel</button>
-            <button className="btn btn-primary" disabled={!base} onClick={handleBuild}>
+            <button className="btn btn-primary" disabled={!base || Boolean(issue)} onClick={handleBuild}>
               Build Variant
             </button>
           </div>

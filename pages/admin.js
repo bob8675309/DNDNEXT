@@ -1,3 +1,4 @@
+import { loadVariantPacks } from "../utils/magicVariantCatalog.mjs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import AssignItemButton from "../components/AssignItemButton";
 import { supabase } from "../utils/supabaseClient";
@@ -113,36 +114,7 @@ export default function AdminPanel() {
     }
   }, []);
 
-  /* ----------------- Variant file normalizer (robust) ----------------- */
-  const looksVariant = (v) =>
-    v && typeof v === "object" && (
-      v.name || v.effects || v.delta || v.mod || v.entries || v.item_description ||
-      v.bonusWeapon || v.bonusAc || v.bonusShield || v.bonusSpellAttack || v.bonusSpellSaveDc
-    );
-
-  function collectVariants(node) {
-    const out = [];
-    if (!node) return out;
-    if (Array.isArray(node)) {
-      for (const v of node) out.push(...collectVariants(v));
-      return out;
-    }
-    if (typeof node === "object") {
-      if (looksVariant(node)) out.push(node);
-      else if (Array.isArray(node.items)) out.push(...collectVariants(node.items));
-      else {
-        for (const [k, v] of Object.entries(node)) {
-          const kids = collectVariants(v);
-          for (const child of kids) {
-            if (!child.name && typeof k === "string") child.name = k;
-            out.push(child);
-          }
-        }
-      }
-    }
-    return out;
-  }
-  const normalizeVariants = (vjson) => collectVariants(vjson);
+  const [missingPacks, setMissingPacks] = useState([]);
 
   /* -------------------------- Data loading --------------------------- */
   useEffect(() => {
@@ -167,49 +139,15 @@ export default function AdminPanel() {
     return () => { die = true; };
   }, []);
 
-  // --- Preload variant packs once, merge & dedupe; pass to builder prop ---
   useEffect(() => {
     let dead = false;
-    (async () => {
-      try {
-        const files = [
-          "/items/magicvariants.json",
-          "/items/magicvariants.hb-armor-shield.json",
-          "/items/magicvariants.grim-hollow-pg24.json"
-        ];
-        const payloads = await Promise.all(
-          files.map(async (url) => {
-            try {
-              const r = await fetch(url);
-              if (!r.ok) return null;
-              return await r.json();
-            } catch { return null; }
-          })
-        );
-        const merged = [];
-        const seen = new Set();
-        for (const payload of payloads) {
-          if (!payload) continue;
-          const list = normalizeVariants(payload);
-          for (const v of list) {
-            const k =
-              String(v.key || "").trim().toLowerCase() ||
-              `${String(v.name || "").trim().toLowerCase()}::${(Array.isArray(v.appliesTo) ? v.appliesTo : [])
-                .slice().sort().join(",")}`;
-            if (!k || seen.has(k)) continue;
-            seen.add(k);
-            merged.push(v);
-          }
-        }
-        if (!dead) {
-          setMagicVariants(merged);
-          if (typeof window !== "undefined") window.__MAGIC_VARIANTS__ = merged;
-        }
-      } catch (e) {
-        console.error("Failed to load variant packs:", e);
-        if (!dead) setMagicVariants([]);
-      }
-    })();
+    loadVariantPacks().then(({variants, unavailable}) => {
+      if (dead) return;
+      setMagicVariants(variants);
+      setMissingPacks(unavailable);
+      // Preserve legacy consumers. The open builder receives reactive props.
+      window.__MAGIC_VARIANTS__ = variants;
+    });
     return () => { dead = true; };
   }, []);
 
@@ -539,7 +477,8 @@ export default function AdminPanel() {
           onClose={() => setShowBuilder(false)}
           baseItem={selected}
           allItems={itemsWithUi}
-          variantCatalog={magicVariants || []}
+          variantCatalog={magicVariants}
+          missingPacks={missingPacks}
           onBuild={(obj, base) => {
             if (!base || !itemsWithUi.includes(base)) return;
             // Use the stats and text the builder preview produced as-is, but also

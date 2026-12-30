@@ -1095,3 +1095,12 @@ First regression — Node 24 on main staged axe 1d12 instead of chakram 1d6 usin
 Source 167d69e327bec01aee2492ca241f99d61e6d63eb passed Node and Chromium job 162915260699 and default build 162915260374. Continuity job 162915260162 required an explicit next action. Recheck final head after this receipt correction.
 
 Next action — inspect exact-head evidence. Follow CREATOR_ROADMAP.md for catalog and material compatibility, then shared effects. Preserve original tradeskill code and existing overrides.
+
+
+## 2026-12-29 — Variant catalog and option compatibility
+
+PR #442 at 99c3395b5068a4712820f89c4fa7030e84fab290 merged at 046440368bf378654e660efd3417cdd299964ddc with identical tree. Eleven checks passed and five skipped before merge. All three observed main checks passed. No hosted item assignment inferred.
+
+Use the Admin catalog prop reactively, keep the global fallback only for callers omitting it, surface missing packs and retain first-key precedence. Require valid options and recheck the +3 threshold before staging. The owner explicitly permits any weapon for sword-only properties when all other requirements pass. Enforce damage, explicit family lists and armor weight in the builder. Local Node 24 verified all 78 rows and 72 option/rarity pairs, plus base and assignment serialization. Require mounted Chromium and default build on the PR head.
+
+Next action — review exact checks and obtain separate merge approval. Complete signed synthetic assignment/reload/equip tests and compare actual effects before changing crafting calculations. Existing shared and historical behavior is documented in CREATOR_ROADMAP.md. No hosted SQL or manual deployment.

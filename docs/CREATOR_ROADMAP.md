@@ -36,3 +36,18 @@ Use these synthetic acceptance examples, not canonical balance rules.
 
 - Adamantine Enspelled Chakram of Flame Tongue — +2, attunement, 2d6 fire while ignited, linked Misty Step as a bonus action costing one of five charges, regain 1d4+1 at dawn capped at five. Verify the linked spell identity, not just level.
 - Bloodfang — legendary +3 longsword, three enhanced strikes per long rest. On hit deal 2d6 necrotic, plus 1d8 below 25% target HP. Heal half actual necrotic damage except against constructs. Critical hits add a Wisdom save against frightened. Specify threshold timing, rounding, DC and duration before execution tests.
+
+## 2026-12-29 — Owner decision and calculation review
+
+A sole sword-family requirement permits any weapon satisfying the other restrictions. A slashing axe may qualify for Vorpal at +3. A bludgeoning mace fails the damage requirement. Keep narrower explicit lists such as Sylvan Talon. Do not remove armor-weight or option restrictions.
+
+| Path | Behavior | Reconciliation boundary |
+| --- | --- | --- |
+| Admin and MagicVariantBuilder | Three packs (38 core, 39 homebrew, one Grim Hollow). Highest enhancement, material or property rarity wins. | Reuse resolveEnchantingRecipeRarity for each selected option. Keep the existing preview and stored descriptions. |
+| utils/enchanting.js | Slot and smith-tier requirements, recipe rarity, family and damage checks. | Sword exception agreed. Compare unknown family handling, armor weights and catalyst rules before unifying eligibility. |
+| components/CraftingWorkspace.js | Smithing builds a product preview and records smithing_result including final damage. | Compare preview, crafted payload and equipped output with the same synthetic weapon. |
+| lib/variantEngine.js | Explicit rarity and sequential bumps including Artifact. | Order matters. This is not equivalent to highest rarity. |
+| utils/applyVariants.js | Numeric rarity deltas, additive attack, damage and AC fields. | Do not stack computed bonuses on top of preformatted preview values. |
+| utils/variantRules.js | References a root magicvariants.json absent from the reviewed main tree. | Trace callers before adoption. Admin reads public/items packs instead. |
+
+The browser fixture exercises the real builder and Admin callback in a disposable page. Staged data and serialized assignment payload checks do not prove persisted equipment effects, account authorization or tactical resolution. Keep existing inventory overrides untouched.
