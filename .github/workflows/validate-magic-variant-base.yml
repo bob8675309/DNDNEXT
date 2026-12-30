@@ -1,0 +1,42 @@
+name: Magic variant base selection
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/validate-magic-variant-base.yml'
+      - 'scripts/browser/verify_magic_variant_base.mjs'
+      - 'scripts/validate_magic_variant_base.mjs'
+      - 'pages/admin.js'
+      - 'components/MagicVariantBuilder.js'
+      - 'components/AssignItemButton.js'
+      - 'utils/itemsIndex.js'
+permissions:
+  contents: read
+jobs:
+  variant-base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: synthetic-build-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/validate_magic_variant_base.mjs
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Mount the builder with synthetic catalog data
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          export PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright-core/index.mjs"
+          export CHROME="$(command -v google-chrome || command -v chromium)"
+          node scripts/browser/verify_magic_variant_base.mjs --prepare
+          node node_modules/next/dist/bin/next dev --webpack -H 127.0.0.1 -p 3187 > "$RUNNER_TEMP/variant.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; rm -f pages/__variant_probe.jsx' EXIT
+          curl -fsS --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3187/__variant_probe
+          node scripts/browser/verify_magic_variant_base.mjs
