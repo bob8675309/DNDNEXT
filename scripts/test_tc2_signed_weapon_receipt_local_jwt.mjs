@@ -138,25 +138,46 @@ assert.equal(db(profileSql),"");
 console.log("PASS 12 staged weapon profiles, bonuses 0-3, sheet attack and damage parity excluding proficiency");
 db(seed(blade.row));
 ok(await equip(manager,true));
-const request=randomUUID();
 const hpNow=()=>Number(db("SELECT current_hp FROM public.encounter_participants WHERE id='"+B+"'"));
-const before=hpNow();
-fail(await attack(outsider,3,randomUUID()),/controller required/);
-assert.equal(state().acted,false);
-const hit=ok(await attack(actor,3,request));
-assert.equal(hit.weapon,blade.row.item_name);
-assert.equal(hit.inventoryItemId,I);
-assert.equal(hit.attackBonus,blade.projection.attackBonus);
-assert.equal(hit.total,hit.roll+hit.attackBonus);
-assert.equal(hit.damageType,"piercing");
-assert.equal(hit.damageDice,"1d6");
-assert.equal(hit.hit,hit.roll===20||(hit.roll!==1&&hit.total>=hit.targetAc));
-assert.equal(hit.rawDamage,hit.hit?hit.damageRoll+blade.projection.abilityMod+3:0);
-assert.equal(hpNow(),before-hit.rawDamage);
-assert.equal(state().acted,true);
-assert.deepEqual(ok(await attack(actor,3,request)),hit);
-assert.equal(hpNow(),before-hit.rawDamage);
-assert.equal(db("SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='"+E+"' AND event_type='weapon_attack'"),"2");
-console.log("PASS signed generated +3 melee attack, outsider denial, exact replay and single log",hit.hit?"hit":"miss");
-ok(await life("finish",3));
+async function verifyVariantAttack(epoch,logCount){
+ const request=randomUUID();
+ const before=hpNow();
+ fail(await attack(outsider,epoch,randomUUID()),/controller required/);
+ assert.equal(state().acted,false);
+ const hit=ok(await attack(actor,epoch,request));
+ assert.equal(hit.weapon,blade.row.item_name);
+ assert.equal(hit.inventoryItemId,I);
+ assert.equal(hit.attackBonus,blade.projection.attackBonus);
+ assert.equal(hit.total,hit.roll+hit.attackBonus);
+ assert.equal(hit.damageType,"piercing");
+ assert.equal(hit.damageDice,"1d6");
+ assert.equal(hit.hit,hit.roll===20||(hit.roll!==1&&hit.total>=hit.targetAc));
+ if(hit.hit)assert.ok(hit.damageRoll>0 && hit.damageRoll<=(hit.critical?12:6));
+ assert.equal(hit.rawDamage,hit.hit?hit.damageRoll+blade.projection.abilityMod+3:0);
+ assert.equal(hpNow(),before-hit.rawDamage);
+ assert.equal(state().acted,true);
+ assert.deepEqual(ok(await attack(actor,epoch,request)),hit);
+ assert.equal(hpNow(),before-hit.rawDamage);
+ assert.equal(db("SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='"+E+"' AND event_type='weapon_attack'"),String(logCount));
+ console.log("PASS signed generated +3 melee attack, outsider denial, exact replay and single log",hit.hit?"hit":"miss");
+ 
+ return hit;
+}
+await verifyVariantAttack(3,2);
+// The original target has AC 100. Exercise the hit path without replacing
+// the source d20 or bypassing a natural 1. Each miss consumes a full turn.
+db("UPDATE public.encounter_participants SET armor_class=5 WHERE id='"+B+"'");
+let epoch=3;
+for(let attempt=1;attempt<=8;attempt++){
+ ok(await finish(actor,A,epoch));
+ ok(await finish(target,B,epoch+1));
+ epoch+=2;
+ const result=await verifyVariantAttack(epoch,2+attempt);
+ if(result.hit){
+  console.log("PASS generated weapon hit, rolled dice plus ability and enhancement once, verified HP loss and replay");
+  break;
+ }
+ assert.ok(attempt<8,"No generated hit observed in eight separate low-AC turns");
+}
+ok(await life("finish",epoch));
 console.log("PASS TC2 weapon accepted outcome ("+(result.hit?"hit":"miss")+") credits participation, one damage/log, stale replay, visibility and equipment recheck; no missed strike");
