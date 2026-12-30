@@ -1,4 +1,6 @@
 // After the joined source-backed lifecycle suite. Genuine local JWTs only.
+import {stageVariant,assignVariant} from "./fixtures/staged_magic_variant.mjs";
+import {buildCharacterSheetActions} from "../utils/characterSheetActions.js";
 import assert from "node:assert/strict";
 import {randomUUID,createHash} from "node:crypto";
 import {readFileSync} from "node:fs";
@@ -95,5 +97,87 @@ fail(await attack(actor,1,req),/P13_REQUEST_REJECTED/);
 db(`UPDATE public.encounter_participants SET is_hidden=false WHERE id='${B}'`);
 ok(await equip(manager,false));fail(await attack(actor,1,req),/equipment not available/);
 assert.equal(state().acted,false);
-ok(await life("finish",3));
+// Bridge the serialized Admin assignment payload into this disposable NPC
+// fixture. Real assignment authorization is covered in the P20A suite.
+const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
+const profileSql="SELECT public.encounter_weapon_profile_internal_v1('"+A+"','"+I+"')";
+const snapshot=JSON.parse(db("SELECT public.encounter_canonical_combat_snapshot_v1('"+C+"')"));
+const mods={str:snapshot.strMod??Math.floor(((snapshot.str??10)-10)/2),
+ dex:snapshot.dexMod??Math.floor(((snapshot.dex??10)-10)/2)};
+const seed=row=>"UPDATE public.inventory_items SET item_id="+quote(row.item_id)+
+ ",item_name="+quote(row.item_name)+",item_type="+quote(row.item_type)+
+ ",card_payload="+quote(JSON.stringify(row.card_payload))+"::jsonb WHERE id='"+I+"';";
+let blade;
+for(const tab of ["melee","ranged","thrown"]){
+ for(const bonus of [0,1,2,3]){
+  let row;
+  const staged=stageVariant(tab,tab==="ranged"?"R":"M",0,bonus);
+  assert.deepEqual(await assignVariant(staged,manager.uid,{from(table){
+   assert.equal(table,"inventory_items");
+   return {async insert(data){row=JSON.parse(JSON.stringify(data));return {error:null}}};
+  }}),{completed:1,error:null});
+  const projection=JSON.parse(db("BEGIN;"+seed(row)+
+   "UPDATE public.inventory_items SET is_equipped=true,equip_slot='weapon_1' WHERE id='"+I+"';"+
+   profileSql+";ROLLBACK;"));
+  const [sheet]=buildCharacterSheetActions({inventoryRows:[{...row,id:I,is_equipped:true}],
+   abilityModifiers:mods,proficiencyBonus:0});
+  assert.equal(projection.name,staged.name);
+  assert.equal(projection.magicBonus,bonus);
+  assert.equal(projection.isRanged,tab==="ranged");
+  assert.equal(projection.isThrown,tab==="thrown");
+  assert.equal(projection.damageType,"piercing");
+  assert.equal(projection.damageDice,"1d6");
+  assert.equal(projection.ability,tab==="ranged"?"dex":"str");
+  // Compare without proficiency. Catalog proficiency is a separate rule.
+  assert.equal(projection.attackBonus-projection.proficiencyBonus,sheet.attackBonus);
+  assert.equal(sheet.damageFormula,"1d6"+((projection.abilityMod+bonus) ? "+"+(projection.abilityMod+bonus) : ""));
+  if(tab==="melee"&&bonus===3)blade={row,projection};
+ }
+}
+assert.equal(db(profileSql),"");
+console.log("PASS 12 staged weapon profiles, bonuses 0-3, sheet attack and damage parity excluding proficiency");
+db(seed(blade.row));
+ok(await equip(manager,true));
+const hpNow=()=>Number(db("SELECT current_hp FROM public.encounter_participants WHERE id='"+B+"'"));
+async function verifyVariantAttack(epoch,logCount){
+ const request=randomUUID();
+ const before=hpNow();
+ fail(await attack(outsider,epoch,randomUUID()),/controller required/);
+ assert.equal(state().acted,false);
+ const hit=ok(await attack(actor,epoch,request));
+ assert.equal(hit.weapon,blade.row.item_name);
+ assert.equal(hit.inventoryItemId,I);
+ assert.equal(hit.attackBonus,blade.projection.attackBonus);
+ assert.equal(hit.total,hit.roll+hit.attackBonus);
+ assert.equal(hit.damageType,"piercing");
+ assert.equal(hit.damageDice,"1d6");
+ assert.equal(hit.hit,hit.roll===20||(hit.roll!==1&&hit.total>=hit.targetAc));
+ if(hit.hit)assert.ok(hit.damageRoll>0 && hit.damageRoll<=(hit.critical?12:6));
+ assert.equal(hit.rawDamage,hit.hit?hit.damageRoll+blade.projection.abilityMod+3:0);
+ assert.equal(hpNow(),before-hit.rawDamage);
+ assert.equal(state().acted,true);
+ assert.deepEqual(ok(await attack(actor,epoch,request)),hit);
+ assert.equal(hpNow(),before-hit.rawDamage);
+ assert.equal(db("SELECT count(*) FROM public.encounter_combat_log WHERE encounter_id='"+E+"' AND event_type='weapon_attack'"),String(logCount));
+ console.log("PASS signed generated +3 melee attack, outsider denial, exact replay and single log",hit.hit?"hit":"miss");
+ 
+ return hit;
+}
+await verifyVariantAttack(3,2);
+// The original target has AC 100. Exercise the hit path without replacing
+// the source d20 or bypassing a natural 1. Each miss consumes a full turn.
+db("UPDATE public.encounter_participants SET armor_class=5 WHERE id='"+B+"'");
+let epoch=3;
+for(let attempt=1;attempt<=8;attempt++){
+ ok(await finish(actor,A,epoch));
+ ok(await finish(target,B,epoch+1));
+ epoch+=2;
+ const result=await verifyVariantAttack(epoch,2+attempt);
+ if(result.hit){
+  console.log("PASS generated weapon hit, rolled dice plus ability and enhancement once, verified HP loss and replay");
+  break;
+ }
+ assert.ok(attempt<8,"No generated hit observed in eight separate low-AC turns");
+}
+ok(await life("finish",epoch));
 console.log("PASS TC2 weapon accepted outcome ("+(result.hit?"hit":"miss")+") credits participation, one damage/log, stale replay, visibility and equipment recheck; no missed strike");

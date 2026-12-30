@@ -1,3 +1,11 @@
+## 2026-12-29 — Generated weapon combat compatibility
+
+Owner approved #444 at ff11cc1a46f1cf62bf92d3859c0f1dd0415c8394. Merged at 8ebbe9ae28329f441135337df81ed2446f9149cb with identical tree after 22 checks passed and seven skipped. Signed equipment job 162976304187 verified assignment, eligibility, stale rejection and cleanup. PR #445 retargeted to main. Extend the disposable signed TC2 weapon receipt test only. Compare twelve Admin callback payloads against the source weapon profile and character sheet for bonuses 0 through 3. Compare attack modifiers separately from proficiency. Initial run 162988193784 on 1dcfde76f951f790d1e2cc8bb48af4c4d7eb15c5 passed all 12 profiles and recorded a miss against AC 100. Add a separate AC 5 encounter phase with bounded full turns to verify HP loss. Exercise generated +3 melee attacks with real local JWTs and verify outsider denial, HP accounting, replay and log count. Original profile and attack SQL remain unchanged.
+
+Local Node syntax passed. The harness captures the assignment payload and seeds an NPC fixture in isolated PostgreSQL. Character stats and mitigation are fixture inputs. This does not prove direct player inventory use, production gameplay, catalog proficiency or every random hit branch. No hosted SQL or map changes.
+
+Next action — verify exact-head signed run and hit or miss outcome. Verify the retargeted head and keep the creator roadmap open for crafting parity.
+
 ## 2026-12-29 — Variant equipment projection and signed persistence
 
 Owner approved PR #443 at 306a40ec298f844186bdc6ac9b18cc9b00fbc8e5. Merged at 27cf9a83c8d173852235f3a74991ace5de9456f5 with identical tree after 13 successes and seven skips. PR #444 retargeted to main. Prior head 9ca267594590c9e8eab8d667c7c3626a4448b28c passed 18 checks, including signed job 162970696654 with VARIANT and restoration markers. Verify the retargeted head separately. Local Node 24 reproduced a missing shield in deriveEquippedItemEffects because the Admin callback overwrote type S with the label Shield. Preserve S, LA, MA and HA source codes including suffixes for matching categories while retaining readable item_type. Existing rows and server policies are unchanged.

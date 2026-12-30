@@ -2,6 +2,12 @@ name: P1.3 legacy spell real local GoTrue/JWT (disposable)
 on:
   pull_request:
     paths:
+      - 'scripts/fixtures/staged_magic_variant.mjs'
+      - 'components/MagicVariantBuilder.js'
+      - 'components/AssignItemButton.js'
+      - 'pages/admin.js'
+      - 'utils/characterSheetActions.js'
+      - 'utils/characterRuntimeProficiencies.js'
       - 'scripts/lib/tc2DueSaveWorker.mjs'
       - 'scripts/fixtures/tc2_turn_authority_signed_pg17.sql'
       - 'scripts/test_tc2_turn_authority_local_jwt.mjs'
