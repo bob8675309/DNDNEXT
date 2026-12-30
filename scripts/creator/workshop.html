@@ -66,8 +66,14 @@ function reference(){
  });
  add(p,'h3',row.steps.length?'Base plan · verify exceptions':'No hand-built plan yet');
  if(!row.steps.length)add(p,'p','New drafts include all clauses as unresolved review cards. Unclassified clauses require manual review.','note');
- row.steps.forEach(([op,when,params],i)=>{
+ row.steps.forEach(([op,when,params,requires],i)=>{
    const a=add(p,'article','');add(a,'b',(i+1)+' · '+op);add(a,'p',when);add(a,'p',fmt(params));
+   if(requires?.length){
+     add(a,'p','Requires source cards '+requires.map(j=>j+1).join(', '));
+     button(a,'Copy with prerequisites',()=>change(()=>{
+       draft.blocks.push(...fork(row,draft.kind,chainIndexes(row,i)).blocks)
+     }))
+   }
    button(a,'Add to draft',()=>change(()=>draft.blocks.push(fork(row,draft.kind,[i]).blocks[0])))
  });
  add(p,'h3','Source clauses · '+row.clauses.length);
@@ -92,10 +98,11 @@ function editor(p,obj,k,title,json=false){
 function render(){
  const p=el('draft');p.replaceChildren();
  el('notice').textContent=draft.kind.toUpperCase()+' · '+draft.blocks.length+' cards · '+draft.sourceKey;
+ for(const message of dependencyWarnings(draft.blocks))add(p,'p',message,'note');
  editor(p,draft,'name','Name');
  for(const k of ['activation','targeting','lifecycle'])editor(p,draft,k,k+' (JSON)',true);
  draft.blocks.forEach((b,i)=>{
-   const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
+   const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
    editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
    if(i)button(a,'Move up',()=>change(()=>{draft.blocks.splice(i,1);draft.blocks.splice(i-1,0,b)}));
    button(a,'Remove',()=>change(()=>draft.blocks.splice(i,1)))
@@ -104,7 +111,7 @@ function render(){
 el('blank').onclick=()=>change(()=>draft.blocks.push({sourceKey:'custom',operation:'custom',when:'activation',params:{}}));
 el('out').onclick=()=>{
  if(!valid())return;
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(draft,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...draft,dependencyWarnings:dependencyWarnings(draft.blocks)},null,2)],{type:'application/json'}));
  a.download='dndnext-'+draft.kind+'-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 };
 list();reference();render();

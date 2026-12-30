@@ -1,6 +1,6 @@
 // node scripts/creator/buildWorkshop.mjs PRIVATE_INPUT.json PRIVATE_OUTPUT.html
 import { readFileSync, writeFileSync } from 'node:fs';
-import { analyze, fork } from './spellDrafts.mjs';
+import { analyze, fork, chainIndexes, dependencyWarnings } from './spellDrafts.mjs';
 import { plans } from './spellPlans.mjs';
 
 const read = path => readFileSync(path,'utf8');
@@ -8,7 +8,7 @@ const ledger = JSON.parse(read(new URL('../data/spell_mechanics_coverage.json',i
 const rows = analyze(JSON.parse(read(process.argv[2])),ledger.spells);
 if (!rows.length) throw Error('Empty catalog');
 const template = read(new URL('./workshop.html',import.meta.url));
-const js = 'const rows='+JSON.stringify(rows).replaceAll('<','\\u003c')+';\n'+fork.toString();
+const js = 'const rows='+JSON.stringify(rows).replaceAll('<','\\u003c')+';\n'+[fork,chainIndexes,dependencyWarnings].map(fn=>fn.toString()).join('\n');
 writeFileSync(process.argv[3],template.replace('/*DATA*/',()=>js),{flag:'wx',mode:0o600});
 const clauses = rows.flatMap(r=>r.clauses);
 console.log({

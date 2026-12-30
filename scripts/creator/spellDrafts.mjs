@@ -101,9 +101,41 @@ export function fork(row, kind, indexes=row.steps.map((_,i)=>i)) {
     targeting:spell?row.targeting:{recipient:kind==='potion'?'drinker':'choose recipient'},
     lifecycle:spell?row.lifecycle:{duration:null,concentration:null},
     blocks:row.steps.length ? indexes.map(i=>({sourceKey:row.key,index:i,operation:row.steps[i][0],
-      when:row.steps[i][1],params:row.steps[i][2]})) :
+      when:row.steps[i][1],params:row.steps[i][2],requires:row.steps[i][3]||[]})) :
       row.clauses.map(c=>({sourceKey:row.key,field:c.field,start:c.start,end:c.end,
         operation:'review',when:'unresolved',topics:c.topics,params:c.params})),
     review:['source eligibility and full text','dependencies and ordering','scaling and costs',
       'targets and DC','duration, concentration and stacking','authority and replay']});
+}
+
+// Copy a complete source chain once in source order, even for diamond dependencies.
+export function chainIndexes(row,index) {
+  const needed = new Set();
+  function visit(i) {
+    if (!Number.isInteger(i) || !row.steps[i]) throw Error('Unknown source card');
+    if (needed.has(i)) return;
+    needed.add(i);
+    for (const j of row.steps[i][3]||[]) {
+      if (j>=i) throw Error('Dependencies must precede their consumer');
+      visit(j);
+    }
+  }
+  visit(index);
+  return [...needed].sort((a,b)=>a-b);
+}
+
+// Check provenance and ordering, never infer semantic compatibility after editing.
+export function dependencyWarnings(blocks) {
+  const seen = new Map(), warnings = [];
+  blocks.forEach((b,i)=>{
+    if (!Number.isInteger(b.index)) return;
+    const prior = seen.get(b.sourceKey)||new Set();
+    for (const j of b.requires||[]) {
+      if (!prior.has(j)) warnings.push('Card '+(i+1)+' needs '+b.sourceKey+' card '+(j+1)+' earlier in the draft.');
+    }
+    if (prior.has(b.index)) warnings.push('Repeated '+b.sourceKey+' card '+(b.index+1)+'. Check stacking.');
+    prior.add(b.index);
+    seen.set(b.sourceKey,prior);
+  });
+  return warnings;
 }

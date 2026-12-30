@@ -1,5 +1,24 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Linked effects follow-up to #454
+
+Current total across 1,037 source-qualified records is **126 base plans, 404 cards and 911 unreviewed records**. Of 391 XPHB keys, 59 have plans and 332 remain. The earlier 48-plan snapshot below is historical. Keep eligibility separate from planning. The 78 additions cover summoned allies, source-specific temporary HP, healing allocation, mark transfer, hit point thresholds, linked damage and HP dice costs. Summon profiles refer to external stat blocks. These blocks still need validation.
+
+Copy with prerequisites follows declared dependencies in source order. The optional fourth tuple element holds zero-based indexes within one printing. The UI uses one-based card labels. Copying a chain appends fresh cards. Duplicate, absent or misordered prerequisites produce review warnings, including in exported drafts. A matching source index alone cannot verify behavior after edits. Resolve costs, triggers, caster stats, targets, concentration, stack policy, optional actions and expiry before adapting any card. Never execute a draft or treat the warnings as a complete validator.
+
+Examples to preserve in future tests
+
+- Armor of Agathys distinguishes the PHB source pool from XPHB total temporary HP. Arcane Aegis and Thorn Armor use the amount actually lost. Reanimate consumes its own pool over time.
+- A mark can move after zero HP. The XPHB Hunter's Mark text lacks the later-turn limit of Hex. Death Ward, lethal thresholds and disintegration need separate sequencing.
+- Tether Essence shares both directions. Suppress feedback before gameplay. Negative Energy Flood chooses a different path for undead. Summoned allies require a controller, independent turn, command fallback and removal.
+- Extract Iron creates a weight budget. Do not create real inventory. Theft of Vitae lacks a clear HP dice cost in the inspected text and remains unresolved.
+
+Validation on the development executor used Node 24.24.0 and headless Chromium 138. All three draft types for each key, every dependency chain, and a mixed potion export passed. Copying the Vampiric Touch heal included attack and damage. Reordering damage after healing or removing the attack generated warnings in the JSON. Checked 390px document width. No workstation, live editor or rules execution acceptance.
+
+Next action — prioritize Animal Shapes, Polymorph, Shapechange, True Polymorph and Mass Polymorph. Compare transformation HP, temporary pool ownership, expiry, retained statistics, equipment and restoration. Continue tracking the original 39-key ledger independently.
+
+## Initial catalog pass at #454
+
 This checkpoint supersedes the smaller PDF-only queue below. The owner authorized SELECT on public.spells_catalog for spell definitions. The result is a research tool for both creators, outside the running site. Never commit the input snapshot, generated private HTML or rule text.
 
 ## Reconciliation
