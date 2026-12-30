@@ -2,14 +2,15 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
 const local="http://127.0.0.1:54321";
-const keys=["PROFILE_CANDIDATE","PROGRESSION_READER","INVENTORY_WRITER","COMMERCE","STOCK_WRITER","SHEET_EQUIPMENT","FORGE_EQUIPMENT","SHARED_PROFILE","G2_PROFILE_LISTING","INVENTORY_SHARED_PROFILE","INVENTORY_CLASS_DISPLAY"];
+const keys=["CANONICAL_ROUTES","PROFILE_CANDIDATE","PROGRESSION_READER","INVENTORY_WRITER","COMMERCE","STOCK_WRITER","SHEET_EQUIPMENT","FORGE_EQUIPMENT","SHARED_PROFILE","G2_PROFILE_LISTING","INVENTORY_SHARED_PROFILE","INVENTORY_CLASS_DISPLAY"];
 const all=Object.fromEntries(keys.map(k=>["NEXT_PUBLIC_C33_"+k,"disposable"]));
 const probe=`
+  import * as routes from "./utils/c33CanonicalRoutes.js";
   import * as core from "./utils/c33ProfileCandidate.js";
   import * as shared from "./utils/c33SharedProfileCandidate.js";
   import * as listing from "./utils/c33G2ProfileListingCandidate.js";
   import * as inventory from "./utils/c33InventorySharedProfileCandidate.js";
-  console.log(JSON.stringify({...core,...shared,...listing,...inventory}));
+  console.log(JSON.stringify({...routes,...core,...shared,...listing,...inventory}));
 `;
 function evaluate(url, flags) {
   return JSON.parse(execFileSync(process.execPath,[...(process.allowedNodeEnvironmentFlags.has("--experimental-default-type") ? ["--experimental-default-type=module"] : []),"--input-type=module","-e",probe],{
@@ -18,7 +19,7 @@ function evaluate(url, flags) {
 }
 for(const [url,flags] of [["",{}],[local,{}],[local,{NEXT_PUBLIC_C33_PROFILE_CANDIDATE:"true"}],["https://example.invalid",all],[local+"/",all],["http://localhost:54321",all]]){
   const result=evaluate(url,flags);
-  assert.equal(Object.keys(result).length,12);
+  assert.equal(Object.keys(result).length,13);
   for(const [key,value] of Object.entries(result))assert.equal(value,false,key+" enabled outside opt-in");
 }
 const profile=evaluate(local,{NEXT_PUBLIC_C33_PROFILE_CANDIDATE:"disposable"});
@@ -26,6 +27,11 @@ assert.deepEqual(Object.keys(profile).filter(k=>profile[k]),["c33ProfileCandidat
 const enabled=evaluate(local,all);
 for(const key of ["c33CommerceCandidate","c33StockWriterCandidate","c33G2ProfileListingCandidate","c33ForgeEquipmentCandidate"])assert.equal(enabled[key],true,key);
 assert.equal(enabled.c33InventorySharedProfileCandidate,false);
+assert.equal(enabled.c33CanonicalRoutes, true);
+const routeFlag = { NEXT_PUBLIC_C33_CANONICAL_ROUTES: "disposable" };
+assert.equal(evaluate(local, routeFlag).c33CanonicalRoutes, false);
+assert.equal(evaluate(local, {...routeFlag, NEXT_PUBLIC_C33_PROFILE_CANDIDATE:"disposable"}).c33CanonicalRoutes, true);
+assert.equal(evaluate(local, {...all, NEXT_PUBLIC_C33_CANONICAL_ROUTES:"true"}).c33CanonicalRoutes, false);
 const shared=evaluate(local,{...all,NEXT_PUBLIC_C33_PROGRESSION_READER:"",NEXT_PUBLIC_C33_SHEET_EQUIPMENT:""});
 assert.equal(shared.c33InventorySharedProfileCandidate,true);
 const equipment=evaluate(local,{...all,NEXT_PUBLIC_C33_PROGRESSION_READER:"",NEXT_PUBLIC_C33_FORGE_EQUIPMENT:"",NEXT_PUBLIC_C33_INVENTORY_SHARED_PROFILE:"equipment-disposable"});
@@ -52,7 +58,7 @@ for (const [gates, expected] of [
   }), expected);
 }
 assert.match(read("pages/npcs.js"),/c33ProfileCandidate \? <C33NpcManagerReader \/> : <LegacyNpcManager \/>/);
-console.log("PASS 12 gate exports, isolated opt-ins, wallet writer dependencies and original default hosts");
+console.log("PASS 13 gate exports, isolated opt-ins, wallet writer dependencies and original default hosts");
 
 // Run the actual wallet functions with a fresh, single-render hook harness.
 // No React installation, browser session, credentials or network access needed.
@@ -93,3 +99,10 @@ for (const id of [undefined, "selected"]) {
   ]);
 }
 console.log("PASS disabled wallet isolation and default RPC routing");
+
+assert.ok(read("pages/npcs.js").includes('const C33NpcManagerRoute = dynamic(() => import("../components/C33NpcManagerRoute"), { ssr: false });'));
+assert.ok(read("pages/npcs.js").includes("if (c33CanonicalRoutes) return <C33NpcManagerRoute />;"));
+
+assert.ok(read("pages/inventory.js").includes('const C33InventoryRoute = dynamic(() => import("../components/C33InventoryRoute"), { ssr: false });'));
+assert.ok(read("pages/inventory.js").includes("if (c33CanonicalRoutes) return <C33InventoryRoute />;"));
+assert.ok(read("pages/inventory.js").includes("return <LegacyInventoryPage />;"));

@@ -10,6 +10,8 @@ on:
       - 'components/NpcForgeStepContent.js'
       - 'components/useNpcForgeController.js'
       - 'pages/npcs.js'
+      - 'pages/inventory.js'
+      - 'utils/c33CanonicalRoutes.js'
       - 'utils/c33ProfileCandidate.js'
       - 'utils/c33ForgeAcknowledgement.mjs'
       - 'scripts/test_i1c_forge_private_story_nonce_local_auth.mjs'
@@ -196,7 +198,7 @@ jobs:
         run: node scripts/validate_p1_3_npc_profile_rls_source.mjs
       - name: Install pinned browser tooling outside the repository
         run: npm install --prefix "$RUNNER_TEMP/c33-browser" --no-save --package-lock=false --no-audit --no-fund playwright-core@1.56.1
-      - name: Mount the default NPC manager with isolated synthetic transport
+      - name: Mount default NPC manager and inventory with isolated synthetic transport
         run: |
           export NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 NEXT_PUBLIC_SUPABASE_ANON_KEY=disposable
           export C33_BROWSER_CHROME="$(command -v google-chrome || command -v chromium)"

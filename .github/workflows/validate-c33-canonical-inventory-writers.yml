@@ -3,6 +3,11 @@ name: Validate canonical Inventory writers and consent
 on:
   pull_request:
     paths:
+      - 'pages/npcs.js'
+      - 'components/C33NpcManagerRoute.js'
+      - 'components/C33InventoryRoute.js'
+      - 'utils/c33CanonicalRoutes.js'
+      - 'scripts/integration/c33/verify_application_sources.mjs'
       - '.github/workflows/validate-c33-canonical-inventory-writers.yml'
       - 'pages/inventory.js'
       - 'components/MerchantPanel.js'
@@ -53,47 +58,13 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/integration/c33-canonical/test-inventory-commands.mjs scripts/integration/c33-canonical/test-merchant-stock-commands.mjs scripts/integration/c33-canonical/test-forge-equipment-commands.mjs scripts/integration/c33-canonical/test-forge-browser-request-policy.mjs
-      - name: Verify integrated UI and stage two disposable replacements
+      - name: Verify all 26 checked-in application sources
         run: |
           set -euo pipefail
           test "$GITHUB_ACTIONS" = true
           git diff --exit-code HEAD -- components pages styles utils
-          while read -r before after path; do
-            test "$(git hash-object "$path")" = "$before"
-            test "$(git hash-object "scripts/integration/c33-canonical/application/$path")" = "$after"
-            if [[ "$before" != "$after" ]]; then
-              case "$path" in pages/inventory.js|pages/npcs.js) ;; *) exit 1 ;; esac
-              cp "scripts/integration/c33-canonical/application/$path" "$path"
-              git add -- "$path"
-            fi
-          done <<'PINS'
-          bb9a849f1d6a4bdb7b06cedd90ca6f9a3d7820c3 bb9a849f1d6a4bdb7b06cedd90ca6f9a3d7820c3 components/C33CombinedPlayerProfileCandidate.js
-          94b1b71413321bdf4f0d9bc7677c165158045bb0 94b1b71413321bdf4f0d9bc7677c165158045bb0 components/C33CombinedScopedNpc.jsx
-          f2f45b2bbcf7efcbb46c266f86236c67528662fc f2f45b2bbcf7efcbb46c266f86236c67528662fc components/C33CombinedScopedSheet.jsx
-          9016bdccfc68df78badf06135616641567235f88 9016bdccfc68df78badf06135616641567235f88 components/C33InventoryProfileConsumer.jsx
-          25237d23bada1a7c0d15b757fa09b51579c2cbe3 25237d23bada1a7c0d15b757fa09b51579c2cbe3 components/C33MerchantStockControls.js
-          0beaa1ea02768a836e6698ec259a4e33ad74493d 0beaa1ea02768a836e6698ec259a4e33ad74493d components/C33NpcProfileHost.js
-          75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 75b1f04360808da6bbec4fe8cc96e582d7dcc2c6 components/C33ReadOnlyClassView.js
-          b757003cfed1c7646e3d6c1bc32211a38545fa3d b757003cfed1c7646e3d6c1bc32211a38545fa3d components/CharacterSheetPanel.js
-          66b1d755373aa9c37f61c46596d87d9fc17c90c0 66b1d755373aa9c37f61c46596d87d9fc17c90c0 components/GlobalNpcProfileOverlay.js
-          448f8e06172b889201239ae84c84983098b449f4 448f8e06172b889201239ae84c84983098b449f4 components/MerchantPanel.js
-          754a527251092249d6a44ace244bcab2e8f9ffdc 754a527251092249d6a44ace244bcab2e8f9ffdc components/PlayerCharacterProfilePanel.js
-          c49bea9def0bd8c62ebdc1afaeccb582dcdd111a c49bea9def0bd8c62ebdc1afaeccb582dcdd111a components/character/AdminCharacterPermissionsPanel.js
-          ffaa8ca93fa0080958de938be8654d53a898c1db ffaa8ca93fa0080958de938be8654d53a898c1db components/character/C33CombinedInteractionCandidate.jsx
-          b7cd06a5bb245a65e108aed7cab6241f3ebb8192 b7cd06a5bb245a65e108aed7cab6241f3ebb8192 components/character/C33InventoryClassMount.js
-          7873317ce18b7981a125552152f6bedc87a8c1cc 7873317ce18b7981a125552152f6bedc87a8c1cc components/character/C33SharedProfileHost.jsx
-          ea3b5ecb041d26c2e4d8b416ae1e0273098b9204 ea3b5ecb041d26c2e4d8b416ae1e0273098b9204 pages/_app.js
-          02d52821d0f22aa82ad92263c5014712906ee385 62ae2d09b70b8fe493da92781d140f7b9866d1a5 pages/inventory.js
-          ba8d8fb997a561a634575e792d1cf93488ec561c f8f5d595ee0ac05eb3e4916488233cb636acca13 pages/npcs.js
-          5a605f6b38257d8dfe3e5d8d1ed043121b09ec28 5a605f6b38257d8dfe3e5d8d1ed043121b09ec28 styles/global-npc-profile.css
-          7e214ebcbc63fefc84c467bc89c55e0df3bbf096 7e214ebcbc63fefc84c467bc89c55e0df3bbf096 utils/c33G2ProfileListingCandidate.js
-          45dd9a0d4377989675f5439029f8cae7e421b2c9 45dd9a0d4377989675f5439029f8cae7e421b2c9 utils/c33InventorySharedProfileCandidate.js
-          c9aebc51aa75119d54b6e92c231fcaa70b692619 c9aebc51aa75119d54b6e92c231fcaa70b692619 utils/c33ManagerWrite.js
-          7cb58e3203c6f8c89ed117da48d862aa5cb7e64c 7cb58e3203c6f8c89ed117da48d862aa5cb7e64c utils/c33SharedProfileCandidate.js
-          3d809c47a9aaae18d0e7e5ec6500199a9266baac 3d809c47a9aaae18d0e7e5ec6500199a9266baac utils/npcProfileOverlay.js
-          e234c13de0c40928e70f0048a899731449dc4e36 e234c13de0c40928e70f0048a899731449dc4e36 utils/useC33MerchantCommerce.js
-          a46640373f7041e525d645e024e8ad5fcc6ce763 a46640373f7041e525d645e024e8ad5fcc6ce763 utils/useWallet.js
-          PINS
+          node scripts/integration/c33/verify_application_sources.mjs
+          echo 'NEXT_PUBLIC_C33_CANONICAL_ROUTES=disposable' >> "$GITHUB_ENV"
           echo "OVERLAY_TREE=$(git write-tree)" >> "$GITHUB_ENV"
       - name: Verify checked-in shared Profile source and gate before database boot
         env:
@@ -484,6 +455,5 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          git restore --staged --source=HEAD -- components pages styles utils
-          git restore --source=HEAD -- pages/npcs.js pages/inventory.js
+          git diff --exit-code HEAD -- components pages styles utils
           test -z "$(git status --porcelain -- components pages styles utils)"
