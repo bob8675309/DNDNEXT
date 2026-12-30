@@ -1216,3 +1216,11 @@ Owner approved #454 at dc7b337429b6bc934d961a2cea23a53c0ea086c7. Merged with ide
 [Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 78 additional base plans. Now 126 of 1,037 source keys (59 XPHB), 404 cards, 911 keys without plans. Rechecked with owner-authorized read-only spells_catalog fields. No data export committed. Local Node tests and headless Chromium checked all 3,111 draft combinations and 404 card chains. Draft-only, no gameplay changes.
 
 Next action — continue source-specific plans for transformation, pool replacement and reversion. Preserve alternate printings. Verify dependencies after customization and keep unresolved source gaps visible. Separate owner approval required for merge.
+
+## 2026-12-30 — Transformation paths and equipment effects
+
+Owner approved #455 at 88ef69254d87a97aa45bfeab4e4887c94b25d470. Merged with identical tree at 69f0a67ce341e62da6afee31c1848a6d1f4f8534 after six successful checks and three skips. Three main checks passed and Vercel status succeeded.
+
+[Workshop record](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) — 94 additional base plans. Now 220 of 1,037 source keys (141 slugs, 83 XPHB), 742 cards, 22 selectable paths, 817 keys without plans. Owner-authorized read-only catalog verification only. Node and Chromium covered all 3,111 draft combinations and 742 card chains. Private data and generated workshop remain outside Git. No gameplay activation.
+
+Next action — cover recurring zones, entry and turn boundaries, including damage, terrain, obscurity and safe removal. Keep reviewing edition differences and validating the shared effects before integrating the editors. Separate owner approval required for merge.

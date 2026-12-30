@@ -31,10 +31,10 @@ function add(parent,tag,text,cls){
   if(cls)node.className=cls;parent.append(node);return node;
 }
 function button(p,label,act){const b=add(p,'button',label);b.onclick=act;return b}
-const fmt=obj=>Object.entries(obj).filter(([,v])=>v!=null&&String(v)!=='').map(([k,v])=>k+' = '+v).join(' · ');
-let row=rows.find(r=>r.key==='mirror-image|XPHB')||rows[0],draft=fork(row,'potion'),limit=60,dirty=false;
+const fmt=obj=>Object.entries(obj).filter(([,v])=>v!=null&&String(v)!=='').map(([k,v])=>k+' = '+(typeof v==='object'?JSON.stringify(v):v)).join(' · ');
+let row=rows.find(r=>r.key==='true-polymorph|XPHB')||rows[0],draft=fork(row,'potion',row.key==='true-polymorph|XPHB'?pathIndexes(row,'Creature to creature'):undefined),limit=60,dirty=false;
 for(const v of [...new Set(rows.map(r=>r.source))].sort())add(el('source'),'option',v);
-const index=rows.slice().sort((a,b)=>a.name.localeCompare(b.name)||Number(b.source==='XPHB')-Number(a.source==='XPHB')).map(r=>[r,[r.name,r.key,...r.steps.map(s=>s[0]),...new Set(r.clauses.flatMap(c=>c.topics))].join(' ').toLowerCase()]);
+const index=rows.slice().sort((a,b)=>a.name.localeCompare(b.name)||Number(b.source==='XPHB')-Number(a.source==='XPHB')).map(r=>[r,[r.name,r.key,...r.steps.flatMap(s=>[s[0],s[4]||'']),...new Set(r.clauses.flatMap(c=>c.topics))].join(' ').toLowerCase()]);
 function list(){
  const f=el('filter').selectedIndex,s=el('source').value,q=el('search').value.trim().toLowerCase();
  const found=index.filter(([r,str])=>str.includes(q)&&(!s||s===r.source)&&
@@ -59,15 +59,31 @@ function reference(){
  add(p,'h2',row.name);
  for(const part of [row.casting,row.targeting,row.lifecycle,row.hints])add(p,'p',fmt(part));
  if(row.prior.length)add(p,'small','Earlier review · '+row.prior.join(', '));
+ const paths=[...new Set(row.steps.map(s=>s[4]).filter(Boolean))];
+ let choice;
+ if(paths.length){
+   const label=add(p,'label','Effect path');
+   choice=add(label,'select','');
+   for(const path of paths)add(choice,'option',path);
+   add(choice,'option','All alternatives for review').value='';
+   add(p,'small','Applies to new drafts and copying a path. Alternative paths are separate choices.');
+ }
+ const selected=()=>choice?.value?pathIndexes(row,choice.value):undefined;
  add(p,'p','Start a new draft from this source');
  for(const kind of ['spell','item','potion'])button(p,'New '+kind,()=>{
    if(dirty&&!confirm('Replace your current draft? Export first to keep it.'))return;
-   draft=fork(row,kind);dirty=false;render()
+   draft=fork(row,kind,selected());dirty=false;render()
  });
+ if(choice){
+   const copy=button(p,'Add path to current draft',()=>change(()=>{
+     draft.blocks.push(...fork(row,draft.kind,pathIndexes(row,choice.value)).blocks)
+   }));
+   choice.onchange=()=>{copy.disabled=!choice.value};
+ }
  add(p,'h3',row.steps.length?'Base plan · verify exceptions':'No hand-built plan yet');
  if(!row.steps.length)add(p,'p','New drafts include all clauses as unresolved review cards. Unclassified clauses require manual review.','note');
- row.steps.forEach(([op,when,params,requires],i)=>{
-   const a=add(p,'article','');add(a,'b',(i+1)+' · '+op);add(a,'p',when);add(a,'p',fmt(params));
+ row.steps.forEach(([op,when,params,requires,path],i)=>{
+   const a=add(p,'article','');add(a,'b',(i+1)+' · '+op+(path?' · '+path:''));add(a,'p',when);add(a,'p',fmt(params));
    if(requires?.length){
      add(a,'p','Requires source cards '+requires.map(j=>j+1).join(', '));
      button(a,'Copy with prerequisites',()=>change(()=>{
@@ -102,7 +118,7 @@ function render(){
  editor(p,draft,'name','Name');
  for(const k of ['activation','targeting','lifecycle'])editor(p,draft,k,k+' (JSON)',true);
  draft.blocks.forEach((b,i)=>{
-   const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
+   const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.path?' · '+b.path:'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
    editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
    if(i)button(a,'Move up',()=>change(()=>{draft.blocks.splice(i,1);draft.blocks.splice(i-1,0,b)}));
    button(a,'Remove',()=>change(()=>draft.blocks.splice(i,1)))
