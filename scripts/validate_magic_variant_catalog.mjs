@@ -9,6 +9,8 @@ const {variants, unavailable} = await loadVariantPacks(url=>response(read(url)))
 assert.deepEqual(unavailable, []);
 const byKey = Object.fromEntries(variants.map(v=>[v.key,v]));
 assert.equal(variants.length,78);
+assert.ok(baseAllowsVariant({type:"MA"},byKey.hunters_armor_grim_hollow_pg24));
+assert.equal(byKey.hunters_armor_grim_hollow_pg24.name, "Hunter's Armor");
 assert.equal(Object.keys(byKey).length,78);
 const partial = await loadVariantPacks(url=>{
   if (url===packUrls[1]) throw new Error("offline");

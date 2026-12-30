@@ -90,6 +90,7 @@ export default function Probe(){
     assert.equal(await build.isDisabled(),true);
     assert.equal(await base.isDisabled(),true);
     assert.deepEqual(errors,[]);
+    console.log("PASS delayed packs, stale global isolation, +3 guard, level 0, dual variants, silvered material, blended text and rarity");
     console.log("PASS actual modal selection, preview, admin staging, reopen, category and empty tab");
   } finally { await browser.close(); }
 }
