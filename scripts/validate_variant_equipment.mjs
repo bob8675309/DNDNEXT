@@ -22,3 +22,25 @@ for(const [tab,type,ac,category] of [["shield","S",2],["armor","LA",11,"light"],
   else {assert.equal(gear.baseAc,ac+1);assert.equal(gear.category,category);}
 }
 console.log("PASS staged +1 shield and light, medium and heavy armor through assignment serialization and local projection");
+
+// Exercise the actual character sheet projection after the assignment boundary.
+import {buildCharacterSheetActions} from "../utils/characterSheetActions.js";
+for (const tab of ["melee","ranged","thrown"]) {
+  for (const bonus of [0,1,2,3]) {
+    const item=stageVariant(tab,tab==="ranged"?"R":"M",0,bonus);
+    let row;
+    await assignVariant(item,"synthetic",{from:()=>({async insert(data){
+      row=JSON.parse(JSON.stringify(data));
+      return {error:null};
+    }})});
+    const [action]=buildCharacterSheetActions({inventoryRows:[{...row,is_equipped:true}],
+      abilityModifiers:{str:2,dex:3}, proficiencyBonus:0});
+    assert.deepEqual(action.modes.map(profile=>profile.mode),tab==="thrown"?["melee","thrown"]:[tab]);
+    for (const profile of action.modes) {
+      const expected=(profile.ability==="dex"?3:2)+bonus;
+      assert.equal(profile.attackBonus,expected,tab+" +"+bonus+" attack");
+      assert.equal(profile.damageFormula,"1d6+"+expected);
+    }
+  }
+}
+console.log("PASS staged melee, ranged and thrown attacks with bonuses 0 through +3 exactly once");

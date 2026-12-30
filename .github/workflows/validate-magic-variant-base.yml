@@ -2,6 +2,8 @@ name: Magic variant base selection
 on:
   pull_request:
     paths:
+      - 'utils/characterSheetActions.js'
+      - 'utils/characterRuntimeProficiencies.js'
       - 'scripts/fixtures/staged_magic_variant.mjs'
       - 'scripts/validate_variant_equipment.mjs'
       - 'utils/equipmentEffects.js'

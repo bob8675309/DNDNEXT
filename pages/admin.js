@@ -502,6 +502,10 @@ export default function AdminPanel() {
                 ? /^S(?:\||$)/.test(value)
                 : obj.category === "armor" && /^(?:LA|MA|HA)(?:\||$)/.test(value))
             );
+            // Sheet attacks and encounter weapon profiles read bonusWeapon.
+            // Preserve the builder's bonus for preview and never add it to dmg1.
+            const weaponBonus = ["melee", "ranged", "thrown"].includes(obj.category) &&
+              [1, 2, 3].includes(obj.bonus) ? { bonusWeapon: obj.bonus } : {};
             const baseCost = base.item_cost ?? base.cost ?? base.value ?? null;
             const baseWeight = base.item_weight ?? base.weight ?? null;
             const baseSource = base.source || base.item_source || "";
@@ -509,6 +513,7 @@ export default function AdminPanel() {
             const withId = {
               id: `VAR-${Date.now()}`,
               ...obj, // includes damageText/rangeText/propertiesText/ac, entries[], flavor
+              ...weaponBonus,
               name: obj.name,
               item_name: obj.name,
               type: rawType || finalType,
@@ -535,6 +540,7 @@ export default function AdminPanel() {
               card_payload: {
                 ...(base.card_payload || {}),
                 ...obj,
+                ...weaponBonus,
                 image_url: image,
                 name: obj.name,
                 item_name: obj.name,
