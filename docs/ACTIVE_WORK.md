@@ -1,3 +1,11 @@
+## 2026-12-30 — Character delivery boundary
+
+Owner approved #451 at a94a916eefc87cb071ba4aec27b8045f45f40e39. Merged at 17044b5994ca01308f1534031a3701e3f5aeb8b7 with identical tree after ten successful checks and five skips. Signed job 163409159373 passed all three slots and cleanup. Main checks passed and Vercel reported READY.
+
+The June implementation routes character rows by NPC or merchant kind, or players by account. Preserve that control and test an isolated self-craft alternative in pg_temp with bound actor, crafter, base and catalyst. Signed eligibility independently checks new item references after fixture ownership changes. Node syntax passed locally. Job 163425586477 on 58ae4ed4fa4ff6d011c7462f0faf246c1f43bb64 passed original controls then exposed malformed dollar quoting in the additional fixture. Restore both delimiter pairs. No hosted SQL or live writer changes.
+
+Next action — review both PostgreSQL and signed tests. Connect the signed identity and current eligibility to locked completion inputs in one disposable transaction before any production proposal. Preserve separate transfer and commissioned delivery rules.
+
 ## 2026-12-30 — Signed Enchanting eligibility research
 
 Owner approved #450 at 90c08a9d7073289ecf4d98fff22c99e3d53cd14f. Merged at 2b676b8f37b00bbd1d8986dd3587036ffb550a30 with identical tree after nine successes and five skips. Job 163403297111 verified all three offline replacement and rollback cases. Three main checks passed and Vercel reported READY.

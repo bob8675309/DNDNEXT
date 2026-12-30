@@ -85,3 +85,11 @@ The fixture supplies successful attempt reports, a player mapping and a simulate
 The reduced C33 self-craft fixture requires character inventory linked to both the requesting user and the chosen crafter. An item on a sibling character or in account-wide player inventory does not satisfy that contract. The historical completion path can emit player-owned inventory under a user ID. Keep those contracts separate until delivery and transfer are explicitly reconciled.
 
 The signed experiment reads immutable server recipe revisions and structured synthetic inventory fields for three catalog entries. The sole sword restriction allows other weapons. Sharpness still needs slashing. Zephyr needs armor. The result is a read-time check only. Revalidate locked inputs before consumption in any later transaction. No wider catalog, NPC delegation, live RLS or write authority is established here.
+
+### Ownership and replacement, 2026-12-30
+
+For self-crafting, keep the output under the original character ID and user ID. The immutable intent must match both input IDs and the recipient. An account, sibling, merchant or NPC inventory is a separate source. Require explicit transfer before use. No inferred transfer by matching name, controller, account or item metadata. A replacement gets a new item ID and needs a new plan.
+
+The original June completion routes characters by kind and player rows by user ID. A player character represented by a tagged NPC row cannot be identified from kind alone. The offline fixture compares original account delivery to an isolated invoker-only candidate with a synthetic server binding. It does not replace the application function. Signed tests exercise eligibility separately with fixture-only item moves. The current inventory command helper has no character destination, so these tests do not demonstrate a user-facing account-to-character transfer. The historical owner constraints also need verification before a live change.
+
+For commissioned work, keep delivery to the crafter until collection separate from recipient selection. Do not reuse this self-craft test as authorization for cross-character movement, material collection or fees.

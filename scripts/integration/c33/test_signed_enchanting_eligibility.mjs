@@ -90,7 +90,11 @@ for (const [key,slot,tier,kind,rarity] of [
   setCard(dust,{...catalyst,rarity:slot==="A"?"Mundane":"Common"});await check(plan);
   setCard(dust,catalyst);
   for(const item of [base,dust]){
-    change(item,"owner_id="+lit(sibling)); await check(plan);
+    // Explicit fixture moves only. No transfer RPC or account-wide fallback.
+    change(item,"owner_type='player',owner_id="+lit(actor.id)); await check(plan);
+    change(item,"owner_type='npc',owner_id="+lit(pc)); await check(plan);
+    change(item,"owner_type='merchant'"); await check(plan);
+    change(item,"owner_type='character',owner_id="+lit(sibling)); await check(plan);
     change(item,"owner_id="+lit(pc)+",user_id="+id(other.id)); await check(plan);
     change(item,"user_id="+id(actor.id)+",quantity=0"); await check(plan);
     change(item,"quantity="+(item===base?1:2));
@@ -101,7 +105,27 @@ for (const [key,slot,tier,kind,rarity] of [
   sql("update public.character_permissions set can_edit=true,can_inventory=true"+grants);
   await check(plan,slot);
   assert.equal(fingerprint(),before);
+  // A fresh plan is required for the new inventory row. The old reference
+  // cannot silently follow a replacement, even on the same account.
+  const replacement=makeItem(actor.id,"player",actor.id,1);
+  setCard(replacement,gear);
+  const next=makePlan(recipe,[selection(dust,keyName)],replacement);
+  await check(next);
+  change(replacement,"owner_type='character',owner_id="+lit(pc));
+  await check(next,slot);
+  change(base,"quantity=0");
+  await check(plan);
+  await check(next,slot);
+  await check(next,null,other.who);
+  change(replacement,"owner_id="+lit(sibling));
+  await check(next);
+  change(replacement,"owner_id="+lit(pc));
+  await check(next,slot);
+  console.log("PASS signed replacement "+slot+" exact crafter, new plan, no account fallback");
+  change(base,"quantity=1");
+  await check(plan,slot);
   sql("delete from "+active+" where identity_id="+id(recipe.i));
   await check(plan);
+  await check(next);
   console.log("PASS signed Enchanting slot "+slot+" ownership, inputs, revocation, stale revision, no inventory changes");
 }
