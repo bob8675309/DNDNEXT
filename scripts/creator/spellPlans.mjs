@@ -1,3 +1,4 @@
+import { zonePlans } from './zonePlans.mjs';
 import { earlierPlans } from './earlierPlans.mjs';
 import { formPlans } from './formPlans.mjs';
 import { linkedPlans } from './linkedPlans.mjs';
@@ -136,7 +137,7 @@ export const plans = {
   'spirit-guardians|XPHB': [
     ['area','follow bearer',{radiusFt:15,shape:'emanation',exclude:'designated at creation'}],
     ['speed','inside',{factor:0.5},[0]],
-    ['save','area enters creature or creature enters or ends turn inside',{ability:'WIS',limit:'once per creature per turn',success:'half',failure:'full'},[0]],
+    ['save','area enters creature or creature enters or ends turn inside',{ability:'WIS',timing:{events:['overtaken','enter','end'],limit:'once'},success:'half',failure:'full'},[0]],
     ['damage','save result',{dice:'3d8',type:'evil necrotic, otherwise radiant',perHigherSlot:'1d8'},[2]]
   ],
   'vampiric-touch|XPHB': [
@@ -213,7 +214,7 @@ export const plans = {
   ]
 };
 
-for (const group of [linkedPlans,formPlans,earlierPlans]) for (const [key,cards] of Object.entries(group)) {
+for (const group of [linkedPlans,formPlans,earlierPlans,zonePlans]) for (const [key,cards] of Object.entries(group)) {
   if (Object.hasOwn(plans,key)) throw Error('Overlapping plan '+key);
   plans[key]=cards;
 }

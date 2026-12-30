@@ -13,9 +13,9 @@ textarea{font:13px/1.45 monospace}summary{cursor:pointer}label{display:block;fon
 @media(max-width:850px){main{display:block}section{height:auto}#list{max-height:210px;overflow:auto}}
 </style>
 <header><small>DNDNEXT &nbsp; / &nbsp; PRIVATE CATALOG &nbsp; / &nbsp; 30 DEC 2026</small><h1>Effect workshop</h1>
-Offline drafts only. Review the original rules before using any effect. Export before closing.</header>
+Offline drafts only. Choose Timing preview, start a draft and open Test timing on a trigger card. Review the original rules before using any effect. Export before closing.</header>
 <main><section><h2>Spell library</h2><input id="search" placeholder="Spell, operation or topic" aria-label="Search">
-<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option></select>
+<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option><option>Timing preview</option></select>
 <select id="source" aria-label="Source"><option value="">Any book</option></select>
 <p id="count"></p><div id="list"></div><button id="more">Show more</button></section>
 <section><div id="reference"></div></section>
@@ -32,13 +32,13 @@ function add(parent,tag,text,cls){
 }
 function button(p,label,act){const b=add(p,'button',label);b.onclick=act;return b}
 const fmt=obj=>Object.entries(obj).filter(([,v])=>v!=null&&String(v)!=='').map(([k,v])=>k+' = '+(typeof v==='object'?JSON.stringify(v):v)).join(' · ');
-let row=rows.find(r=>r.key==='true-polymorph|XPHB')||rows[0],draft=fork(row,'potion',row.key==='true-polymorph|XPHB'?pathIndexes(row,'Creature to creature'):undefined),limit=60,dirty=false;
+let row=rows.find(r=>r.key==='moonbeam|XPHB')||rows[0],draft=fork(row,'spell'),limit=60,dirty=false;
 for(const v of [...new Set(rows.map(r=>r.source))].sort())add(el('source'),'option',v);
 const index=rows.slice().sort((a,b)=>a.name.localeCompare(b.name)||Number(b.source==='XPHB')-Number(a.source==='XPHB')).map(r=>[r,[r.name,r.key,...r.steps.flatMap(s=>[s[0],s[4]||'']),...new Set(r.clauses.flatMap(c=>c.topics))].join(' ').toLowerCase()]);
 function list(){
  const f=el('filter').selectedIndex,s=el('source').value,q=el('search').value.trim().toLowerCase();
  const found=index.filter(([r,str])=>str.includes(q)&&(!s||s===r.source)&&
-   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review'][f]);
+   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review',r.steps.some(s=>s[2].timing?.events)][f]);
  el('list').replaceChildren();el('count').textContent=found.length+' records · ◆ base plan';
  for(const [r] of found.slice(0,limit)){
    const b=button(el('list'),(r.steps.length?'◆ ':'')+r.name+' · '+r.source,()=>{row=r;reference();list()});
@@ -101,6 +101,34 @@ function reference(){
      operation:'review',when:'unresolved',topics:c.topics,params:structuredClone(c.params)})))
  })
 }
+function timingPanel(parent,block){
+ const panel=add(parent,'details','');
+ add(panel,'summary','Test timing');
+ add(panel,'p','One target and one effect. Add qualifying events only. The sequence resets when you change cards. Overtaken means the area moved onto the target. Travel means one full distance step. Next resets the turn.');
+ const history=[];
+ const controls=add(panel,'div',''),result=add(panel,'div','');
+ result.setAttribute('aria-live','polite');
+ function refresh(){
+   result.replaceChildren();
+   if(!parent.querySelector('textarea').checkValidity()){
+     add(result,'p','Fix the parameters before testing.');
+     return;
+   }
+   try{
+     const entries=previewTiming(block.params.timing,history);
+     add(result,'b','Trigger count '+entries.filter(x=>x.eligible).length);
+     if(history.length===100)add(result,'p','100 events reached. Undo or clear to continue.');
+     for(const e of entries)add(result,'p','Turn '+e.turn+' · '+e.event+' · '+e.reason);
+   }catch(err){add(result,'p',err.message,'note')}
+ }
+ for(const e of ['appear','start','enter','overtaken','ram','travel','end','next']){
+   button(controls,e,()=>{if(history.length<100)history.push(e);refresh()});
+ }
+ button(controls,'Undo',()=>{history.pop();refresh()});
+ button(controls,'Clear',()=>{history.length=0;refresh()});
+ parent.querySelector('textarea').addEventListener('input',refresh);
+ refresh();
+}
 function editor(p,obj,k,title,json=false){
  const l=add(p,'label',title),n=add(l,json?'textarea':'input','');
  n.value=json?JSON.stringify(obj[k],null,2):obj[k];n.required=true;
@@ -120,6 +148,7 @@ function render(){
  draft.blocks.forEach((b,i)=>{
    const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.path?' · '+b.path:'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
    editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
+   if(b.params.timing?.events)timingPanel(a,b);
    if(i)button(a,'Move up',()=>change(()=>{draft.blocks.splice(i,1);draft.blocks.splice(i-1,0,b)}));
    button(a,'Remove',()=>change(()=>draft.blocks.splice(i,1)))
  })
