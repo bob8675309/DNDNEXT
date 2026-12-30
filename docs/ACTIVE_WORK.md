@@ -1,3 +1,11 @@
+## 2026-12-29 — Variant catalog and option compatibility
+
+PR #442 at 99c3395b5068a4712820f89c4fa7030e84fab290 merged at 046440368bf378654e660efd3417cdd299964ddc with identical tree. Eleven checks passed and five skipped before merge. All three observed main checks passed. No hosted item assignment inferred.
+
+Use the Admin catalog prop reactively, keep the global fallback only for callers omitting it, surface missing packs and retain first-key precedence. Require valid options and recheck the +3 threshold before staging. The owner explicitly permits any weapon for sword-only properties when all other requirements pass. Enforce damage, explicit family lists and armor weight in the builder. Local Node 24 verified all 78 rows and 72 option/rarity pairs, plus base and assignment serialization. PR #443 initial head a8ab80b58e3da1fced0d5af27406b95f65f1fa47 passed Chromium job 162964923953 and default build. Job 162964924318 expected the old inline pack URL. Verify the Admin-to-loader connection and actual Hunter's Armor eligibility on the revised head.
+
+Next action — review exact checks and obtain separate merge approval. Complete signed synthetic assignment/reload/equip tests and compare actual effects before changing crafting calculations. Existing shared and historical behavior is documented in CREATOR_ROADMAP.md. No hosted SQL or manual deployment.
+
 ## 2026-12-29 — Creator baseline and Admin variant selection
 
 PR #441 approved at 73ee27ca84d15ec06b6a14f8ba6e27b5f115bb66, merged at f9cbb30e49ae8b608fd0a237c8ed4d04ac970dc9 with matching tree. 21 PR checks passed, five skipped. Main preservation, handoff registry and Supabase Preview passed. Vercel reported production READY for this merge. Default synthetic NPC and inventory tests passed in job 162890345870, mounted commerce and cleanup in 162890345616. The 26 pinned sources are integrated behind local gates. No hosted progression remediation or gameplay activation inferred. Keep #309, #312, #325, #345 and #379 as historical drafts.

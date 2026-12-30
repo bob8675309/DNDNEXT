@@ -2,6 +2,10 @@ name: Magic variant base selection
 on:
   pull_request:
     paths:
+      - 'scripts/validate_magic_variant_catalog.mjs'
+      - 'utils/magicVariantCatalog.mjs'
+      - 'utils/enchanting.js'
+      - 'public/items/magicvariants*.json'
       - '.github/workflows/validate-magic-variant-base.yml'
       - 'scripts/browser/verify_magic_variant_base.mjs'
       - 'scripts/validate_magic_variant_base.mjs'
@@ -27,6 +31,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/validate_magic_variant_base.mjs
+      - run: node scripts/validate_magic_variant_catalog.mjs
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Mount the builder with synthetic catalog data
         run: |

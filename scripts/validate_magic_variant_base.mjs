@@ -19,7 +19,7 @@ function stage(selected, base) {
     setStagedCustom: row => { result = row; }
   });
   runInNewContext(handle + "\nhandleBuild()", {
-    base, onBuild, composedName:"Test +1", preview:{rarity:"rare", lines:["preview"]},
+    base, issue:'', onBuild, composedName:"Test +1", preview:{rarity:"rare", lines:["preview"]},
     tab:"thrown", bonus:1, materialKey:"silvered", selA:{name:"A",key:"a"}, selB:{name:"B",key:"b"},
     selAOpt:"first", selBOpt:"second", blended:"story", statDamage:"1d6 + 1", statRange:"20/60",
     statProps:"Thrown", statAC:""
