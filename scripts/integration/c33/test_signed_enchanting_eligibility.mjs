@@ -1,4 +1,5 @@
 // Disposable signed Enchanting reference checks. Same local guards as C33TX-348–363.
+import {verifyBinding} from "./verify_enchanting_transaction.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {randomUUID} from "node:crypto";
@@ -13,6 +14,7 @@ const lit=x=>"'"+String(x).replaceAll("'","''")+"'";
 const id=x=>{assert.match(x,/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);return lit(x)+"::uuid"};
 
 execFileSync("psql",[...psql,"-f","scripts/integration/c33/enchanting_eligibility_pg17.sql"],{timeout:30000});
+execFileSync("psql",[...psql,"-f","scripts/integration/c33/enchanting_transaction_pg17.sql"],{timeout:30000});
 const client=()=>createClient(env.DNDNEXT_NPC_PROFILE_LOCAL_URL,env.DNDNEXT_NPC_PROFILE_LOCAL_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
 async function account(){
  const who=client(),email="c33-enchant-"+randomUUID()+"@example.invalid",password="Disposable-"+randomUUID()+"!";
@@ -124,6 +126,8 @@ for (const [key,slot,tier,kind,rarity] of [
   console.log("PASS signed replacement "+slot+" exact crafter, new plan, no account fallback");
   change(base,"quantity=1");
   await check(plan,slot);
+  await verifyBinding({sql,id,lit,actor,other,pc,sibling,recipe,slot,gear,catalyst,
+    makeItem,makePlan,selection,setCard,change,keyName,grants,active});
   sql("delete from "+active+" where identity_id="+id(recipe.i));
   await check(plan);
   await check(next);
