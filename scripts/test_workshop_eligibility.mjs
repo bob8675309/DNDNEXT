@@ -47,6 +47,11 @@ const db = workshop.retainCatalogRequirements(recipes.get("sharpness"), {
   id:"db:1", discipline:"Enchanting", rarity:"Very Rare", requires:{weaponFamily:["axe"]},
 });
 assert.equal(workshop.isCraftBaseCandidate(axe, db), true);
+const conflicting = workshop.retainCatalogRequirements(recipes.get("sharpness"), {
+  id:"db:2", discipline:"Enchanting", category:"Armor", rarity:"Very Rare",
+});
+assert.equal(workshop.isCraftBaseCandidate(axe, conflicting), false);
+assert.equal(workshop.isCraftBaseCandidate(item("Mail", "Armor", {dmgType:"S"}), conflicting), false);
 assert.equal(workshop.isCraftBaseCandidate(item("Axe", "Weapon", {dmgType:"B"}), db), false);
 assert.equal(workshop.isCraftBaseCandidate(item("Sword", "Weapon", {dmgType:"S"}), db), false);
 assert.equal(source.split("normalizedInventory.filter((item) => isCraftBaseCandidate(item, ").length - 1, 2);

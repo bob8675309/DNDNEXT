@@ -774,7 +774,14 @@ function smithingSectionsForRecipe(recipe = {}) {
 
 function retainCatalogRequirements(existing, recipe) {
   if (existing?.discipline !== "Enchanting" || !existing.requires) return recipe;
-  return { ...recipe, catalogRequires: existing.requires, applies_to: existing.applies_to };
+  const categories = normalizedEnchantingAppliesTo(recipe);
+  const fallback = !categories.length || (categories.length === 1 && categories[0] === "custom");
+  return {
+    ...recipe,
+    catalogRequires: existing.requires,
+    catalogAppliesTo: existing.applies_to,
+    ...(fallback && { applies_to: existing.applies_to }),
+  };
 }
 
 function variantRecipe(raw) {
@@ -3468,6 +3475,7 @@ function isCraftBaseCandidate(item, recipe) {
     const itemKind = physicalItemKind(item);
     const appliesTo = normalizedEnchantingAppliesTo(recipe);
     if (appliesTo.length && itemKind && !appliesTo.includes(itemKind)) return false;
+    if (recipe.catalogAppliesTo?.length && !recipe.catalogAppliesTo.includes(itemKind)) return false;
     if (recipe.catalogRequires && !variantBaseRequirements(item, { requires: recipe.catalogRequires }).ok) return false;
     if (recipe.requires && !variantBaseRequirements(item, recipe).ok) return false;
     const itemTier = physicalEnhancementTier(item);

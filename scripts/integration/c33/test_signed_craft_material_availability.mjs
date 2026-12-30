@@ -21,7 +21,7 @@ const pins=[
  ["scripts/fixtures/p1_3_original_merchant_inventory_extension_pg17.sql","cd2db6a6197fa706c14c42c20ea523daadfb0e73"],
  ["scripts/integration/c33-canonical/inventory-overlay-fixture.sql","b15385c765e4bf9d1ea3d6a8def940ccc7efae84"],
  ["scripts/integration/c33/c33_craft_intent_pg17.sql","c186656afaef7a1dd52d3e59086e18b66ca46d8d"]
-].map(([p,sha])=>{const b=readFileSync(p === "components/CraftingWorkspace.js" ? new URL("./original/CraftingWorkspace.js.txt", import.meta.url) : p);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha,p);return b.toString("utf8")});
+].map(([p,sha])=>{const b=readFileSync(p);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha,p);return b.toString("utf8")});
 assert.ok(pins[0].includes("quantity_required: selected?.existing_work || isAdminVirtual ? 0 : 1")&&pins[1].includes("if v_material_id = v_base.id then")&&pins[1].includes("v_material->>'quantity_required'")&&pins[2].includes("is_admin_virtual")&&pins[4].includes("quantity integer NOT NULL DEFAULT 1"));
 mark(348,"seven exact original/source fixture pins; legacy quantity_required, physical/base and virtual paths distinguished");
 execFileSync("psql",[...psql,"-f","scripts/integration/c33/c33_craft_material_availability_pg17.sql"],{encoding:"utf8",timeout:30000});

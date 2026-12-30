@@ -45,6 +45,9 @@ jobs:
   signed-recipes:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .c33-recipes
     timeout-minutes: 25
     env:
       CI: 'true'
@@ -59,6 +62,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Prepare isolated historical recipe sources
+        working-directory: .
+        run: |
+          set -euo pipefail
+          git worktree add --detach .c33-recipes HEAD
+          cp scripts/integration/c33/original/CraftingWorkspace.js.txt .c33-recipes/components/CraftingWorkspace.js
+          test "$(git hash-object .c33-recipes/components/CraftingWorkspace.js)" = e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -199,16 +209,27 @@ jobs:
             rm -r "$project"
           fi
           test ! -e "$GITHUB_WORKSPACE/pages/__c33_canonical_story.jsx"
+          test ! -e pages/__c33_canonical_story.jsx
           echo 'No temporary route, project containers, or volumes remain.' >> "$GITHUB_STEP_SUMMARY"
           echo '::notice title=C3.3 teardown::No temporary route, project containers, or volumes remain.'
 
   crafting-source-research:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .c33-recipes
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Prepare isolated historical recipe sources
+        working-directory: .
+        run: |
+          set -euo pipefail
+          git worktree add --detach .c33-recipes HEAD
+          cp scripts/integration/c33/original/CraftingWorkspace.js.txt .c33-recipes/components/CraftingWorkspace.js
+          test "$(git hash-object .c33-recipes/components/CraftingWorkspace.js)" = e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

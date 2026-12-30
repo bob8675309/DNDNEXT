@@ -14,7 +14,7 @@ const rejects=(q,code)=>{const p=spawnSync("psql",[...psql,"-v","VERBOSITY=verbo
 const lit=x=>"'"+String(x).replaceAll("'","''")+"'";
 const id=x=>{assert.match(x,/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);return lit(x)+"::uuid"};
 const mark=(n,s)=>console.log("PASS C33TX-"+n+": "+s);
-const pin=(p,sha)=>{const b=readFileSync(p === "components/CraftingWorkspace.js" ? new URL("./original/CraftingWorkspace.js.txt", import.meta.url) : p);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha,p);return b.toString("utf8")};
+const pin=(p,sha)=>{const b=readFileSync(p);assert.equal(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex"),sha,p);return b.toString("utf8")};
 const original=pin("components/CraftingWorkspace.js","e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba");
 pin("scripts/integration/c33/c33_craft_intent_pg17.sql","c186656afaef7a1dd52d3e59086e18b66ca46d8d");
 pin("scripts/integration/c33/test_original_crafting_calculations.mjs","4c24f8f22c570ba94994878acaa5502edf0c61cf");

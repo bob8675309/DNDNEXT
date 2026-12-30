@@ -63,3 +63,5 @@ Preserve blob e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba for original calculation 
 ### Workshop follow-up, 2026-12-30
 
 The original gap above is now a regression fixture in scripts/test_workshop_eligibility.mjs. Run it from the repository root. It extracts the workshop functions and uses real catalog rows with synthetic inventory. Both selectors derive the current item from allowed candidates. Recipe changes and refreshed inventory still need a mounted interaction test. Historical recipe recovery reads the archived Git blob without changing the logical source paths or original digests. Keep the archive immutable when editing the live component.
+
+The C33 readers are themselves pinned. To repeat historical tests locally, create a detached worktree from the tested revision, copy scripts/integration/c33/original/CraftingWorkspace.js.txt over components/CraftingWorkspace.js only in that disposable worktree and verify git hash-object returns e584b7eb1a394e9d9f6525cbeb3e8e1a477f34ba before running the original scripts there. The live workshop test belongs in the unmodified checkout.
