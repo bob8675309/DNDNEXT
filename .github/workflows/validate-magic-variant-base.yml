@@ -12,6 +12,9 @@ on:
       - 'utils/enchanting.js'
       - 'components/CraftingWorkspace.js'
       - 'scripts/browser/verify_workshop_selection.mjs'
+      - 'scripts/fixtures/enchanting_completion_pg17.sql'
+      - 'scripts/test_enchanting_completion_pg17.sh'
+      - 'sql/20260617_01_enchanting_completion_v1.sql'
       - 'public/items/magicvariants*.json'
       - '.github/workflows/validate-magic-variant-base.yml'
       - 'scripts/browser/verify_magic_variant_base.mjs'
@@ -55,4 +58,6 @@ jobs:
           curl -fsS --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3187/__variant_probe
           node scripts/browser/verify_magic_variant_base.mjs
           curl -fsS -o /dev/null http://127.0.0.1:3187/__workshop_probe || { tail -80 "$RUNNER_TEMP/variant.log"; exit 1; }
-          node scripts/browser/verify_workshop_selection.mjs
+          WORKSHOP_RECEIPTS="$RUNNER_TEMP/workshop.b64" node scripts/browser/verify_workshop_selection.mjs
+      - name: Complete synthetic browser plans on offline PostgreSQL 17
+        run: bash scripts/test_enchanting_completion_pg17.sh "$RUNNER_TEMP/workshop.b64"
