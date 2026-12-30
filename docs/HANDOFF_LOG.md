@@ -1108,7 +1108,7 @@ Next action — review exact checks and obtain separate merge approval. Complete
 
 ## 2026-12-29 — Variant equipment projection and signed persistence
 
-Based on PR #443 at 306a40ec298f844186bdc6ac9b18cc9b00fbc8e5. Check its live status before merging or retargeting. Local Node 24 reproduced a missing shield in deriveEquippedItemEffects because the Admin callback overwrote type S with the label Shield. Preserve S, LA, MA and HA source codes including suffixes for matching categories while retaining readable item_type. Existing rows and server policies are unchanged.
+Owner approved PR #443 at 306a40ec298f844186bdc6ac9b18cc9b00fbc8e5. Merged at 27cf9a83c8d173852235f3a74991ace5de9456f5 with identical tree after 13 successes and seven skips. PR #444 retargeted to main. Prior head 9ca267594590c9e8eab8d667c7c3626a4448b28c passed 18 checks, including signed job 162970696654 with VARIANT and restoration markers. Verify the retargeted head separately. Local Node 24 reproduced a missing shield in deriveEquippedItemEffects because the Admin callback overwrote type S with the label Shield. Preserve S, LA, MA and HA source codes including suffixes for matching categories while retaining readable item_type. Existing rows and server policies are unchanged.
 
 Local synthetic assignment serialization passed for a +1 shield and all three armor weights. Extend the disposable P20A restrictive INSERT window to verify owner reload, unauthorized assignment and equipment denial, weapon_2 equip, stale rejection, AC projection, unequip and cleanup. The test uses a player account inventory, not Forge character equipment or tactical resolution. No hosted SQL or manual deployment.
 
