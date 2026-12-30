@@ -1,3 +1,11 @@
+## 2026-12-30 — Signed self-craft transaction experiment
+
+Owner approved #452 at 39dbdef4aec0b986feb53631c210846092e7ef52. Merged with identical tree at b1f86d501da5e7bbf4379ad0980218b4f42b2a03 after eleven successes and five skips. Jobs 163426622638 and 163426621232 verified offline character delivery and separate signed eligibility. Three main checks passed and Vercel reported READY.
+
+Combine eligibility and consumption inside a new disposable-only C33 transaction. Require immutable intent, fixture approval bound to a successful attempt and both approved input rows, current permission and recipe revision. Check signed concurrent retry, competing plan denial, stale input and authority, replacement identity and rollback after a late receipt collision. Both Node scripts passed syntax checks. No runtime files, hosted SQL or production grants changed.
+
+Next action — verify signed-recipes and cleanup on the exact head. Review the reduced result against full June metadata before considering any writer proposal. See CREATOR_ROADMAP.md for limits.
+
 ## 2026-12-30 — Character delivery boundary
 
 Owner approved #451 at a94a916eefc87cb071ba4aec27b8045f45f40e39. Merged at 17044b5994ca01308f1534031a3701e3f5aeb8b7 with identical tree after ten successful checks and five skips. Signed job 163409159373 passed all three slots and cleanup. Main checks passed and Vercel reported READY.

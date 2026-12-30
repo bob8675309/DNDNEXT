@@ -1184,3 +1184,11 @@ Owner approved #451 at a94a916eefc87cb071ba4aec27b8045f45f40e39. Merged at 17044
 The June implementation routes character rows by NPC or merchant kind, or players by account. Preserve that control and test an isolated self-craft alternative in pg_temp with bound actor, crafter, base and catalyst. Signed eligibility independently checks new item references after fixture ownership changes. Node syntax passed locally. Job 163425586477 on 58ae4ed4fa4ff6d011c7462f0faf246c1f43bb64 passed original controls then exposed malformed dollar quoting in the additional fixture. Restore both delimiter pairs. No hosted SQL or live writer changes.
 
 Next action — review both PostgreSQL and signed tests. Connect the signed identity and current eligibility to locked completion inputs in one disposable transaction before any production proposal. Preserve separate transfer and commissioned delivery rules.
+
+## 2026-12-30 — Signed self-craft transaction experiment
+
+Owner approved #452 at 39dbdef4aec0b986feb53631c210846092e7ef52. Merged with identical tree at b1f86d501da5e7bbf4379ad0980218b4f42b2a03 after eleven successes and five skips. Jobs 163426622638 and 163426621232 verified offline character delivery and separate signed eligibility. Three main checks passed and Vercel reported READY.
+
+Combine eligibility and consumption inside a new disposable-only C33 transaction. Require immutable intent, fixture approval bound to a successful attempt and both approved input rows, current permission and recipe revision. Check signed concurrent retry, competing plan denial, stale input and authority, replacement identity and rollback after a late receipt collision. Both Node scripts passed syntax checks. No runtime files, hosted SQL or production grants changed.
+
+Next action — verify signed-recipes and cleanup on the exact head. Review the reduced result against full June metadata before considering any writer proposal. See CREATOR_ROADMAP.md for limits.
