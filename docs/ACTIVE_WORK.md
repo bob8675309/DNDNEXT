@@ -1,3 +1,11 @@
+## 2026-12-31 — Offline workshop rule audit 5
+
+#474 head c8f205c336132910b2a5a3f9e393d1c31b318cb6 merged at 53407c7956048e286bdb641a50cb12de4728d529. Verified tested tree and 14-file boundary. Six applicable checks passed, two event self-tests and Supabase preview skipped. Three main checks passed and Vercel was ready. Detailed protection access returned 403. No bypass used.
+
+[Owner rulings and staged curses](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#owner-rulings-and-staged-curses--audit-5) updates 16 offline source keys. Draft checks and synthetic build passed. Private comparison preserved 1,021 other plans and 8,779 annotations. The offline cumulative-save preview now begins at one failure without a ruling dropdown for these three records. Cloud Chromium executable absent. Obtain updated portable browser evidence before merging under the low-risk policy. Revert this package together. No live gameplay, database, UI template or CI changes.
+
+Next action — verify Chromium against this head, then inspect 12 rule clarification keys. The audit branch has 26 flagged records, 20 with direct fields.
+
 ## 2026-12-31 — Offline workshop rule audit 4
 
 #473 head 0e46cad1d4efa12db7277e4cac9603c50852f476 merged at 2ccf5e507306b31e22e917463ce4dc3aac0ae21e. The tested tree and eight-file boundary matched. Six applicable checks passed, two event self-tests and Supabase preview skipped. Three main checks passed and Vercel was ready. Detailed protection access returned 403. No bypass used.

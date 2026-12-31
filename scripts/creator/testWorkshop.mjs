@@ -1,3 +1,4 @@
+import {previewCurse} from './previewCurse.mjs';
 import { previewQuiver, previewThreshold, previewConsumption, previewTentacles, previewGhost } from './previewLifecycle.mjs';
 import { previewRevival } from './previewRevival.mjs';
 import { previewCopy, previewExtra, previewPool, previewReaction } from './previewFeedback.mjs';
@@ -185,6 +186,14 @@ assert.equal(plans['ray-of-sickness|PHB'][3][0],'save');
 const tracked=Object.values(plans).flat().filter(s=>s[2].track);
 assert.equal(tracked.length,10);
 for(const [,,{track}] of tracked){
+  if(track.opening==='count'){
+    assert.deepEqual(previewTrack(track,[]),{successes:0,failures:1,result:null});
+    assert.equal(previewTrack(track,['fail','pass','fail']).result,track.onFailure);
+    assert.equal(previewTrack(track,['pass','fail','pass','pass']).result,track.onSuccess);
+    assert.throws(()=>previewTrack(track,['fail','fail','pass']),/resolved/);
+    assert.throws(()=>previewTrack(track,[],'exclude'),/opening/);
+    continue;
+  }
   if(track.opening==='review')assert.throws(()=>previewTrack(track,[]),/opening/);
   assert.equal(previewTrack(track,['pass','fail','pass','fail','pass'],'exclude').result,track.onSuccess);
   assert.equal(previewTrack(track,['fail','pass','fail','pass','fail'],'exclude').result,track.onFailure);
@@ -260,6 +269,36 @@ for(const key of stagedCurses){
     }
     assert.equal(previewStages(seq,4).next,null);
     assert.ok(previewStages(seq,4).current.effects.transform);
+    const rule=draft.blocks[2].params;
+    const play=(...events)=>previewCurse(rule,'fail',events);
+    const trigger={kind:'trigger',event:seq[0].event};
+    const dawn=(day,roll)=>({kind:'dawn',day,roll});
+    const cast=caster=>({caster,spell:'Remove Curse',components:1});
+    const cure=(...casts)=>({kind:'cure',casts});
+    assert.equal(previewCurse(rule,'pass',[]).state,'resisted');
+    assert.equal(play().state,'dormant');
+    assert.throws(()=>play(dawn(1,1)));
+    assert.throws(()=>play({...trigger,event:'unrelated'}));
+    assert.equal(play(trigger).nextThreshold,1);
+    assert.equal(play(trigger,dawn(1,2)).nextThreshold,2);
+    assert.throws(()=>play(trigger,dawn(1,3),dawn(1,1)));
+    assert.throws(()=>play(trigger,dawn(1,21)));
+    const two=[trigger,dawn(1,2),dawn(2,2)];
+    assert.equal(play(...two).nextThreshold,1);
+    assert.deepEqual(play(...two).effects,seq.slice(0,2).map(s=>s.effects));
+    assert.equal(play(trigger,cure(cast('A'))).state,'cured');
+    assert.throws(()=>play(...two,cure(cast('A'))));
+    assert.throws(()=>play(...two,cure(cast('A'),cast('A'))));
+    assert.throws(()=>play(...two,cure(cast('A'),{...cast('B'),components:0})));
+    assert.equal(play(...two,cure(cast('A'),{...cast('B'),spell:'Greater Restoration'})).state,'cured');
+    const three=[...two,dawn(3,1)];
+    assert.equal(play(...three).effects.length,3);
+    assert.equal(play(...three,cure(cast('A'),cast('B'),cast('C'))).state,'cured');
+    const final=[...three,dawn(4,1)];
+    assert.deepEqual(play(...final),{state:'transformed',stage:4,nextThreshold:null,effects:[seq[3].effects]});
+    assert.throws(()=>play(...final,dawn(5,1)));
+    assert.throws(()=>play(...final,cure(cast('A'))));
+    assert.equal(play(...final,{kind:'reverse',confirmedWishOrEquivalent:true}).state,'reversed');
     seq[0].event='custom trigger';
     assert.notEqual(row.steps[2][2].progression[0].event,seq[0].event);
     assert.deepEqual(dependencyWarnings(draft.blocks),[]);
@@ -652,15 +691,19 @@ for(const kind of ['spell','item','potion']){
   const params=row=>fork(row,kind).blocks.map(b=>b.params);
   const consume=params(gh('consumption'))[2];
   const a={target:'A',outcome:'pass'},b={target:'B',outcome:'fail'};
+  assert.deepEqual(previewConsumption(consume,['A','B'],7,[a,b]),{active:['B'],repeats:[{target:'B',amount:7}]});
   assert.deepEqual(previewConsumption(consume,['A','B'],7,[a,b],'target'),
     {active:['B'],repeats:[{target:'B',amount:7}]});
   assert.deepEqual(previewConsumption(consume,['A','B'],7,[a],'spell').active,[]);
   assert.throws(()=>previewConsumption(consume,['A','B'],7,[a,b],'spell'));
   const tentacles=params(source('evards-black-tentacles|PHB'))[4];
+  assert.equal(params(source('evards-black-tentacles|PHB'))[1].skipStartIfRestrainedByThisSpell,true);
+  assert.deepEqual(previewTentacles(tentacles,true),{automatic:'3d6',save:false});
   assert.deepEqual(previewTentacles(tentacles,false),{automatic:null,save:true});
   assert.deepEqual(previewTentacles(tentacles,true,'automatic only'),{automatic:'3d6',save:false});
   assert.deepEqual(previewTentacles(tentacles,true,'automatic plus save'),{automatic:'3d6',save:true});
   const ghost=params(gh('little-death'))[1];
+  assert.equal(previewGhost(ghost,9,26),9);
   assert.equal(previewGhost(ghost,9,26,'before casting'),9);
   assert.equal(previewGhost(ghost,9,26,'maximum'),26);
   assert.equal(previewGhost(ghost,9,26,'DM',13),13);
@@ -669,7 +712,8 @@ for(const kind of ['spell','item','potion']){
     const repeat=params(row).find(block=>block.track);
     assert.equal(repeat.repeatAt,'target turn end');
     assert.equal(previewTrack(repeat.track,['fail','fail'],'count').result,repeat.track.onFailure);
-    assert.equal(previewTrack(repeat.track,['fail','fail'],'exclude').result,null);
+    assert.equal(previewTrack(repeat.track,['fail','fail']).result,repeat.track.onFailure);
+    assert.equal(previewTrack({...repeat.track,opening:'exclude'},['fail','fail']).result,null);
   }
   const arrows=params(source('flame-arrows|XGE'));
   const draws=Array.from({length:12},(_,i)=>({event:'draw',id:String(i)}));
@@ -708,11 +752,13 @@ for(const kind of ['spell','item','potion']){
   }
 }
 const queue=auditWorkshop();
-assert.equal(queue.length,42);
-assert.equal(queue.filter(r=>r.explicit).length,33);
+assert.equal(queue.length,26);
+assert.equal(queue.filter(r=>r.explicit).length,20);
 assert.ok(queue.every(r=>r.group!=='Unclassified'));
 assert.ok(queue.find(r=>r.key==='wish|XPHB').findings.some(f=>f.field==='review.0'));
-assert.ok(queue.find(r=>r.key==='curse-of-insatiable-greed|GRIMHOLLOWPG24').findings.some(f=>f.field==='failure.review'));
+assert.equal(queue.some(r=>r.group==='Curse stages'),false);
+assert.equal(auditWorkshop({example:[['x','y',{failure:{review:'confirm'}}]]})[0].findings[0].field,'failure.review');
+assert.match(gh('curse-of-insatiable-greed').steps[1][2].failure.applicationBasis,/inferred/);
 assert.deepEqual(queue.filter(r=>r.group==='Revival eligibility').map(r=>r.key),['revivify|PHB']);
 for(const kind of ['spell','item','potion'])for(const edition of ['PHB','XPHB']){
   const modern=edition==='XPHB';

@@ -1,16 +1,24 @@
-// No automatic stage schedule or cumulative stacking inferred from catalog text.
+// Shadowsteel lifecycle parameters are draft metadata only.
 export const cursePlans={};
 function curse(slug,ability,type,pass,fail,trigger,first,second,third,form){
   cursePlans['curse-of-'+slug+'|GRIMHOLLOWPG24']=[
     ['save','target creature',{ability}],
-    ['resolve curse','initial save',{type,success:{aware:true,...pass},failure:fail},[0]],
+    ['resolve curse','initial save',{type,success:{aware:true,...pass},failure:{...fail,dormant:true}},[0]],
     ['staged effect','failed save only',{
+      lifecycle:{
+        escalation:{when:'dawn',die:20,firstThreshold:1,increase:1,advance:'roll at or below threshold'},
+        stacking:'cumulative, later stage wins conflicts',
+        cure:{spells:['Remove Curse','Greater Restoration'],simultaneous:true,
+          distinctCastersPerStage:1,componentsPerCaster:1},
+        culmination:{clearStages:true,stopChecks:true,permanent:true,reversal:'Wish or equivalent',
+          playerControl:'NPC conversion requires adjudication'}
+      },
       progression:[
         {event:trigger,effects:first},
-        {event:'Confirm stage 2 after rules review',effects:second},
-        {event:'Confirm stage 3 after rules review',effects:third},
-        {event:'Confirm culmination after rules review',effects:{transform:form}}
-      ],review:'Check stage timing, persistence and removal separately'
+        {event:'Failed dawn check in stage 1',effects:second},
+        {event:'Failed dawn check in stage 2',effects:third},
+        {event:'Failed dawn check in stage 3',effects:{transform:form}}
+      ]
     },[0,1]]
   ];
 }
@@ -42,7 +50,7 @@ curse('ill-fated-fortune','DEX','thunder',{dice:'3d10',disadvantage:'first D20 t
   {disadvantage:'DEX checks and saves'},
   {disadvantage:'initiative',speedFt:10,onMiss:'prone'},'Herald of Calamity');
 curse('insatiable-greed','WIS','cold',{dice:'4d10'},
-  {dice:'6d10',speedFt:0,minutes:1,recoverFtPerTurnEnd:5,cap:'normal speed',review:'confirm curse application'},
+  {dice:'6d10',speedFt:0,minutes:1,recoverFtPerTurnEnd:5,cap:'normal speed',applicationBasis:'inferred from failed save and rest trigger'},
   'Finish short or long rest',{compulsion:'steal trinkets'},
   {compulsion:'hide loot',disadvantage:'WIS checks and saves'},
   {compulsion:'stay near hoard',reactions:false},'Verminous Abomination');
