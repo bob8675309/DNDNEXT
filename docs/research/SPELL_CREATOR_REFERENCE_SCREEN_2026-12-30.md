@@ -1,5 +1,9 @@
 # Full spell catalog workshop — 2026-12-30
 
+## First rule audit after #470
+
+[Audit results and queue](WORKSHOP_RULE_AUDIT_2026-12-31.md) supersede the initial count of 62. There are 44 remaining direct review markers by source record and 19 additional records with other markers. The owner confirmed the #470 Windows Chromium test passed.
+
 ## Catalogue inventory complete after #469 — 2026-12-31
 
 All 1,037 keys across 658 slugs match a fresh read-only spells_catalog identity list. The last 46 records were reviewed against the catalogue. The private workshop preserved 991 earlier plans and 8,779 annotations. Synthetic and embedded checks passed for 3,576 cards, 445 paths, 3,111 complete drafts, 10,728 chains and 1,335 path exports. A test caught Binding Pledge using the reserved track parameter for location. The corrected reveal field passes the original cumulative-save tests.

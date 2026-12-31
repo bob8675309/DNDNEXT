@@ -30,7 +30,11 @@ for(const source of ['PHB','XPHB']){
     ['create body','original no longer exists',{unoccupied:true,withinFt:10},[0,1]]);
   add('reincarnate',
     returnGate(10,'days',{require:'humanoid or fragment'}),
-    ['create body','eligible',{species:modern?'d10 or DM playable choice':'d100 or DM choice',adultRequired:!modern},[0]],
+    ['create body','eligible',{species:modern?'d10 or DM playable choice':'d100 or DM choice',adultRequired:!modern,
+      ...(modern?{speciesChoicesBy:'returning creature',byD10:['aasimar','dragonborn','dwarf','elf','gnome','goliath','halfling','human','orc','tiefling']}:
+        {d100InclusiveMax:[4,13,21,25,34,42,46,52,56,60,68,76,96,100],
+          forms:['dragonborn','hill dwarf','mountain dwarf','drow','high elf','wood elf','forest gnome','rock gnome',
+            'half-elf','half-orc','lightfoot halfling','stout halfling','human','tiefling']})},[0]],
     ['swap traits','soul enters body',{replace:'species traits',keep:['memories','other capabilities']},[1]]);
   for(const [slug,slot,count,sides,step,targets] of [
     ['cure-wounds',1,modern?2:1,8,modern?2:1,{touch:true,max:1}],

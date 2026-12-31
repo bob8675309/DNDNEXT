@@ -22,7 +22,7 @@ for(const edition of ['PHB','XPHB']){
     ['duplicate','another spell',{maxLevel:8,waiveRequirements:true,stress:false},[],'Duplicate'],
     ['stress','any non-duplication option',{untilLongRest:'unpreventable 1d10 necrotic per subsequent spell level',
       strength:modern?'set to 3':'reduce to 3 only if higher',days:'2d4',daysRecoveredPerLightRestDay:2,
-      review:'permanent loss of Wish, source says 33 without unit'}],
+      chance:{percent:33,outcome:'permanent inability to cast Wish'}}],
     ['create','visible empty ground',{objects:1,magic:false,maxGP:25000,maxDimensionFt:300},[1],'Object'],
     ['restore','visible creatures',{maxVisible:20,additionalSelf:modern,fullHP:true,cleanse:'Greater Restoration effects'},[1],'Health'],
     ['resist','visible creatures',{max:10,damageTypes:1,...(modern?{permanent:true}:{})},[1],'Resistance'],

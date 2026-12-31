@@ -16,7 +16,7 @@ for(const source of ['PHB','XPHB']){
     ['select','water within area',{cubeFt:100,water:modern?'any':'freestanding',repeatOrSwitch:action}],
     ['raise','standing water',{maxRiseFt:20,...(!modern&&{spillAshore:true})},[0],'Flood'],
     ['wave','large body of water instead',{heightFt:20,repeat:'next caster turn start while flooding',
-      carryVehiclesUpTo:'Huge',review:'capsize value 25 lacks unit'},[0],'Flood'],
+      carryVehiclesUpTo:'Huge',chance:{percent:25,when:'wave strikes vehicle up to Huge',outcome:'capsize'}},[0],'Flood'],
     ['trench','separate water',{acrossArea:true,refillRoundsAfterSwitchOrEnd:1},[0],'Part'],
     ['redirect','flowing water',{allowUphill:true,outside:'resume terrain flow'},[0],'Redirect'],
     ['vortex','center of area',{minSquareFtEdge:50,minDepthFt:25,baseWidthFt:5,topMaxWidthFt:50,heightFt:25,

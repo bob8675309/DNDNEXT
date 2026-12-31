@@ -207,7 +207,8 @@ export const plans = {
   ],
   'chaos-bolt|XGE': [
     ['attack','initial or rebound',{mode:'ranged spell',distinct:true}],
-    ['damage','hit',{dice:'2d8 + 1d6',choose:'one d8 face determines type, check source table'},[0]],
+    ['damage','hit',{dice:'2d8 + 1d6',choose:'one of the two d8s',extraD6PerSlotAbove1:1,
+      typeByD8:['acid','cold','fire','force','lightning','poison','psychic','thunder']},[0]],
     ['rebound','matching d8s',{maxFt:30,origin:'last target',reroll:true,exclude:'all prior targets'},[1]]
   ],
   'life-transference|XGE': [

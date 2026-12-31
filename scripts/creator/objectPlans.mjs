@@ -1,4 +1,4 @@
-// Offline templates. A missing probability unit is unresolved, never rolled.
+// Offline templates. Percentages describe rules only. No dice are rolled.
 export const objectPlans={};
 for(const edition of ['PHB','XPHB']){
   const modern=edition==='XPHB';
@@ -12,7 +12,7 @@ for(const edition of ['PHB','XPHB']){
   objectPlans['leomunds-secret-chest|'+edition]=[
     ['store','touch chest and replica',{plane:'Ethereal',nonlivingOnly:true,dimensionsFt:[3,2,2]}],
     ['expire','recast or replica destroyed',{...(!modern?{dismiss:'action'}:{}),afterDays:60,
-      review:'cumulative 5 per day, unit missing',check:modern?'day end':'daily',
+      chance:{percent:5,per:'day after day 60',outcome:'spell ends'},cumulative:true,check:modern?'day end':'daily',
       ifEthereal:modern?'remains discoverable':'irretrievably lost'},[0]],
     ['recall','touch replica while chest away',{cost:action,vacantGroundWithinFt:5},[0,1],'Recall'],
     ['return','touch both while chest present',{cost:action,to:'Ethereal'},[0,1],'Return']];

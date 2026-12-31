@@ -110,7 +110,7 @@ for (const book of ['PHB','XPHB']) {
   add('gust-of-wind',
     area({shape:'line',origin:'caster',lengthFt:60,widthFt:10,costTowardCaster:2}),
     trigger(timing(modern?'appear end':'start')),save(1,'STR','push 15 feet along line away from caster','none'),
-    ['disperse','strong wind',{remove:'gas, vapor, exposed flames',protectedFlame:'review 50 chance notation'},[0]],
+    ['disperse','strong wind',{remove:'gas, vapor, exposed flames',chance:{percent:50,when:'protected flame',outcome:'extinguish'}},[0]],
     ['redirect','bonus action',{laterTurnsOnly:modern},[0]]);
   add('zone-of-truth',
     area({shape:'sphere',radiusFt:15}),trigger(first),

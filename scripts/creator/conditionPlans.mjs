@@ -67,7 +67,7 @@ for (const book of ['PHB','XPHB']) {
     ['restrict','while slowed',{speedFactor:0.5,ac:-2,dexSave:-2,reactions:false,economy:'action or bonus action',
       attacks:modern?'one per Attack action':'one melee or ranged attack per turn'},[1]],
     ['casting interference',modern?'somatic spell':'one action spell',modern?
-      {review:'catalog says 25 chance without unit, confirm before use'}:
+      {chance:{percent:25,outcome:'spell fails'}}:
       {roll:'1d20',min:11,result:'delay until next turn, spend action to finish or waste'},[1]],
     recovery(1,end('WIS')));
   add('crown-of-madness',

@@ -6,7 +6,7 @@ const circle={rangeMiles:1,concentration:false,minimumSlotEachSecondary:3,failIf
   endEarly:'any participant joins another circle casting of this spell'};
 export const hazardPlans={
   'air-bubble|AAG':[
-    ['air','visible willing creature',{headsCovered:1,review:'shared respiratory system',extraGlobesPerSlotAboveTwo:2}]
+    ['air','visible willing creature',{headsCovered:1,freshAirUntilEnd:true,multipleHeads:'one globe suffices if breathing is shared',extraGlobesPerSlotAboveTwo:2}]
   ],
   'skywrite|XGE':[
     ['cloud writing','visible sky',{maxWords:10,stationary:true,disperse:'strong wind'}]

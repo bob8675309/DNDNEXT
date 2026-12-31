@@ -118,3 +118,7 @@ Test-Path -LiteralPath C:\Development\DNDNEXT\scripts\creator\testWorkshopBrowse
 ```
 
 For an isolated run without changing a checkout, extract the complete DNDNext-Workshop-Test-1037.zip delivered privately and run Run Workshop Test.cmd. It uses the existing BrowserTesting directory and runs the Node suite, fixture build and Playwright checks in order. Record which stage stops. The Linux extraction test verified the first two stages only. Do not copy the single browser module without its imports.
+
+## 2026-12-31 — Portable workshop verification
+
+Owner reported PASS using DNDNext-Workshop-Test-1037.zip (#470) with Node v22.24.0 and C:\Development\Tools\BrowserTesting. Draft checks covered 1,037 keys and 445 paths. The synthetic build deliberately skipped the browser, then the separate Chromium previews and exports passed. The earlier MODULE_NOT_FOUND identified a missing entry script in the local checkout. Check the script path or use the extracted portable package before diagnosing Chromium. This verifies the portable test only. Local repository synchronization and later template revisions remain separate checks.
