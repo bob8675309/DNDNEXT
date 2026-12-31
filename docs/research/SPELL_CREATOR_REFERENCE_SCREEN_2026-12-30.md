@@ -1,6 +1,16 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Conditional damage and movement after #461
+## Sensory effects and communication after #462
+
+692 of 1,037 source keys across 397 slugs now have draft plans. 307 of 391 XPHB records have plans. 345 keys remain, including 84 XPHB. The new batch covers 42 PHB/XPHB pairs checked through authorized read-only spells_catalog queries. All 608 prior plans and all 8,779 clause annotations matched the private snapshot.
+
+Review Find Traps for presence without coordinates, Detect Thoughts for presence without reading, and Scrying for distinct creature and fixed-location paths. Check Message barrier thickness, Sending recipient blocking, Beast Sense suppression, Guidance use limits, and Major Image concentration thresholds by edition. Keep projected senses and observer-specific illusions separate from visibility permissions. No draft should authorize live reads or delivery of messages.
+
+Sending has a cross-plane failure value of 5 without a unit in both catalog descriptions. Augury, Divination and Commune have a cumulative repeat value of 25 with the same problem. Retain as manual review notes until confirmed against an authoritative source. Preserve random reading versus no-answer distinctions.
+
+Node tests passed for 113 paths. The synthetic builder matched all 2,324 cards against the refreshed private workshop. Verified 3,111 full drafts and 6,972 individual dependency chains across spells, items and potions. The browser fixture build passed. Chromium launch failed because the executable was missing. No browser, workstation or runtime acceptance.
+
+## Historical conditional damage and movement after #461
 
 608 of 1,037 source keys across 355 slugs have draft plans, including 265 of 391 XPHB records. 429 keys remain, including 126 XPHB. All 531 earlier plans and catalog annotations matched the prior private snapshot. Added 77 source-specific plans after read-only spells_catalog review. The 2,113 cards and 89 paths are offline authoring aids. Nothing here executes spell logic or changes LOS, targeting, movement or held work.
 

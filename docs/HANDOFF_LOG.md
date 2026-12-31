@@ -1272,3 +1272,11 @@ Owner approved #461 at 270eeaa2c2693d9cdc90052757fe01de16f7959c. Six checks pass
 Owner grants standing approval for future non-major merges. Follow [merge review](LOW_RISK_MERGE_POLICY.md). Retain explicit review for major changes and all existing holds. This incremental batch qualifies as routine because only offline draft data, its registry, tests and handoff documents change. No visual, production, map, gameplay, CI or database changes. Revert this batch together if necessary.
 
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) now contains 608 plans. Node tests, synthetic build and simulated DOM passed. Browser acceptance remains pending. Next action — review 429 remaining keys, starting with detection, communication and divination.
+
+## 2026-12-30 — Sensory effects, communication and divination
+
+Standing approval covered routine PR #462 at eea2d38de52fcb36145c8a91d41baeb1225b4846. Six checks passed, three skipped. Main aa44b055331baebb93df4def038af0f9b9768ccc matched its tree. Three main checks and Vercel succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 84 source plans. Routine scope under the owner's standing approval covers offline data, registry, tests and evidence only. No permission, visual, runtime, CI or database changes. Revert the incremental batch together. 692 plans, 113 paths. Node and synthetic build checks passed. Chromium executable missing, no browser acceptance.
+
+Next action — continue 345 unplanned keys, starting with barriers, concealment and environmental control. Preserve uncertain probability units for review.

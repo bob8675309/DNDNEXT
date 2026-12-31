@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,89);
+assert.equal(paths,113);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -330,4 +330,41 @@ for(const edition of ['XGE','XPHB']){
   assert.deepEqual(chainIndexes(source('ice-knife|'+edition),3),[0,2,3]);
   assert.equal(plans['vitriolic-sphere|'+edition][2][2].perSlotAboveFour,undefined);
 }
+// A portable card may describe information without exposing unrelated branches.
+for(const edition of ['PHB','XPHB']){
+  const key=slug=>slug+'|'+edition;
+  assert.equal(plans[key('find-traps')][1][2].locate,false);
+  assert.equal(plans[key('detect-thoughts')][1][2].readContent,false);
+  assert.deepEqual(chainIndexes(source(key('detect-thoughts')),4),[0,2,3,4]);
+  assert.equal(plans[key('detect-magic')][1][2].locate,false);
+  assert.equal(plans[key('detect-magic')][0][2].blockedBy.woodFt,edition==='PHB'?3:1);
+  assert.equal(plans[key('message')][0][2].blockedBy.metalIn,edition==='PHB'?1:12);
+  assert.equal(plans[key('sending')][1][2].failureNotice,edition==='XPHB');
+  assert.match(plans[key('sending')][1][2].review,/unit/);
+  assert.equal(plans[key('beast-sense')][1][2].retainOwn,edition==='XPHB');
+  assert.equal(plans[key('major-image')][0][2].untilDispelledWithoutConcentrationAtSlot,edition==='PHB'?6:4);
+  assert.equal(plans[key('minor-illusion')][4][2].observerOnly,true);
+  assert.deepEqual(pathIndexes(source(key('minor-illusion')),'Sound'),[0,1,2]);
+  assert.deepEqual(pathIndexes(source(key('minor-illusion')),'Image'),[0,3,4]);
+  assert.deepEqual(pathIndexes(source(key('identify')),'Creature'),[0,2]);
+  const scry=source(key('scrying'));
+  assert.deepEqual(pathIndexes(scry,'Creature'),[0,1]);
+  assert.deepEqual(pathIndexes(scry,'Location'),[2]);
+  for(const kind of ['spell','item','potion']){
+    const draft=fork(scry,kind,pathIndexes(scry,'Location'));
+    assert.equal(draft.draftOnly,true);
+    assert.equal(draft.blocks[0].params.stationary,true);
+    assert.equal(draft.blocks[0].params.connection,undefined);
+    draft.blocks[0].params.senses.pop();
+    assert.equal(scry.steps[2][2].senses.length,2);
+  }
+}
+assert.equal(plans['sending|XPHB'][3][2].hours,8);
+assert.equal(plans['sending|PHB'].length,3);
+assert.equal(plans['locate-creature|XPHB'][0][2].blockedBy,'any lead');
+assert.match(plans['locate-creature|PHB'][0][2].blockedBy,/running water/);
+assert.equal(plans['augury|PHB'][0][2].result,'random reading');
+assert.equal(plans['augury|XPHB'][0][2].result,'no answer');
+assert.deepEqual(plans['tongues|XPHB'][0][2].modes,['spoken','signed']);
+assert.deepEqual(plans['tongues|PHB'][0][2].modes,['spoken']);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');
