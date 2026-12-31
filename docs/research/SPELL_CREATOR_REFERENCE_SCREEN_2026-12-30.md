@@ -1,5 +1,11 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Catalogue inventory complete after #469 — 2026-12-31
+
+All 1,037 keys across 658 slugs match a fresh read-only spells_catalog identity list. The last 46 records were reviewed against the catalogue. The private workshop preserved 991 earlier plans and 8,779 annotations. Synthetic and embedded checks passed for 3,576 cards, 445 paths, 3,111 complete drafts, 10,728 chains and 1,335 path exports. A test caught Binding Pledge using the reserved track parameter for location. The corrected reveal field passes the original cumulative-save tests.
+
+62 source records contain a card with a review parameter. This is a starting queue, not a complete count of unresolved clauses. Check the unusual Quickened Class duration progression, Dirge speed duration, Earth Worm cover degree, Flense initial save, Suffocate time units and Theft of Vitae die expenditure. Review source conditions before transferring spells to equipment or consumables. No live application, persistence or combat acceptance follows from these counts.
+
 ## Mind, perception and Wish — 2026-12-31 after #468
 
 991 of 1,037 source records across 612 slugs have draft plans. All 391 XPHB records have base plans. Authorized spells_catalog reads covered 51 additional records. Private refresh retained all 940 previous plans and 8,779 annotations. Node and synthetic checks covered 3,437 cards, 401 paths, 3,111 drafts and 10,311 card chains. Embedded exports matched source helpers on 1,203 path drafts. Playwright browser testing remains open.

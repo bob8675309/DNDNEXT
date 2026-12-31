@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,401);
+assert.equal(paths,445);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -586,4 +586,37 @@ assert.equal(previewRecovery(rulesFor('psychic-scream|XGE'),[fail,pass]).ended,t
 assert.equal(previewRecovery(rulesFor('incite-riot|GRIMHOLLOWPG24'),[{index:1,outcome:'end'}]).ended,true);
 assert.equal(plans['illusory-dragon|XGE'][3][2].maxFt,60);
 assert.equal(plans['catnap|XGE'][2][2].benefit,'short rest');
+// Complete reviewed-key baseline. A base plan does not imply gameplay support.
+assert.equal(Object.keys(plans).length,1037);
+assert.equal(Object.keys(plans).filter(k=>k.endsWith('|XPHB')).length,391);
+const gh=name=>source(name+'|GRIMHOLLOWPG24');
+for(const [name,count] of [['perfection',6],['primordial-power',5],['steal-immortality',5],['elemental-exhalation',5]]){
+  const row=gh(name);
+  const options=new Set(row.steps.map(c=>c[4]).filter(Boolean));
+  assert.equal(options.size,count);
+  for(const option of options){
+    const ids=pathIndexes(row,option);
+    assert.equal(ids[0],0);
+    if(name==='steal-immortality'){
+      assert.equal(ids[1],1);
+      assert.equal(fork(row,'item',ids).blocks[0].params.spendHPDice,9);
+    }
+  }
+}
+assert.deepEqual(gh('binding-pledge').steps[1][2].reveal,['distance','direction']);
+assert.equal(gh('dazing-blast').steps[0][2].forceEitherWay,'2d6');
+assert.equal(gh('seal-spellcasting').steps[1][2].endAfterSave,true);
+assert.deepEqual(pathIndexes(gh('weave-numen'),'Interrupt'),[1,3]);
+assert.equal(gh('weave-numen').steps[4][2].maxSpend,6);
+assert.deepEqual(run('chains-of-beleth|GRIMHOLLOWPG24',2,'enter','enter','next','start'),['enter','start']);
+assert.deepEqual(run('lifesink|GRIMHOLLOWPG24',1,'enter','enter','start'),['enter','enter','start']);
+for(const key of ['cacophonic-shield|FRHOF','dirge|FRHOF']){
+  assert.deepEqual(run(key,1,'overtaken','enter','end','next','end'),['overtaken','end']);
+}
+assert.equal(plans['dirge|FRHOF'][2][2].minimumSlotEach,4);
+assert.equal(plans['elminsters-effulgent-spheres|FRHOF'][2][2].spendEvenOnMiss,1);
+assert.equal(previewRecovery(rulesFor('wrack|GRIMHOLLOWPG24'),[fail,pass]).ended,true);
+assert.deepEqual(chainIndexes(gh('sanguine-fusillade'),2),[0,1,2]);
+assert.equal(gh('phoenix-flames').steps[3][2].minutes,10);
+assert.deepEqual(pathIndexes(source('ceremony|XGE'),'Wedding'),[0,6]);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

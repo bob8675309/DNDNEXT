@@ -107,3 +107,14 @@ node C:\Development\DNDNEXT\scripts\creator\testWorkshopBrowser.mjs C:\Developme
 ```
 
 Record the tested commit and output. A successful launch alone does not cover mobile layout, previews or JSON downloads. The script checks these on selected synthetic cases. The separate --fixture-only option skips browser execution.
+
+### Missing script before browser startup
+
+2026-12-31 Central. The owner screenshot shows Node 22.24.0 failing to locate the absolute testWorkshopBrowser.mjs entry point with MODULE_NOT_FOUND. Chromium was never launched. The working directory is irrelevant to that absolute path. Check the repository location and revision before changing browser installations.
+
+```powershell
+git -C C:\Development\DNDNEXT log -1 --oneline
+Test-Path -LiteralPath C:\Development\DNDNEXT\scripts\creator\testWorkshopBrowser.mjs
+```
+
+For an isolated run without changing a checkout, extract the complete DNDNext-Workshop-Test-1037.zip delivered privately and run Run Workshop Test.cmd. It uses the existing BrowserTesting directory and runs the Node suite, fixture build and Playwright checks in order. Record which stage stops. The Linux extraction test verified the first two stages only. Do not copy the single browser module without its imports.
