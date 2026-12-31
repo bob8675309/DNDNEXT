@@ -122,3 +122,11 @@ Additional interpretations inferred during the audit. Flense uses CON on the ini
 Run `node scripts/creator/auditWorkshop.mjs` for text markers and add `--decisions` for 13 manual decisions. Six Dominate records describe temporary orders without ownership transfer. Two Move Earth records require DM judgment for unstable structures. Both Zone of Truth drafts preserve silence and evasion. Modern Imprisonment requires DM approval of a likely observable release trigger, with no automatic decade timeout. Modern custom Wish keeps regional and divine consequences with the DM. Legacy True Polymorph adds the survival decision. These are metadata, never permissions.
 
 The unchanged scanner returned no remaining wording markers. This does not detect omitted rules or certify live use. TestWorkshop and the synthetic build passed. Private embedded comparison changed exactly 26 keys. All 3,111 complete drafts, 10,728 chains and 1,335 path exports passed dependency and serialization checks. The new calculations are pure examples in tests. No new browser controls. Playwright could not find Chromium here.
+
+## Transfer baseline after #476
+
+Windows Chromium evidence for both audit heads is recorded in [workstation recovery](../LOCAL_WINDOWS_DEVELOPMENT.md). Both PRs merged. From the repository root run `node scripts/creator/testWorkshopTransfers.mjs` with Node 22. No database or browser required.
+
+Each whole plan, source chain and named path is forked as a spell, item and potion. The test verifies block order, parameters, provenance, dependencies, JSON round trips and independent editing. Spell activation, targets and duration stay with the spell. Potions default to one dose and the drinker. Items require a trigger, charge policy and recipient. Both transfers clear the top-level duration and concentration.
+
+The private audit 6 comparison and synthetic checks each covered 10,116 transfers and 24,246 block occurrences. Counts include overlapping selections. Preserving blocks can retain spell-specific instructions inside them. Inspect those separately before using these drafts in gameplay.

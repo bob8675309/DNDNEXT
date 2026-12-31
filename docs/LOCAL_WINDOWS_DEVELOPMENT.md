@@ -122,3 +122,7 @@ For an isolated run without changing a checkout, extract the complete DNDNext-Wo
 ## 2026-12-31 — Portable workshop verification
 
 Owner reported PASS using DNDNext-Workshop-Test-1037.zip (#470) with Node v22.24.0 and C:\Development\Tools\BrowserTesting. Draft checks covered 1,037 keys and 445 paths. The synthetic build deliberately skipped the browser, then the separate Chromium previews and exports passed. The earlier MODULE_NOT_FOUND identified a missing entry script in the local checkout. Check the script path or use the extracted portable package before diagnosing Chromium. This verifies the portable test only. Local repository synchronization and later template revisions remain separate checks.
+
+## 2026-12-31 — Workshop audits 5 and 6
+
+The owner ran DNDNext-Workshop-Tests-475-476.zip on Windows with Node v22.24.0. Both #475 (4f758e4ca7fe962224c8dbccc3ffbc9ee1adc02e) and #476 (ef23fb44e969353dea43a621f0b767a91e0fa0bb) passed the 1,037-key and 445-path draft checks, synthetic build and separate Chromium previews and exports. The final combined PASS confirms both builds. This evidence applies to the portable synthetic fixtures. It does not establish local checkout synchronization or live-site acceptance.

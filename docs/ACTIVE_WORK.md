@@ -1,3 +1,18 @@
+## 2026-12-31 — Browser holds cleared and transfer baseline verified
+
+Owner Windows PASS on Node v22.24.0 for both exact heads including Chromium previews and exports. The fixture-only step intentionally skipped the browser. A separate browser invocation succeeded on each. These receipts supersede the audit 5 and 6 holds.
+
+| PR | Tested head | Main merge | Files |
+| --- | --- | --- | ---: |
+| #475 | 4f758e4ca7fe962224c8dbccc3ffbc9ee1adc02e | 3bda50f4832341fb3684ae4dbf497f2d99f56c4a | 14 |
+| #476 | ef23fb44e969353dea43a621f0b767a91e0fa0bb | d584e1de89f0c1570986830e0c7a4e4ac2c24fc4 | 23 |
+
+Merged in order under standing routine authorization. Scope was offline templates, examples, tests and documentation. Each main tree matched its tested head. Six applicable PR jobs passed per head plus successful inventory and continuity reruns. Two event self-tests and the disabled Supabase preview skipped on the initial PR runs. Retargeted #476 to main after #475. All 23 files matched the intended comparison and inherited count fell from four to zero. Three main jobs passed per merge and Vercel reported READY for both matching commits. The protection detail endpoint returned 403. No overrides, live rules, hosted writes or manual deployments. If both need rollback, revert #476 first and #475 second.
+
+The offline transfer baseline covers 1,037 keys, 10,116 item and potion transfers and 24,246 block occurrences across whole drafts, chains and paths. Local draft and fixture checks passed. No live activation or semantic certification.
+
+Next action — check source fidelity for unflagged templates, especially embedded casting costs, target roles and effect expiry before item or potion integration. Keep the 13 manual decisions visible.
+
 ## 2026-12-31 — Offline workshop rule audit 6
 
 Stacked on #475 at 4f758e4ca7fe962224c8dbccc3ffbc9ee1adc02e. Main remains 53407c7956048e286bdb641a50cb12de4728d529. Parent had six applicable passes and three skips. The browser gate is open. Do not merge into the parent or bypass it. Collect separate Chromium results for both heads, merge #475 only after all gates, then retarget this branch to main and verify the new comparison and checks.
