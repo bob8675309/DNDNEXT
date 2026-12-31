@@ -95,3 +95,15 @@ Private archive in Dropbox `DNDNext-Development/Database-Source/`: six files plu
 Catalog evidence is not effective role membership, table/schema ACL parity, RLS behavior, real signed Auth, actual gameplay, Storage/Realtime, full independent backup recovery or production acceptance. Browser login render and headless Chromium launch were separate checks, not an automated end-to-end login. The local stack has a reduced service set; storage and realtime were excluded. Git author identity, independent worktree setup, GitHub/Vercel association for any local CLI operation and full local CI parity are unverified; npm audit findings are not triaged. These are optional task-specific gates, not a reason to delay normal connected engineering. No production env pull, hosted SQL, live migration or private-source transfer without applicable owner authorization.
 
 **Normal next task:** return to the owner-selected primary engineering branch through [NEXT_CHAT_START_HERE](NEXT_CHAT_START_HERE.md). Keep local Supabase stopped until a concrete task needs it (stop command above; no reset/delete). When local work is useful, first confirm exact branch/head and clean worktree, resource ownership, local-only env, isolation and test fixture requirements. Prefer disposable test projects over persistent sandbox for destructive fixtures. Use synthetic accounts only if a future signed-local task requires them; no local signup/seed/Storage reconstruction now. Local Codex is owner-mediated; provide scoped assignments and one-line PowerShell as needed, do not claim direct PC access. GitHub Actions remains exact-head authority. No new agent scope or release authority.
+
+## Offline workshop browser check
+
+2026-12-31 Central. The cloud Linux runner had a Chromium launcher pointing into an empty browser directory. Its separate Playwright headless shell was also absent and the official browser download returned HTTP 403. This does not establish any failure on the Windows workstation. The earlier Windows launch remains historical evidence.
+
+On a Windows checkout containing the current batch, run this single line in ordinary PowerShell. It uses the existing external tools directory and temporary synthetic fixtures. No admin access, WSL, hosted credentials, app server or campaign data required.
+
+```powershell
+node C:\Development\DNDNEXT\scripts\creator\testWorkshopBrowser.mjs C:\Development\Tools\BrowserTesting
+```
+
+Record the tested commit and output. A successful launch alone does not cover mobile layout, previews or JSON downloads. The script checks these on selected synthetic cases. The separate --fixture-only option skips browser execution.

@@ -1,5 +1,11 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Mind, perception and Wish — 2026-12-31 after #468
+
+991 of 1,037 source records across 612 slugs have draft plans. All 391 XPHB records have base plans. Authorized spells_catalog reads covered 51 additional records. Private refresh retained all 940 previous plans and 8,779 annotations. Node and synthetic checks covered 3,437 cards, 401 paths, 3,111 drafts and 10,311 card chains. Embedded exports matched source helpers on 1,203 path drafts. Playwright browser testing remains open.
+
+Duplicate isolates Wish spell duplication from the stress on other choices. Keep nonstandard requests under DM review. The source states 33 without a probability unit for permanent loss in both editions. PHB Confusion lacks roll bands. Somnolence mentions automatic save success without specifying the underlying save. Keep all three manual. Preserve the distinct Magic Jar stat replacement lists, edition-specific skill choices and memory interruption checks. Base plans are unapproved for live resolution.
+
 ## Portals, travel, shelters and wards after #467
 
 940 of 1,037 source records across 574 slugs have draft plans. 377 of 391 XPHB records have plans. 97 remain, including 14 XPHB. Authorized read-only spells_catalog review covered 43 additional records. The private refresh retained all 897 previous plans and 8,779 clause annotations. The synthetic build and Node suite covered 3,260 cards, 359 paths, 3,111 whole drafts and 9,780 card chains. Embedded helpers matched source exports for 1,077 path drafts. Playwright could not launch Chromium.
