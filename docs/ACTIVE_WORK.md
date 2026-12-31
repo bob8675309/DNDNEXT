@@ -1,3 +1,13 @@
+## 2026-12-31 — Material switches and payment review
+
+#478 head f306d661690102176fe38c7f8076e0e97080d555 merged at 61928c24123dbfc5939997d5a8ae527bbd332074. Six applicable checks passed, three skipped. Three main checks passed and Vercel was READY.
+
+Owner decision — keep verbal and somatic requirements. Default to waiving unpriced materials and those worth up to and including 100 GP. Independently require materials worth more than 100 GP by default. [Audit 8](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#material-switches-and-payment-review--audit-8) implements session preferences and preview-only spell JSON in the offline workshop. Campaign storage and enforcement remain future work. No inventory changes, gameplay activation, hosted writes or CI changes.
+
+Node material, transfer, workshop and synthetic build tests passed. Private verification preserved all 1,037 records under four settings combinations. Local Playwright lacks its Chromium executable. Hold merge for Windows Chromium interaction and export evidence on this head. Roll back by reverting the offline package.
+
+Next action — run the matching portable workshop test, verify CI and review the diff. Separate explicit slot payments from scaling, starting with the 12 cards matching slot and expiry. Inspect deferred consumption and repeat casts before any item or potion conversion.
+
 ## 2026-12-31 — Offline material and transfer fidelity
 
 #477 head b7f01045436961c089bd6a2accabb7ea88b0c82f merged at 73fcd53cca6947c20cf964d01bfda372dc1f3fef. Six applicable PR checks passed, three expected skips. Verified six files, no inherited changes, identical main tree, three successful main jobs and Vercel READY. Branch protection details returned 403. No override used.
