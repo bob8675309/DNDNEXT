@@ -1,3 +1,11 @@
+## 2026-12-31 — Windows material checks passed and slot payments reviewed
+
+Owner Windows Node v22.24.0 PASS for Audit 8 including Chromium previews and exports, material policy, 10,116 transfers, 24,246 blocks, 1,037 keys and 445 paths. Synthetic build runs before the separate browser step. #479 head 1739e5007f12b3f33617e59f2b199d3ffc1ebf58 merged at dc060623dc0177385188b19ade0d08efc5a064a2 under standing low-risk authority for isolated offline tooling. Eleven files, zero inherited changes, six successful checks, three expected skips. Branch protection inspection returned 403. No override used. Main tree matched, three main checks passed and Vercel reported deployment completed. The offline switches have no live casting or campaign authority.
+
+[Slot payment review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#slot-payment-review) covers 49 cards including all 12 expiry overlaps. Offline audit and regression fixtures only. Node slot, material, transfer, draft and synthetic build checks passed. No UI, CI, runtime, private source, SQL or deployment change. Revert the isolated PR to roll back.
+
+Next action — inspect the 27 goods candidates for initial materials versus later consumption, beginning with both Forbiddance and Cordon of Arrows editions. Preserve timing and payer on transfer and leave automatic charges disabled.
+
 ## 2026-12-31 — Material switches and payment review
 
 #478 head f306d661690102176fe38c7f8076e0e97080d555 merged at 61928c24123dbfc5939997d5a8ae527bbd332074. Six applicable checks passed, three skipped. Three main checks passed and Vercel was READY.

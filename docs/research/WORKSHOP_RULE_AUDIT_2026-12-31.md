@@ -158,3 +158,16 @@ Prices use integer copper equivalents per listed amount, falling back to the cat
 Run node scripts/creator/testMaterialPolicy.mjs and node scripts/creator/testWorkshopTransfers.mjs. Run node scripts/creator/auditPayments.mjs PRIVATE_INPUT.json privately for a card index. Preserve the original transfer report. Its 242 payment candidates contain 316 flagged cards. Of these, 126 cards across 117 keys also mention expiry. Overlapping text matches include action 179, movement 84, vitality 68, slot 49, explicit zero 41, pool 38, goods 27, dice 24, injury 1 and examination 1. These categories prioritize review only. Distance may be range, points may be HP, a slot may only scale an effect, and zero action cost does not clear other expenses.
 
 Legacy Hallucinatory Terrain uses careful examination. Forbiddance defers material consumption to the last cast of a sequence. Cordon of Arrows spends ammunition per shot, and a spent ward can end protection without any gold transaction. Keep these distinct from initial spell requirements. Next action — inspect the 12 slot and expiry overlaps, including both Glyph of Warding paths, and record which costs survive transfer.
+
+## Slot payment review
+
+Run `node scripts/creator/auditSlotPayments.mjs` and `node scripts/creator/testSlotPayments.mjs`. This reviews the existing plan fields in the intersection of payment and slot flags, without requiring a private export. It does not certify the completeness of those flags or enforce any costs.
+
+Of 49 cards on 45 source keys, 38 use slot information only as a scaling parameter (including zero increments). They may still cost actions, Hit Dice or other resources. Preserve scaling inputs for copied effects. Never infer another slot payment from scaling. Twelve of the 49 cards also match expiry.
+
+- Secondary casters on circle paths require minimum slots of 4 for Dirge, 2 for Songal's Elemental Suffusion, and 3 for Doomtide and Spellfire Storm. Keep these conditions on the group path. Require explicit participant and resource mapping before item reuse.
+- Both Glyph of Warding stored-spell paths represent prepayment. Preserve that prerequisite and avoid a second charge at release.
+- Counterspell (XPHB) preserves the interrupted slot. Antimagic Field (PHB) retains the expenditure. Seal Spellcasting combines normal expenditure on failure with separate scaling. Bind these rules to the affected cast.
+- Simbul's Synostodweomer uses the triggering slot level to size target Hit Dice. Weave Numen spends a thread for an effective level increase. Keep the actual resource and owner distinct from the level input.
+
+Unknown slot fields should stay under review. No inference here changes a plan, issues a roll, authorizes billing or converts an effect automatically.

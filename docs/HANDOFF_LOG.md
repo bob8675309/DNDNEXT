@@ -1419,3 +1419,11 @@ Owner decision — keep verbal and somatic requirements. Default to waiving unpr
 Node material, transfer, workshop and synthetic build tests passed. Private verification preserved all 1,037 records under four settings combinations. Local Playwright lacks its Chromium executable. Hold merge for Windows Chromium interaction and export evidence on this head. Roll back by reverting the offline package.
 
 Next action — run the matching portable workshop test, verify CI and review the diff. Separate explicit slot payments from scaling, starting with the 12 cards matching slot and expiry. Inspect deferred consumption and repeat casts before any item or potion conversion.
+
+## 2026-12-31 — Windows material checks passed and slot payments reviewed
+
+Owner Windows Node v22.24.0 PASS for Audit 8 including Chromium previews and exports, material policy, 10,116 transfers, 24,246 blocks, 1,037 keys and 445 paths. Synthetic build runs before the separate browser step. #479 head 1739e5007f12b3f33617e59f2b199d3ffc1ebf58 merged at dc060623dc0177385188b19ade0d08efc5a064a2 under standing low-risk authority for isolated offline tooling. Eleven files, zero inherited changes, six successful checks, three expected skips. Branch protection inspection returned 403. No override used. Main tree matched, three main checks passed and Vercel reported deployment completed. The offline switches have no live casting or campaign authority.
+
+[Slot payment review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#slot-payment-review) covers 49 cards including all 12 expiry overlaps. Offline audit and regression fixtures only. Node slot, material, transfer, draft and synthetic build checks passed. No UI, CI, runtime, private source, SQL or deployment change. Revert the isolated PR to roll back.
+
+Next action — inspect the 27 goods candidates for initial materials versus later consumption, beginning with both Forbiddance and Cordon of Arrows editions. Preserve timing and payer on transfer and leave automatic charges disabled.
