@@ -1,6 +1,14 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Cumulative saves after #458
+## Revival, healing and wards after #459
+
+478 source keys across 279 slugs have draft plans. 207 of 391 XPHB records have plans. 559 total and 184 XPHB remain. Added 24 paired PHB/XPHB plans. All 430 prior card arrays and all clause annotations matched the previous private workshop. A synthetic build using all source identities matched the refreshed plan arrays. Source review used approved read-only spells_catalog queries.
+
+Choose Healing preview and start a draft. Test one recipient at a time with a chosen level, missing HP, modifier, creature type and a dice total before modifiers. The preview only computes healing. It cannot determine eligibility, apply a Short Rest, charge slots or doses, transfer control, revive a character or resolve combat. Test settings stay out of draft JSON. Check distance, recipient choices, lockouts, conditions, body and soul requirements, calendar time and overlapping preservation effects manually. Review source-specific caveats before reuse.
+
+Node tests covered all eight formulas through level nine, invalid inputs, missing HP caps, blocked healing and edition differences. Simulated DOM checked an XPHB Cure Wounds potion at level two with +3, 12 rolled and 10 missing (10 restored, 5 excess), blocked healing, a PHB item targeting Undead, Flesh to Stone undo and Contagion. Repeat in a real browser with export and narrow layout checks. Chromium absent and the fallback display could not start.
+
+## Historical cumulative saves after #458
 
 430 source keys across 255 slugs have draft plans. 183 of 391 XPHB records have plans. 607 total and 208 XPHB remain. Added 30 plans and 24 paths including restoration, cursed items, imprisonment, prismatic effects and protections. The catalog snapshot retains the previous 8,779 clause annotations. Base plans still need full source comparison.
 

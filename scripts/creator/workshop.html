@@ -13,9 +13,9 @@ textarea{font:13px/1.45 monospace}summary{cursor:pointer}label{display:block;fon
 @media(max-width:850px){main{display:block}section{height:auto}#list{max-height:210px;overflow:auto}}
 </style>
 <header><small>DNDNEXT &nbsp; / &nbsp; PRIVATE CATALOG &nbsp; / &nbsp; 30 DEC 2026</small><h1>Effect workshop</h1>
-Offline drafts only. Choose Cumulative saves, Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
+Offline drafts only. Choose Healing preview, Cumulative saves, Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
 <main><section><h2>Spell library</h2><input id="search" placeholder="Spell, operation or topic" aria-label="Search">
-<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option><option>Timing preview</option><option>Recovery preview</option><option>Cumulative saves</option></select>
+<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option><option>Timing preview</option><option>Recovery preview</option><option>Cumulative saves</option><option>Healing preview</option></select>
 <select id="source" aria-label="Source"><option value="">Any book</option></select>
 <p id="count"></p><div id="list"></div><button id="more">Show more</button></section>
 <section><div id="reference"></div></section>
@@ -32,13 +32,13 @@ function add(parent,tag,text,cls){
 }
 function button(p,label,act){const b=add(p,'button',label);b.onclick=act;return b}
 const fmt=obj=>Object.entries(obj).filter(([,v])=>v!=null&&String(v)!=='').map(([k,v])=>k+' = '+(typeof v==='object'?JSON.stringify(v):v)).join(' · ');
-let row=rows.find(r=>r.key==='flesh-to-stone|XPHB')||rows[0],draft=fork(row,'spell'),limit=60,dirty=false;
+let row=rows.find(r=>r.key==='cure-wounds|XPHB')||rows[0],draft=fork(row,'spell'),limit=60,dirty=false;
 for(const v of [...new Set(rows.map(r=>r.source))].sort())add(el('source'),'option',v);
 const index=rows.slice().sort((a,b)=>a.name.localeCompare(b.name)||Number(b.source==='XPHB')-Number(a.source==='XPHB')).map(r=>[r,[r.name,r.key,...r.steps.flatMap(s=>[s[0],s[4]||'']),...new Set(r.clauses.flatMap(c=>c.topics))].join(' ').toLowerCase()]);
 function list(){
  const f=el('filter').selectedIndex,s=el('source').value,q=el('search').value.trim().toLowerCase();
  const found=index.filter(([r,str])=>str.includes(q)&&(!s||s===r.source)&&
-   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review',r.steps.some(s=>s[2].timing?.events),r.steps.some(s=>s[0]==='recovery'),r.steps.some(s=>s[2].track)][f]);
+   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review',r.steps.some(s=>s[2].timing?.events),r.steps.some(s=>s[0]==='recovery'),r.steps.some(s=>s[2].track),r.steps.some(s=>s[2].healing?.slot)][f]);
  el('list').replaceChildren();el('count').textContent=found.length+' records · ◆ base plan';
  for(const [r] of found.slice(0,limit)){
    const b=button(el('list'),(r.steps.length?'◆ ':'')+r.name+' · '+r.source,()=>{row=r;reference();list()});
@@ -50,7 +50,7 @@ for(const k of ['search','source','filter'])el(k).oninput=()=>{limit=60;list()};
 el('more').onclick=()=>{limit+=60;list()};
 function change(fn){if(!valid())return;fn();dirty=true;render()}
 function valid(){
- const bad=el('draft').querySelector(':invalid');
+ const bad=el('draft').querySelector(':invalid:not(details *)');
  if(bad){bad.reportValidity();return false}return true
 }
 function reference(){
@@ -100,6 +100,39 @@ function reference(){
    button(a,'Add for review',()=>change(()=>draft.blocks.push({sourceKey:row.key,field:c.field,start:c.start,end:c.end,
      operation:'review',when:'unresolved',topics:c.topics,params:structuredClone(c.params)})))
  })
+}
+function healingPanel(parent,block){
+ const panel=add(parent,'details','');
+ add(panel,'summary','Test healing');
+ add(panel,'p','One recipient. Check range, rest restrictions and eligibility first. Test level sets potency only. Enter the dice total without modifiers.');
+ const field=parent.querySelector('textarea');
+ const number=(label,value)=>{
+   const n=add(add(panel,'label',label),'input','');
+   n.type='number';n.value=value;return n;
+ };
+ const level=number('Test level',block.params.healing.slot);
+ const bonus=number('Modifier (ignored for fixed healing)',0);
+ const missing=number('Missing HP',10);
+ const type=add(add(panel,'label','Creature type'),'select','');
+ for(const t of ['other','undead','construct'])add(type,'option',t);
+ const blocked=add(add(panel,'label','Healing prevented'),'select','');
+ for(const v of ['No','Yes'])add(blocked,'option',v);
+ const dice=number('Dice total','');
+ const output=add(panel,'p','');
+ output.setAttribute('aria-live','polite');
+ function refresh(){
+   try{
+     if(!field.checkValidity())throw Error('Fix parameters first.');
+     const result=previewHealing(block.params.healing,{level:level.valueAsNumber,modifier:bonus.valueAsNumber,
+       missing:missing.valueAsNumber,type:type.value,blocked:blocked.value==='Yes',roll:dice.value===''?null:dice.valueAsNumber});
+     output.textContent=result.formula+' · '+(result.reason?result.reason+' · 0 HP restored':
+       result.min!==undefined?'Enter '+result.min+'–'+result.max:
+       result.restored+' HP restored · '+result.excess+' excess');
+   }catch(e){output.textContent=e.message}
+ }
+ for(const n of [level,bonus,missing,type,blocked,dice])n.oninput=refresh;
+ field.addEventListener('input',()=>{dice.value='';refresh()});
+ refresh();
 }
 function trackPanel(parent,block){
  const panel=add(parent,'details','');
@@ -216,6 +249,7 @@ function render(){
  draft.blocks.forEach((b,i)=>{
    const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.path?' · '+b.path:'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
    editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
+   if(b.params.healing?.slot)healingPanel(a,b);
    if(b.params.track)trackPanel(a,b);
    if(b.operation==='recovery')recoveryPanel(a,b);
    if(b.params.timing?.events)timingPanel(a,b);

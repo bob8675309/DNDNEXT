@@ -1,3 +1,4 @@
+import { previewHealing } from './previewHealing.mjs';
 import { previewTrack } from './previewTrack.mjs';
 import { previewRecovery } from './previewRecovery.mjs';
 import { previewTiming } from './previewTiming.mjs';
@@ -103,7 +104,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,50);
+assert.equal(paths,54);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -197,4 +198,43 @@ assert.equal(plans['prismatic-wall|XPHB'][4][2].dice,'12d6');
 assert.equal(plans['prismatic-wall|PHB'][4][2].dice,'10d6');
 assert.equal(plans['stoneskin|PHB'][0][2].nonmagicalOnly,true);
 assert.equal(plans['stoneskin|XPHB'][0][2].nonmagicalOnly,false);
+const healingRule=key=>plans[key][1][2].healing;
+const modernCure=healingRule('cure-wounds|XPHB');
+const legacyCure=healingRule('cure-wounds|PHB');
+const patient={level:2,modifier:3,missing:10,type:'other',blocked:false,roll:12};
+assert.deepEqual(previewHealing(modernCure,patient),{formula:'4d8 + 3',restored:10,excess:5});
+assert.deepEqual(previewHealing(legacyCure,{...patient,roll:null}),{formula:'2d8 + 3',min:2,max:16});
+for(const type of ['undead','construct']){
+  assert.equal(previewHealing(legacyCure,{...patient,type}).restored,0);
+  assert.equal(previewHealing(modernCure,{...patient,type}).restored,10);
+}
+assert.equal(previewHealing(modernCure,{...patient,blocked:true}).restored,0);
+assert.equal(previewHealing(modernCure,{...patient,modifier:-20}).restored,0);
+assert.equal(previewHealing(modernCure,{...patient,missing:0}).excess,15);
+assert.equal(previewHealing(healingRule('prayer-of-healing|XPHB'),patient).formula,'2d8');
+assert.equal(previewHealing(healingRule('mass-cure-wounds|XPHB'),{...patient,level:6}).formula,'6d8 + 3');
+for(const invalid of [{level:0},{level:10},{roll:3},{roll:33},{roll:5.5},{missing:-1},{type:'unknown'}])
+  assert.throws(()=>previewHealing(modernCure,{...patient,...invalid}));
+assert.throws(()=>previewHealing({...modernCure,step:-1},patient));
+for(const key of Object.keys(plans)){
+  const rule=plans[key].find(s=>s[2].healing?.slot)?.[2].healing;
+  if(!rule)continue;
+  for(let level=rule.slot;level<=9;level++){
+    const {min,max}=previewHealing(rule,{...patient,level,roll:null});
+    for(const roll of [min,max]){
+      const {restored,excess}=previewHealing(rule,{...patient,level,roll});
+      assert.equal(restored+excess,roll+(rule.modifier?3:0));
+    }
+  }
+}
+assert.equal(plans['raise-dead|XPHB'][0][2].requireVitalParts,true);
+assert.equal(plans['true-resurrection|XPHB'][1][2].undoUndeath,true);
+assert.equal(plans['resurrection|XPHB'][3][1],'dead at least 365 days');
+assert.equal(plans['harm|PHB'][1][2].currentHPFloor,1);
+assert.equal(plans['harm|XPHB'][1][2].currentHPFloor,undefined);
+assert.equal(plans['harm|XPHB'][2][2].maxHPFloor,1);
+assert.equal(plans['inflict-wounds|PHB'][0][0],'attack');
+assert.equal(plans['inflict-wounds|XPHB'][0][0],'save');
+assert.equal(plans['holy-aura|PHB'][2][2].until,'spell ends');
+assert.deepEqual(pathIndexes(source('fire-shield|XPHB'),'Chill'),[0,3,4]);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');
