@@ -1336,3 +1336,9 @@ Standing routine approval covered #469 at e171f3c2f45ade780e11ef7d5cab27d656724b
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 46 plans and 44 paths. All 1,037 keys matched a fresh read-only catalogue inventory. Node tests, synthetic build and draft comparisons passed. The Windows screenshot shows a missing script before browser startup. Cloud Chromium still absent. See [workstation check](LOCAL_WINDOWS_DEVELOPMENT.md#offline-workshop-browser-check). Revert the isolated offline records and tests together. No UI code, live gameplay, SQL writes, CI or map changes.
 
 Next action — audit rule fidelity beginning with 62 sources carrying explicit review fields. Confirm browser behavior with the portable synthetic test. Coverage measures draft presence only.
+
+## 2026-12-31 — Offline workshop rule audit 1
+
+#470 head 45b0af46f38dbc57436cfffe8133926fecbceae6 merged at 307b6bf20526227891100498bd296406e8be1e3f. Six checks passed and three were inapplicable (two event filters and disabled Supabase preview). Three main checks passed and Vercel was ready. Owner confirmed Chromium previews and exports on the portable 1,037-key build with Node 22.24.0.
+
+[Rule audit](research/WORKSHOP_RULE_AUDIT_2026-12-31.md) covers 25 changed templates and 1,012 preserved plans. Draft and fixture checks passed, including 3,111 full exports, 10,728 chains and 1,335 path exports in the private rebuild. No new Chromium run. Routine offline maintenance only. Revert the package together to roll back. No runtime, database or gameplay changes. Next review the seven feedback and stacking records before any integration.

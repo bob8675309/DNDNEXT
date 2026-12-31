@@ -30,7 +30,7 @@ for(const source of ['PHB','XPHB']){
     ['advantage','target rolls',{rolls:modern?'D20 tests':'attacks, checks and saves',...(!modern&&{preventSurprise:true})},[0]],
     ['disadvantage','others attack target',{roll:'attack'},[0]]);
   const repeat=(random=false)=>['repeat risk','subsequent cast before long rest',{
-    cumulative:true,review:'catalog increment 25 lacks a unit',result:!modern&&random?'random reading':'no answer',
+    cumulative:true,chance:{percent:25,per:'cast after first',reset:'long rest'},result:!modern&&random?'random reading':'no answer',
     ...(!modern&&{secretDMRoll:true})}];
   add('augury',repeat(true),
     ['omen','planned action',{withinMinutes:30,dmChoice:['good','bad','mixed','neutral'],ignoreChangedCircumstances:true},[0]]);

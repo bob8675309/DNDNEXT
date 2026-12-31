@@ -51,7 +51,7 @@ for(const source of ['PHB','XPHB']){
     ['reply','optional whisper',{outboundAudience:'recipient only',replyAudience:'caster only'},[0]]);
   add('sending',
     ['address','mental message',{maxWords:25,recipient:modern?'met or described by someone who met them':'familiar'}],
-    ['deliver','any distance',{crossPlane:true,review:'catalog failure chance 5 lacks a unit',failureNotice:modern,
+    ['deliver','any distance',{crossPlane:true,chance:{percent:5,when:'different plane',outcome:'message lost'},failureNotice:modern,
       recognizeKnownSender:true,...(!modern&&{minINTToUnderstand:1})},[0]],
     ['reply','successful delivery',{optional:true,immediate:true,maxWords:25},[1]],
     ...(modern?[['block','recipient after delivery',{optional:true,hours:8,scope:'this sender',onRetry:'fail and inform sender'},[1]]]:[]));

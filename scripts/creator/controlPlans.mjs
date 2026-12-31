@@ -4,7 +4,7 @@ const vacant='visible vacant space';
 const circle=['ward','optional at cast',{covers:'caster space',until:'spell ends',consumeBloodAtEnd:true,
   prevents:'summoned demons crossing or harming circle or targeting occupants'},[0],'Circle'];
 controlPlans['summon-lesser-demons|XGE']=[
-  ['summon',vacant,{roll:'DM review missing roll bands',countByMaxCR:{1:2,0.5:4,0.25:8},choice:'DM',
+  ['summon',vacant,{roll:'1d6',countByD6:[2,2,4,4,8,8],countByMaxCR:{1:2,0.5:4,0.25:8},choice:'DM',
     multipliers:{6:2,7:2,8:3,9:3},initiative:'group',vanish:'zero HP or end'}],
   ['pursue','hostile to all',{attack:'nearest non-demons'},[0]],circle];
 controlPlans['summon-greater-demon|XGE']=[

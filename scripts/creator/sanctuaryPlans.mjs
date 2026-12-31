@@ -44,7 +44,7 @@ for(const edition of ['PHB','XPHB']){
     ['ward','stronghold',{maxSqFt:2500,heightFt:20,exemptions:modern?'named individuals or password within 5 ft':'individual effects or spoken password',
       shape:modern?'one 50 ft square or contiguous 100 x 5 ft or 25 x 10 ft squares':'distribute across areas walked while casting',
       dailyRenewal:modern?'365 days':'one year',dispel:modern?'individually, ends after all four':'specific effect only'}],
-    ['corridors','fog',{heavyObscurement:true,review:'noncaster reverses perceived direction at branches, 50 missing unit'},[0]],
+    ['corridors','fog',{heavyObscurement:true,chance:{percent:50,when:'noncaster chooses branch',outcome:'perceive opposite direction'}},[0]],
     ['doors','all',{lock:'Arcane Lock',maxWallDisguises:10},[0]],
     ['stairs','Web',{regrowMinutes:10,after:modern?'destruction':'burn or tear'},[0]],
     ...Object.entries({Lights:{programmedCorridors:4},Mouth:{locations:2},Cloud:{locations:2,returnWithinMinutes:10,

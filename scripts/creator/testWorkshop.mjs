@@ -5,6 +5,7 @@ import { previewRecovery } from './previewRecovery.mjs';
 import { previewTiming } from './previewTiming.mjs';
 import assert from 'node:assert/strict';
 import { analyze, fork, chainIndexes, pathIndexes, dependencyWarnings } from './spellDrafts.mjs';
+import { auditWorkshop } from './auditWorkshop.mjs';
 import { plans } from './spellPlans.mjs';
 
 const sample = {slug:'death-ward',source:'XPHB',spell_key:'death-ward|XPHB',
@@ -342,7 +343,7 @@ for(const edition of ['PHB','XPHB']){
   assert.equal(plans[key('detect-magic')][0][2].blockedBy.woodFt,edition==='PHB'?3:1);
   assert.equal(plans[key('message')][0][2].blockedBy.metalIn,edition==='PHB'?1:12);
   assert.equal(plans[key('sending')][1][2].failureNotice,edition==='XPHB');
-  assert.match(plans[key('sending')][1][2].review,/unit/);
+  assert.deepEqual(plans[key('sending')][1][2].chance,{percent:5,when:'different plane',outcome:'message lost'});
   assert.equal(plans[key('beast-sense')][1][2].retainOwn,edition==='XPHB');
   assert.equal(plans[key('major-image')][0][2].untilDispelledWithoutConcentrationAtSlot,edition==='PHB'?6:4);
   assert.equal(plans[key('minor-illusion')][4][2].observerOnly,true);
@@ -581,7 +582,9 @@ for(const edition of ['PHB','XPHB']){
   assert.deepEqual(chainIndexes(source('divine-word|'+edition),2),[0,2]);
 }
 assert.deepEqual(plans['confusion|XPHB'][2][2].bands,['1','2-6','7-8','9-10']);
-assert.equal(plans['confusion|PHB'][2][2].bands,undefined);
+assert.deepEqual(plans['confusion|PHB'][2][2].bands,['1','2-6','7-8','9-10']);
+assert.equal(plans['confusion|PHB'][2][2].direction,'d8 assigned directions');
+assert.deepEqual(plans['confusion|XPHB'][2][2].directionD4,['north','east','south','west']);
 assert.equal(previewRecovery(rulesFor('psychic-scream|XGE'),[fail,pass]).ended,true);
 assert.equal(previewRecovery(rulesFor('incite-riot|GRIMHOLLOWPG24'),[{index:1,outcome:'end'}]).ended,true);
 assert.equal(plans['illusory-dragon|XGE'][3][2].maxFt,60);
@@ -619,4 +622,35 @@ assert.equal(previewRecovery(rulesFor('wrack|GRIMHOLLOWPG24'),[fail,pass]).ended
 assert.deepEqual(chainIndexes(gh('sanguine-fusillade'),2),[0,1,2]);
 assert.equal(gh('phoenix-flames').steps[3][2].minutes,10);
 assert.deepEqual(pathIndexes(source('ceremony|XGE'),'Wedding'),[0,6]);
+const percentages={'augury':25,'commune':25,'control-water':25,'divination':25,'guards-and-wards':50,
+  'gust-of-wind':50,'leomunds-secret-chest':5,'sending':5,'wish':33};
+const chanceRows=Object.entries(plans).flatMap(([key,steps])=>steps.filter(c=>c[2].chance).map(c=>[key,c[2]]));
+assert.equal(chanceRows.length,19);
+for(const edition of ['PHB','XPHB']){
+  for(const [slug,percent] of Object.entries({...percentages,...(edition==='XPHB'?{slow:25}:{})})){
+    const entry=chanceRows.find(([key])=>key===slug+'|'+edition)[1];
+    assert.equal(entry.chance.percent,percent);
+    assert.equal(Boolean(entry.cumulative),['commune','divination','augury','leomunds-secret-chest'].includes(slug));
+  }
+  const wishRow=source('wish|'+edition);
+  assert.ok(pathIndexes(wishRow,'Duplicate').every(i=>!wishRow.steps[i][2].chance));
+  assert.equal(plans['leomunds-secret-chest|'+edition][1][2].afterDays,60);
+}
+assert.deepEqual(plans['summon-lesser-demons|XGE'][0][2].countByD6,[2,2,4,4,8,8]);
+assert.deepEqual(plans['chaos-bolt|XGE'][1][2].typeByD8,['acid','cold','fire','force','lightning','poison','psychic','thunder']);
+assert.equal(plans['chaos-bolt|XGE'][1][2].extraD6PerSlotAbove1,1);
+const legacyBody=plans['reincarnate|PHB'][1][2];
+const outcomes=Array.from({length:100},(_,i)=>legacyBody.forms[legacyBody.d100InclusiveMax.findIndex(limit=>limit>=i+1)]);
+assert.equal(outcomes[99],'tiefling');
+assert.deepEqual(legacyBody.forms.map(form=>outcomes.filter(value=>value===form).length),[4,9,8,4,9,8,4,6,4,4,8,8,20,4]);
+assert.deepEqual(plans['reincarnate|XPHB'][1][2].byD10,['aasimar','dragonborn','dwarf','elf','gnome','goliath','halfling','human','orc','tiefling']);
+assert.match(plans['air-bubble|AAG'][0][2].multipleHeads,/shared/);
+const queue=auditWorkshop();
+assert.equal(queue.length,63);
+assert.equal(queue.filter(r=>r.explicit).length,44);
+assert.ok(queue.every(r=>r.group!=='Unclassified'));
+assert.ok(queue.find(r=>r.key==='wish|XPHB').findings.some(f=>f.field==='review.0'));
+assert.ok(queue.find(r=>r.key==='curse-of-insatiable-greed|GRIMHOLLOWPG24').findings.some(f=>f.field==='failure.review'));
+assert.ok(queue.find(r=>r.key==='warding-bond|XPHB').findings.some(f=>f.field==='guard'));
+assert.equal(auditWorkshop({example:[['x','y',{sub:{review:'check order'}}]]})[0].group,'Unclassified');
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

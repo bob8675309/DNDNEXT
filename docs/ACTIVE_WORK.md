@@ -1,3 +1,9 @@
+## 2026-12-31 — Offline workshop rule audit 1
+
+#470 head 45b0af46f38dbc57436cfffe8133926fecbceae6 merged at 307b6bf20526227891100498bd296406e8be1e3f. Six checks passed and three were inapplicable (two event filters and disabled Supabase preview). Three main checks passed and Vercel was ready. Owner confirmed Chromium previews and exports on the portable 1,037-key build with Node 22.24.0.
+
+[Rule audit](research/WORKSHOP_RULE_AUDIT_2026-12-31.md) covers 25 changed templates and 1,012 preserved plans. Draft and fixture checks passed, including 3,111 full exports, 10,728 chains and 1,335 path exports in the private rebuild. No new Chromium run. Routine offline maintenance only. Revert the package together to roll back. No runtime, database or gameplay changes. Next review the seven feedback and stacking records before any integration.
+
 ## 2026-12-31 — All catalogue keys mapped to offline draft plans
 
 Standing routine approval covered #469 at e171f3c2f45ade780e11ef7d5cab27d656724b22. Main 8d452ba828b32fc7919f74db8531f132293dc6e3 matched its tested tree. Six applicable checks passed, three skipped. Three main checks passed and Vercel was ready.

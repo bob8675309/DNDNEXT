@@ -20,7 +20,7 @@ for(const edition of ['PHB','XPHB']){
     ['behavior','each affected turn start',{die:'1d10',options:['full random movement without action','no movement or actions',
       'random melee target in reach or no action','normal choice'],...(modern?
         {bands:['1','2-6','7-8','9-10'],directionD4:['north','east','south','west'],attackMovement:false}:
-        {direction:'d8 assigned directions',review:'missing d10 bands'})},[1]],
+        {direction:'d8 assigned directions',bands:['1','2-6','7-8','9-10']})},[1]],
     ['recovery','per affected creature',{rules:[{event:'Target turn end',test:'WIS save',optional:!modern},{event:'Spell ends',end:true}]},[2]]);
   add('crusaders-mantle',
     ['aura','moves with caster',{radiusFt:30,affects:modern?'self and allies':'nonhostile including self'}],
