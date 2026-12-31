@@ -1,3 +1,4 @@
+import { previewRevival } from './previewRevival.mjs';
 import { previewCopy, previewExtra, previewPool, previewReaction } from './previewFeedback.mjs';
 import { previewStages } from './previewStages.mjs';
 import { previewHealing } from './previewHealing.mjs';
@@ -647,11 +648,63 @@ assert.deepEqual(legacyBody.forms.map(form=>outcomes.filter(value=>value===form)
 assert.deepEqual(plans['reincarnate|XPHB'][1][2].byD10,['aasimar','dragonborn','dwarf','elf','gnome','goliath','halfling','human','orc','tiefling']);
 assert.match(plans['air-bubble|AAG'][0][2].multipleHeads,/shared/);
 const queue=auditWorkshop();
-assert.equal(queue.length,56);
+assert.equal(queue.length,47);
 assert.equal(queue.filter(r=>r.explicit).length,38);
 assert.ok(queue.every(r=>r.group!=='Unclassified'));
 assert.ok(queue.find(r=>r.key==='wish|XPHB').findings.some(f=>f.field==='review.0'));
 assert.ok(queue.find(r=>r.key==='curse-of-insatiable-greed|GRIMHOLLOWPG24').findings.some(f=>f.field==='failure.review'));
+assert.deepEqual(queue.filter(r=>r.group==='Revival eligibility').map(r=>r.key),['revivify|PHB']);
+for(const kind of ['spell','item','potion'])for(const edition of ['PHB','XPHB']){
+  const modern=edition==='XPHB';
+  const gates={};
+  for(const [slug,limit,unit] of [['revivify',1,'minute'],['raise-dead',10,'days'],
+    ['reincarnate',10,'days'],['resurrection',100,'years'],['true-resurrection',200,'years']]){
+    const row=source(slug+'|'+edition);
+    const draft=fork(row,kind,chainIndexes(row,row.steps.length-1));
+    const rule=draft.blocks[0].params;
+    assert.equal(draft.blocks[0].operation,'review revival');
+    assert.equal(rule.limit,limit);
+    assert.equal(rule.unit,unit);
+    assert.equal(rule.soul.consent,modern?'may refuse':slug==='revivify'?'DM confirmation':'willing');
+    if(modern){
+      assert.equal(rule.soul.knowsCaster,true);
+      assert.equal(rule.onReturn.attunement,'ended');
+      assert.equal(rule.onReturn.exhaustionReduction,1);
+    }else assert.equal(rule.onReturn,undefined);
+    const check=changes=>previewRevival(rule,{unit,elapsed:limit,dead:true,body:'body',touched:true,
+      oldAge:false,undeadNow:false,undeadAtDeath:false,humanoid:true,vitalParts:true,
+      willing:true,free:true,dmConfirmed:true,...changes});
+    gates[slug]=check;
+    assert.equal(check({}).status,'eligible');
+    assert.equal(check({elapsed:limit+0.01}).reason,'outside window');
+    assert.equal(check({dead:false}).reason,'living');
+    assert.equal(check({willing:false}).reason,'refused');
+    assert.equal(check({willing:undefined}).status,'pending');
+    assert.equal(check({free:false}).status,'blocked');
+    if(!modern&&slug!=='revivify')assert.equal(check({free:undefined}).reason,'soul freedom');
+    assert.equal(check({touched:false}).reason,'touch required');
+    assert.equal(check({body:'unavailable',nameSpoken:true}).reason,'body required');
+    assert.equal(check({body:'fragment'}).status,slug==='reincarnate'?'eligible':'blocked');
+    assert.equal(check({oldAge:true}).status,['raise-dead','reincarnate'].includes(slug)?'eligible':'blocked');
+    assert.throws(()=>check({elapsed:-1}));
+    assert.throws(()=>check({elapsed:Infinity}));
+    assert.throws(()=>check({unit:'seconds'}));
+  }
+  assert.equal(gates.revivify({dmConfirmed:false}).status,modern?'eligible':'pending');
+  assert.equal(gates.reincarnate({body:'fragment',humanoid:false}).reason,'humanoid required');
+  assert.equal(gates['raise-dead']({vitalParts:false}).reason,'vital parts absent');
+  assert.equal(gates.resurrection({vitalParts:false}).status,'eligible');
+  for(const check of [gates['raise-dead'],gates.resurrection]){
+    assert.equal(check({undeadAtDeath:true}).status,modern?'blocked':'eligible');
+    assert.equal(check({undeadNow:true}).status,modern?'eligible':'blocked');
+  }
+  const restore=gates['true-resurrection'];
+  const absent={body:'destroyed',touched:false,unoccupied:true,distanceFt:10,nameSpoken:true};
+  assert.equal(restore({...absent,undeadAtDeath:true}).status,'eligible');
+  assert.equal(restore({...absent,nameSpoken:false}).reason,'speak name');
+  assert.equal(restore({...absent,distanceFt:11}).reason,'choose arrival space');
+  assert.equal(restore({...absent,unoccupied:false}).status,'pending');
+}
 assert.equal(queue.some(r=>r.group==='Feedback and stacking'),false);
 assert.equal(auditWorkshop({example:[['x','y',{guard:'review recursive links'}]]})[0].findings[0].field,'guard');
 
