@@ -1,3 +1,11 @@
+## 2026-12-30 — Sensory effects, communication and divination
+
+Standing approval covered routine PR #462 at eea2d38de52fcb36145c8a91d41baeb1225b4846. Six checks passed, three skipped. Main aa44b055331baebb93df4def038af0f9b9768ccc matched its tree. Three main checks and Vercel succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 84 source plans. Routine scope under the owner's standing approval covers offline data, registry, tests and evidence only. No permission, visual, runtime, CI or database changes. Revert the incremental batch together. 692 plans, 113 paths. Node and synthetic build checks passed. Chromium executable missing, no browser acceptance.
+
+Next action — continue 345 unplanned keys, starting with barriers, concealment and environmental control. Preserve uncertain probability units for review.
+
 ## 2026-12-30 — Conditional damage, movement and merge authorization
 
 Owner approved #461 at 270eeaa2c2693d9cdc90052757fe01de16f7959c. Six checks passed and three skipped. Merged at 890e9e80e0b4e8343f92b030f4cd50e521a72189 with identical tree. Three main checks and Vercel succeeded.
