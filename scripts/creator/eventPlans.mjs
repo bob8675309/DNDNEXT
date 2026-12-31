@@ -132,7 +132,7 @@ Object.assign(eventPlans,{
   'little-death|GRIMHOLLOWPG24':[
     ['die','caster',{hp:0,secretHours:'1d8'}],
     ['transform','next turn starts at body',{form:'ghost',retain:['HP','Hit Dice','INT','WIS','CHA','languages'],
-      addProficiency:['attacks','ability DC'],hpChoices:['before casting','maximum','DM'],review:'confirm starting ghost HP'},[0]],
+      addProficiency:['attacks','ability DC'],hpChoices:['before casting','maximum','DM'],startHP:'before casting',snapshot:'remaining HP immediately before spell reduces HP to zero'},[0]],
     ['resolve','duration, zero ghost HP or Magic action',{componentOnBody:'revive at half maximum HP',absent:'die'},[1],'Viable body'],
     ['persist','body destroyed or nonviable',{until:'revival effect on body'},[1],'Ruined body']
   ],

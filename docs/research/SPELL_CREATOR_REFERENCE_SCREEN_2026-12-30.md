@@ -1,5 +1,9 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Owner rulings and staged curses after #474
+
+[Audit 5](WORKSHOP_RULE_AUDIT_2026-12-31.md#owner-rulings-and-staged-curses--audit-5) covers six timing keys and ten curses. The 26 remaining markers do not measure full gameplay readiness.
+
 ## Timing after #473
 
 [Audit 4](WORKSHOP_RULE_AUDIT_2026-12-31.md#timing-and-lifecycle--audit-4) checked 12 records. Seven timing keys still have open questions. Confirm decisions before encoding defaults. Next inspect curse stages.

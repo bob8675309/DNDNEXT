@@ -56,7 +56,8 @@ try{
       await click('Reset');
       assert.match(await panel.innerText(),/Finish long rest/);
       await start('Cumulative saves','flesh-to-stone|XPHB','spell');
-      await panel.locator('select').selectOption('count');
+      assert.match(await panel.innerText(),/Failures 1\/3/);
+      assert.equal((await exported()).blocks.find(b=>b.params.track).params.track.opening,'count');
       for(const roll of ['pass','fail','pass','fail'])await click(roll);
       assert.match(await panel.innerText(),/Petrify/);
       await click('Undo');

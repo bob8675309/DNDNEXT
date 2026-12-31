@@ -32,7 +32,7 @@ export const progressionPlans={
   ],
   'arboreal-curse|GRIMHOLLOWPG24':[
     ['save','visible creature',{ability:'CON',success:'speed zero until caster next start',failure:'restrained'}],
-    ['track saves','restrained target turn ends',{...counter('End restraint','Petrify as tree'),repeatAt:'target turn end'},[0]],
+    ['track saves','restrained target turn ends',{...counter('End restraint','Petrify as tree','count'),repeatAt:'target turn end'},[0]],
     ['transformation','failure threshold',{destruction:'death',reversal:'greater restoration, wish or similar within year',
       permanentAfter:'year and day'},[1]]
   ]

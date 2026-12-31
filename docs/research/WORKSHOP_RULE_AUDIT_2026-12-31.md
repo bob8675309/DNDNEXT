@@ -83,3 +83,19 @@ Read the twelve flagged catalogue entries and applicable slot scaling. The offli
 Preserve both opening-failure choices for Flesh to Stone (two editions) and Arboreal Curse. Test target-only and spell-wide expiry for Consumption, automatic damage alone or plus a save on a restrained 2014 Black Tentacles start, and pre-cast, maximum or DM-supplied ghost HP for Little Death. These examples require explicit input pending decisions. Legacy True Polymorph is the seventh.
 
 The queue has 42 records (33 direct). All three draft kinds passed focused tests. The private comparison changed exactly 12 keys, preserved all 8,779 annotations and passed embedded parity, dependency and serialization checks on 3,111 full drafts, 10,728 chains and 1,335 path exports. The synthetic fixture passed. The browser attempt stopped before page load due to the absent headless executable.
+
+## Owner rulings and staged curses — audit 5
+
+The owner confirmed that the opening failure counts toward three for both Flesh to Stone editions and Arboreal Curse. The existing preview starts at one failure. Two further failures petrify. Consumption targets roll independently and a success frees only its target. Little Death uses the character's remaining HP immediately before the spell sets HP to zero. The owner delegated 2014 Black Tentacles. We retained it and chose automatic damage once with no additional start save for creatures restrained by that instance. Preserve the normal save for others.
+
+### Curse checks
+
+Compared the ten catalogue entries with the shared Shadowsteel progression and cure sections in [Grim Hollow chapter 7](https://forge.ecrooks.net/codex/sources/GrimHollowPG24/8). The general failed-save pattern and the explicit rest trigger support treating Insatiable Greed as dormant on failure. This is an inference. The initial damage and conditions are separate from staged effects.
+
+- previewCurse.mjs replays one subject and supplied events. A failed initial save leaves the curse dormant until its own trigger. The published worked example counts ties as escalation. The check threshold starts at one, increases each non-escalating dawn and resets on stage change.
+- Preserve ordered effect layers, giving later stages precedence where they contradict earlier effects. The helper does not adjudicate free text. Model the entire cure as one simultaneous group with distinct casters and components. Culmination replaces the earlier layers, stops checks and requires exceptional reversal.
+- These are draft metadata and test examples. The existing browser stage cursor stays manual. No caster costs, inventory consumption, NPC control transfer, secret disclosures, world clock or spell execution are wired. Verify the general source against the licensed edition before live adoption.
+
+Draft and fixture checks passed. Exactly 16 keys changed. Private embedded export parity, dependency and JSON checks passed on 3,111 full drafts, 10,728 chains and 1,335 paths. Browser launch failed before page load because the cloud Playwright binary is absent. Updated browser test checks the opening count and export, undo, both endpoints, and manual stage navigation. Windows evidence for #470 predates this change.
+
+Remaining flags are 12 rule clarifications, 12 controller decisions, legacy True Polymorph destruction and legacy Revivify consent.
