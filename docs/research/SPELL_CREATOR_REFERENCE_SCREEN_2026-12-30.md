@@ -1,6 +1,22 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Revival, healing and wards after #459
+## Staged effects after #460
+
+531 source keys across 315 slugs have plans. 225 of 391 XPHB records have plans. 506 total and 166 XPHB remain. The private workshop retains all 478 prior plans and clause annotations. New source checks used authorized read-only spells_catalog queries. The workshop has 1,900 cards and 84 selectable paths.
+
+Choose Staged effects, start a spell, item or potion and open Test stages. The ten curse plans separate successful-save consequences from the initial failure and the four later steps. Confirm the named trigger only after the curse takes hold. The spell entries do not establish a universal schedule for further advancement. Confirm later steps manually after rules review. Each step shows its own effects. Do not infer replacement, accumulation, removal or automatic transformation. Greed needs confirmation of curse application. Little Death needs a ruling on initial ghost HP. No automated death, control transfer, command, creature creation, damage or inventory change.
+
+Verify that Animate Dead renewal never includes creation and Soul Cage choices reference a single six-use pool per captured soul. Combining multiple paths still needs manual reconciliation of repeated setup cards. Node tests passed, including stage bounds, malformed input, all paths and transfer isolation. Simulated DOM checked 3,111 drafts, 1,900 dependency chains, stage editing, undo and reset, cumulative saves and healing. A synthetic build matched all plan arrays. No real browser acceptance.
+
+From a Windows checkout of this revision with the external browser tools installed, run in PowerShell without elevation
+
+```powershell
+node .\scripts\creator\testWorkshopBrowser.mjs C:\Development\Tools\BrowserTesting
+```
+
+The runner generates local synthetic fixtures, tests three previews, JSON downloads and narrow layout, then deletes its temporary directory. The --fixture-only mode passed here. Chromium was absent when the browser run was attempted.
+
+## Historical revival, healing and wards after #459
 
 478 source keys across 279 slugs have draft plans. 207 of 391 XPHB records have plans. 559 total and 184 XPHB remain. Added 24 paired PHB/XPHB plans. All 430 prior card arrays and all clause annotations matched the previous private workshop. A synthetic build using all source identities matched the refreshed plan arrays. Source review used approved read-only spells_catalog queries.
 

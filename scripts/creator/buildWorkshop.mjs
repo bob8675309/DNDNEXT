@@ -1,3 +1,4 @@
+import { previewStages } from './previewStages.mjs';
 import { previewHealing } from './previewHealing.mjs';
 import { previewTrack } from './previewTrack.mjs';
 import { previewRecovery } from './previewRecovery.mjs';
@@ -12,7 +13,7 @@ const ledger = JSON.parse(read(new URL('../data/spell_mechanics_coverage.json',i
 const rows = analyze(JSON.parse(read(process.argv[2])),ledger.spells);
 if (!rows.length) throw Error('Empty catalog');
 const template = read(new URL('./workshop.html',import.meta.url));
-const js = 'const rows='+JSON.stringify(rows).replaceAll('<','\\u003c')+';\n'+[previewHealing,previewTrack,previewRecovery,previewTiming,fork,chainIndexes,pathIndexes,dependencyWarnings].map(fn=>fn.toString()).join('\n');
+const js = 'const rows='+JSON.stringify(rows).replaceAll('<','\\u003c')+';\n'+[previewStages,previewHealing,previewTrack,previewRecovery,previewTiming,fork,chainIndexes,pathIndexes,dependencyWarnings].map(fn=>fn.toString()).join('\n');
 writeFileSync(process.argv[3],template.replace('/*DATA*/',()=>js),{flag:'wx',mode:0o600});
 const clauses = rows.flatMap(r=>r.clauses);
 console.log({

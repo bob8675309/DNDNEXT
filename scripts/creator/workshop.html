@@ -13,9 +13,9 @@ textarea{font:13px/1.45 monospace}summary{cursor:pointer}label{display:block;fon
 @media(max-width:850px){main{display:block}section{height:auto}#list{max-height:210px;overflow:auto}}
 </style>
 <header><small>DNDNEXT &nbsp; / &nbsp; PRIVATE CATALOG &nbsp; / &nbsp; 30 DEC 2026</small><h1>Effect workshop</h1>
-Offline drafts only. Choose Healing preview, Cumulative saves, Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
+Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
 <main><section><h2>Spell library</h2><input id="search" placeholder="Spell, operation or topic" aria-label="Search">
-<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option><option>Timing preview</option><option>Recovery preview</option><option>Cumulative saves</option><option>Healing preview</option></select>
+<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option><option>Timing preview</option><option>Recovery preview</option><option>Cumulative saves</option><option>Healing preview</option><option>Staged effects</option></select>
 <select id="source" aria-label="Source"><option value="">Any book</option></select>
 <p id="count"></p><div id="list"></div><button id="more">Show more</button></section>
 <section><div id="reference"></div></section>
@@ -32,13 +32,13 @@ function add(parent,tag,text,cls){
 }
 function button(p,label,act){const b=add(p,'button',label);b.onclick=act;return b}
 const fmt=obj=>Object.entries(obj).filter(([,v])=>v!=null&&String(v)!=='').map(([k,v])=>k+' = '+(typeof v==='object'?JSON.stringify(v):v)).join(' · ');
-let row=rows.find(r=>r.key==='cure-wounds|XPHB')||rows[0],draft=fork(row,'spell'),limit=60,dirty=false;
+let row=rows.find(r=>r.key==='curse-of-damned-aging|GRIMHOLLOWPG24')||rows[0],draft=fork(row,'spell'),limit=60,dirty=false;
 for(const v of [...new Set(rows.map(r=>r.source))].sort())add(el('source'),'option',v);
 const index=rows.slice().sort((a,b)=>a.name.localeCompare(b.name)||Number(b.source==='XPHB')-Number(a.source==='XPHB')).map(r=>[r,[r.name,r.key,...r.steps.flatMap(s=>[s[0],s[4]||'']),...new Set(r.clauses.flatMap(c=>c.topics))].join(' ').toLowerCase()]);
 function list(){
  const f=el('filter').selectedIndex,s=el('source').value,q=el('search').value.trim().toLowerCase();
  const found=index.filter(([r,str])=>str.includes(q)&&(!s||s===r.source)&&
-   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review',r.steps.some(s=>s[2].timing?.events),r.steps.some(s=>s[0]==='recovery'),r.steps.some(s=>s[2].track),r.steps.some(s=>s[2].healing?.slot)][f]);
+   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review',r.steps.some(s=>s[2].timing?.events),r.steps.some(s=>s[0]==='recovery'),r.steps.some(s=>s[2].track),r.steps.some(s=>s[2].healing?.slot),r.steps.some(s=>s[2].progression)][f]);
  el('list').replaceChildren();el('count').textContent=found.length+' records · ◆ base plan';
  for(const [r] of found.slice(0,limit)){
    const b=button(el('list'),(r.steps.length?'◆ ':'')+r.name+' · '+r.source,()=>{row=r;reference();list()});
@@ -100,6 +100,36 @@ function reference(){
    button(a,'Add for review',()=>change(()=>draft.blocks.push({sourceKey:row.key,field:c.field,start:c.start,end:c.end,
      operation:'review',when:'unresolved',topics:c.topics,params:structuredClone(c.params)})))
  })
+}
+function stagesPanel(parent,block){
+ const panel=add(parent,'details','');
+ add(panel,'summary','Test stages');
+ add(panel,'p','Start after the effect takes hold. Confirm each event manually. Only the current step is shown. Review timing, removal and which earlier effects persist.');
+ const field=parent.querySelector('textarea'),output=add(panel,'div','');
+ output.setAttribute('aria-live','polite');
+ let position=0;
+ function refresh(){
+   output.replaceChildren();
+   if(!field.checkValidity()){add(output,'p','Fix parameters first.');return}
+   try{
+     const {current,next,total}=previewStages(block.params.progression,position);
+     add(output,'b',position?'Step '+position+' of '+total:'Waiting for the first trigger');
+     if(current){
+       add(output,'p',current.event);
+       add(output,'p',fmt(current.effects));
+     }
+     if(next){
+       add(output,'p','Next · '+next.event);
+       button(output,'Confirm event',()=>{position++;refresh()});
+     }else add(output,'p','Final step reached.');
+     if(position){
+       button(output,'Undo',()=>{position--;refresh()});
+       button(output,'Reset',()=>{position=0;refresh()});
+     }
+   }catch(e){add(output,'p',e.message)}
+ }
+ field.addEventListener('input',()=>{position=0;refresh()});
+ refresh();
 }
 function healingPanel(parent,block){
  const panel=add(parent,'details','');
@@ -249,6 +279,7 @@ function render(){
  draft.blocks.forEach((b,i)=>{
    const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.path?' · '+b.path:'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
    editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
+   if(b.params.progression)stagesPanel(a,b);
    if(b.params.healing?.slot)healingPanel(a,b);
    if(b.params.track)trackPanel(a,b);
    if(b.operation==='recovery')recoveryPanel(a,b);
