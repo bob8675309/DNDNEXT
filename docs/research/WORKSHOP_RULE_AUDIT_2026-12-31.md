@@ -29,3 +29,22 @@ The original 62 direct records fell to 44. Nineteen more records are visible thr
 ## Validation
 
 Run `node scripts/creator/testWorkshop.mjs` and `node scripts/creator/testWorkshopBrowser.mjs --fixture-only`. Both passed. The private rebuild compared 1,037 keys (658 slugs, 391 XPHB) against the prior export and identity inventory. Exactly 25 plans changed, with 8,779 annotations intact. Embedded export parity, JSON round trips and dependency checks passed for spells, items and potions across 3,576 cards and 445 paths. Totals were 3,111 full drafts, 10,728 chains and 1,335 path exports. Browser evidence applies to #470 only.
+
+## Feedback and stacking — audit 2
+
+On 2026-12-31, the seven feedback and stacking records were checked against the structured catalogue entries. The earlier table is the audit 1 baseline. The scanner now reports 56 records, 38 direct and 18 from other fields.
+
+### Owner decisions
+
+- Circle of Scarlet offers one pool of 10 temporary HP per failed save. Three failures offer 30. The recipient can retain existing temporary HP or replace them. Zero failures give no offer.
+- Shroud Blood can trigger on the loss of invisibility it granted. A distinct loss while the parent spell is active can offer the target a new reaction if available. Losing invisibility alone does not end the parent spell.
+
+### Offline modeling decisions
+
+- Warding Bond (both editions) uses damage taken and copies from target to originator only. Tether Essence copies damage taken and HP actually restored in either direction. Its two endpoints are peers.
+- Each preview copy adds the link instance ID to the current branch. Reject a second traversal of that link. A separate hit or restoration starts fresh. The mixed-link test allows a return via a distinct link and stops the next traversal. The rule prevents infinite recursion but does not deduplicate converging branches.
+- Dark Sacrament adds a radiant component only to qualifying radiant damage. Mortality adds a necrotic component to qualifying damage. Neither component starts a separate event.
+
+Run `node scripts/creator/testWorkshop.mjs` to exercise the exported parameters in all three draft kinds. The pure examples in `previewFeedback.mjs` take resolved inputs and active links. Callers supply distinct link IDs, current eligibility, recipient mitigation or healing caps between hops and reaction availability. They must handle expiry, simultaneous zero HP and copy ordering, duplicate delivery, and authoritative resource spending before runtime integration. No preview controls or live handlers were added.
+
+The private audit 2 build changed exactly the seven intended plans against audit 1. All 3,111 full drafts, 10,728 chain exports and 1,335 path exports passed parity, dependency and serialization checks. Synthetic build passed. Browser launch failed before page load because the cloud Playwright executable was absent. Windows evidence remains specific to #470.

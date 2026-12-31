@@ -1,5 +1,9 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Feedback and stacking after #471
+
+[Audit 2](WORKSHOP_RULE_AUDIT_2026-12-31.md#feedback-and-stacking--audit-2) leaves 56 flagged source keys. Offline tests model one event branch at a time. Next check revival eligibility.
+
 ## First rule audit after #470
 
 [Audit results and queue](WORKSHOP_RULE_AUDIT_2026-12-31.md) supersede the initial count of 62. There are 44 remaining direct review markers by source record and 19 additional records with other markers. The owner confirmed the #470 Windows Chromium test passed.
