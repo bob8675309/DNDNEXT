@@ -1427,3 +1427,11 @@ Owner Windows Node v22.24.0 PASS for Audit 8 including Chromium previews and exp
 [Slot payment review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#slot-payment-review) covers 49 cards including all 12 expiry overlaps. Offline audit and regression fixtures only. Node slot, material, transfer, draft and synthetic build checks passed. No UI, CI, runtime, private source, SQL or deployment change. Revert the isolated PR to roll back.
 
 Next action — inspect the 27 goods candidates for initial materials versus later consumption, beginning with both Forbiddance and Cordon of Arrows editions. Preserve timing and payer on transfer and leave automatic charges disabled.
+
+## 2026-12-31 — Offline goods and consumption review
+
+#480 head 6407ad3823881ac01deea38b36b2d164b4d90d65 merged at 396e437e841e6c12b80586e498c3108d084425a7 under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported successful deployment and Codex review completed without findings.
+
+[Goods review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#goods-and-consumption) covers 27 flagged cards and 54 item and potion transfers. Node goods, slot, transfer, workshop, material policy and synthetic build tests passed. Offline reports and tests only, no UI, workflow, database or runtime change. Revert the isolated PR for rollback.
+
+Next action — inspect the 68 vitality matches, separating voluntary Hit Dice, target dice and damage or sacrifice from scaling and temporary HP. Keep billing disabled.

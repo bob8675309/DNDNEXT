@@ -1,3 +1,11 @@
+## 2026-12-31 — Offline goods and consumption review
+
+#480 head 6407ad3823881ac01deea38b36b2d164b4d90d65 merged at 396e437e841e6c12b80586e498c3108d084425a7 under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported successful deployment and Codex review completed without findings.
+
+[Goods review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#goods-and-consumption) covers 27 flagged cards and 54 item and potion transfers. Node goods, slot, transfer, workshop, material policy and synthetic build tests passed. Offline reports and tests only, no UI, workflow, database or runtime change. Revert the isolated PR for rollback.
+
+Next action — inspect the 68 vitality matches, separating voluntary Hit Dice, target dice and damage or sacrifice from scaling and temporary HP. Keep billing disabled.
+
 ## 2026-12-31 — Windows material checks passed and slot payments reviewed
 
 Owner Windows Node v22.24.0 PASS for Audit 8 including Chromium previews and exports, material policy, 10,116 transfers, 24,246 blocks, 1,037 keys and 445 paths. Synthetic build runs before the separate browser step. #479 head 1739e5007f12b3f33617e59f2b199d3ffc1ebf58 merged at dc060623dc0177385188b19ade0d08efc5a064a2 under standing low-risk authority for isolated offline tooling. Eleven files, zero inherited changes, six successful checks, three expected skips. Branch protection inspection returned 403. No override used. Main tree matched, three main checks passed and Vercel reported deployment completed. The offline switches have no live casting or campaign authority.

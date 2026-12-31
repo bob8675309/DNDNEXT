@@ -171,3 +171,13 @@ Of 49 cards on 45 source keys, 38 use slot information only as a scaling paramet
 - Simbul's Synostodweomer uses the triggering slot level to size target Hit Dice. Weave Numen spends a thread for an effective level increase. Keep the actual resource and owner distinct from the level input.
 
 Unknown slot fields should stay under review. No inference here changes a plan, issues a roll, authorizes billing or converts an effect automatically.
+
+## Goods and consumption
+
+Run `node scripts/creator/auditGoods.mjs` and `node scripts/creator/testGoods.mjs`. These cover the goods subset of the payment heuristic, not a guarantee of catalogue completeness. Both transfer types preserve the original card parameters and trigger without inheriting the donor activation material. No automatic inventory changes or adjudication.
+
+- Both Cordon of Arrows versions spend one piece per shot regardless of save. Flame Arrows counts new draws. Both Forbiddance versions defer consumption until the last cast in the same place over 30 days.
+- The three staged curses tie components to simultaneous curing casters. Avoid billing the initial attacker. Heroes' Feast requires a completed meal. Planar Ally suggests negotiable service prices.
+- Spellfire Storm's sapphire belongs on the circle path. Steal Immortality combines a reaction material with nine Hit Dice. Reconcile these against activation evidence before any deduction to prevent duplicate charges.
+- Create Spelljamming Helm consumes the rod. Consume Mind and Phoenix Flames involve remains or sacrifice. Extract Iron produces material.
+- Six action cards, an animation target budget, a climbing exemption and a ghost form change are unrelated to goods expenditure. Unknown patterns remain under review.
