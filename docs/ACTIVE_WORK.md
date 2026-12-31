@@ -1,3 +1,11 @@
+## 2026-12-30 — Weather, water and multi-round hazards
+
+Standing approval covered routine PR #464 at 5698c4612e6ace11c07a273eb3dcc9ff5c72c040. Six checks passed and three skipped. Main 9faef1234549d722887d7ab5372bcc88df6cc8f1 matched its tree. Three main checks and Vercel succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 54 plans. Routine scope covers offline cards, registry, tests and evidence only. No new UI, live combat, maps, database, CI or production configuration changes. Revert this incremental batch together. Node and synthetic fixture tests passed. Chromium unavailable for browser acceptance.
+
+Next action — continue the 228 remaining entries, starting with summoning, companion command limits and concentration loss. Verify circle costs and unresolved weather units before runtime use.
+
 ## 2026-12-30 — Barriers, terrain and material constraints
 
 Routine PR #463 at e7070b07fc464af7189cf67bd5cecaae0489ac31 merged under standing approval. Six checks passed and three skipped. Main d32fe203f4be5ee42538466743b20d1e0e92769b had the identical tree. Three main checks and Vercel succeeded.

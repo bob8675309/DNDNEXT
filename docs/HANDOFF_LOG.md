@@ -1288,3 +1288,11 @@ Routine PR #463 at e7070b07fc464af7189cf67bd5cecaae0489ac31 merged under standin
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 63 plans for 755 total. Routine offline data, registry, tests and evidence only. No runtime, map, crafting, UI, database or CI changes. Revert the incremental files together. Node and synthetic build passed. Real browser acceptance blocked by missing Chromium.
 
 Next action — continue the remaining 282 keys with weather, water, multi-round hazards and other environmental effects. Keep placement, control and collision separate from drafting.
+
+## 2026-12-30 — Weather, water and multi-round hazards
+
+Standing approval covered routine PR #464 at 5698c4612e6ace11c07a273eb3dcc9ff5c72c040. Six checks passed and three skipped. Main 9faef1234549d722887d7ab5372bcc88df6cc8f1 matched its tree. Three main checks and Vercel succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 54 plans. Routine scope covers offline cards, registry, tests and evidence only. No new UI, live combat, maps, database, CI or production configuration changes. Revert this incremental batch together. Node and synthetic fixture tests passed. Chromium unavailable for browser acceptance.
+
+Next action — continue the 228 remaining entries, starting with summoning, companion command limits and concentration loss. Verify circle costs and unresolved weather units before runtime use.

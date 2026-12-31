@@ -1,6 +1,16 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Barriers, terrain and materials after #463
+## Weather and moving hazards after #464
+
+809 of 1,037 source keys across 478 slugs have draft plans. 344 of 391 XPHB records have plans. 228 remain including 47 XPHB. All 755 earlier plan arrays and 8,779 clause annotations matched the prior private snapshot. The 54 new plans were checked against authorized spells_catalog reads.
+
+Use Staged effects to step through Storm of Vengeance and Tsunami for both editions. The former distinguishes turn two acid damage, targeting and weather effects. The latter illustrates a maximum-height wave only. Stop for an earlier expiry, concentration loss or shorter wave. Moving-wave damage is limited per round, so do not substitute a per-turn reset. The preview advances manually without moving tokens or rolling dice.
+
+Compare Control Water whirlpool first entry plus PHB start vs XPHB end. The catalog capsize value of 25 has no unit in either entry and needs confirmation. Review Doomtide and Spellfire Storm circle overrides separately from their normal casting costs. The latter's interrupt save is independent of its once-per-turn damage. No action, spell slot or hit die is consumed by this tool.
+
+The Node suite passed 210 paths, including the original ten curse plans and four new staged plans covered in separate assertions. 92 records have timing previews and 81 have recovery previews. A synthetic build matched all 2,740 cards. Verified 3,111 draft forks and 8,220 dependency chains. Browser fixture build passed but Chromium launch failed due to the missing binary. No Windows, browser or gameplay acceptance.
+
+## Historical barriers, terrain and materials after #463
 
 755 of 1,037 source keys across 437 slugs now have plans. 330 of 391 XPHB records have plans. 282 remain including 61 XPHB. The 63 additions comprise 23 PHB/XPHB pairs and 17 supplemental records reviewed through approved read-only spells_catalog queries. All prior plans and annotations match the private snapshot.
 
