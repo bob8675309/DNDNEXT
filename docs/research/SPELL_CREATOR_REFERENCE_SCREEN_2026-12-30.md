@@ -1,5 +1,11 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Portals, travel, shelters and wards after #467
+
+940 of 1,037 source records across 574 slugs have draft plans. 377 of 391 XPHB records have plans. 97 remain, including 14 XPHB. Authorized read-only spells_catalog review covered 43 additional records. The private refresh retained all 897 previous plans and 8,779 clause annotations. The synthetic build and Node suite covered 3,260 cards, 359 paths, 3,111 whole drafts and 9,780 card chains. Embedded helpers matched source exports for 1,077 path drafts. Playwright could not launch Chromium.
+
+Teleport preserves different offset distances, compass conventions and object limits. Checked all 100 outcomes for each of six categories per edition and a repeated mishap sequence. Use the timing preview for Forbiddance and Symbol and the recovery preview for Snare. Demiplane does not automatically expel everyone. Guards and Wards lists a direction reversal chance of 50 without a unit in both sources. Keep that manual. Review eligibility, linked locations, dismissal, cross-spell priority and persistence before any gameplay integration. No rolls or travel are executed by these plans.
+
 ## Hands, weapons and objects after #466
 
 897 of 1,037 records across 543 slugs have draft plans. 365 of 391 XPHB records have plans. 140 remain, including 26 XPHB. Authorized read-only spells_catalog review covered 45 more records. The workshop retained 852 earlier plans and all 8,779 annotations. Node and synthetic checks covered 3,062 cards, 285 paths, 3,111 whole drafts and 9,186 card chains. Embedded helpers passed JSON round trips for 855 path drafts across spell, item and potion. Chromium launcher lacked its executable and Playwright had no browser binary.

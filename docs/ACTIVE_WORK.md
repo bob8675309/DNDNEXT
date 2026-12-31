@@ -1,3 +1,11 @@
+## 2026-12-30 — Portals, travel, shelters and wards
+
+Standing routine approval covered #467 at 087b55c492ef4c528398303237fcf42a25897eb9. Main 6e5e6aee34957266d88d94f9527ad6cb954f8f57 matched the tested tree. Six applicable checks passed, three skipped. Three main checks passed and Vercel was ready.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 43 offline plans and 74 paths. Node suite, synthetic build, prior plan comparison and JSON export checks passed. Chromium unavailable for browser testing. Revert this batch together. No UI code, map or gameplay changes, SQL writes or CI changes.
+
+Next action — review mind control, memory, perception and illusions among 97 remaining records. Prioritize the remaining 14 XPHB entries. Keep probability units and cross-spell precedence under review.
+
 ## 2026-12-30 — Magical weapons, remote manipulation and persistent objects
 
 Routine #466 at dcd6dce1c69450a5e8cada0971d7af8d7468301a merged to f051cdcd49388f3f97f8f6e5ee80d55a6f19fc42. Correcting the PR headings cleared the inventory failure. Six applicable checks passed and three skipped. Main matched the validated tree, three checks passed and Vercel was ready.

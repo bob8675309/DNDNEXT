@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,285);
+assert.equal(paths,359);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -521,4 +521,39 @@ assert.equal(plans['jims-magic-missile|AI'][2][2].cancelAllHits,true);
 assert.deepEqual(chainIndexes(source('crown-of-stars|XGE'),3),[0,1,2,3]);
 assert.equal(plans['immovable-object|EGW'][0][2].tiers[6].supportLb,20000);
 assert.equal(plans['songals-elemental-suffusion|FRHOF'][2][2].eachSecondaryMustSpendSlotAtLeast,2);
+for(const edition of ['PHB','XPHB']){
+  const modern=edition==='XPHB';
+  const row=source('teleport|'+edition);
+  const {order,inclusiveMax}=row.steps[1][2];
+  assert.deepEqual(order,['mishap','similar','off','exact']);
+  const expected={knownCircle:[0,0,0,100],linkedObject:[0,0,0,100],veryFamiliar:[5,8,11,76],
+    casual:[33,10,10,47],onceOrDescribed:[43,10,20,27],falseDestination:[50,50,0,0]};
+  for(const [name,counts] of Object.entries(expected)){
+    const outcomes=Array.from({length:100},(_,i)=>inclusiveMax[name].findIndex(max=>i+1<=max));
+    assert.deepEqual(order.map((_,i)=>outcomes.filter(n=>n===i).length),counts);
+  }
+  assert.equal(row.steps[2][2].reroll,true);
+  assert.equal(row.steps[2][2].forcePerTravelerOrObject,'3d10');
+  assert.equal(row.steps[4][2].one,modern?'east':'north');
+  assert.deepEqual(pathIndexes(row,'Party'),[0,1,2,3,4,5]);
+  assert.deepEqual(pathIndexes(row,'Object'),[0,1,2,3,4,6]);
+  assert.equal(row.steps[6][2].maxSize,modern?'Large':undefined);
+  assert.equal(plans['demiplane|'+edition].some(c=>c[0]==='exit'),modern);
+  assert.equal(plans['dispel-evil-and-good|'+edition][2][2].requiresHit,!modern);
+  assert.equal(plans['gate|'+edition][2][2].grantControl,false);
+  assert.deepEqual(run('forbiddance|'+edition,1,'start','enter','enter','end'),modern?['enter','end']:['start','enter']);
+  assert.deepEqual(run('symbol|'+edition,1,'appear','enter','enter','end','next','end'),
+    modern?['appear','end']:['appear','enter','end','end']);
+  const symbol=source('symbol|'+edition);
+  assert.equal(symbol.steps[pathIndexes(symbol,'Discord').at(-1)][2].save,modern?'WIS':'CON');
+  if(modern)assert.throws(()=>pathIndexes(symbol,'Insanity'));
+  else assert.equal(pathIndexes(symbol,'Insanity').length,3);
+  assert.equal(plans['hallow|'+edition][0][2].types.includes('aberration'),modern);
+}
+assert.deepEqual(pathIndexes(source('linked-glyphs|AITFR-AVT'),'Spell'),[0,1,3,4]);
+assert.deepEqual(pathIndexes(source('linked-glyphs|AITFR-AVT'),'Alarm'),[0,1,2]);
+assert.equal(previewRecovery(rulesFor('snare|XGE'),[fail,{index:1,outcome:'pass'}]).ended,true);
+assert.equal(plans['dream-of-the-blue-veil|TCE'][1][2].caster,'cancel everyone');
+assert.equal(plans['gate-seal|SATO'][0][2].untilDispelledAtSlot,6);
+assert.equal(plans['temple-of-the-gods|XGE'][3][2].minimum,1);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');
