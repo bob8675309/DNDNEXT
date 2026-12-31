@@ -1256,3 +1256,11 @@ Owner approved #459 at 858a2beab6ef69ac8d882574889cb338b1f93a4c. Six checks pass
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 48 plans and eight healing previews. All previous 430 plans unchanged. 478 of 1,037 source keys now have plans. Node tests passed and simulated DOM exercised 3,111 drafts and 1,730 chains. No browser acceptance, hosted writes or gameplay activation.
 
 Next action — verify cumulative saves and healing in a browser. Continue the 559 remaining keys including death-triggered and delayed effects. Separate approval required for this branch.
+
+## 2026-12-30 — Staged curses and delayed effects
+
+Owner approved #460 at 1447f31fbe1603de922ed4331fba22713c816f60. Six checks passed and three skipped. Merged at b9914d66a66c8ae261d944f730b95e8281df6491 with identical tree. All three main checks and Vercel ultimately succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 53 plans and 30 choices. 531 of 1,037 keys have plans. Node tests, synthetic browser fixture build and simulated DOM passed. Browser launch blocked by missing Chromium executable. No Windows run, hosted writes or gameplay changes.
+
+Next action — run the external Playwright test and review curse progression rules before automation. Continue 506 unplanned keys, including concentration, movement and conditional damage. This branch needs separate merge approval.

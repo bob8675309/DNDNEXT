@@ -1,3 +1,4 @@
+import { previewStages } from './previewStages.mjs';
 import { previewHealing } from './previewHealing.mjs';
 import { previewTrack } from './previewTrack.mjs';
 import { previewRecovery } from './previewRecovery.mjs';
@@ -104,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,54);
+assert.equal(paths,84);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -237,4 +238,53 @@ assert.equal(plans['inflict-wounds|PHB'][0][0],'attack');
 assert.equal(plans['inflict-wounds|XPHB'][0][0],'save');
 assert.equal(plans['holy-aura|PHB'][2][2].until,'spell ends');
 assert.deepEqual(pathIndexes(source('fire-shield|XPHB'),'Chill'),[0,3,4]);
+const stagedKeys=Object.keys(plans).filter(key=>plans[key].some(s=>s[2].progression));
+assert.equal(stagedKeys.length,10);
+for(const key of stagedKeys){
+  const row=source(key);
+  const indexes=chainIndexes(row,2);
+  assert.deepEqual(indexes,[0,1,2]);
+  for(const kind of ['spell','item','potion']){
+    const draft=fork(row,kind,indexes);
+    const seq=draft.blocks[2].params.progression;
+    assert.equal(seq.length,4);
+    assert.equal(previewStages(seq,0).current,null);
+    for(let n=0;n<4;n++){
+      assert.deepEqual(previewStages(seq,n).next,previewStages(seq,n+1).current);
+    }
+    assert.equal(previewStages(seq,4).next,null);
+    assert.ok(previewStages(seq,4).current.effects.transform);
+    seq[0].event='custom trigger';
+    assert.notEqual(row.steps[2][2].progression[0].event,seq[0].event);
+    assert.deepEqual(dependencyWarnings(draft.blocks),[]);
+    assert.ok(dependencyWarnings(draft.blocks.slice(1)).length);
+    for(const pos of [-1,1.5,5])assert.throws(()=>previewStages(seq,pos));
+  }
+}
+for(const bad of [null,[],[null],Array(2),[{event:' ',effects:{speed:1}}],
+  [{event:'ready',effects:[]}],[{event:'ready',effects:{}}],Array(51).fill({event:'next',effects:{x:true}})])
+  assert.throws(()=>previewStages(bad,0));
+assert.equal(plans['curse-of-lost-sentiment|GRIMHOLLOWPG24'][1][2].success.aware,false);
+assert.equal(plans['curse-of-foul-blight|GRIMHOLLOWPG24'][2][2].progression[1].effects.maintainConcentration,false);
+for(const edition of ['PHB','XPHB']){
+  for(const slug of ['animate-dead','create-undead']){
+    const row=source(slug+'|'+edition);
+    assert.deepEqual(pathIndexes(row,'Renew'),[0,2,4]);
+    assert.deepEqual(pathIndexes(row,'Create'),[0,1,3]);
+    assert.equal(row.steps[2][2].newCreatures,false);
+  }
+  assert.equal(plans['clone|'+edition][0][2].matureDays,120);
+  assert.deepEqual(chainIndexes(source('delayed-blast-fireball|'+edition),3),[0,1,2,3]);
+}
+for(const mode of ['Life','Query','Experience','Sight']){
+  const row=source('soul-cage|XGE');
+  const draft=fork(row,'item',pathIndexes(row,mode));
+  assert.equal(draft.blocks.length,2);
+  assert.equal(draft.blocks[0].params.sharedUses,6);
+  assert.equal(draft.blocks[0].params.blockRevival,true);
+}
+assert.equal(plans['bestow-curse|XPHB'][3][2].failure,'forced Dodge');
+assert.equal(plans['bestow-curse|PHB'][3][2].failure,'waste action');
+assert.equal(plans['blink|XPHB'][0][2].minimum,4);
+assert.equal(plans['blink|PHB'][0][2].minimum,11);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');
