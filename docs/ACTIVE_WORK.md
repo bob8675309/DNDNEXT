@@ -1,3 +1,11 @@
+## 2026-12-30 — Barriers, terrain and material constraints
+
+Routine PR #463 at e7070b07fc464af7189cf67bd5cecaae0489ac31 merged under standing approval. Six checks passed and three skipped. Main d32fe203f4be5ee42538466743b20d1e0e92769b had the identical tree. Three main checks and Vercel succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 63 plans for 755 total. Routine offline data, registry, tests and evidence only. No runtime, map, crafting, UI, database or CI changes. Revert the incremental files together. Node and synthetic build passed. Real browser acceptance blocked by missing Chromium.
+
+Next action — continue the remaining 282 keys with weather, water, multi-round hazards and other environmental effects. Keep placement, control and collision separate from drafting.
+
 ## 2026-12-30 — Sensory effects, communication and divination
 
 Standing approval covered routine PR #462 at eea2d38de52fcb36145c8a91d41baeb1225b4846. Six checks passed, three skipped. Main aa44b055331baebb93df4def038af0f9b9768ccc matched its tree. Three main checks and Vercel succeeded.
