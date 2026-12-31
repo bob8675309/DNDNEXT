@@ -148,7 +148,7 @@ export const plans = {
   'warding-bond|XPHB': [
     ['link','touch willing other',{maxFt:60}],
     ['modify defense','while linked',{ac:1,saves:1,resistance:'all damage'},[0]],
-    ['copy damage','linked target damaged',{to:'originator',factor:1,guard:'review recursive links'},[0]],
+    ['copy damage','linked target damaged',{to:'originator',factor:1,copy:{route:'target to originator',basis:'damage taken',guard:'once per link per event chain'}},[0]],
     ['expire','originator zero HP or out of range or either relinked',{},[0]]
   ],
   'counterspell|XPHB': [

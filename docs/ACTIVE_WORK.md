@@ -1,3 +1,11 @@
+## 2026-12-31 — Offline workshop rule audit 2
+
+#471 head c1af846dfdf97b9f95413f6d4b06f873a8a2f3b6 merged at 96bd27b0ae92f63dfb103ed8e08574fc7c2130f5. The main tree matched the tested tree. Six applicable checks passed, two event self-tests and Supabase preview skipped, three main checks passed and Vercel was ready. The earlier continuity failure was corrected in the log. Branch protection details returned 403. No bypass used.
+
+[Feedback and stacking](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#feedback-and-stacking--audit-2) covers seven source keys. Owner chose one temporary HP offer per Circle of Scarlet cast and repeat Shroud Blood offers on distinct losses with an available reaction. Draft tests and synthetic build passed. Private comparison preserved 1,030 other plans and 8,779 annotations. Cloud browser executable absent. Owner browser result still applies to #470. Routine offline maintenance only, reversible by reverting the package. No live or database changes.
+
+Next action — verify the ten revival eligibility records by edition, starting with consent, time limits and body requirements. There are 56 flagged records, including 38 with direct review fields.
+
 ## 2026-12-31 — Offline workshop rule audit 1
 
 #470 head 45b0af46f38dbc57436cfffe8133926fecbceae6 merged at 307b6bf20526227891100498bd296406e8be1e3f. Six checks passed and three were inapplicable (two event filters and disabled Supabase preview). Three main checks passed and Vercel was ready. Owner confirmed Chromium previews and exports on the portable 1,037-key build with Node 22.24.0.

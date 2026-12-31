@@ -1,3 +1,4 @@
+import { previewCopy, previewExtra, previewPool, previewReaction } from './previewFeedback.mjs';
 import { previewStages } from './previewStages.mjs';
 import { previewHealing } from './previewHealing.mjs';
 import { previewTrack } from './previewTrack.mjs';
@@ -646,11 +647,62 @@ assert.deepEqual(legacyBody.forms.map(form=>outcomes.filter(value=>value===form)
 assert.deepEqual(plans['reincarnate|XPHB'][1][2].byD10,['aasimar','dragonborn','dwarf','elf','gnome','goliath','halfling','human','orc','tiefling']);
 assert.match(plans['air-bubble|AAG'][0][2].multipleHeads,/shared/);
 const queue=auditWorkshop();
-assert.equal(queue.length,63);
-assert.equal(queue.filter(r=>r.explicit).length,44);
+assert.equal(queue.length,56);
+assert.equal(queue.filter(r=>r.explicit).length,38);
 assert.ok(queue.every(r=>r.group!=='Unclassified'));
 assert.ok(queue.find(r=>r.key==='wish|XPHB').findings.some(f=>f.field==='review.0'));
 assert.ok(queue.find(r=>r.key==='curse-of-insatiable-greed|GRIMHOLLOWPG24').findings.some(f=>f.field==='failure.review'));
-assert.ok(queue.find(r=>r.key==='warding-bond|XPHB').findings.some(f=>f.field==='guard'));
+assert.equal(queue.some(r=>r.group==='Feedback and stacking'),false);
+assert.equal(auditWorkshop({example:[['x','y',{guard:'review recursive links'}]]})[0].findings[0].field,'guard');
+
+for(const kind of ['spell','item','potion']){
+  const blocks=row=>fork(row,kind).blocks;
+  const bond={id:'bond',target:'A',originator:'B',active:true};
+  const tether={id:'tether',target:'B',originator:'A',active:true};
+  const hit={kind:'damage',amount:6,recipient:'A'};
+  const [, ,damage,heal]=blocks(source('tether-essence|EGW'));
+  for(const edition of ['PHB','XPHB']){
+    const copy=blocks(source('warding-bond|'+edition))[2];
+    const first=previewCopy(copy,bond,hit);
+    assert.deepEqual(first,{recipient:'B',kind:'damage',amount:6,trail:['bond']});
+    assert.equal(previewCopy(copy,bond,{...hit,recipient:'B'}),null);
+    assert.equal(previewCopy(copy,bond,{...hit,kind:'healing'}),null);
+    assert.equal(previewCopy(copy,{...bond,active:false},hit),null);
+    const back=previewCopy(damage,tether,{...first,amount:3});
+    assert.deepEqual(back,{recipient:'A',kind:'damage',amount:3,trail:['bond','tether']});
+    assert.equal(previewCopy(copy,bond,back),null);
+    assert.equal(previewCopy(damage,tether,back),null);
+    assert.deepEqual(previewCopy(copy,bond,hit),first);
+  }
+  for(const [block,eventKind] of [[damage,'damage'],[heal,'healing']]){
+    for(const recipient of ['A','B']){
+      const event={recipient,kind:eventKind,amount:4};
+      const copy=previewCopy(block,tether,event);
+      assert.equal(copy.recipient,recipient==='A'?'B':'A');
+      assert.equal(copy.amount,4);
+      assert.equal(previewCopy(block,tether,copy),null);
+      assert.equal(previewCopy(block,tether,{...event,amount:0}),null);
+      assert.equal(previewCopy(block,tether,{...event,recipient:'C'}),null);
+    }
+  }
+  assert.throws(()=>previewCopy(damage,tether,{...hit,amount:-1}));
+  assert.throws(()=>previewCopy(damage,{...tether,target:'A'},hit));
+  const extra=blocks(gh('dark-sacrament'))[5].params;
+  const mortality=blocks(gh('mortality'))[4].params;
+  assert.deepEqual(previewExtra(extra,{amount:3,type:'radiant'}),{extra:'1d4',type:'radiant'});
+  assert.equal(previewExtra(extra,{amount:3,type:'cold'}),null);
+  assert.equal(previewExtra(mortality,{amount:0,type:'cold'}),null);
+  assert.deepEqual(previewExtra(mortality,{amount:3,type:'necrotic'}),{extra:'1d4',type:'necrotic'});
+  const pool=blocks(gh('circle-of-scarlet'))[4].params;
+  assert.deepEqual(previewPool(pool,3,12),{keep:12,replace:30});
+  assert.deepEqual(previewPool(pool,0,40),{keep:40,replace:null});
+  assert.throws(()=>previewPool(pool,0.5,12));
+  const shroud=blocks(gh('shroud-blood'));
+  assert.equal(shroud[3].params.endsParent,false);
+  const offer=(active,available)=>previewReaction(shroud[2].params,{active,available,spentDice:2});
+  assert.deepEqual(offer(true,true),{optional:true,cost:'reaction',rounds:2});
+  assert.equal(offer(true,false),null);
+  assert.equal(offer(false,true),null);
+}
 assert.equal(auditWorkshop({example:[['x','y',{sub:{review:'check order'}}]]})[0].group,'Unclassified');
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

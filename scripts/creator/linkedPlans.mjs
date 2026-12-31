@@ -115,13 +115,13 @@ plan('heroism|PHB',
 plan('warding-bond|PHB',
   ['link','willing touched creature',{maxFt:60}],
   ['modify defense','linked target',{ac:1,saves:1,resistance:'all damage'},[0]],
-  ['copy damage','target takes damage',{to:'originator',factor:1,review:'recursion'},[0]],
+  ['copy damage','target takes damage',{to:'originator',factor:1,copy:{route:'target to originator',basis:'damage taken',guard:'once per link per event chain'}},[0]],
   ['expire','originator zero HP, link range exceeded, recast on either or action dismissal',{},[0]]);
 plan('tether-essence|EGW',
   ['save','two visible creatures',{ability:'CON',voluntaryFailure:true,disadvantageWithinFt:30}],
   ['link','both fail',{rangeAfterLink:'unbounded'},[0]],
-  ['copy damage','either takes damage',{factor:1,to:'other',review:'prevent feedback'},[1]],
-  ['copy healing','either restores HP',{factor:1,to:'other',review:'prevent feedback'},[1]],
+  ['copy damage','either takes damage',{factor:1,to:'other',copy:{route:'either',basis:'damage taken',guard:'once per link per event chain'}},[1]],
+  ['copy healing','either restores HP',{factor:1,to:'other',copy:{route:'either',basis:'HP restored',guard:'once per link per event chain'}},[1]],
   ['expire','either reaches zero HP or effect ends on either',{endBoth:true},[1]]);
 plan('motivational-speech|AI',
   ['temporary HP','hearing recipients',{maxTargets:5,flat:5,perHigherSlot:5}],
@@ -182,7 +182,7 @@ paid('circle-of-scarlet',4,0,
   ['area','chosen point',{shape:'cylinder',radiusFt:20,heightFt:100}],
   ['save','each creature inside',{ability:'CON',success:'half',failure:'full'},[1]],
   ['damage','save result',{type:'necrotic',amount:'spent dice + casting modifier'},[0,2]],
-  ['temporary HP','caster',{perFailedSave:10,review:'aggregation vs replacement'},[2]]);
+  ['temporary HP','caster',{perFailedSave:10,grant:'one pool per cast',existing:'keep or replace'},[2]]);
 paid('consumption',1,0,
   ['damage','chosen creature',{type:'necrotic',amount:'roll spent dice',extraTargetsPerSlot:1},[0]],
   ['save','each target turn end',{ability:'CON',failure:'repeat original damage',success:'end effect',review:'multi-target expiry'},[1]]);
@@ -195,7 +195,7 @@ paid('dark-sacrament',4,0,
   ['damage','hit',{amount:'spent dice + 4d8',perHigherSlot:'1d8',type:'necrotic'},[0,1]],
   ['instant death','this damage reduces target to zero HP',{},[2]],
   ['choose blessing','on kill',{options:['advantage on all saves','size +1, temporary HP max(1,CON modifier) each turn start and +1d4 weapon damage','proficiency +2']},[3]],
-  ['damage','radiant damage received during blessing',{extra:'1d4',type:'radiant',review:'no self trigger'},[4]],
+  ['damage','radiant damage received during blessing',{extra:'1d4',type:'radiant',triggerType:'radiant',apply:'once within triggering damage'},[4]],
   ['expire','blessing reaches ten minutes or bearer reaches zero HP',{},[4]]);
 paid('extract-iron',3,'optional +1',
   ['create material','roll spent dice',{material:'iron',lb:'sum'},[0]],
@@ -209,7 +209,7 @@ paid('mortality',5,0,
   ['save','aberration, celestial, elemental, fey or fiend',{ability:'CHA',success:'none'}],
   ['modify HP','failed save',{subtractFromCurrentAndMax:'same spent dice total'},[0,1]],
   ['transform','failed save',{type:'humanoid',remove:'all damage resistance and immunity'},[1]],
-  ['damage','affected target takes damage',{extra:'1d4',type:'necrotic',review:'no self trigger'},[3]],
+  ['damage','affected target takes damage',{extra:'1d4',type:'necrotic',triggerType:'any',apply:'once within triggering damage'},[3]],
   ['instant death','affected creature reaches zero HP',{changes:'permanent',reverse:'revival and curse removal'},[3]]);
 paid('reanimate',3,0,
   ['revive','touch corpse',{maxMinutesDead:10,hp:1,exclude:'old age',restoreParts:false,consumedMaterialGP:300},[0]],
@@ -229,8 +229,9 @@ paid('sense-lifeblood',2,0,
   ['damage','own attack hits bloodied eligible target',{limit:'once on own turn',optional:true,type:'necrotic',amount:'roll spent dice'},[0,1]]);
 paid('shroud-blood',1,0,
   ['advantage','self or willing creature within 30 feet',{on:'DEX stealth',extraTargetsPerSlot:1}],
-  ['condition','loses invisibility',{cost:'reaction',condition:'invisible',rounds:'spent dice count'},[0,1]],
-  ['expire','after attack roll, damage dealt or cast',{scope:'invisibility',review:'retrigger'},[2]]);
+  ['condition','loses invisibility',{cost:'reaction',optional:true,condition:'invisible',rounds:'spent dice count',
+    onLoss:'any source including this spell',requiresActiveSpell:true,limit:'one offer per loss'},[0,1]],
+  ['expire','after attack roll, damage dealt or cast',{scope:'invisibility',endsParent:false},[2]]);
 paid('splattering-smite',5,0,
   ['heal','melee weapon or unarmed hit on own turn',{target:'self',limit:'once per own turn',amount:'roll spent dice'},[0]]);
 paid('vibrating-humors',1,1,
