@@ -1,5 +1,9 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Material recovery after #477
+
+[Audit 7](WORKSHOP_RULE_AUDIT_2026-12-31.md#material-and-transfer-fidelity--audit-7) found that material_text alone misses 174 records. For a private input include the material_component projection of raw_payload.components.m. Keep source text, reports and workshop exports out of Git.
+
 ## Rule decisions on #475
 
 [Audit 6](WORKSHOP_RULE_AUDIT_2026-12-31.md#rule-decisions--audit-6) addresses the remaining 26 flagged records on a dependent branch. Keep the 13 manual decisions visible with the separate register. Browser verification and merges remain pending.

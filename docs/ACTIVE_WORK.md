@@ -1,3 +1,11 @@
+## 2026-12-31 — Offline material and transfer fidelity
+
+#477 head b7f01045436961c089bd6a2accabb7ea88b0c82f merged at 73fcd53cca6947c20cf964d01bfda372dc1f3fef. Six applicable PR checks passed, three expected skips. Verified six files, no inherited changes, identical main tree, three successful main jobs and Vercel READY. Branch protection details returned 403. No override used.
+
+[Audit 7](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#material-and-transfer-fidelity--audit-7) recovered 174 material review flags and the modern Hunter's Mark retarget restriction. All 1,037 keys matched catalogue targeting and duration fields. Draft, transfer and synthetic build checks passed. No browser template or interaction changes. Chromium executable absent here. Prior owner evidence covers #475 and #476 only. Routine offline tooling, reversible by reverting the package. No hosted writes, runtime or CI changes.
+
+Next action — inspect embedded payment and expiry requirements together. Separate action costs, Hit Dice and secondary slot payments before proposing any automatic conversion. Never charge from the material tag.
+
 ## 2026-12-31 — Browser holds cleared and transfer baseline verified
 
 Owner Windows PASS on Node v22.24.0 for both exact heads including Chromium previews and exports. The fixture-only step intentionally skipped the browser. A separate browser invocation succeeded on each. These receipts supersede the audit 5 and 6 holds.

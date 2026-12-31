@@ -130,3 +130,21 @@ Windows Chromium evidence for both audit heads is recorded in [workstation recov
 Each whole plan, source chain and named path is forked as a spell, item and potion. The test verifies block order, parameters, provenance, dependencies, JSON round trips and independent editing. Spell activation, targets and duration stay with the spell. Potions default to one dose and the drinker. Items require a trigger, charge policy and recipient. Both transfers clear the top-level duration and concentration.
 
 The private audit 6 comparison and synthetic checks each covered 10,116 transfers and 24,246 block occurrences. Counts include overlapping selections. Preserving blocks can retain spell-specific instructions inside them. Inspect those separately before using these drafts in gameplay.
+
+## Material and transfer fidelity — audit 7
+
+The read-only catalogue comparison matched 1,037 keys, material flags, range, area shape and size, duration and concentration to audit 6. This tests field parity. A point range may still produce an area described inside a card. The 75 explicit area records are not a full area-effect census.
+
+### Material evidence
+
+Of 569 material spells, 395 had nonempty flat material text. Another 174 had only structured material evidence (165 priced). Spell drafts now flag all 569. The private input accepts material_component or raw_payload.components.m with material_text as fallback. Prefer the narrow projection. Original material descriptions are omitted from the generated data. The 188 structured cost tags are preserved as catalogue copper values, independently of the currency amounts recognized in 192 descriptions. Twenty records had quantity or multiple-price cues. Consumption tags included 93 true and three optional. No tag means unknown. A tag can apply to only part of a component set.
+
+Never sum or bill from these hints. Warding Bond can specify a per-ring price. Astral Projection scales by recipient. Legend Lore combines consumed and retained materials. The price matcher recognizes integer currency markers only. Quantity detection is heuristic. Item and potion activations do not inherit spell material fields.
+
+### Transfer triage
+
+Run `node scripts/creator/auditTransfers.mjs PRIVATE_INPUT.json` on the same private array used by buildWorkshop. Keep the output private. The report names source keys and zero-based block indices without returning catalogue prose. Full-plan keyword matches overlap. Payment 242, recipient or source role 768, expiry 663, scaling 407. They are candidates for inspection, not defects or a cleared list. Payment includes action costs and expiry includes references to turns.
+
+Compared eight XPHB entries against their source rules. Cure Wounds and Revivify require touch, Misty Step requires a visible vacant destination, Spirit Guardians follows the bearer, and Warding Bond has link termination conditions. Glyph of Warding carries an embedded up-front payment on the stored-spell path. Hex defers retargeting to a later turn. Hunter's Mark now explicitly requires the new target to be visible and in range. The legacy plan and Hex are unchanged.
+
+Private rebuild preserved 8,779 annotations, 1,036 unchanged card sequences and 445 named paths. Embedded parity and dependency checks passed for 3,111 full drafts, 10,728 chains and 1,335 path exports. The separate synthetic transfer test covered 10,116 transfers and 24,246 blocks. Chromium was unavailable. The report does not mutate any draft or grant gameplay authority.

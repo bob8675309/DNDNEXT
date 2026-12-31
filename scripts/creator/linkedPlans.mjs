@@ -71,7 +71,8 @@ for (const book of ['PHB','XPHB']) {
         {dice:'1d6',type:hex?'necrotic':modern?'force':'triggering weapon damage type'},[0]],
       hex?['disadvantage','marked target ability checks',{ability:'choose at cast'},[0]]:
         ['advantage','locate marked target',{checks:['WIS perception','WIS survival']},[0]],
-      ['retarget','marked creature reaches zero HP',{cost:'bonus action',laterTurnRequired:hex||!modern,optional:true},[0]],
+      ['retarget','marked creature reaches zero HP',{cost:'bonus action',laterTurnRequired:hex||!modern,optional:true,
+        ...(modern&&!hex&&{newTarget:'visible creature within range'})},[0]],
       ...(hex&&!modern?[['expire','Remove Curse on target',{},[0]]]:[]));
   }
   add('banishing-smite',

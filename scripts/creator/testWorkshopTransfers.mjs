@@ -1,3 +1,5 @@
+import {materialEvidence} from './spellDrafts.mjs';
+import {transferReport} from './auditTransfers.mjs';
 // Offline only. Synthetic donor fields make accidental inheritance observable.
 import assert from 'node:assert/strict';
 import {plans} from './spellPlans.mjs';
@@ -7,10 +9,33 @@ const rows=analyze(Object.keys(plans).map(spell_key=>{
   const [slug,source]=spell_key.split('|');
   return {slug,source,spell_key,name:slug,description:'Synthetic transfer fixture.',
     level:4,school:'fixture',casting_time:'donor time',ritual:true,components_v:true,
-    components_m:true,material_text:'donor material',range_text:'donor range',
+    components_m:true,material_component:{text:'two synthetic tokens worth 5 GP each',cost:500,consume:true},range_text:'donor range',
     area_type:'sphere',area_size:15,duration_text:'donor duration',concentration:true};
 }));
 
+assert.equal(materialEvidence({}),null);
+assert.deepEqual(materialEvidence({components_m:true}),{consumption:'unknown',checkSource:true});
+const mixed=materialEvidence({raw_payload:{components:{m:{
+  text:'a synthetic object worth 1,000+ GP plus two tokens worth 5 sp each',cost:100000,consume:true}}}});
+assert.deepEqual(mixed,{consumption:'consumed',catalogCostCP:100000,checkQuantity:true,
+  listedAmounts:[{amount:1000,unit:'gp'},{amount:5,unit:'sp'}]});
+assert.deepEqual(materialEvidence({material_text:'2 Copper Pieces'}).listedAmounts,[{amount:2,unit:'cp'}]);
+assert.equal(materialEvidence({material_text:'1.5 gp'}).listedAmounts,undefined);
+assert.equal(materialEvidence({material_component:{consume:'optional'}}).consumption,'conditional');
+assert.equal(materialEvidence({material_component:{consume:false}}).consumption,'retained');
+assert.throws(()=>materialEvidence({material_component:{consume:'sometimes'}}));
+assert.throws(()=>materialEvidence({material_component:{cost:-1}}));
+const probe=transferReport({...rows[0],steps:[['grant','now',{nested:{spendHitDice:1}}],
+  ['apply','caster',{perHigherSlot:1,until:'end of turn'}]]});
+assert.deepEqual(probe.donor,['material','concentration','duration','area']);
+assert.deepEqual(probe.cards,[{index:0,flags:['payment']},{index:1,flags:['role','expiry','scaling']}]);
+assert.ok(!JSON.stringify(probe).includes('synthetic tokens'));
+
+assert.equal(plans['hunters-mark|XPHB'][3][2].newTarget,'visible creature within range');
+assert.equal(plans['hunters-mark|PHB'][3][2].newTarget,undefined);
+assert.equal(plans['hex|XPHB'][3][2].newTarget,undefined);
+const glyph=transferReport(rows.find(row=>row.key==='glyph-of-warding|XPHB'));
+assert.ok(glyph.cards.find(c=>c.index===4).flags.includes('payment'));
 let transfers=0,blocks=0;
 for(const row of rows){
   const all=row.steps.map((_,i)=>i);
@@ -20,6 +45,8 @@ for(const row of rows){
   for(const ids of selections){
     const spell=fork(row,'spell',ids);
     assert.deepEqual(spell.activation,row.casting);
+    assert.equal(spell.activation.material.catalogCostCP,500);
+    assert.equal(spell.activation.material.checkQuantity,true);
     assert.deepEqual(spell.targeting,row.targeting);
     assert.deepEqual(spell.lifecycle,row.lifecycle);
     const item=fork(row,'item',ids);

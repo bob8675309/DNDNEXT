@@ -63,6 +63,30 @@ function inspect(field, body) {
     return {field, start:m.index, end:m.index+m[0].length, topics, params};
   });
 }
+// Private inputs may carry the raw component or a narrow projection.
+// Retain evidence only. A price tag may cover just one item in a set.
+export function materialEvidence(row){
+  const value=row.material_component??row.raw_payload?.components?.m;
+  const text=(typeof value==='string'?value:value?.text)||row.material_text||'';
+  if(!row.components_m&&!value&&!text)return null;
+  if(typeof text!=='string')throw Error('Invalid material description');
+  const evidence={consumption:'unknown'};
+  if(value?.cost!=null){
+    if(!Number.isSafeInteger(value.cost)||value.cost<0)throw Error('Invalid material cost tag');
+    evidence.catalogCostCP=value.cost;
+  }
+  if(value?.consume!=null){
+    if(![true,false,'optional'].includes(value.consume))throw Error('Invalid material consumption tag');
+    evidence.consumption=value.consume===true?'consumed':value.consume===false?'retained':'conditional';
+  }
+  const prices=Array.from(text.matchAll(/(?<![\d.,])\b(\d{1,3}(?:,\d{3})+|\d+)\s*\+?\s*(cp|sp|ep|gp|pp|(?:copper|silver|electrum|gold|platinum) pieces?)\b/gi),
+    ([,digits,unit])=>({amount:Number(digits.replaceAll(',','')),unit:unit[0].toLowerCase()+'p'}));
+  if(prices.length)evidence.listedAmounts=prices;
+  if(prices.length>1||/\b(each|per|every|apiece)\b/i.test(text))evidence.checkQuantity=true;
+  if(!text.trim())evidence.checkSource=true;
+  return evidence;
+}
+
 export function analyze(rows, ledger = []) {
   const preferred = new Set(rows.filter(r=>r.source==='XPHB').map(r=>r.slug));
   const seen = new Set();
@@ -75,12 +99,14 @@ export function analyze(rows, ledger = []) {
     const clauses = ['description','higher_level_text','scaling_text']
       .filter(f=>f!=='scaling_text'||r[f]!==r.higher_level_text)
       .flatMap(f=>inspect(f,r[f]));
+    const material=materialEvidence(r);
     const steps = Object.hasOwn(plans,key) ? structuredClone(plans[key]) : [];
     return {key,name:r.name,source:r.source,page:r.page,
       edition:r.source==='XPHB'?'2024 handbook':preferred.has(r.slug)?'alternate printing':'source review',
       prior:prior.get(key)||[],status:steps.length?'base plan':'unreviewed',
       casting:{level:r.level,school:r.school,time:r.casting_time,ritual:r.ritual,
-        components:['v','s','m'].filter(c=>r['components_'+c]),materialReview:!!r.material_text},
+        components:['v','s','m'].filter(c=>r['components_'+c]),materialReview:!!material,
+        ...(material&&{material})},
       targeting:{range:r.range_text,shape:r.area_type,size:r.area_size},
       lifecycle:{duration:r.duration_text,concentration:r.concentration},
       hints:{save:r.saving_throw_abilities,attack:r.attack_type,damage:r.damage_dice,
