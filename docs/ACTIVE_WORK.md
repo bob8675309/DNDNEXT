@@ -1,3 +1,11 @@
+## 2026-12-30 — Cumulative saves and recovery choices
+
+Owner approved #457 at a999aeca31b002284faf3204cb154a144d99d8b5 and #458 at 412e83825d7832a6b91f2071e02478c6f598c063. Merged to main at 8c7626ae1ce1e2eaea5ff9ad138ab829ae5dc7a4 and 08f512e36c6c001553b9e3a31abd0327c4f7cc17 respectively. Each merge matched its reviewed tree. Each PR had twelve passes and nine skips including reruns. Three main checks and Vercel succeeded for each.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) now has 430 plans, 1,607 cards and 50 paths. Node tests passed. A Node DOM harness tested 3,111 drafts and 1,607 chains against the previous private catalog snapshot with refreshed plans. Chromium unavailable after workspace reset. No hosted writes or runtime activation.
+
+Next action — verify cumulative saves in a browser, review cure and immunity exceptions and continue the 607 remaining keys. Separate merge approval required.
+
 ## 2026-12-30 — Conditions and recovery preview
 
 Owner approved #456 at c4f2a5ac633860b1bb077135aa14ffca03f3841b. Merged with identical tree at 12bebcc89d31a7a8ac156b0bf42fe49aadaec5af after six checks passed and three skipped. Three main checks and Vercel succeeded. Retargeted #457 to main with the same eleven file hashes. Ready for review at a999aeca31b002284faf3204cb154a144d99d8b5, twelve checks passed and nine skipped including repeated runs. This branch depends on #457. Keep both merges separately approval-gated and recheck live refs before retargeting.

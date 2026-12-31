@@ -1,6 +1,14 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Conditions and recovery follow-up to #457
+## Cumulative saves after #458
+
+430 source keys across 255 slugs have draft plans. 183 of 391 XPHB records have plans. 607 total and 208 XPHB remain. Added 30 plans and 24 paths including restoration, cursed items, imprisonment, prismatic effects and protections. The catalog snapshot retains the previous 8,779 clause annotations. Base plans still need full source comparison.
+
+Choose Cumulative saves and open Test cumulative saves in a draft. Ten plans track one affected target per test. On Flesh to Stone and Arboreal Curse choose whether to count the initial failed save. This preview choice is temporary. Other counters start after the triggering attack or save. Only enter qualifying end-of-turn CON outcomes. Never enter a Contagion cure attempt or a prismatic DEX save. The preview assumes the effect remains active and does not resolve damage, duration, cures, concentration or timing. Changing parameters or ruling resets the test. Only the rule configuration transfers to other drafts.
+
+Browser check pending. Start Flesh to Stone with one failure, alternate pass/fail twice, undo and pass to switch outcomes. Change the ruling and verify reset. Fork XPHB Contagion into a potion and verify three repeat failures show seven days. Check exported JSON excludes history.
+
+## Historical conditions and recovery follow-up to #457
 
 400 plans across 239 slugs, 1,496 cards, 26 alternatives. 169 of 391 XPHB records have plans. 637 source keys remain without plans, including 222 XPHB. The 99 new plans cover conditions, escape checks, forced actions, advantage and disadvantage, delayed damage, healing restrictions and visible vs hidden targets. None authorizes combat control or casts.
 

@@ -13,9 +13,9 @@ textarea{font:13px/1.45 monospace}summary{cursor:pointer}label{display:block;fon
 @media(max-width:850px){main{display:block}section{height:auto}#list{max-height:210px;overflow:auto}}
 </style>
 <header><small>DNDNEXT &nbsp; / &nbsp; PRIVATE CATALOG &nbsp; / &nbsp; 30 DEC 2026</small><h1>Effect workshop</h1>
-Offline drafts only. Choose Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
+Offline drafts only. Choose Cumulative saves, Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
 <main><section><h2>Spell library</h2><input id="search" placeholder="Spell, operation or topic" aria-label="Search">
-<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option><option>Timing preview</option><option>Recovery preview</option></select>
+<select id="filter" aria-label="Review filter"><option>All sources</option><option>Base plans</option><option>2024 handbook</option><option>Alternate printings</option><option>Source review</option><option>Timing preview</option><option>Recovery preview</option><option>Cumulative saves</option></select>
 <select id="source" aria-label="Source"><option value="">Any book</option></select>
 <p id="count"></p><div id="list"></div><button id="more">Show more</button></section>
 <section><div id="reference"></div></section>
@@ -32,13 +32,13 @@ function add(parent,tag,text,cls){
 }
 function button(p,label,act){const b=add(p,'button',label);b.onclick=act;return b}
 const fmt=obj=>Object.entries(obj).filter(([,v])=>v!=null&&String(v)!=='').map(([k,v])=>k+' = '+(typeof v==='object'?JSON.stringify(v):v)).join(' · ');
-let row=rows.find(r=>r.key==='sleep|XPHB')||rows[0],draft=fork(row,'spell'),limit=60,dirty=false;
+let row=rows.find(r=>r.key==='flesh-to-stone|XPHB')||rows[0],draft=fork(row,'spell'),limit=60,dirty=false;
 for(const v of [...new Set(rows.map(r=>r.source))].sort())add(el('source'),'option',v);
 const index=rows.slice().sort((a,b)=>a.name.localeCompare(b.name)||Number(b.source==='XPHB')-Number(a.source==='XPHB')).map(r=>[r,[r.name,r.key,...r.steps.flatMap(s=>[s[0],s[4]||'']),...new Set(r.clauses.flatMap(c=>c.topics))].join(' ').toLowerCase()]);
 function list(){
  const f=el('filter').selectedIndex,s=el('source').value,q=el('search').value.trim().toLowerCase();
  const found=index.filter(([r,str])=>str.includes(q)&&(!s||s===r.source)&&
-   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review',r.steps.some(s=>s[2].timing?.events),r.steps.some(s=>s[0]==='recovery')][f]);
+   [true,r.steps.length,r.edition==='2024 handbook',r.edition==='alternate printing',r.edition==='source review',r.steps.some(s=>s[2].timing?.events),r.steps.some(s=>s[0]==='recovery'),r.steps.some(s=>s[2].track)][f]);
  el('list').replaceChildren();el('count').textContent=found.length+' records · ◆ base plan';
  for(const [r] of found.slice(0,limit)){
    const b=button(el('list'),(r.steps.length?'◆ ':'')+r.name+' · '+r.source,()=>{row=r;reference();list()});
@@ -100,6 +100,43 @@ function reference(){
    button(a,'Add for review',()=>change(()=>draft.blocks.push({sourceKey:row.key,field:c.field,start:c.start,end:c.end,
      operation:'review',when:'unresolved',topics:c.topics,params:structuredClone(c.params)})))
  })
+}
+function trackPanel(parent,block){
+ const panel=add(parent,'details','');
+ add(panel,'summary','Test cumulative saves');
+ add(panel,'p','One target per test. Enter each qualifying repeat save. Successes and failures accumulate separately. Changing the ruling resets the test.');
+ const controls=add(panel,'div',''),output=add(panel,'div',''),field=parent.querySelector('textarea');
+ output.setAttribute('aria-live','polite');
+ let opening;
+ const history=[];
+ function refresh(){
+   output.replaceChildren();
+   if(!field.checkValidity()){add(output,'p','Fix parameters first.');return}
+   try{
+     const t=block.params.track;
+     const {successes,failures,result}=previewTrack(t,history,opening);
+     add(output,'b','Successes '+successes+'/'+t.successes+' · Failures '+failures+'/'+t.failures);
+     add(output,'p',history.join(' → '));
+     if(result)add(output,'p',result);
+     else for(const roll of ['pass','fail'])button(output,roll,()=>{history.push(roll);refresh()});
+     if(history.length){
+       button(output,'Undo',()=>{history.pop();refresh()});
+       button(output,'Clear',()=>{history.length=0;refresh()});
+     }
+   }catch(e){add(output,'p',e.message)}
+ }
+ function reset(){
+   history.length=0;opening=undefined;controls.replaceChildren();
+   if(field.checkValidity()&&block.params.track?.opening==='review'){
+     const choice=add(add(controls,'label','Opening failure (preview only)'), 'select','');
+     for(const [value,label] of [['','Choose a ruling'],['exclude','Start at zero'],['count','Count as first failure']])
+       add(choice,'option',label).value=value;
+     choice.onchange=()=>{history.length=0;opening=choice.value;refresh()};
+   }
+   refresh();
+ }
+ field.addEventListener('input',reset);
+ reset();
 }
 function recoveryPanel(parent,block){
  const panel=add(parent,'details','');
@@ -179,6 +216,7 @@ function render(){
  draft.blocks.forEach((b,i)=>{
    const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.path?' · '+b.path:'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
    editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
+   if(b.params.track)trackPanel(a,b);
    if(b.operation==='recovery')recoveryPanel(a,b);
    if(b.params.timing?.events)timingPanel(a,b);
    if(i)button(a,'Move up',()=>change(()=>{draft.blocks.splice(i,1);draft.blocks.splice(i-1,0,b)}));
