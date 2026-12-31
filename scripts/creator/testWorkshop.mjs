@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,157);
+assert.equal(paths,210);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -239,8 +239,10 @@ assert.equal(plans['inflict-wounds|XPHB'][0][0],'save');
 assert.equal(plans['holy-aura|PHB'][2][2].until,'spell ends');
 assert.deepEqual(pathIndexes(source('fire-shield|XPHB'),'Chill'),[0,3,4]);
 const stagedKeys=Object.keys(plans).filter(key=>plans[key].some(s=>s[2].progression));
-assert.equal(stagedKeys.length,10);
-for(const key of stagedKeys){
+assert.equal(stagedKeys.length,14);
+const stagedCurses=stagedKeys.filter(k=>k.startsWith('curse-of-'));
+assert.equal(stagedCurses.length,10);
+for(const key of stagedCurses){
   const row=source(key);
   const indexes=chainIndexes(row,2);
   assert.deepEqual(indexes,[0,1,2]);
@@ -409,4 +411,52 @@ assert.deepEqual(pathIndexes(source('transmute-rock|XGE'),'Solidify'),[0,5,6]);
 assert.deepEqual(run('transmute-rock|XGE',2,'enter','enter','end'),['enter','end']);
 assert.equal(previewRecovery(rulesFor('rimes-binding-ice|FTD'),[{index:1,outcome:'end'}]).ended,true);
 assert.equal(previewRecovery(rulesFor('maximilians-earthen-grasp|XGE'),[fail,{index:1,outcome:'end'}]).ended,true);
+// A storm advances on the caster's clock. A tsunami has a round limit, not a turn reset.
+for(const edition of ['PHB','XPHB']){
+  const modern=edition==='XPHB';
+  const storm=source('storm-of-vengeance|'+edition);
+  const wave=source('tsunami|'+edition);
+  assert.equal(storm.steps[0][2].radiusFt,modern?300:360);
+  for(const kind of ['spell','item','potion']){
+    const staged=(row,index)=>fork(row,kind,chainIndexes(row,index)).blocks[index].params.progression;
+    const sequence=staged(storm,1);
+    assert.equal(sequence.length,10);
+    assert.equal(previewStages(sequence,2).current.effects.damage,modern?'4d6 acid':'1d6 acid');
+    assert.equal(previewStages(sequence,3).current.effects.distinctTargets,6);
+    assert.equal(previewStages(sequence,4).current.effects.damage,'2d6 bludgeoning');
+    for(let n=5;n<=10;n++)assert.equal(previewStages(sequence,n).current.effects.damage,'1d6 cold');
+    assert.equal(previewStages(sequence,10).next,null);
+    sequence[4].effects.damage='custom';
+    assert.equal(sequence[5].effects.damage,'1d6 cold');
+    assert.equal(storm.steps[1][2].progression[4].effects.damage,'1d6 cold');
+    const phases=staged(wave,2);
+    assert.equal(phases.length,6);
+    for(let i=0;i<6;i++){
+      const {effects}=previewStages(phases,i+1).current;
+      assert.equal(effects.damage,(6-i)+'d10 bludgeoning');
+      assert.equal(effects.success,i?'no damage':'half');
+      if(i)assert.equal(effects.maxPerRound,1);
+    }
+    assert.throws(()=>previewStages(phases,7));
+  }
+  const water=source('control-water|'+edition);
+  assert.deepEqual(pathIndexes(water,'Flood'),[0,1,2]);
+  assert.deepEqual(pathIndexes(water,'Whirlpool'),modern?[0,5,6,7]:[0,5,6,7,8]);
+  assert.deepEqual(run(water.key,6,'start','enter','enter','end'),modern?['enter','end']:['start','enter']);
+  assert.equal(water.steps[6][2].caughtOnFailure,!modern);
+  assert.equal(plans['earthquake|'+edition][2][2].underStructure,modern?'forbidden':'automatic collapse');
+  assert.equal(plans['earthquake|'+edition][4][2].damage,modern?'12d6 bludgeoning':'5d6 bludgeoning');
+  assert.equal(plans['produce-flame|'+edition][1][2].endsOnThrow,!modern);
+  assert.deepEqual(run('cordon-of-arrows|'+edition,1,'enter','enter','end'),['enter','end']);
+}
+assert.deepEqual(run('doomtide|FRHOF',2,'appear','overtaken','enter','end','next','end'),['appear','end']);
+assert.deepEqual(run('spellfire-storm|FRHOF',1,'enter','end','next','end'),['enter','end']);
+assert.deepEqual(chainIndexes(source('spellfire-storm|FRHOF'),2),[0,2]);
+assert.equal(plans['spellfire-storm|FRHOF'][3][2].byMinimumSecondary[7].hours,24);
+assert.equal(plans['doomtide|FRHOF'][3][2].minSecondary,5);
+assert.deepEqual(pathIndexes(source('overgrow|GRIMHOLLOWPG24'),'Object'),[0,3]);
+assert.equal(previewRecovery(rulesFor('ravenous-void|EGW'),[fail,{index:1,outcome:'end'}]).ended,true);
+assert.deepEqual(chainIndexes(source('wither-and-bloom|SCC'),2),[0,2]);
+assert.equal(plans['gravity-fissure|EGW'][2][2].success,'none');
+assert.equal(plans['gravity-fissure|EGW'][1][2].success,'half');
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');
