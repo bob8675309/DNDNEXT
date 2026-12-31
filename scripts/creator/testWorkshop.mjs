@@ -1,3 +1,4 @@
+import { previewTrack } from './previewTrack.mjs';
 import { previewRecovery } from './previewRecovery.mjs';
 import { previewTiming } from './previewTiming.mjs';
 import assert from 'node:assert/strict';
@@ -102,7 +103,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,26);
+assert.equal(paths,50);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -175,4 +176,25 @@ assert.equal(plans['poison-spray|XPHB'][1][0],'attack');
 assert.equal(plans['poison-spray|PHB'][1][0],'save');
 assert.equal(plans['ray-of-sickness|XPHB'][3][0],'condition');
 assert.equal(plans['ray-of-sickness|PHB'][3][0],'save');
+const tracked=Object.values(plans).flat().filter(s=>s[2].track);
+assert.equal(tracked.length,10);
+for(const [,,{track}] of tracked){
+  if(track.opening==='review')assert.throws(()=>previewTrack(track,[]),/opening/);
+  assert.equal(previewTrack(track,['pass','fail','pass','fail','pass'],'exclude').result,track.onSuccess);
+  assert.equal(previewTrack(track,['fail','pass','fail','pass','fail'],'exclude').result,track.onFailure);
+  assert.throws(()=>previewTrack(track,['pass','pass','pass','fail'],'exclude'),/resolved/);
+  assert.deepEqual(previewTrack(track,[],'exclude'),{successes:0,failures:0,result:null});
+}
+const stone=plans['flesh-to-stone|XPHB'][2][2].track;
+assert.equal(previewTrack(stone,['fail','fail'],'count').result,stone.onFailure);
+assert.throws(()=>previewTrack({...stone,failures:0},[],'count'));
+assert.throws(()=>previewTrack({...stone,successes:1.2},[],'count'));
+assert.throws(()=>previewTrack(stone,['cure'],'count'));
+const plague=plans['contagion|XPHB'];
+assert.throws(()=>previewTrack(plague[2][2].track,[],'count'));
+assert.equal(plague[3][2].countsTowardTrack,false);
+assert.equal(plans['prismatic-wall|XPHB'][4][2].dice,'12d6');
+assert.equal(plans['prismatic-wall|PHB'][4][2].dice,'10d6');
+assert.equal(plans['stoneskin|PHB'][0][2].nonmagicalOnly,true);
+assert.equal(plans['stoneskin|XPHB'][0][2].nonmagicalOnly,false);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

@@ -83,8 +83,8 @@ for (const book of ['PHB','XPHB']) {
   add('flesh-to-stone',
     select(visible,modern?{}:{requires:'flesh'}),
     save('CON','restrained',modern?'speed zero until next caster turn starts':'unaffected',modern?{autoSuccess:'construct'}:{}),
-    ['track saves','restrained target turn ends',{ability:'CON',successesToEnd:3,failuresToPetrify:3,consecutive:false,
-      review:'confirm whether opening failure counts'},[1]],
+    ['track saves','restrained target turn ends',{ability:'CON',track:{successes:3,failures:3,opening:'review',
+      onSuccess:'End spell',onFailure:'Petrify for duration, then check concentration'}},[1]],
     ['petrify','failure threshold',{fullConcentration:'until removed',...(!modern&&{preserveBreakage:true})},[2]]);
   add('ray-of-enfeeblement',
     select('creature in range'),modern?
