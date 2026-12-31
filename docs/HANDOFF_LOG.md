@@ -1320,3 +1320,11 @@ Standing routine approval covered #467 at 087b55c492ef4c528398303237fcf42a25897e
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 43 offline plans and 74 paths. Node suite, synthetic build, prior plan comparison and JSON export checks passed. Chromium unavailable for browser testing. Revert this batch together. No UI code, map or gameplay changes, SQL writes or CI changes.
 
 Next action — review mind control, memory, perception and illusions among 97 remaining records. Prioritize the remaining 14 XPHB entries. Keep probability units and cross-spell precedence under review.
+
+## 2026-12-31 — Mind, perception and final XPHB base plans
+
+Standing routine approval covered #468 at 74f14c2bf1349d44cd9766fafa485da1cef76759. Main 7d57476857d0ecdf62e5411fa240140fb8e08045 matched the tested tree. Six applicable checks passed, three skipped. Three main checks passed and Vercel was ready.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 51 offline plans and 42 paths. All 391 XPHB keys now have base plans. Node suite, synthetic build, preservation and JSON checks passed. Cloud Chromium executable missing, official installer blocked. See [workstation check](LOCAL_WINDOWS_DEVELOPMENT.md#offline-workshop-browser-check). Revert the batch together. No UI code, gameplay integration, hosted writes or CI changes.
+
+Next action — complete the 46 remaining supplement records, then audit incomplete rule data and review draft fidelity before integration.

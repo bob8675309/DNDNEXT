@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,359);
+assert.equal(paths,401);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -556,4 +556,34 @@ assert.equal(previewRecovery(rulesFor('snare|XGE'),[fail,{index:1,outcome:'pass'
 assert.equal(plans['dream-of-the-blue-veil|TCE'][1][2].caster,'cancel everyone');
 assert.equal(plans['gate-seal|SATO'][0][2].untilDispelledAtSlot,6);
 assert.equal(plans['temple-of-the-gods|XGE'][3][2].minimum,1);
+for(const edition of ['PHB','XPHB']){
+  const modern=edition==='XPHB';
+  const wish=source('wish|'+edition);
+  assert.deepEqual(pathIndexes(wish,'Duplicate'),[0]);
+  for(const path of ['Object','Health','Resistance','Immunity','Redo','Custom']){
+    const indexes=pathIndexes(wish,path);
+    assert.equal(indexes[0],1);
+    assert.equal(indexes.length,2);
+  }
+  assert.equal(wish.steps[3][2].additionalSelf,modern);
+  if(modern)assert.deepEqual(pathIndexes(wish,'Learning'),[1,8]);
+  else assert.throws(()=>pathIndexes(wish,'Learning'));
+  const jar=plans['magic-jar|'+edition];
+  if(modern)assert.deepEqual(jar[2][2].replaceOnly,['HP','HP dice','STR','DEX','CON','speed','senses']);
+  else assert.deepEqual(jar[2][2].retain,['alignment','INT','WIS','CHA','own class features']);
+  assert.equal(jar[1][2].successLockoutHours,24);
+  assert.equal(plans['modify-memory|'+edition][2][2].lookbackBySlot[8],modern?'365 days':'one year');
+  assert.equal(plans['phantasmal-force|'+edition][3][2].psychic,modern?'2d8':'1d6');
+  assert.equal(plans['dream|'+edition][3][2].bodySampleDisadvantage,modern?undefined:true);
+  assert.equal(plans['enhance-ability|'+edition].some(c=>c[4]==='CON'),!modern);
+  assert.equal(plans['confusion|'+edition][1][2].deny.includes('bonus action'),modern);
+  assert.equal(rulesFor('confusion|'+edition)[0].optional,!modern);
+  assert.deepEqual(chainIndexes(source('divine-word|'+edition),2),[0,2]);
+}
+assert.deepEqual(plans['confusion|XPHB'][2][2].bands,['1','2-6','7-8','9-10']);
+assert.equal(plans['confusion|PHB'][2][2].bands,undefined);
+assert.equal(previewRecovery(rulesFor('psychic-scream|XGE'),[fail,pass]).ended,true);
+assert.equal(previewRecovery(rulesFor('incite-riot|GRIMHOLLOWPG24'),[{index:1,outcome:'end'}]).ended,true);
+assert.equal(plans['illusory-dragon|XGE'][3][2].maxFt,60);
+assert.equal(plans['catnap|XGE'][2][2].benefit,'short rest');
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');
