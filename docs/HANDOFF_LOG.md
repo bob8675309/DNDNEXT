@@ -1280,3 +1280,11 @@ Standing approval covered routine PR #462 at eea2d38de52fcb36145c8a91d41baeb1225
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 84 source plans. Routine scope under the owner's standing approval covers offline data, registry, tests and evidence only. No permission, visual, runtime, CI or database changes. Revert the incremental batch together. 692 plans, 113 paths. Node and synthetic build checks passed. Chromium executable missing, no browser acceptance.
 
 Next action — continue 345 unplanned keys, starting with barriers, concealment and environmental control. Preserve uncertain probability units for review.
+
+## 2026-12-30 — Barriers, terrain and material constraints
+
+Routine PR #463 at e7070b07fc464af7189cf67bd5cecaae0489ac31 merged under standing approval. Six checks passed and three skipped. Main d32fe203f4be5ee42538466743b20d1e0e92769b had the identical tree. Three main checks and Vercel succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 63 plans for 755 total. Routine offline data, registry, tests and evidence only. No runtime, map, crafting, UI, database or CI changes. Revert the incremental files together. Node and synthetic build passed. Real browser acceptance blocked by missing Chromium.
+
+Next action — continue the remaining 282 keys with weather, water, multi-round hazards and other environmental effects. Keep placement, control and collision separate from drafting.

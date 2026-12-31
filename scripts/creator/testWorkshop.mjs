@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,113);
+assert.equal(paths,157);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -367,4 +367,46 @@ assert.equal(plans['augury|PHB'][0][2].result,'random reading');
 assert.equal(plans['augury|XPHB'][0][2].result,'no answer');
 assert.deepEqual(plans['tongues|XPHB'][0][2].modes,['spoken','signed']);
 assert.deepEqual(plans['tongues|PHB'][0][2].modes,['spoken']);
+// Preserve barrier stages, alternate casting modes and item transfer constraints.
+for(const edition of ['PHB','XPHB']){
+  const key=slug=>slug+'|'+edition;
+  const cage=source(key('forcecage'));
+  assert.deepEqual(pathIndexes(cage,'Box'),[3,4,5]);
+  assert.deepEqual(pathIndexes(cage,'Cage'),[0,1,2]);
+  assert.equal(cage.steps[3][2].edgeFtMax,10);
+  assert.equal(cage.steps[0][2].gapIn,0.5);
+  assert.deepEqual(chainIndexes(source(key('wall-of-ice')),4),[0,2,3,4]);
+  assert.deepEqual(run(key('wall-of-ice'),4,'enter','enter','end','next','enter'),['enter','enter']);
+  assert.equal(plans[key('wall-of-ice')][1][2].perSlotAboveSix,'2d6');
+  assert.equal(plans[key('wall-of-ice')][4][2].perSlotAboveSix,'1d6');
+  assert.equal(plans[key('hallucinatory-terrain')][0][2].tactile,false);
+  assert.equal(plans[key('mirage-arcane')][0][2].tactile,true);
+  assert.equal(plans[key('mirage-arcane')][0][2].concealCreatures,false);
+  assert.equal(plans[key('knock')][2][2].permanentRemoval,false);
+  assert.equal(plans[key('plant-growth')][0][2].movementCostPerFt,4);
+  assert.deepEqual(pathIndexes(source(key('plant-growth')),'Enrichment'),[1]);
+  for(const kind of ['item','potion']){
+    const fab=source(key('fabricate'));
+    const draft=fork(fab,kind,pathIndexes(fab,'Mineral'));
+    assert.deepEqual(draft.blocks[0].params.exclude,['creatures','magic items']);
+    assert.match(draft.blocks[0].params.skilledWork,/proficiency/);
+    assert.equal(draft.blocks[1].params.cubeFt,5);
+    assert.equal(fork(source(key('mending')),kind).blocks[0].params.restoreMagic,false);
+    const creation=fork(source(key('creation')),kind);
+    assert.equal(creation.blocks[2].params.result,'other spell fails');
+    assert.equal(creation.blocks[1].params.minutes.gems,10);
+    assert.ok(dependencyWarnings(creation.blocks.slice(1)).length);
+  }
+}
+assert.deepEqual(run('evards-black-tentacles|PHB',1,'appear','enter','enter','end','next','start'),['enter','start']);
+assert.deepEqual(run('evards-black-tentacles|XPHB',1,'appear','enter','end','next','start','end'),['appear','end']);
+assert.equal(plans['evards-black-tentacles|XPHB'][1][2].ability,'STR');
+assert.equal(plans['evards-black-tentacles|PHB'][1][2].ability,'DEX');
+assert.match(plans['leomunds-tiny-hut|XPHB'][1][2].blockedMagic,/level 3/);
+assert.equal(plans['wall-of-water|XGE'][3][2].refills,false);
+assert.deepEqual(chainIndexes(source('wall-of-light|XGE'),5),[0,4,5]);
+assert.deepEqual(pathIndexes(source('transmute-rock|XGE'),'Solidify'),[0,5,6]);
+assert.deepEqual(run('transmute-rock|XGE',2,'enter','enter','end'),['enter','end']);
+assert.equal(previewRecovery(rulesFor('rimes-binding-ice|FTD'),[{index:1,outcome:'end'}]).ended,true);
+assert.equal(previewRecovery(rulesFor('maximilians-earthen-grasp|XGE'),[fail,{index:1,outcome:'end'}]).ended,true);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

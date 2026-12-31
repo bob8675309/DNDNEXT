@@ -1,6 +1,16 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Sensory effects and communication after #462
+## Barriers, terrain and materials after #463
+
+755 of 1,037 source keys across 437 slugs now have plans. 330 of 391 XPHB records have plans. 282 remain including 61 XPHB. The 63 additions comprise 23 PHB/XPHB pairs and 17 supplemental records reviewed through approved read-only spells_catalog queries. All prior plans and annotations match the private snapshot.
+
+Review wall sections and breaches separately from whole-wall lifetimes. A Wall of Ice breach triggers once per turn on passage. In Transmute Rock the first entry and end of turn can both matter. Evard's Black Tentacles uses different triggers and saves by edition. Review PHB overlap of restraint damage with the start save, and Tiny Hut caster counting, before automating either. Illusion cards distinguish visual disguise from tactile terrain. No draft grants permission to alter maps, reveal creatures or change movement.
+
+For crafting review, check Fabricate mineral volume and proficiency prerequisites, Mending physical repair only and Creation's shortest constituent lifetime and spell-component restriction. Material and cost enforcement remain separate.
+
+Node tests passed for 157 paths after correcting the test's expected ordering of Forcecage choices. The synthetic builder reproduced all 2,535 cards. All 3,111 full drafts and 7,605 dependency chains checked. 81 source plans use the timing preview and 70 use recovery. The browser fixture build passed, but Chromium was missing at launch. No Windows or live gameplay acceptance.
+
+## Historical sensory effects and communication after #462
 
 692 of 1,037 source keys across 397 slugs now have draft plans. 307 of 391 XPHB records have plans. 345 keys remain, including 84 XPHB. The new batch covers 42 PHB/XPHB pairs checked through authorized read-only spells_catalog queries. All 608 prior plans and all 8,779 clause annotations matched the private snapshot.
 
