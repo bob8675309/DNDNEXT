@@ -3,9 +3,17 @@ export const lifePlans={};
 for(const source of ['PHB','XPHB']){
   const modern=source==='XPHB';
   const add=(slug,...cards)=>{lifePlans[slug+'|'+source]=cards};
-  const returnGate=(limit,unit,extra={})=>['review revival','touch dead creature',{
-    limit,unit,soul:'review willingness and freedom',...extra
-  }];
+  const returnGate=(limit,unit,extra={},legacyConfirmation=false)=>['review revival',
+    extra.absentBody?'touch remains or name if body no longer exists':
+    extra.require?'touch dead humanoid or fragment':'touch dead creature',{
+      limit,unit,inclusive:true,clock:'elapsed after applicable preservation',
+      soul:modern?{consent:'may refuse',knowsCaster:true,source:'2024 Dead glossary'}:
+        legacyConfirmation?{consent:'DM confirmation',review:'verify legacy general consent rule for Revivify'}:
+        {consent:'willing',free:true,source:'spell'},
+      ...(modern&&{onReturn:{ongoingUnlessRemoved:['conditions','magical contagions','curses'],
+        exhaustionReduction:1,attunement:'ended'}}),
+      ...extra,...(extra.excludeUndead&&{undeadCheck:modern?'at death':'current'})
+    }];
   const ordeal=['recovery penalty','after return',{initial:-4,tests:modern?'D20 tests':'attacks, saves, ability checks',
     perLongRest:1,cap:0},[1]];
   const cleanse=modern?['poison']:['poison','nonmagical disease'];
@@ -13,7 +21,7 @@ for(const source of ['PHB','XPHB']){
     ['preserve','touch remains',{prevent:['decay','becoming undead']}],
     ['pause clock','during protection',{exclude:'protected days from revival window'},[0]]);
   add('revivify',
-    returnGate(1,'minute',{excludeOldAge:true}),
+    returnGate(1,'minute',{excludeOldAge:true},true),
     ['revive','eligible',{hp:1,replaceParts:false},[0]]);
   add('raise-dead',
     returnGate(10,'days',{excludeUndead:true,requireVitalParts:true}),
@@ -24,12 +32,12 @@ for(const source of ['PHB','XPHB']){
     ['caster strain','dead at least '+(modern?'365 days':'one year'),{
       prevent:'casting',disadvantage:ordeal[2].tests,until:'caster finishes long rest'},[1]]);
   add('true-resurrection',
-    returnGate(200,'years',{excludeOldAge:true,absentBody:'speak name instead of touching'}),
-    ['revive','eligible',{hp:'full',repairAndReplace:true,undoUndeath:true,
+    returnGate(200,'years',{excludeOldAge:true,absentBody:'speak name instead of touching',spaceWithinFt:10}),
+    ['revive','eligible',{hp:'full',repairAndReplace:true,closeAllWounds:true,undoUndeath:true,
       cleanse:['poison','curses',modern?'magical contagions':'diseases']},[0]],
     ['create body','original no longer exists',{unoccupied:true,withinFt:10},[0,1]]);
   add('reincarnate',
-    returnGate(10,'days',{require:'humanoid or fragment'}),
+    returnGate(10,'days',{require:'humanoid or fragment',humanoidRequired:true,allowFragment:true}),
     ['create body','eligible',{species:modern?'d10 or DM playable choice':'d100 or DM choice',adultRequired:!modern,
       ...(modern?{speciesChoicesBy:'returning creature',byD10:['aasimar','dragonborn','dwarf','elf','gnome','goliath','halfling','human','orc','tiefling']}:
         {d100InclusiveMax:[4,13,21,25,34,42,46,52,56,60,68,76,96,100],

@@ -1,3 +1,11 @@
+## 2026-12-31 — Offline workshop rule audit 3
+
+#472 head 0763952ae36492398103a01f95a5819a28bb05c5 merged at 521c593f77c5bbe216d6665c26edddb4e9b01f0e. Verified the tested tree and nine-file boundary. Six applicable checks passed, two event self-tests and Supabase preview skipped. Three main checks passed and Vercel was ready. Branch protection details returned 403. No bypass used.
+
+[Revival audit](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#revival-eligibility--audit-3) covers ten source keys. Offline templates and tests distinguish consent, timing, body availability and edition rules. Legacy Revivify remains flagged pending general-rule verification. Draft tests and synthetic build passed. Private comparison preserved 1,027 other plans and 8,779 annotations. Cloud Chromium binary absent. Routine offline maintenance only. Revert the package together. No runtime or database changes.
+
+Next action — check the 12 timing and lifecycle records, beginning with both Flesh to Stone and True Polymorph editions. The queue has 47 flagged records, including 38 with direct review fields.
+
 ## 2026-12-31 — Offline workshop rule audit 2
 
 #471 head c1af846dfdf97b9f95413f6d4b06f873a8a2f3b6 merged at 96bd27b0ae92f63dfb103ed8e08574fc7c2130f5. The main tree matched the tested tree. Six applicable checks passed, two event self-tests and Supabase preview skipped, three main checks passed and Vercel was ready. The earlier continuity failure was corrected in the log. Branch protection details returned 403. No bypass used.

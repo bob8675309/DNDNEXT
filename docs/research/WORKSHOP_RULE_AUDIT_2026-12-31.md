@@ -48,3 +48,21 @@ On 2026-12-31, the seven feedback and stacking records were checked against the 
 Run `node scripts/creator/testWorkshop.mjs` to exercise the exported parameters in all three draft kinds. The pure examples in `previewFeedback.mjs` take resolved inputs and active links. Callers supply distinct link IDs, current eligibility, recipient mitigation or healing caps between hops and reaction availability. They must handle expiry, simultaneous zero HP and copy ordering, duplicate delivery, and authoritative resource spending before runtime integration. No preview controls or live handlers were added.
 
 The private audit 2 build changed exactly the seven intended plans against audit 1. All 3,111 full drafts, 10,728 chain exports and 1,335 path exports passed parity, dependency and serialization checks. Synthetic build passed. Browser launch failed before page load because the cloud Playwright executable was absent. Windows evidence remains specific to #470.
+
+## Revival eligibility — audit 3
+
+Compared ten PHB and XPHB spell entries from the authorized catalogue read. The [2024 Dead glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary#Dead) supplies caster awareness and refusal across modern revivals. The draft also records persistent effects subject to duration and spell-specific removal, loss of attunement and a one-level reduction for existing exhaustion. These are descriptive parameters.
+
+Four legacy entries explicitly require a free and willing soul. The legacy Revivify entry does not state a consent rule. The original 2014 general text was inaccessible through the publisher link. Keep this record flagged until checked. Its conservative preview requires willingness and DM confirmation. This is a provisional engineering choice. No automatic acceptance on silence.
+
+| Spell | Window | Distinct checks |
+| --- | --- | --- |
+| Revivify | 1 minute | Exclude old age. No limb replacement. |
+| Raise Dead | 10 days | Vital parts required. Exclude undead. |
+| Reincarnate | 10 days | Humanoid body or fragment. Retain independent species tables. |
+| Resurrection | 100 years | Exclude old age and undead. Restore parts. Keep legacy year and modern 365-day strain thresholds separate. |
+| True Resurrection | 200 years | Exclude old age. If the original body no longer exists, require a spoken name and an unoccupied destination within 10 feet. |
+
+For Raise Dead and Resurrection, use undead status at death for XPHB and current status for PHB. The preview treats the time limits as inclusive. Supply elapsed time in the stated unit after any applicable preservation. Calendar conversion, spell costs, caster authority, spirit identity, external prohibitions, and survival after revival remain outside the helper. A positive preview neither spends resources nor changes state. The helper is exercised from tests only.
+
+Draft tests and synthetic build passed. The private comparison changed only the ten planned keys. Embedded draft parity, dependency and JSON checks passed for 3,111 full exports, 10,728 chains and 1,335 path exports. Browser launch stopped before page load because Playwright lacked its Chromium executable. No new browser acceptance. The scanner now reports 47 records including 38 direct fields.

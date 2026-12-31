@@ -1,5 +1,9 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Revival after #472
+
+[Audit 3](WORKSHOP_RULE_AUDIT_2026-12-31.md#revival-eligibility--audit-3) checked ten records against the catalogue and the modern general rule. Legacy Revivify remains one of 47 flagged keys. Next check the 12 timing and lifecycle records.
+
 ## Feedback and stacking after #471
 
 [Audit 2](WORKSHOP_RULE_AUDIT_2026-12-31.md#feedback-and-stacking--audit-2) leaves 56 flagged source keys. Offline tests model one event branch at a time. Next check revival eligibility.
