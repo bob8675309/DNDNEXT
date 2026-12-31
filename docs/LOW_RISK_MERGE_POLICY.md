@@ -1,5 +1,7 @@
 # Standing authorization — low-risk merges
 
+**Owner direction, 2026-12-30 Central.** The owner approves future non-major PR merges without a separate request for each PR. This replaces earlier per-PR approval reminders for routine changes. Review each PR independently against current main, verify the exact head, tests and rollback, and record the result. Ask before major changes. Existing explicit holds, protected systems, agent boundaries and separate production, SQL, deployment and spending controls remain in effect. No bulk merge or background automation.
+
 **Owner directive, 2026-11-26 Central:** Relax the previous blanket no-merge rule so minor, non-disruptive changes to non-critical systems may be merged without requesting individual approval each time. The following conservative operating interpretation supersedes older blanket merge restrictions in repository onboarding and write instructions; it does NOT supersede explicit holds on feature PRs, agent-specific permissions, protected systems, or other production restrictions. The owner may revoke or narrow this standing permission at any time.
 
 ## Eligible for interactive-assistant merge after all gates pass
