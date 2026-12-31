@@ -1304,3 +1304,11 @@ Standing routine approval covered #465 at 0385d05778e0b64750b14cd8511d4095abd385
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 43 source plans and 31 paths. Offline definitions, tests and records only. Revert the batch together. Node suite, synthetic build and private snapshot comparison passed. Browser launch blocked by missing Chromium. No gameplay activation, hosted writes or CI changes.
 
 Next action — review magical hands, weapons, remote manipulation and persistent objects among the 185 outstanding sources. Keep missing lesser demon roll bands under review.
+
+## 2026-12-30 — Magical weapons, remote manipulation and persistent objects
+
+Routine #466 at dcd6dce1c69450a5e8cada0971d7af8d7468301a merged to f051cdcd49388f3f97f8f6e5ee80d55a6f19fc42. Correcting the PR headings cleared the inventory failure. Six applicable checks passed and three skipped. Main matched the validated tree, three checks passed and Vercel was ready.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 45 plans and 44 paths in offline definitions, registry, tests and records only. Node, synthetic build and private comparison passed. Browser binaries unavailable. Revert this incremental batch together. No UI changes, gameplay integration, SQL writes, maps or CI changes.
+
+Next action — review portals, teleportation, planar travel, extradimensional shelters and wards among 140 remaining source records. Check the missing probability unit for Secret Chest before any automation.

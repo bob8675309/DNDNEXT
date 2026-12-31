@@ -1,5 +1,11 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Hands, weapons and objects after #466
+
+897 of 1,037 records across 543 slugs have draft plans. 365 of 391 XPHB records have plans. 140 remain, including 26 XPHB. Authorized read-only spells_catalog review covered 45 more records. The workshop retained 852 earlier plans and all 8,779 annotations. Node and synthetic checks covered 3,062 cards, 285 paths, 3,111 whole drafts and 9,186 card chains. Embedded helpers passed JSON round trips for 855 path drafts across spell, item and potion. Chromium launcher lacked its executable and Playwright had no browser binary.
+
+Compare the two Telekinesis object limits and Bigby's Hand defenses. Keep Blade of Disaster critical damage specific to the printing. The five blood options for Emmeline's infusion share attunement and the one-year transition. Review weapon-specific versus general hit bonuses before implementation. Both Secret Chest sources omit the unit on the cumulative daily chance after day 60. Leave this unresolved. PHB loses the chest permanently while XPHB leaves it discoverable. These are reference cards only. Do not infer active item enchantment, ownership transfer, storage or combat behavior.
+
 ## Summons and companions after #465
 
 852 of 1,037 source records across 507 slugs have draft plans. 356 of 391 XPHB records have plans. 185 remain, including 35 XPHB. Read-only spells_catalog review covered 43 additional records. The private workshop refresh preserved 809 earlier plans and 8,779 annotations. Synthetic build and Node tests covered 2,905 cards, 241 paths, 3,111 forks and 8,715 dependency chains. Playwright lacked Chromium.
