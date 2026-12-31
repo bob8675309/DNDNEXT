@@ -1435,3 +1435,11 @@ Next action — inspect the 27 goods candidates for initial materials versus lat
 [Goods review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#goods-and-consumption) covers 27 flagged cards and 54 item and potion transfers. Node goods, slot, transfer, workshop, material policy and synthetic build tests passed. Offline reports and tests only, no UI, workflow, database or runtime change. Revert the isolated PR for rollback.
 
 Next action — inspect the 68 vitality matches, separating voluntary Hit Dice, target dice and damage or sacrifice from scaling and temporary HP. Keep billing disabled.
+
+## 2026-12-31 — Vitality transfer review
+
+#481 head 7d73e78f209e7f4af5de0215ab0e905a0e5431fa merged at d160d22e600a64eaa263c21bd4c8f8d5865b9041 under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported deployment complete and Codex review completed without findings.
+
+[Vitality review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#vitality-transfer-review) covers 93 cards and 186 item and potion transfers. Node vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline report and tests only. No UI, CI, database or runtime change. Revert the isolated PR to roll back.
+
+Next action — trace dependencies between reserved dice and later effects on copied paths, including individual cards. Flag missing inputs before considering automatic resource mapping.
