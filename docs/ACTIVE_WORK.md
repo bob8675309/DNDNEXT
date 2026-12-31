@@ -1,3 +1,11 @@
+## 2026-12-30 — Revival, healing and wards
+
+Owner approved #459 at 858a2beab6ef69ac8d882574889cb338b1f93a4c. Six checks passed and three skipped. Merged at d9cfa8190697268a27b5abed61c0e808d08c45a8 with identical tree. Three main checks and Vercel succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 48 plans and eight healing previews. All previous 430 plans unchanged. 478 of 1,037 source keys now have plans. Node tests passed and simulated DOM exercised 3,111 drafts and 1,730 chains. No browser acceptance, hosted writes or gameplay activation.
+
+Next action — verify cumulative saves and healing in a browser. Continue the 559 remaining keys including death-triggered and delayed effects. Separate approval required for this branch.
+
 ## 2026-12-30 — Cumulative saves and recovery choices
 
 Owner approved #457 at a999aeca31b002284faf3204cb154a144d99d8b5 and #458 at 412e83825d7832a6b91f2071e02478c6f598c063. Merged to main at 8c7626ae1ce1e2eaea5ff9ad138ab829ae5dc7a4 and 08f512e36c6c001553b9e3a31abd0327c4f7cc17 respectively. Each merge matched its reviewed tree. Each PR had twelve passes and nine skips including reruns. Three main checks and Vercel succeeded for each.

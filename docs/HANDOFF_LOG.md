@@ -1248,3 +1248,11 @@ Owner approved #457 at a999aeca31b002284faf3204cb154a144d99d8b5 and #458 at 412e
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) now has 430 plans, 1,607 cards and 50 paths. Node tests passed. A Node DOM harness tested 3,111 drafts and 1,607 chains against the previous private catalog snapshot with refreshed plans. Chromium unavailable after workspace reset. No hosted writes or runtime activation.
 
 Next action — verify cumulative saves in a browser, review cure and immunity exceptions and continue the 607 remaining keys. Separate merge approval required.
+
+## 2026-12-30 — Revival, healing and wards
+
+Owner approved #459 at 858a2beab6ef69ac8d882574889cb338b1f93a4c. Six checks passed and three skipped. Merged at d9cfa8190697268a27b5abed61c0e808d08c45a8 with identical tree. Three main checks and Vercel succeeded.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 48 plans and eight healing previews. All previous 430 plans unchanged. 478 of 1,037 source keys now have plans. Node tests passed and simulated DOM exercised 3,111 drafts and 1,730 chains. No browser acceptance, hosted writes or gameplay activation.
+
+Next action — verify cumulative saves and healing in a browser. Continue the 559 remaining keys including death-triggered and delayed effects. Separate approval required for this branch.
