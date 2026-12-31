@@ -1264,3 +1264,11 @@ Owner approved #460 at 1447f31fbe1603de922ed4331fba22713c816f60. Six checks pass
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 53 plans and 30 choices. 531 of 1,037 keys have plans. Node tests, synthetic browser fixture build and simulated DOM passed. Browser launch blocked by missing Chromium executable. No Windows run, hosted writes or gameplay changes.
 
 Next action — run the external Playwright test and review curse progression rules before automation. Continue 506 unplanned keys, including concentration, movement and conditional damage. This branch needs separate merge approval.
+
+## 2026-12-30 — Conditional damage, movement and merge authorization
+
+Owner approved #461 at 270eeaa2c2693d9cdc90052757fe01de16f7959c. Six checks passed and three skipped. Merged at 890e9e80e0b4e8343f92b030f4cd50e521a72189 with identical tree. Three main checks and Vercel succeeded.
+
+Owner grants standing approval for future non-major merges. Follow [merge review](LOW_RISK_MERGE_POLICY.md). Retain explicit review for major changes and all existing holds. This incremental batch qualifies as routine because only offline draft data, its registry, tests and handoff documents change. No visual, production, map, gameplay, CI or database changes. Revert this batch together if necessary.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) now contains 608 plans. Node tests, synthetic build and simulated DOM passed. Browser acceptance remains pending. Next action — review 429 remaining keys, starting with detection, communication and divination.

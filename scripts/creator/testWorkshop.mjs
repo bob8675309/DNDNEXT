@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,84);
+assert.equal(paths,89);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -287,4 +287,47 @@ assert.equal(plans['bestow-curse|XPHB'][3][2].failure,'forced Dodge');
 assert.equal(plans['bestow-curse|PHB'][3][2].failure,'waste action');
 assert.equal(plans['blink|XPHB'][0][2].minimum,4);
 assert.equal(plans['blink|PHB'][0][2].minimum,11);
+// Verify edition differences and avoid silently applying a donor's casting rules to items.
+for(const [slug,phb,xphb] of [
+  ['spiritual-weapon',false,true],['divine-favor',true,false],['witch-bolt',true,true],
+  ['lightning-arrow',true,false],['hail-of-thorns',true,false],['true-strike',true,false]
+]){
+  const records=['PHB','XPHB'].map((edition,i)=>({...sample,slug,source:edition,
+    spell_key:slug+'|'+edition,concentration:[phb,xphb][i]}));
+  for(const [i,row] of analyze(records).entries()){
+    assert.equal(fork(row,'spell').lifecycle.concentration,records[i].concentration);
+    for(const kind of ['item','potion']){
+      const d=fork(row,kind);
+      assert.equal(d.lifecycle.concentration,null);
+      assert.equal(d.lifecycle.duration,null);
+      assert.equal('time' in d.activation,false);
+    }
+  }
+}
+assert.equal(plans['witch-bolt|PHB'][2][2].afterMiss,false);
+assert.equal(plans['witch-bolt|XPHB'][2][2].afterMiss,true);
+assert.equal(plans['shocking-grasp|PHB'][2][2].block,'reactions');
+assert.equal(plans['shocking-grasp|XPHB'][2][2].block,'opportunity attacks');
+assert.equal(plans['grasping-vine|XPHB'][4][2].capacity,1);
+assert.equal(plans['grasping-vine|PHB'][2][0],'save');
+assert.equal(plans['chromatic-orb|PHB'].length,2);
+assert.equal(plans['chromatic-orb|XPHB'][2][2].distinctCreatures,true);
+assert.equal(plans['sorcerous-burst|XPHB'][2][2].maxExtras,'casting ability modifier');
+assert.equal(plans['flame-strike|PHB'][1][2].increase,'choose one');
+assert.equal(plans['flame-strike|XPHB'][1][2].increase,'both');
+assert.equal(plans['spiritual-weapon|PHB'][2][2].slotInterval,2);
+assert.equal(plans['spiritual-weapon|XPHB'][2][2].slotInterval,1);
+assert.equal(plans['steel-wind-strike|XGE'][2][2].optional,true);
+assert.equal(plans['steel-wind-strike|XPHB'][2][2].optional,false);
+assert.deepEqual(pathIndexes(source('plane-shift|PHB'),'Banish'),[4,5]);
+assert.throws(()=>pathIndexes(source('plane-shift|XPHB'),'Banish'));
+for(const edition of ['PHB','XPHB']){
+  assert.equal(plans['meteor-swarm|'+edition][0][2].maxApplicationsPerCreature,1);
+  assert.deepEqual(chainIndexes(source('dimension-door|'+edition),2),[0,1,2]);
+  assert.deepEqual(chainIndexes(source('lightning-arrow|'+edition),3),[0,1,2,3]);
+}
+for(const edition of ['XGE','XPHB']){
+  assert.deepEqual(chainIndexes(source('ice-knife|'+edition),3),[0,2,3]);
+  assert.equal(plans['vitriolic-sphere|'+edition][2][2].perSlotAboveFour,undefined);
+}
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

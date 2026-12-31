@@ -1,6 +1,14 @@
 # Full spell catalog workshop — 2026-12-30
 
-## Staged effects after #460
+## Conditional damage and movement after #461
+
+608 of 1,037 source keys across 355 slugs have draft plans, including 265 of 391 XPHB records. 429 keys remain, including 126 XPHB. All 531 earlier plans and catalog annotations matched the prior private snapshot. Added 77 source-specific plans after read-only spells_catalog review. The 2,113 cards and 89 paths are offline authoring aids. Nothing here executes spell logic or changes LOS, targeting, movement or held work.
+
+Check Ice Knife splash on a miss, Witch Bolt repeats after an XPHB miss, one Meteor Swarm application across overlapping spheres, a Chromatic Orb leap to a fresh target, and the absence of hostile Plane Shift in XPHB. Verify the distinction between repeated attacks and extra damage dice. The source lifecycle preserves spell concentration, including the edition change on Spiritual Weapon. Items and potions still require an independent decision about duration and concentration.
+
+Node workshop tests and the synthetic browser fixture build passed. Simulated DOM checked 3,111 drafts and 2,113 chains. Browser verification from the previous batch remains pending. Next review detection and communication before inferring any permissions to reveal hidden entities or private information.
+
+## Historical staged effects after #460
 
 531 source keys across 315 slugs have plans. 225 of 391 XPHB records have plans. 506 total and 166 XPHB remain. The private workshop retains all 478 prior plans and clause annotations. New source checks used authorized read-only spells_catalog queries. The workshop has 1,900 cards and 84 selectable paths.
 
