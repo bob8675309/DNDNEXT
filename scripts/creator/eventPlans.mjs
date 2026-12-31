@@ -110,7 +110,8 @@ Object.assign(eventPlans,{
     ['spend','fail if insufficient',{hitDice:8,threshold:'total rolled'}],
     ['death gate','HP reduced to threshold or below',{immediate:true},[0]],
     ['raise threshold','bonus action',{ability:'CON',dice:'2d6',success:'half increase',
-      successesToEnd:3,consecutive:false,review:'check ordering on third success'},[0,1]]
+      successesToEnd:3,consecutive:false,successRounding:'down',order:['increase threshold','count success','end at threshold'],
+      deathCheck:'only on HP reduction while active'},[0,1]]
   ],
   'bloodletter|GRIMHOLLOWPG24':[
     ['imbue','touch nonmagical weapon',{firstHitOnly:true}],
@@ -131,7 +132,7 @@ Object.assign(eventPlans,{
   'little-death|GRIMHOLLOWPG24':[
     ['die','caster',{hp:0,secretHours:'1d8'}],
     ['transform','next turn starts at body',{form:'ghost',retain:['HP','Hit Dice','INT','WIS','CHA','languages'],
-      addProficiency:['attacks','ability DC'],review:'confirm starting ghost HP'},[0]],
+      addProficiency:['attacks','ability DC'],hpChoices:['before casting','maximum','DM'],review:'confirm starting ghost HP'},[0]],
     ['resolve','duration, zero ghost HP or Magic action',{componentOnBody:'revive at half maximum HP',absent:'die'},[1],'Viable body'],
     ['persist','body destroyed or nonviable',{until:'revival effect on body'},[1],'Ruined body']
   ],

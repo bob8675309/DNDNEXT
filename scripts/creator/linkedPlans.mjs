@@ -185,7 +185,8 @@ paid('circle-of-scarlet',4,0,
   ['temporary HP','caster',{perFailedSave:10,grant:'one pool per cast',existing:'keep or replace'},[2]]);
 paid('consumption',1,0,
   ['damage','chosen creature',{type:'necrotic',amount:'roll spent dice',extraTargetsPerSlot:1},[0]],
-  ['save','each target turn end',{ability:'CON',failure:'repeat original damage',success:'end effect',review:'multi-target expiry'},[1]]);
+  ['save','each target turn end',{ability:'CON',failure:'repeat original damage',success:'end effect',
+    expiryChoices:['target','spell'],review:'multi-target expiry'},[1]]);
 paid('crimson-lash',1,0,
   ['create weapon','in hand',{category:'simple',proficient:true,properties:['L','F','R'],statChoice:'casting',
     type:'necrotic',die:'spent die size',attacksByMinSlot:{3:2,5:3}},[0]],

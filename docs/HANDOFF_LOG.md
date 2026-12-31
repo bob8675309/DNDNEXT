@@ -1362,3 +1362,11 @@ Next action — verify the ten revival eligibility records by edition, starting 
 [Revival audit](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#revival-eligibility--audit-3) covers ten source keys. Offline templates and tests distinguish consent, timing, body availability and edition rules. Legacy Revivify remains flagged pending general-rule verification. Draft tests and synthetic build passed. Private comparison preserved 1,027 other plans and 8,779 annotations. Cloud Chromium binary absent. Routine offline maintenance only. Revert the package together. No runtime or database changes.
 
 Next action — check the 12 timing and lifecycle records, beginning with both Flesh to Stone and True Polymorph editions. The queue has 47 flagged records, including 38 with direct review fields.
+
+## 2026-12-31 — Offline workshop rule audit 4
+
+#473 head 0e46cad1d4efa12db7277e4cac9603c50852f476 merged at 2ccf5e507306b31e22e917463ce4dc3aac0ae21e. The tested tree and eight-file boundary matched. Six applicable checks passed, two event self-tests and Supabase preview skipped. Three main checks passed and Vercel was ready. Detailed protection access returned 403. No bypass used.
+
+[Timing audit](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#timing-and-lifecycle--audit-4) examined all 12 timing records and resolved five flags. Seven remain pending. Draft checks and synthetic build passed. Private comparison preserved 1,025 other plans and 8,779 annotations. Cloud Playwright lacked Chromium. Offline maintenance only, reversible by reverting the package. No browser UI, live rules, database or CI changes.
+
+Next action — incorporate any confirmed timing decisions and check the ten curse stage records. The queue has 42 records, including 33 direct fields.

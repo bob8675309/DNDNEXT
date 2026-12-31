@@ -10,7 +10,7 @@ for(const source of ['PHB','XPHB']){
     ['restrain','failed save',{damage:'3d6 bludgeoning',until:'escape or end'},[1]],
     ['recovery','restraint only',{rules:[{event:'target action',test:modern?'STR Athletics vs spell DC':'STR or DEX check vs spell DC'}]},[2]],
     ...(!modern?[['damage','already restrained here at turn start',{dice:'3d6',type:'bludgeoning',
-      review:'check interaction with start save before stacking'},[2]]]:[]));
+      startChoices:['automatic only','automatic plus save'],review:'check interaction with start save before stacking'},[2]]]:[]));
   add('hallucinatory-terrain',
     ['illusion','natural landscape',{cubeFt:150,senses:['vision','hearing','smell'],tactile:false,
       exclude:['creatures','equipment','manufactured structures']}],

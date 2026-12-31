@@ -69,7 +69,9 @@ for (const book of ['PHB','XPHB']) {
     ['transform','eligible object',{form:'creature',maxCR:9,maxSize:'object size',attitude:'friendly to caster and allies'},[2],animate],
     ['command','while controlled',{turn:modern?'immediately after caster':'on caster turn, DM resolves movement and action'},[9],animate],
     ['release control',modern?'duration exceeds one hour':'transformation becomes permanent',{attitude:'depends on treatment'},[10],animate],
-    ['revert','effect ends',{restore:'original object',review:'destruction'},[9],animate]);
+    ['revert','effect ends',{restore:'original object',
+      endEvents:modern?['death','destruction']:['zero HP','death'],
+      ...(modern?{destroyedForm:'end transformation'}:{review:'legacy object destruction without a zero HP event'})},[9],animate]);
 
   add('alter-self',
     ['choose form','self',{activeModes:1,switchCost:action,replacePrevious:true}],
@@ -254,6 +256,6 @@ register('magic-stone|XGE',
   ['expire','hit or miss',{scope:'used pebble'},[1]]);
 register('flame-arrows|XGE',
   ['enchant','touch quiver',{eligible:['arrows','bolts'],drawLimit:12,extraDrawsPerHigherSlot:2}],
-  ['consume','ammunition drawn',{quantity:1,endAtLimit:true,review:'last projectile timing'},[0]],
+  ['consume','ammunition drawn',{quantity:1,endAtLimit:true,limitScope:'new draws',eachDraw:'active until hit or miss'},[0]],
   ['damage','ranged weapon hit using drawn ammunition',{type:'fire',extra:'1d6'},[1]],
   ['expire','hit or miss',{scope:'ammunition'},[1]]);
