@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,210);
+assert.equal(paths,241);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -459,4 +459,31 @@ assert.equal(previewRecovery(rulesFor('ravenous-void|EGW'),[fail,{index:1,outcom
 assert.deepEqual(chainIndexes(source('wither-and-bloom|SCC'),2),[0,2]);
 assert.equal(plans['gravity-fissure|EGW'][2][2].success,'none');
 assert.equal(plans['gravity-fissure|EGW'][1][2].success,'half');
+for(const edition of ['PHB','XPHB']){
+  const modern=edition==='XPHB';
+  const familiar=source('find-familiar|'+edition);
+  assert.equal(familiar.steps[1][2].canAttack,false);
+  assert.equal(familiar.steps[3][2].cost,modern?'bonus action':'action');
+  assert.deepEqual(pathIndexes(familiar,'Relay'),[0,1,4]);
+  assert.deepEqual(pathIndexes(familiar,'Recall'),[0,5,6,7]);
+  assert.equal(plans['animate-objects|'+edition][0][2].cost.huge,modern?3:8);
+  assert.equal(plans['animate-objects|'+edition][1][2].rangeFt,500);
+  assert.equal(plans['planar-binding|'+edition][1][2].durationBySlot[9],modern?'366 days':'year and day');
+}
+for(const key of ['conjure-elemental|PHB','conjure-fey|PHB']){
+  assert.deepEqual(pathIndexes(source(key),'Break control'),[0,1,2,3]);
+  assert.equal(plans[key][3][2].expiresMinutesFromSummon,60);
+  assert.equal(plans[key][3][2].dismissible,false);
+}
+assert.throws(()=>pathIndexes(source('conjure-elemental|XPHB'),'Break control'));
+assert.equal(plans['conjure-elemental|XPHB'][1][2].capacity,1);
+assert.deepEqual(run('conjure-celestial|XPHB',1,'appear','enter','end','next','overtaken'),['appear','overtaken']);
+assert.deepEqual(pathIndexes(source('infernal-calling|XGE'),'Talisman'),[0,4]);
+assert.deepEqual(pathIndexes(source('infernal-calling|XGE'),'Contest'),[0,1,2,3]);
+assert.equal(plans['infernal-calling|XGE'][3][2].minutes,'3d6');
+assert.equal(plans['summon-greater-demon|XGE'][3][2].rounds,'1d6');
+assert.equal(plans['flock-of-familiars|LLK'][2][2].maxRelaysPerTurn,1);
+assert.equal(plans['undead-enthrallment|GRIMHOLLOWPG24'][3][2].permanentAfterMaintainedDays,30);
+assert.equal(plans['greater-animate-dead|GRIMHOLLOWPG24'][3][2].max,4);
+assert.equal(plans['deryans-helpful-homunculi|FRHOF'][1][2].assistantCount,1);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');

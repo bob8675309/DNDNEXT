@@ -1296,3 +1296,11 @@ Standing approval covered routine PR #464 at 5698c4612e6ace11c07a273eb3dcc9ff5c7
 [Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 54 plans. Routine scope covers offline cards, registry, tests and evidence only. No new UI, live combat, maps, database, CI or production configuration changes. Revert this incremental batch together. Node and synthetic fixture tests passed. Chromium unavailable for browser acceptance.
 
 Next action — continue the 228 remaining entries, starting with summoning, companion command limits and concentration loss. Verify circle costs and unresolved weather units before runtime use.
+
+## 2026-12-30 — Companion and summon control
+
+Standing routine approval covered #465 at 0385d05778e0b64750b14cd8511d4095abd38532. Six checks passed and three skipped. Main 41260e103f3650893020b88b81c9c45b55150676 matched its tree. Three main checks passed and Vercel was ready.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 43 source plans and 31 paths. Offline definitions, tests and records only. Revert the batch together. Node suite, synthetic build and private snapshot comparison passed. Browser launch blocked by missing Chromium. No gameplay activation, hosted writes or CI changes.
+
+Next action — review magical hands, weapons, remote manipulation and persistent objects among the 185 outstanding sources. Keep missing lesser demon roll bands under review.

@@ -1,5 +1,11 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Summons and companions after #465
+
+852 of 1,037 source records across 507 slugs have draft plans. 356 of 391 XPHB records have plans. 185 remain, including 35 XPHB. Read-only spells_catalog review covered 43 additional records. The private workshop refresh preserved 809 earlier plans and 8,779 annotations. Synthetic build and Node tests covered 2,905 cards, 241 paths, 3,111 forks and 8,715 dependency chains. Playwright lacked Chromium.
+
+Keep PHB creature turns separate from XPHB areas. Break control for the PHB elemental and fey uses time since summoning. Demon and devil exceptions use different units and prerequisites. The lesser demon source omits roll bands, so leave selection to review. Keep familiar relay limits, steed replacement, command range and undead renewal separate. Deryan’s assistants count once per group. Stat blocks, stacking, eligibility, concentration and ownership require manual review. Reference cards do not control actors or alter crafting time in game.
+
 ## Weather and moving hazards after #464
 
 809 of 1,037 source keys across 478 slugs have draft plans. 344 of 391 XPHB records have plans. 228 remain including 47 XPHB. All 755 earlier plan arrays and 8,779 clause annotations matched the prior private snapshot. The 54 new plans were checked against authorized spells_catalog reads.

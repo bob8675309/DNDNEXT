@@ -1,3 +1,11 @@
+## 2026-12-30 — Companion and summon control
+
+Standing routine approval covered #465 at 0385d05778e0b64750b14cd8511d4095abd38532. Six checks passed and three skipped. Main 41260e103f3650893020b88b81c9c45b55150676 matched its tree. Three main checks passed and Vercel was ready.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 43 source plans and 31 paths. Offline definitions, tests and records only. Revert the batch together. Node suite, synthetic build and private snapshot comparison passed. Browser launch blocked by missing Chromium. No gameplay activation, hosted writes or CI changes.
+
+Next action — review magical hands, weapons, remote manipulation and persistent objects among the 185 outstanding sources. Keep missing lesser demon roll bands under review.
+
 ## 2026-12-30 — Weather, water and multi-round hazards
 
 Standing approval covered routine PR #464 at 5698c4612e6ace11c07a273eb3dcc9ff5c72c040. Six checks passed and three skipped. Main 9faef1234549d722887d7ab5372bcc88df6cc8f1 matched its tree. Three main checks and Vercel succeeded.
