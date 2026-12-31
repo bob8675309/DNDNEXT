@@ -1,3 +1,4 @@
+import {paymentReport} from './auditPayments.mjs';
 import {materialEvidence} from './spellDrafts.mjs';
 import {transferReport} from './auditTransfers.mjs';
 // Offline only. Synthetic donor fields make accidental inheritance observable.
@@ -25,6 +26,14 @@ assert.equal(materialEvidence({material_component:{consume:'optional'}}).consump
 assert.equal(materialEvidence({material_component:{consume:false}}).consumption,'retained');
 assert.throws(()=>materialEvidence({material_component:{consume:'sometimes'}}));
 assert.throws(()=>materialEvidence({material_component:{cost:-1}}));
+const tagged=paymentReport({...rows[0],steps:[
+  ['command','now',{cost:'none'}],['heal','now',{amount:'spent dice'}],
+  ['charge','end of turn',{cost:'bonus action',spendSlot:false}],
+  ['apply','now',{cost:'unusual'}],['move','now',{}]]});
+assert.deepEqual(tagged.map(t=>t.topics),[['explicitZero'],['dice'],['action','slot','pool'],['unclassified']]);
+assert.equal(tagged[2].expiry,true);
+assert.equal(tagged[2].index,2);
+assert.equal(tagged.length,4);
 const probe=transferReport({...rows[0],steps:[['grant','now',{nested:{spendHitDice:1}}],
   ['apply','caster',{perHigherSlot:1,until:'end of turn'}]]});
 assert.deepEqual(probe.donor,['material','concentration','duration','area']);

@@ -13,7 +13,9 @@ try{
   const input=join(dir,'fixture.json'),output=join(dir,'preview.html');
   const rows=Object.keys(plans).map(spell_key=>{
     const [slug,source]=spell_key.split('|');
-    return {slug,source,spell_key,name:slug,description:'Synthetic preview record.'};
+    return {slug,source,spell_key,name:slug,description:'Synthetic preview record.',
+      components_v:true,components_s:true,components_m:true,
+      material_component:{text:spell_key==='revivify|XPHB'?'fixture 300 GP':'fixture 100 GP'}};
   });
   writeFileSync(input,JSON.stringify(rows));
   execFileSync(process.execPath,[fileURLToPath(new URL('./buildWorkshop.mjs',import.meta.url)),input,output]);
@@ -81,6 +83,36 @@ try{
       assert.deepEqual(interrupt.blocks.map(b=>b.operation),['pool','interrupt']);
       assert.equal(interrupt.blocks[0].params.threads,13);
       assert.deepEqual(interrupt.dependencyWarnings,[]);
+      assert.equal(interrupt.componentPreview,undefined);
+      const newDraft=kind=>reference.getByRole('button',{name:'New '+kind,exact:true}).click();
+      await newDraft('potion');
+      assert.equal((await exported()).componentPreview,undefined);
+      await newDraft('spell');
+      const ordinary=page.locator('#ordinary'), expensive=page.locator('#expensive');
+      const summary=page.locator('#materialSummary');
+      assert.equal(await ordinary.isChecked(),false);
+      assert.equal(await expensive.isChecked(),true);
+      assert.match(await summary.innerText(),/100 GP waived/);
+      const original=await exported();
+      assert.deepEqual(original.componentPreview.effectiveComponents,['v','s']);
+      await ordinary.check();
+      assert.match(await summary.innerText(),/100 GP required/);
+      assert.deepEqual((await exported()).activation,original.activation);
+      await expensive.uncheck();
+      await page.locator('#search').fill('revivify');
+      await page.locator('#list').getByRole('button',{name:'◆ revivify · XPHB',exact:true}).click();
+      await newDraft('spell');
+      assert.match(await summary.innerText(),/300 GP waived/);
+      await ordinary.uncheck();
+      assert.equal((await exported()).componentPreview.status,'waived');
+      await expensive.check();
+      assert.deepEqual((await exported()).componentPreview.effectiveComponents,['v','s','m']);
+      const activation=page.locator('#draft textarea').first();
+      await activation.fill('{');
+      assert.match(await summary.innerText(),/Fix draft JSON/);
+      await activation.fill(JSON.stringify(original.activation));
+      assert.match(await summary.innerText(),/100 GP waived/);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       assert.deepEqual(errors,[]);
       console.log('Chromium workshop previews and exports passed.');
     }finally{await browser.close()}

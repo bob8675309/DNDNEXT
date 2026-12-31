@@ -11,6 +11,11 @@ input,textarea,select{width:100%}button{cursor:pointer}button:hover,button.activ
 #draft article{background:white}p{margin:7px 0}.note{background:#ffedce;padding:10px;color:#704017}
 textarea{font:13px/1.45 monospace}summary{cursor:pointer}label{display:block;font-size:14px}
 @media(max-width:850px){main{display:block}section{height:auto}#list{max-height:210px;overflow:auto}}
+#materials{min-width:0;margin:12px 0;border:1px solid #b8cdc5;border-radius:8px;background:white}
+#materials legend{font-weight:bold;color:#146057}
+#materials label{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}
+#materials input{width:18px;height:18px;accent-color:#146057}
+#materialSummary{border-top:1px solid #dae6e1;padding-top:8px;overflow-wrap:anywhere}
 </style>
 <header><small>DNDNEXT &nbsp; / &nbsp; PRIVATE CATALOG &nbsp; / &nbsp; 30 DEC 2026</small><h1>Effect workshop</h1>
 Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
@@ -19,7 +24,14 @@ Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, R
 <select id="source" aria-label="Source"><option value="">Any book</option></select>
 <p id="count"></p><div id="list"></div><button id="more">Show more</button></section>
 <section><div id="reference"></div></section>
-<section><h2>Your draft</h2><p id="notice" role="status"></p><div id="draft"></div>
+<section><h2>Your draft</h2><p id="notice" role="status"></p><fieldset id="materials">
+<legend>Spell materials · session rules</legend>
+<label><input type="checkbox" id="ordinary" autocomplete="off">Require unpriced materials and those up to 100 GP</label>
+<label><input type="checkbox" id="expensive" autocomplete="off" checked>Require materials over 100 GP</label>
+<small>Verbal and somatic requirements stay in effect. Spell exports include a preview. No inventory is spent.</small>
+<p id="materialSummary" role="status"></p>
+</fieldset>
+<div id="draft"></div>
 <button id="blank">Add custom effect</button> <button class="primary" id="out">Export draft JSON</button>
 <p class="note">Check trigger dependencies, resource costs, scaling, targets, save DC, duration, concentration and stacking. Added cards keep their original parameters until you edit them.</p>
 </section></main>
@@ -267,11 +279,31 @@ function editor(p,obj,k,title,json=false){
  n.oninput=()=>{dirty=true;try{
    const value=json?JSON.parse(n.value):n.value;
    if(json&&(!value||Array.isArray(value)||typeof value!=='object'))throw Error();
-   obj[k]=value;n.setCustomValidity('')
- }catch{n.setCustomValidity('Enter a valid JSON object')}}
+   obj[k]=value;n.setCustomValidity('');if(json)showMaterials()
+ }catch{n.setCustomValidity('Enter a valid JSON object');if(json)showMaterials()}}
 }
+function materialView(){
+ return previewMaterials(draft.activation,{ordinary:el('ordinary').checked,expensive:el('expensive').checked});
+}
+function showMaterials(){
+ const p=el('materialSummary');
+ if(draft.kind!=='spell'){p.textContent='These rules apply only to spell drafts.';return}
+ if(el('draft').querySelector('textarea:invalid')){p.textContent='Fix draft JSON to refresh the preview.';return}
+ const view=materialView();
+ const summary={none:'No materials listed',required:'Materials required',waived:'Materials waived',
+   partial:'Some materials required',review:'Review component data before casting'};
+ const parts=[summary[view.status]];
+ if(view.effectiveComponents)parts.push('Components '+(view.effectiveComponents.join(', ').toUpperCase()||'none'));
+ if(view.status!=='review')for(const price of view.prices)
+   parts.push(price.amount+' '+price.unit.toUpperCase()+(price.required?' required':' waived'));
+ if(view.checkQuantity)parts.push('Check quantities and alternatives against the source');
+ if(view.checkSource)parts.push('Check source details');
+ p.textContent=parts.join(' · ');
+}
+for(const id of ['ordinary','expensive'])el(id).onchange=showMaterials;
 function render(){
  const p=el('draft');p.replaceChildren();
+ showMaterials();
  el('notice').textContent=draft.kind.toUpperCase()+' · '+draft.blocks.length+' cards · '+draft.sourceKey;
  for(const message of dependencyWarnings(draft.blocks))add(p,'p',message,'note');
  editor(p,draft,'name','Name');
@@ -291,7 +323,7 @@ function render(){
 el('blank').onclick=()=>change(()=>draft.blocks.push({sourceKey:'custom',operation:'custom',when:'activation',params:{}}));
 el('out').onclick=()=>{
  if(!valid())return;
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...draft,dependencyWarnings:dependencyWarnings(draft.blocks)},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...draft,...(draft.kind==='spell'?{componentPreview:materialView()}:{}),dependencyWarnings:dependencyWarnings(draft.blocks)},null,2)],{type:'application/json'}));
  a.download='dndnext-'+draft.kind+'-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 };
 list();reference();render();

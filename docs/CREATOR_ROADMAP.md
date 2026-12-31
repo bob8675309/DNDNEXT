@@ -2,6 +2,10 @@
 
 Owner direction, 2026-12-29. Resume from [active work](ACTIVE_WORK.md). Baseline reconciliation comes first. This plan records design direction and examples, not permission to deploy, execute hosted SQL, change maps or retire historical PRs.
 
+## Material requirements
+
+Owner decision, 2026-12-31. Keep verbal and somatic requirements. Two independent DM campaign settings should gate only materials. Unpriced through 100 GP defaults off and strictly over 100 GP defaults on. Preserve the source and review mixed prices individually. The [offline preview](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#material-switches-and-payment-review--audit-8) is session-only. Persist campaign settings and validate casting authority separately before applying them in gameplay.
+
 ## Delivery order
 
 1. Reconcile remaining C33 source, authorization, browser and integration evidence on main. Preserve original work and review the actual diff before each release. Packages #427–431 cover reference policies, disposable reservation and clocks, signed combat fixtures, spell preservation and standalone C33 tests. Their results do not establish live gameplay acceptance.
