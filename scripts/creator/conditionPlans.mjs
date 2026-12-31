@@ -40,7 +40,9 @@ for (const book of ['PHB','XPHB']) {
       select('visible '+type,{minutesByMinimumSlot:minutesByMinimumSlot[name]}),
       save('WIS','charmed','unaffected',{advantage:hostile}),
       ['link','while charmed',{telepathy:true,samePlane:true},[1]],
-      ['command',modern?'caster turn':'caster conscious',{actionCost:0,afterOrder:'self preservation',review:'temporary authority only'},[2]],
+      ['command',modern?'caster turn':'caster conscious',{actionCost:0,afterOrder:'self preservation',
+        control:{scope:'orders only',requires:['active charm','same plane'],transferOwnership:false,
+          onEnd:'restore prior controller',execution:modern?'target turn':'best effort'}},[2]],
       ...(!modern?[['direct control','caster action',{until:'end of next caster turn',limit:'chosen actions only'},[3]]]:[]),
       ['command reaction',modern?'while linked':'during direct control',{cost:'both reactions'},[modern?3:4]],
       recovery(1,repeat('target takes damage','WIS save')));

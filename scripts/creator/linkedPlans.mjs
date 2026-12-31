@@ -68,7 +68,7 @@ for (const book of ['PHB','XPHB']) {
     add(hex?'hex':'hunters-mark',
       ['mark','visible creature',{hoursByMinimumSlot:hex&&modern?{1:1,2:4,3:8,5:24}:{1:1,3:8,5:24}}],
       ['damage',!hex&&!modern?'weapon hit on marked target':'attack hit on marked target',
-        {dice:'1d6',type:hex?'necrotic':modern?'force':'unspecified in source'},[0]],
+        {dice:'1d6',type:hex?'necrotic':modern?'force':'triggering weapon damage type'},[0]],
       hex?['disadvantage','marked target ability checks',{ability:'choose at cast'},[0]]:
         ['advantage','locate marked target',{checks:['WIS perception','WIS survival']},[0]],
       ['retarget','marked creature reaches zero HP',{cost:'bonus action',laterTurnRequired:hex||!modern,optional:true},[0]],

@@ -114,7 +114,7 @@ for (const book of ['PHB','XPHB']) {
     ['redirect','bonus action',{laterTurnsOnly:modern},[0]]);
   add('zone-of-truth',
     area({shape:'sphere',radiusFt:15}),trigger(first),
-    save(1,'CHA','no deliberate lies inside','none',{informCaster:true,awareTarget:true,mayRemainSilent:true,review:'DM adjudication'}));
+    save(1,'CHA','no deliberate lies inside','none',{informCaster:true,awareTarget:true,mayRemainSilent:true,speech:{by:'DM',evasionAllowed:true,forceAnswer:false,detectBeliefs:false}}));
   add('wind-wall',
     area({shape:'continuous ground path',lengthFt:50,heightFt:15,thicknessFt:1}),
     trigger(timing('appear')),save(1,'STR'),damage(2,'bludgeoning',modern?'4d8':'3d8'),

@@ -29,7 +29,7 @@ for(const edition of ['PHB','XPHB']){
     ['immunity','visible creatures',{max:10,hours:8,choose:'one spell or magical effect'},[1],'Immunity'],
     ['reroll','one roll in last round',{allowAdvantageOrDisadvantage:true,chooseOriginalOrNew:true,reviseConsequences:true},[1],'Redo'],
     ['adjudicate','custom request',{authority:'DM',risks:['failure','partial result','side effects'],...(modern?
-      {review:['regional consequences','divine intervention'],fails:['undo multiverse','threaten Sigil','affect Lady of Pain']}:{})},[1],'Custom'],
+      {decision:{by:'DM',consider:['regional consequences','divine intervention'],automatic:false},fails:['undo multiverse','threaten Sigil','affect Lady of Pain']}:{})},[1],'Custom'],
     ...(modern?[['replace feat','self',{eligibleOnly:true,blockIfPrerequisite:true,exchangeBenefits:true},[1],'Learning']]:[]));
 }
 illusionPlans['illusory-dragon|XGE']=[

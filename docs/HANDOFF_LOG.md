@@ -1378,3 +1378,11 @@ Next action — incorporate any confirmed timing decisions and check the ten cur
 [Owner rulings and staged curses](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#owner-rulings-and-staged-curses--audit-5) updates 16 offline source keys. Draft checks and synthetic build passed. Private comparison preserved 1,021 other plans and 8,779 annotations. The offline cumulative-save preview now begins at one failure without a ruling dropdown for these three records. Cloud Chromium executable absent. Obtain updated portable browser evidence before merging under the low-risk policy. Revert this package together. No live gameplay, database, UI template or CI changes.
 
 Next action — verify Chromium against this head, then inspect 12 rule clarification keys. The audit branch has 26 flagged records, 20 with direct fields.
+
+## 2026-12-31 — Offline workshop rule audit 6
+
+Stacked on #475 at 4f758e4ca7fe962224c8dbccc3ffbc9ee1adc02e. Main remains 53407c7956048e286bdb641a50cb12de4728d529. Parent had six applicable passes and three skips. The browser gate is open. Do not merge into the parent or bypass it. Collect separate Chromium results for both heads, merge #475 only after all gates, then retarget this branch to main and verify the new comparison and checks.
+
+[Rule decisions](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#rule-decisions--audit-6) covers 26 changed offline templates. No text markers remain. Thirteen decisions are explicitly tracked. Draft and synthetic checks passed. The private comparison preserves 1,011 other plans and 8,779 annotations. Cloud Chromium launch failed before page load. Isolated tooling only, rollback by reverting this package together. No SQL writes, UI template, gameplay, maps or deployment changes.
+
+Next action — verify both browser results and PR boundaries. Then sample unflagged templates for fidelity and safe transfer into item and potion drafts. Zero text markers does not establish full functional acceptance.

@@ -107,7 +107,7 @@ export const earlierPlans = {
   'magic-missile|PHB': [
     ['allocate','visible creatures',{count:3,perHigherSlot:1,allowRepeat:true}],
     ['auto-hit','simultaneous',{scope:'each dart'},[0]],
-    ['damage','per dart',{type:'force',dice:'1d4',flat:1,rollSharing:'review'},[1]]
+    ['damage','per dart',{type:'force',dice:'1d4',flat:1,rollSharing:'independent'},[1]]
   ],
   'misty-step|PHB': [
     ['teleport','self',{maxFt:30,visible:true,unoccupied:true}]

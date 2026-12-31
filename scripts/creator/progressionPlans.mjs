@@ -69,7 +69,8 @@ for(const source of ['PHB','XPHB']){
     ['save','creature',{ability:'WIS',success:modern?'spell immunity 24 hours':'immune against caster'}],
     ['suspend','failure',{ageless:true,needs:[],ward:'divination',...(modern&&{teleport:false})},[0]],
     ['release','condition or level 9 dispel on prison or component',{
-      trigger:modern?'observable, likely within decade, DM review':'optional reasonable trigger',
+      trigger:modern?'observable action at casting':'optional reasonable trigger',
+      ...(modern&&{approval:{by:'DM',requires:'high likelihood',withinYears:10,automaticTimeout:false}}),
       ...(!modern&&{componentReuse:'release previous captive'})},[1]],
     ...Object.entries({Burial:'underground',Chains:'restrained',Prison:'sealed demiplane',
       Gem:'one inch, light passes',Sleep:'cannot awaken'}).map(([path,form])=>['contain','choose one',{form},[1],path]));

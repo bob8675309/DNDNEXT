@@ -3,12 +3,12 @@ export const lifePlans={};
 for(const source of ['PHB','XPHB']){
   const modern=source==='XPHB';
   const add=(slug,...cards)=>{lifePlans[slug+'|'+source]=cards};
-  const returnGate=(limit,unit,extra={},legacyConfirmation=false)=>['review revival',
+  const returnGate=(limit,unit,extra={},legacyRevivify=false)=>['review revival',
     extra.absentBody?'touch remains or name if body no longer exists':
     extra.require?'touch dead humanoid or fragment':'touch dead creature',{
       limit,unit,inclusive:true,clock:'elapsed after applicable preservation',
       soul:modern?{consent:'may refuse',knowsCaster:true,source:'2024 Dead glossary'}:
-        legacyConfirmation?{consent:'DM confirmation',review:'verify legacy general consent rule for Revivify'}:
+        legacyRevivify?{consent:'willing',free:true,source:'owner ruling'}:
         {consent:'willing',free:true,source:'spell'},
       ...(modern&&{onReturn:{ongoingUnlessRemoved:['conditions','magical contagions','curses'],
         exhaustionReduction:1,attunement:'ended'}}),

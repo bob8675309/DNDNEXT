@@ -121,7 +121,7 @@ export const plans = {
   'magic-missile|XPHB': [
     ['allocate','before impact',{count:3,perHigherSlot:1,target:'visible creature',allowRepeat:true}],
     ['auto-hit','simultaneous',{scope:'each dart'},[0]],
-    ['damage','per dart',{dice:'1d4',flat:1,type:'force',rollSharing:'review'},[1]]
+    ['damage','per dart',{dice:'1d4',flat:1,type:'force',rollSharing:'independent'},[1]]
   ],
   'chain-lightning|XPHB': [
     ['branch targets','from first visible creature or object',{maxExtra:3,perHigherSlot:1,radiusFt:30,distinct:true}],

@@ -52,7 +52,7 @@ for(const source of ['PHB','XPHB']){
     ['suppress','arcane lock',{minutes:10,permanentRemoval:false},[0],'Arcane']);
   add('leomunds-tiny-hut',
     ['place','stationary shelter',{radiusFt:10,...(modern?{requireFullFit:true}:
-      {shape:'dome',maxSize:'Medium',capacityReview:'nine creature limit, confirm caster counting'})}],
+      {shape:'dome',maxSize:'Medium',capacity:{caster:1,others:9}})}],
     ['passage','boundary',{allow:'initial creatures and objects only',
       blockedMagic:modern?'spells through level 3 and their incoming effects':'all spells and magical effects'},[0]],
     ['interior','sheltered',{dry:true,comfortable:true,lighting:['dim','dark'],opaqueOutside:true,transparentInside:true},[0]],
