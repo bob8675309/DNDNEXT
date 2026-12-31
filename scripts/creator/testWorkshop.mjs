@@ -105,7 +105,7 @@ for(const [key,steps] of Object.entries(plans)){
     }
   }
 }
-assert.equal(paths,241);
+assert.equal(paths,285);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|XPHB'),'Stored spell'),[0,1,4]);
 assert.deepEqual(pathIndexes(source('glyph-of-warding|PHB'),'Explosive rune'),[0,1,2,3]);
 assert.equal(plans['giant-insect|PHB'][0][0],'transform');
@@ -486,4 +486,39 @@ assert.equal(plans['flock-of-familiars|LLK'][2][2].maxRelaysPerTurn,1);
 assert.equal(plans['undead-enthrallment|GRIMHOLLOWPG24'][3][2].permanentAfterMaintainedDays,30);
 assert.equal(plans['greater-animate-dead|GRIMHOLLOWPG24'][3][2].max,4);
 assert.equal(plans['deryans-helpful-homunculi|FRHOF'][1][2].assistantCount,1);
+for(const edition of ['PHB','XPHB']){
+  const modern=edition==='XPHB';
+  const hand=source('bigbys-hand|'+edition);
+  assert.deepEqual(pathIndexes(hand,'Grasp'),[0,1,4,5]);
+  assert.deepEqual(pathIndexes(hand,'Push'),[0,1,3]);
+  assert.equal(hand.steps[4][2].save,modern?'DEX':undefined);
+  assert.equal(hand.steps[5][2].bludgeoning,modern?'4d6':'2d6');
+  const grip=source('telekinesis|'+edition);
+  assert.deepEqual(pathIndexes(grip,'Object'),[0,3,4]);
+  assert.deepEqual(pathIndexes(grip,'Creature'),[0,1,2]);
+  assert.equal(grip.steps[3][2].maxLb,modern?undefined:1000);
+  assert.equal(grip.steps[3][2].maxSize,modern?'Huge':undefined);
+  assert.equal(grip.steps[4][2].save,modern?'STR':undefined);
+  assert.equal(plans['mage-hand|'+edition][1][2].activateMagicItems,false);
+  assert.equal(plans['mordenkainens-sword|'+edition][1][2].moveFt,modern?30:20);
+  assert.equal(plans['drawmijs-instant-summons|'+edition][3][2].transport,false);
+  const chest=source('leomunds-secret-chest|'+edition);
+  assert.equal(chest.steps[1][2].ifEthereal,modern?'remains discoverable':'irretrievably lost');
+  assert.deepEqual(pathIndexes(chest,'Recall'),[0,1,2]);
+}
+const infusion=source('emmelines-essence-infusion|GRIMHOLLOWPG24');
+for(const [i,path] of ['Aberration','Celestial','Dragon','Fey','Fiend'].entries()){
+  const indexes=pathIndexes(infusion,path);
+  assert.deepEqual(indexes,i===4?[0,1,10]:[0,1,2+i*2,3+i*2]);
+  const item=fork(infusion,'item',indexes);
+  assert.equal(item.blocks[0].params.attuneCaster,true);
+  assert.equal(item.blocks[1].params.permanentAfterYears,1);
+  assert.equal(item.activation.trigger,'choose trigger');
+}
+assert.equal(plans['blade-of-disaster|TCE'][2][2].criticalTotal,'12d12');
+assert.equal(plans['blade-of-disaster|FRHOF'][2][2].criticalTotal,undefined);
+assert.equal(plans['jims-magic-missile|AI'][2][2].cancelAllHits,true);
+assert.deepEqual(chainIndexes(source('crown-of-stars|XGE'),3),[0,1,2,3]);
+assert.equal(plans['immovable-object|EGW'][0][2].tiers[6].supportLb,20000);
+assert.equal(plans['songals-elemental-suffusion|FRHOF'][2][2].eachSecondaryMustSpendSlotAtLeast,2);
 console.log('Workshop draft tests passed',Object.keys(plans).length,paths,'paths');
