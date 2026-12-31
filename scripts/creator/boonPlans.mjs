@@ -18,7 +18,7 @@ add('call-the-rabid-beast',
 add('fiend-flesh',['transform','willing touch',{resist:['cold','fire','lightning'],immuneDamage:'poison'}]);
 add('maelfas-quickened-class',
   ['teach','ten willing creatures',{endsPreviousCasting:true,loseGrantOnEnd:true,
-    durationByMinimumSlot:{3:'30 days',5:'10 days',7:'30 days',9:'one year'},review:'source drops to 10 days at slot 5 and specifies one year at 9'}],
+    durationByMinimumSlot:{3:'1 day',5:'10 days',7:'30 days',9:'one year'},basis:'owner progression'}],
   ...choices({Spell:{requires:'known or prepared',addToList:true,prepared:true,countsAgainstLimit:false},
     Skill:{requires:'proficient',grant:'proficiency'},Language:{requires:'speak, read and write',grant:'all three'}}));
 add('perfection',

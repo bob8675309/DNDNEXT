@@ -1,5 +1,9 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Rule decisions on #475
+
+[Audit 6](WORKSHOP_RULE_AUDIT_2026-12-31.md#rule-decisions--audit-6) addresses the remaining 26 flagged records on a dependent branch. Keep the 13 manual decisions visible with the separate register. Browser verification and merges remain pending.
+
 ## Owner rulings and staged curses after #474
 
 [Audit 5](WORKSHOP_RULE_AUDIT_2026-12-31.md#owner-rulings-and-staged-curses--audit-5) covers six timing keys and ten curses. The 26 remaining markers do not measure full gameplay readiness.

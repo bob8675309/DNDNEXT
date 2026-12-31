@@ -1,3 +1,11 @@
+## 2026-12-31 — Offline workshop rule audit 6
+
+Stacked on #475 at 4f758e4ca7fe962224c8dbccc3ffbc9ee1adc02e. Main remains 53407c7956048e286bdb641a50cb12de4728d529. Parent had six applicable passes and three skips. The browser gate is open. Do not merge into the parent or bypass it. Collect separate Chromium results for both heads, merge #475 only after all gates, then retarget this branch to main and verify the new comparison and checks.
+
+[Rule decisions](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#rule-decisions--audit-6) covers 26 changed offline templates. No text markers remain. Thirteen decisions are explicitly tracked. Draft and synthetic checks passed. The private comparison preserves 1,011 other plans and 8,779 annotations. Cloud Chromium launch failed before page load. Isolated tooling only, rollback by reverting this package together. No SQL writes, UI template, gameplay, maps or deployment changes.
+
+Next action — verify both browser results and PR boundaries. Then sample unflagged templates for fidelity and safe transfer into item and potion drafts. Zero text markers does not establish full functional acceptance.
+
 ## 2026-12-31 — Offline workshop rule audit 5
 
 #474 head c8f205c336132910b2a5a3f9e393d1c31b318cb6 merged at 53407c7956048e286bdb641a50cb12de4728d529. Verified tested tree and 14-file boundary. Six applicable checks passed, two event self-tests and Supabase preview skipped. Three main checks passed and Vercel was ready. Detailed protection access returned 403. No bypass used.

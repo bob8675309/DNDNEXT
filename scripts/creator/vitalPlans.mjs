@@ -22,7 +22,7 @@ add('dazing-blast',
 add('earth-worm',
   ['maw','vacant ground',{bonusActionMoveFt:30}],
   ['bite','bonus action',{meleeSpellReachFt:5,hit:'3d8 piercing + casting modifier'},[0]],
-  ['swallow','hit Large or smaller',{save:'DEX',failure:['blinded','restrained','cover from outside'],review:'cover degree missing'},[1]],
+  ['swallow','hit Large or smaller',{save:'DEX',failure:['blinded','restrained','total cover from outside'],cover:{degree:'total',against:'outside attacks and effects'}},[1]],
   ['damage','swallowed at caster turn start',{bludgeoning:'6d6'},[2]],
   ['escape','action',{check:'STR Athletics vs spell DC',success:'prone in vacancy within 10 ft'},[2]]);
 add('elemental-exhalation',
@@ -32,7 +32,7 @@ add('elemental-exhalation',
     Fire:{type:'fire',nextTargetTurnEnd:'2d6 fire',extinguish:['action drop prone and roll','douse','submerge','smother']},
     Water:{type:'acid',prone:true}}).map(([label,params])=>['element','damage type on either result, rider only on failure',params,[0],label]));
 add('flense',
-  ['attack','visible creature',{attack:'ranged spell',onHit:'8d6 necrotic, save halves',review:'initial save ability missing'}],
+  ['attack','visible creature',{attack:'ranged spell',onHit:'8d6 necrotic, save halves',initialSave:'CON',basis:'inferred from repeat save and catalogue save tag'}],
   ['expire','target out of range, at zero HP or no longer visible',{immediate:true},[0]],
   ['repeat','Magic action each own turn on same target',{save:'CON',failure:'8d6 necrotic',success:'half'},[0,1]]);
 add('holy-word',
@@ -58,11 +58,11 @@ add('seal-spellcasting',
 add('spirit-swarm',['save','visible creature with CHA at least 3',{ability:'CHA',failure:'8d8 psychic and frightened until end',success:'half only'}]);
 add('suffocate',
   ['attack','visible creature',{attack:'ranged spell',hit:'restrained and cannot breathe'}],
-  ['breath','while restrained',{rounds:'1 + CON modifier',minimumSeconds:30,review:'mixed rounds and seconds'},[0]],
+  ['breath','while restrained',{rounds:'1 + CON modifier',minimumSeconds:30,secondsPerRound:6,minimumRounding:'up'},[0]],
   ['exhaust','out of breath at target turn end',{levels:1,onBreathing:'remove only suffocation levels'},[1]],
   ['recovery','while restrained',{rules:[{event:'Escape action',test:'STR Athletics vs spell DC'},{event:'Spell ends',end:true}]},[0]]);
 add('theft-of-vitae',
-  ['damage','reaction to visible creature damaged within 30 ft',{necrotic:'roll spent HP die',review:'HP die expenditure unspecified'}],
+  ['damage','reaction to visible creature damaged within 30 ft',{necrotic:'roll spent HP die',spendHitDice:1,extraHitDicePerSlot:0,insufficient:'fail'}],
   ['temporary HP','caster',{amount:'same roll + triggering damage',cap:15,extraCapPerSlotAbove2:10},[0]]);
 add('wrack',
   ['save','visible creature',{ability:'CON',failure:'half speed and attack disadvantage'}],

@@ -99,3 +99,26 @@ Compared the ten catalogue entries with the shared Shadowsteel progression and c
 Draft and fixture checks passed. Exactly 16 keys changed. Private embedded export parity, dependency and JSON checks passed on 3,111 full drafts, 10,728 chains and 1,335 paths. Browser launch failed before page load because the cloud Playwright binary is absent. Updated browser test checks the opening count and export, undo, both endpoints, and manual stage navigation. Windows evidence for #470 predates this change.
 
 Remaining flags are 12 rule clarifications, 12 controller decisions, legacy True Polymorph destruction and legacy Revivify consent.
+
+## Rule decisions — audit 6
+
+Base #475 at 4f758e4ca7fe962224c8dbccc3ffbc9ee1adc02e. Compare raw catalogue tags, spell metadata and scaling before relying on flattened text. DNDNext owner rulings apply to these drafts. Preserve the printed variants for historical comparison.
+
+| Source | Draft interpretation |
+| --- | --- |
+| Magic Missile, both editions | Separate d4 plus one per dart. Impacts remain simultaneous even on a repeated target. |
+| Legacy Tiny Hut | Caster plus nine other creatures. Keep the Medium limit. |
+| Theft of Vitae | Spend one Hit Die. Only the temporary HP cap scales by slot. |
+| Earth Worm | Total cover from outside while swallowed. Confirmed by the raw display label and owner. |
+| Maelfa’s Quickened Class | Slots 3–4, 5–6, 7–8 and 9 give one day, ten days, thirty days and one year. The printed first tier said thirty days despite the 24-hour base. |
+| Dirge | Successful save halves speed through the end of the target’s next turn. |
+| Somnolence | Exempt nonsleepers and exhaustion-immune creatures before comparing HP. Maximum HP takes priority on a tie. |
+| Investiture of Venom | Caster chooses one defense the target actually has. |
+| Legacy Revivify | Owner requires a free and willing spirit. Refusal blocks return. |
+| Legacy True Polymorph | Destruction ends the transformation even without a recorded zero-HP event. DM adjudicates survival after reversion. |
+
+Additional interpretations inferred during the audit. Flense uses CON on the initial hit based on its save tag and repeated save. Legacy Hunter’s Mark follows the triggering weapon damage type. Modern force remains separate. Suffocate retains the printed rounds formula and rounds the 30-second minimum up using the [six-second combat round](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game). These are offline assumptions. Keep damage-type selection for mixed hits outside the helper.
+
+Run `node scripts/creator/auditWorkshop.mjs` for text markers and add `--decisions` for 13 manual decisions. Six Dominate records describe temporary orders without ownership transfer. Two Move Earth records require DM judgment for unstable structures. Both Zone of Truth drafts preserve silence and evasion. Modern Imprisonment requires DM approval of a likely observable release trigger, with no automatic decade timeout. Modern custom Wish keeps regional and divine consequences with the DM. Legacy True Polymorph adds the survival decision. These are metadata, never permissions.
+
+The unchanged scanner returned no remaining wording markers. This does not detect omitted rules or certify live use. TestWorkshop and the synthetic build passed. Private embedded comparison changed exactly 26 keys. All 3,111 complete drafts, 10,728 chains and 1,335 path exports passed dependency and serialization checks. The new calculations are pure examples in tests. No new browser controls. Playwright could not find Chromium here.

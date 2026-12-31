@@ -1,3 +1,4 @@
+import {previewDarts,previewVitae,previewBreath,previewSleep,previewSuppression,previewLesson} from './previewClarifications.mjs';
 import {previewCurse} from './previewCurse.mjs';
 import { previewQuiver, previewThreshold, previewConsumption, previewTentacles, previewGhost } from './previewLifecycle.mjs';
 import { previewRevival } from './previewRevival.mjs';
@@ -9,7 +10,7 @@ import { previewRecovery } from './previewRecovery.mjs';
 import { previewTiming } from './previewTiming.mjs';
 import assert from 'node:assert/strict';
 import { analyze, fork, chainIndexes, pathIndexes, dependencyWarnings } from './spellDrafts.mjs';
-import { auditWorkshop } from './auditWorkshop.mjs';
+import { auditWorkshop, decisionRegister } from './auditWorkshop.mjs';
 import { plans } from './spellPlans.mjs';
 
 const sample = {slug:'death-ward',source:'XPHB',spell_key:'death-ward|XPHB',
@@ -748,18 +749,106 @@ for(const kind of ['spell','item','potion']){
     const shape=source('true-polymorph|'+edition);
     const branch=fork(shape,kind,chainIndexes(shape,12)).blocks;
     assert.deepEqual(branch.map(b=>b.index),[0,2,9,12]);
-    assert.deepEqual(branch.at(-1).params.endEvents,modern?['death','destruction']:['zero HP','death']);
+    assert.deepEqual(branch.at(-1).params.endEvents,modern?['death','destruction']:['zero HP','death','destruction']);
+    if(!modern)for(const path of ['Object to creature','Creature to object','Creature to creature']){
+      const duration=fork(shape,kind,pathIndexes(shape,path)).blocks.find(b=>b.operation==='duration');
+      assert.deepEqual(duration.params.decision,{by:'DM',onDestruction:'revert',survival:'adjudicate after reversion'});
+    }
   }
 }
+for(const kind of ['spell','item','potion']){
+  const params=key=>fork(source(key),kind).blocks.map(b=>b.params);
+  const grim=slug=>params(slug+'|GRIMHOLLOWPG24');
+  for(const edition of ['PHB','XPHB']){
+    const key='magic-missile|'+edition;
+    const darts=params(key);
+    assert.equal(plans[key][1][1],'simultaneous');
+    assert.deepEqual(previewDarts(darts,1,['A','B','A'],[1,4,3]),[
+      {target:'A',damage:2,type:'force'},{target:'B',damage:5,type:'force'},{target:'A',damage:4,type:'force'}]);
+    assert.equal(previewDarts(darts,9,Array(11).fill('A'),Array(11).fill(1)).length,11);
+    assert.throws(()=>previewDarts(darts,1,['A','B','A'],[2]));
+    assert.throws(()=>previewDarts(darts,2,['A','B','A'],[1,2,3]));
+    assert.throws(()=>previewDarts(darts,1,['A','B','A'],[1,2,5]));
+  }
+  assert.deepEqual(params('leomunds-tiny-hut|PHB')[0].capacity,{caster:1,others:9});
+  assert.equal(params('leomunds-tiny-hut|XPHB')[0].capacity,undefined);
+  assert.equal(params('hunters-mark|PHB')[1].type,'triggering weapon damage type');
+  assert.equal(params('hunters-mark|XPHB')[1].type,'force');
+  assert.equal(grim('earth-worm')[2].cover.degree,'total');
+  assert.equal(grim('flense')[0].initialSave,'CON');
+  const lesson=grim('maelfas-quickened-class')[0];
+  assert.deepEqual([3,4,5,6,7,8,9].map(slot=>previewLesson(lesson,slot)),
+    ['1 day','1 day','10 days','10 days','30 days','30 days','one year']);
+  assert.throws(()=>previewLesson(lesson,2));
+  assert.equal(params('dirge|FRHOF')[1].speedUntil,'end of target next turn');
+  const slumber=grim('somnolence');
+  const target={current:10,maximum:20,sleeps:true,exhaustionImmune:false};
+  assert.equal(previewSleep(slumber,9,target),'unaffected');
+  assert.equal(previewSleep(slumber,10,target),'sleep 1 minute');
+  assert.equal(previewSleep(slumber,20,target),'sleep 24 hours');
+  assert.equal(previewSleep(slumber,20,{...target,sleeps:false}),'exempt');
+  assert.equal(previewSleep(slumber,20,{...target,exhaustionImmune:true}),'exempt');
+  const venom=grim('investiture-of-venom')[2];
+  const [resist,immune,condition]=venom.defenses;
+  assert.deepEqual(previewSuppression(venom,[immune,condition],immune),[condition]);
+  assert.throws(()=>previewSuppression(venom,[immune,condition],resist));
+  assert.throws(()=>previewSuppression(venom,[immune,condition],[immune,condition]));
+  const breath=grim('suffocate')[1];
+  assert.deepEqual([-4,0,4,5,9].map(mod=>previewBreath(breath,mod)),[5,5,5,6,10]);
+  assert.throws(()=>previewBreath(breath,1.2));
+  const vitae=grim('theft-of-vitae');
+  assert.deepEqual(previewVitae(vitae,2,0),{status:'insufficient'});
+  assert.deepEqual(previewVitae(vitae,2,1,8,6,11),{status:'ready',spent:1,necrotic:6,temporaryHP:15});
+  assert.deepEqual(previewVitae(vitae,3,4,8,6,11),{status:'ready',spent:1,necrotic:6,temporaryHP:17});
+  assert.equal(previewVitae(vitae,9,1,12,8,100).temporaryHP,85);
+  assert.throws(()=>previewVitae(vitae,2,1,6,8,10));
+  assert.throws(()=>previewVitae(vitae,1,1,8,4,10));
+}
 const queue=auditWorkshop();
-assert.equal(queue.length,26);
-assert.equal(queue.filter(r=>r.explicit).length,20);
-assert.ok(queue.every(r=>r.group!=='Unclassified'));
-assert.ok(queue.find(r=>r.key==='wish|XPHB').findings.some(f=>f.field==='review.0'));
-assert.equal(queue.some(r=>r.group==='Curse stages'),false);
+assert.deepEqual(queue,[]);
+const sampleQueue=auditWorkshop({'wish|example':[['x','y',{review:['a','b']}]],
+  'revivify|example':[['x','y',{soul:{review:'confirm'}}]]});
+assert.equal(sampleQueue.filter(r=>r.explicit).length,1);
+assert.deepEqual(sampleQueue.map(r=>r.group),['Revival eligibility','DM or controller decision']);
+const decisions=decisionRegister();
+assert.equal(decisions.length,13);
+assert.equal(new Set(decisions.map(x=>x.key)).size,13);
+assert.equal(decisions.filter(x=>x.rule.by==='DM').length,7);
+assert.equal(decisions.filter(x=>x.rule.transferOwnership===false).length,6);
+assert.equal(auditWorkshop({example:[['x','y',{review:['a','b']}]]})[0].findings[0].field,'review.0');
+for(const kind of ['spell','item','potion']){
+  for(const {key,card,field,rule} of decisions){
+    const row=source(key);
+    const draft=fork(row,kind,chainIndexes(row,card-1));
+    assert.equal(draft.draftOnly,true);
+    assert.deepEqual(draft.blocks.at(-1).params[field],rule);
+    assert.deepEqual(dependencyWarnings(draft.blocks),[]);
+  }
+  for(const edition of ['PHB','XPHB']){
+    const modern=edition==='XPHB';
+    for(const name of ['beast','person','monster']){
+      const row=source('dominate-'+name+'|'+edition);
+      const blocks=fork(row,kind).blocks;
+      assert.equal(blocks[3].when,modern?'caster turn':'caster conscious');
+      assert.equal(blocks[3].params.control.transferOwnership,false);
+      assert.deepEqual(blocks[3].params.control.requires,['active charm','same plane']);
+      assert.equal(blocks.some(b=>b.operation==='direct control'),!modern);
+      assert.equal(blocks.find(b=>b.operation==='command reaction').params.cost,'both reactions');
+      assert.equal(previewRecovery(rulesFor(row.key),[pass]).ended,true);
+    }
+    assert.equal(fork(source('move-earth|'+edition),kind).blocks[1].params.stability.automatic,false);
+    const truth=fork(source('zone-of-truth|'+edition),kind).blocks[2].params;
+    assert.ok(truth.mayRemainSilent&&truth.speech.evasionAllowed&&!truth.speech.forceAnswer);
+  }
+  const release=fork(source('imprisonment|XPHB'),kind).blocks[2].params.approval;
+  assert.equal(release.withinYears,10);
+  assert.equal(release.automaticTimeout,false);
+  const wish=source('wish|XPHB');
+  assert.equal(fork(wish,kind,pathIndexes(wish,'Custom')).blocks.at(-1).params.decision.automatic,false);
+  assert.equal(fork(wish,kind,pathIndexes(wish,'Duplicate')).blocks[0].params.decision,undefined);
+}
 assert.equal(auditWorkshop({example:[['x','y',{failure:{review:'confirm'}}]]})[0].findings[0].field,'failure.review');
 assert.match(gh('curse-of-insatiable-greed').steps[1][2].failure.applicationBasis,/inferred/);
-assert.deepEqual(queue.filter(r=>r.group==='Revival eligibility').map(r=>r.key),['revivify|PHB']);
 for(const kind of ['spell','item','potion'])for(const edition of ['PHB','XPHB']){
   const modern=edition==='XPHB';
   const gates={};
@@ -771,7 +860,7 @@ for(const kind of ['spell','item','potion'])for(const edition of ['PHB','XPHB'])
     assert.equal(draft.blocks[0].operation,'review revival');
     assert.equal(rule.limit,limit);
     assert.equal(rule.unit,unit);
-    assert.equal(rule.soul.consent,modern?'may refuse':slug==='revivify'?'DM confirmation':'willing');
+    assert.equal(rule.soul.consent,modern?'may refuse':'willing');
     if(modern){
       assert.equal(rule.soul.knowsCaster,true);
       assert.equal(rule.onReturn.attunement,'ended');
@@ -787,7 +876,7 @@ for(const kind of ['spell','item','potion'])for(const edition of ['PHB','XPHB'])
     assert.equal(check({willing:false}).reason,'refused');
     assert.equal(check({willing:undefined}).status,'pending');
     assert.equal(check({free:false}).status,'blocked');
-    if(!modern&&slug!=='revivify')assert.equal(check({free:undefined}).reason,'soul freedom');
+    if(!modern)assert.equal(check({free:undefined}).reason,'soul freedom');
     assert.equal(check({touched:false}).reason,'touch required');
     assert.equal(check({body:'unavailable',nameSpoken:true}).reason,'body required');
     assert.equal(check({body:'fragment'}).status,slug==='reincarnate'?'eligible':'blocked');
@@ -796,7 +885,7 @@ for(const kind of ['spell','item','potion'])for(const edition of ['PHB','XPHB'])
     assert.throws(()=>check({elapsed:Infinity}));
     assert.throws(()=>check({unit:'seconds'}));
   }
-  assert.equal(gates.revivify({dmConfirmed:false}).status,modern?'eligible':'pending');
+  assert.equal(gates.revivify({dmConfirmed:false}).status,'eligible');
   assert.equal(gates.reincarnate({body:'fragment',humanoid:false}).reason,'humanoid required');
   assert.equal(gates['raise-dead']({vitalParts:false}).reason,'vital parts absent');
   assert.equal(gates.resurrection({vitalParts:false}).status,'eligible');
@@ -811,7 +900,6 @@ for(const kind of ['spell','item','potion'])for(const edition of ['PHB','XPHB'])
   assert.equal(restore({...absent,distanceFt:11}).reason,'choose arrival space');
   assert.equal(restore({...absent,unoccupied:false}).status,'pending');
 }
-assert.equal(queue.some(r=>r.group==='Feedback and stacking'),false);
 assert.equal(auditWorkshop({example:[['x','y',{guard:'review recursive links'}]]})[0].findings[0].field,'guard');
 
 for(const kind of ['spell','item','potion']){

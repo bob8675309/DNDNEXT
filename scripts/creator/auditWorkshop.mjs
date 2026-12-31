@@ -33,6 +33,20 @@ export function auditWorkshop(registry=plans){
   }
   return queue.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
 }
+// Keep deliberate manual decisions visible separately from unresolved text.
+export function decisionRegister(registry=plans){
+  const records=[];
+  for(const [key,steps] of Object.entries(registry)){
+    steps.forEach(([, ,params],index)=>{
+      for(const field of ['control','approval','decision','stability','speech']){
+        const rule=params[field];
+        if(rule?.by==='DM'||rule?.transferOwnership===false)
+          records.push({key,card:index+1,field,rule:structuredClone(rule)});
+      }
+    });
+  }
+  return records.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  console.log(JSON.stringify(auditWorkshop(),null,2));
+  console.log(JSON.stringify(process.argv.includes('--decisions')?decisionRegister():auditWorkshop(),null,2));
 }

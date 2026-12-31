@@ -16,7 +16,7 @@ add('cacophonic-shield',
 add('dirge',
   ['emanation','self, exempt creatures at cast',{radiusFt:60,preventHealingInside:true}],
   ['save','nonexempt creature',{ability:'CON',failure:'3d10 necrotic and prone',success:'half and halve speed',
-    review:'speed duration unspecified',timing:{events:['overtaken','enter','end'],limit:'once'}},[0]],
+    speedUntil:'end of target next turn',timing:{events:['overtaken','enter','end'],limit:'once'}},[0]],
   ['circle','optional group cast',{minSecondary:2,minimumSlotEach:4,missingPayment:'fail',concentrationMinutes:10},[0,1],'Circle'],
   ['exhaust','failed save under circle',{levels:1,whileExhausted:'long rest restores no HP and removes no exhaustion'},[2],'Circle']);
 add('elminsters-effulgent-spheres',

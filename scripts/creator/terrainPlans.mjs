@@ -23,7 +23,7 @@ for(const source of ['PHB','XPHB']){
     ['discern','truesight',{seeOriginal:true,retainPhysicalInteraction:true},[0]]);
   add('move-earth',
     ['reshape','choose dirt, sand or clay',{maxSideFt:40,changeLimit:'half longest dimension',minutes:10,stone:false}],
-    ['shift','gradual change',{carryPlants:true,growPlants:false,review:'structure stability and collapse'},[0]],
+    ['shift','gradual change',{carryPlants:true,growPlants:false,stability:{by:'DM',ifUnstable:'possible collapse',automatic:false}},[0]],
     ['retarget','optional during concentration',{intervalMinutes:10},[0]]);
   add('plant-growth',
     ['terrain','one action',{normalPlants:true,radiusFt:100,movementCostPerFt:4,allowExcludedAreas:true},[],'Overgrowth'],

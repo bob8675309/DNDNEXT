@@ -58,7 +58,7 @@ export const influencePlans={
   'serpent-tongue|GRIMHOLLOWPG24':[
     ['attack','bonus action',{attack:'melee spell',reachFt:10,hit:'1d12 piercing and poisoned until spell ends',eachSlotAbove3:'1d12'}]],
   'somnolence|GRIMHOLLOWPG24':[
-    ['cost','spend one HP die or fail',{optionalExtraHPDicePerSlotAbove1:2,review:'nonsleepers and exhaustion-immune auto-save but no save specified'}],
+    ['cost','spend one HP die or fail',{optionalExtraHPDicePerSlotAbove1:2,sleepExcludedIfAny:['does not sleep','immune to exhaustion']}],
     ['compare','sum spent dice and 2d12',{extraD12PerSlotAbove1:1,atLeastMaximumHP:'sleep 24 hours',otherwiseAtLeastCurrentHP:'sleep 1 minute'},[0]],
     ['wake early','damage or action shake within 5 ft',{exhaustionLevels:1},[1]]],
   'tashas-mind-whip|TCE':[
