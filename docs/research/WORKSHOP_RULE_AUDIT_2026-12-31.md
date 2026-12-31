@@ -181,3 +181,12 @@ Run `node scripts/creator/auditGoods.mjs` and `node scripts/creator/testGoods.mj
 - Spellfire Storm's sapphire belongs on the circle path. Steal Immortality combines a reaction material with nine Hit Dice. Reconcile these against activation evidence before any deduction to prevent duplicate charges.
 - Create Spelljamming Helm consumes the rod. Consume Mind and Phoenix Flames involve remains or sacrifice. Extract Iron produces material.
 - Six action cards, an animation target budget, a climbing exemption and a ghost form change are unrelated to goods expenditure. Unknown patterns remain under review.
+
+## Vitality transfer review
+
+Run `node scripts/creator/auditVitality.mjs` and `node scripts/creator/testVitality.mjs`. Supplementing the 68 payment matches with explicit fields and temporary HP operations found 25 more cards across the catalogue. The union contains 93 cards on 80 source keys. This is a review of plan metadata, not a complete source-text audit. The 186 checks compare full item and potion forks with their source cards. Individual copied chains and live execution remain separate.
+
+- Distinguish 22 reservations, eight caster dice cards, two target dice cards and optional healing. Burst Forth and Sanguine Fusillade require seven dice before optional increases. Reusing spent dice for darts must not bill them again. Keep target choice separate from original caster modifiers.
+- Preserve 26 temporary HP cards. Circle of Scarlet offers one keep-or-replace pool of 30 for three failures. Theft of Vitae spends one die while slot scaling raises only the cap.
+- Legacy Sleep and Color Spray allocate a spell pool by current HP. Do not debit creature HP. Zero-HP triggers, ward replacement, form snapshots, maximum changes and actual sacrifice need separate handling. A blood material is not a Hit Die.
+- Keep staged effects under review. No automatic choice of payer, inventory debit, damage application or healing occurs.
