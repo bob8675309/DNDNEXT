@@ -1,3 +1,11 @@
+## 2026-12-31 — All catalogue keys mapped to offline draft plans
+
+Standing routine approval covered #469 at e171f3c2f45ade780e11ef7d5cab27d656724b22. Main 8d452ba828b32fc7919f74db8531f132293dc6e3 matched its tested tree. Six applicable checks passed, three skipped. Three main checks passed and Vercel was ready.
+
+[Workshop](research/SPELL_CREATOR_REFERENCE_SCREEN_2026-12-30.md) adds 46 plans and 44 paths. All 1,037 keys matched a fresh read-only catalogue inventory. Node tests, synthetic build and draft comparisons passed. The Windows screenshot shows a missing script before browser startup. Cloud Chromium still absent. See [workstation check](LOCAL_WINDOWS_DEVELOPMENT.md#offline-workshop-browser-check). Revert the isolated offline records and tests together. No UI code, live gameplay, SQL writes, CI or map changes.
+
+Next action — audit rule fidelity beginning with 62 sources carrying explicit review fields. Confirm browser behavior with the portable synthetic test. Coverage measures draft presence only.
+
 ## 2026-12-31 — Mind, perception and final XPHB base plans
 
 Standing routine approval covered #468 at 74f14c2bf1349d44cd9766fafa485da1cef76759. Main 7d57476857d0ecdf62e5411fa240140fb8e08045 matched the tested tree. Six applicable checks passed, three skipped. Three main checks passed and Vercel was ready.

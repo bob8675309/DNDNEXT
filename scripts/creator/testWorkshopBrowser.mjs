@@ -69,6 +69,17 @@ try{
       assert.match(await panel.innerText(),/10 HP restored · 5 excess/);
       assert.equal((await exported()).kind,'item');
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await page.locator('#filter').selectOption({label:'Base plans'});
+      await page.locator('#search').fill('weave-numen');
+      await page.locator('#list').getByRole('button',{name:'◆ weave-numen · GRIMHOLLOWPG24',exact:true}).click();
+      const reference=page.locator('#reference');
+      await reference.locator('select').selectOption({label:'Interrupt'});
+      await reference.getByRole('button',{name:'New item',exact:true}).click();
+      const interrupt=await exported();
+      assert.equal(interrupt.kind,'item');
+      assert.deepEqual(interrupt.blocks.map(b=>b.operation),['pool','interrupt']);
+      assert.equal(interrupt.blocks[0].params.threads,13);
+      assert.deepEqual(interrupt.dependencyWarnings,[]);
       assert.deepEqual(errors,[]);
       console.log('Chromium workshop previews and exports passed.');
     }finally{await browser.close()}
