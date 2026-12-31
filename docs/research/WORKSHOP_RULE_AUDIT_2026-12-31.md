@@ -66,3 +66,20 @@ Four legacy entries explicitly require a free and willing soul. The legacy Reviv
 For Raise Dead and Resurrection, use undead status at death for XPHB and current status for PHB. The preview treats the time limits as inclusive. Supply elapsed time in the stated unit after any applicable preservation. Calendar conversion, spell costs, caster authority, spirit identity, external prohibitions, and survival after revival remain outside the helper. A positive preview neither spends resources nor changes state. The helper is exercised from tests only.
 
 Draft tests and synthetic build passed. The private comparison changed only the ten planned keys. Embedded draft parity, dependency and JSON checks passed for 3,111 full exports, 10,728 chains and 1,335 path exports. Browser launch stopped before page load because Playwright lacked its Chromium executable. No new browser acceptance. The scanner now reports 47 records including 38 direct fields.
+
+## Timing and lifecycle — audit 4
+
+Read the twelve flagged catalogue entries and applicable slot scaling. The offline examples in previewLifecycle.mjs are exercised from testWorkshop.mjs. They do not execute combat, consume inventory, add browser controls or change hosted data.
+
+### Five resolved flags
+
+- Wall of Thorns in both editions separates the piercing save at appearance from recurring slashing. Retain the legacy first-entry and end triggers. Apply the modern once-per-turn cap across recurring events.
+- Flame Arrows closes the quiver to new draws at its limit. The preview interprets a projectile already drawn as retaining its charge through its own hit or miss, including the final draw. Exercise independent IDs, repeated outcomes and slot scaling.
+- Creeping Death increments the threshold before ending on the third nonconsecutive success. The example rounds half down. It checks death on actual HP loss only, so raising the threshold alone cannot cause a death.
+- Modern True Polymorph records destruction or death on the object-to-creature branch. The legacy text specifies zero HP or death. Keep destruction without a zero HP event flagged for the legacy branch.
+
+### Seven open records
+
+Preserve both opening-failure choices for Flesh to Stone (two editions) and Arboreal Curse. Test target-only and spell-wide expiry for Consumption, automatic damage alone or plus a save on a restrained 2014 Black Tentacles start, and pre-cast, maximum or DM-supplied ghost HP for Little Death. These examples require explicit input pending decisions. Legacy True Polymorph is the seventh.
+
+The queue has 42 records (33 direct). All three draft kinds passed focused tests. The private comparison changed exactly 12 keys, preserved all 8,779 annotations and passed embedded parity, dependency and serialization checks on 3,111 full drafts, 10,728 chains and 1,335 path exports. The synthetic fixture passed. The browser attempt stopped before page load due to the absent headless executable.

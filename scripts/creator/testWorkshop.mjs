@@ -1,3 +1,4 @@
+import { previewQuiver, previewThreshold, previewConsumption, previewTentacles, previewGhost } from './previewLifecycle.mjs';
 import { previewRevival } from './previewRevival.mjs';
 import { previewCopy, previewExtra, previewPool, previewReaction } from './previewFeedback.mjs';
 import { previewStages } from './previewStages.mjs';
@@ -647,9 +648,68 @@ assert.equal(outcomes[99],'tiefling');
 assert.deepEqual(legacyBody.forms.map(form=>outcomes.filter(value=>value===form).length),[4,9,8,4,9,8,4,6,4,4,8,8,20,4]);
 assert.deepEqual(plans['reincarnate|XPHB'][1][2].byD10,['aasimar','dragonborn','dwarf','elf','gnome','goliath','halfling','human','orc','tiefling']);
 assert.match(plans['air-bubble|AAG'][0][2].multipleHeads,/shared/);
+for(const kind of ['spell','item','potion']){
+  const params=row=>fork(row,kind).blocks.map(b=>b.params);
+  const consume=params(gh('consumption'))[2];
+  const a={target:'A',outcome:'pass'},b={target:'B',outcome:'fail'};
+  assert.deepEqual(previewConsumption(consume,['A','B'],7,[a,b],'target'),
+    {active:['B'],repeats:[{target:'B',amount:7}]});
+  assert.deepEqual(previewConsumption(consume,['A','B'],7,[a],'spell').active,[]);
+  assert.throws(()=>previewConsumption(consume,['A','B'],7,[a,b],'spell'));
+  const tentacles=params(source('evards-black-tentacles|PHB'))[4];
+  assert.deepEqual(previewTentacles(tentacles,false),{automatic:null,save:true});
+  assert.deepEqual(previewTentacles(tentacles,true,'automatic only'),{automatic:'3d6',save:false});
+  assert.deepEqual(previewTentacles(tentacles,true,'automatic plus save'),{automatic:'3d6',save:true});
+  const ghost=params(gh('little-death'))[1];
+  assert.equal(previewGhost(ghost,9,26,'before casting'),9);
+  assert.equal(previewGhost(ghost,9,26,'maximum'),26);
+  assert.equal(previewGhost(ghost,9,26,'DM',13),13);
+  assert.throws(()=>previewGhost(ghost,9,26,'DM',0));
+  for(const row of [gh('arboreal-curse'),source('flesh-to-stone|PHB'),source('flesh-to-stone|XPHB')]){
+    const repeat=params(row).find(block=>block.track);
+    assert.equal(repeat.repeatAt,'target turn end');
+    assert.equal(previewTrack(repeat.track,['fail','fail'],'count').result,repeat.track.onFailure);
+    assert.equal(previewTrack(repeat.track,['fail','fail'],'exclude').result,null);
+  }
+  const arrows=params(source('flame-arrows|XGE'));
+  const draws=Array.from({length:12},(_,i)=>({event:'draw',id:String(i)}));
+  const hit={event:'hit',id:'11'},miss={event:'miss',id:'0'};
+  const last=previewQuiver(arrows,3,[...draws,hit,miss]);
+  assert.equal(last.remaining,0);
+  assert.equal(last.active.length,10);
+  assert.deepEqual(last.bonuses,[{id:'11',extra:'1d6',type:'fire'}]);
+  assert.equal(previewQuiver(arrows,4,draws).remaining,2);
+  assert.throws(()=>previewQuiver(arrows,3,[...draws,{event:'draw',id:'12'}]));
+  assert.throws(()=>previewQuiver(arrows,3,[...draws,hit,hit]));
+  assert.throws(()=>previewQuiver(arrows,3,[draws[0],miss,draws[0]]));
+  assert.throws(()=>previewQuiver(arrows,2,[]));
+  const threshold=params(gh('creeping-death'))[2];
+  const ok={kind:'pass',total:5},bad={kind:'fail',total:7};
+  const loss={kind:'loss',before:25,after:20};
+  const rolls=[ok,bad,ok,ok];
+  assert.deepEqual(previewThreshold(threshold,9,rolls),{threshold:22,successes:3,ended:true,dead:false});
+  assert.equal(previewThreshold(threshold,9,[ok,bad,ok,loss]).dead,true);
+  assert.equal(previewThreshold(threshold,9,[ok,bad,loss]).dead,false);
+  assert.throws(()=>previewThreshold(threshold,9,[...rolls,loss]));
+  assert.throws(()=>previewThreshold(threshold,9,[{kind:'pass',total:13}]));
+  for(const edition of ['PHB','XPHB']){
+    const modern=edition==='XPHB';
+    const wall=params(source('wall-of-thorns|'+edition));
+    const timeline=['appear','enter','enter','end','next','end'];
+    const events=i=>previewTiming(wall[i].timing,timeline).filter(x=>x.eligible).map(x=>x.event);
+    assert.deepEqual(events(1),['appear']);
+    assert.deepEqual(events(4),modern?['enter','end']:['enter','end','end']);
+    assert.equal(wall[3].type,'piercing');
+    assert.equal(wall[6].type,'slashing');
+    const shape=source('true-polymorph|'+edition);
+    const branch=fork(shape,kind,chainIndexes(shape,12)).blocks;
+    assert.deepEqual(branch.map(b=>b.index),[0,2,9,12]);
+    assert.deepEqual(branch.at(-1).params.endEvents,modern?['death','destruction']:['zero HP','death']);
+  }
+}
 const queue=auditWorkshop();
-assert.equal(queue.length,47);
-assert.equal(queue.filter(r=>r.explicit).length,38);
+assert.equal(queue.length,42);
+assert.equal(queue.filter(r=>r.explicit).length,33);
 assert.ok(queue.every(r=>r.group!=='Unclassified'));
 assert.ok(queue.find(r=>r.key==='wish|XPHB').findings.some(f=>f.field==='review.0'));
 assert.ok(queue.find(r=>r.key==='curse-of-insatiable-greed|GRIMHOLLOWPG24').findings.some(f=>f.field==='failure.review'));

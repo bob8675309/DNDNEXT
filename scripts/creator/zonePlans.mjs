@@ -58,7 +58,7 @@ for (const book of ['PHB','XPHB']) {
   add('wall-of-thorns',
     area({shape:'wall or ring',solidSurface:true,lengthFt:60,heightFt:10,ringHeightFt:20,diameterFt:20,thicknessFt:5,blocksSight:true,movementCost:4}),
     trigger(timing('appear')),save(1,'DEX'),damage(2,'piercing','7d8','1d8'),
-    trigger(timing('enter end',modern?'once':'first-entry'),{review:'initial vs recurring save scope'}),
+    trigger(timing('enter end',modern?'once':'first-entry'),{scope:'recurring only',independentOf:'appearance'}),
     save(4,'DEX'),damage(5,'slashing','7d8','1d8'));
   add('hunger-of-hadar',
     area({...sphere,difficult:true,illumination:'none',audibleFt:30,blind:'fully inside'}),

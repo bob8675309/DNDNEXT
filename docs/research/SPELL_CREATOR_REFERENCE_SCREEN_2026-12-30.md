@@ -1,5 +1,9 @@
 # Full spell catalog workshop — 2026-12-30
 
+## Timing after #473
+
+[Audit 4](WORKSHOP_RULE_AUDIT_2026-12-31.md#timing-and-lifecycle--audit-4) checked 12 records. Seven timing keys still have open questions. Confirm decisions before encoding defaults. Next inspect curse stages.
+
 ## Revival after #472
 
 [Audit 3](WORKSHOP_RULE_AUDIT_2026-12-31.md#revival-eligibility--audit-3) checked ten records against the catalogue and the modern general rule. Legacy Revivify remains one of 47 flagged keys. Next check the 12 timing and lifecycle records.
