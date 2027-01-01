@@ -1,0 +1,80 @@
+name: Creator draft store signed research
+on:
+  pull_request:
+    paths:
+      - 'scripts/integration/creator/**'
+      - 'utils/spellRecipes/creatorDraft*.mjs'
+      - 'utils/spellRecipes/previewCreatorEffect.mjs'
+      - 'scripts/creator/*.mjs'
+      - 'package*.json'
+      - '.github/workflows/validate-creator-draft-store.yml'
+permissions:
+  contents: read
+jobs:
+  signed-creator-store:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: 'true'
+      PGHOST: 127.0.0.1
+      PGPORT: '54322'
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+      DNDNEXT_CREATOR_STORE_LOCAL_CONFIRM: DISPOSABLE_CREATOR_DRAFT_STORE_ONLY
+      DNDNEXT_CREATOR_STORE_LOCAL_URL: http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Validate exact head and pure saved-draft transport
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          node scripts/integration/creator/test_draft_store_contract.mjs
+          npm ci --ignore-scripts --no-audit --no-fund
+      - name: Create fresh isolated Supabase configuration
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/creator-store"
+          test ! -e "$work"
+          mkdir -p "$work/supabase"
+          cat > "$work/supabase/config.toml" <<'TOML'
+          project_id = "creator-store-research"
+          [db]
+          port = 54322
+          major_version = 17
+          [auth]
+          enable_anonymous_sign_ins = true
+          [auth.email]
+          enable_confirmations = false
+          TOML
+      - name: Start disposable GoTrue, PG17 and PostgREST
+        run: |
+          cd "$RUNNER_TEMP/creator-store"
+          npx --yes supabase@2.120.0 start -x realtime,storage-api,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Execute signed ownership, revision and rollback witnesses
+        run: |
+          set -euo pipefail
+          (cd "$RUNNER_TEMP/creator-store" && npx --yes supabase@2.120.0 status -o env) > "$RUNNER_TEMP/creator-store/auth.env"
+          source "$RUNNER_TEMP/creator-store/auth.env"
+          export DNDNEXT_CREATOR_STORE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/creator/test_signed_draft_store.mjs | tee "$RUNNER_TEMP/creator-store/signed.out"
+          for case_id in {01..19}; do
+            test "$(grep -c "^PASS CDSTORE-$case_id:" "$RUNNER_TEMP/creator-store/signed.out")" -eq 1
+          done
+          grep -q '^PASS signed creator draft storage research' "$RUNNER_TEMP/creator-store/signed.out"
+      - name: Stop disposable stack
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f "$RUNNER_TEMP/creator-store/supabase/config.toml"; then
+            cd "$RUNNER_TEMP/creator-store"
+            npx --yes supabase@2.120.0 stop --no-backup
+          fi
