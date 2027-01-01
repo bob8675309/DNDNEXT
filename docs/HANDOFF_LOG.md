@@ -1491,3 +1491,11 @@ Next action — hold for Windows Audit 12 Chromium evidence. Recheck head and CI
 [Audit 13](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#shared-costs-and-linked-limits) combines multiple costs, shared payments, pools, linked limits and base totals. Node shared costs, terms, assignment, resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline only, no billing, runtime, database or CI changes. Revert the isolated PR for rollback.
 
 Next action — hold for Windows Audit 13 Chromium evidence. Recheck head and CI before merging. Then add selectable activation scenarios, scaling inputs and simulated use and reset events without touching live balances.
+
+## 2026-12-31 — Offline activation simulator
+
+#488 head 3b0fbd1bed2b26a4624b1fa40824c0efc678d68d merged at cd19f8222708de7618ba5aea0bd75c80c48647ac under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 13 Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.
+
+[Audit 14](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#offline-activation-simulator) adds selectable activations, scaled spending, limits, recharge, reset and undo. Node simulator, shared costs, terms, assignment, resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline only, no billing, live gameplay, database or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for Windows Audit 14 Chromium evidence. Recheck head and CI before merging. Then investigate timing-specific activation phases and optional synthetic starting balances for non-pool costs.

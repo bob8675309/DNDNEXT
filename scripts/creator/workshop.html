@@ -18,7 +18,7 @@ textarea{font:13px/1.45 monospace}summary{cursor:pointer}label{display:block;fon
 #materialSummary{border-top:1px solid #dae6e1;padding-top:8px;overflow-wrap:anywhere}
 .assignment{min-width:0;margin:8px 0;padding:10px;border:1px solid #b8cdc5;border-radius:7px;background:#f1f6f4}
 .assignment label{margin-bottom:6px}
-</style>
+#simulation input[type=checkbox]{width:auto}#simulation details{padding:12px;background:white;overflow-wrap:anywhere}#simulation summary{font-weight:bold}</style>
 <header><small>DNDNEXT &nbsp; / &nbsp; PRIVATE CATALOG &nbsp; / &nbsp; 30 DEC 2026</small><h1>Effect workshop</h1>
 Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
 <main><section><h2>Spell library</h2><input id="search" placeholder="Spell, operation or topic" aria-label="Search">
@@ -34,7 +34,7 @@ Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, R
 <p id="materialSummary" role="status"></p>
 </fieldset>
 <div id="costReview" role="status" style="overflow-wrap:anywhere"></div>
-<div id="draft"></div>
+<div id="simulation"></div><div id="draft"></div>
 <button id="blank">Add custom effect</button> <button class="primary" id="out">Export draft JSON</button>
 <p class="note">Check trigger dependencies, resource costs, scaling, targets, save DC, duration, concentration and stacking. Added cards keep their original parameters until you edit them.</p>
 </section></main>
@@ -316,7 +316,75 @@ function costReview(){
  const {warnings,findings}=inspectDiceChains(draft.blocks,sources);
  return {sharedCosts:sharedCosts(draft),termReview:termReview(draft),assignmentReview:assignmentReview(draft),resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
 }
+function simulator(){
+ const root=el('simulation');
+ root.replaceChildren();
+ const cards=draft.blocks.map((b,i)=>({b,i})).filter(({b})=>b.terms||b.extraCosts||b.links);
+ if(!cards.length)return;
+ const box=add(root,'details','');
+ add(box,'summary','Simulate costs and limits');
+ add(box,'p','Choose cards to run together. Each run settles all configured timings. Only named charge pools have balances. Other spending is recorded without checking inventory. Editing the draft clears the simulation.');
+ const choices=cards.map(({b,i})=>{
+   const label=add(box,'label','');
+   const n=add(label,'input','');n.type='checkbox';n.checked=true;
+   label.append(' Card '+(i+1)+' · '+b.operation);
+   return {i,n};
+ });
+ function number(title,value){
+   const n=add(add(box,'label',title),'input','');
+   n.inputMode='numeric';n.value=value;return n;
+ }
+ const read=n=>/^(0|[1-9][0-9]*)$/.test(n.value)?Number(n.value):NaN;
+ const scales=termFields().scale[1].map(k=>[k,number(k+' steps','0')]);
+ const label=add(box,'label','');
+ const consent=add(label,'input','');consent.type='checkbox';
+ label.append(' Assume required consent for this run');
+ let state=simulateCosts(draft,null,{type:'reset'}).state;
+ const history=[];
+ const event=()=>({type:'activate',cards:choices.filter(x=>x.n.checked).map(x=>x.i),
+   steps:Object.fromEntries(scales.map(([k,n])=>[k,read(n)])),consent:consent.checked});
+ button(box,'Preview run',()=>apply(event(),true));
+ button(box,'Activate selection',()=>apply(event(),false)).className='primary';
+ const status=add(box,'p','');status.setAttribute('role','status');
+ const ledger=add(box,'div','');
+ const pools=add(add(box,'label','Used pool'),'select','');
+ const amount=number('Recharge amount','1');
+ button(box,'Recharge pool',()=>apply({type:'recharge',pool:pools.value,amount:read(amount)}));
+ const period=add(add(box,'label','Reset matching counters only'),'select','');
+ for(const v of termFields().period[1].filter(v=>v!=='Never'))add(period,'option',v);
+ button(box,'Apply interval',()=>apply({type:'interval',period:period.value}));
+ button(box,'Undo event',()=>{
+   if(history.length){state=history.pop();paint('Last event undone.')}
+ });
+ button(box,'Restart simulation',()=>{history.length=0;state=simulateCosts(draft,null,{type:'reset'}).state;paint('Simulation restarted.')});
+ function format(t){return t.payer+' · '+t.timing+' · '+t.amount+' '+t.unit+(t.pool?' from '+t.pool:'')}
+ function apply(e,preview=false){
+   const result=simulateCosts(draft,state,e);
+   if(!result.ok){paint(result.message,true);return}
+   if(preview){
+     paint('Preview only · '+(result.totals.map(format).join(' / ')||'Usage only'));
+     return;
+   }
+   history.push(state);state=result.state;
+   if(e.type==='activate')consent.checked=false;
+   paint(result.message);
+ }
+ function paint(message,error=false){
+   status.textContent=message;status.className=error?'note':'';
+   const selected=pools.value;
+   pools.replaceChildren();ledger.replaceChildren();
+   for(const p of state.pools){
+     add(pools,'option',p.name);
+     add(ledger,'p',p.name+' · '+p.remaining+' / '+p.capacity+' charges remaining');
+   }
+   if(state.pools.some(p=>p.name===selected))pools.value=selected;
+   for(const l of state.limits)add(ledger,'p',l.key+' · '+l.used+' / '+l.maximum+' used · '+l.period);
+   for(const t of state.spent)add(ledger,'p','Spent · '+format(t));
+ }
+ paint('Ready. Simulation history stays out of exports.');
+}
 function showCosts(){
+ simulator();
  const p=el('costReview');
  p.replaceChildren();
  const {dependencyWarnings:warnings,diceReview,resourceReview}=costReview();
