@@ -1559,3 +1559,19 @@ Next action — run the exact-head Windows isolated creator probe, inspect CI an
 
 Next action — verify exact refreshed #494 source parity, CI and Codex, then merge the default-OFF preview only if eligible under owner agreement. After main verification, build interactive shared effect-card editing with no persistence or execution.
 
+
+
+## Handoff — 2027-01-01 — Shared creator draft authoring candidate after #494
+
+#494 merged at `6ad8170e8662e690d12df2dd59c4fe4af4f5d242` after conditional owner approval, 11 successful applicable checks, three expected skips, no Codex findings, validated tree equality, all three main checks successful and Vercel READY at the exact merge SHA. The signed/mounted job completed [here](https://github.com/bob8675309/DNDNEXT/actions/runs/53159034800) for #495 baseline repair; #494 merge evidence and its own check links are in the [PR receipt](https://github.com/bob8675309/DNDNEXT/pull/494#issuecomment-8286034512). Owner's Windows Chromium PASS was at acb6d305; original application sources remained unchanged during the baseline refresh.
+
+Next candidate: `creator/shared-draft-editing-20270101`, based on the exact #494 merge. Extends the opt-in, local, non-executing spell/item/potion draft preview to authoring: blank drafts, typed common fields, all existing operation labels, advanced JSON, append/reorder/remove with source prerequisite guards, one-step undo, canonical draft export/reimport. 3,111 full draft round trips, 21,777 edit transitions, 1,656 operation/kind and 39 template/kind combinations passed in scratch Node 24.24.0; existing contract and preview tests passed. Actual mounted Chromium validation and exact-head CI/review pending. A separate additive exact-head browser workflow is proposed; major change and CI approval required before merge. No hosted SQL, publication, gameplay, maps, dependency/lockfile, feature-flag default or existing build/save behavior changed. See [authoring dossier](research/CREATOR_DRAFT_EDITING_2027-01-01.md).
+
+Next gate: validate actual editors in exact-head browser, review diff and CI/Codex evidence, ask owner for merge. Then design explicit persistence and publication contract independently (identity, ACL, validation, provenance, rollback, idempotency, feature flags and live acceptance); do not treat a downloadable draft as executable or published.
+
+
+## 2027-01-01 — #496 exact-source authoring browser receipt
+
+Source candidate `7a9ef7a0c3e1b7d23ff3c2539b3cf1cd4de38efd`, base `6ad8170e8662e690d12df2dd59c4fe4af4f5d242`: [PR #496](https://github.com/bob8675309/DNDNEXT/pull/496). Exact-source [Chromium CI](https://github.com/bob8675309/DNDNEXT/actions/runs/53170237760/job/164650464763) PASS on Node 22.24.0: 3,111 round trips, 21,777 transitions, 1,656 operation/kind and 39 template/kind combinations, existing draft/preview checks, actual mounted admin/item probes, typed edits, dependency refusals, malformed input retention, undo, export/import, kind and non-admin isolation, original build payload equality, zero external requests. Temporary detached worktree cleanup passed. [Continuity job](https://github.com/bob8675309/DNDNEXT/actions/runs/53170237416/job/164650463823) failed because the previous heading was not date-first and the explicit next task label was absent. This append corrects the receipt, not the gate. No material files change in this closeout.
+
+**Next task:** verify refreshed head and check/review statuses; hold for owner approval of the runtime and additive workflow before merge. No deployment or hosted SQL authority. After merge and post-main verification, research authenticated draft persistence/publication separately; do not execute authoring data.
