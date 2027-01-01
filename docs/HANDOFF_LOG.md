@@ -1443,3 +1443,11 @@ Next action — inspect the 68 vitality matches, separating voluntary Hit Dice, 
 [Vitality review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#vitality-transfer-review) covers 93 cards and 186 item and potion transfers. Node vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline report and tests only. No UI, CI, database or runtime change. Revert the isolated PR to roll back.
 
 Next action — trace dependencies between reserved dice and later effects on copied paths, including individual cards. Flag missing inputs before considering automatic resource mapping.
+
+## 2026-12-31 — Reserved dice and partial copies
+
+#482 head dd51a140c9a622a423555fd785cf4b23aec6af11 merged at 3ddc4e22696b1b4519804e600b262809e203caba under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported deployment complete and Codex review completed without findings.
+
+[Dice chain review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#dice-chain-review) tested 180 chain copies and 44 full drafts. Node dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Isolated offline inspection and tests only. No UI, workflow, database or runtime changes. Revert the isolated PR for rollback.
+
+Next action — design workshop guidance for partial copies and repeated reservations, preserving intentional independent casts. Keep browser validation for interaction changes.
