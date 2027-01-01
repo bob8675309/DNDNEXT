@@ -1,3 +1,11 @@
+## 2026-12-31 — Shared costs and linked limits
+
+#487 head 0ec57b6e0f3426c3aa61f07690a6e1407fc2afb8 merged at 2b3474843984fb4fb724dce7b1a586b1ef4a2bf6 under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 12 Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.
+
+[Audit 13](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#shared-costs-and-linked-limits) combines multiple costs, shared payments, pools, linked limits and base totals. Node shared costs, terms, assignment, resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline only, no billing, runtime, database or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for Windows Audit 13 Chromium evidence. Recheck head and CI before merging. Then add selectable activation scenarios, scaling inputs and simulated use and reset events without touching live balances.
+
 ## 2026-12-31 — Workshop resource terms
 
 #486 head 1498b88c5be627bffc70266a16c917ac994c2598 merged at d4262de42603f8c38beb20763003d94f5f376f72 under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 11 Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.

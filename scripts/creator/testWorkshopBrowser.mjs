@@ -164,7 +164,7 @@ try{
         const originalDraft=await exported();
         const card=page.locator('#draft article').nth(1);
         await card.getByRole('button',{name:'Set payer, recipient and timing'}).click();
-        const controls=card.locator('.assignment');
+        const controls=card.locator('fieldset.assignment').first();
         await controls.getByLabel('Payer').selectOption({label:actor});
         assert.ok((await exported()).assignmentReview[0].issues.length);
         await controls.getByLabel('Effect recipient').selectOption({label:'Selected target'});
@@ -180,8 +180,21 @@ try{
         await field('Maximum uses').fill('2');
         await field('Reset interval').selectOption({label:'Long rest'});
         assert.match(await review.innerText(),/2 → 5 → 6 Charges/);
+        await field('Payment name').fill('Spark');
+        await field('Charge pool').fill('Wand');
+        await field('Pool capacity').fill('5');
+        await field('Shared use limit name').fill('Daily');
+        await controls.getByRole('button',{name:'Add cost',exact:true}).click();
+        assert.ok((await exported()).sharedCosts.issues.length);
+        await field('Extra amount').fill('4');
+        await field('Extra unit').selectOption({label:'GP'});
+        assert.match(await review.innerText(),/3 of 5 charges left/);
         await card.getByRole('button',{name:'Move up',exact:true}).click();
         const moved=await exported();
+        assert.deepEqual(moved.sharedCosts.totals.map(t=>t.amount),[2,4]);
+        assert.deepEqual(moved.sharedCosts.limits[0].cards,[1]);
+        await first.getByRole('button',{name:'Remove cost',exact:true}).click();
+        assert.equal((await exported()).sharedCosts.totals.length,1);
         assert.deepEqual(moved.termReview[0].examples,[2,5,6]);
         assert.equal(moved.termReview[0].position,0);
         assert.equal(moved.blocks[0].terms.consent,'Both');
@@ -192,6 +205,7 @@ try{
         await first.getByRole('button',{name:'Restore source rules'}).click();
         assert.deepEqual((await exported()).assignmentReview,[]);
         assert.deepEqual((await exported()).termReview,[]);
+        assert.deepEqual((await exported()).sharedCosts.totals,[]);
         assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       }
       assert.deepEqual(errors,[]);

@@ -314,13 +314,23 @@ const guidance={
 };
 function costReview(){
  const {warnings,findings}=inspectDiceChains(draft.blocks,sources);
- return {termReview:termReview(draft),assignmentReview:assignmentReview(draft),resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
+ return {sharedCosts:sharedCosts(draft),termReview:termReview(draft),assignmentReview:assignmentReview(draft),resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
 }
 function showCosts(){
  const p=el('costReview');
  p.replaceChildren();
  const {dependencyWarnings:warnings,diceReview,resourceReview}=costReview();
  for(const f of termReview(draft))add(p,'p','Card '+(f.position+1)+' · '+(f.issues.join(' ')||f.summary),f.issues.length?'note':'');
+ const preview=sharedCosts(draft);
+ if(preview.issues.length||preview.totals.length||preview.limits.length){
+   add(p,'h3','Combined base costs');
+   add(p,'small','One use of each configured card together, including alternatives. Excludes scaling and unconfigured source costs. Pools start full. No resources are spent.');
+   for(const issue of preview.issues)add(p,'p',issue,'note');
+   for(const x of preview.totals)add(p,'p',x.payer+' · '+x.timing+' · '+x.amount+' '+x.unit+(x.pool?' from '+x.pool:''));
+   for(const x of preview.pools)add(p,'p',x.name+' · '+x.remaining+' of '+x.capacity+' charges left');
+   for(const x of preview.limits)add(p,'p',x.name+' · '+x.maximum+' uses · '+x.period+' · cards '+x.cards.join(', '));
+   for(const x of preview.payments)if(x.cards.length>1)add(p,'p',x.name+' counted once for cards '+x.cards.join(', '));
+ }
  const assigned=assignmentReview(draft);
  if(assigned.length){
    add(p,'strong','Effect assignments · draft only');
@@ -346,7 +356,7 @@ function assignmentPanel(parent,block){
    toggle.setAttribute('aria-expanded',String(!box.hidden));
  });
  const box=add(parent,'fieldset','','assignment');
- box.hidden=!block.assignment&&!block.terms;
+ box.hidden=!block.assignment&&!block.terms&&!block.links&&!block.extraCosts;
  toggle.setAttribute('aria-expanded',String(!box.hidden));
  add(box,'legend','Effect assignment');
  add(box,'small','Optional draft override. Original rules remain visible. Incomplete choices export with warnings.');
@@ -393,7 +403,53 @@ function assignmentPanel(parent,block){
  }
  const current=termReview({blocks:[block]})[0];
  if(current)feedback.textContent=current.issues.join(' ')||current.summary;
+ const group=add(box,'div','');
+ function drawCosts(){
+   group.replaceChildren();
+   add(group,'strong','Shared resources');
+   add(group,'p','Use the same payment name to count identical costs once. Leave it blank for independent costs. Names ignore case and outer spaces. Extra costs use this card’s payer, timing and consent.');
+   function input(parent,title,value,write,options){
+     const label=add(parent,'label',title);
+     const n=add(label,options?'select':'input','');
+     n.setAttribute('aria-label',title);
+     if(options){
+       add(n,'option','Choose…').value='';
+       for(const v of options)add(n,'option',v);
+     }
+     n.value=value||'';
+     n.oninput=()=>{write(n.value);dirty=true;showCosts()};
+   }
+   function links(parent,row){
+     for(const [key,title] of [['payment','Payment name'],['pool','Charge pool'],['capacity','Pool capacity'],['limitGroup','Shared use limit name']]){
+       if(row&&key==='limitGroup')continue;
+       input(parent,title,(row||block.links)?.[key],v=>{
+         const target=row||(block.links??={});
+         if(v)target[key]=v;else delete target[key];
+         if(!row&&!Object.keys(target).length)delete block.links;
+       });
+     }
+   }
+   links(group);
+   (block.extraCosts||[]).forEach((row,index)=>{
+     const part=add(group,'fieldset','','assignment extra-cost');
+     add(part,'legend','Additional cost '+(index+1));
+     input(part,'Extra amount',row.amount,v=>row.amount=v);
+     input(part,'Extra unit',row.unit,v=>row.unit=v,termFields().unit[1]);
+     links(part,row);
+     button(part,'Remove cost',()=>{
+       block.extraCosts.splice(index,1);
+       if(!block.extraCosts.length)delete block.extraCosts;
+       dirty=true;drawCosts();showCosts();
+     });
+   });
+   button(group,'Add cost',()=>{
+     (block.extraCosts??=[]).push({amount:'',unit:''});
+     dirty=true;drawCosts();showCosts();
+   });
+ }
+ drawCosts();
  button(box,'Restore source rules',()=>{
+   delete block.links;delete block.extraCosts;drawCosts();
    for(const n of Object.values(terms))n.value='';
    for(const n of Object.values(fields))n.value='';
    refresh();
