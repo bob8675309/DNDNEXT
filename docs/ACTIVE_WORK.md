@@ -1,3 +1,11 @@
+## 2026-12-31 — Reserved dice and partial copies
+
+#482 head dd51a140c9a622a423555fd785cf4b23aec6af11 merged at 3ddc4e22696b1b4519804e600b262809e203caba under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported deployment complete and Codex review completed without findings.
+
+[Dice chain review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#dice-chain-review) tested 180 chain copies and 44 full drafts. Node dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Isolated offline inspection and tests only. No UI, workflow, database or runtime changes. Revert the isolated PR for rollback.
+
+Next action — design workshop guidance for partial copies and repeated reservations, preserving intentional independent casts. Keep browser validation for interaction changes.
+
 ## 2026-12-31 — Vitality transfer review
 
 #481 head 7d73e78f209e7f4af5de0215ab0e905a0e5431fa merged at d160d22e600a64eaa263c21bd4c8f8d5865b9041 under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported deployment complete and Codex review completed without findings.

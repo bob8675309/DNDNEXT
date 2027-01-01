@@ -190,3 +190,9 @@ Run `node scripts/creator/auditVitality.mjs` and `node scripts/creator/testVital
 - Preserve 26 temporary HP cards. Circle of Scarlet offers one keep-or-replace pool of 30 for three failures. Theft of Vitae spends one die while slot scaling raises only the cap.
 - Legacy Sleep and Color Spray allocate a spell pool by current HP. Do not debit creature HP. Zero-HP triggers, ward replacement, form snapshots, maximum changes and actual sacrifice need separate handling. A blood material is not a Hit Die.
 - Keep staged effects under review. No automatic choice of payer, inventory debit, damage application or healing occurs.
+
+## Dice chain review
+
+Run `node scripts/creator/auditDiceChains.mjs` and `node scripts/creator/testDiceChains.mjs`. Scope is the 22 plans opening with reserve dice. Of 90 selectable chains, 64 include that card exactly once, including the reservation cards themselves. The remaining 26 across 11 keys omit the casting cost. This is a review queue. Circle of Scarlet's temporary HP chain depends on the area and saves but its amount does not read the reserved dice. Automatically charging for that standalone copy would impose a rule on the new item.
+
+inspectDiceChains accepts draft blocks and preserves the existing dependency warnings alongside separate findings. Tests remove prerequisites, move a reservation after its consumer, substitute another source, edit parameters and repeat reservations. Duplicate source identities cannot establish which independent cast was intended. The utility flags ambiguity without deduplicating, spending or rewriting. It does not validate arbitrary custom card semantics or other payment shapes. Workshop UI and exports are unchanged.
