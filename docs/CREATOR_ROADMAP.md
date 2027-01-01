@@ -154,3 +154,13 @@ Follow [the lifecycle research dossier](research/CREATOR_DRAFT_LIFECYCLE_2027-01
 
 **Next task:** validate the lifecycle branch under disposable PG17/Auth/PostgREST, resolve review findings, and obtain owner approval for the major research/CI merge. Then design deployable persistence migration and flag-gated private draft UI against current contracts; campaign/global publication authority and automatic validated crafting remain separate gates. No production migration, gameplay, deployment, or paid work authorized.
 
+
+
+## 2027-01-01 — Owner-approved #499 merge and private creator SQL candidate; visual review gate
+
+Owner approved #499 and instructed: pause before building the interface, present several mockups and iteratively refine the selected design before implementing it. Merged #499 at `b2d8f53b635a03249158c2ecaec3af76c44fe13b`, exact tree `76bb6e9fd0859acd4b45fe67e31781a82c51e147` equals validated PR head `b02141eef121c902be94a3cd3bb184968a6ba8b5`; [8 checks + 3 expected skips and 33 signed witnesses](https://github.com/bob8675309/DNDNEXT/actions/runs/53176267978/job/164669493322), Codex no findings. Main three checks green and exact Vercel READY; no hosted SQL.
+
+[Additive candidate dossier](research/PRIVATE_CREATOR_DRAFT_SQL_CANDIDATE_2027-01-01.md): standalone default-OFF SQL candidate under sql/candidates, new private namespace, six narrow signed-user RPCs, deployment collision and Auth checks, no game-data or UI changes, content-free quota-bounded tombstones and reference-only protected publication hold. Metadata verified live PG17/Auth contracts; no creator-draft tables visible; no inferred campaign ACL. Preserve original 33 signed witnesses and add ten CDCAND cases with 3,111 canonical SQL validations. Major candidate merge requires explicit approval; production migration and enablement separate. Account erasure, receipt retention, quota tuning and real publication permission remain unsettled release gates.
+
+**Next task:** verify exact-head CI and code review on the database candidate; request owner merge approval. Pause at the visual design gate, compare several original mockups using the same spell/item/potion creator requirements, and refine the chosen design with owner feedback before implementing or changing any UI. No hosted SQL, feature activation or publication/crafting execution authorized.
+

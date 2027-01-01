@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'scripts/integration/creator/**'
+      - 'sql/candidates/20270101_private_creator_drafts_v1.sql'
       - 'utils/spellRecipes/creatorDraft*.mjs'
       - 'utils/spellRecipes/previewCreatorEffect.mjs'
       - 'scripts/creator/*.mjs'
@@ -14,7 +15,7 @@ jobs:
   signed-creator-store:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       PGHOST: 127.0.0.1
@@ -81,6 +82,16 @@ jobs:
             test "$(grep -c "^PASS CDLIFE-$case_id:" "$RUNNER_TEMP/creator-store/lifecycle.out")" -eq 1
           done
           grep -q '^PASS signed creator draft lifecycle research' "$RUNNER_TEMP/creator-store/lifecycle.out"
+      - name: Rehearse additive default-OFF private creator SQL candidate
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/creator-store/auth.env"
+          export DNDNEXT_CREATOR_STORE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/creator/test_signed_draft_candidate.mjs | tee "$RUNNER_TEMP/creator-store/candidate.out"
+          for case_id in {01..10}; do
+            test "$(grep -c "^PASS CDCAND-$case_id:" "$RUNNER_TEMP/creator-store/candidate.out")" -eq 1
+          done
+          grep -q '^PASS private creator SQL candidate rehearsal' "$RUNNER_TEMP/creator-store/candidate.out"
       - name: Stop disposable stack
         if: always()
         run: |
