@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/creator-draft-lifecycle-20270101` |
-| Exact source commit represented by this archive snapshot | `12b4fe4dc889b3b055177e6c440b1864a2da58dc` |
+| Exact source commit represented by this archive snapshot | `b02141eef121c902be94a3cd3bb184968a6ba8b5` |
 | Compared with | `2efb12f05e9483921aa3225eb46b3b138adaf6d5` (main comparison base) |
-| Last source commit title | Research private draft archive, guarded purge and quarantined structural recovery with signed PG17 witnesses |
+| Last source commit title | Record exact signed lifecycle evidence and explicit next action for final-head validation |
 | Files changed relative to main | 9 (5 non-docs; 4 docs) |
-| Last source commit | 9 files (5 non-docs; 4 authored docs) |
+| Last source commit | 3 files (0 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -17,15 +17,9 @@ The latest source commit includes authored documentation. Verify correctness and
 
 ## Latest source commit paths
 
-- `.github/workflows/validate-creator-draft-store.yml`
 - `docs/ACTIVE_WORK.md`
-- `docs/CREATOR_ROADMAP.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/CREATOR_DRAFT_LIFECYCLE_2027-01-01.md`
-- `scripts/integration/creator/creator_draft_lifecycle_pg17.sql`
-- `scripts/integration/creator/draftLifecycleClient.mjs`
-- `scripts/integration/creator/test_draft_lifecycle_contract.mjs`
-- `scripts/integration/creator/test_signed_draft_lifecycle.mjs`
 
 ## Research-branch change inventory versus main
 

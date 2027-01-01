@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2027-01-01T17:50:34Z | research/creator-draft-lifecycle-20270101 (12b4fe4dc889b3b055177e6c440b1864a2da58dc) | 2efb12f05e9483921aa3225eb46b3b138adaf6d5 |
+| 2027-01-01T17:53:07Z | research/creator-draft-lifecycle-20270101 (b02141eef121c902be94a3cd3bb184968a6ba8b5) | 2efb12f05e9483921aa3225eb46b3b138adaf6d5 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
