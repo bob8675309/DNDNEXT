@@ -158,6 +158,26 @@ try{
       assert.equal(repeated[0].edited,true);
       assert.equal(repeated[1].repeated,true);
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      for(const [kind,actor] of [['spell','Caster'],['item','Item user'],['potion','Drinker']]){
+        page.once('dialog',dialog=>dialog.accept());
+        await newDraft(kind);
+        const originalDraft=await exported();
+        const card=page.locator('#draft article').nth(1);
+        await card.getByRole('button',{name:'Set payer, recipient and timing'}).click();
+        const controls=card.locator('.assignment');
+        await controls.getByLabel('Payer').selectOption({label:actor});
+        assert.ok((await exported()).assignmentReview[0].issues.length);
+        await controls.getByLabel('Effect recipient').selectOption({label:'Selected target'});
+        await controls.getByLabel('Payment timing').selectOption({label:'On trigger'});
+        await card.getByRole('button',{name:'Move up',exact:true}).click();
+        const moved=await exported();
+        assert.deepEqual(moved.assignmentReview,[{position:0,issues:[]}]);
+        assert.deepEqual(moved.blocks[0].assignment,{payer:actor,recipient:'Selected target',timing:'On trigger'});
+        assert.deepEqual(moved.blocks[0].params,originalDraft.blocks[1].params);
+        await first.getByRole('button',{name:'Restore source rules'}).click();
+        assert.deepEqual((await exported()).assignmentReview,[]);
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      }
       assert.deepEqual(errors,[]);
       console.log('Chromium workshop previews and exports passed.');
     }finally{await browser.close()}

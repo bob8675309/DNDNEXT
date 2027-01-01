@@ -16,6 +16,8 @@ textarea{font:13px/1.45 monospace}summary{cursor:pointer}label{display:block;fon
 #materials label{display:flex;align-items:center;gap:9px;padding:5px 0;cursor:pointer}
 #materials input{width:18px;height:18px;accent-color:#146057}
 #materialSummary{border-top:1px solid #dae6e1;padding-top:8px;overflow-wrap:anywhere}
+.assignment{min-width:0;margin:8px 0;padding:10px;border:1px solid #b8cdc5;border-radius:7px;background:#f1f6f4}
+.assignment label{margin-bottom:6px}
 </style>
 <header><small>DNDNEXT &nbsp; / &nbsp; PRIVATE CATALOG &nbsp; / &nbsp; 30 DEC 2026</small><h1>Effect workshop</h1>
 Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, Recovery preview or Timing preview, start a draft and open a test panel. Review the original rules before using any effect. Export before closing.</header>
@@ -312,12 +314,21 @@ const guidance={
 };
 function costReview(){
  const {warnings,findings}=inspectDiceChains(draft.blocks,sources);
- return {resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
+ return {assignmentReview:assignmentReview(draft),resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
 }
 function showCosts(){
  const p=el('costReview');
  p.replaceChildren();
  const {dependencyWarnings:warnings,diceReview,resourceReview}=costReview();
+ const assigned=assignmentReview(draft);
+ if(assigned.length){
+   add(p,'strong','Effect assignments · draft only');
+   for(const {position,issues} of assigned){
+     const a=draft.blocks[position].assignment;
+     add(p,'p','Card '+(position+1)+' · '+(issues.length?issues.join(' '):
+       a.payer+' → '+a.recipient+' · '+a.timing),issues.length?'note':'');
+   }
+ }
  if(!warnings.length&&!diceReview.length&&!resourceReview.length)return;
  add(p,'strong','Review prerequisites and costs');
  add(p,'p','You can still export. No costs are added or paid automatically.');
@@ -327,6 +338,41 @@ function showCosts(){
    for(const f of resourceReview)add(p,'article','Card '+(f.position+1)+' · '+f.key+' · '+f.message,f.edited||f.repeated?'note':'');
  }
  for(const f of diceReview)add(p,'p','Card '+(f.position+1)+' · '+f.key+' · '+f.message,'note');
+}
+function assignmentPanel(parent,block){
+ const toggle=button(parent,'Set payer, recipient and timing',()=>{
+   box.hidden=!box.hidden;
+   toggle.setAttribute('aria-expanded',String(!box.hidden));
+ });
+ const box=add(parent,'fieldset','','assignment');
+ box.hidden=!block.assignment;
+ toggle.setAttribute('aria-expanded',String(!box.hidden));
+ add(box,'legend','Effect assignment');
+ add(box,'small','Optional draft override. Original rules remain visible. Incomplete choices export with warnings.');
+ const fields={};
+ const feedback=add(box,'p','');
+ feedback.setAttribute('role','status');
+ function refresh(){
+   const values=Object.fromEntries(Object.entries(fields).map(([key,n])=>[key,n.value]));
+   if(Object.values(values).some(Boolean))block.assignment=values;
+   else delete block.assignment;
+   const issues=assignmentReview({kind:draft.kind,blocks:[block]})[0]?.issues||[];
+   feedback.textContent=issues.join(' ')||(block.assignment?'Choices recorded for review.':'Using source rules.');
+   dirty=true;
+   showCosts();
+ }
+ for(const [key,values] of Object.entries(assignmentOptions(draft.kind))){
+   const label=add(box,'label',({payer:'Payer',recipient:'Effect recipient',timing:'Payment timing'})[key]);
+   const n=fields[key]=add(label,'select','');
+   add(n,'option','Choose…').value='';
+   for(const value of values)add(n,'option',value);
+   n.value=block.assignment?.[key]||'';
+   n.onchange=refresh;
+ }
+ button(box,'Restore source rules',()=>{
+   for(const n of Object.values(fields))n.value='';
+   refresh();
+ });
 }
 function render(){
  const p=el('draft');p.replaceChildren();
@@ -338,6 +384,7 @@ function render(){
  draft.blocks.forEach((b,i)=>{
    const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.path?' · '+b.path:'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
    editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
+   assignmentPanel(a,b);
    if(b.params.progression)stagesPanel(a,b);
    if(b.params.healing?.slot)healingPanel(a,b);
    if(b.params.track)trackPanel(a,b);

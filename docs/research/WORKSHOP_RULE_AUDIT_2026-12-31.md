@@ -208,3 +208,11 @@ Private rebuild preserved 1,037 records and 8,779 annotations. Embedded guidance
 Audit 10 adds advisory resourceReview to spell, item and potion JSON and renders the same guidance in the draft. Covers 38 cards in 15 categories including direct and optional Hit Dice, target spending, damage, maximum HP transfers, death, sacrifice, ammunition, deferred consumption, simultaneous cures, service negotiation, circle participation and stored spells. Existing diceReview and dependencyWarnings remain independent. Edited cards retain clearly labeled original terms. Repetition is a prompt to check independent uses. No payer is assigned, no current cost is inferred from custom text and no resource is spent. This is targeted coverage only.
 
 Run node scripts/creator/testResourceReview.mjs for 15,174 full, chain and named path drafts. Private Audit 10 preserved all 1,037 records, 445 paths and 8,779 annotations. Embedded and standalone results matched across 10,728 item selections including shortened and repeated copies. Synthetic browser coverage includes target spending in a potion, damage and maximum transfer in an item, and edited and repeated sacrifice in a spell. Audit 9 evidence does not cover this UI.
+
+## Optional effect assignments
+
+Audit 11 adds block.assignment to explicitly customized cards. Payer and recipient options reflect spell, item or potion context. Timing can represent preparation, activation, trigger, use, turn, final cast, expiry or no payment. Restore source rules deletes the assignment only. Original parameters, trigger and source guidance stay independent. Reordering keeps the same override with its card. Unconfigured cards retain existing behavior.
+
+The export includes assignmentReview with zero-based card positions and issues. Partial choices, inconsistent no-payment choices and secondary casters outside spell drafts prompt review. Warnings allow unfinished draft export. They do not authorize charging, validate player control, resolve a specific actor or enforce gameplay. An empty review list means no assignments. Test with node scripts/creator/testAssignments.mjs.
+
+Checked 10,728 card instances and embedded validation in 3,111 full drafts, preserving 1,037 records and 8,779 annotations. Browser test covers editing, partial export, movement and reset for all three kinds. Audit 10 evidence predates these controls.
