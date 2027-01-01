@@ -323,7 +323,7 @@ function simulator(){
  if(!cards.length)return;
  const box=add(root,'details','');
  add(box,'summary','Simulate costs and limits');
- add(box,'p','Choose cards to run together. Each run settles all configured timings. Only named charge pools have balances. Other spending is recorded without checking inventory. Editing the draft clears the simulation.');
+ add(box,'p','Choose cards to run together. Choose a phase or settle all timings together. Named pools start full. Other resources are tracked without a balance unless you set one. Each stage counts as a separate use. Editing the draft clears the simulation.');
  const choices=cards.map(({b,i})=>{
    const label=add(box,'label','');
    const n=add(label,'input','');n.type='checkbox';n.checked=true;
@@ -341,12 +341,38 @@ function simulator(){
  label.append(' Assume required consent for this run');
  let state=simulateCosts(draft,null,{type:'reset'}).state;
  const history=[];
- const event=()=>({type:'activate',cards:choices.filter(x=>x.n.checked).map(x=>x.i),
+ const phase=add(add(box,'label','Payment phase'),'select','');
+ add(phase,'option','All timings').value='';
+ for(const v of assignmentOptions(draft.kind).timing)add(phase,'option',v);
+ const event=()=>({phase:phase.value,type:'activate',cards:choices.filter(x=>x.n.checked).map(x=>x.i),
    steps:Object.fromEntries(scales.map(([k,n])=>[k,read(n)])),consent:consent.checked});
  button(box,'Preview run',()=>apply(event(),true));
  button(box,'Activate selection',()=>apply(event(),false)).className='primary';
  const status=add(box,'p','');status.setAttribute('role','status');
  const ledger=add(box,'div','');
+ const queue=[];
+ add(box,'h3','Multi-stage run');
+ add(box,'small','Queue the current selection, phase, steps and simulated consent. A failed sequence spends nothing.');
+ const queued=add(box,'ol','');
+ function clearQueue(){queue.length=0;queued.replaceChildren()}
+ button(box,'Queue stage',()=>{
+   const e=event();
+   if(!e.cards.length)return paint('Select a card first.',true);
+   queue.push(e);
+   add(queued,'li',(e.phase||'All timings')+' · cards '+e.cards.map(i=>i+1).join(', ')+' · '+Object.entries(e.steps).map(([k,v])=>k+' '+v).join(', ')+(e.consent?' · consent assumed':''));
+   consent.checked=false;
+ });
+ button(box,'Preview sequence',()=>apply({type:'sequence',stages:queue},true));
+ button(box,'Run sequence',()=>apply({type:'sequence',stages:queue}));
+ button(box,'Clear queue',clearQueue);
+ add(box,'h3','Synthetic balances');
+ const account=add(add(box,'label','Resource account'),'select','');
+ for(const a of stageAccounts(draft))add(account,'option',a.payer+' · '+a.unit+(a.pool?' · '+a.pool:'')).value=a.key;
+ const opening=number('Starting amount','0');
+ const maximum=number('Maximum balance (pools use draft capacity)','10');
+ button(box,'Set starting balance',()=>apply({type:'start',key:account.value,amount:read(opening),maximum:read(maximum)}));
+ const restore=number('Restore amount','1');
+ button(box,'Restore resource',()=>apply({type:'restore',key:account.value,amount:read(restore)}));
  const pools=add(add(box,'label','Used pool'),'select','');
  const amount=number('Recharge amount','1');
  button(box,'Recharge pool',()=>apply({type:'recharge',pool:pools.value,amount:read(amount)}));
@@ -356,17 +382,18 @@ function simulator(){
  button(box,'Undo event',()=>{
    if(history.length){state=history.pop();paint('Last event undone.')}
  });
- button(box,'Restart simulation',()=>{history.length=0;state=simulateCosts(draft,null,{type:'reset'}).state;paint('Simulation restarted.')});
+ button(box,'Restart simulation',()=>{history.length=0;clearQueue();consent.checked=false;state=simulateCosts(draft,null,{type:'reset'}).state;paint('Simulation restarted.')});
  function format(t){return t.payer+' · '+t.timing+' · '+t.amount+' '+t.unit+(t.pool?' from '+t.pool:'')}
  function apply(e,preview=false){
-   const result=simulateCosts(draft,state,e);
+   const result=simulateStage(draft,state,e);
    if(!result.ok){paint(result.message,true);return}
    if(preview){
      paint('Preview only · '+(result.totals.map(format).join(' / ')||'Usage only'));
      return;
    }
    history.push(state);state=result.state;
-   if(e.type==='activate')consent.checked=false;
+   if(e.type==='activate'||e.type==='sequence')consent.checked=false;
+   if(e.type==='sequence')clearQueue();
    paint(result.message);
  }
  function paint(message,error=false){
@@ -378,8 +405,13 @@ function simulator(){
      add(ledger,'p',p.name+' · '+p.remaining+' / '+p.capacity+' charges remaining');
    }
    if(state.pools.some(p=>p.name===selected))pools.value=selected;
+   for(const b of state.balances||[])add(ledger,'p',b.payer+' · '+b.remaining+' / '+b.capacity+' '+b.unit+' remaining');
    for(const l of state.limits)add(ledger,'p',l.key+' · '+l.used+' / '+l.maximum+' used · '+l.period);
    for(const t of state.spent)add(ledger,'p','Spent · '+format(t));
+   if(state.events?.length){
+     add(ledger,'strong','Recent events');
+     for(const entry of state.events.slice(-8))add(ledger,'p',entry);
+   }
  }
  paint('Ready. Simulation history stays out of exports.');
 }
