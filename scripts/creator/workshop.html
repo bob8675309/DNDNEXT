@@ -31,6 +31,7 @@ Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, R
 <small>Verbal and somatic requirements stay in effect. Spell exports include a preview. No inventory is spent.</small>
 <p id="materialSummary" role="status"></p>
 </fieldset>
+<div id="costReview" role="status" style="overflow-wrap:anywhere"></div>
 <div id="draft"></div>
 <button id="blank">Add custom effect</button> <button class="primary" id="out">Export draft JSON</button>
 <p class="note">Check trigger dependencies, resource costs, scaling, targets, save DC, duration, concentration and stacking. Added cards keep their original parameters until you edit them.</p>
@@ -279,8 +280,8 @@ function editor(p,obj,k,title,json=false){
  n.oninput=()=>{dirty=true;try{
    const value=json?JSON.parse(n.value):n.value;
    if(json&&(!value||Array.isArray(value)||typeof value!=='object'))throw Error();
-   obj[k]=value;n.setCustomValidity('');if(json)showMaterials()
- }catch{n.setCustomValidity('Enter a valid JSON object');if(json)showMaterials()}}
+   obj[k]=value;n.setCustomValidity('');if(json)showMaterials();showCosts()
+ }catch{n.setCustomValidity('Enter a valid JSON object');if(json)showMaterials();showCosts()}}
 }
 function materialView(){
  return previewMaterials(draft.activation,{ordinary:el('ordinary').checked,expensive:el('expensive').checked});
@@ -301,11 +302,33 @@ function showMaterials(){
  p.textContent=parts.join(' · ');
 }
 for(const id of ['ordinary','expensive'])el(id).onchange=showMaterials;
+const sources=Object.fromEntries(rows.map(r=>[r.key,r.steps]));
+const guidance={
+ 'missing earlier reservation':'Move or restore the Hit Dice reservation before this effect.',
+ 'review omitted casting cost':'This effect can stand apart from the original Hit Dice cost. Decide whether to keep that cost.',
+ 'edited reservation':'The Hit Dice reservation changed. Check the payer and amount.',
+ 'repeated reservation':'Hit Dice are reserved again. Check for a duplicate cost or a separate cast.',
+ 'ambiguous reservation':'Multiple reservations precede this effect. Check which cast supplies its dice.'
+};
+function costReview(){
+ const {warnings,findings}=inspectDiceChains(draft.blocks,sources);
+ return {dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
+}
+function showCosts(){
+ const p=el('costReview');
+ p.replaceChildren();
+ const {dependencyWarnings:warnings,diceReview}=costReview();
+ if(!warnings.length&&!diceReview.length)return;
+ add(p,'strong','Review prerequisites and costs');
+ add(p,'p','You can still export. No costs are added or paid automatically.');
+ for(const message of warnings)add(p,'p',message,'note');
+ for(const f of diceReview)add(p,'p','Card '+(f.position+1)+' · '+f.key+' · '+f.message,'note');
+}
 function render(){
  const p=el('draft');p.replaceChildren();
  showMaterials();
  el('notice').textContent=draft.kind.toUpperCase()+' · '+draft.blocks.length+' cards · '+draft.sourceKey;
- for(const message of dependencyWarnings(draft.blocks))add(p,'p',message,'note');
+ showCosts();
  editor(p,draft,'name','Name');
  for(const k of ['activation','targeting','lifecycle'])editor(p,draft,k,k+' (JSON)',true);
  draft.blocks.forEach((b,i)=>{
@@ -323,7 +346,7 @@ function render(){
 el('blank').onclick=()=>change(()=>draft.blocks.push({sourceKey:'custom',operation:'custom',when:'activation',params:{}}));
 el('out').onclick=()=>{
  if(!valid())return;
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...draft,...(draft.kind==='spell'?{componentPreview:materialView()}:{}),dependencyWarnings:dependencyWarnings(draft.blocks)},null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...draft,...(draft.kind==='spell'?{componentPreview:materialView()}:{}),...costReview()},null,2)],{type:'application/json'}));
  a.download='dndnext-'+draft.kind+'-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 };
 list();reference();render();

@@ -1,3 +1,11 @@
+## 2026-12-31 — Workshop dice guidance
+
+#483 head 4f2ec0d72fec0ee10a927226cf80019c43e0aef4 merged at 513358c6107a2a508664c389e9120b6897d7d9b0 under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported deployment complete and Codex review completed without findings. Branch protection inspection was unavailable (403), no override.
+
+[Audit 9](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#workshop-dice-guidance) shows review messages and exports advisory diceReview alongside dependencyWarnings. Node dice, vitality, goods, slot, transfer, workshop, material and synthetic build checks passed. Embedded comparison passed 10,728 cases. Offline only, no automatic payments, runtime, database or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for owner Windows Audit 9 Chromium evidence before merge. Recheck exact head and CI, then extend review to non-reservation Hit Dice costs.
+
 ## 2026-12-31 — Reserved dice and partial copies
 
 #482 head dd51a140c9a622a423555fd785cf4b23aec6af11 merged at 3ddc4e22696b1b4519804e600b262809e203caba under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported deployment complete and Codex review completed without findings.
