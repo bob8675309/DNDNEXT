@@ -37,7 +37,7 @@ Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, R
 <button id="saveWork">Save workspace</button>
 <label>Open workspace or draft JSON<input type="file" accept=".json,application/json" id="loadWork"></label>
 <small>Save the draft, material switches and named scenarios before editing or leaving. Includes simulated consent. Excludes the active queue, balances and history. Keep this file private.</small>
-<p role="status" id="fileStatus"></p></fieldset>
+<p role="status" id="fileStatus"></p><div id="migration"></div></fieldset>
 <div id="costReview" role="status" style="overflow-wrap:anywhere"></div>
 <div id="simulation"></div><div id="draft"></div>
 <button id="blank">Add custom effect</button> <button class="primary" id="out">Export draft JSON</button>
@@ -605,6 +605,11 @@ function render(restored){
  for(const k of ['activation','targeting','lifecycle'])editor(p,draft,k,k+' (JSON)',true);
  draft.blocks.forEach((b,i)=>{
    const a=add(p,'article','');add(a,'small',(i+1)+' · '+b.sourceKey+(Number.isInteger(b.index)?' card '+(b.index+1):'')+(b.path?' · '+b.path:'')+(b.field?' · '+b.field+' ['+b.start+', '+b.end+')':'')+(b.topics?' · '+b.topics.join(', '):''));
+   if(b.previousSource){
+     add(a,'p','Recovered custom effect. Historical source only; review prerequisites and rules before use.','note');
+     const history=add(a,'details','');add(history,'summary','Historical source snapshot');
+     add(history,'p',JSON.stringify(b.previousSource));
+   }
    editor(a,b,'operation','Effect');editor(a,b,'when','Trigger or branch');editor(a,b,'params','Parameters (JSON)',true);
    assignmentPanel(a,b);
    if(b.params.progression)stagesPanel(a,b);
@@ -637,15 +642,9 @@ el('saveWork').onclick=()=>{
    fileStatus.textContent='Workspace exported with '+savedScenarios.size+' saved scenarios.';
  }catch(error){fileStatus.textContent='Cannot save. '+error.message}
 };
-el('loadWork').onchange=async()=>{
- const input=el('loadWork'),file=input.files[0];
- if(!file)return;
- input.value='';input.disabled=true;
- try{
-   if(file.size>20000000)throw Error('File exceeds workshop limit.');
-   const data=restoreWorkspace(await file.text(),catalog);
+function applyWorkspace(data){
    const warning=data.legacy?'Legacy draft. Source identity and prerequisites checked, but original parameters cannot be verified. No scenarios. ':'';
-   if(!confirm(warning+'Replace this draft and simulation with '+data.draft.name+' and '+data.scenarios.size+' saved scenarios?'))return;
+   if(!confirm(warning+'Replace this draft and simulation with '+data.draft.name+' and '+data.scenarios.size+' saved scenarios?'))return false;
    const previous={draft,row,dirty,savedScenarios,ordinary:el('ordinary').checked,expensive:el('expensive').checked};
    const panels=['draft','simulation','costReview','reference','notice','materialSummary'].map(id=>[el(id),[...el(id).childNodes]]);
    try{
@@ -658,7 +657,49 @@ el('loadWork').onchange=async()=>{
      for(const [panel,children] of panels)panel.replaceChildren(...children);
      throw Error('Cannot display these cards. Previous draft preserved.');
    }
-   fileStatus.textContent=warning+'Restored '+draft.name+' with '+savedScenarios.size+' saved scenarios.';
+   fileStatus.textContent=warning+'Restored '+draft.name+' with '+savedScenarios.size+' saved scenarios.'+
+     (data.draft.blocks.some(b=>b.previousSource)?' Recovered custom effects require manual rule review.':'');
+   return true;
+}
+const migration=el('migration');
+function offerMigration(text,conflicts){
+ migration.replaceChildren();
+ add(migration,'p','Source definitions changed. All cards from affected sources must be reviewed together, even if some snapshots match. Keep their edited effects as custom cards or cancel and use the original workshop. No automatic relinking.','note');
+ const checks=[];
+ for(const c of conflicts){
+   const label=add(migration,'label','');
+   const check=add(label,'input','');check.type='checkbox';check.style.width='auto';
+   add(label,'span',' Keep card '+(c.position+1)+' · '+c.sourceKey+' as custom');
+   const detail=add(migration,'details','');
+   add(detail,'summary','Compare saved card '+(c.position+1)+' with current source');
+   add(detail,'p','Saved snapshot: '+JSON.stringify(c.origin));
+   add(detail,'p',c.current?'Current snapshot at the recorded position: '+JSON.stringify(c.current):'Current source link unavailable or prerequisites changed.');
+   checks.push([c.position,check]);
+ }
+ const apply=button(migration,'Restore reviewed custom effects',()=>{
+   try{
+     const data=restoreWorkspace(text,catalog,checks.filter(([,n])=>n.checked).map(([i])=>i));
+     if(applyWorkspace(data))migration.replaceChildren();
+   }catch(error){fileStatus.textContent='Import stopped. '+error.message}
+ });
+ apply.disabled=true;
+ const refresh=()=>{apply.disabled=!checks.every(([,n])=>n.checked)};
+ for(const [,n] of checks)n.onchange=refresh;
+ button(migration,'Mark all affected cards for custom recovery',()=>{for(const [,n] of checks)n.checked=true;refresh()});
+ button(migration,'Cancel recovery',()=>{migration.replaceChildren();fileStatus.textContent='Recovery cancelled. Previous draft unchanged.'});
+}
+el('loadWork').onchange=async()=>{
+ const input=el('loadWork'),file=input.files[0];
+ if(!file)return;
+ input.value='';input.disabled=true;migration.replaceChildren();
+ try{
+   if(file.size>20000000)throw Error('File exceeds workshop limit.');
+   const text=await file.text(),review=inspectWorkspace(text,catalog);
+   if(review.conflicts.length){
+     fileStatus.textContent='Review '+review.conflicts.length+' affected cards before restoring.';
+     offerMigration(text,review.conflicts);return;
+   }
+   applyWorkspace(restoreWorkspace(text,catalog));
  }catch(error){fileStatus.textContent='Import stopped. '+error.message}
  finally{input.disabled=false}
 };
