@@ -314,12 +314,13 @@ const guidance={
 };
 function costReview(){
  const {warnings,findings}=inspectDiceChains(draft.blocks,sources);
- return {assignmentReview:assignmentReview(draft),resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
+ return {termReview:termReview(draft),assignmentReview:assignmentReview(draft),resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
 }
 function showCosts(){
  const p=el('costReview');
  p.replaceChildren();
  const {dependencyWarnings:warnings,diceReview,resourceReview}=costReview();
+ for(const f of termReview(draft))add(p,'p','Card '+(f.position+1)+' · '+(f.issues.join(' ')||f.summary),f.issues.length?'note':'');
  const assigned=assignmentReview(draft);
  if(assigned.length){
    add(p,'strong','Effect assignments · draft only');
@@ -345,19 +346,24 @@ function assignmentPanel(parent,block){
    toggle.setAttribute('aria-expanded',String(!box.hidden));
  });
  const box=add(parent,'fieldset','','assignment');
- box.hidden=!block.assignment;
+ box.hidden=!block.assignment&&!block.terms;
  toggle.setAttribute('aria-expanded',String(!box.hidden));
  add(box,'legend','Effect assignment');
  add(box,'small','Optional draft override. Original rules remain visible. Incomplete choices export with warnings.');
- const fields={};
+ const fields={},terms={};
  const feedback=add(box,'p','');
  feedback.setAttribute('role','status');
  function refresh(){
    const values=Object.fromEntries(Object.entries(fields).map(([key,n])=>[key,n.value]));
    if(Object.values(values).some(Boolean))block.assignment=values;
    else delete block.assignment;
-   const issues=assignmentReview({kind:draft.kind,blocks:[block]})[0]?.issues||[];
-   feedback.textContent=issues.join(' ')||(block.assignment?'Choices recorded for review.':'Using source rules.');
+   const entries=Object.entries(terms).filter(([,n])=>n.value!=='').map(([key,n])=>[key,n.value]);
+   if(entries.length)block.terms=Object.fromEntries(entries);
+   else delete block.terms;
+   const single={kind:draft.kind,blocks:[block]};
+   const report=termReview(single)[0];
+   const issues=[...(assignmentReview(single)[0]?.issues||[]),...(report?.issues||[])];
+   feedback.textContent=issues.join(' ')||report?.summary||(block.assignment?'Choices recorded for review.':'Using source rules.');
    dirty=true;
    showCosts();
  }
@@ -369,7 +375,26 @@ function assignmentPanel(parent,block){
    n.value=block.assignment?.[key]||'';
    n.onchange=refresh;
  }
+ add(box,'strong','Cost, consent and limits');
+ add(box,'small',' Leave blank to keep the source rules. Use positive whole numbers. Arrows show the base and first two increases. No consent is collected here.');
+ for(const [key,[title,options]] of Object.entries(termFields())){
+   const label=add(box,'label',title);
+   const n=terms[key]=add(label,options?'select':'input','');
+   n.setAttribute('aria-label',title);
+   if(options){
+     add(n,'option','Use source rule').value='';
+     for(const value of options)add(n,'option',value);
+     n.onchange=refresh;
+   }else{
+     n.inputMode='numeric';
+     n.oninput=refresh;
+   }
+   n.value=block.terms?.[key]||'';
+ }
+ const current=termReview({blocks:[block]})[0];
+ if(current)feedback.textContent=current.issues.join(' ')||current.summary;
  button(box,'Restore source rules',()=>{
+   for(const n of Object.values(terms))n.value='';
    for(const n of Object.values(fields))n.value='';
    refresh();
  });
