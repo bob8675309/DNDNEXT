@@ -115,3 +115,8 @@ Next bounded engineering work: inspect the current spells admin/import paths, Bu
 ### Initial shared preview candidate, 2027-01-01
 
 [Creator draft integration](research/CREATOR_DRAFT_INTEGRATION_2027-01-01.md) records source crosswalk, format and gates. Audit 18 finished; default-off shared preview on actual spell admin and MagicVariantBuilder is next exact-head browser/approval gate. Editing, catalog definitions, permissions and execution remain separate. Do not feed workshop exports into the reviewed catalog writer or assign preview-only effects.
+
+
+## Shared editable draft integration (2027-01-01)
+
+#494 is merged, opt-in preview remains off. The next candidate introduces shared local authoring and canonical export/reopen, not database persistence or executable effects. All 552 existing operation labels can be authored; typed fields cover common families, advanced structured data remains editable and requires rule review. See [authoring dossier](research/CREATOR_DRAFT_EDITING_2027-01-01.md) for exact scope and pending checks. Next separate design stage: server-side persistence/publication contract, then independently validated effect execution and crafting consumption. Campaign material requirements remain separate.

@@ -22,6 +22,7 @@ assert.ok(existsSync('node_modules/next/dist/bin/next'),'Run npm ci in the dispo
 const run=(script,...args)=>execFileSync(process.execPath,[script,...args],{stdio:'inherit',env});
 console.log('Creator integration probe',git('rev-parse','HEAD'),process.version);
 run('scripts/validate_creator_draft.mjs');
+run('scripts/validate_creator_draft_edit.mjs');
 run('scripts/validate_creator_effect_preview.mjs');
 run('scripts/browser/verify_creator_draft_preview.mjs','--prepare');
 const child=spawn(process.execPath,[resolve('node_modules/next/dist/bin/next'),'dev','--webpack','-H','127.0.0.1','-p','3189'],{env,stdio:'inherit'});

@@ -1,0 +1,53 @@
+name: Validate shared creator draft editor
+on:
+  pull_request:
+    paths:
+      - 'components/CreatorDraft*.js'
+      - 'components/MagicVariantBuilder.js'
+      - 'pages/admin/spells.js'
+      - 'utils/spellRecipes/creator*.mjs'
+      - 'utils/spellRecipes/previewCreatorEffect.mjs'
+      - 'scripts/validate_creator_draft*.mjs'
+      - 'scripts/validate_creator_effect_preview.mjs'
+      - 'scripts/browser/run_creator_draft_probe.mjs'
+      - 'scripts/browser/verify_creator_draft_preview.mjs'
+      - 'scripts/creator/*Plans.mjs'
+      - 'scripts/creator/spellDrafts.mjs'
+      - 'package*.json'
+      - '.github/workflows/validate-creator-draft-editor.yml'
+permissions:
+  contents: read
+jobs:
+  creator-draft-editor:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Run exact-head isolated creator editor probe
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/creator-editor-worktree"
+          tools="$RUNNER_TEMP/creator-editor-tools"
+          test ! -e "$work" && test ! -e "$tools"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
+          git worktree add --detach "$work" HEAD
+          trap 'git worktree remove --force "$work"' EXIT
+          mkdir -p "$tools"
+          npm install --prefix "$tools" --no-save --package-lock=false --ignore-scripts --no-audit --no-fund --no-progress playwright-core@1.56.1
+          export CHROME="$(command -v google-chrome || command -v chromium)"
+          test -x "$CHROME"
+          (cd "$work" && npm ci --ignore-scripts --no-audit --no-fund && node scripts/browser/run_creator_draft_probe.mjs "$tools")
+          git worktree remove --force "$work"
+          trap - EXIT
+          test -z "$(git status --porcelain)"
