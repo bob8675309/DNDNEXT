@@ -1,6 +1,7 @@
 import { baseAllowsVariant, requiresPlus3, selectionIssue } from "../utils/magicVariantCatalog.mjs";
 import { resolveEnchantingRecipeRarity } from "../utils/enchanting.js";
 import { useEffect, useMemo, useState } from "react";
+import CreatorDraftPreview from "./CreatorDraftPreview";
 
 /**
  * Magic Variant Builder (stable build + tweaks)
@@ -823,6 +824,7 @@ export default function MagicVariantBuilder({
                 </div>
               </div>
             </div>
+            {process.env.NEXT_PUBLIC_CREATOR_DRAFT_PREVIEW === "1" && <CreatorDraftPreview allowedKinds={["item","potion"]} />}
           </div>
 
           {variantCatalog === null && <div className="px-3 text-light" role="status">Loading variant packs…</div>}

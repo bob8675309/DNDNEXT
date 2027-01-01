@@ -1532,3 +1532,12 @@ Next action — hold for Windows Audit 17 Chromium evidence. Recheck exact head 
 
 Next action — hold for Windows Audit 18 Chromium evidence, review exact head and CI, then merge if eligible. Pivot from standalone workshop to [creator integration](CREATOR_ROADMAP.md#creator-integration-after-workshop). First bounded task is the non-executing shared draft contract adapter and existing-editor preview parity. No runtime release until separately approved.
 
+
+## 2027-01-01 — Shared creator draft preview candidate
+
+#493 head a3e140d1e550baa14e836c0f34a0adedf747879d merged at 3ddb0f3cab4bb39c9c99039e2d7170a2584a92a3 under standing low-risk authority, offline only. Owner Windows Node v22.24.0 Audit 18 standalone passed all suites and actual Chromium. Nine paths, no inherited edits, six applicable green checks and three expected skips, Codex no findings; main tree matched, three post-merge checks passed and Vercel READY at exact SHA. Branch protection inspection 403; no override. [Merge receipt](https://github.com/bob8675309/DNDNEXT/pull/493#issuecomment-8276665623). Standalone workshop milestone complete.
+
+[Shared draft integration](research/CREATOR_DRAFT_INTEGRATION_2027-01-01.md) adds an opt-in, default-OFF local-file preview and versioned draft download on the actual spell admin and Build Magic Variant surfaces. Existing spell import RPC and variant staging/assignment remain unchanged. Draft data never executes or publishes; partial condition/light/reveal display projections use the original preview helper. Node v24.24.0 passed 3,111 full drafts, 10,728 prerequisite chains, 1,335 paths, 10,728 full-draft cards (60 partial projections), private 3,111 draft parity, old preview, original variant staging and workspace recovery regressions. Source-only candidate with a synthetic mounted Pages Router browser probe; cloud Chromium remains absent and app dependencies not installed. No hosted SQL, storage, inventory writes, production or CI configuration changes. The runtime-facing candidate requires explicit owner merge approval after browser evidence.
+
+Next action — run the exact-head Windows isolated creator probe, inspect CI and Codex; hold the candidate for approval. Then extend the shared editor from preview to editable draft cards (without publishing), using actual existing admin interfaces.
+

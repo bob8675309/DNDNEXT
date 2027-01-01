@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../utils/supabaseClient";
 import SpellCard from "../../components/SpellCard";
+import CreatorDraftPreview from "../../components/CreatorDraftPreview";
 
 const SCHOOLS = ["All", "Abjuration", "Conjuration", "Divination", "Enchantment", "Evocation", "Illusion", "Necromancy", "Transmutation"];
 const LEVELS = ["All", "Cantrip", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -229,6 +230,8 @@ export default function AdminSpellCatalogPage() {
         {importMessage ? <div className="alert alert-success py-2 mb-0">{importMessage}</div> : null}
         {importError ? <div className="alert alert-danger py-2 mb-0">{importError}</div> : null}
       </section>
+
+      {process.env.NEXT_PUBLIC_CREATOR_DRAFT_PREVIEW === "1" && <CreatorDraftPreview allowedKinds={["spell"]} />}
 
       <section className="spell-admin-toolbar mb-3">
         <div className="row g-2 align-items-end">
