@@ -1451,3 +1451,11 @@ Next action — trace dependencies between reserved dice and later effects on co
 [Dice chain review](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#dice-chain-review) tested 180 chain copies and 44 full drafts. Node dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Isolated offline inspection and tests only. No UI, workflow, database or runtime changes. Revert the isolated PR for rollback.
 
 Next action — design workshop guidance for partial copies and repeated reservations, preserving intentional independent casts. Keep browser validation for interaction changes.
+
+## 2026-12-31 — Workshop dice guidance
+
+#483 head 4f2ec0d72fec0ee10a927226cf80019c43e0aef4 merged at 513358c6107a2a508664c389e9120b6897d7d9b0 under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported deployment complete and Codex review completed without findings. Branch protection inspection was unavailable (403), no override.
+
+[Audit 9](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#workshop-dice-guidance) shows review messages and exports advisory diceReview alongside dependencyWarnings. Node dice, vitality, goods, slot, transfer, workshop, material and synthetic build checks passed. Embedded comparison passed 10,728 cases. Offline only, no automatic payments, runtime, database or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for owner Windows Audit 9 Chromium evidence before merge. Recheck exact head and CI, then extend review to non-reservation Hit Dice costs.
