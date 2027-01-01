@@ -1,3 +1,11 @@
+## 2026-12-31 — Portable workshop saves
+
+#491 head f5788e7cf778347050be7740fb80f174a037f430 merged at 5a1734b995a1d2753c5abef3439c728601d90efc under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 16 standalone Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.
+
+[Audit 17](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#portable-workshop-saves) adds versioned saves, named scenario recovery and earlier draft imports. Node workspace, stages, simulation, shared costs, terms, assignment, resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build checks passed. Offline only. No hosted storage, gameplay, SQL or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for Windows Audit 17 Chromium evidence. Recheck exact head and CI before merge. Then assess intentional migration of saves when source definitions change. Never silently remap by card position.
+
 ## 2026-12-31 — Reusable workshop scenarios
 
 #490 head bf75de6393877021065a57609c64da2e9f63a959 merged at 7c32306331793f64f7c64f8f419a043eb7471cc4 under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 15 standalone Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.
