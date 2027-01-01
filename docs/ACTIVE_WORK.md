@@ -1,3 +1,11 @@
+## 2026-12-31 — Reusable workshop scenarios
+
+#490 head bf75de6393877021065a57609c64da2e9f63a959 merged at 7c32306331793f64f7c64f8f419a043eb7471cc4 under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 15 standalone Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.
+
+[Audit 16](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#reusable-workshop-scenarios) adds named scenarios, queue editing and shared use across payment phases. Node stages, simulator, shared costs, terms, assignment, resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline only, no live gameplay, database or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for Windows Audit 16 Chromium evidence. Recheck head and CI before merging. Then review draft round-trip and scenario portability with validation against changed source cards.
+
 ## 2026-12-31 — Staged activation and synthetic balances
 
 #489 head 0b568318b06084bab285773968bb9d7db097e4fe merged at 3725ec70e094038c584d58ebcbb91ad17220426a under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed exact Audit 14 standalone Chromium previews and exports after a missing-script error from the ZIP launcher. Prefer the standalone launcher. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.

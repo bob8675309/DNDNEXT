@@ -3,7 +3,7 @@ import {termReview} from './resourceTermsDraft.mjs';
 import {assignmentReview} from './effectAssignments.mjs';
 
 // Each call either returns a complete new ledger or leaves the input untouched.
-export function simulateCosts(draft,state,event){
+export function simulateCosts(draft,state,event,priorGroups=new Set()){
   const fail=message=>({ok:false,message,state});
   const next=structuredClone(state);
   const name=s=>String(s??'').trim().toLowerCase();
@@ -51,6 +51,7 @@ export function simulateCosts(draft,state,event){
       next.limits.push(limit);
     }
     if(limit.maximum!==Number(t.limit)||limit.period!==t.period)return fail('Conflicting limit definition.');
+    if(group&&priorGroups.has(key))continue;
     if(limit.used>=limit.maximum)return fail('Usage limit reached for '+key+'.');
     limit.used++;
   }
