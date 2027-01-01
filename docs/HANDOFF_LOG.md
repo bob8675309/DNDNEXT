@@ -1467,3 +1467,11 @@ Next action — hold for owner Windows Audit 9 Chromium evidence before merge. R
 [Audit 10](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#combined-workshop-resource-guidance) groups related work per owner request. Node resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline only, no automatic charges, runtime, database or CI changes. Revert the isolated PR for rollback.
 
 Next action — hold for Windows Audit 10 Chromium evidence before merge. Verify exact head and checks. Next combined batch should address configurable payer and recipient choices together with cost timing and draft validation.
+
+## 2026-12-31 — Optional effect assignments
+
+#485 head f7f1b0736c079f64be16150fde3ee8e82b9e0787 merged at d61d78ac8f01c031facd453990c46a7665c17734 under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 10 Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.
+
+[Audit 11](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#optional-effect-assignments) adds per-card payer, recipient, timing and advisory validation. Node assignment, resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline only, no billing, runtime, database or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for Windows Audit 11 Chromium evidence. Recheck head and CI before merging. Then address cost amounts, units and scaling alongside explicit consent and per-use limits in offline drafts.
