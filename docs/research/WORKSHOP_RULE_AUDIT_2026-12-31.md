@@ -244,3 +244,11 @@ Audit 15 filters selected cards by assignment timing, with all timings as the de
 Choose an explicit payer and unit account before spending to set a starting amount and ceiling. Named pools use the draft capacity. Unconfigured non-pool balances remain unbounded spending records. Restore increases the selected balance up to its ceiling without erasing spending history. Accounts represent roles, not resolved players. Units are independent without currency conversion.
 
 Run node scripts/creator/testStages.mjs. Fixed reset on an uninitialized ledger. Checked 3,111 synthetic scenarios and embedded phase and rollback behavior in 3,111 full drafts. Private rebuild preserved 1,037 records and 8,779 annotations. Windows test adds insufficient funds, restoration, sequence preview, activation, undo and export isolation. Audit 14 evidence predates this interaction.
+
+## Reusable workshop scenarios
+
+Audit 16 saves independent copies of named queues within the current draft session. Duplicate, remove or move stages earlier. Load replaces a nonempty queue only after confirmation. Saved stages retain simulated consent and scaling inputs, never balances. Restart clears the ledger and queue but preserves saved scenarios. Draft edits or page reload clear them. Draft exports remain unchanged.
+
+Blank use names preserve independent activations. Within one sequence a shared name (trimmed and case insensitive) links distinct explicit phases. Each named group counts once for that use. Separate costs, consent and per-card limits still apply. Repeated phases and payment names crossing linked phases require correction before running. A failed stage rolls back the entire sequence. Replaying a scenario starts a new use.
+
+Run node scripts/creator/testStages.mjs for 3,111 synthetic scenarios and focused linked-use regressions. Embedded linked run passed. Private rebuild preserved 1,037 records and 8,779 annotations. Browser tests cover save, queue changes, duplicate phase rejection, reload, restart and deletion. Audit 15 evidence predates these controls.

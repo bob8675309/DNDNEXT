@@ -55,3 +55,38 @@ for(const row of rows)for(const kind of ['spell','item','potion']){
  count++;
 }
 console.log('Staged activation checks passed',count,'synthetic scenarios');
+
+// Linked uses share only named counters. Costs and consent remain per phase.
+const linked=structuredClone(sequence);
+linked.stages[0].useName=' Cast ';
+linked.stages[1].useName='cast';
+const linkedDone=run(ready,linked);
+assert.equal(linkedDone.limits[0].used,1);
+assert.equal(linkedDone.balances[0].remaining,2);
+assert.equal(linkedDone.pools[0].remaining,0);
+assert.deepEqual(linkedDone.spent,done.spent);
+const again=run(run(linkedDone,restore),{type:'recharge',pool:'staff',amount:6});
+assert.equal(run(again,linked).limits[0].used,2);
+run(initial,linked,false);
+for(const change of [{phase:''},{phase:'Preparation'},{consent:false}]){
+  const bad=structuredClone(linked);
+  Object.assign(bad.stages[1],change);
+  run(ready,bad,false);
+}
+const distinct=structuredClone(linked);
+distinct.stages[1].useName='another';
+assert.equal(run(ready,distinct).limits[0].used,2);
+for(const b of blocks)b.terms.limit='1';
+run(ready,sequence,false);
+assert.equal(run(ready,linked).limits[0].used,1);
+blocks[1].terms.period='Turn';
+run(ready,linked,false);
+blocks[1].terms.period='Day';
+for(const b of blocks)b.links.payment='same';
+run(ready,linked,false);
+blocks[1].links.payment='other';
+assert.equal(run(ready,linked).pools[0].remaining,0);
+for(const b of blocks)delete b.links.limitGroup;
+assert.deepEqual(run(ready,linked).limits.map(l=>l.used),[1,1]);
+console.log('Linked use, consent, conflicting payment and rollback checks passed');
+assert.match(simulateStage(draft,initial,{type:'sequence',stages:[linked.stages[0],linked.stages[0]]}).message,/distinct phases/);

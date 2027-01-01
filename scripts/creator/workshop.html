@@ -323,7 +323,7 @@ function simulator(){
  if(!cards.length)return;
  const box=add(root,'details','');
  add(box,'summary','Simulate costs and limits');
- add(box,'p','Choose cards to run together. Choose a phase or settle all timings together. Named pools start full. Other resources are tracked without a balance unless you set one. Each stage counts as a separate use. Editing the draft clears the simulation.');
+ add(box,'p','Choose cards to run together. Choose a phase or settle all timings together. Named pools start full. Other resources are tracked without a balance unless you set one. Stages count separately unless linked in the queue. Editing the draft clears the simulation.');
  const choices=cards.map(({b,i})=>{
    const label=add(box,'label','');
    const n=add(label,'input','');n.type='checkbox';n.checked=true;
@@ -353,13 +353,46 @@ function simulator(){
  const queue=[];
  add(box,'h3','Multi-stage run');
  add(box,'small','Queue the current selection, phase, steps and simulated consent. A failed sequence spends nothing.');
+ const useName=add(add(box,'label','Linked use name'),'input','');
+ add(box,'p','Give distinct phases the same name to count each shared limit once per sequence. Separate costs still apply. Leave blank for independent uses.');
  const queued=add(box,'ol','');
+ function drawQueue(){
+   queued.replaceChildren();
+   queue.forEach((e,i)=>{
+     const li=add(queued,'li',(e.useName?e.useName+' · ':'')+(e.phase||'All timings')+' · cards '+e.cards.map(i=>i+1).join(', ')+' · '+Object.entries(e.steps).map(([k,v])=>k+' '+v).join(', ')+(e.consent?' · consent assumed':''));
+     if(i)button(li,'Earlier',()=>{queue.splice(i-1,0,queue.splice(i,1)[0]);drawQueue()});
+     button(li,'Duplicate stage',()=>{queue.splice(i+1,0,structuredClone(e));drawQueue()});
+     button(li,'Remove stage',()=>{queue.splice(i,1);drawQueue()});
+   });
+ }
+ const saved=new Map();
+ const title=add(add(box,'label','Scenario name'),'input','');
+ const scenarios=add(add(box,'label','Saved scenarios'),'select','');
+ add(box,'small','Saved queues include simulated consent and scaling, without balances. They survive restart until you edit the draft or leave this page.');
+ button(box,'Save scenario',()=>{
+   const key=title.value.trim();
+   if(!key||!queue.length)return paint('Enter a name and queue at least one stage.',true);
+   if(saved.has(key))return paint('Choose a different scenario name.',true);
+   saved.set(key,structuredClone(queue));add(scenarios,'option',key).value=key;
+   scenarios.value=key;title.value='';paint('Scenario saved.');
+ });
+ button(box,'Load scenario',()=>{
+   const stages=saved.get(scenarios.value);
+   if(!stages)return paint('Choose a saved scenario.',true);
+   if(queue.length&&!confirm('Replace the current queue?'))return;
+   clearQueue();queue.push(...structuredClone(stages));drawQueue();paint('Scenario loaded.');
+ });
+ button(box,'Delete scenario',()=>{
+   if(saved.delete(scenarios.value)){scenarios.remove(scenarios.selectedIndex);paint('Scenario deleted.')}
+ });
  function clearQueue(){queue.length=0;queued.replaceChildren()}
  button(box,'Queue stage',()=>{
    const e=event();
    if(!e.cards.length)return paint('Select a card first.',true);
-   queue.push(e);
-   add(queued,'li',(e.phase||'All timings')+' · cards '+e.cards.map(i=>i+1).join(', ')+' · '+Object.entries(e.steps).map(([k,v])=>k+' '+v).join(', ')+(e.consent?' · consent assumed':''));
+   if(Object.values(e.steps).some(v=>!Number.isSafeInteger(v)))return paint('Check the scaling steps.',true);
+   e.useName=useName.value.trim();
+   if(e.useName&&!e.phase)return paint('Choose a specific phase to link.',true);
+   queue.push(e);drawQueue();
    consent.checked=false;
  });
  button(box,'Preview sequence',()=>apply({type:'sequence',stages:queue},true));
@@ -382,7 +415,7 @@ function simulator(){
  button(box,'Undo event',()=>{
    if(history.length){state=history.pop();paint('Last event undone.')}
  });
- button(box,'Restart simulation',()=>{history.length=0;clearQueue();consent.checked=false;state=simulateCosts(draft,null,{type:'reset'}).state;paint('Simulation restarted.')});
+ button(box,'Restart simulation',()=>{history.length=0;clearQueue();useName.value='';consent.checked=false;state=simulateCosts(draft,null,{type:'reset'}).state;paint('Simulation restarted.')});
  function format(t){return t.payer+' · '+t.timing+' · '+t.amount+' '+t.unit+(t.pool?' from '+t.pool:'')}
  function apply(e,preview=false){
    const result=simulateStage(draft,state,e);

@@ -18,7 +18,7 @@ export function stageAccounts(draft){
   return [...accounts.values()];
 }
 
-export function simulateStage(draft,state,event){
+export function simulateStage(draft,state,event,priorGroups){
   if(event.type==='reset')return simulateCosts(draft,state,event);
   const fail=message=>({ok:false,state,message});
   const next=structuredClone(state);
@@ -51,11 +51,39 @@ export function simulateStage(draft,state,event){
   if(event.type==='sequence'){
     if(!event.stages?.length)return fail('Queue at least one stage.');
     let current=state;
-    const totals=[];
+    const totals=[],links=new Map(),schedule=[];
     for(const [i,stage] of event.stages.entries()){
       if(stage.type!=='activate')return fail('Only activation stages can be queued.');
-      const result=simulateStage(draft,current,stage);
+      const id=String(stage.useName??'').trim().toLowerCase();
+      let link;
+      if(id){
+        if(!stage.phase)return fail('Choose a specific phase for linked stages.');
+        link=links.get(id)??{phases:new Set(),groups:new Set(),payments:new Set()};
+        if(link.phases.has(stage.phase))return fail('Choose distinct phases for each linked use.');
+        link.phases.add(stage.phase);
+        const payments=new Set();
+        for(const index of stage.cards){
+          const b=draft.blocks[index];
+          if(!b||(b.assignment?.timing||'No payment')!==stage.phase)continue;
+          for(const row of [b.links,...(b.extraCosts||[])]){
+            const payment=String(row?.payment??'').trim().toLowerCase();
+            if(!payment)continue;
+            if(link.payments.has(payment))return fail('A payment name spans linked phases. Give separate costs distinct names.');
+            payments.add(payment);
+          }
+        }
+        for(const payment of payments)link.payments.add(payment);
+        links.set(id,link);
+      }
+      schedule.push({stage,link});
+    }
+    for(const [i,{stage,link}] of schedule.entries()){
+      const result=simulateStage(draft,current,stage,link?.groups);
       if(!result.ok)return fail('Stage '+(i+1)+' · '+result.message);
+      if(link)for(const limit of result.state.limits){
+        if(limit.key.startsWith('group:')&&limit.used>(current.limits.find(l=>l.key===limit.key)?.used??0))
+          link.groups.add(limit.key);
+      }
       totals.push(...result.totals);
       current=result.state;
     }
@@ -67,7 +95,7 @@ export function simulateStage(draft,state,event){
     if(!cards.length)return fail('No selected card matches this payment phase.');
     request={...event,cards};
   }
-  const result=simulateCosts(draft,next,request);
+  const result=simulateCosts(draft,next,request,priorGroups);
   if(!result.ok)return fail(result.message);
   for(const t of result.totals||[]){
     if(t.pool)continue;
