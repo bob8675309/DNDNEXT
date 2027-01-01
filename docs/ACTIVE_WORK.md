@@ -1,3 +1,11 @@
+## 2026-12-31 — Offline activation simulator
+
+#488 head 3b0fbd1bed2b26a4624b1fa40824c0efc678d68d merged at cd19f8222708de7618ba5aea0bd75c80c48647ac under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 13 Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.
+
+[Audit 14](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#offline-activation-simulator) adds selectable activations, scaled spending, limits, recharge, reset and undo. Node simulator, shared costs, terms, assignment, resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline only, no billing, live gameplay, database or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for Windows Audit 14 Chromium evidence. Recheck head and CI before merging. Then investigate timing-specific activation phases and optional synthetic starting balances for non-pool costs.
+
 ## 2026-12-31 — Shared costs and linked limits
 
 #487 head 0ec57b6e0f3426c3aa61f07690a6e1407fc2afb8 merged at 2b3474843984fb4fb724dce7b1a586b1ef4a2bf6 under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 12 Chromium previews and exports. Eight files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Codex found no issues and Vercel reported successful deployment. Protection inspection returned 403. No override used.

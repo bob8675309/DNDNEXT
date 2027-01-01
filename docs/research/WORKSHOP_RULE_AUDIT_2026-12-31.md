@@ -230,3 +230,9 @@ Audit 13 adds optional block.links, block.extraCosts and an advisory sharedCosts
 Combined totals group base amounts by payer, timing, unit and pool. The preview assumes full pools and one use of every configured card together, including alternatives. It excludes scaling, implicit source costs and actual actor resolution. Conflicts, invalid costs and overdraws suppress combined totals. Linked limits do not enforce live counters.
 
 Run node scripts/creator/testSharedCosts.mjs. Checked 3,111 drafts, including duplicate payment conflicts, pool capacity and linked limits. Private rebuild preserved 1,037 records and 8,779 annotations. Browser coverage adds a second cost, checks the pool balance and validates movement, removal and reset. Audit 12 evidence predates these controls.
+
+## Offline activation simulator
+
+Configure terms on one or more cards. Choose the cards to simulate together, enter whole scaling steps above base and explicitly assume consent when required. Preview does not commit. Activation applies selected configured payments across all timings at once. Shared names count once per run. Named pools start full and reject overdrafts. Other resource types accumulate spend without inventory checks. Limits are per card or shared group. Only the selected interval resets matching counters. Never limits survive interval resets. Manual recharge is separate and capped. Undo restores a prior successful event. Restart and draft edits clear simulation state. The ledger is not exported.
+
+Run node scripts/creator/testSimulation.mjs. Checked 3,111 drafts, including separate embedded verification, plus focused consent, duplicate selection, scale, recharge, atomic failure, linked limits and reset cases. The private rebuild preserved 1,037 records and 8,779 annotations. Browser coverage adds preview, activation, consent gate, recharge, undo, reset and export isolation. Audit 13 evidence predates these controls.
