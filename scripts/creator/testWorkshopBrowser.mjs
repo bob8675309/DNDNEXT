@@ -137,6 +137,27 @@ try{
       await addDice.click();
       assert.match(await review.innerText(),/duplicate cost/);
       assert.equal((await exported()).blocks.length,6);
+      page.once('dialog',dialog=>dialog.accept());
+      async function resourceDraft(slug,source,kind){
+        await page.locator('#search').fill(slug);
+        await page.locator('#list').getByRole('button',{name:'◆ '+slug+' · '+source,exact:true}).click();
+        await newDraft(kind);
+        return (await exported()).resourceReview;
+      }
+      const target=await resourceDraft('wither-and-bloom','SCC','potion');
+      assert.equal(target[0].category,'targetDice');
+      assert.ok((await review.innerText()).includes(target[0].message));
+      const costs=await resourceDraft('create-homunculus','XGE','item');
+      assert.deepEqual(costs.map(f=>f.category),['damage','maximum']);
+      const sacrifice=await resourceDraft('phoenix-flames','GRIMHOLLOWPG24','spell');
+      assert.equal(sacrifice[0].category,'sacrifice');
+      await first.locator('textarea').first().fill('{}');
+      assert.match(await review.innerText(),/Edited card/);
+      await addDice.click();
+      const repeated=(await exported()).resourceReview;
+      assert.equal(repeated[0].edited,true);
+      assert.equal(repeated[1].repeated,true);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       assert.deepEqual(errors,[]);
       console.log('Chromium workshop previews and exports passed.');
     }finally{await browser.close()}

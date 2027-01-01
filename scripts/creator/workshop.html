@@ -312,16 +312,20 @@ const guidance={
 };
 function costReview(){
  const {warnings,findings}=inspectDiceChains(draft.blocks,sources);
- return {dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
+ return {resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
 }
 function showCosts(){
  const p=el('costReview');
  p.replaceChildren();
- const {dependencyWarnings:warnings,diceReview}=costReview();
- if(!warnings.length&&!diceReview.length)return;
+ const {dependencyWarnings:warnings,diceReview,resourceReview}=costReview();
+ if(!warnings.length&&!diceReview.length&&!resourceReview.length)return;
  add(p,'strong','Review prerequisites and costs');
  add(p,'p','You can still export. No costs are added or paid automatically.');
  for(const message of warnings)add(p,'p',message,'note');
+ if(resourceReview.length){
+   add(p,'h3','Source costs and timing');
+   for(const f of resourceReview)add(p,'article','Card '+(f.position+1)+' · '+f.key+' · '+f.message,f.edited||f.repeated?'note':'');
+ }
  for(const f of diceReview)add(p,'p','Card '+(f.position+1)+' · '+f.key+' · '+f.message,'note');
 }
 function render(){
