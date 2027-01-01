@@ -1,3 +1,11 @@
+## 2026-12-31 — Combined workshop resource guidance
+
+#484 head 84cf23406b0ba455c28d0762d10a95acda24f260 merged at d7220f875832195437afa64fb43b431c9ceada88 under standing low-risk authority for offline tools. Owner Windows Node v22.24.0 confirmed Audit 9 Chromium previews and exports. Seven files, no inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed and Vercel reported successful deployment. Protection inspection returned 403. No override used.
+
+[Audit 10](research/WORKSHOP_RULE_AUDIT_2026-12-31.md#combined-workshop-resource-guidance) groups related work per owner request. Node resource, dice, vitality, goods, slot, transfer, workshop, material and synthetic build tests passed. Offline only, no automatic charges, runtime, database or CI changes. Revert the isolated PR for rollback.
+
+Next action — hold for Windows Audit 10 Chromium evidence before merge. Verify exact head and checks. Next combined batch should address configurable payer and recipient choices together with cost timing and draft validation.
+
 ## 2026-12-31 — Workshop dice guidance
 
 #483 head 4f2ec0d72fec0ee10a927226cf80019c43e0aef4 merged at 513358c6107a2a508664c389e9120b6897d7d9b0 under standing low-risk authority for offline checks. Five files, zero inherited edits, six successful checks and three expected skips. Main tree matched, three main checks passed, Vercel reported deployment complete and Codex review completed without findings. Branch protection inspection was unavailable (403), no override.
