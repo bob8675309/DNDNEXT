@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {createCreatorDraft} from '../../../utils/spellRecipes/creatorDraftEdit.mjs';
+import {prepareLifecycleSave,saveLifecycleDraft,loadLifecycleDraft,listLifecycleDrafts,listLifecycleHistory,setLifecycleArchived,purgeLifecycleDraft,LIFECYCLE_RPC} from './draftLifecycleClient.mjs';
+const draftId=randomUUID(),requestId=randomUUID(),now='2027-01-01T00:00:00Z';
+const o={draftId,requestId,expectedRevision:0,generation:0,draftText:JSON.stringify(createCreatorDraft('spell').contract)};
+const a=prepareLifecycleSave(o);
+const meta={draft_id:draftId,kind:'spell',head_revision:1,generation:0,archived:false,updated_at:now};
+const receipt={draft_id:draftId,kind:'spell',head_revision:1,revision:1,base_revision:0,request_id:requestId,
+ restored_from:null,contract:a.p_contract,content_digest:'a'.repeat(64),created_at:now,replayed:false,executable:false,published:false};
+const row={...meta,revision:1,quarantined:false,receipt};
+const fake=(op,data,args)=>({rpc:async(n,p)=>{assert.equal(n,LIFECYCLE_RPC[op]);if(args)assert.deepEqual(p,args);return {data};}});
+assert.equal((await saveLifecycleDraft(fake('save',row,a),o)).view.executable,false);
+for(const bad of [{...row,archived:true},{...row,generation:1},{...row,receipt:{...receipt,executable:true}},{...row,receipt:{...receipt,request_id:randomUUID()}},
+ {...row,quarantined:true,receipt:null},{...row,kind:'item'},{...row,draft_id:randomUUID()}])
+ await assert.rejects(()=>saveLifecycleDraft(fake('save',bad),o));
+const l={draftId,allowedKinds:['spell']};
+assert.equal((await loadLifecycleDraft(fake('get',row),l)).revision,1);
+const quarantine={...row,quarantined:true,receipt:null};
+assert.equal((await loadLifecycleDraft(fake('get',quarantine),l)).view,null);
+await assert.rejects(()=>loadLifecycleDraft(fake('get',{...quarantine,receipt}),l));
+await assert.rejects(()=>loadLifecycleDraft(fake('get',{...row,head_revision:2}),l));
+await assert.rejects(()=>loadLifecycleDraft(fake('get',{...row,receipt:{...receipt,contract:{...receipt.contract,extra:true}}}),l));
+const summary={...meta,name:'Untitled spell',quarantined:false};
+assert.equal((await listLifecycleDrafts(fake('list',[summary])))[0].draftId,draftId);
+await assert.rejects(()=>listLifecycleDrafts(fake('list',[summary,summary])));
+await assert.rejects(()=>listLifecycleDrafts(fake('list',[{...summary,archived:true}])));
+await assert.rejects(()=>listLifecycleDrafts(fake('list',[{...summary,quarantined:true}])));
+const t={draftId,requestId,generation:0,expectedRevision:1,archived:true};
+const ar={...meta,generation:1,archived:true,request_id:requestId,replayed:false};
+assert.equal((await setLifecycleArchived(fake('archive',ar),t)).generation,1);
+await assert.rejects(()=>setLifecycleArchived(fake('archive',{...ar,generation:2}),t));
+await assert.rejects(()=>setLifecycleArchived(fake('archive',{...ar,request_id:randomUUID()}),t));
+const p={...t,generation:1,confirm:true};
+const pr={draft_id:draftId,request_id:requestId,head_revision:1,generation:1,purged_at:now,purged:true,replayed:false};
+assert.equal((await purgeLifecycleDraft(fake('purge',pr),p)).purged,true);
+await assert.rejects(()=>purgeLifecycleDraft(fake('purge',pr),{...p,confirm:false}));
+await assert.rejects(()=>purgeLifecycleDraft(fake('purge',{...pr,head_revision:2}),p));
+await assert.rejects(()=>purgeLifecycleDraft(fake('purge',{...pr,contract:receipt.contract}),p));
+assert.deepEqual(await listLifecycleHistory(fake('history',[]),draftId),[]);
+console.log('PASS lifecycle transport: exact receipts, filters, quarantine, confirmed purge and independent canonical validation.');

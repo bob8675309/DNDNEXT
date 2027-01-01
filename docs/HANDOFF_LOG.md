@@ -1614,3 +1614,16 @@ Additional explicit owner decisions:
 
 **Next task:** implement archive/restore and explicit owner-only purge research plus full server-side structural parity or explicit quarantined-invalid recovery. Prove archived state, stale/conflicting deletion, cross-account/anonymous denial, permanent content deletion, replay and quota reuse, and independent immutable published definition preservation in disposable PG17 with signed sessions. Then design deployable migration and flag-gated saved-draft UI; separate review of actual publish permissions per campaign and global scope. Production SQL, feature activation, gameplay and paid work still require authorization.
 
+
+
+## 2027-01-01 — Creator lifecycle successor candidate
+
+#498 main base `2efb12f05e9483921aa3225eb46b3b138adaf6d5`: all three main checks green, Vercel READY. New [lifecycle dossier](research/CREATOR_DRAFT_LIFECYCLE_2027-01-01.md) records guarded archive/unarchive/purge, stale-generation rejection, protected synthetic publication reference, stricter structural validation and metadata-only quarantine. Existing 19 signed storage witnesses preserved. Local Node transport passed; 14 successor signed markers and 3,111 structural SQL parity corpus pending exact-head CI. No deployed runtime or hosted DB changes. Major research merge requires owner approval.
+
+
+
+## 2027-01-01 — PR #499 signed lifecycle evidence
+
+Exact implementation head `12b4fe4dc889b3b055177e6c440b1864a2da58dc`, parent main `2efb12f05e9483921aa3225eb46b3b138adaf6d5`. [Signed exact-head PG17/Auth/PostgREST job](https://github.com/bob8675309/DNDNEXT/actions/runs/53175970971/job/164668541384) completed successfully: all 19 CDSTORE markers and all 14 CDLIFE markers, 3,111 existing transport round trips, 3,111 canonical SQL structural parity drafts, intentional malformed v1 quarantine and recovery, concurrent signed save vs archive, genuine anonymous/outsider denial, revoked session replay denial, explicit deletion of all four revisions including restores, protected publication fixture, no content copied to tombstones, confirmed slot reuse, no game tables, disposable teardown. Codex code review completed with no findings on that implementation head. Initial continuity and written-scope governance checks failed; the PR body now includes all required sections and this appended receipt supplies the required next action. All source/test bytes unchanged by this documentation-only successor; full final-head checks must rerun before merge.
+
+**Next task:** verify the final documentation-only head, obtain explicit owner approval, merge only if all applicable checks and review pass, then prepare an isolated actual-schema migration rehearsal and default-off signed private saved-draft UI plan. Publication authority (campaign-local DM/global admin), semantic validation, production SQL and gameplay remain separate gates. No release authorization supplied by this research.
