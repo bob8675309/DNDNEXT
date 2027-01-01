@@ -533,3 +533,10 @@ Do not:
 ## Current limitation
 
 Text-derived conditional effects remain presentation-only unless a reviewed tactical adapter explicitly supports them. The shared resolver covers structured numeric effects; it must not infer combat automation from ambiguous prose.
+
+
+## 2027-01-01 — Owner ruling: routine crafting is automatic, GM notification only
+
+Once crafting rules and the server transaction can reliably determine the correct output and meet all eligibility conditions, **ordinary crafting should not require DM/GM approval**. A player who meets material, recipe, tool/proficiency, cost, time and other configured requirements may craft when the relevant crafting shop/workshop is open, or while in town crafting as part of a long rest. The completed/started routine operation should notify the DM/GM rather than create a blocking approval request. The server, not the client, must verify the applicable path and actual requirements. This supersedes the routine per-craft manual-approval expectation in prior C33 self-craft research; preserve historical tests and receipt evidence. Do not remove the approval gate until the replacement authoritative eligibility, action/time/location, payer/material, transaction/replay/rollback and notification tests pass and owner approves release.
+
+**Not a publication change:** DM/admin authorization still governs publication of custom definitions and campaign content eligibility; an unpublished/unvalidated effect or recipe cannot become a craftable item just by bypassing approval. For exceptional/unresolved/manual-rule cases, fail closed or send for adjudication, not an automatic craft. Proposed design: durable non-blocking notification/receipt, explicit audited DM intervention, one output/notification per successful idempotent transaction, no notification-only permission bypass. Commissioned settlement, merchant/NPC control, precise shop opening/town-rest authority, interruption/time expenditure and notification presentation still require research. No change to world/town map behavior or hosted SQL authorized here.
