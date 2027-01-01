@@ -33,6 +33,11 @@ Offline drafts only. Choose Staged effects, Healing preview, Cumulative saves, R
 <small>Verbal and somatic requirements stay in effect. Spell exports include a preview. No inventory is spent.</small>
 <p id="materialSummary" role="status"></p>
 </fieldset>
+<fieldset style="min-width:0;overflow-wrap:anywhere"><legend>Portable workspace</legend>
+<button id="saveWork">Save workspace</button>
+<label>Open workspace or draft JSON<input type="file" accept=".json,application/json" id="loadWork"></label>
+<small>Save the draft, material switches and named scenarios before editing or leaving. Includes simulated consent. Excludes the active queue, balances and history. Keep this file private.</small>
+<p role="status" id="fileStatus"></p></fieldset>
 <div id="costReview" role="status" style="overflow-wrap:anywhere"></div>
 <div id="simulation"></div><div id="draft"></div>
 <button id="blank">Add custom effect</button> <button class="primary" id="out">Export draft JSON</button>
@@ -316,7 +321,9 @@ function costReview(){
  const {warnings,findings}=inspectDiceChains(draft.blocks,sources);
  return {sharedCosts:sharedCosts(draft),termReview:termReview(draft),assignmentReview:assignmentReview(draft),resourceReview:reviewResources(draft.blocks,sources),dependencyWarnings:warnings,diceReview:findings.map(f=>({...f,message:guidance[f.reason]}))};
 }
-function simulator(){
+let savedScenarios=new Map();
+function simulator(restored){
+ savedScenarios=restored||new Map();
  const root=el('simulation');
  root.replaceChildren();
  const cards=draft.blocks.map((b,i)=>({b,i})).filter(({b})=>b.terms||b.extraCosts||b.links);
@@ -365,9 +372,10 @@ function simulator(){
      button(li,'Remove stage',()=>{queue.splice(i,1);drawQueue()});
    });
  }
- const saved=new Map();
+ const saved=savedScenarios;
  const title=add(add(box,'label','Scenario name'),'input','');
  const scenarios=add(add(box,'label','Saved scenarios'),'select','');
+ for(const key of saved.keys())add(scenarios,'option',key).value=key;
  add(box,'small','Saved queues include simulated consent and scaling, without balances. They survive restart until you edit the draft or leave this page.');
  button(box,'Save scenario',()=>{
    const key=title.value.trim();
@@ -448,8 +456,8 @@ function simulator(){
  }
  paint('Ready. Simulation history stays out of exports.');
 }
-function showCosts(){
- simulator();
+function showCosts(restored){
+ simulator(restored);
  const p=el('costReview');
  p.replaceChildren();
  const {dependencyWarnings:warnings,diceReview,resourceReview}=costReview();
@@ -588,11 +596,11 @@ function assignmentPanel(parent,block){
    refresh();
  });
 }
-function render(){
+function render(restored){
  const p=el('draft');p.replaceChildren();
  showMaterials();
  el('notice').textContent=draft.kind.toUpperCase()+' · '+draft.blocks.length+' cards · '+draft.sourceKey;
- showCosts();
+ showCosts(restored);
  editor(p,draft,'name','Name');
  for(const k of ['activation','targeting','lifecycle'])editor(p,draft,k,k+' (JSON)',true);
  draft.blocks.forEach((b,i)=>{
@@ -613,6 +621,46 @@ el('out').onclick=()=>{
  if(!valid())return;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...draft,...(draft.kind==='spell'?{componentPreview:materialView()}:{}),...costReview()},null,2)],{type:'application/json'}));
  a.download='dndnext-'+draft.kind+'-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};
+const catalog=new Map(rows.map(r=>[r.key,r]));
+const fileStatus=el('fileStatus');
+el('saveWork').onclick=()=>{
+ if(!valid())return;
+ try{
+   const data=workspaceFile(draft,savedScenarios,{ordinary:el('ordinary').checked,expensive:el('expensive').checked},catalog);
+   const text=JSON.stringify(data);
+   restoreWorkspace(text,catalog);
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+   a.download='dndnext-'+draft.kind+'-workspace.json';
+   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+   fileStatus.textContent='Workspace exported with '+savedScenarios.size+' saved scenarios.';
+ }catch(error){fileStatus.textContent='Cannot save. '+error.message}
+};
+el('loadWork').onchange=async()=>{
+ const input=el('loadWork'),file=input.files[0];
+ if(!file)return;
+ input.value='';input.disabled=true;
+ try{
+   if(file.size>20000000)throw Error('File exceeds workshop limit.');
+   const data=restoreWorkspace(await file.text(),catalog);
+   const warning=data.legacy?'Legacy draft. Source identity and prerequisites checked, but original parameters cannot be verified. No scenarios. ':'';
+   if(!confirm(warning+'Replace this draft and simulation with '+data.draft.name+' and '+data.scenarios.size+' saved scenarios?'))return;
+   const previous={draft,row,dirty,savedScenarios,ordinary:el('ordinary').checked,expensive:el('expensive').checked};
+   const panels=['draft','simulation','costReview','reference','notice','materialSummary'].map(id=>[el(id),[...el(id).childNodes]]);
+   try{
+     draft=data.draft;row=catalog.get(draft.sourceKey);dirty=true;
+     if(data.materials)for(const k of ['ordinary','expensive'])el(k).checked=data.materials[k];
+     reference();render(data.scenarios);
+   }catch(error){
+     ({draft,row,dirty,savedScenarios}=previous);
+     for(const k of ['ordinary','expensive'])el(k).checked=previous[k];
+     for(const [panel,children] of panels)panel.replaceChildren(...children);
+     throw Error('Cannot display these cards. Previous draft preserved.');
+   }
+   fileStatus.textContent=warning+'Restored '+draft.name+' with '+savedScenarios.size+' saved scenarios.';
+ }catch(error){fileStatus.textContent='Import stopped. '+error.message}
+ finally{input.disabled=false}
 };
 list();reference();render();
 </script></html>
