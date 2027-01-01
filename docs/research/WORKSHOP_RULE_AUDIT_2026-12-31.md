@@ -216,3 +216,9 @@ Audit 11 adds block.assignment to explicitly customized cards. Payer and recipie
 The export includes assignmentReview with zero-based card positions and issues. Partial choices, inconsistent no-payment choices and secondary casters outside spell drafts prompt review. Warnings allow unfinished draft export. They do not authorize charging, validate player control, resolve a specific actor or enforce gameplay. An empty review list means no assignments. Test with node scripts/creator/testAssignments.mjs.
 
 Checked 10,728 card instances and embedded validation in 3,111 full drafts, preserving 1,037 records and 8,779 annotations. Browser test covers editing, partial export, movement and reset for all three kinds. Audit 10 evidence predates these controls.
+
+## Workshop resource terms
+
+Audit 12 adds optional block.terms with raw strings for correction and termReview with zero-based positions, issues, summaries and numeric preview examples. A card can specify one cost in whole units, an increase per higher slot, additional target or additional use, and a maximum. The preview shows the base plus the first two increases. CP supports smaller currency values. Consent and maximum uses with reset intervals can be configured separately. Blank controls preserve source rules. Reset clears both terms and assignment. Invalid drafts remain exportable with warnings. No consent is collected, counters tracked or costs charged.
+
+Run node scripts/creator/testDraftTerms.mjs. Checked 10,728 card instances and embedded previews in 3,111 drafts. Private rebuild preserved 1,037 records and 8,779 annotations. Synthetic browser test covers incomplete terms, capped scaling, consent, use limit, movement and reset across all three draft types. Audit 11 evidence predates this UI.
