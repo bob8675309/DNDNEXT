@@ -1,3 +1,9 @@
+## 2027-01-01 — Private creator lifecycle successor candidate
+
+Follow [the lifecycle research dossier](research/CREATOR_DRAFT_LIFECYCLE_2027-01-01.md). Base main `2efb12f05e9483921aa3225eb46b3b138adaf6d5` from #498; main checks and exact Vercel deployment verified green. Bounded isolated successor only: v2 archive/unarchive with generation guards, guarded permanent owner purge, content-free retired ID, protected publication fixture, structural SQL parity/quarantine and signed transport. Original 19 CDSTORE cases remain unchanged. Local Node tests passed (3,111 prior transport cases and new lifecycle contract); 14 signed CDLIFE cases, CI and review require exact-head evidence.
+
+**Next task:** validate the lifecycle branch under disposable PG17/Auth/PostgREST, resolve review findings, and obtain owner approval for the major research/CI merge. Then design deployable persistence migration and flag-gated private draft UI against current contracts; campaign/global publication authority and automatic validated crafting remain separate gates. No production migration, gameplay, deployment, or paid work authorized.
+
 ## 2027-01-01 — Owner-confirmed creator lifecycle and publication boundaries
 
 Owner approved #497 after all exact-head checks. Merged `7c8d96f5aaf373a671e111d49f04436e41ce8d23`; tree `60743101a542e423c2c7cef80c6de8e59e8937ac` equals validated candidate `c44e61b7a3b3ebb979c742a171373086194e0d7e`. Seven applicable checks successful, three expected skips, [signed PG17/Auth/PostgREST](https://github.com/bob8675309/DNDNEXT/actions/runs/53172986105/job/164659137013) emitted all 19 CDSTORE markers and stopped the disposable stack, 3,111 transport cases, Codex no findings. [Merge receipt](https://github.com/bob8675309/DNDNEXT/pull/497#issuecomment-8286739907). #497 is research only, no production migration or runtime activation. Main/Vercel post-merge verification in progress when this receipt was prepared.

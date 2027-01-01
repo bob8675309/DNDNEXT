@@ -38,6 +38,7 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           node scripts/integration/creator/test_draft_store_contract.mjs
+          node scripts/integration/creator/test_draft_lifecycle_contract.mjs
           npm ci --ignore-scripts --no-audit --no-fund
       - name: Create fresh isolated Supabase configuration
         run: |
@@ -70,6 +71,16 @@ jobs:
             test "$(grep -c "^PASS CDSTORE-$case_id:" "$RUNNER_TEMP/creator-store/signed.out")" -eq 1
           done
           grep -q '^PASS signed creator draft storage research' "$RUNNER_TEMP/creator-store/signed.out"
+      - name: Execute signed archive, purge and structural parity witnesses
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/creator-store/auth.env"
+          export DNDNEXT_CREATOR_STORE_LOCAL_ANON_KEY="$ANON_KEY"
+          node scripts/integration/creator/test_signed_draft_lifecycle.mjs | tee "$RUNNER_TEMP/creator-store/lifecycle.out"
+          for case_id in {01..14}; do
+            test "$(grep -c "^PASS CDLIFE-$case_id:" "$RUNNER_TEMP/creator-store/lifecycle.out")" -eq 1
+          done
+          grep -q '^PASS signed creator draft lifecycle research' "$RUNNER_TEMP/creator-store/lifecycle.out"
       - name: Stop disposable stack
         if: always()
         run: |

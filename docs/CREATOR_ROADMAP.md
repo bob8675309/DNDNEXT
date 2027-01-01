@@ -146,3 +146,11 @@ Additional explicit owner decisions:
 
 **Next task:** implement archive/restore and explicit owner-only purge research plus full server-side structural parity or explicit quarantined-invalid recovery. Prove archived state, stale/conflicting deletion, cross-account/anonymous denial, permanent content deletion, replay and quota reuse, and independent immutable published definition preservation in disposable PG17 with signed sessions. Then design deployable migration and flag-gated saved-draft UI; separate review of actual publish permissions per campaign and global scope. Production SQL, feature activation, gameplay and paid work still require authorization.
 
+
+
+## 2027-01-01 — Private creator lifecycle successor candidate
+
+Follow [the lifecycle research dossier](research/CREATOR_DRAFT_LIFECYCLE_2027-01-01.md). Base main `2efb12f05e9483921aa3225eb46b3b138adaf6d5` from #498; main checks and exact Vercel deployment verified green. Bounded isolated successor only: v2 archive/unarchive with generation guards, guarded permanent owner purge, content-free retired ID, protected publication fixture, structural SQL parity/quarantine and signed transport. Original 19 CDSTORE cases remain unchanged. Local Node tests passed (3,111 prior transport cases and new lifecycle contract); 14 signed CDLIFE cases, CI and review require exact-head evidence.
+
+**Next task:** validate the lifecycle branch under disposable PG17/Auth/PostgREST, resolve review findings, and obtain owner approval for the major research/CI merge. Then design deployable persistence migration and flag-gated private draft UI against current contracts; campaign/global publication authority and automatic validated crafting remain separate gates. No production migration, gameplay, deployment, or paid work authorized.
+

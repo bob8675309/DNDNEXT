@@ -1614,3 +1614,9 @@ Additional explicit owner decisions:
 
 **Next task:** implement archive/restore and explicit owner-only purge research plus full server-side structural parity or explicit quarantined-invalid recovery. Prove archived state, stale/conflicting deletion, cross-account/anonymous denial, permanent content deletion, replay and quota reuse, and independent immutable published definition preservation in disposable PG17 with signed sessions. Then design deployable migration and flag-gated saved-draft UI; separate review of actual publish permissions per campaign and global scope. Production SQL, feature activation, gameplay and paid work still require authorization.
 
+
+
+## 2027-01-01 — Creator lifecycle successor candidate
+
+#498 main base `2efb12f05e9483921aa3225eb46b3b138adaf6d5`: all three main checks green, Vercel READY. New [lifecycle dossier](research/CREATOR_DRAFT_LIFECYCLE_2027-01-01.md) records guarded archive/unarchive/purge, stale-generation rejection, protected synthetic publication reference, stricter structural validation and metadata-only quarantine. Existing 19 signed storage witnesses preserved. Local Node transport passed; 14 successor signed markers and 3,111 structural SQL parity corpus pending exact-head CI. No deployed runtime or hosted DB changes. Major research merge requires owner approval.
+
