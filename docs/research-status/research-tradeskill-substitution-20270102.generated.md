@@ -5,22 +5,33 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/tradeskill-substitution-20270102` |
-| Exact source commit represented by this archive snapshot | `806eabbcc437153a7e56c74024489157eeab25b3` |
+| Exact source commit represented by this archive snapshot | `c7578eca6952a7054ea873d6246160558dedfbce` |
 | Compared with | `806eabbcc437153a7e56c74024489157eeab25b3` (main comparison base) |
-| Last source commit title | Merge pull request #506 from bob8675309/research/crafting-source-crosswalk-20270102 |
-| Files changed relative to main | 0 (0 non-docs; 0 docs) |
-| Last source commit | 0 files (0 non-docs; 0 authored docs) |
+| Last source commit title | Characterize existing tradeskill substitutions and record owner-approved material role and recipe pattern decisions |
+| Files changed relative to main | 6 (1 non-docs; 5 docs) |
+| Last source commit | 6 files (1 non-docs; 5 authored docs) |
 
 ## Documentation freshness warning
 
-The latest commit did not change non-docs source files. Do not infer a technical behavior change.
+The latest source commit includes authored documentation. Verify correctness and any still-stale living docs against exact-head CI and deployed sources.
 
 ## Latest source commit paths
 
-- No changed paths found
+- `docs/ACTIVE_WORK.md`
+- `docs/CREATOR_ROADMAP.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/MASTER_EFFECT_CATALOGUE.md`
+- `docs/research/TRADESKILL_SUBSTITUTION_AUDIT_2027-01-02.md`
+- `scripts/creator/testTradeskillCharacterization.mjs`
 
 ## Research-branch change inventory versus main
 
+- `docs/ACTIVE_WORK.md`
+- `docs/CREATOR_ROADMAP.md`
+- `docs/HANDOFF_LOG.md`
+- `docs/research/MASTER_EFFECT_CATALOGUE.md`
+- `docs/research/TRADESKILL_SUBSTITUTION_AUDIT_2027-01-02.md`
+- `scripts/creator/testTradeskillCharacterization.mjs`
 
 ## Forge source and authenticated evidence (branch-local only)
 

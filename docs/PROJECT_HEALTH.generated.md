@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2027-01-02T18:04:31Z | research/tradeskill-substitution-20270102 (806eabbcc437153a7e56c74024489157eeab25b3) | 806eabbcc437153a7e56c74024489157eeab25b3 |
+| 2027-01-02T18:04:56Z | research/tradeskill-substitution-20270102 (c7578eca6952a7054ea873d6246160558dedfbce) | 806eabbcc437153a7e56c74024489157eeab25b3 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
