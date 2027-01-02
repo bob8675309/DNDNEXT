@@ -1663,3 +1663,10 @@ Owner approved shared building blocks for spells, items and potions, with future
 
 **Next task:** review high-frequency unclassified operations by source context, map item/potion mechanics to typed effects and resolve the Physical Prowess rarity discrepancy before calibration. Preserve prior source versions and avoid assigning unverified weights.
 
+
+## 2027-01-01 — #503 rarity correction and context inventory
+
+Review of 27621885ea649b90544d67045e707e14fdb9a621 identified missing armor overrides. Preserve options and kind-specific tables. Local catalogue tests passed 12 enhancement and 18 spell-bound options plus unsupported cases. Five ambiguous operations span 155 uses and 66 field signatures. Workshop tests passed 1,037 plans and 445 paths. No live changes.
+
+**Next task:** verify the revised PR checks and review, then separate semantic roles inside these signatures before weighting them. Keep the creator interface paused.
+

@@ -17,22 +17,39 @@ const groups = {
 };
 const facets=Object.fromEntries(Object.entries(groups).flatMap(([g,s])=>s.split('|').map(k=>[k,g])));
 const read=file=>JSON.parse(readFileSync(new URL('../../public/items/'+file,import.meta.url),'utf8'));
+// Explicit values only. Unresolved options and unsupported kinds stay unpriced.
+export function optionRarity(row,kind,value){
+ if(!row.appliesTo?.includes(kind)||!Number.isSafeInteger(value)||!row.options?.includes(value)) return null;
+ const table=row.rarityByValueOverrides?.[kind]??row.rarityByValue;
+ return table?.[value]??null;
+}
 export function catalogue(){
  const rows=new Map(vocabulary.map(label=>[label,{label,facet:facets[label]??'unclassified',uses:[],parameters:new Set()}]));
  for(const [key,cards] of Object.entries(plans)) cards.forEach(([op,timing,params,dependencies=[]],index)=>{
    const row=rows.get(op);
    if(!row) throw Error('Unknown label '+op);
-   row.uses.push({key,index,timing,dependencies});
+   const fields=Object.keys(params??{}).sort();
+   row.uses.push({key,index,timing,dependencies,fields});
    for(const name of Object.keys(params??{})) row.parameters.add(name);
  });
  const effects=Array.from(rows.values(),r=>({...r,parameters:[...r.parameters].sort(),sourceCount:new Set(r.uses.map(u=>u.key)).size}));
+ // Preserve distinctions between identical labels with different parameter shapes.
+ const contexts=effects.filter(r=>['command','dismiss','restrict','grant','link'].includes(r.label)).map(r=>{
+   const signatures=new Map();
+   for(const u of r.uses){
+     const key=JSON.stringify(u.fields);
+     if(!signatures.has(key)) signatures.set(key,{fields:u.fields,references:[]});
+     signatures.get(key).references.push([u.key,u.index]);
+   }
+   return {label:r.label,signatures:[...signatures.values()]};
+ });
  const variants=['magicvariants.json','magicvariants.hb-armor-shield.json','magicvariants.grim-hollow-pg24.json'].flatMap(file=>{
    const pack=read(file);
-   return (pack.variants??pack).map(({key,name,rarity,rarityByValue,appliesTo},index)=>({file,index,key:key??null,name,rarity:rarity??null,rarityByValue:rarityByValue??null,appliesTo:appliesTo??null}));
+   return (pack.variants??pack).map(({key,name,rarity,rarityByValue,rarityByValueOverrides,options,appliesTo},index)=>({file,index,key:key??null,name,rarity:rarity??null,rarityByValue:rarityByValue??null,rarityByValueOverrides:rarityByValueOverrides??null,options:options??null,appliesTo:appliesTo??null}));
  });
  const alchemy=read('alchemy-catalog.json').items.map(({item_key:key,item_name:name,item_type:type,item_rarity:rarity,price_gp:gp})=>({key,name,type,rarity,gp:gp??null}));
  const summary={plans:Object.keys(plans).length,labels:effects.length,cards:effects.reduce((n,r)=>n+r.uses.length,0),unclassified:effects.filter(r=>r.facet==='unclassified').length,variants:variants.length,alchemy:alchemy.length,potions:alchemy.filter(r=>r.type==='Potion').length};
- return {status:'research-only',summary,effects,variants,alchemy};
+ return {status:'research-only',summary,effects,contexts,variants,alchemy};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const data=catalogue();
