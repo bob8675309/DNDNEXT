@@ -1670,3 +1670,11 @@ Review of 27621885ea649b90544d67045e707e14fdb9a621 identified missing armor over
 
 **Next task:** verify the revised PR checks and review, then separate semantic roles inside these signatures before weighting them. Keep the creator interface paused.
 
+
+## 2027-01-01 — Owner material-driven +0 to +5 smithing and enchantment direction
+
+Owner wants physical enhancement separated from rarity, with exotic material potential, increasingly difficult successful smithing/tempering checks, intrinsic properties, and achieved +N gating enchantment potential. Weapons grant +N hit/damage, armor +N AC. [Design and pinned source review](research/SMITHING_MATERIAL_TIER_DESIGN_2027-01-01.md) at `61029eedbff87f7b5e3211bb5d7153846cc1301e` identifies existing temper floors/stages, material profiles and +3 enchanting limits in client and SQL. #503 catalogue rarity anchors remain reference evidence for existing definitions, not an immutable mapping for new smithables. Exact DCs, materials, capacity, failure/rework, stacking and rarity scoring are not approved. No gameplay, DB, UI, CI or production settings changed; no new runtime tests. Prior verified #503 is on main. Existing held PRs preserved.
+
+**Next task:** Continue #503 semantic context review of the five ambiguous operations (155 uses / 66 signatures), distinguishing recipients, cost/benefit, timing, dependencies and provenance before weighting effects; retain material-grade direction for subsequent material/DC/capacity calibration. Keep creator interface paused.
+
+Documentation branch: `docs/material-based-smithing-design-20270101`. Scope is five Markdown files only, exact branch head and CI to be recorded in the PR evidence; no live changes or hosted queries. Rollback: revert this documentation commit/PR. No manual deployment, paid work or branch retirement.

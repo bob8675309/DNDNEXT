@@ -190,3 +190,9 @@ Owner approved shared building blocks for spells, items and potions, with future
 
 **Next task:** review high-frequency unclassified operations by source context, map item/potion mechanics to typed effects and resolve the Physical Prowess rarity discrepancy before calibration. Preserve prior source versions and avoid assigning unverified weights.
 
+
+## 2027-01-01 — Material-driven physical enhancement and enchanting potential
+
+Owner wants physical enhancement separated from rarity, with exotic material potential, increasingly difficult successful smithing/tempering checks, intrinsic properties, and achieved +N gating enchantment potential. Weapons grant +N hit/damage, armor +N AC. [Design and pinned source review](research/SMITHING_MATERIAL_TIER_DESIGN_2027-01-01.md) at `61029eedbff87f7b5e3211bb5d7153846cc1301e` identifies existing temper floors/stages, material profiles and +3 enchanting limits in client and SQL. #503 catalogue rarity anchors remain reference evidence for existing definitions, not an immutable mapping for new smithables. Exact DCs, materials, capacity, failure/rework, stacking and rarity scoring are not approved. No gameplay, DB, UI, CI or production settings changed; no new runtime tests. Prior verified #503 is on main. Existing held PRs preserved.
+
+Maintain a distinction between existing published/source-defined bonuses and new material-driven crafting. Do not assign new custom items' physical grade from rarity or magic effects. Final rarity considers physical, intrinsic and enchanting effects together; no hard new grading table yet. Preserve notification-only routine crafting and the creator interface hold. See the [design dossier](research/SMITHING_MATERIAL_TIER_DESIGN_2027-01-01.md) for the architecture, balance risks and dependencies.

@@ -35,3 +35,7 @@ The full export groups 155 source uses by sorted top-level field names. These 66
 | link | 23 | 13 | Does the link share damage, transmit information or connect locations? |
 
 Keep these labels in the unresolved count. For each signature inspect source card values before treating any restriction as a credit. A transformation gear limit and an enemy reaction lock have opposite balance implications.
+
+## Owner direction: material-derived enhancement (2027-01-01)
+
+The +1/+2/+3 option-specific mappings above are historical reference anchors for existing source definitions. For future custom smithing, the owner wants +0 through +5 derived from material potential and successful crafting/tempering checks. Achieved physical grade contributes to final rarity (not a one-to-one mapping) and determines enchantment potential. Keep innate material properties and magical effects distinct in the shared vocabulary and do not count base +N twice. Existing items, tables and tests are preserved; no numerical weights or additional enchantment slots are approved. See [material design](SMITHING_MATERIAL_TIER_DESIGN_2027-01-01.md). This does not resolve the context audit above.

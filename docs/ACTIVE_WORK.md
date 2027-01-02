@@ -1,3 +1,9 @@
+## 2027-01-01 — Owner material-driven +0 to +5 smithing and enchantment direction
+
+Owner wants physical enhancement separated from rarity, with exotic material potential, increasingly difficult successful smithing/tempering checks, intrinsic properties, and achieved +N gating enchantment potential. Weapons grant +N hit/damage, armor +N AC. [Design and pinned source review](research/SMITHING_MATERIAL_TIER_DESIGN_2027-01-01.md) at `61029eedbff87f7b5e3211bb5d7153846cc1301e` identifies existing temper floors/stages, material profiles and +3 enchanting limits in client and SQL. #503 catalogue rarity anchors remain reference evidence for existing definitions, not an immutable mapping for new smithables. Exact DCs, materials, capacity, failure/rework, stacking and rarity scoring are not approved. No gameplay, DB, UI, CI or production settings changed; no new runtime tests. Prior verified #503 is on main. Existing held PRs preserved.
+
+**Next task:** Continue #503 semantic context review of the five ambiguous operations (155 uses / 66 signatures), distinguishing recipients, cost/benefit, timing, dependencies and provenance before weighting effects; retain material-grade direction for subsequent material/DC/capacity calibration. Keep creator interface paused.
+
 ## 2027-01-01 — #503 rarity correction and context inventory
 
 Review of 27621885ea649b90544d67045e707e14fdb9a621 identified missing armor overrides. Preserve options and kind-specific tables. Local catalogue tests passed 12 enhancement and 18 spell-bound options plus unsupported cases. Five ambiguous operations span 155 uses and 66 field signatures. Workshop tests passed 1,037 plans and 445 paths. No live changes.
