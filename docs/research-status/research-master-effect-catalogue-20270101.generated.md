@@ -5,11 +5,11 @@
 | Field | Observed repository evidence |
 |---|---|
 | Source branch | `research/master-effect-catalogue-20270101` |
-| Exact source commit represented by this archive snapshot | `27621885ea649b90544d67045e707e14fdb9a621` |
+| Exact source commit represented by this archive snapshot | `1cd92e688d9d4045728cd75b851dd967b26d0f3b` |
 | Compared with | `cad89916391c6721b131020452e445d5c8b1f89b` (main comparison base) |
-| Last source commit title | Index creator effect evidence and document balance reference cases |
+| Last source commit title | Preserve armor rarity overrides and group ambiguous operations by source fields |
 | Files changed relative to main | 6 (2 non-docs; 4 docs) |
-| Last source commit | 6 files (2 non-docs; 4 authored docs) |
+| Last source commit | 5 files (2 non-docs; 3 authored docs) |
 
 ## Documentation freshness warning
 
@@ -18,7 +18,6 @@ The latest source commit includes authored documentation. Verify correctness and
 ## Latest source commit paths
 
 - `docs/ACTIVE_WORK.md`
-- `docs/CREATOR_ROADMAP.md`
 - `docs/HANDOFF_LOG.md`
 - `docs/research/MASTER_EFFECT_CATALOGUE.md`
 - `scripts/creator/masterCatalogue.mjs`
