@@ -3,6 +3,7 @@ import {plans} from './spellPlans.mjs';
 import {CREATOR_EFFECT_OPERATIONS as vocabulary} from '../../utils/spellRecipes/creatorEffectVocabulary.mjs';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import {craftingCrosswalk} from './craftingCatalogue.mjs';
 const groups = {
  offense:'damage|bonus damage|extra damage|repeat damage|copy damage|damage objects|object damage|structural damage|drain|critical|extra attack|retaliate|reduce maximum HP|deny healing|prevent healing|block revival|vulnerability|instant death|disintegrate',
  defense:'absorb|barrier|base AC|block|cover|deflect|evade|guard|half cover|immunity|intercept|modify defense|negate|prevent damage|prevent death|protect|redirect hit|reduce damage|replace defense|resist movement|resistance|temporary HP|ward',
@@ -43,15 +44,18 @@ export function catalogue(){
    }
    return {label:r.label,signatures:[...signatures.values()]};
  });
- const variants=['magicvariants.json','magicvariants.hb-armor-shield.json','magicvariants.grim-hollow-pg24.json'].flatMap(file=>{
+ const variantPacks=['magicvariants.json','magicvariants.hb-armor-shield.json','magicvariants.grim-hollow-pg24.json'].map(file=>{
    const pack=read(file);
-   return (pack.variants??pack).map(({key,name,rarity,rarityByValue,rarityByValueOverrides,options,appliesTo},index)=>({file,index,key:key??null,name,rarity:rarity??null,rarityByValue:rarityByValue??null,rarityByValueOverrides:rarityByValueOverrides??null,options:options??null,appliesTo:appliesTo??null}));
+   return {file,rows:pack.variants??pack};
  });
- const alchemy=read('alchemy-catalog.json').items.map(({item_key:key,item_name:name,item_type:type,item_rarity:rarity,price_gp:gp})=>({key,name,type,rarity,gp:gp??null}));
+ const variants=variantPacks.flatMap(({file,rows})=>rows.map(({key,name,rarity,rarityByValue,rarityByValueOverrides,options,appliesTo},index)=>({file,index,key:key??null,name,rarity:rarity??null,rarityByValue:rarityByValue??null,rarityByValueOverrides:rarityByValueOverrides??null,options:options??null,appliesTo:appliesTo??null})));
+ const rawAlchemy=read('alchemy-catalog.json');
+ const alchemy=rawAlchemy.items.map(({item_key:key,item_name:name,item_type:type,item_rarity:rarity,price_gp:gp})=>({key,name,type,rarity,gp:gp??null}));
+ const crafting=craftingCrosswalk({workspace:readFileSync(new URL('../../components/CraftingWorkspace.js',import.meta.url),'utf8'),variantPacks,alchemy:rawAlchemy});
  const summary={plans:Object.keys(plans).length,labels:effects.length,cards:effects.reduce((n,r)=>n+r.uses.length,0),unclassified:effects.filter(r=>r.facet==='unclassified').length,variants:variants.length,alchemy:alchemy.length,potions:alchemy.filter(r=>r.type==='Potion').length};
- return {status:'research-only',summary,effects,contexts,variants,alchemy};
+ return {status:'research-only',summary,effects,contexts,variants,alchemy,crafting};
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const data=catalogue();
- console.log(JSON.stringify(process.argv.includes('--full')?data:data.summary,null,2));
+ console.log(JSON.stringify(process.argv.includes('--full')?data:{...data.summary,crafting:data.crafting.summary},null,2));
 }

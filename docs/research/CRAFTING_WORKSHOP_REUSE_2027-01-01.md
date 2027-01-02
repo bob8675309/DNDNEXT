@@ -56,3 +56,7 @@ Useful source seams:
 ## Next bounded objective
 
 Extend existing non-executing master effect catalogue research with the 73 static crafting enchantment projections crosswalked to their original 78 variant source references (four present physical rows and one separate third-pack row explicitly accounted for). Include the 48 material profiles and their roles/quality, shared essences and alchemy input identity as provenance without duplicating effects; preserve unclear options and source collisions as unresolved. Continue the previously identified five-label semantic context audit before approving balance weights. Then prioritize source-original RED/isolated GREEN for the material eligibility/DC defects with preserved positive/negative fixtures before permitting material-derived automation. Keep all existing creator UI, higher-grade expansion, hosted database writes and map changes on hold. No new runtime tests, mounted browser, player/DM role, hosted SQL, crafting completion or deployment action was executed for this review.
+
+## 2027-01-02 follow-up
+
+Owner clarifies that refinements to the existing workshop are welcome; surface opportunities and ask on meaningful choices. [Shared source crosswalk](MASTER_EFFECT_CATALOGUE.md#crafting-source-crosswalk--2027-01-02) now includes existing material and variant references, source-role candidates, exact-name collisions and inconsistent dice aliases. Separate source declarations, validated eligibility and canonical identity. No runtime change or upper-tier expansion.

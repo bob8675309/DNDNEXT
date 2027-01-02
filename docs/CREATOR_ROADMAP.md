@@ -200,3 +200,7 @@ Maintain a distinction between existing published/source-defined bonuses and new
 ## 2027-01-01 — Preserve the crafting workshop and source material library
 
 The owner requests continuing from the refined existing CraftingWorkspace, extending rather than replacing it. [Video/source crosswalk](research/CRAFTING_WORKSHOP_REUSE_2027-01-01.md) records the source coverage, defects and next tasks, including 73 crafting enchanting projections of the already-indexed 78 total variant rows, 48 physical material profiles and their quality variants, shared elemental essences and alchemy inputs. Include them in shared effect research with explicit role and provenance, retain existing staged interactions, and defer +5. Keep new creator UI and gameplay changes on hold until approved. 
+
+## 2027-01-02 — Crafting refinement and shared catalogue crosswalk
+
+Owner approves preserving and improving existing workshop design; ask about meaningful compatibility, rules and workflow choices rather than assuming old UI is frozen. [Shared source crosswalk](research/MASTER_EFFECT_CATALOGUE.md#crafting-source-crosswalk--2027-01-02) indexes existing physical/quality, shared essence, enchanting and alchemy references without creating duplicate executable definitions. Reconcile same-name candidates and inconsistent dice aliases before normalization. Proposed explicit per-trade material roles and one customizable base pattern are awaiting owner decision. No runtime, schema, balance or creator interface change; keep +5 deferred.
