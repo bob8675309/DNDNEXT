@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2027-01-02T03:43:06Z | research/master-effect-catalogue-20270101 (1cd92e688d9d4045728cd75b851dd967b26d0f3b) | cad89916391c6721b131020452e445d5c8b1f89b |
+| 2027-01-02T16:51:44Z | research/crafting-source-crosswalk-20270102 (c2d612e7a8c129c7d13d0c88f0c491ae2e0be534) | cb9e4cd6f263dbe44cf11da1d1e890db90f78647 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
