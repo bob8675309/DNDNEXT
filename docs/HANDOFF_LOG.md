@@ -1656,3 +1656,10 @@ Owner prefers the original A (Arcane Workshop) and D (Grimoire & Forge) visual s
 Live main `eca86420ff938eba76b9281c3eaac63891cf2486` (#501 docs-only); all three main checks passed. Exact Vercel record absent for docs-only head at observation; prior validated #500 ready. No site code, hosted SQL, publication, rule execution, or crafting paths altered.
 
 **Next task:** Await owner comparison and selection of workflow elements and iterate design. Keep all interface implementation and actual economic/ruleset calibration gated; use existing mechanical contracts and benchmark evidence before proposing a shared balance engine. Do not equate definition approval with routine validated crafting approval; retain notification-only crafting owner decision.
+
+## 2027-01-01 — Shared effect catalogue research
+
+Owner approved shared building blocks for spells, items and potions, with future reuse across classes, species, feats and monsters. [Inventory and balance evidence](research/MASTER_EFFECT_CATALOGUE.md) at base `cad89916391c6721b131020452e445d5c8b1f89b`. Local Node catalogue tests passed across 3,576 card references, 552 labels, 78 variants and 345 alchemy records. Existing workshop tests passed 1,037 plans and 445 paths. Research scripts only. UI selection remains pending. No new runtime or database authority.
+
+**Next task:** review high-frequency unclassified operations by source context, map item/potion mechanics to typed effects and resolve the Physical Prowess rarity discrepancy before calibration. Preserve prior source versions and avoid assigning unverified weights.
+
