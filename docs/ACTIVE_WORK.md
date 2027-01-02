@@ -1,3 +1,15 @@
+## 2027-01-01 — #503 rarity correction and context inventory
+
+Review of 27621885ea649b90544d67045e707e14fdb9a621 identified missing armor overrides. Preserve options and kind-specific tables. Local catalogue tests passed 12 enhancement and 18 spell-bound options plus unsupported cases. Five ambiguous operations span 155 uses and 66 field signatures. Workshop tests passed 1,037 plans and 445 paths. No live changes.
+
+**Next task:** verify the revised PR checks and review, then separate semantic roles inside these signatures before weighting them. Keep the creator interface paused.
+
+## 2027-01-01 — Shared effect catalogue research
+
+Owner approved shared building blocks for spells, items and potions, with future reuse across classes, species, feats and monsters. [Inventory and balance evidence](research/MASTER_EFFECT_CATALOGUE.md) at base `cad89916391c6721b131020452e445d5c8b1f89b`. Local Node catalogue tests passed across 3,576 card references, 552 labels, 78 variants and 345 alchemy records. Existing workshop tests passed 1,037 plans and 445 paths. Research scripts only. UI selection remains pending. No new runtime or database authority.
+
+**Next task:** review high-frequency unclassified operations by source context, map item/potion mechanics to typed effects and resolve the Physical Prowess rarity discrepancy before calibration. Preserve prior source versions and avoid assigning unverified weights.
+
 ## 2027-01-01 — Owner feedback: distinct creator workflows and balance economy HOLD
 
 Owner prefers the original A (Arcane Workshop) and D (Grimoire & Forge) visual styling, but rejected four largely reskinned approaches: compare genuinely different creation workflows, choose preferred elements, and refine before interface implementation. Owner also requires a balanced power/bonus versus tradeoff economy across spells, items and potions; item power generally increases rarity, while spell balance is more complex. This establishes design direction, not approved formula weights, rarity thresholds, spell-level budgets, pricing, or gameplay authority.
