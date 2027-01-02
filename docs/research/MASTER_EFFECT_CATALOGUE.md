@@ -39,3 +39,37 @@ Keep these labels in the unresolved count. For each signature inspect source car
 ## Owner direction: material-derived enhancement (2027-01-01)
 
 The +1/+2/+3 option-specific mappings above are historical reference anchors for existing source definitions. For future custom smithing, the owner wants +0 through +5 derived from material potential and successful crafting/tempering checks. Achieved physical grade contributes to final rarity (not a one-to-one mapping) and determines enchantment potential. Keep innate material properties and magical effects distinct in the shared vocabulary and do not count base +N twice. Existing items, tables and tests are preserved; no numerical weights or additional enchantment slots are approved. See [material design](SMITHING_MATERIAL_TIER_DESIGN_2027-01-01.md). This does not resolve the context audit above.
+
+## Crafting source crosswalk — 2027-01-02
+
+Owner confirmed that existing crafting workshops should be refined and tightened rather than either replaced wholesale or frozen as-is. Ask about meaningful player-facing/rule changes during development. [Prior video/source review](CRAFTING_WORKSHOP_REUSE_2027-01-01.md) remains the original evidence. Main source base `cb9e4cd6f263dbe44cf11da1d1e890db90f78647` verified; exact #505 Vercel READY.
+
+Run:
+- `node scripts/creator/testCraftingCatalogue.mjs`
+- `node scripts/creator/testMasterCatalogue.mjs`
+- `node scripts/creator/masterCatalogue.mjs` (summary includes a new crafting section; `--full` provides source references for local research only; do not commit generated outputs).
+
+`scripts/creator/craftingCatalogue.mjs` reads the existing source declarations as data (no imported React/Supabase workspace, no eval, no new dependency, no gameplay execution). The narrow literal reader accepts only the audited grammar and explicit dragon-template substitutions; unknown expressions, duplicate/unsafe object keys, missing source anchors and changed projection shape fail closed. It is not a general JS parser and intentionally requires review if the source structures change. References carry source path/declaration/zero-based index/key, normalized data/source fingerprints, present rule fields and selected structured metadata. These IDs are research references, not persistent canonical material IDs. The source data remains authoritative. Nothing is licensed for gameplay simply because the index can locate it.
+
+| Reference group | Count and status |
+|---|---|
+| All variants | 78 = 73 static enchant references + 4 excluded physical definitions + 1 separately loaded third-pack reference. Both builder and crafting identities preserved; no newly craftable definitions. |
+| Smithing | 48 declared profiles and 96 Normal/HQ references. Preserve material class, compatibility, affinities, source DC modifiers and quality model; no assigned +N grade. |
+| Essences | 30 source references with both smithing-temper and alchemy-modifier declared roles, not two separately counted items. |
+| Admin virtual stock | 9 references; never player ownership or permission. |
+| Alchemy | 162 ingredients + 69 modifiers (231 input references); 114 crafted product references. Products do not become ingredients by being in the source catalogue. Source family, slot, tags, bonuses, DC contribution, template and original metadata kept without guessing the effect. |
+
+All variant, material, essence and alchemy semantics remain unreviewed as typed shared effects; existing spell plan/effect and context inventories remain unchanged. Preserve option-specific rarity and requirements, charges, recharge metadata, original provenance, source-only options and modifier fields; do not copy source prose into new runtime definitions, assign inferred weights, or treat static projections as server eligibility.
+
+### Concrete refinement findings
+
+- Exact-name comparison surfaced two candidates: Force Shard (generated essence reference vs alchemy input), Alchemical Salt (admin test-stock reference vs alchemy input). They remain two source references each; explicitly reconcile canonical identity and per-trade roles instead of merging by name or guessing quantities. The 73 static enchantment recipe IDs have zero collisions in the two indexed packs; a synthetic duplicate is preserved and reported, not overwritten.
+- Potion of Diminution has three pairs of inconsistent base-dice aliases: camel-case values null, snake-case count 1, die size 4, flat bonus 0. Keep both; determine authoritative meaning from source and intended rule before balance or normalization. Physical Prowess Common vs owner Rare remains a separate open issue.
+- Ruidium Shard is an explicit smithing profile, yet the original name-based `materialCompatibleWithSmithingTarget` rejection regex contains `shard`. This is a source-visible conflict candidate to reproduce with the real profile alongside the previously reproduced Explorer's Pack false acceptance and missing DC modifier. Generic name/description search is useful for browsing but should not grant crafting eligibility. 
+- Ask owner whether materials may have explicit role-specific permissions across trades (recommended) vs broad category/affinity or separate stocks; ask whether compatible materials/traits should be selected under a single base pattern with result preview (recommended) vs separate recipes. Do not select either design until answered. Existing reference patterns, known recipes and receipt identity must survive any consolidation; no runtime UI changes in this batch.
+
+### Validation and evidence boundaries
+
+Used an isolated local scratch source mirror, verified 89 unchanged captured blobs against the live pinned main tree. Node v24.24.0: new test source-reference projection/role/option parity, quality, essence, alias and collision reporting, JSON round-trip, fail-closed parser mutations and synthetic unknown alchemy role passed. Original testMasterCatalogue passed unchanged spell counts and context references; workshop tests passed 1,037 plans/445 paths; material policy, transfer (10,116 transfers / 24,246 blocks), dice (180 chains / 44 drafts), resource (15,174), assignment/consent/limits (10,728), shared costs/simulation/staged activation (3,111 each), workspace and changed-source recovery passed. No mounted browser, local PostgreSQL, hosted SQL, live craft, new runtime or CI workflow changes. CI existing checks are preservation not live acceptance. Source fingerprints in the local report guard provenance, not semantic approval. No additional content tier or numerical balance decision.
+
+**Next bounded task:** distinguish the 155 ambiguous spell-operation uses / 66 signatures by semantics and map existing enchanted item options to source-qualified effect references, before approving weights, then compare material eligibility/authoritative DC source-original regression cases once the owner's role and recipe choices are available. Keep UI hold, +5 deferral and notification-only validated crafting direction.
