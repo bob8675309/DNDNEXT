@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2027-01-02T16:51:44Z | research/crafting-source-crosswalk-20270102 (c2d612e7a8c129c7d13d0c88f0c491ae2e0be534) | cb9e4cd6f263dbe44cf11da1d1e890db90f78647 |
+| 2027-01-02T18:04:31Z | research/tradeskill-substitution-20270102 (806eabbcc437153a7e56c74024489157eeab25b3) | 806eabbcc437153a7e56c74024489157eeab25b3 |
 
 ## Exact PR heads and latest captured GitHub Actions
 
