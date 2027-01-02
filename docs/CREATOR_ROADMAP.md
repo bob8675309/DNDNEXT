@@ -172,3 +172,14 @@ Owner explicitly approved #500. Merged candidate head `88a0da33cbf7f137b5b48ee79
 
 **Next task:** STOP at the owner visual gate. Await selection or combination of A–D, iterate standalone concepts until the owner approves the intended design, then plan a default-OFF creator UI implementation with isolated signed-session browser evidence. Do not advance UI routing, styling, navigation, production SQL, publication or automatic crafting runtime until their respective approvals. Preserve prototype and research history.
 
+
+
+## 2027-01-01 — Owner feedback: distinct creator workflows and balance economy HOLD
+
+Owner prefers the original A (Arcane Workshop) and D (Grimoire & Forge) visual styling, but rejected four largely reskinned approaches: compare genuinely different creation workflows, choose preferred elements, and refine before interface implementation. Owner also requires a balanced power/bonus versus tradeoff economy across spells, items and potions; item power generally increases rarity, while spell balance is more complex. This establishes design direction, not approved formula weights, rarity thresholds, spell-level budgets, pricing, or gameplay authority.
+
+[Second visual study and balance design principles](research/CREATOR_VISUAL_DESIGN_REVIEW_2027-01-01.md#second-design-study--owner-feedback-and-balance-economy): standalone offline mockup four structurally different authoring paths (guided wizard, budget ledger, modular rule graph, reference comparator) sharing synthetic spell/item/potion draft state; existing artwork and A/D styling. Local Node VM tests passed across all 12 kind/workflow pairs plus step navigation, edits, shared state, rank/target/frequency changes, add/reorder/remove, reference matching, reset, invalid restriction credit, cap, material exclusion and escaping. Static HTML parse and ID check passed. Real browser visual/responsive/accessibility testing remains unverified (Chromium executable absent in this executor). The score, 30% cap, sample reference definitions, hypothetical thresholds and example penalties are **demonstrations only**, not substantive D&D balance decisions.
+
+Live main `eca86420ff938eba76b9281c3eaac63891cf2486` (#501 docs-only); all three main checks passed. Exact Vercel record absent for docs-only head at observation; prior validated #500 ready. No site code, hosted SQL, publication, rule execution, or crafting paths altered.
+
+**Next task:** Await owner comparison and selection of workflow elements and iterate design. Keep all interface implementation and actual economic/ruleset calibration gated; use existing mechanical contracts and benchmark evidence before proposing a shared balance engine. Do not equate definition approval with routine validated crafting approval; retain notification-only crafting owner decision.
