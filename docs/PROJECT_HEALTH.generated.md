@@ -4,7 +4,7 @@
 
 | Captured UTC | Trigger source | GitHub main (NOT verified production) |
 |---|---|---|
-| 2027-01-01T22:42:27Z | research/private-creator-sql-candidate-20270101 (88a0da33cbf7f137b5b48ee79c37318a6223c3ee) | b2d8f53b635a03249158c2ecaec3af76c44fe13b |
+| 2027-01-02T03:14:45Z | research/master-effect-catalogue-20270101 (27621885ea649b90544d67045e707e14fdb9a621) | cad89916391c6721b131020452e445d5c8b1f89b |
 
 ## Exact PR heads and latest captured GitHub Actions
 
